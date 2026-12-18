@@ -1025,7 +1025,7 @@ class Assistant:
         text = r["text"]  # when and where it was asked stands with each source, not in the answer (tool errors stay diagnosis)
         abgerufen = dt.datetime.now().strftime("%d.%m.%Y, %H:%M Uhr")
         belege = [{**b, "abgerufen": abgerufen} for b in (r.get("belege") or [])]
-        return Answer("answered" if r["status"] == "answered" else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug, "belege": belege, "dateien": list(r.get("dateien") or [])}, completion_tokens=calls["tokens"])
+        return Answer(r["status"] if r["status"] in ("answered", "unavailable") else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug, "belege": belege, "dateien": list(r.get("dateien") or [])}, completion_tokens=calls["tokens"])
 
     def _unterlagen_pool(self, who: Identity, docs: dict) -> str:
         """The person's documents as one text for the question itself, when ALL of them fit the budget of the class (context stuffing, the way a chat assistant reads an attached file); a larger collection stays with the

@@ -1670,6 +1670,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     weg: list[str] = []
     korrekturen, probleme, wiederholt, fehlschlaege, schritte = 0, [], 0, 0, 0
     nur_antworten = False  # stuck on a tool (repeated or failed calls): one answer step without tools follows instead of an empty end (suite 49893885412: w01 "Wer schrieb Faust?" ended after 3 calls)
+    ausfall = ""  # the model did not answer (server gone, connection broken) or the person stopped the run: no checked answer, and no "I have no checked answer" that hides the outage
     z = lauf.zeiten
 
     def ergebnis(text: str, status: str, art: str = "") -> dict:
@@ -1695,6 +1696,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     for schritt in range(1, MAX_STEPS + 1):
         schritte = schritt
         if lauf.rest() <= 3 or (abbruch is not None and abbruch.is_set()):
+            ausfall = "abbruch" if abbruch is not None and abbruch.is_set() else ausfall
             melde_schritt(lauf, "fehler", "Angehalten" if abbruch is not None and abbruch.is_set() else "Zeitgrenze erreicht", "fehler")
             break
         try:
@@ -1713,6 +1715,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             break
         except (OSError, urllib.error.URLError):  # the model call ran into the time limit or the server is gone: no endless waiting
             lauf.protokoll.append("Modellaufruf: Zeitgrenze oder Server nicht erreichbar")
+            ausfall = ausfall or "modell"
             melde_schritt(lauf, "fehler", "Das Sprachmodell antwortet nicht rechtzeitig" if lauf.rest() <= 3 else "Das Sprachmodell ist nicht erreichbar", "fehler")
             break
         msgs.append({"role": "assistant", "content": raw})
@@ -1787,7 +1790,12 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             msgs.append({"role": "user", "content": "Die Werkzeuge helfen hier nicht weiter. Antworte jetzt direkt auf die Frage, aus deinem Wissen und dem, was belegt ist; erfinde nichts und sage, was du nicht weißt."})
             continue
         msgs.append({"role": "user", "content": "\n".join(beobachtungen) + "\nBeantwortet das schon die Frage? Dann aktion antwort; sonst ein weiteres Werkzeug, oder antworte mit dem, was belegt ist, und nenne, was fehlt."})
+    if ausfall == "abbruch" or (ausfall and not (lauf.rechnungen or lauf.funde)):  # stopped by the person, or the model gone before anything was found: the same status as the established path (contract: unavailable, nothing executed)
+        return ergebnis(MODELL_AUSFALL, "unavailable")
     return ergebnis(teilergebnis(lauf, web), "partial")
+
+
+MODELL_AUSFALL = "Das Sprachmodell hat nicht vollständig geantwortet, es wurde nichts ausgeführt. Bitte noch einmal versuchen."
 
 
 def teilergebnis(lauf: Lauf, web: bool) -> str:

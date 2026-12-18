@@ -396,12 +396,12 @@ def test_the_time_limit_is_enforced_inside_the_calls_and_an_abort_ends_the_run()
         raise TimeoutError("kein Ergebnis in der Zeit")
 
     r = K.loese(chat, "Frage", HEUTE, frist=10)
-    assert r["status"] == "partial" and seen and seen[0] <= 10 and len(seen) == 1 and any("Zeitgrenze" in p for p in r["protokoll"])
+    assert r["status"] == "unavailable" and seen and seen[0] <= 10 and len(seen) == 1 and any("Zeitgrenze" in p for p in r["protokoll"])
     seen.clear()
     assert K.loese(chat, "Frage", HEUTE, frist=2)["status"] == "partial" and not seen  # no time left: no model call at all
     stop = threading.Event()
     stop.set()
-    assert K.loese(chat, "Frage", HEUTE, abbruch=stop)["status"] == "partial" and not seen
+    assert K.loese(chat, "Frage", HEUTE, abbruch=stop)["status"] == "unavailable" and not seen  # stopped by the person: the same status as the established path (contract), never "no checked answer"
     t = K.Lauf("x", HEUTE, web_erlaubt=True)
     t.rest = lambda: 2.0
     got = []
@@ -735,7 +735,7 @@ def test_the_person_sees_only_steps_that_really_happened():
 
     schritte.clear()
     r = K.loese(tot, "Hallo", HEUTE, melde=schritte.append)
-    assert r["status"] == "partial" and schritte[-1] == {"art": "fehler", "text": "Das Sprachmodell ist nicht erreichbar", "status": "fehler"}
+    assert r["status"] == "unavailable" and r["text"] == K.MODELL_AUSFALL and schritte[-1] == {"art": "fehler", "text": "Das Sprachmodell ist nicht erreichbar", "status": "fehler"}
     assert K.loese(skript({"aktion": "antwort", "art": "wissen", "text": "Ja."}), "Hallo", HEUTE, melde=lambda x: 1 / 0)["status"] == "answered"
 
 
@@ -1952,3 +1952,20 @@ def test_ein_ergebnis_mit_langer_einheit_im_text_bleibt_gueltig():
     lauf = K.Lauf("Ich habe von 08:00 bis 18:30 gearbeitet. Wie lange war das?", HEUTE)
     lauf.daten = lauf.anfrage + "\nVon 08:00 bis 18:30 Uhr: 630 Minuten = 10 Stunden 30 Minuten"
     assert "630" in K.rechne_inline("Das sind {=630 Minuten}.", lauf) and not lauf.inline_fehler
+
+
+def test_ein_modellausfall_heisst_nicht_keine_gepruefte_antwort_aber_gerechnetes_bleibt_stehen():
+    """Integrationsfehler 18.12.2026 (vor der Umstellung des Produktwegs auf den Kern): ein toter Modellserver ergab im Kern „Dazu habe ich keine geprüfte Antwort“ (partial) statt des Ausfalls; die Anwendung
+    hätte den Ausfall nicht erkannt. Gegenbeispiel: ist vor dem Ausfall schon gerechnet, bleibt das Teilergebnis mit dem Gerechneten."""
+    schritte = iter([{"aktion": "rechne", "args": ["b", "980*1.19"]}])
+
+    def bricht_ab(msgs, schema, max_tokens, timeout=None, tools=None):
+        s = next(schritte, None)
+        if s is None:
+            raise ConnectionResetError("Verbindung abgebrochen")
+        return json.dumps({"args": [], "text": "", **s})
+
+    r = K.loese(bricht_ab, "Was kosten 980 Euro mit 19 Prozent?", HEUTE)
+    assert r["status"] == "partial" and "1.166,20" in r["text"], r["text"]
+    zeit = K.loese(lambda *a, **k: (_ for _ in ()).throw(TimeoutError("zu langsam")), "Erkläre Skonto.", HEUTE, frist=10)
+    assert zeit["status"] == "unavailable" and "keine geprüfte Antwort" not in zeit["text"]

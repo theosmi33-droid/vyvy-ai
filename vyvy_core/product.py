@@ -211,8 +211,8 @@ def _gespraech_pfad(data: Path, name: str) -> Path:
 
 
 def chat(data: Path, question: str, backend: str | None = None, allgemein: bool | None = None, gespraech: str | None = None, lernen: bool = False) -> dict:
-    """One question to the assistant. `allgemein` (or VYVY_ALLGEMEIN=1) puts the general problem solver first, as the personal lab does (vyvy_core/dialog.py: the same entry); off, the established router alone
-    answers (the release scope as it was, until the independent acceptance decides). `gespraech` names a conversation kept in the data folder (the earlier turns of that name are read, this one is added): without it
+    """One question to the assistant through the shared entry (vyvy_core/dialog.py). Without `allgemein` the product's standard way of core/produktweg.json answers (since 18.12.2026 the general problem
+    solver first, after the owner's rule and the measurement there); `allgemein=False` (or VYVY_MODUS=aus) is the established router alone, `True` the solver first. `gespraech` names a conversation kept in the data folder (the earlier turns of that name are read, this one is added): without it
     every call stands alone. `lernen` is the person's consent to the memory (a file in the data folder); without it nothing is remembered."""
     from . import acceptance as acc
     from . import dateien, dialog

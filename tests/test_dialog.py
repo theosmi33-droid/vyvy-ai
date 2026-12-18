@@ -221,3 +221,40 @@ def test_ohne_modus_gilt_der_standardweg(monkeypatch):
     monkeypatch.setenv("VYVY_MODUS", "zentral")
     z = dialog.antworte(_assistent(Scripted(lambda m, s: '{"aktion": "antwort", "args": [], "weitere": [], "art": "wissen", "text": "Skonto ist ein Preisnachlass bei schneller Zahlung."}')), acc.ANNA, "Erkläre mir Skonto.", acc.CATALOG)
     assert z.trace["modus"] == "zentral" and z.trace["kern_versucht"] is True
+
+
+def test_ein_toter_modellserver_ergibt_auf_jedem_weg_unavailable_und_feste_auskuenfte_bleiben():
+    """Vor der Umstellung auf den Kern (18.12.2026): der Kernweg meldete einen Ausfall als „keine geprüfte Antwort“. Jetzt sagen Router und Kern dasselbe, und die festen Direktwege antworten ohne Modell."""
+
+    def tot(msgs, schema=None, **k):
+        raise ConnectionRefusedError("weg")
+
+    for modus in ("aus", "zentral"):
+        text = dialog.antworte(_assistent(Scripted(tot)), acc.ANNA, "Formuliere diesen Satz höflicher: Schick mir die Zahlen heute noch.", acc.CATALOG, modus=modus)
+        assert text.status == "unavailable" and "nichts ausgeführt" in text.text, (modus, text)
+        mit_schnellweg = _assistent(Scripted(tot))
+        mit_schnellweg.fast = True  # as in the product (on by default; the test environment switches it off)
+        daten = dialog.antworte(mit_schnellweg, acc.ANNA, "Was liegt heute an?", acc.CATALOG, modus=modus)
+        assert daten.status == "answered", (modus, daten)
+
+
+def test_das_produkt_antwortet_ohne_schalter_ueber_den_kern_und_bleibt_umschaltbar(tmp_path, monkeypatch):
+    """Umstellung 18.12.2026 (Regel des Eigentümers, Messung in core/produktweg.json): ohne Angabe und ohne VYVY_ALLGEMEIN antwortet der Kern; aus schaltet zurück auf den Router allein; ohne Rückfall."""
+    cfg = json.loads(dialog.PRODUKTWEG.read_text(encoding="utf-8"))
+    assert cfg["standard_modus"] == "zentral" and cfg["rueckfall"] is False and "50281676554" in cfg["entscheidung"]["messung"]
+    for name in ("VYVY_MODUS", "VYVY_ALLGEMEIN"):
+        monkeypatch.delenv(name, raising=False)
+    text = "Skonto ist ein Preisnachlass bei schneller Zahlung."
+    chat, n = _modell(text)
+    std = product.chat(_produkt(tmp_path, monkeypatch, chat), "Erkläre mir Skonto.")
+    assert std["mode"] == "zentral" and std["general"] is True and std["text"] == text and n["kern"] == 1
+    for schalter, modus in ((("VYVY_MODUS", "aus"), "aus"), (("VYVY_ALLGEMEIN", "0"), "aus"), (("VYVY_ALLGEMEIN", "1"), "zentral")):
+        monkeypatch.setenv(*schalter)
+        chat2, n2 = _modell(text)
+        monkeypatch.setattr(product, "make_chat", lambda state, backend, data, c=chat2: (c, "Sprachmodell"))
+        r = product.chat(tmp_path, "Erkläre mir Skonto.")
+        assert r["mode"] == modus and (n2["kern"] == 0) == (modus == "aus"), (schalter, r)
+        monkeypatch.delenv(schalter[0])
+    chat3, n3 = _modell(text)
+    monkeypatch.setattr(product, "make_chat", lambda state, backend, data: (chat3, "Sprachmodell"))
+    assert product.chat(tmp_path, "Erkläre mir Skonto.", allgemein=False)["mode"] == "aus" and n3["kern"] == 0

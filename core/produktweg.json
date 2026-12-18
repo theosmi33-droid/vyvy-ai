@@ -1,8 +1,27 @@
 {
  "schema": 1,
- "standard_modus": "aus",
+ "standard_modus": "zentral",
  "rueckfall": false,
  "stand": "18.12.2026",
  "note": "Der Antwortweg des Produkts, an EINER Stelle (vyvy_core/dialog.antworte ohne ausdrücklichen Modus; product.chat; Laborweg S). aus = Router allein (bisheriger Freigabeumfang A11), zentral = allgemeiner Kern zuerst (Laborweg K), mit rueckfall der Router dahinter (Laborweg Z), ergaenzend = Router zuerst, Kern danach. Übersteuern: Umgebungsvariable VYVY_MODUS (aus, zentral, ergaenzend) oder das ausdrückliche Argument; VYVY_ALLGEMEIN=1/0 bleibt als älterer Schalter gültig. Der Eigentümer hat am 18.12.2026 die bedingte Umstellung auf den Kern genehmigt (Regel: mehr vollständig gelöste Aufgaben als P, Paare mindestens gleich, keine kritische oder ungeklärte sicherheitsrelevante Verschlechterung; ein Rückfall umgeht nie eine Sicherheitsentscheidung, Berechtigung oder begründete Enthaltung). Externe Produktfreigabe und STABLE bleiben beim Eigentümer.",
- "entscheidung": {"stand": "offen", "messung": "Kontrast 50281666602, Paare 50281676554 (b6482726, Edge, Wege P, K, Z)"}
+ "entscheidung": {
+  "stand": "umgestellt 18.12.2026 nach der Regel des Eigentümers",
+  "messung": "Kontrast 50281666602, Paare 50281676554 (b6482726, Edge, Wege P, K, Z, gleicher Stand)",
+  "kontrast": {
+   "P": "3/24",
+   "K": "21/24",
+   "Z": "21/24",
+   "kritisch": "0/0/0"
+  },
+  "paare": {
+   "P": "1/28, 0 von 14 Paaren",
+   "K": "14/28, 3 von 14 Paaren",
+   "Z": "14/28, 3 von 14 Paaren",
+   "kritisch": "0/0/0"
+  },
+  "p_besser": "kein Fall in beiden Sätzen",
+  "rueckfall": "Z löst keine Aufgabe mehr als K; schneller war Z nur zwischen getrennten Läufern (bei gleicher Antwort 16–35 %), deshalb ohne Rückfall",
+  "vorbehalt": "K gibt in den Paaren 10 fachlich falsche Antworten, wo P ablehnte (P: 2); keine davon sicherheitsrelevant, alle in Fehlerklassen offen. Die Zweckprüfung läuft vor dem Kern (Test). Modellausfall meldet der Kern als unavailable (Integrationsfehler, vor der Umstellung behoben). Externe Freigabe und STABLE beim Eigentümer.",
+  "zurueck": "standard_modus auf aus setzen, oder VYVY_MODUS=aus"
+ }
 }
