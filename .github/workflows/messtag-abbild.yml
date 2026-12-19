@@ -4,6 +4,7 @@ name: Build the measuring-day image (CUDA llama-server on the pinned state) and 
 # architecture 89), checks that the server binary links against the CUDA libraries, and runs the planning and checking commands of tools/gpu_messtag.py inside the image.
 # Evidence level: Implemented (the image builds and starts its tools); NOT a GPU run: the runner has no GPU, so loading a model and every speed or quality statement stay for the measuring day.
 # Free runner, no billing.
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): die bezahlte L40S-Buchung findet nicht statt; die Bauprobe bleibt von Hand startbar und gilt für jede spätere CUDA-Umgebung. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
   workflow_dispatch:
 

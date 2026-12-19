@@ -4,12 +4,8 @@ name: Router collect – start the collection of finished Kaggle kernels of the 
 # router-gguf) is started and the entry becomes `done`; a kernel that ended with an error or was cancelled makes the entry `failed` (the reason stays in the plan). The collection then starts the qualification
 # (router-cascade.yml) by itself. Triggers: every 30 minutes, the completion of other scheduled workflows, by hand; each does the same idempotent thing and costs seconds when nothing is dispatched (the Kaggle package
 # is only installed when there is a candidate). Runs in the environment `kaggle` (the Kaggle secrets exist only there).
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): keine automatischen Auslöser mehr; Kaggle nur manuell. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
-  schedule:
-    - cron: "*/30 * * * *"
-  workflow_run:
-    workflows: [Heartbeat, Upstream history, Collect, Research controller, Loop watch]
-    types: [completed]
   workflow_dispatch:
 
 permissions:

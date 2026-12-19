@@ -3,6 +3,7 @@ name: Edge on Windows with 8 GB under office mixed load (measurement, nothing is
 # tools/windows_mixload.py (owner's order 18.12.2026, P0): Windows idle, browser with 10 tabs and an office stand-in, the Vyvy surface stand-in, the loaded frozen Edge model, conversation, PDF and table,
 # a filled context and continuous office operation; machine memory, commit charge, paging counters, Vyvy processes, time to first token and decode speed per second. The memory above 8 GiB is locked
 # away by a separate process; whether that worked is in the report. A cloud runner, not a Windows 11 desktop and not the owner's hardware; the release gates stay what decides.
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): lokale Windows-/Edge-Linie (4/8-GB-Speicher, Windows-Paket, 30 t/s auf CPU) wird nicht weiterverfolgt; der Lauf bleibt von Hand startbar, die Messwerte gelten nur als Vergleichsbasis. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
   workflow_dispatch:
     inputs:

@@ -10,12 +10,8 @@ name: Collect
 # minutes and starts the next Collect run; when nothing runs, the chain ends.
 # Train starts Collect right after it starts a kernel, and a push to Collect
 # itself starts it too. The schedule stays as a backup.
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): kein Zeitplan, kein Push-Auslöser mehr; Kaggle läuft nur manuell. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
-  schedule:
-    - cron: "7,27,47 * * * *"
-  push:
-    branches: [main]
-    paths: [".github/workflows/collect.yml", "tools/collect.py"]
   workflow_dispatch:
 
 permissions:

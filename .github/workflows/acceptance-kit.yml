@@ -3,6 +3,7 @@ name: Acceptance kit for real office machines (programs of the profile runtime, 
 # Builds llama-server and llama-bench at the pinned commit of the operating profiles on Windows, Linux and macOS and packs them with the product code that tools/office_acceptance.py needs into one zip per system
 # (tools/build_acceptance_kit.py). The zip holds NO model file and no access data: the model file comes from the owner's private archive. The artifact is public like any build artifact; it contains programs and
 # product code only (the preflight check weights_upload keeps weights out). Free runners, no billing.
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): lokale Windows-/Edge-Linie (4/8-GB-Speicher, Windows-Paket, 30 t/s auf CPU) wird nicht weiterverfolgt; der Lauf bleibt von Hand startbar, die Messwerte gelten nur als Vergleichsbasis. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
   workflow_dispatch:
 

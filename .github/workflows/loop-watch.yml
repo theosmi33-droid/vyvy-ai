@@ -6,10 +6,8 @@ name: Loop watch
 # chain ends no run at all). Once a week it also signs in to Kaggle and Colab and
 # writes the weekly report. Findings become issues "Loop health: <key>"
 # (tools/loop_health.py), closed again when the check passes. It starts no GPU.
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): kein Zeitplan; die Anmeldungsprüfung für Kaggle und Colab läuft nicht mehr automatisch. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
-  schedule:
-    - cron: "41 * * * *"   # health
-    - cron: "5 6 * * 1"    # Monday: sign-ins and weekly report
   workflow_dispatch:
     inputs:
       weekly:

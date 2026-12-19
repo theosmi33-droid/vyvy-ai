@@ -4,9 +4,8 @@ name: Upstream history
 # persistent cursor per repository, a request budget, backoff and deduplication. Each run continues where the last one stopped and writes the coverage report. Foreign text is data: only titles, dates,
 # labels and short excerpts of relevant items are stored; nothing foreign is executed, and no secret is used (the repository token reads public data).
 # It is started by the Heartbeat chain (no session needed), by hand, and by a schedule as a backup.
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): kein Zeitplan; der Import schrieb nur Zustands-Commits. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
-  schedule:
-    - cron: "41 */6 * * *"
   workflow_dispatch:
     inputs:
       max_requests:

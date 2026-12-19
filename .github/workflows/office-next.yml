@@ -4,6 +4,7 @@ name: Office next
 # research/office_queue_state.json and committed BEFORE anything is dispatched (the pattern of the research controller); a run is assigned to its entry by workflow and time; a failed run is retried after a
 # back-off and within a limit of attempts; only allow-listed workflows and inputs matching their patterns are ever dispatched. Started by: the Heartbeat (every 3 hours), the end of an evaluation run, a push
 # that changes the queue, and by hand. It changes no code and approves nothing; what it may start is decided by the queue file on main.
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): der Herzschlag ruft diese Spur nicht mehr auf; sie läuft nur noch nach einem von Hand gestarteten Bewertungslauf oder einer Änderung der Warteschlange und schrieb nur Zustands-Commits der eingefrorenen lokalen Linie. Wiederaufnahme: Herzschlag aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
   workflow_run:
     workflows: ["Office competence per quantisation (CPU)", "Model comparison A to D (one machine)", "Quantize Qwen3.5 (own pipeline)", "Product start path with a real model (Linux runner)"]

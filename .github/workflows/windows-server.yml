@@ -4,6 +4,7 @@ name: Windows – real start of llama-server.exe in a job object (resource and l
 # llama-server.exe of the llama.cpp release b13171 (SHA-256 from the release record, verified before use) with the official granite-4.0-350m Q4_K_M GGUF (pinned revision) is started, put into a job object with a
 # memory limit and KILL_ON_JOB_CLOSE, asked one question, its job peak read back, and the job closed: the server must end. A job object is a resource and lifetime guard, NOT a sandbox. Nothing is installed
 # into the product; no secret is used.
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): lokale Windows-/Edge-Linie (4/8-GB-Speicher, Windows-Paket, 30 t/s auf CPU) wird nicht weiterverfolgt; der Lauf bleibt von Hand startbar, die Messwerte gelten nur als Vergleichsbasis. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
   workflow_dispatch:
     inputs:

@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "stand": "19.12.2026",
- "status": "Messtag-Paket (Eigentümer 19.12.2026): L40S, Paris, stundenweise; nur synthetische Daten",
+ "status": "AUSGESETZT (Eigentümer 19.12.2026, No Billing): die bezahlte L40S-Buchung findet nicht statt; das Paket bleibt für jede spätere freigegebene GPU-Umgebung gültig. Ursprünglich: L40S, Paris, stundenweise; nur synthetische Daten",
  "instanz": {
   "anbieter": "Scaleway",
   "typ": "L40S-1-48G",

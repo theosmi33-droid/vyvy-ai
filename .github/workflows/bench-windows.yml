@@ -11,6 +11,7 @@ name: Bench Windows
 # CPU index starts again at 0.3.18). It is built once from source with MSVC, as on the
 # other runners pinned to 0.3.16, and the wheel is cached; a cache miss costs about
 # 15 to 25 runner minutes, free on a public repository.
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): lokale Windows-/Edge-Linie (4/8-GB-Speicher, Windows-Paket, 30 t/s auf CPU) wird nicht weiterverfolgt; der Lauf bleibt von Hand startbar, die Messwerte gelten nur als Vergleichsbasis. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
   workflow_dispatch:
   workflow_run:

@@ -7,9 +7,8 @@ name: Heartbeat
 # starts the next heartbeat. A new heartbeat cancels a waiting one, so there is
 # only ever one chain. A push to this file, or a start by hand, revives a chain
 # that broke. Waiting costs nothing: Actions minutes are free for public repos.
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): die Bot-Kette (Forschungsregler, Upstream-Historie, Büro-Warteschlange) erzeugt nur Zustands-Commits; der Job startet nichts mehr und ruft sich nicht mehr selbst auf. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
-  schedule:
-    - cron: "17 */6 * * *"  # backup only; never ran so far
   push:
     branches: [main]
     paths: [".github/workflows/heartbeat.yml"]
@@ -30,6 +29,7 @@ concurrency:
 
 jobs:
   beat:
+    if: ${{ false }}  # PAUSIERT, siehe Kopf der Datei
     runs-on: ubuntu-latest
     timeout-minutes: 300
     env:

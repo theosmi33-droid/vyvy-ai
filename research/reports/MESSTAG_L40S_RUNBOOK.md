@@ -1,3 +1,5 @@
+> **AUSGESETZT (Eigentümer 19.12.2026, No Billing).** Die bezahlte L40S-Buchung findet nicht statt; kein Messtag, keine Instanz. Dieses Runbook bleibt für jede spätere freigegebene GPU-Umgebung gültig. Der Qualitätsvergleich läuft stattdessen manuell und rein synthetisch auf kostenlosen GPUs (`tools/kaggle/`, Nachweisstand „Echtes Modell, Kaggle synthetisch“; ersetzt C06–C09 nicht).
+
 # Messtag auf der EU-GPU-Instanz (Scaleway L40S, Paris): Ablauf
 
 Stand 19.12.2026. Auftrag: Eigentümerentscheidung 19.12.2026 (erste GPU-Instanz, nur synthetische Daten, danach sofort löschen). Der Eigentümer prüft den aktuellen Preis und bucht selbst auf scaleway.com. Dieses Dokument legt fest, was danach geschieht, damit keine Instanzstunde für Einrichtung oder Tippfehler verloren geht.

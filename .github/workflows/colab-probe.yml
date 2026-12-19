@@ -5,6 +5,7 @@ name: Colab probe
 # secret COLAB_ADC (environment "colab", main only). "auth" only signs in and
 # lists the account's Colab machines; "gpu" also starts a T4, checks CUDA and
 # 4-bit bitsandbytes, and releases the machine again (colab run).
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): ZERO_COST_POLICY verbietet die Fernsteuerung kostenloser Notebooks (Colab); der Job ist abgeschaltet. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
   workflow_dispatch:
     inputs:
@@ -23,6 +24,7 @@ concurrency:
 
 jobs:
   probe:
+    if: ${{ false }}  # PAUSIERT, siehe Kopf der Datei
     runs-on: ubuntu-latest
     timeout-minutes: 30
     environment: colab

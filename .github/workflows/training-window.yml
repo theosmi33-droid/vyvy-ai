@@ -7,15 +7,8 @@ name: Training window – start the planned Kaggle training once the weekly quot
 #   2 start      the next due entry (one per trigger); the entry is marked `dispatched` and the plan is pushed BEFORE the target workflow starts, so that a second trigger cannot start it again
 # The runs are serialised (concurrency group); the target workflow checks the quota on its own and stops when it is not enough. Only workflows and inputs of a short allow list are accepted. This workflow starts
 # nothing else, holds no Kaggle secret, and does not touch research/control.json (the switch of the owner for the permanent research lane).
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): keine automatischen Auslöser mehr; Kaggle nur manuell. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
-  schedule:
-    - cron: "20 0 * * 6"
-    - cron: "50 0 * * 6"
-    - cron: "20 4 * * 6"
-    - cron: "*/20 0-12 * * 6"
-  workflow_run:
-    workflows: [Heartbeat, Upstream history, Collect, Research controller, Loop watch]
-    types: [completed]
   workflow_dispatch:
 
 permissions:

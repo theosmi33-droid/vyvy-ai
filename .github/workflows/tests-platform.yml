@@ -6,6 +6,7 @@ name: Tests on other platforms and with the product dependencies the public test
 #   platform   Windows and macOS (hosted runners, free for a public repository): the process isolation and the failsafe tests
 # Not a required check, not part of the release gate: a first run shows what is red on a platform; a failing job is a finding, not a blocker of other work. The host tests (class host_blocked) cannot
 # run here: they need the real host test instance. Nothing here writes to the repository.
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): lokale Windows-/Edge-Linie (4/8-GB-Speicher, Windows-Paket, 30 t/s auf CPU) wird nicht weiterverfolgt; der Lauf bleibt von Hand startbar, die Messwerte gelten nur als Vergleichsbasis. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
   workflow_dispatch:
 

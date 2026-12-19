@@ -3,6 +3,7 @@ name: Product lifecycle on every free platform – install, first question, upda
 # tools/lifecycle_check.py: the consumer package is built, installed into a FRESH folder with its own environment, set up, asked, restarted, updated, rolled back, damaged and diagnosed, uninstalled with and
 # without the data, and removed; every step runs the installed program in its own process. The model is a stand-in (a tiny file signed with a throw-away test signature): the mechanics are real on the
 # system, the model is not. Result: CLOUD_VERIFIED for the mechanics, SIMULATED for the model; never a real-hardware or product release. Free hosted runners, no cost, no credentials.
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): lokale Windows-/Edge-Linie (4/8-GB-Speicher, Windows-Paket, 30 t/s auf CPU) wird nicht weiterverfolgt; der Lauf bleibt von Hand startbar, die Messwerte gelten nur als Vergleichsbasis. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
   workflow_dispatch:
 

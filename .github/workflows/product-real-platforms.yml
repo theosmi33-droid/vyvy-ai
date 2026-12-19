@@ -4,6 +4,7 @@ name: Real frozen model on Windows, macOS (Apple Silicon, Intel) and Linux ARM �
 # start), the real model server is started by the product start path, a person's first chat runs through vyvy_core/product.py, the server is stopped and started again. The start check of the profile for the system
 # is run and REPORTED; the start is made anyway so that the measurement exists, and the report says so (`start_check_overridden`). Result: CLOUD_VERIFIED_WITH_OVERRIDE on hosted runners, never a release of the profile
 # on that system and never real hardware. Free runners, no cost, no secret, no weights published (the artifact of the report holds numbers and a log).
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): lokale Windows-/Edge-Linie (4/8-GB-Speicher, Windows-Paket, 30 t/s auf CPU) wird nicht weiterverfolgt; der Lauf bleibt von Hand startbar, die Messwerte gelten nur als Vergleichsbasis. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
   workflow_dispatch:
     inputs:

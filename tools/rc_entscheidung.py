@@ -38,7 +38,7 @@ def erzeuge(register: dict) -> str:
            "Die Frist senkt keine Anforderung. BEREIT verlangt für jedes Kriterium VERIFIED (Nachweis in der Datei, gemessene Läufe, keine offene Lücke). Die Freigabe selbst bleibt beim Eigentümer; die unabhängige Abnahme steht aus.", "",
            "| Nr. | Kriterium | Status | Was fehlt (Register) | Wer entsperrt |", "|---|---|---|---|---|"]
     for i in register["items"]:
-        out.append(f"| {nr(i)} | {i['requirement']} | {i['status']} | {kurz(i.get('next') or i.get('gap'))} | {i.get('owner') or i.get('unlocks', '–')} |")
+        out.append(f"| {nr(i)} | {i['requirement']} | {i['status']}{' (wartet auf ' + i['wartet_auf'] + ')' if i.get('wartet_auf') else ''} | {kurz(i.get('next') or i.get('gap'))} | {i.get('owner') or i.get('unlocks', '–')} |")
     nur_eigentuemer = [i for i in register["items"] if i["status"] != "VERIFIED" and re.search(r"Eigentümer|Qualitätsauditor|Auditor|Partneranwendung", i.get("owner") or i.get("unlocks", "")) and not re.search(r"Session", i.get("owner") or i.get("unlocks", ""))]
     out += ["", f"Nur durch Eigentümer, Auditor oder Partneranwendung zu entsperren (keine Session-Arbeit möglich): {', '.join(nr(i) for i in nur_eigentuemer) or '–'}.",
             f"Offene Umfänge laut Register: {len(register.get('rc_scope_open', []))} (`rc_scope_open`)."]

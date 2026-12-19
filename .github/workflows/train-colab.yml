@@ -11,11 +11,8 @@ name: Train on Colab
 # or cancelled run does not keep a GPU. A failure is reported as an issue
 # ("Colab training failed: …"); Collect retries it once.
 # Runs in the environment "colab" (main only); needs COLAB_ADC.
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): ZERO_COST_POLICY verbietet die Fernsteuerung kostenloser Notebooks (Colab); der Job ist abgeschaltet. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
-  push:
-    branches: [main]
-    paths: ["data/train/**", "training/**", "tools/kaggle_job.py", "tools/plan_train.py",
-            ".github/workflows/train-colab.yml"]
   workflow_dispatch:
     inputs:
       base:
@@ -40,6 +37,7 @@ concurrency:
 
 jobs:
   train:
+    if: ${{ false }}  # PAUSIERT, siehe Kopf der Datei
     runs-on: ubuntu-latest
     # 60 min training budget, model download and install, export and GGUF conversion.
     timeout-minutes: 200  # 11.11.2026: 140 of 150 minutes were used (122 min training, 7270 sentences)

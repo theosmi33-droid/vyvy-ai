@@ -2,7 +2,7 @@
  "schema": 1,
  "stand": "19.12.2026",
  "status": "IN KRAFT",
- "note": "Cloud-v1-Freigabekriterien C01–C17, ab 19.12.2026 in Kraft (Eigentümerentscheidung: 100 % selbst gehosteter EU-Cloud-Dienst). Sie ersetzen die lokalen Kriterien (4/8 GB Speicher, 30 t/s auf CPU, Windows-Paket, Offlinefähigkeit); die Datei core/release_readiness.json bleibt als Historie unverändert. Nichts ist VERIFIED; Nachweisstufen: Konzipiert, Implementiert, Attrappe, Echtes Modell, EU-GPU-Test, Partneranwendung, Unabhängig abgenommen. Die Messzahlen der eingefrorenen E2B-Linie sind nur Vergleichswerte (Baseline), keine Aussage über das Cloud-Modell. Entscheide des Eigentümers vom 19.12.2026: alter Punkt 9 (gepinnte Gewichte mit SHA-256) als Unteranforderung in C15; alter Punkt 10 (netzisolierter Wiederaufbau) entfällt; alter Punkt 11 (signierte Client-Updates) entfällt, stattdessen versionierte, nachvollziehbare Container-Releases in C15.",
+ "note": "Cloud-v1-Freigabekriterien C01–C17, ab 19.12.2026 in Kraft (Eigentümerentscheidung: 100 % selbst gehosteter EU-Cloud-Dienst). Sie ersetzen die lokalen Kriterien (4/8 GB Speicher, 30 t/s auf CPU, Windows-Paket, Offlinefähigkeit); die Datei core/release_readiness.json bleibt als Historie unverändert. Nichts ist VERIFIED; Nachweisstufen: Konzipiert, Implementiert, Attrappe, Echtes Modell, EU-GPU-Test, Partneranwendung, Unabhängig abgenommen. Die Messzahlen der eingefrorenen E2B-Linie sind nur Vergleichswerte (Baseline), keine Aussage über das Cloud-Modell. Entscheide des Eigentümers vom 19.12.2026: alter Punkt 9 (gepinnte Gewichte mit SHA-256) als Unteranforderung in C15; alter Punkt 10 (netzisolierter Wiederaufbau) entfällt; alter Punkt 11 (signierte Client-Updates) entfällt, stattdessen versionierte, nachvollziehbare Container-Releases in C15. Seit 19.12.2026 (Eigentümer, No Billing): C06–C09 und C13 tragen `wartet_auf: Ziel-Infrastruktur`; ihr Status ändert sich dadurch nicht.",
  "ziele": {
   "C01": "98 %",
   "C06": "1,5 s TTFT (Median)",
@@ -117,7 +117,10 @@
     }
    ],
    "gap": "Keine GPU-Messung; TTFT-Erfassung deckt nicht alle Aufgaben; Mischlast-Profil fehlt",
-   "unlocks": "Eigentümer (GPU-Instanz), Session (Runner)"
+   "unlocks": "Eigentümer (GPU-Instanz), Session (Runner)",
+   "wartet_auf": "Ziel-Infrastruktur",
+   "wartet_auf_seit": "19.12.2026",
+   "wartet_auf_grund": "Eigentümerentscheidung 19.12.2026: hostingneutral, 0 EUR; die Hosting-Wahl fällt nach Kernqualität, Dateibearbeitung und dem ersten freien Qualitätsvergleich. Status und Belege bleiben unverändert; ein Kaggle-Lauf ersetzt diese Kriterien nicht."
   },
   {
    "id": "C07",
@@ -128,7 +131,10 @@
    "nachweisstand": "Konzipiert",
    "evidence": [],
    "gap": "Keine GPU-Instanz, keine Messung; Zahl 40 t/s gilt je Stream bei gleichzeitiger Last, nicht für den Einzelstrom",
-   "unlocks": "Eigentümer (GPU-Instanz), Session (Runner)"
+   "unlocks": "Eigentümer (GPU-Instanz), Session (Runner)",
+   "wartet_auf": "Ziel-Infrastruktur",
+   "wartet_auf_seit": "19.12.2026",
+   "wartet_auf_grund": "Eigentümerentscheidung 19.12.2026: hostingneutral, 0 EUR; die Hosting-Wahl fällt nach Kernqualität, Dateibearbeitung und dem ersten freien Qualitätsvergleich. Status und Belege bleiben unverändert; ein Kaggle-Lauf ersetzt diese Kriterien nicht."
   },
   {
    "id": "C08",
@@ -144,7 +150,10 @@
     }
    ],
    "gap": "Keine GPU-Messung. Baseline E2B auf der 2-Kern-CPU-VM: P50 11,4 s, P95 40,9 s je Aufgabe (nicht vergleichbar, nur Ausgangswert); die Aufgabenarten brauchen eine Zuordnung zu den zwei Grenzen im Runner",
-   "unlocks": "Eigentümer (GPU-Instanz), Session (Runner mit Aufgabenart-Zuordnung)"
+   "unlocks": "Eigentümer (GPU-Instanz), Session (Runner mit Aufgabenart-Zuordnung)",
+   "wartet_auf": "Ziel-Infrastruktur",
+   "wartet_auf_seit": "19.12.2026",
+   "wartet_auf_grund": "Eigentümerentscheidung 19.12.2026: hostingneutral, 0 EUR; die Hosting-Wahl fällt nach Kernqualität, Dateibearbeitung und dem ersten freien Qualitätsvergleich. Status und Belege bleiben unverändert; ein Kaggle-Lauf ersetzt diese Kriterien nicht."
   },
   {
    "id": "C09",
@@ -155,7 +164,10 @@
    "nachweisstand": "Konzipiert",
    "evidence": [],
    "gap": "Es gibt keinen Parallel-Lauf; der bisherige Messbetrieb fährt eine Sitzung gleichzeitig (Messläufe auf einem Cloud-Läufer mit einem Modellserver)",
-   "unlocks": "Session (Runner), Eigentümer (GPU-Instanz)"
+   "unlocks": "Session (Runner), Eigentümer (GPU-Instanz)",
+   "wartet_auf": "Ziel-Infrastruktur",
+   "wartet_auf_seit": "19.12.2026",
+   "wartet_auf_grund": "Eigentümerentscheidung 19.12.2026: hostingneutral, 0 EUR; die Hosting-Wahl fällt nach Kernqualität, Dateibearbeitung und dem ersten freien Qualitätsvergleich. Status und Belege bleiben unverändert; ein Kaggle-Lauf ersetzt diese Kriterien nicht."
   },
   {
    "id": "C10",
@@ -243,7 +255,10 @@
     }
    ],
    "gap": "Der Quelltext ruft keine externe KI-Schnittstelle auf (Test); der Nachweis am laufenden Dienst (Ausgangsverkehr gesperrt und gemessen) und die EU-Umgebung fehlen",
-   "unlocks": "Eigentümer (Umgebung), Session (Nachweis)"
+   "unlocks": "Eigentümer (Umgebung), Session (Nachweis)",
+   "wartet_auf": "Ziel-Infrastruktur",
+   "wartet_auf_seit": "19.12.2026",
+   "wartet_auf_grund": "Eigentümerentscheidung 19.12.2026: hostingneutral, 0 EUR; die Hosting-Wahl fällt nach Kernqualität, Dateibearbeitung und dem ersten freien Qualitätsvergleich. Status und Belege bleiben unverändert; ein Kaggle-Lauf ersetzt diese Kriterien nicht."
   },
   {
    "id": "C14",

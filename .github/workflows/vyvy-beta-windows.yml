@@ -5,6 +5,7 @@ name: Vyvy beta for Windows (build of the package, self-test on a Windows runner
 # the start file with a double click) and tests it on windows-latest: unit tests, the start path with the REAL llama-server.exe and a small official model (the frozen model lives in the private archive and
 # is not available here; the product code has no exception, the test uses a copy of the profile with the size and SHA-256 of the small model), the double-click file up to the question for the model file.
 # The package holds no model file and no credential. The artifact is a package of open software (llama.cpp MIT, Python PSF, libraries), not weights.
+# PAUSIERT (Eigentümerentscheidung 19.12.2026, No Billing): lokale Windows-/Edge-Linie (4/8-GB-Speicher, Windows-Paket, 30 t/s auf CPU) wird nicht weiterverfolgt; der Lauf bleibt von Hand startbar, die Messwerte gelten nur als Vergleichsbasis. Wiederaufnahme: Auslöser und Schalter aus der Git-Historie dieser Datei zurückholen (git log -p), nichts wurde gelöscht.
 on:
   workflow_dispatch:
     inputs:

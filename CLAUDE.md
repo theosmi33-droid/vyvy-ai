@@ -1,6 +1,6 @@
 # Vyvy AI – Einstieg für jede Session in diesem Repository
 
-Vyvy AI ist die lokale deutsche Sprachschicht einer Büroanwendung. Ziel: interner Release Candidate am 31.12.2026; Produktfertigstellung geht vor Nebenforschung. Nichts gilt als freigegeben ohne den Eigentümer.
+Vyvy AI ist die deutsche Sprachschicht einer Büroanwendung: seit 19.12.2026 hostingneutral, 0 EUR (`core/release_readiness_cloud_v1.json`). Nichts gilt als freigegeben ohne den Eigentümer.
 
 ## Start (Neustart, Weckruf, Kontextkomprimierung: immer dieselben Schritte, nie aus dem Chatverlauf)
 1. `git pull --ff-only origin main`.
@@ -22,7 +22,7 @@ Nicht beim Start lesen: `research/DECISIONS.md` (historisches Buch, neueste zuer
 | Karte des Repositories | `docs/REPO_MAP.md` |
 
 ## Verbindlich
-- Die Modellbasis ist bis zum Release Candidate eingefroren (Registry). Wechsel, Produktfreigabe und STABLE entscheidet nur der Eigentümer.
+- Modell-Freeze gegenstandslos (`freeze.superseded`), Edge-/Windows-Linie und Bot-Kette pausiert. Hosting, Modellwechsel, Freigabe, STABLE: nur der Eigentümer. GPU nur kostenlos, von Hand.
 - Beendet und nicht wieder aufnehmen: MicroMoE und Qwen2.5-Training, Qwen4 (archiviert, `research/archive/qwen4/README.md`), LiteRT-LM als Laufzeit, breite Modellsuche. Der Forschungsregler `stop` in `research/control.json` bleibt gesetzt; nur der Eigentümer ändert ihn.
 - Nur kostenlose Cloud, 0 € zusätzlich, nichts lokal berechnen, keine Kundendaten in der Cloud, keine Umgehung von Anbieterbedingungen, Kontingenten, Sperren oder Holdouts.
 - Gewichte nie in Git und nie als öffentliches Artefakt, Cache oder Release; die eingefrorene Datei entsteht je Auftrag über `.github/actions/frozen-weights`.

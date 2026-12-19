@@ -41,6 +41,8 @@ Die aktuelle Linie: modellunabhängiger Kern, eingefrorene Modellbasis bis zum i
 
 ## Arbeitsabläufe (`.github/workflows/`)
 
+**Pausiert seit 19.12.2026 (No Billing):** Bot-Kette, beide Colab-Läufe, Windows-/Edge-Linie; Kopfzeile `PAUSIERT` mit Weg zurück, nichts gelöscht (`tests/test_pausiert.py`).
+
 ### aktuell
 `tests.yml` · `model-qualify.yml` · `vyvy-quantize.yml` · `vyvy-adapter-train.yml` · `vyvy-adapter-result.yml` · `vyvy-adapter-gguf.yml` · `vyvy-adapter-ab.yml` · `vyvy-beta-windows.yml` · `product-check.yml` · `runtime-fault-injection.yml` · `acceptance.yml` · `quant-office.yml` · `office-next.yml` · `office-evaluate.yml` · `protected-data.yml` · `heartbeat.yml` · `upstream-history.yml` · `main-red-alert.yml`
 

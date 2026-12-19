@@ -1,3 +1,5 @@
+> **ÜBERHOLT (19.12.2026, Abend).** Diese Vorlage rahmt Edge auf dem Windows-PC des Eigentümers und das 30-t/s-CPU-Kriterium; beides ist durch Cloud-v1 (`core/release_readiness_cloud_v1.json`) und den Entscheid „hostingneutral, 0 EUR“ ersetzt. Die Zahlen unten bleiben als Vergleichsbasis (E2B-Baseline) gültig; die Entscheidungen in Abschnitt 5 stehen nicht mehr an.
+
 # Entscheidungsvorlage 01.01.2027 (eine Seite)
 
 Stand: 19.12.2026, Code fa82f60a. Kennzeichnung je Aussage: **[G]** gemessen, **[R]** rechnerisch abgeleitet, **[E]** Einschätzung. Cloud-Läufer, keine Zielhardware, kein Windows-Nachweis, keine unabhängige Abnahme.
