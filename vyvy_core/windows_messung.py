@@ -19,7 +19,6 @@ import statistics as st
 import subprocess
 import sys
 import time
-import urllib.request
 from pathlib import Path
 
 from . import hardware, product
@@ -29,6 +28,7 @@ from .windows_start import (
     Abbruch,
     Einzelinstanz,
     hochfahren,
+    lokale_anfrage,
     modell_bereitstellen,
     offline_waechter,
     profil_id,
@@ -51,12 +51,9 @@ ERZEUGEN = "Schreibe eine freundliche, professionelle Angebotsmail an Frau Brand
 
 
 def _post(url: str, nachrichten: list[dict], max_tokens: int) -> dict:
-    """Eine Chat-Anfrage an den eigenen Server ohne Zwischenspeicher des Prompts: Antwort, die Zeitangaben des Servers und die gemessene Dauer."""
-    body = json.dumps({"messages": nachrichten, "max_tokens": max_tokens, "temperature": 0, "cache_prompt": False, "chat_template_kwargs": {"enable_thinking": False}}).encode()
-    req = urllib.request.Request(url + "/v1/chat/completions", data=body, headers={"Content-Type": "application/json"})
+    """Eine Chat-Anfrage an den eigenen Server ohne Zwischenspeicher des Prompts (über `windows_start.lokale_anfrage`, die einzige Stelle mit Verbindung): Antwort, Zeitangaben des Servers, gemessene Dauer."""
     t0 = time.monotonic()
-    with urllib.request.urlopen(req, timeout=600) as r:  # noqa: S310  (nur 127.0.0.1)
-        antwort = json.loads(r.read())
+    antwort = lokale_anfrage(url, nachrichten, max_tokens, {"cache_prompt": False}, timeout=600)
     dauer = time.monotonic() - t0
     timings = antwort.get("timings") or {}
     usage = antwort.get("usage") or {}

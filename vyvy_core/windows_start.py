@@ -368,14 +368,19 @@ def modellaufrufe(data: Path) -> int:
     return _serverlog(data).count("processing task")
 
 
-def direkte_antwort(url: str, text: str = "Antworte mit einem kurzen deutschen Satz: Wie heißt die Hauptstadt von Frankreich?") -> str:
-    """Eine einzelne Chat-Anfrage an den lokalen Server, ohne den Kern des Produkts: nur die Frage, ob das Modell technisch antwortet."""
+def lokale_anfrage(url: str, nachrichten: list[dict], max_tokens: int = 32, zusatz: dict | None = None, timeout: float = 300) -> dict:
+    """Eine einzelne Chat-Anfrage an den lokalen Server (nur 127.0.0.1), ohne den Kern des Produkts; gibt die ganze Antwort des Servers zurück. Die einzige Stelle dieses Moduls, die den lokalen Server anspricht."""
     import urllib.request
 
-    body = json.dumps({"messages": [{"role": "user", "content": text}], "max_tokens": 32, "temperature": 0, "chat_template_kwargs": {"enable_thinking": False}}).encode()
+    body = json.dumps({"messages": nachrichten, "max_tokens": max_tokens, "temperature": 0, "chat_template_kwargs": {"enable_thinking": False}, **(zusatz or {})}).encode()
     req = urllib.request.Request(url + "/v1/chat/completions", data=body, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=300) as r:  # noqa: S310  (nur 127.0.0.1)
-        return str(json.loads(r.read())["choices"][0]["message"].get("content") or "")
+    with urllib.request.urlopen(req, timeout=timeout) as r:  # noqa: S310  (nur 127.0.0.1)
+        return json.loads(r.read())
+
+
+def direkte_antwort(url: str, text: str = "Antworte mit einem kurzen deutschen Satz: Wie heißt die Hauptstadt von Frankreich?") -> str:
+    """Eine einzelne Chat-Anfrage an den lokalen Server, ohne den Kern des Produkts: nur die Frage, ob das Modell technisch antwortet."""
+    return str(lokale_anfrage(url, [{"role": "user", "content": text}], 32)["choices"][0]["message"].get("content") or "")
 
 
 def pruefen(profil: dict, server: Path, modell: Path, data: Path, frage: str = "Wie viel sind 15 Prozent von 200 Euro?", erwartet: str = "30", schreibe=print, warte_s: float = 600.0, runtime_kwargs: dict | None = None) -> dict:
