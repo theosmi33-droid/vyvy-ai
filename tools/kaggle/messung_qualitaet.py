@@ -187,6 +187,14 @@ def bericht(doc: dict, commit: str) -> str:
           "Grenzen: Entwicklungssätze, keine Abnahme (`buero-v1` bleibt beim Auditor); die E2B-Basis stammt aus einem früheren Stand des Kerns und ist nur dann ein fairer Vergleich, wenn derselbe Commit auch mit E2B gemessen wurde "
           "(Quelle der Basis steht im Plan). Zeiten dieser GPU gelten nicht für die Zielinstanz: C06 bis C09 bleiben „wartet auf Ziel-Infrastruktur“.",
           "", "Nur synthetische Daten. Das Notebook privat lassen; die Ergebnisdateien abholen und das Notebook danach nicht veröffentlichen."]
+    if doc.get("weitere_wege"):  # derselbe Server, dasselbe Modell: der Produktkern gegen das rohe Modell und den nativen Funktionsaufruf
+        def zeile(weg: str, saetze: dict, gesamt: dict) -> str:
+            je = ", ".join(f"{s} {v['bestanden']}/{v['von']}" for s, v in saetze.items() if "bestanden" in v)
+            return f"| {weg} | {gesamt['bestanden']}/{gesamt['von']} | {je} |"
+
+        wege = ["", "Derselbe Server, dasselbe Modell, mehrere Wege (S Produktkern mit allen Haken, R rohes Modell ohne Kern, N Kern mit nativem Funktionsaufruf):", "", "| Weg | Ergebnis | je Satz |", "|---|---|---|",
+                zeile(doc.get("weg", "S"), doc["saetze"], doc["gesamt"]), *[zeile(w, d["saetze"], d["gesamt"]) for w, d in doc["weitere_wege"].items()]]
+        z[z.index(next(x for x in z if x.startswith("Grenzen"))):0] = wege + [""]
     return "\n".join(z) + "\n"
 
 
@@ -200,6 +208,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--arch", default="", help="CUDA-Architektur, falls sie nicht erkannt wird (T4: 75, P100: 60)")
     p.add_argument("--trotzdem", action="store_true", help="auch starten, wenn die Schätzung sagt, dass das Modell nicht passt")
     p.add_argument("--ids", default="", help="nur diese Aufgaben (Probelauf)")
+    p.add_argument("--wege", default="S", help="Komma getrennt: S Produktkern (Standard), R rohes Modell ohne Kern, N nativer Funktionsaufruf; derselbe Server, dasselbe Modell")
     a = p.parse_args(argv)
     pruefe_commit(a.commit)
     arbeit = a.arbeit
@@ -221,7 +230,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.schritt in ("alles", "messen"):
         extra = ["--ids", a.ids] if a.ids else []
-        befehl = messwerkzeug(py, arbeit, modelle, server, gpu, saetze, "qualitaet", m["key"], "--umgebung", "kaggle")
+        befehl = messwerkzeug(py, arbeit, modelle, server, gpu, saetze, "qualitaet", m["key"], "--umgebung", "kaggle", "--wege", a.wege)
         lauf([*befehl[:2], *extra, *befehl[2:]], cwd=arbeit / "ergebnis")  # das Slot-Verzeichnis des Servers entsteht im Arbeitsordner der Ergebnisse
     f = arbeit / "ergebnis" / m["key"] / "qualitaet.json"
     if not f.exists():

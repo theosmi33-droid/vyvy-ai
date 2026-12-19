@@ -176,3 +176,22 @@ def test_qualitaet_misst_nur_die_saetze_und_nennt_umgebung_und_nachweisstand(umg
     assert doc["vergleichsbasis_e2b"]["gesamt"] == [103, 140]
     assert not (out / "gpu-benchmark.json").exists() and not (out / "dauerlauf.json").exists()  # kein Tempo, keine Mandantenprobe, kein Dauerlauf
     assert "E2B-Basis 13/18" in capsys.readouterr().out
+
+
+def test_qualitaet_misst_auf_einem_server_mehrere_wege_und_der_erste_bleibt_der_hauptweg(umgebung, capsys):
+    key = PLAN["reihenfolge"][0]["key"]
+    assert gm.main([*umgebung["basis"], "--saetze", "auswahl", "--ids", "a01", "laden", key]) == 0
+    assert gm.main([*umgebung["basis"], "--saetze", "auswahl", "--ids", "a01", "qualitaet", key, "--umgebung", "kaggle", "--wege", "S,R,N"]) == 0
+    out = umgebung["ordner"]["ergebnis"] / key
+    doc = json.loads((out / "qualitaet.json").read_text(encoding="utf-8"))
+    assert doc["weg"] == "S" and set(doc["weitere_wege"]) == {"R", "N"} and set(doc["saetze"]) == {"auswahl"}
+    assert {w: d["gesamt"]["von"] for w, d in doc["weitere_wege"].items()} == {"R": 1, "N": 1}
+    assert (out / "qualitaet-auswahl.json").exists() and (out / "qualitaet-auswahl-R.json").exists() and (out / "qualitaet-auswahl-N.json").exists()
+    assert "Weg R" in capsys.readouterr().out
+
+
+def test_ein_unbekannter_weg_wird_nicht_gestartet():
+    import gpu_benchmark
+
+    with pytest.raises(ValueError):
+        gpu_benchmark.qualitaet("http://127.0.0.1:1", ["auswahl"], "professional", "{}", Path("."), None, "O")

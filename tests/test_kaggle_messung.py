@@ -86,3 +86,13 @@ def test_der_bericht_nennt_nachweisstand_basis_und_grenzen():
     text = mq.bericht(doc, "a" * 40)
     assert "Echtes Modell, Kaggle synthetisch" in text and "kein EU-GPU-Test" in text and "| paare | 24/28 | 18/28 |" in text and "103/140 (73.6 %)" in text
     assert "wartet auf Ziel-Infrastruktur" in text and "buero-v1" in text and "Fehler:" in text
+
+
+def test_der_bericht_stellt_die_wege_desselben_modells_nebeneinander():
+    s = {"paare": {"bestanden": 24, "von": 28}}
+    doc = {"modell": "qwen35-9b", "gpu": "Tesla T4", "weg": "S", "saetze": s, "gesamt": {"bestanden": 24, "von": 28},
+           "weitere_wege": {"R": {"saetze": {"paare": {"bestanden": 10, "von": 28}}, "gesamt": {"bestanden": 10, "von": 28}}, "N": {"saetze": s, "gesamt": {"bestanden": 22, "von": 28}}}}
+    text = mq.bericht(doc, "a" * 40)
+    assert "| S | 24/28 | paare 24/28 |" in text and "| R | 10/28 | paare 10/28 |" in text and "| N | 22/28 |" in text
+    assert text.index("| Weg | Ergebnis |") < text.index("Grenzen:")
+    assert "Weg |" not in mq.bericht({**doc, "weitere_wege": {}}, "a" * 40)

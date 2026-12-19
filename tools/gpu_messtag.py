@@ -234,21 +234,30 @@ def cmd_qualitaet(a, plan: dict) -> int:
     out = a.ergebnis / m["key"]
     meta = json.dumps({"modell": m["original"], "datei": m["datei"], "sha256": m["sha256"], "revision": m["revision"], "gpu": a.gpu, "umgebung": a.umgebung, "nachweisstand": NACHWEIS[a.umgebung],
                        "server_commit": plan["server"]["commit"], "flags": plan["pflicht_flags"]})
+    wege = [w for w in a.wege.split(",") if w]
     erg: dict = {}
+    weitere: dict = {}
 
-    def tun(url: str) -> None:
-        erg.update(gpu_benchmark.qualitaet(url, a.saetze.split(","), "professional", meta, out, a.ids.split() or None))
+    def tun(url: str) -> None:  # ein Server, alle Wege nacheinander: das Modell wird nur einmal geladen
+        for i, weg in enumerate(wege):
+            r = gpu_benchmark.qualitaet(url, a.saetze.split(","), "professional", meta, out, a.ids.split() or None, weg)
+            if i == 0:
+                erg.update(r)
+            else:
+                weitere[weg] = {"saetze": r, "gesamt": {"bestanden": sum(v.get("bestanden", 0) for v in r.values()), "von": sum(v.get("von", 0) for v in r.values())}}
 
     zeiten = mit_server(plan, m, a, tun)
     basis = plan.get("vergleichsbasis_e2b", {}).get("saetze", {})
     gesamt = [sum(v.get("bestanden", 0) for v in erg.values()), sum(v.get("von", 0) for v in erg.values())]
-    doc = {"modell": m["key"], "umgebung": a.umgebung, "gpu": a.gpu, "nachweisstand": NACHWEIS[a.umgebung], "saetze": erg, "gesamt": {"bestanden": gesamt[0], "von": gesamt[1]},
+    doc = {"modell": m["key"], "umgebung": a.umgebung, "gpu": a.gpu, "nachweisstand": NACHWEIS[a.umgebung], "weg": wege[0], "saetze": erg, "gesamt": {"bestanden": gesamt[0], "von": gesamt[1]}, **({"weitere_wege": weitere} if weitere else {}),
            "vergleichsbasis_e2b": plan.get("vergleichsbasis_e2b"), **zeiten}
     (out / "qualitaet.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for s, v in erg.items():
         b = basis.get(s)
         print(f"{s:11s} {v.get('bestanden', '-')}/{v.get('von', '-')}" + (f"   E2B-Basis {b[0]}/{b[1]}" if b else "") + (f"   FEHLER {v['fehler']}" if "fehler" in v else ""))
-    print(f"gesamt      {gesamt[0]}/{gesamt[1]}   Nachweisstand: {NACHWEIS[a.umgebung]}")
+    print(f"gesamt      {gesamt[0]}/{gesamt[1]}   Weg {wege[0]}   Nachweisstand: {NACHWEIS[a.umgebung]}")
+    for weg, w in weitere.items():
+        print(f"gesamt      {w['gesamt']['bestanden']}/{w['gesamt']['von']}   Weg {weg}")
     return 0 if all("fehler" not in v for v in erg.values()) else 1
 
 
@@ -358,6 +367,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("qualitaet")
     s.add_argument("schluessel")
     s.add_argument("--umgebung", choices=sorted(NACHWEIS), default="eu-gpu")
+    s.add_argument("--wege", default="S", help="Komma getrennt, der erste ist der Hauptweg: S Produktkern (Standard), R rohes Modell, N nativer Funktionsaufruf")
     sub.add_parser("waehle")
     s = sub.add_parser("dauerlauf")
     s.add_argument("schluessel")
