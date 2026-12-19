@@ -1,0 +1,64 @@
+name: Two tenants in parallel on one real model server (slot, cache, rights and attachment isolation)
+
+# Owner decision 19.12.2026 (P4): one shared model server, a slot per session, only the own slot is erased, never every slot. tools/mandanten_parallel.py drives the SlotBroker (vyvy_core/slot_broker.py) against
+# a real llama-server (-np 2) with two tenants talking at the same time, a withdrawal of rights and the check value of an attachment; variant `default` = the flags of the product, `gehaertet` = server cache for idle slots off.
+# Evidence level: real model (reference model of the runner, CPU) for the isolation; NOT an EU GPU test and no statement on speed or quality of the cloud model. Free runner, no billing.
+on:
+  workflow_dispatch:
+    inputs:
+      variants:
+        type: string
+        default: "default,gehaertet"
+      waves:
+        type: string
+        default: "4"
+
+permissions:
+  contents: read
+
+jobs:
+  parallel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      VARIANTS: ${{ inputs.variants }}
+      WAVES: ${{ inputs.waves }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ggml-org/llama.cpp
+          ref: 8387d233a5c1024f236c53ce6d9dea8087deb535
+          path: engine
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build llama-server from the pinned source (CPU, AVX2 baseline)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          cmake -S engine -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF 2>&1 | tail -3
+          cmake --build build -j4 --target llama-server 2>&1 | tail -3
+      - name: Model at its current pinned commit (SHA-256 checked)
+        run: |
+          set -euo pipefail
+          [[ "$VARIANTS" =~ ^[a-z0-9,-]+$ ]] || exit 2
+          rev=$(python -c "import json,urllib.request; print(json.load(urllib.request.urlopen('https://huggingface.co/api/models/unsloth/Qwen3.5-4B-GGUF'))['sha'])")
+          echo "unsloth/Qwen3.5-4B-GGUF@$rev" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/hf_fetch_pinned.py --repo unsloth/Qwen3.5-4B-GGUF --revision "$rev" --pattern "Qwen3.5-4B-Q4_K_M.gguf" --out model --max-bytes 4000000000 --verify-sha --workers 1 | tail -1 | cut -c1-100
+      - name: Two tenants in parallel
+        run: |
+          set -euo pipefail
+          [[ "$VARIANTS" =~ ^[a-z0-9,-]+$ ]] || exit 2
+          [[ "$WAVES" =~ ^[0-9]+$ ]] || exit 2
+          lscpu | grep -E "Model name" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/mandanten_parallel.py --model model/Qwen3.5-4B-Q4_K_M.gguf --server build/bin/llama-server --out mandanten-parallel.json --variants "$VARIANTS" --waves "$WAVES" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mandanten-parallel
+          path: |
+            mandanten-parallel.json
+            server-*.log
+          retention-days: 30
+          if-no-files-found: ignore

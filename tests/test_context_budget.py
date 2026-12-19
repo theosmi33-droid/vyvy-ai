@@ -60,7 +60,7 @@ def test_no_stale_model_or_mission_statement_in_the_active_start_context():
     handover = docs["docs/EXECUTOR_HANDOVER.md"]
     for cls, family in (("edge-4gb", "Gemma 4 E2B"), ("professional-8gb", "Gemma 4 E4B")):
         assert family.split()[-1] in handover and reg["classes"][cls]["candidate"]["pack"].startswith("gemma-4-")
-    fallbacks = {v["fallback"]["pack"] for v in reg["classes"].values()}
+    fallbacks = {v["fallback"]["pack"] for v in reg["classes"].values() if not v.get("planned")}
     assert fallbacks == {"qwen3.5-4b"} and "Rückfall Qwen3.5-4B" in handover  # the one fallback named in the text is the registry's
     assert reg["classes"]["edge-4gb"]["stable"] is None and "STABLE leer" in handover or "STABLE" not in handover
 
@@ -69,11 +69,11 @@ def test_the_generated_status_derives_model_line_and_switch_from_the_sources_and
     reg = json.loads(_read("core/model_registry.json"))
     head = _status_head(_read("research/reports/STATUS.md"))
     assert "## Restart point" in head and "Research details" in _read("research/reports/STATUS.md")
-    for v in reg["classes"].values():
+    for v in (c for c in reg["classes"].values() if not c.get("planned")):  # a planned cloud class has no roles before the first EU GPU run
         assert v["candidate"]["pack"] in head and v["fallback"]["pack"] in head, "erzeugter Status nennt nicht die Modelllinie der Registry"
     stop = json.loads(_read("research/control.json"))["stop"]
     assert f"stop = {stop}" in head
-    rr = json.loads(_read("core/release_readiness.json"))
+    rr = json.loads(_read("core/release_readiness_cloud_v1.json"))
     assert f"as of {rr['stand']}" in head, "erzeugter Status kennt den Stand des Freigaberegisters nicht"
 
 

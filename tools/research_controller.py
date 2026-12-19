@@ -800,6 +800,9 @@ def product_lines() -> list[str]:
         parts = []
         for cls, v in sorted(reg["classes"].items()):
             cand, fb, stable = v.get("candidate") or {}, v.get("fallback") or {}, v.get("stable") or {}
+            if v.get("planned"):
+                parts.append(f"{cls}: planned ({v.get('vram_gb', '?')} GB VRAM, no roles before the first EU GPU run)")
+                continue
             parts.append(f"{cls}: candidate (main line) {cand.get('pack', 'none')}, fallback {fb.get('pack', 'none')}, stable {stable.get('pack') or 'empty (no independent acceptance yet)'}")
         frozen = f"freeze superseded on {fr['superseded']['date']} (owner decision: EU cloud)" if fr.get("superseded") else f"frozen until {fr.get('until', 'unknown')}"
         out.append(f"- Model line (core/model_registry.json, {frozen}; a change is the owner's decision): " + "; ".join(parts))

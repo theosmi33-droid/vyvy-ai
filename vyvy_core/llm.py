@@ -46,15 +46,43 @@ class LlamaServer:
     def __init__(self, url: str = "http://127.0.0.1:8080", timeout: int = 600, template_kwargs: dict | None = None) -> None:
         self.url, self.timeout = nur_lokal(url).rstrip("/"), timeout
         self.reset_error = ""
+        self.shared = False  # True once a SlotBroker serves several tenants from this server: the global erase below is then refused (it would end the prompt state of every other conversation)
         self.template_kwargs = {"enable_thinking": False} if template_kwargs is None else template_kwargs  # from the model pack (vyvy_core/model_pack.py); the default is the reference model's
 
     @classmethod
     def for_pack(cls, pack, url: str = "http://127.0.0.1:8080", timeout: int = 600) -> "LlamaServer":
         return cls(url, timeout, dict(pack.template_kwargs))
 
+    def slot_ids(self) -> list[int]:
+        """The slot numbers of the running server (`GET /slots`); empty when they cannot be listed."""
+        try:
+            with urllib.request.urlopen(self.url + "/slots", timeout=10) as r:
+                return [s["id"] for s in json.loads(r.read()) if isinstance(s, dict) and isinstance(s.get("id"), int)]
+        except (OSError, ValueError, KeyError):
+            return []
+
+    def erase_slot(self, slot: int) -> bool:
+        """Erase the prompt state of ONE slot (`POST /slots/<id>?action=erase`). False when the runtime cannot do it (no `--slot-save-path`: HTTP 501); the reason stands in `reset_error`."""
+        try:
+            req = urllib.request.Request(f"{self.url}/slots/{int(slot)}?action=erase", data=b"{}", headers={"Content-Type": "application/json"}, method="POST")
+            with urllib.request.urlopen(req, timeout=30) as r:
+                r.read()
+        except urllib.error.HTTPError as e:
+            self.reset_error = f"HTTP {e.code}" + (" (Server ohne --slot-save-path: Slot-Aktionen sind abgeschaltet)" if e.code == 501 else "")
+            return False
+        except (OSError, ValueError) as e:
+            self.reset_error = type(e).__name__
+            return False
+        self.reset_error = ""
+        return True
+
     def reset_cache(self) -> bool:
         """Erase the prompt cache of every slot (`POST /slots/<id>?action=erase`, pinned runtime). The runtime keeps prompt states across requests and may restore one into another conversation (llama.cpp #27148): when
-        the person or the set of rights changes, nothing of the earlier conversation may stay in it. False when the slots cannot be listed or one of them cannot be erased: the caller must treat that as `not isolated`."""
+        the person or the set of rights changes, nothing of the earlier conversation may stay in it. False when the slots cannot be listed or one of them cannot be erased: the caller must treat that as `not isolated`.
+        A server shared by several tenants (`shared`, set by the SlotBroker) never erases every slot: that would end the running conversations of the others; each tenant erases only its own slot (vyvy_core/slot_broker.py)."""
+        if self.shared:
+            self.reset_error = "geteilter Server: nur die eigene Sitzung wird gelöscht (SlotBroker)"
+            return False
         try:
             with urllib.request.urlopen(self.url + "/slots", timeout=10) as r:
                 slots = json.loads(r.read())
@@ -74,8 +102,10 @@ class LlamaServer:
         self.reset_error = ""
         return True
 
-    def complete(self, messages, *, schema=None, max_tokens=300, grammar=None, timeout=None, tools=None) -> Completion:
-        body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0, "seed": 1, "cache_prompt": True, "chat_template_kwargs": self.template_kwargs}
+    def complete(self, messages, *, schema=None, max_tokens=300, grammar=None, timeout=None, tools=None, slot: int | None = None, cache: bool = True) -> Completion:
+        body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0, "seed": 1, "cache_prompt": bool(cache), "chat_template_kwargs": self.template_kwargs}
+        if slot is not None:
+            body["id_slot"] = int(slot)  # the request runs in THIS slot only (a tenant's slot, vyvy_core/slot_broker.py)
         if grammar is not None:
             body["grammar"] = grammar  # GBNF of the runtime: used for the compact route (a schema and a grammar are never sent together)
         elif schema is not None:
