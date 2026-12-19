@@ -29,8 +29,6 @@ import signal
 import sys
 import threading
 import time
-import urllib.error
-import urllib.request
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -183,11 +181,7 @@ class Dienst:
         return p if p.is_file() else None
 
     def gesundheit(self) -> tuple[int, dict]:
-        try:
-            with urllib.request.urlopen(self.server.url + "/health", timeout=3) as r:
-                modell = r.status == 200
-        except (OSError, ValueError):
-            modell = False
+        modell = bool(self.server.slot_ids())  # der Dienst öffnet selbst keine Verbindung: der Modellserver wird über den Client des Modells (llm.py, nur Loopback) gefragt
         z = {"modell": modell, "sitzungen": self.registry.count(), **self.broker.status()}
         return (200 if modell else 503), z
 

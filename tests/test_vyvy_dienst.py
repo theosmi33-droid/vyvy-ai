@@ -39,7 +39,7 @@ class Modell:
                 if self.path == "/health":
                     return self._send(200 if outer.gesund else 503, {"status": "ok"})
                 if self.path == "/slots":
-                    return self._send(200, [{"id": i} for i in range(outer.n)])
+                    return self._send(200 if outer.gesund else 503, [{"id": i} for i in range(outer.n)])
                 self._send(404, {})
 
             def do_POST(self):
