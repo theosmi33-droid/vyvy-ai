@@ -310,3 +310,16 @@ def test_korrektur_der_person_gilt_in_der_pruefung_der_tabelle():
     assert "Start 1200 → 1050" in start and "230 km" in start and "Lücke" not in start, start
     for frage in ("Die Zeile 9 gehört zu Fahrzeug B. Stimmt es?", "Korrektur: Fahrzeug B ist neu. Stimmt es?", "In Zeile 4 steht eine Farbe: blau. Stimmt das?"):
         assert "Korrektur der Person" not in " ".join(U.befunde(frage, pool, HEUTE)), frage
+
+
+def test_arbeitstag_mit_pause_in_minuten_im_selben_satz_und_korrektur_der_pause():
+    """Stundenzettel c8 (19.12.2026, echtes Modell): „von 08:15 bis 16:45 gearbeitet, mit 30 Minuten Pause“ wurde als Pausenzeit gelesen, die Antwort rechnete 510 statt 480 Minuten. Die letzte Pausenangabe gilt."""
+    erst = "Ich habe heute von 08:15 bis 16:45 gearbeitet, mit 30 Minuten Pause. Wie viele Minuten habe ich gearbeitet?"
+    b = U.arbeitstag(erst)
+    assert b and "Anwesenheit 8,5 h" in b[0] and "Pause 30 Min." in b[0] and "= 480 Minuten" in b[0], b
+    korrigiert = U.arbeitstag(erst + "\nKorrektur: die Pause war 45 Minuten.")
+    assert "Pause 45 Min." in korrigiert[0] and "= 465 Minuten" in korrigiert[0], korrigiert
+    assert "Pause 12 Min." not in U.arbeitstag("Ich habe von 09:00 bis 17:00 gearbeitet.")[0]  # keine Pause genannt: nicht geraten
+    assert "Pause 45 Min." in U.arbeitstag("Ich habe von 08:00 bis 18:30 gearbeitet. Die Pause war von 12:00 bis 12:45.")[0]  # die Pause als Bereich bleibt eine Pause
+    via_befunde = U.befunde("Korrektur: die Pause war 45 Minuten.", "", HEUTE, "", erst)
+    assert via_befunde and "465 Minuten" in via_befunde[0]

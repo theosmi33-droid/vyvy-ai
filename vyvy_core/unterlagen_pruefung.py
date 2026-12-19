@@ -443,7 +443,7 @@ def vertragsfristen(text: str, heute: str) -> list[str]:
 ARBEITSTAG_FRAGE = re.compile(r"(?i)\b(?:pause\w*|arbeitszeit\w*|arbeitstag\w*|gearbeitet|überstund\w*|ueberstund\w*|ruhezeit\w*|höchstarbeitszeit\w*)\b")
 _UHRZEIT = r"\d{1,2}[:.]\d{2}|\d{1,2}\s*Uhr"
 _BEREICH = re.compile(r"(?i)\b(" + _UHRZEIT + r")(?:\s*Uhr)?\s*(?:bis|–|-)\s*(" + _UHRZEIT + r")(?:\s*Uhr)?")
-_PAUSE_MIN = re.compile(r"(?i)(\d{1,3})\s*(?:min\w*)\s*(?:pause|unterbrechung)|(?:pause|unterbrechung)\w*\W{0,20}?(\d{1,3})\s*min")
+_PAUSE_MIN = re.compile(r"(?i)(\d{1,3})\s*(?:min\w*)\s*(?:pause|unterbrechung)|(?:pause|unterbrechung)\w*\W{0,20}?(?:(?:war|ist|waren|betrug|dauerte|lag\s+bei|nur|etwa|genau)\W{0,5}){0,2}(\d{1,3})\s*min")
 _KEINE_PAUSE = re.compile(r"(?i)\b(?:keine|ohne|nie|nicht)\b\W+(?:\w+\W+){0,2}?pause|\bpause\w*\s+(?:gab\s+es\s+)?(?:nicht|keine|ausgefallen|entfiel)\b|\bhatte\s+keine\s+pause")
 
 
@@ -463,22 +463,29 @@ def arbeitstag(text: str, land: str = "") -> list[str]:
         a, e = _uhr(m.group(1)), _uhr(m.group(2))
         if a is None or e is None:
             continue
-        satz = text[max(text.rfind(".", 0, m.start()), text.rfind("\n", 0, m.start()), text.rfind("!", 0, m.start()), text.rfind("?", 0, m.start())) + 1:m.end()] + re.split(r"[.!?\n]", text[m.end():], 1)[0]  # the sentence of the range
-        if re.search(r"(?i)pause|unterbrechung", satz):
+        anfang = max(text.rfind(".", 0, m.start()), text.rfind("\n", 0, m.start()), text.rfind("!", 0, m.start()), text.rfind("?", 0, m.start())) + 1
+        satz = text[anfang:m.end()] + re.split(r"[.!?\n]", text[m.end():], 1)[0]  # the sentence of the range
+        von, bis = m.start() - anfang, m.end() - anfang
+
+        def abstand(muster: str) -> int | None:  # distance of the nearest word to the range: "von 08:15 bis 16:45 gearbeitet, mit 30 Minuten Pause" is working time, the break is only stated in minutes
+            return min((max(w.start() - bis, von - w.end(), 0) for w in re.finditer(muster, satz, re.I)), default=None)
+
+        d_pause, d_arbeit = abstand(r"pause|unterbrechung"), abstand(r"arbeit|dienst|schicht")
+        if d_pause is not None and (d_arbeit is None or d_pause < d_arbeit):
             pause = e - a + (1440 if e < a else 0)
-        elif re.search(r"(?i)arbeit|dienst|schicht", satz):
+        elif d_arbeit is not None:
             arbeit = e - a + (1440 if e < a else 0)
     if arbeit is None:
         return []
     if pause is None:
-        if (m := _PAUSE_MIN.search(text)):
-            pause = int(m.group(1) or m.group(2))
+        if (treffer := list(_PAUSE_MIN.finditer(text))):
+            pause = int(treffer[-1].group(1) or treffer[-1].group(2))  # the last statement counts: "Korrektur: die Pause war 45 Minuten"
         elif _KEINE_PAUSE.search(text):
             pause = 0
     laender = [land] if land in AN.ARBEITSZEIT else ([x for x, n in (("DE", "deutschland"), ("AT", "österreich"), ("CH", "schweiz")) if n in text.lower()] or list(AN.ARBEITSZEIT))
     netto = arbeit - (pause or 0)
     teile = [f"Prüfung eines Arbeitstags aus den Angaben (vom Programm gerechnet): Anwesenheit {_h(arbeit)}"
-             + (f", Pause {pause} Min., Arbeitszeit ohne Pause {_h(netto)}" if pause is not None else ", Pause nicht genannt (nicht prüfbar, nachfragen; ohne Pause wären es " + _h(arbeit) + ")")]
+             + (f", Pause {pause} Min., Arbeitszeit ohne Pause {_h(netto)} = {netto} Minuten" if pause is not None else ", Pause nicht genannt (nicht prüfbar, nachfragen; ohne Pause wären es " + _h(arbeit) + ")")]
     for x in laender:
         regel = AN.ARBEITSZEIT[x]
         ort = f"{x}: " if len(laender) > 1 else ""
