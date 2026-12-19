@@ -17,16 +17,20 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build
-        run: docker build -f tools/gpu/Dockerfile -t vyvy-messtag . 2>&1 | tail -n 25
+        run: |
+          set -euo pipefail
+          docker build -f tools/gpu/Dockerfile -t vyvy-messtag . 2>&1 | tail -n 40
       - name: The server is the pinned state and links against CUDA
         run: |
-          docker run --rm --entrypoint sh vyvy-messtag -c 'ldd /opt/llama/llama-server | grep -E "libcudart|libcublas|libcuda\.so" ; ldd /opt/llama/llama-server | grep -c "not found" || true'
+          set -euo pipefail
           docker run --rm --entrypoint sh vyvy-messtag -c 'test -x /opt/llama/llama-server && echo server-vorhanden'
+          docker run --rm --entrypoint sh vyvy-messtag -c 'ldd /opt/llama/llama-server | grep -E "libcudart|libcublas|libcuda" || true; ldd /opt/llama/llama-server | grep "not found" || true'
       - name: Plan and checks run inside the image
         run: |
+          set -euo pipefail
           docker run --rm vyvy-messtag plan
           docker run --rm vyvy-messtag schluessel
-          docker run --rm --entrypoint python3 vyvy-messtag -c "import pypdf, PIL, babel, pint, docx, openpyxl, reportlab; print('Bibliotheken ok')"
+          docker run --rm --entrypoint /opt/venv/bin/python vyvy-messtag -c "import sys, pypdf, PIL, babel, pint, docx, openpyxl, reportlab; print(sys.version.split()[0], 'Bibliotheken ok')"
           docker run --rm --entrypoint sh vyvy-messtag -c 'test ! -e /app/data/sealed_sets.json && echo abnahmedaten-nicht-im-abbild'
       - name: Check without a GPU says so instead of passing
         run: |

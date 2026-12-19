@@ -18,11 +18,15 @@ RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_CUDA=ON -DCMA
  && cmake --build build -j"$(nproc)" --target llama-server
 
 FROM nvidia/cuda:12.4.1-runtime-ubuntu22.04
+# Die Bibliotheken des Repositories sind auf Python 3.12 festgelegt (Pint 0.26.2 gibt es für das 3.10 dieses Grundabbilds nicht): uv holt ein festes 3.12 in eine eigene Umgebung.
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 python3-pip ca-certificates libgomp1 && rm -rf /var/lib/apt/lists/*
-RUN pip3 install --no-cache-dir pypdf==6.1.3 pillow==11.3.0 Babel==2.19.0 Pint==0.26.2 python-docx==1.2.0 openpyxl==3.1.5 reportlab==4.4.4
+ENV UV_PYTHON_INSTALL_DIR=/opt/python UV_LINK_MODE=copy
+RUN pip3 install --no-cache-dir uv==0.14.0 \
+ && uv venv --python 3.12 /opt/venv \
+ && uv pip install --python /opt/venv/bin/python pypdf==6.1.3 pillow==11.3.0 Babel==2.19.0 Pint==0.26.2 python-docx==1.2.0 openpyxl==3.1.5 reportlab==4.4.4
 COPY --from=bau /src/build/bin/llama-server /opt/llama/llama-server
 WORKDIR /app
 COPY . /app
 ENV VYVY_MODELLE=/modelle VYVY_ERGEBNIS=/ergebnis VYVY_SERVER=/opt/llama/llama-server PYTHONUNBUFFERED=1
 VOLUME ["/modelle", "/ergebnis"]
-ENTRYPOINT ["python3", "tools/gpu_messtag.py"]
+ENTRYPOINT ["/opt/venv/bin/python", "tools/gpu_messtag.py"]

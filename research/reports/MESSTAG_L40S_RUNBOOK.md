@@ -39,10 +39,18 @@ bash messtag.sh pruefen
 Die Vorabprüfung nennt GPU, freien Platz, das Serverprogramm und den Plan und ist nur „bestanden“, wenn alles stimmt. Bei „NICHT bestanden“ nichts weiter starten, die Meldung an den Auftraggeber geben.
 
 ```bash
-bash messtag.sh alles
+bash messtag.sh vergleich
 ```
 
-(`bash messtag.sh alles ohne-dauerlauf` lässt die 120 Minuten weg.) Der Befehl lädt die vier Modelle im Hintergrund, während das erste gemessen wird, startet je Modell den Server **mit den Pflicht-Flags** (`--slot-save-path slots --cache-ram 0 --no-cache-idle-slots`, vier Slots à 8192 Token, nur 127.0.0.1), misst Tempo, gleichzeitige Mandanten, Qualität und Grafikspeicher, wählt das Modell für den Dauerlauf (höchste Qualität unter denen, die C06 und C07 erreichen) und schreibt `ergebnis/ZUSAMMENFASSUNG.md`. Jeder Download wird gegen die gepinnte Revision, die SHA-256 von Hugging Face **und** die SHA-256 des Plans geprüft; eine abweichende Datei wird gelöscht und nie geladen. Ohne die Pflicht-Flags startet der Server nicht.
+Der Vergleich dauert mit Einrichtung etwa 3,6 Stunden (215 min) und **startet keinen Dauerlauf**. Er lädt die vier Modelle im Hintergrund, während das erste gemessen wird, startet je Modell den Server **mit den Pflicht-Flags** (`--slot-save-path slots --cache-ram 0 --no-cache-idle-slots`, vier Slots à 8192 Token, nur 127.0.0.1), misst Tempo, gleichzeitige Mandanten, Qualität und Grafikspeicher und schreibt `ergebnis/ZUSAMMENFASSUNG.md`. Fällt ein Modell aus (Server wird nicht gesund, Fehler im Lauf), steht es in `ergebnis/FEHLGESCHLAGEN.txt`, und die übrigen laufen weiter. Danach hast du die Zusammenfassung und entscheidest in Ruhe:
+
+```bash
+bash messtag.sh dauerlauf
+```
+
+Der Dauerlauf (120 min) läuft **nur am klaren Sieger**: dem Modell mit der höchsten Qualität unter denen, die C06 und C07 erreichen. Erreicht keines beide, startet nichts und das Skript sagt es. Mit `bash messtag.sh alles` laufen beide Teile ohne Pause hintereinander. Jeder Download wird gegen die gepinnte Revision, die SHA-256 von Hugging Face **und** die SHA-256 des Plans geprüft; eine abweichende Datei wird gelöscht und nie geladen. Ohne die Pflicht-Flags startet der Server nicht.
+
+**Zero-Retention (C12):** `--slot-save-path` schaltet beim Server nur die Slot-Schnittstellen frei (am festen Stand gelesen, `tools/server/server-context.cpp`: ohne die Angabe antwortet `/slots/<id>` mit „does not support slots action“). Eine Datei entsteht nur bei `action=save` oder `restore`; das Produkt ruft ausschließlich `action=erase` auf, das nichts schreibt. Trotzdem liegt das Verzeichnis im Messtag im Arbeitsspeicher (`--tmpfs /app/slots`), und `lauf.json` hält je Modell fest, ob nach dem Lauf Dateien darin standen (erwartet: leer). Im Echtbetrieb ist dasselbe vorzusehen (Speicherdatenträger statt Platte für das Slot-Verzeichnis); die Anforderung gehört in den Betriebsnachweis zu C12.
 
 Einzelschritte bei einem Fehler: `bash messtag.sh schritt lauf <schluessel>` (Schlüssel: `qwen35-9b`, `mistral-24b`, `qwen35-35b-a3b`, `qwen38-27b`), `schritt dauerlauf <schluessel>`, `schritt zusammenfassung`.
 

@@ -100,6 +100,7 @@ def test_ein_lauf_startet_den_server_mit_den_flags_misst_alles_beendet_den_serve
     assert doc["meta"]["sha256"] == umgebung["plan"]["reihenfolge"][0]["sha256"] and doc["meta"]["flags"] == PLAN["pflicht_flags"]
     assert set(doc["tempo"]) == {"1", "2"} and [c["name"] for c in doc["mandanten"]][0] == "parallel_kanarienwort" and "auswahl" in doc["qualitaet"]
     assert "--cache-ram 0" in " ".join(lauf["befehl"]) and lauf["gesamt_min"] >= 0
+    assert lauf["slots_dateien"] == []  # C12: erase only, nothing is written to the slot directory
     import urllib.request
 
     with pytest.raises(OSError):
@@ -141,3 +142,24 @@ def test_schluessel_und_wahlschluessel_fuer_das_skript(umgebung, capsys):
     assert capsys.readouterr().out.split() == [m["key"] for m in umgebung["plan"]["reihenfolge"]]
     with pytest.raises(SystemExit):
         gm.main([*umgebung["basis"], "wahl-schluessel"])
+
+
+def test_der_vergleich_startet_keinen_dauerlauf_und_dieser_nur_am_klaren_sieger(umgebung):
+    skript = (ROOT / "tools" / "gpu" / "messtag.sh").read_text(encoding="utf-8")
+    vergleich = skript[skript.index("vergleich() {") : skript.index("dauerlauf() {")]
+    assert "dauerlauf" not in vergleich.replace("KEINEN Dauerlauf", "")  # the 3.6 h comparison never starts the 120 minute run
+    nach = skript[skript.index("dauerlauf() {") : skript.index("case ")]
+    assert "== 3" in nach and "KEIN Dauerlauf gestartet" in nach  # no model reaches C06 and C07: nothing starts
+    assert "--tmpfs /app/slots" in skript  # C12: the slot directory lives in memory
+    assert "FEHLGESCHLAGEN.txt" in vergleich  # a failed model does not stop the others
+    erg = umgebung["ordner"]["ergebnis"]
+    (erg / "mistral-24b").mkdir(parents=True)
+    (erg / "mistral-24b" / "gpu-benchmark.json").write_text(json.dumps({"tempo": {}, "urteil": {"C06": False, "C07": False}, "qualitaet": {"paare": {"bestanden": 100, "von": 140}}}), encoding="utf-8")
+    assert gm.main([*umgebung["basis"], "waehle"]) == 3  # the script reads exit 3 as "no clear winner"
+
+
+def test_das_abbild_nimmt_python_312_fuer_die_festen_bibliotheken():
+    docker = (ROOT / "tools" / "gpu" / "Dockerfile").read_text(encoding="utf-8")
+    assert "uv venv --python 3.12" in docker and "Pint==0.26.2" in docker and 'ENTRYPOINT ["/opt/venv/bin/python"' in docker  # Pint 0.26.2 does not exist for the 3.10 of the base image (build probe 50503314290)
+    flow = (ROOT / ".github" / "workflows" / "messtag-abbild.yml").read_text(encoding="utf-8")
+    assert "set -euo pipefail" in flow  # a failing build must not be hidden by the pipe into tail

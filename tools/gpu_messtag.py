@@ -198,7 +198,7 @@ def mit_server(plan: dict, m: dict, a, tun) -> dict:
             except subprocess.TimeoutExpired:
                 proc.kill()
     t1 = time.time()
-    return {"start_s": round(t_bereit - t0), "gesamt_min": round((t1 - t0) / 60, 1), "befehl": argv}
+    return {"start_s": round(t_bereit - t0), "gesamt_min": round((t1 - t0) / 60, 1), "befehl": argv, "slots_dateien": sorted(x.name for x in Path("slots").iterdir())}  # C12: only erase is used, never save, so the slot directory must stay empty
 
 
 def cmd_lauf(a, plan: dict) -> int:
@@ -244,7 +244,7 @@ def cmd_waehle(a, plan: dict) -> int:
     wahl["grund"] = "höchste Qualität unter den Modellen mit C06 und C07" if ok else "KEIN Modell erreicht C06 und C07: gewählt nach Qualität und Tempo, Dauerlauf nur zur Stabilitätsprüfung"
     (a.ergebnis / "soak_wahl.json").write_text(json.dumps({"wahl": wahl, "kandidaten": kand}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(wahl["key"], "-", wahl["grund"])
-    return 0
+    return 0 if ok else 3  # 3: no model reaches C06 and C07, the script starts no long run
 
 
 def cmd_dauerlauf(a, plan: dict) -> int:
@@ -283,6 +283,9 @@ def cmd_zusammenfassung(a, plan: dict) -> int:
         mins = json.loads(lj.read_text(encoding="utf-8"))["gesamt_min"] if lj.exists() else None
         gesamt_min += mins or 0
         zeilen.append(f"| {m['key']} | {m['datei']} | {mins} ({m['minuten_geplant']}) | {t.get('token_je_s_median')} | {t.get('ttft_median_s')} | {ja(u.get('C06'))} | {ja(u.get('C07'))} | {ja(u.get('C10_C11'))} | {b}/{n} | {(d.get('vram') or {}).get('spitze_mb')} |")
+    dateien = {m["key"]: json.loads((a.ergebnis / m["key"] / "lauf.json").read_text(encoding="utf-8")).get("slots_dateien") for m in plan["reihenfolge"] if (a.ergebnis / m["key"] / "lauf.json").exists()}
+    if dateien:
+        zeilen += ["", "Slot-Verzeichnis nach dem Lauf (C12, nur Löschen, nie Speichern): " + "; ".join(f"{k}: {'leer' if v == [] else ('Dateien ' + ', '.join(v) if v else 'nicht erfasst')}" for k, v in dateien.items())]
     dl = a.ergebnis / "soak_wahl.json"
     dauer = None
     for m in plan["reihenfolge"]:
