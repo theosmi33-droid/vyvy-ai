@@ -394,6 +394,48 @@ def satz_stelle(text: str, satz: Decimal) -> str:
     return ""
 
 
+def _steuersatz_zweimal(expr: str, lauf: "Lauf", wert: Decimal) -> str:
+    """Eine Steuer- oder Prozentrechnung, die den Satz der Anfrage zweimal anwendet, oder die den Satz auf den Bruttobetrag einer früheren Rechnung des Gesprächs legt: der Satz gilt je Betrag genau einmal und auf den
+    Nettobetrag. Gibt den Grund zurück (leer, wenn die Rechnung in Ordnung ist). Gefunden an Varianten mit anderen Zahlen (Läufe 50484622871, 19.12.2026): „(310 + 310 * 0.19) * 1.19“, und 420 (Brutto) * 1,20 statt 350 * 1,20."""
+    import ast
+
+    saetze = {x.normalize() for x in saetze_der_anfrage(lauf) if x > 0}
+    if not saetze:
+        return ""
+    try:
+        baum = ast.parse(expr.replace(",", ".").strip(), mode="eval")
+    except SyntaxError:
+        return ""
+    treffer: dict[Decimal, int] = {}
+
+    def zaehle(n) -> None:
+        if isinstance(n, ast.BinOp) and isinstance(n.op, ast.Div) and isinstance(n.left, ast.Constant) and isinstance(n.right, ast.Constant) and Decimal(str(n.right.value)) == 100:
+            satz = Decimal(str(n.left.value)).normalize()
+            if satz in saetze:
+                treffer[satz] = treffer.get(satz, 0) + 1
+                return
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
+            d = Decimal(str(n.value)).normalize()
+            for satz in saetze:
+                if d in ((satz / 100).normalize(), (1 + satz / 100).normalize()):
+                    treffer[satz] = treffer.get(satz, 0) + 1
+        for kind in ast.iter_child_nodes(n):
+            zaehle(kind)
+
+    zaehle(baum)
+    for satz, anzahl in treffer.items():
+        text = T.de_number(satz)
+        if anzahl >= 2:
+            return f"Der Satz {text} % wird in „{expr.strip()}“ mehrfach angewendet. Er gilt je Betrag genau einmal: Nettobetrag * (1 + {text}/100)."
+        faktor = 1 + satz / 100
+        basis = (wert / faktor).quantize(Decimal("0.01"), ROUND_HALF_UP)
+        for eintrag in lauf.rechenlog:
+            if (nb := G.netto_brutto(eintrag, f"{lauf.kontext}\n{lauf.anfrage}", lauf.rechnungen)) is not None and nb[0] and (nb[1] / nb[0]).quantize(Decimal("0.0001")) == faktor.quantize(Decimal("0.0001")) \
+                    and nb[1].quantize(Decimal("0.01"), ROUND_HALF_UP) == basis:
+                return f"{T.de_number(basis)} ist schon der Bruttobetrag der früheren Rechnung mit {text} %: der Satz wird nicht noch einmal aufgeschlagen. Rechne mit dem Nettobetrag der Anfrage."
+    return ""
+
+
 def saetze_der_anfrage(lauf: Lauf) -> set[Decimal]:
     return A.saetze(lauf.kontext + "\n" + lauf.anfrage)
 
@@ -562,6 +604,8 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         erlaubt = T.numbers_in_text(lauf.daten) | set(lauf.rechnungen.values())
         erlaubt |= {x for x in (Decimal(z) for z in re.findall(r"\d+(?:\.\d+)?", expr)) if x not in erlaubt and _ein_schritt(x, erlaubt)}  # an intermediate result of two figures of the sources ("1260 + 49" for 300 × 4,20 + 49; kontrast k21, 18.12.2026)
         wert = T.safe_eval(expr, dict(lauf.rechnungen), erlaubt)
+        if (grund := _steuersatz_zweimal(expr, lauf, wert)):
+            raise ValueError(grund)
         lauf.genutzt |= {Decimal(x) for x in re.findall(r"\d+(?:\.\d+)?", expr)} | {lauf.rechnungen[v.lower()] for v in re.findall(r"[A-Za-z_]\w*", expr) if v.lower() in lauf.rechnungen}
         lauf.rechnungen[n] = wert
         lauf.letzte = n

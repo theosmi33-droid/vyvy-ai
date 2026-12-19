@@ -572,7 +572,7 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
         erlaubt_text += "\n" + a["frage"]
         pr = K.evaluate(a, {"answer": r.get("answer", ""), "status": r.get("status", ""), "dateien": r.get("dateien") or [], "datei_inhalt": gelesen}, erlaubt_text if satz in ("alltag", "alltag2") else "")
         res = {"id": a["id"], "art": a["art"], "bestanden": pr["bestanden"], "gruende": pr["gruende"], "klasse": K.fehlerklasse(a, r.get("answer", ""), r.get("status", ""), pr["gruende"]), "sekunden": round(time.monotonic() - t0, 1), "tokens": r.get("tokens"), "werkzeug": r.get("werkzeug"),
-               "kern": r.get("kern") or None, "lade_s": r.get("lade_s"), "ttft_s": r.get("ttft_s"),
+               "kern": r.get("kern") or None, "textpruefung": {k: v for k, v in (r.get("nachweis") or {}).items() if k in ("verification", "attempts")} or None, "lade_s": r.get("lade_s"), "ttft_s": r.get("ttft_s"),
                "belege": [{"n": b.get("n"), "titel": str(b.get("titel", ""))[:120], "url": b.get("url", ""), "auszug": str(b.get("auszug", ""))[:400]} for b in (r.get("belege") or [])[:6]], "antwort": (r.get("answer") or "")[:2000 if satz in ("alltag", "alltag2", "erste", "kontrast") else 500], **({"referenz": a["referenz"]} if a.get("referenz") else {}), "fehler": fehler, **({"sitzung": a.get("sitzung"), "frage": a["frage"], "datei": (r.get("dateien") or [{}])[0].get("name"), "datei_text": ((gelesen or {}).get("text") or "")[:1500]} if satz in ("alltag", "alltag2") else {}), "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}
         z = (r.get("kern") or {}).get("zeiten") or {}
         frist = lab.kern_frist() or 60.0

@@ -45,7 +45,7 @@ def sammeln(angaben: list[str]) -> tuple[dict[str, dict[int, dict[str, dict]]], 
         if bed not in BEDINGUNGEN:
             raise SystemExit(f"Unbekannte Bedingung {bed!r}")
         _, erg, doc = laden(Path(pfad))
-        n = int(wdh or 1)
+        n = int((doc.get("meta") or {}).get("wiederholung") or 1) if wdh == "auto" else int(wdh or 1)  # „auto“: die Nummer steht in der Ergebnisdatei (meta.wiederholung)
         doppelt = set(lauf[bed].get(n, {})) & set(erg)
         if doppelt:
             raise SystemExit(f"{bed}:{n}: doppelte Aufgaben {sorted(doppelt)[:3]} in {pfad}")

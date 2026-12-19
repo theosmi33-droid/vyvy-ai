@@ -419,7 +419,7 @@ class Lab:
                 kern_tried = bool(a.trace.get("kern_versucht"))
                 tel = a.telemetry or {}
                 ttft = tel.get("time_to_first_token_s") or tel.get("ttft_s")
-                extra = {"werkzeug": tool, "quellen": a.sources[:6], "belege": list(a.trace.get("belege") or [])[:8], "dateien": [{"name": d["name"], "art": d["art"], "groesse": d["groesse"]} for d in (a.trace.get("dateien") or [])], "nachweis": {k: a.trace[k] for k in ("semantic_check", "authorization", "scope_decline", "scope_note", "path") if k in a.trace},
+                extra = {"werkzeug": tool, "quellen": a.sources[:6], "belege": list(a.trace.get("belege") or [])[:8], "dateien": [{"name": d["name"], "art": d["art"], "groesse": d["groesse"]} for d in (a.trace.get("dateien") or [])], "nachweis": {k: a.trace[k] for k in ("semantic_check", "authorization", "scope_decline", "scope_note", "path", "verification", "attempts") if k in a.trace},
                          "modellaufrufe": tel.get("calls"), "zeiten_s": tel.get("spans"), "tokens": a.completion_tokens, "serverzeiten": a.timings,
                          "route": a.trace.get("route"), "dokumentbahn": a.trace.get("doc_path"), "rechenplan": dict(self.assistant.calc_debug), "kern": dict(self.assistant.kern_debug) if kern_tried else {}, "kern_weg": list(self.assistant.kern_debug.get("weg") or []) if tool == "kern" else [], "frage": question}
             else:
@@ -701,6 +701,7 @@ def main(argv: list[str] | None = None) -> int:
     su.add_argument("--out", type=Path, required=True)
     su.add_argument("--ids", nargs="*", default=None)
     su.add_argument("--teil", default="", help="deterministischer Anteil i/n des Satzes (ganze Gespräche bleiben zusammen); leer = alles; mit --ids der Schnitt beider")
+    su.add_argument("--wiederholung", default="1", help="Nummer der Wiederholung; steht nur als Marke im Ergebnis (meta.wiederholung), ändert nichts am Lauf")
     su.add_argument("--erste-angaben", default="", help='the answers of the getting-to-know the run starts with, JSON ({"anrede": "du", "land": "AT", …}); empty: none')
     su.add_argument("--satz", choices=("alt", "frisch", "datei", "alltag", "alltag2", "erste", "kontrast", "paare", "auswahl", "gespraech", "varianten"), default="alt", help="alt: the main suite; frisch: the frozen holdout set (lab_suite_frisch), never a basis for a correction; datei: file tasks judged by the file (lab_suite_datei); kontrast: office tasks against a reference answer (data/vyvy_kontrasttests.jsonl)")
     sub.choices["selftest"].add_argument("--out", type=Path, required=True)
@@ -715,6 +716,7 @@ def main(argv: list[str] | None = None) -> int:
         lab = Lab(backend=backend)
         try:
             ids = a.ids
+            os.environ["VYVY_WIEDERHOLUNG"] = str(a.wiederholung)
             if a.teil.strip():
                 os.environ["VYVY_TEIL"] = a.teil.strip()
                 anteil = lab_suite.teil_ids(a.satz, a.teil)

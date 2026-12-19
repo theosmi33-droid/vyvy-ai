@@ -459,12 +459,14 @@ def arbeitstag(text: str, land: str = "") -> list[str]:
     from . import angaben as AN
 
     arbeit, pause = None, None
+    offen: list[int] = []  # Bereiche ohne Arbeits- oder Pausenwort im Satz („Ich war heute von 07:45 bis 15:30 im Büro, mit 40 Minuten Pause. Wie viele Minuten habe ich gearbeitet?“)
     for m in _BEREICH.finditer(text):
         a, e = _uhr(m.group(1)), _uhr(m.group(2))
         if a is None or e is None:
             continue
         anfang = max(text.rfind(".", 0, m.start()), text.rfind("\n", 0, m.start()), text.rfind("!", 0, m.start()), text.rfind("?", 0, m.start())) + 1
         satz = text[anfang:m.end()] + re.split(r"[.!?\n]", text[m.end():], 1)[0]  # the sentence of the range
+        satz = _PAUSE_MIN.sub(lambda x: " " * len(x.group(0)), satz)  # „mit 40 Minuten Pause“ nennt die Pause in Minuten: das Wort macht den Zeitbereich nicht zur Pause
         von, bis = m.start() - anfang, m.end() - anfang
 
         def abstand(muster: str) -> int | None:  # distance of the nearest word to the range: "von 08:15 bis 16:45 gearbeitet, mit 30 Minuten Pause" is working time, the break is only stated in minutes
@@ -475,6 +477,10 @@ def arbeitstag(text: str, land: str = "") -> list[str]:
             pause = e - a + (1440 if e < a else 0)
         elif d_arbeit is not None:
             arbeit = e - a + (1440 if e < a else 0)
+        else:
+            offen.append(e - a + (1440 if e < a else 0))
+    if arbeit is None and len(offen) == 1 and (_PAUSE_MIN.search(text) or _KEINE_PAUSE.search(text)) and ARBEITSTAG_FRAGE.search(text):  # genau ein Zeitbereich und eine genannte Pause: die Anwesenheit des Tages
+        arbeit = offen[0]
     if arbeit is None:
         return []
     if pause is None:

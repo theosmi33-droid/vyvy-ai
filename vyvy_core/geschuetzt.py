@@ -66,6 +66,19 @@ def _zahl(s: str) -> Decimal | None:
 
 
 _STEUER_RECHNUNG = re.compile(r"^(.+?)\s*\*\s*\(\s*1\s*\+\s*(\d*\.?\d+)\s*\)$")
+_STEUER_FAKTOR = re.compile(r"^(.+?)\s*\*\s*(1\.\d+)$")  # „Basis * 1.20“: der Faktor 1 + Satz/100 ausgeschrieben
+
+
+def _ganz_geklammert(t: str) -> bool:
+    """Die erste Klammer schließt erst am Ende: „(a * b)“ ja, „(a) * (b)“ nein."""
+    if not (t.startswith("(") and t.endswith(")")):
+        return False
+    tiefe = 0
+    for i, c in enumerate(t):
+        tiefe += (c == "(") - (c == ")")
+        if tiefe == 0 and i < len(t) - 1:
+            return False
+    return tiefe == 0
 
 
 def netto_brutto(eintrag: list, bezug: str = "", rechnungen: dict | None = None) -> tuple[Decimal, Decimal] | None:
@@ -78,9 +91,15 @@ def netto_brutto(eintrag: list, bezug: str = "", rechnungen: dict | None = None)
             if basis is None or ergebnis is None:
                 return None
             return (basis, ergebnis) if eintrag[1][0] == "aufschlag" else (ergebnis, basis)
-        if eintrag[0] == "rechne" and len(eintrag[1]) >= 2 and (m := _STEUER_RECHNUNG.match(str(eintrag[1][1]).strip())):
-            satz = Decimal(m.group(2)) * 100
-            if not any(f in bezug for f in (str(satz.normalize()).replace(".", ","), str(satz.normalize()))):
+        ausdruck = str(eintrag[1][1]).strip() if eintrag[0] == "rechne" and len(eintrag[1]) >= 2 else ""
+        while _ganz_geklammert(ausdruck):
+            ausdruck = ausdruck[1:-1].strip()  # äußere Klammern
+        faktor = _STEUER_FAKTOR.match(ausdruck)
+        if eintrag[0] == "rechne" and len(eintrag[1]) >= 2 and ((m := _STEUER_RECHNUNG.match(ausdruck)) or faktor):
+            m = m or faktor
+            satz = (Decimal(m.group(2)) - 1) * 100 if m is faktor else Decimal(m.group(2)) * 100
+            schreibweisen = (format(satz.normalize(), "f"), format(satz.normalize(), "f").replace(".", ","))  # nie „2E+1“ für 20
+            if not any(re.search(rf"(?<![\d,.]){re.escape(f)}(?![\d])", bezug) for f in schreibweisen):
                 return None
             netto = T.safe_eval(m.group(1), {}, T.numbers_in_text(m.group(1)))
             zahlen = re.findall(r"\d[\d.]*(?:,\d+)?", str(eintrag[2]).split("=")[-1])
