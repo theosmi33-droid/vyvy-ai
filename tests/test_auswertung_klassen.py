@@ -131,3 +131,18 @@ def test_fehlende_aufgabe_in_einer_wiederholung_verschiebt_den_median_nicht():
     lauf = {"A0": {}, "D0": {}, "A1": {1: _lauf({"01A", "01B"}, ["01A", "01B"]), 2: _lauf({"01A"}, ["01A"])}}
     e = AW.auswerten(lauf, None, klassen, {})
     assert e["aufgaben_a1"] == 1  # nur die in beiden Wiederholungen gemessene Aufgabe zählt
+
+
+def test_fortschrittsuebersicht_hat_alle_fuenf_teile_und_stimmt_mit_dem_register():
+    import fortschritt_dashboard as FD
+
+    klassen = {"paare:01A": "Texterstellung"}
+    lauf = {"A0": {1: {"paare:01A": _r("01A", False)}}, "D0": {}, "A1": {1: {"paare:01A": _r("01A", True)}, 2: {"paare:01A": _r("01A", True)}}}
+    erg = AW.auswerten(lauf, None, klassen, {"paare:01A": "01"})
+    register = json.loads((ROOT / "core" / "release_readiness.json").read_text(encoding="utf-8"))
+    vorgaben = json.loads((ROOT / "research" / "fortschritt_vorgaben.json").read_text(encoding="utf-8"))
+    md = FD.erzeuge(erg, register, vorgaben, erg)
+    for kopf in ("## 1. RC-Ampel", "## 2. Heute nutzbare Büroabläufe", "## 3. Aufgabenklassen", "## 4. Nettofortschritt", "## 5. Offene Eigentümer-Blocker"):
+        assert kopf in md
+    assert f"von {len(register['items'])} Kriterien" in md
+    assert len(vorgaben["blocker"]) <= 3 and "Zielhardware" in vorgaben["tempo"]

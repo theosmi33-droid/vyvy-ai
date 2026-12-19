@@ -1,0 +1,47 @@
+{
+  "speicher": "Edge 3816 MB gegen 4000 MB, Reserve 184 MB (Lauf 49672025267, 16.12.2026, Prompt-Cache 64 MB; die 35 MB Reserve aus Lauf 49615487686 sind überholt). Professional 6972 MB gegen 8000 MB. Nicht gemessen: Hilfsdienste, Partneranwendung und Hülle.",
+  "tempo": "Decode auf der 2-Kern-Cloud-VM: Edge 13,9 t/s im Median im Zwei-Stunden-Lauf, 16,7 t/s im Kurzlauf; Ziel 30 t/s auf der Zielhardware (i5-8500-Klasse) ist ungemessen (Kriterium 3: BLOCKED).",
+  "funktioniert": [
+    {
+      "name": "Angebotskette c7 (4×125 Euro netto, 19 %, Korrektur auf drei Positionen, Mail an Frau Brandt): 595,00 → 446,25",
+      "stufe": "Mit echtem Modell getestet (Entwicklungssatz)"
+    },
+    {
+      "name": "Angebotskette c9 in Franken (8,1 %): 518,88 → 432,40, Mail an Herrn Meier mit geschütztem Betrag",
+      "stufe": "Mit echtem Modell getestet (Entwicklungssatz)"
+    },
+    {
+      "name": "Kalenderfragen und Folgefragen",
+      "stufe": "Mit echtem Modell getestet (Entwicklungssatz, Varianten ohne Fehler)"
+    },
+    {
+      "name": "Dokumentenverständnis (Tabellen, Protokolle, Anhänge)",
+      "stufe": "Mit echtem Modell getestet (7 Aufgaben)"
+    }
+  ],
+  "scheitert": [
+    {
+      "name": "Arbeitszeit mit Pause und Korrektur (c8): erste Frage und erläuternder Text",
+      "grund": "c8a: das Modell nennt aus dem Kopf 510 Minuten, die Antwortprüfung lehnt dreimal ab; c8c: allgemeiner Text statt der gerechneten Werte (auch unter D0). Nur c8b besteht."
+    },
+    {
+      "name": "Texte umschreiben mit Anrede (Paar 08)",
+      "grund": "Rückfall der Textprüfung, auch unter D0: Software, Ursache wird mit dem nächsten Lauf ablesbar"
+    },
+    {
+      "name": "Pausenrecht mit Rechnung (Paar 02)",
+      "grund": "unter D0 lehnt die Prüfung ab: Software"
+    },
+    {
+      "name": "Erläuternder Text im Folgezug (c8c, v4c)",
+      "grund": "das Modell schreibt allgemein, statt die gerechneten Werte zu nutzen"
+    }
+  ],
+  "streuung": "Das Produkt rechnet mit Temperatur 0 und festem Seed: dieselben Eingaben ergeben byte-gleiche Antworten, Wiederholungen messen keine Streuung. Robustheit zeigt der Wechsel der Eingaben (Variantensätze).",
+  "beseitigt": "Steuersatz doppelt angewendet (v5a, v5c) und Arbeitstag mit „Pause“ in Minuten (v4a) behoben; dafür v3b und v4b verloren (Baf6b90, Lauf 50486808799): netto +1 auf 15 von 23, noch kein belegter Gewinn bis zur Messung auf varianten2.",
+  "blocker": [
+    "Zugang zum privaten Archiv und Zielhardware (i5-8500) für den Windows- und Geschwindigkeitstest mit echtem Modell",
+    "Unabhängige Abnahme (Auditor) und EU-/Schweizer Rechtsprüfung",
+    "Kaggle-Synchronisation und Codespaces: Freigabe oder Token des Eigentümers"
+  ]
+}
