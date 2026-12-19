@@ -7,10 +7,11 @@ from the text, and it never decides what is legally right: a gap in a mileage lo
 
 from __future__ import annotations
 
-import calendar
 import datetime as dt
 import re
 from decimal import Decimal, InvalidOperation
+
+from dateutil.relativedelta import relativedelta
 
 from . import angaben as A
 
@@ -361,9 +362,7 @@ def aufgaben(titel: str, text: str) -> list[str]:
 
 
 def _plus_monate(d: dt.date, n: int) -> dt.date:
-    m = d.month - 1 + n
-    j, mo = d.year + m // 12, m % 12 + 1
-    return dt.date(j, mo, min(d.day, calendar.monthrange(j, mo)[1]))
+    return d + relativedelta(months=n)  # an Monatsende wird der Tag gekürzt (31.01. + 1 Monat = 28.02.)
 
 
 def _dauer(text: str, worte: str) -> tuple[int, str] | None:

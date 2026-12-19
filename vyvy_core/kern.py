@@ -24,8 +24,11 @@ import urllib.parse
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
+from dateutil.relativedelta import relativedelta
+
 from . import angaben as A
 from . import dateien as dateien_modul
+from . import feiertage
 from . import geschuetzt as G
 from . import unterlagen_pruefung as U
 from . import suche as suche_modul
@@ -545,6 +548,11 @@ def _kennzahlen(name: str, werte_texte: list[str], lauf: Lauf) -> str:
     return t
 
 
+def _rechtsraum(lauf: "Lauf") -> str:
+    """Das Land, das die Person nennt oder das der Sitzungskontext trägt; leer, wenn keines feststeht (dann wird nichts angenommen)."""
+    return suche_modul.rechtsraum(lauf.menschlich or lauf.anfrage) or lauf.rechtsraum
+
+
 def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=None, daten=None) -> str:
     """Run one tool; returns the observation text (untrusted data). Raises ValueError for a refused call."""
     args = [str(a) for a in args]
@@ -720,13 +728,9 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if einheit.startswith(("tag", "woche")):
             d = basis + dt.timedelta(days=s * n * (7 if einheit.startswith("woche") else 1))
         else:
-            import calendar
-
-            monate = basis.month - 1 + s * n * (12 if einheit.startswith("jahr") else 1)
-            j, mo = basis.year + monate // 12, monate % 12 + 1
-            d = dt.date(j, mo, min(basis.day, calendar.monthrange(j, mo)[1]))
+            d = basis + relativedelta(months=s * n * (12 if einheit.startswith("jahr") else 1))  # an Monatsende wird der Tag gekürzt (31.01. + 1 Monat = 28.02.)
         t = (f"{n} {v.group(3)} {'vor' if zurueck else 'nach'} {T.WEEKDAYS[basis.weekday()]}, {basis.strftime('%d.%m.%Y')}{'' if basis_cues else ' (heute)'}: "
-             f"{T.WEEKDAYS[d.weekday()]}, {d.strftime('%d.%m.%Y')}, Kalenderwoche {d.isocalendar()[1]}")
+             f"{T.WEEKDAYS[d.weekday()]}, {d.strftime('%d.%m.%Y')}, Kalenderwoche {d.isocalendar()[1]}" + feiertage.hinweis(d, _rechtsraum(lauf)))
         lauf.daten += "\n" + t
         return t
     if name == "datum" and (kw := _KW.search(args[0])):  # a calendar week alone: its days
@@ -759,7 +763,7 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
         if not cues:
             raise ValueError("kein Datum erkannt")
         d = cues[0]
-        t = f"{T.WEEKDAYS[d.weekday()]}, {d.strftime('%d.%m.%Y')}, Kalenderwoche {d.isocalendar()[1]}"
+        t = f"{T.WEEKDAYS[d.weekday()]}, {d.strftime('%d.%m.%Y')}, Kalenderwoche {d.isocalendar()[1]}" + feiertage.hinweis(d, _rechtsraum(lauf))
         lauf.daten += "\n" + t
         return t
     if name == "zeit":
