@@ -1592,7 +1592,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     if lauf.rechner and not lauf.rechnungen and T.arith_intent(lauf.anfrage) and _FRAGT_GROESSE.search(lauf.anfrage) and not arbeitsauftrag(lauf.anfrage, lauf.kontext) and not echte_funde(lauf) \
             and not (T.numbers_in_text(text) - T.numbers_in_text(lauf.kontext + "\n" + lauf.anfrage)):
         probleme.append("Das ist eine Rechnung mit Zahlen der Anfrage: nutze prozent oder rechne, nicht dein Wissen")  # an answer to a calculation that names no result of its own was not calculated (suite alltag a09-1: "Angebot A ist günstiger" without a gross figure)
-    probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf) + einheit_passt(text, lauf) + brief_rahmen(text, lauf) + auslassungen(text, lauf) + angaben_erhalten(text, lauf) + steuer_ausweisen(text, lauf) + tabelle_fuer_datei(text, lauf)
+    probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf) + einheit_passt(text, lauf) + brief_rahmen(text, lauf) + auslassungen(text, lauf) + angaben_erhalten(text, lauf) + steuer_ausweisen(text, lauf) + tabelle_fuer_datei(text, lauf) + arbeitstag_ausweisen(text, lauf)
     return probleme
 
 
@@ -1600,6 +1600,24 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
 
 _BETRAG_GEFRAGT = re.compile(r"(?i)\b(?:wie\s+(?:hoch|viel)\w*|was|welche[rsn]?)\s+(?:\w+\s+){0,3}?(?:zinsen|zinsertrag|zinsbetrag|skonto(?:abzug|betrag)|abzug\w*|steuer\w*|mehrwertsteuer\w*|"
                              r"umsatzsteuer\w*|mwst\w*|rabattbetrag|ersparnis|nachlass\w*|provision|anteil)\b|\b(?:wie\s+viel|was)\s+(?:sind|ist|macht|ergeben|ergibt)\s+[\d.,]+\s*(?:prozent|%)\s+(?:von|aus)\b")
+
+
+_ARBEITSZEIT_BEFUND = re.compile(r"Arbeitszeit ohne Pause (\d+(?:,\d+)?) h = (\d+) Minuten")
+
+
+def arbeitstag_ausweisen(text: str, lauf: Lauf) -> list[str]:
+    """Hat das Programm die Arbeitszeit eines Tages gerechnet („Arbeitszeit ohne Pause 9,75 h = 585 Minuten“), muss die Antwort sie nennen: in Minuten, als Dezimalstunden oder als Stunden und Minuten. Eine Rückfrage
+    (die Antwort endet mit einem Fragezeichen) und eine Antwort ohne jede Zahl gehören dem Antwortprüfer. Paar 02 (Läufe 50486803186): die Antwort nannte die Anwesenheit von 10,5 Stunden und ließ die Arbeitszeit ohne Pause weg."""
+    treffer = _ARBEITSZEIT_BEFUND.search(lauf.befunde or "")
+    if not treffer or text.rstrip().endswith("?"):
+        return []
+    stunden, minuten = treffer.group(1), int(treffer.group(2))
+    h, m = divmod(minuten, 60)
+    formen = {f"{minuten} Minuten", f"{minuten} Min", f"{stunden} h", f"{stunden} Stunden", f"{h}:{m:02d}", f"{h} Stunden {m} Minuten", f"{h} Stunden und {m} Minuten", f"{h} h {m}", f"{h} Std. {m}"}
+    kompakt = re.sub(r"\s+", " ", text)
+    if any(f in kompakt for f in formen):
+        return []
+    return [f"Nenne die vom Programm gerechnete Arbeitszeit ohne Pause: {stunden} h = {h} Stunden {m} Minuten ({minuten} Minuten). Die Anwesenheit allein ist nicht die Arbeitszeit"]
 
 
 def operation_passt(text: str, lauf: Lauf) -> list[str]:

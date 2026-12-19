@@ -46,3 +46,24 @@ def test_arbeitstag_mit_dem_arbeitswort_erst_in_der_frage():
 def test_ein_zeitbereich_ohne_genannte_pause_ist_kein_arbeitstag():
     assert U.arbeitstag("Der Termin ist von 08:00 bis 09:00. Wie lange habe ich gearbeitet?") == []
     assert U.arbeitstag("Die Besprechung läuft von 08:00 bis 09:00 und von 10:00 bis 11:00, mit 15 Minuten Pause. Wie lange habe ich gearbeitet?") == []
+
+
+BEFUND_TAG = "Prüfung eines Arbeitstags aus den Angaben (vom Programm gerechnet): Anwesenheit 10,5 h, Pause 45 Min., Arbeitszeit ohne Pause 9,75 h = 585 Minuten"
+
+
+def _tag_lauf():
+    lauf = K.Lauf("Die feste Pause war von 12:00 bis 12:45. Wie beurteilst du den Tag?", HEUTE)
+    lauf.befunde = BEFUND_TAG
+    return lauf
+
+
+@pytest.mark.parametrize("antwort", ["Du hast 9 Stunden 45 Minuten gearbeitet.", "Die Arbeitszeit beträgt 585 Minuten.", "Netto 9,75 Stunden.", "Das sind 9:45 ohne Pause."])
+def test_die_gerechnete_arbeitszeit_in_der_antwort_ist_in_ordnung(antwort):
+    assert K.arbeitstag_ausweisen(antwort, _tag_lauf()) == []
+
+
+def test_eine_antwort_mit_nur_der_anwesenheit_wird_beanstandet_und_eine_rueckfrage_nicht():
+    p = K.arbeitstag_ausweisen("Ihr Arbeitstag von 08:00 bis 18:30 beträgt insgesamt 10,5 Stunden. Die Pause von 45 Minuten reicht.", _tag_lauf())
+    assert p and "9 Stunden 45 Minuten" in p[0] and "585 Minuten" in p[0]
+    assert K.arbeitstag_ausweisen("Welche Pause war es genau?", _tag_lauf()) == []
+    assert K.arbeitstag_ausweisen("irgendwas", K.Lauf("x", HEUTE)) == []  # ohne Befund des Programms nichts zu prüfen

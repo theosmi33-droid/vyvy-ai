@@ -113,3 +113,22 @@ def test_ausgeschriebenes_datum_ist_dasselbe_datum_und_ein_verlorener_satz_wird_
         assert V.facts_preserved(text, verloren, complete=True)["lost_statements"] == ["Der Entwurf ist noch nicht freigegeben."]
     for erhalten in ("Der Entwurf ist leider noch nicht freigegeben – kannst du mir heute bitte Rückmeldung geben?", "Der Entwurf liegt noch nicht zur Freigabe vor; wir bitten um Ihre Rückmeldung bis heute."):
         assert V.facts_preserved(text, erhalten, complete=True)["ok"]
+
+
+def test_der_zweite_versuch_nennt_den_verlorenen_satz_beim_namen():
+    quelle = "Der Entwurf ist noch nicht freigegeben. Bitte heute Rückmeldung geben."
+    verloren, erhalten = "Bitte gib mir heute Rückmeldung.", "Der Entwurf ist leider noch nicht freigegeben – kannst du mir heute bitte Rückmeldung geben?"
+    system = []
+    antworten = iter([verloren, erhalten])
+
+    def chat(messages, schema):
+        if schema is ROUTE_SCHEMA:
+            return json.dumps({k: None for k in ROUTE_FIELDS} | {"tool": "none"})
+        system.append(messages[0]["content"])
+        return next(antworten)
+
+    d = acc.fixture()
+    a = Assistant(Scripted(chat), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY, fast=False)
+    r = a.ask(acc.ANNA, "Mach das freundlicher, duze mich: " + quelle, acc.CATALOG)
+    assert r.status == "written" and r.text == erhalten and r.trace["attempts"] == 2
+    assert "Es fehlte der Satz" not in system[0] and "„Der Entwurf ist noch nicht freigegeben.“" in system[1]  # der erste Versuch ohne Hinweis, der zweite mit dem Satz im Wortlaut

@@ -255,6 +255,20 @@ def _last_day(value, today: dt.date) -> dt.date | None:
         return cues[0] if len(cues) == 1 else None
 
 
+def _fehlendes_nennen(pruefung: dict) -> str:
+    """Was der erste Versuch verloren oder hinzugefügt hat, beim Namen genannt: „Es fehlte: der Satz ‚…‘“ lässt ein kleines Modell den Satz wieder aufnehmen, wo „es fehlten Angaben“ nichts sagt (Paar 08, Lauf 50486803186: beide Versuche ließen den ersten Satz weg)."""
+    teile = []
+    if pruefung.get("lost_statements"):
+        teile.append("Es fehlte der Satz: " + " / ".join(f"„{x}“" for x in pruefung["lost_statements"][:2]) + ". Er muss im Text stehen, in deinen Worten, aber mit gleicher Aussage.")
+    verloren = [*pruefung.get("lost_figures", []), *pruefung.get("lost_dates", []), *pruefung.get("lost_names", [])]
+    if verloren:
+        teile.append("Es fehlte: " + ", ".join(str(x) for x in verloren[:4]) + ".")
+    neu = [*pruefung.get("added_figures", []), *pruefung.get("added_dates", [])]
+    if neu:
+        teile.append("Nicht im Text, also weglassen: " + ", ".join(str(x) for x in neu[:4]) + ".")
+    return (" " + " ".join(teile)) if teile else ""
+
+
 def _anrede_verstoss(text: str, anweisung: str) -> str:
     """The form of address an editing instruction names (Du or Sie; nothing named: nothing checked) against the edited text."""
     if re.search(r"(?i)\bduz\w*|\bdu-?form|\bper\s+du\b|\bauf\s+du\b", anweisung):
@@ -932,7 +946,7 @@ class Assistant:
         shown, removed, _ = V.neutralise(req["text"])  # a sentence addressed to the assistant is not part of the text to edit and is not obeyed
         used, last = 0, {"ok": False}
         for attempt in range(2):
-            strict = "" if attempt == 0 else " Beim ersten Versuch fehlten Angaben oder es kamen neue hinzu. Behalte jede Zahl, jedes Datum, jeden Betrag und jeden Namen genau bei."
+            strict = "" if attempt == 0 else " Beim ersten Versuch fehlten Angaben oder es kamen neue hinzu. Behalte jede Zahl, jedes Datum, jeden Betrag und jeden Namen genau bei." + _fehlendes_nennen(last)
             body = f"<daten>\n{shown}\n</daten>\n{task}\nAuftrag der Person: {req['instruction']}\nGib nur den bearbeiteten Text aus."
             out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": body}], max_tokens=max(120, min(700, 2 * len(shown.split()) + 80)))
             used += out.completion_tokens or 0
