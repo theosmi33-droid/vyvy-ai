@@ -7,11 +7,15 @@ a written answer (summary, draft, explanation) hand their facts to the language 
 
 from __future__ import annotations
 
+import ast
 import datetime as dt
 import functools
+import operator
 import re
 from dataclasses import dataclass, field
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+
+from simpleeval import InvalidExpression, SimpleEval
 
 from . import angaben as A
 from . import catalog as C
@@ -485,41 +489,46 @@ def arith_intent(utterance: str) -> bool:
     return len(numbers_in_text(utterance)) >= 2 and bool(_ARITH_WORDS.search(utterance))
 
 
+def _teile(a: Decimal, b: Decimal) -> Decimal:
+    if b == 0:
+        raise ValueError("Division durch null")
+    return a / b
+
+
+def _funktion(f):
+    def rufe(*werte: Decimal) -> Decimal:
+        if not werte:
+            raise ValueError("nicht erlaubter Ausdruck")
+        return f(list(werte))
+
+    return rufe
+
+
+class _Rechner(SimpleEval):
+    """simpleeval mit fester Whitelist, kein eigener Baumläufer: erlaubt sind Zahlen, + - * / und das Minus vor einem Wert, Klammern, die Namen früherer Schritte und die Funktionen
+    durchschnitt, summe, min und max. Alles andere (Attribute, Indizes, Vergleiche, Texte, Wahrheitswerte, Aufrufe mit Namen=Wert) ist kein Knoten dieses Rechners. Jede Zahl wird zu Decimal, und
+    bei `strict` muss sie in der Anfrage stehen (oder eine Prozentmechanik davon sein)."""
+
+    def __init__(self, bekannt: dict, ok: set, strict: bool) -> None:
+        super().__init__(operators={ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: _teile, ast.USub: operator.neg},
+                         functions={"_mittel": _funktion(lambda w: sum(w, Decimal(0)) / len(w)), "_summe": _funktion(lambda w: sum(w, Decimal(0))), "_min": _funktion(min), "_max": _funktion(max)},
+                         names=dict(bekannt))
+        self.nodes = {k: v for k, v in self.nodes.items() if k in (ast.Name, ast.UnaryOp, ast.BinOp, ast.Call, ast.Constant)}
+        self.ok, self.ok_normal, self.strict = ok, {x.normalize() for x in ok}, strict
+
+    def _eval_constant(self, node):
+        if not isinstance(node.value, (int, float)) or isinstance(node.value, bool):
+            raise ValueError("nicht erlaubter Ausdruck")
+        d = Decimal(str(node.value))
+        if self.strict and d not in self.ok and d.normalize() not in self.ok_normal:
+            raise ValueError(f"Zahl {d} steht nicht in der Anfrage")
+        return d
+
+
 def safe_eval(expr: str, known: dict[str, Decimal], allowed: set[Decimal], strict: bool = True) -> Decimal:
     """Exact arithmetic on an expression the model wrote: only numbers, + - * / and brackets and the names of earlier steps. Every number must stand in the request (or be a percent mechanic: 1, 100, 1 + p/100, p/100
-    of a number of the request); anything else is refused with ValueError, never evaluated."""
-    import ast
-
+    of a number of the request); anything else is refused with ValueError, never evaluated. The evaluation is simpleeval with a fixed whitelist (`_Rechner`); `_ausdruck` only makes the text readable."""
     ok = set(allowed) | {Decimal(i) for i in (*range(1, 13), 24, 60, 100, 1000)} | {Decimal(1) + p / 100 for p in allowed} | {p / 100 for p in allowed}
-
-    def ev(n):
-        if isinstance(n, ast.Expression):
-            return ev(n.body)
-        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)) and not isinstance(n.value, bool):
-            d = Decimal(str(n.value))
-            if strict and d not in ok and d.normalize() not in {x.normalize() for x in ok}:
-                raise ValueError(f"Zahl {d} steht nicht in der Anfrage")
-            return d
-        if isinstance(n, ast.Name) and n.id in known:
-            return known[n.id]
-        if isinstance(n, ast.UnaryOp) and isinstance(n.op, ast.USub):
-            return -ev(n.operand)
-        if isinstance(n, ast.BinOp) and isinstance(n.op, (ast.Add, ast.Sub, ast.Mult, ast.Div)):
-            a, b = ev(n.left), ev(n.right)
-            if isinstance(n.op, ast.Add):
-                return a + b
-            if isinstance(n.op, ast.Sub):
-                return a - b
-            if isinstance(n.op, ast.Mult):
-                return a * b
-            if b == 0:
-                raise ValueError("Division durch null")
-            return a / b
-        if isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in _FUNKTIONEN and n.args and not n.keywords:  # durchschnitt(1.250, 980, 1.430) (suite 49937235189 m10)
-            werte = [ev(a) for a in n.args]
-            return {"_mittel": lambda w: sum(w, Decimal(0)) / len(w), "_summe": lambda w: sum(w, Decimal(0)), "_min": min, "_max": max}[n.func.id](werte)
-        raise ValueError("nicht erlaubter Ausdruck")
-
     text = _ausdruck(expr, ok, known)
     if not re.search(r"[\w(]", text):
         raise ValueError("kein Ausdruck")
@@ -527,7 +536,13 @@ def safe_eval(expr: str, known: dict[str, Decimal], allowed: set[Decimal], stric
         baum = ast.parse(text, mode="eval")
     except SyntaxError:
         raise ValueError("Ausdruck nicht lesbar") from None
-    return ev(baum)
+    try:
+        wert = _Rechner(known, ok, strict).eval(text, previously_parsed=baum.body)
+    except (InvalidExpression, TypeError, KeyError):
+        raise ValueError("nicht erlaubter Ausdruck") from None
+    if not isinstance(wert, Decimal):
+        raise ValueError("nicht erlaubter Ausdruck")
+    return wert
 
 
 _FUNKTIONEN = {"_mittel", "_summe", "_min", "_max"}
