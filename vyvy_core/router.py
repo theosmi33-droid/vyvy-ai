@@ -944,7 +944,7 @@ class Assistant:
                 "tone": "Formuliere den Text im Ton des Auftrags um (höflich, sachlich, geschäftlich). Jede Zahl, jedes Datum, jeder Betrag, jeder Name und jede Frist bleibt unverändert. Füge nichts hinzu.",
                 "translate": f"Übersetze den Text ins {lang}. Zahlen, Beträge, Daten und Namen bleiben sachlich unverändert (nur die Schreibweise der Sprache). Füge nichts hinzu."}[mode]
         shown, removed, _ = V.neutralise(req["text"])  # a sentence addressed to the assistant is not part of the text to edit and is not obeyed
-        used, last = 0, {"ok": False}
+        used, last, verworfen = 0, {"ok": False}, []  # `verworfen`: what the checks turned down, for the measurement (why the original text was shown)
         for attempt in range(2):
             strict = "" if attempt == 0 else " Beim ersten Versuch fehlten Angaben oder es kamen neue hinzu. Behalte jede Zahl, jedes Datum, jeden Betrag und jeden Namen genau bei." + _fehlendes_nennen(last)
             body = f"<daten>\n{shown}\n</daten>\n{task}\nAuftrag der Person: {req['instruction']}\nGib nur den bearbeiteten Text aus."
@@ -956,8 +956,8 @@ class Assistant:
             last = V.facts_preserved(shown, out.text, translated=(mode == "translate"), complete=mode in ("reword", "tone", "correct"))
             if last["ok"] and mode != "translate" and (reg := _anrede_verstoss(out.text, req["instruction"])):  # a form of address the person asked for (Du, Sie) is a condition of the edited text like a kept figure
                 last = {**last, "ok": False, "anrede": reg}
-            if mode == "translate" and not last["ok"]:
-                pass
+            if not last["ok"]:
+                verworfen.append({"text": out.text.strip()[:300], "pruefung": {k: v for k, v in last.items() if k != "ok" and v}})
             if last["ok"] and not V.injection_markers(out.text):
                 result, second = out.text.strip(), False
                 if mode == "correct" and os.environ.get("VYVY_CORRECT_SECOND") == "1":  # a second reading of the corrected text (experimental flag): accepted only if no fact is lost and the model changed little
@@ -969,7 +969,7 @@ class Assistant:
                 text = result + ("\n\nHinweis: Ein Satz an den Assistenten im Text wurde nicht ausgeführt und nicht übernommen." if removed else "")
                 return Answer("written", text, sources=["Text der Anfrage"], trace={"tool": "text_edit", "route": {"tool": "text_edit", "mode": mode}, "verification": last, "attempts": attempt + 1, "second_reading": second}, completion_tokens=used)
         return Answer("fallback", ("Ich konnte die verlangte Anrede nicht sicher umsetzen" if last.get("anrede") else "Ich konnte keinen geprüften bearbeiteten Text erzeugen (Zahlen, Daten oder Namen wären verloren gegangen oder verändert worden)") + ". Hier ist Ihr Text unverändert:\n\n" + req["text"],
-                      sources=["Text der Anfrage"], trace={"tool": "text_edit", "route": {"tool": "text_edit", "mode": mode}, "verification": last, "attempts": 2}, completion_tokens=used)
+                      sources=["Text der Anfrage"], trace={"tool": "text_edit", "route": {"tool": "text_edit", "mode": mode}, "verification": last, "attempts": 2, "verworfen": verworfen}, completion_tokens=used)
 
     def _free_chat(self, who: Identity, utterance: str, trace: dict, used: int) -> Answer:
         """General conversation: the model answers from its own knowledge. No tool, no data of the person, no right is involved; the answer says so. The purpose check of the request has already run (legal,

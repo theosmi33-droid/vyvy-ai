@@ -163,3 +163,16 @@ def test_das_abbild_nimmt_python_312_fuer_die_festen_bibliotheken():
     assert "uv venv --python 3.12" in docker and "Pint==0.26.2" in docker and 'ENTRYPOINT ["/opt/venv/bin/python"' in docker  # Pint 0.26.2 does not exist for the 3.10 of the base image (build probe 50503314290)
     flow = (ROOT / ".github" / "workflows" / "messtag-abbild.yml").read_text(encoding="utf-8")
     assert "set -euo pipefail" in flow  # a failing build must not be hidden by the pipe into tail
+
+
+def test_qualitaet_misst_nur_die_saetze_und_nennt_umgebung_und_nachweisstand(umgebung, capsys):
+    key = PLAN["reihenfolge"][0]["key"]
+    assert gm.main([*umgebung["basis"], "--saetze", "auswahl", "--ids", "a01", "laden", key]) == 0
+    assert gm.main([*umgebung["basis"], "--saetze", "auswahl", "--ids", "a01", "--gpu", "Tesla T4 x2", "qualitaet", key, "--umgebung", "kaggle"]) == 0
+    out = umgebung["ordner"]["ergebnis"] / key
+    doc = json.loads((out / "qualitaet.json").read_text(encoding="utf-8"))
+    assert doc["nachweisstand"].startswith("Echtes Modell, Kaggle synthetisch") and "ersetzt C06–C09 nicht" in doc["nachweisstand"] and doc["gpu"] == "Tesla T4 x2"
+    assert set(doc["saetze"]) == {"auswahl"} and doc["gesamt"]["von"] >= 1 and doc["slots_dateien"] == []
+    assert doc["vergleichsbasis_e2b"]["gesamt"] == [103, 140]
+    assert not (out / "gpu-benchmark.json").exists() and not (out / "dauerlauf.json").exists()  # kein Tempo, keine Mandantenprobe, kein Dauerlauf
+    assert "E2B-Basis 13/18" in capsys.readouterr().out

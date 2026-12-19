@@ -222,6 +222,36 @@ def cmd_lauf(a, plan: dict) -> int:
     return 0
 
 
+NACHWEIS = {"eu-gpu": "EU-GPU-Test (nur auf der freigegebenen Instanz)", "kaggle": "Echtes Modell, Kaggle synthetisch (kein EU-GPU-Test; ersetzt C06–C09 nicht)"}
+
+
+def cmd_qualitaet(a, plan: dict) -> int:
+    """Nur die Qualitätssätze am laufenden Server des Modells: kein Tempo, keine Mandantenprobe, kein Dauerlauf. Für eine Umgebung ohne Zielhardware (Kaggle, Eigentümer 19.12.2026): die Qualität gilt, Geschwindigkeit
+    und Last nicht. Das Ergebnis trägt Umgebung, GPU und Nachweisstand, die E2B-Basis des Registers steht daneben."""
+    import gpu_benchmark
+
+    m = modell(plan, a.schluessel)
+    out = a.ergebnis / m["key"]
+    meta = json.dumps({"modell": m["original"], "datei": m["datei"], "sha256": m["sha256"], "revision": m["revision"], "gpu": a.gpu, "umgebung": a.umgebung, "nachweisstand": NACHWEIS[a.umgebung],
+                       "server_commit": plan["server"]["commit"], "flags": plan["pflicht_flags"]})
+    erg: dict = {}
+
+    def tun(url: str) -> None:
+        erg.update(gpu_benchmark.qualitaet(url, a.saetze.split(","), "professional", meta, out, a.ids.split() or None))
+
+    zeiten = mit_server(plan, m, a, tun)
+    basis = plan.get("vergleichsbasis_e2b", {}).get("saetze", {})
+    gesamt = [sum(v.get("bestanden", 0) for v in erg.values()), sum(v.get("von", 0) for v in erg.values())]
+    doc = {"modell": m["key"], "umgebung": a.umgebung, "gpu": a.gpu, "nachweisstand": NACHWEIS[a.umgebung], "saetze": erg, "gesamt": {"bestanden": gesamt[0], "von": gesamt[1]},
+           "vergleichsbasis_e2b": plan.get("vergleichsbasis_e2b"), **zeiten}
+    (out / "qualitaet.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    for s, v in erg.items():
+        b = basis.get(s)
+        print(f"{s:11s} {v.get('bestanden', '-')}/{v.get('von', '-')}" + (f"   E2B-Basis {b[0]}/{b[1]}" if b else "") + (f"   FEHLER {v['fehler']}" if "fehler" in v else ""))
+    print(f"gesamt      {gesamt[0]}/{gesamt[1]}   Nachweisstand: {NACHWEIS[a.umgebung]}")
+    return 0 if all("fehler" not in v for v in erg.values()) else 1
+
+
 def qualitaet_summe(doc: dict) -> tuple[int, int]:
     q = doc.get("qualitaet") or {}
     return sum(v.get("bestanden", 0) for v in q.values()), sum(v.get("von", 0) for v in q.values())
@@ -325,6 +355,9 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("schluessel")
     s = sub.add_parser("lauf")
     s.add_argument("schluessel")
+    s = sub.add_parser("qualitaet")
+    s.add_argument("schluessel")
+    s.add_argument("--umgebung", choices=sorted(NACHWEIS), default="eu-gpu")
     sub.add_parser("waehle")
     s = sub.add_parser("dauerlauf")
     s.add_argument("schluessel")
@@ -336,7 +369,7 @@ def main(argv: list[str] | None = None) -> int:
         a.saetze = ",".join(plan["qualitaetssaetze"])
     a.modelle.mkdir(parents=True, exist_ok=True)
     a.ergebnis.mkdir(parents=True, exist_ok=True)
-    return {"plan": cmd_plan, "pruefen": cmd_pruefen, "schluessel": cmd_schluessel, "wahl-schluessel": cmd_wahl_schluessel, "laden": cmd_laden, "lauf": cmd_lauf, "waehle": cmd_waehle, "dauerlauf": cmd_dauerlauf, "zusammenfassung": cmd_zusammenfassung}[a.cmd](a, plan)
+    return {"plan": cmd_plan, "pruefen": cmd_pruefen, "schluessel": cmd_schluessel, "wahl-schluessel": cmd_wahl_schluessel, "laden": cmd_laden, "lauf": cmd_lauf, "qualitaet": cmd_qualitaet, "waehle": cmd_waehle, "dauerlauf": cmd_dauerlauf, "zusammenfassung": cmd_zusammenfassung}[a.cmd](a, plan)
 
 
 if __name__ == "__main__":

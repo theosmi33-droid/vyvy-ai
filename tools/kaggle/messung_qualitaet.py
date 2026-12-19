@@ -1,0 +1,236 @@
+"""Qualitätsmessung eines größeren Modells auf einer kostenlosen Kaggle-GPU (Eigentümerentscheidung 19.12.2026): von Hand gestartet, rein synthetisch, privat, nur die fachliche Qualität.
+
+Nachweisstand des Ergebnisses: „Echtes Modell, Kaggle synthetisch“. Das ist KEIN EU-GPU-Test und ersetzt C06–C09 nicht; Tempo, Last und Dauer einer T4 oder P100 sagen nichts über die Zielinstanz.
+
+Aufruf im Kaggle-Notebook (Linux mit CUDA, Internet an, GPU an; Docker läuft dort nicht) aus dem Checkout des geprüften Commits, nach `tools/kaggle/messung_qualitaet.ipynb`:
+
+    python tools/kaggle/messung_qualitaet.py --commit <40 Zeichen> [--modell qwen35-9b] [--saetze paare,gespraech,...] [--schritt alles|umgebung|bauen|laden|messen|bericht]
+
+Ablauf: Umgebung prüfen (GPU, CUDA-Compiler, Platz, Python), Server bauen (fester llama.cpp-Stand aus `research/gpu_messtag_plan.json`, CUDA-Architektur der vorhandenen GPU), Modell laden (feste Revision, SHA-256
+gegen Hugging Face UND Plan), Qualitätssätze messen (`tools/gpu_messtag.py qualitaet`), Bericht schreiben. Jeder Schritt ist wiederholbar und überspringt, was schon da ist. Es werden keine Geheimnisse gelesen oder gebraucht:
+die Modelle und das Repository sind öffentlich. Nur synthetische Daten des Repositories; kein Partner-, kein Kundendokument, nichts aus `buero-v1`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+PLAN = ROOT / "research" / "gpu_messtag_plan.json"
+NACHWEIS = "Echtes Modell, Kaggle synthetisch (kein EU-GPU-Test; ersetzt C06–C09 nicht)"
+# Dieselben festen Bibliotheken wie im Messtag-Abbild (tools/gpu/Dockerfile); ein Test hält beide gleich.
+BIBLIOTHEKEN = ("pypdf==6.1.3", "pillow==11.3.0", "Babel==2.19.0", "Pint==0.26.2", "python-docx==1.2.0", "openpyxl==3.1.5", "reportlab==4.4.4")
+UV = "uv==0.14.0"
+# Rechenfähigkeit nach Namen, falls nvidia-smi sie nicht nennt (Kaggle: T4 und P100).
+ARCH_NACH_NAME = (("p100", "60"), ("t4", "75"), ("v100", "70"), ("a100", "80"), ("l4", "89"), ("l40", "89"), ("a10", "86"))
+
+
+def gpus() -> list[dict]:
+    """Die GPUs der Sitzung: Name, Speicher in MiB, Rechenfähigkeit (falls bekannt)."""
+    if not shutil.which("nvidia-smi"):
+        return []
+    r = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total,compute_cap", "--format=csv,noheader,nounits"], capture_output=True, text=True)
+    if r.returncode != 0:  # ältere Treiber kennen compute_cap nicht
+        r = subprocess.run(["nvidia-smi", "--query-gpu=name,memory.total", "--format=csv,noheader,nounits"], capture_output=True, text=True)
+    out = []
+    for zeile in r.stdout.strip().splitlines():
+        teile = [x.strip() for x in zeile.split(",")]
+        if len(teile) >= 2 and teile[1].isdigit():
+            out.append({"name": teile[0], "mib": int(teile[1]), "cap": teile[2] if len(teile) > 2 else ""})
+    return out
+
+
+def cuda_architektur(karten: list[dict]) -> str:
+    """Die eine CUDA-Architektur für den Bau ("75" für eine T4). Gemischte Karten: Abbruch, es wird nichts geraten."""
+    archs = set()
+    for k in karten:
+        cap = k.get("cap", "")
+        if re.fullmatch(r"\d\.\d", cap):
+            archs.add(cap.replace(".", ""))
+        else:
+            hit = next((a for n, a in ARCH_NACH_NAME if n in k["name"].lower()), None)
+            if hit is None:
+                raise SystemExit(f"Rechenfähigkeit der GPU {k['name']!r} unbekannt: CUDA-Architektur von Hand angeben (--arch)")
+            archs.add(hit)
+    if len(archs) != 1:
+        raise SystemExit(f"Gemischte GPUs {sorted(archs)}: eine Architektur je Bau; Sitzung mit gleichen Karten wählen")
+    return next(iter(archs))
+
+
+def passt_in_grafikspeicher(datei_bytes: int, karten: list[dict]) -> tuple[bool, str]:
+    """Grobe Schätzung [E], nicht gemessen: Gewichte plus rund 12 % und 2,5 GiB für Kontext (4 Plätze zu 8192) und Rechenpuffer. Sie entscheidet nur, ob ein Start sinnvoll ist."""
+    brauch = datei_bytes * 1.12 / 2**20 + 2560
+    haben = sum(k["mib"] for k in karten)
+    return brauch <= haben * 0.95, f"geschätzter Bedarf {brauch / 1024:.1f} GiB, vorhanden {haben / 1024:.1f} GiB auf {len(karten)} GPU(s) (Schätzung, nicht gemessen)"
+
+
+def waehle_ordner(kandidaten: list[Path], bytes_: int) -> Path:
+    """Der erste Ordner mit genug freiem Platz für die Datei (Kaggle: /kaggle/working hat 20 GB, /tmp mehr)."""
+    for k in kandidaten:
+        k.mkdir(parents=True, exist_ok=True)
+        if shutil.disk_usage(k).free >= bytes_ * 1.1 + 2e9:
+            return k
+    raise SystemExit(f"Kein Ordner mit {bytes_ / 1e9 * 1.1 + 2:.0f} GB frei unter {[str(k) for k in kandidaten]}")
+
+
+def lade_plan() -> dict:
+    return json.loads(PLAN.read_text(encoding="utf-8"))
+
+
+def modell(plan: dict, key: str) -> dict:
+    for m in plan["reihenfolge"]:
+        if m["key"] == key:
+            return m
+    raise SystemExit(f"Modell {key!r} steht nicht im Plan: {[m['key'] for m in plan['reihenfolge']]}")
+
+
+def lauf(argv: list[str], **kw) -> None:
+    print("$", " ".join(argv), flush=True)
+    r = subprocess.run(argv, **kw)
+    if r.returncode != 0:
+        raise SystemExit(f"Befehl fehlgeschlagen (Exit {r.returncode}): {' '.join(argv[:4])} …")
+
+
+def pruefe_commit(commit: str) -> None:
+    if not re.fullmatch(r"[0-9a-f]{40}", commit):
+        raise SystemExit("--commit muss 40 Hex-Zeichen haben (der vom Auftraggeber genannte Stand)")
+    kopf = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    if kopf != commit:
+        raise SystemExit(f"Der Checkout steht auf {kopf[:12] or 'unbekannt'}, nicht auf {commit[:12]}: im Notebook den Commit holen und ausschecken (Zelle 2)")
+
+
+def schritt_umgebung(a, arbeit: Path) -> dict:
+    karten = gpus()
+    if not karten:
+        raise SystemExit("Keine GPU gefunden (nvidia-smi): im Notebook rechts „Accelerator“ auf GPU T4 x2 oder P100 stellen")
+    arch = a.arch or cuda_architektur(karten)
+    plan = lade_plan()
+    m = modell(plan, a.modell)
+    passt, text = passt_in_grafikspeicher(m["bytes"], karten)
+    info = {"gpus": karten, "arch": arch, "python": sys.version.split()[0], "nvcc": bool(shutil.which("nvcc")), "frei_gb": {str(p): round(shutil.disk_usage(p).free / 1e9) for p in (arbeit, Path("/tmp"))},
+            "modell": m["key"], "passt": passt, "speicher": text}
+    print(json.dumps(info, ensure_ascii=False, indent=1))
+    if not info["nvcc"]:
+        raise SystemExit("Kein CUDA-Compiler (nvcc) im Notebook: dieses Abbild kann den Server nicht bauen; ein anderes GPU-Abbild wählen")
+    if not passt and not a.trotzdem:
+        raise SystemExit(f"{m['key']} passt voraussichtlich nicht: {text}. Mit --trotzdem trotzdem versuchen oder ein kleineres Modell (oder zwei GPUs) wählen")
+    (arbeit / "ergebnis").mkdir(parents=True, exist_ok=True)
+    (arbeit / "ergebnis" / "umgebung.json").write_text(json.dumps({**info, "commit": a.commit}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return info
+
+
+def python_312(arbeit: Path) -> str:
+    """Ein Python 3.12 mit den festen Bibliotheken (Pint 0.26.2 gibt es nicht für ältere Versionen); gibt es 3.12 schon, wird es benutzt, sonst holt uv ein festes."""
+    if sys.version_info >= (3, 12):
+        lauf([sys.executable, "-m", "pip", "install", "--quiet", *BIBLIOTHEKEN])
+        return sys.executable
+    venv = arbeit / "venv"
+    py = venv / "bin" / "python"
+    if not py.exists():
+        lauf([sys.executable, "-m", "pip", "install", "--quiet", UV])
+        lauf([sys.executable, "-m", "uv", "venv", "--python", "3.12", str(venv)])
+    lauf([sys.executable, "-m", "uv", "pip", "install", "--quiet", "--python", str(py), *BIBLIOTHEKEN])
+    return str(py)
+
+
+def schritt_bauen(a, arbeit: Path, arch: str) -> Path:
+    plan = lade_plan()
+    commit = plan["server"]["commit"]
+    ziel = arbeit / "llama-server"
+    if ziel.exists():
+        print("llama-server ist schon gebaut:", ziel)
+        return ziel
+    for werkzeug, paket in (("cmake", "cmake"), ("ninja", "ninja-build")):
+        if not shutil.which(werkzeug):
+            lauf(["apt-get", "install", "-y", "-qq", paket])
+    quelle = arbeit / "llama.cpp"
+    if not (quelle / ".git").exists():
+        quelle.mkdir(parents=True, exist_ok=True)
+        lauf(["git", "init", "-q"], cwd=quelle)
+        lauf(["git", "remote", "add", "origin", "https://github.com/ggml-org/llama.cpp"], cwd=quelle)
+    lauf(["git", "fetch", "-q", "--depth", "1", "origin", commit], cwd=quelle)
+    lauf(["git", "checkout", "-q", "FETCH_HEAD"], cwd=quelle)
+    kopf = subprocess.run(["git", "rev-parse", "HEAD"], cwd=quelle, capture_output=True, text=True).stdout.strip()
+    if kopf != commit:
+        raise SystemExit(f"llama.cpp steht auf {kopf[:12]}, nicht auf dem Stand des Plans {commit[:12]}")
+    lauf(["cmake", "-S", ".", "-B", "build", "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", "-DGGML_CUDA=ON", f"-DCMAKE_CUDA_ARCHITECTURES={arch}", "-DBUILD_SHARED_LIBS=OFF", "-DLLAMA_CURL=OFF", "-DLLAMA_BUILD_TESTS=OFF",
+          "-DLLAMA_BUILD_EXAMPLES=OFF"], cwd=quelle)
+    lauf(["cmake", "--build", "build", "-j", str(os.cpu_count() or 4), "--target", "llama-server"], cwd=quelle)
+    shutil.copy2(quelle / "build" / "bin" / "llama-server", ziel)
+    return ziel
+
+
+def messwerkzeug(py: str, arbeit: Path, modelle: Path, server: Path, gpu: str, saetze: str, *befehl: str) -> list[str]:
+    ergebnis = arbeit / "ergebnis"
+    return [py, str(ROOT / "tools" / "gpu_messtag.py"), "--modelle", str(modelle), "--ergebnis", str(ergebnis), "--server", str(server), "--gpu", gpu, "--saetze", saetze, "--start-timeout", "1200", *befehl]
+
+
+def bericht(doc: dict, commit: str) -> str:
+    """Der Bericht aus qualitaet.json: je Satz Ergebnis gegen die E2B-Basis, Nachweisstand und Grenzen. Nichts wird geschätzt."""
+    basis = (doc.get("vergleichsbasis_e2b") or {}).get("saetze", {})
+    z = ["# Qualitätsmessung auf einer kostenlosen Kaggle-GPU", "",
+         f"Modell `{doc['modell']}` auf {doc['gpu']}, Stand `{commit}`. **Nachweisstand: {NACHWEIS}.**", "",
+         "| Satz | Ergebnis | E2B-Basis (Register) |", "|---|---|---|"]
+    for s, v in doc["saetze"].items():
+        ergebnis = f"{v['bestanden']}/{v['von']}" if "bestanden" in v else f"Fehler: {v.get('fehler', '?')[:60]}"
+        b = basis.get(s)
+        z.append(f"| {s} | {ergebnis} | {f'{b[0]}/{b[1]}' if b else '–'} |")
+    g, gb = doc["gesamt"], (doc.get("vergleichsbasis_e2b") or {}).get("gesamt")
+    z += [f"| **gesamt** | **{g['bestanden']}/{g['von']}** ({100 * g['bestanden'] / g['von']:.1f} %) | {f'{gb[0]}/{gb[1]} ({100 * gb[0] / gb[1]:.1f} %)' if gb else '–'} |" if g["von"] else "| gesamt | – | – |", "",
+          "Grenzen: Entwicklungssätze, keine Abnahme (`buero-v1` bleibt beim Auditor); die E2B-Basis stammt aus einem früheren Stand des Kerns und ist nur dann ein fairer Vergleich, wenn derselbe Commit auch mit E2B gemessen wurde "
+          "(Quelle der Basis steht im Plan). Zeiten dieser GPU gelten nicht für die Zielinstanz: C06 bis C09 bleiben „wartet auf Ziel-Infrastruktur“.",
+          "", "Nur synthetische Daten. Das Notebook privat lassen; die Ergebnisdateien abholen und das Notebook danach nicht veröffentlichen."]
+    return "\n".join(z) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    p.add_argument("--commit", required=True, help="der geprüfte Stand des Repositories, 40 Zeichen (vom Auftraggeber genannt)")
+    p.add_argument("--modell", default="qwen35-9b")
+    p.add_argument("--saetze", default=None, help="Komma getrennt; Standard: die sechs Messsätze des Plans")
+    p.add_argument("--schritt", choices=("alles", "umgebung", "bauen", "laden", "messen", "bericht"), default="alles")
+    p.add_argument("--arbeit", type=Path, default=Path("/kaggle/working"))
+    p.add_argument("--arch", default="", help="CUDA-Architektur, falls sie nicht erkannt wird (T4: 75, P100: 60)")
+    p.add_argument("--trotzdem", action="store_true", help="auch starten, wenn die Schätzung sagt, dass das Modell nicht passt")
+    p.add_argument("--ids", default="", help="nur diese Aufgaben (Probelauf)")
+    a = p.parse_args(argv)
+    pruefe_commit(a.commit)
+    arbeit = a.arbeit
+    plan = lade_plan()
+    saetze = a.saetze or ",".join(plan["qualitaetssaetze"])
+    m = modell(plan, a.modell)
+    info = schritt_umgebung(a, arbeit)
+    if a.schritt == "umgebung":
+        return 0
+    server = schritt_bauen(a, arbeit, info["arch"]) if a.schritt in ("alles", "bauen", "laden", "messen") else arbeit / "llama-server"
+    if a.schritt == "bauen":
+        return 0
+    modelle = waehle_ordner([arbeit / "modelle", Path("/tmp/modelle")], m["bytes"])
+    py = python_312(arbeit)
+    gpu = " + ".join(k["name"] for k in info["gpus"])
+    if a.schritt in ("alles", "laden", "messen"):
+        lauf(messwerkzeug(py, arbeit, modelle, server, gpu, saetze, "laden", m["key"]), cwd=ROOT)
+    if a.schritt == "laden":
+        return 0
+    if a.schritt in ("alles", "messen"):
+        extra = ["--ids", a.ids] if a.ids else []
+        befehl = messwerkzeug(py, arbeit, modelle, server, gpu, saetze, "qualitaet", m["key"], "--umgebung", "kaggle")
+        lauf([*befehl[:2], *extra, *befehl[2:]], cwd=arbeit / "ergebnis")  # das Slot-Verzeichnis des Servers entsteht im Arbeitsordner der Ergebnisse
+    f = arbeit / "ergebnis" / m["key"] / "qualitaet.json"
+    if not f.exists():
+        raise SystemExit(f"{f} fehlt: zuerst messen")
+    text = bericht(json.loads(f.read_text(encoding="utf-8")), a.commit)
+    (arbeit / "ergebnis" / "BERICHT.md").write_text(text, encoding="utf-8")
+    print(text)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -52,6 +52,7 @@ def test_an_edit_that_loses_or_adds_a_figure_or_a_name_is_not_shown_and_the_orig
     a, _ = assistant([cut, changed])
     r = a.ask(acc.ANNA, "Kürze das: " + SRC, acc.CATALOG)
     assert r.status == "fallback" and SRC in r.text and "Meier" not in r.text and not r.trace["verification"]["ok"]
+    assert [v["text"] for v in r.trace["verworfen"]] == [cut, changed] and r.trace["verworfen"][0]["pruefung"]["lost_dates"]  # the measurement sees WHY the original came back
     a, _ = assistant([cut, FIXED])  # the second attempt keeps everything
     assert a.ask(acc.ANNA, "Formuliere den Text höflicher um: " + SRC, acc.CATALOG).status == "written"
 

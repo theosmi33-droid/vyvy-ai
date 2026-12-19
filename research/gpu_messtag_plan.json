@@ -129,5 +129,38 @@
   "mit_dauerlauf": 8.21,
   "ohne_dauerlauf": 5.27,
   "hinweis": "nur Instanzstunden nach Stundenpreis; Speicher und Datenverkehr nach Preisliste des Anbieters kommen hinzu"
+ },
+ "vergleichsbasis_e2b": {
+  "quelle": "core/release_readiness_cloud_v1.json C04; Gemma 4 E2B q40-ple-q3, Produktweg S, ein Lauf je Satz, Stand fa82f60a; Vorher-Stand, noch ohne die Mengenkorrektur vom 19.12.2026 (54ae0051)",
+  "saetze": {
+   "paare": [
+    18,
+    28
+   ],
+   "gespraech": [
+    20,
+    24
+   ],
+   "kontrast": [
+    21,
+    24
+   ],
+   "auswahl": [
+    13,
+    18
+   ],
+   "varianten": [
+    15,
+    23
+   ],
+   "varianten2": [
+    16,
+    23
+   ]
+  },
+  "gesamt": [
+   103,
+   140
+  ]
  }
 }
