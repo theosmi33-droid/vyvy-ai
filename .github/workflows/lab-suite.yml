@@ -21,6 +21,11 @@ on:
         options: [alt, frisch, datei, alltag, alltag2, erste, kontrast, paare, auswahl, gespraech]
         default: alt
 
+      diagnose:
+        description: "diagnostic stage on the pairs: A0 = the unchanged product way; D0 = the same model and tasks with the correct intent, source and facts given by tools/diagnose_d0.py (measurement only, never the product)"
+        type: choice
+        options: ["A0", D0]
+        default: "A0"
       varianten:
         description: 'prompt variants of an offline optimisation run as a JSON list ("" = the building blocks as they stand, "ohne:teil+teil" leaves blocks out; tools/prompt_opt.py); the product always reads the blocks as they stand'
         type: string
@@ -53,6 +58,7 @@ jobs:
       SATZ: ${{ inputs.satz }}
       VYVY_KERN_FRIST: ${{ inputs.kern_frist }}
       VYVY_PROMPT_VARIANTE: ${{ matrix.variante }}
+      VYVY_DIAGNOSE: ${{ inputs.diagnose == 'D0' && 'D0' || '' }}
       PERSON: ${{ matrix.person }}
     steps:
       - name: Class, official file and revision

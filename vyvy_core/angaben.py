@@ -138,6 +138,13 @@ def rechtsquellen(anfrage: str, land: str = "") -> list[str]:
     return out
 
 
+def rechtsquellen_nach_id(ids: list[str]) -> list[str]:
+    """Entries of the checked law by id, in the form of `rechtsquellen` (the diagnostic run hands over the right source; the product selects by the words of the request)."""
+    import json
+
+    return [f"Geprüfte Rechtsquelle ({e['quelle']}): {e['text']}" for e in json.loads(RECHTSBESTAND.read_text(encoding="utf-8"))["eintraege"] if e["id"] in ids]
+
+
 def umsatzsteuer(land: str) -> str:
     """The turnover tax of a market as a source line: normal rate, reduced rates, the law."""
     name, normal, ermaessigt, gesetz = UMSATZSTEUER[land]

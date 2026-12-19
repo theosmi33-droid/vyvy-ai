@@ -131,6 +131,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     art_gemeldet: bool = False  # the hint that the calculated kind does not match the asked quantity is given once  # the hint on an unused intermediate result is given once: after it a discarded wrong value may stay behind
 
 
+DIAGNOSE: dict | None = None  # Diagnose D0 (tools/diagnose_d0.py): only the measurement run sets it, per task {absicht, rechtsquellen, fakten}; the product never does (None = no effect)
 TRANSPORT: dict = {}  # the network transport of the lab ("json", "roh"; tools/lab_netz.py registers it): the product package opens no connection itself (DS-02)
 
 
@@ -1853,6 +1854,9 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
         lauf.daten += "\n" + "\n".join(recht)
     if (korrektur := rechenkorrektur(anfrage, verlauf, lauf)):  # a replaced figure: the calculation of the conversation repeated by the program, not by the model
         befunde = "\n".join(x for x in (befunde, korrektur) if x)
+    if DIAGNOSE:  # diagnostic intervention of the measurement only: the correct intent, source and facts are given, the model formulates (D0 is neither an upper bound nor a product result)
+        zusatz = [*([f"Aufgabe der Person (vorgegeben): {DIAGNOSE['absicht']}"] if DIAGNOSE.get("absicht") else []), *A.rechtsquellen_nach_id(DIAGNOSE.get("rechtsquellen", [])), *DIAGNOSE.get("fakten", [])]
+        befunde = "\n".join(x for x in (befunde, *zusatz) if x)
     lauf.befunde = befunde
     if befunde and not T.arith_intent(anfrage):  # the program has the result already and the request carries no calculation of its own: no calculator in this run (live 18.12.2026, contract:
         ws = [w for w in ws if w.name not in ("rechne", "prozent")]  # three refused rechne calls, 25 s, before the answer from the findings)
