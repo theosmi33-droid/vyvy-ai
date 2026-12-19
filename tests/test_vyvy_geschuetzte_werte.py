@@ -166,3 +166,36 @@ def test_ohne_vorige_rechnung_bleibt_die_anfrage_ohne_geschuetzte_werte():
     chat = skript({"aktion": "antwort", "text": "Gern."})
     K.loese(chat, "Schreib Herrn Meier eine kurze Mail.", HEUTE, verlauf=[{"role": "user", "content": "Hallo"}, {"role": "assistant", "content": "Guten Tag"}])
     assert not any("Beträge für die Antwort" in m for m in chat.gesehen[0])
+
+
+def _verlauf_rechne():
+    """Dasselbe Gespräch, aber das Modell rechnet mit einem einzigen Ausdruck statt mit dem Prozentwerkzeug."""
+    def lauf_mit(n, frage):
+        lauf = K.Lauf(frage, HEUTE, kontext=FRAGE_CHF)
+        K.fuehre_aus("rechne", ["gesamtbetragbrutto", f"({n} * 80) * (1 + 0.081)"], lauf)
+        return lauf.rechenlog
+    return [{"role": "user", "content": FRAGE_CHF}, {"role": "assistant", "content": "518,88", "rechenlog": lauf_mit(6, FRAGE_CHF)},
+            {"role": "user", "content": "Korrektur: es sind nur fünf Positionen."}, {"role": "assistant", "content": "432,40", "rechenlog": lauf_mit(5, "Korrektur")}]
+
+
+def test_ein_steuerausdruck_statt_prozentwerkzeug_ergibt_dieselben_geschuetzten_werte():
+    w = G.ableiten(_lauf_aus(_verlauf_rechne()[3]["rechenlog"]))
+    assert (w["gesamt_netto"].betrag, w["gesamt_brutto"].betrag, w["steuer"].betrag, w["gesamt_brutto"].waehrung) == (Decimal("400.00"), Decimal("432.40"), Decimal("32.40"), "CHF")
+
+
+def _lauf_aus(log):
+    lauf = K.Lauf("Schreib Herrn Meier eine Mail.", HEUTE, kontext=FRAGE_CHF)
+    lauf.rechenlog.extend(log)
+    return lauf
+
+
+def test_ein_ausdruck_mit_fremdem_satz_ist_keine_steuerrechnung():
+    log = [["rechne", ["preis", "(5 * 80) * (1 + 0.25)"], "preis = (5 * 80) * (1 + 0.25) = 500"]]
+    assert G.ableiten(_lauf_aus(log)) == {}
+
+
+def test_der_folgezug_nach_einer_ausdrucksrechnung_nennt_den_neuen_betrag_und_ersetzt_den_alten():
+    chat = skript({"aktion": "antwort", "text": "Sehr geehrter Herr Meier,\n\nder Gesamtbetrag brutto beträgt 518,88 Franken.\n\nMit freundlichen Grüßen\n[Name]"},
+                  {"aktion": "antwort", "text": "Sehr geehrter Herr Meier,\n\nder Gesamtbetrag brutto beträgt {gesamt_brutto} Franken.\n\nMit freundlichen Grüßen\n[Name]"})
+    r = K.loese(chat, "Schreib Herrn Meier eine kurze Mail zum Angebot.", HEUTE, verlauf=_verlauf_rechne())
+    assert "432,40" in r["text"] and "518,88" not in r["text"], r

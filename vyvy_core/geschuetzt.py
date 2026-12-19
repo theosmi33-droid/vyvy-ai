@@ -13,6 +13,8 @@ import re
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
+from . import tools as T
+
 ROLLEN = ("gesamt_brutto", "gesamt_netto", "steuer", "vorher_gesamt_brutto", "vorher_gesamt_netto")
 _KLAMMER = re.compile(r"\{(\w+)\}")
 _STEUERBEZUG = re.compile(r"(?i)umsatzsteuer|mehrwertsteuer|\bmwst\b|\bust\b|\bbrutto\b|\bnetto\b")
@@ -63,6 +65,32 @@ def _zahl(s: str) -> Decimal | None:
         return None
 
 
+_STEUER_RECHNUNG = re.compile(r"^(.+?)\s*\*\s*\(\s*1\s*\+\s*(\d*\.?\d+)\s*\)$")
+
+
+def netto_brutto(eintrag: list, bezug: str = "", rechnungen: dict | None = None) -> tuple[Decimal, Decimal] | None:
+    """Netto und Brutto einer Rechnung des Laufs, nur wenn sie erkennbar eine Umsatzsteuerrechnung ist: eine Prozentrechnung „Aufschlag“ oder „ohne Aufschlag“, oder ein Ausdruck
+    „Basis * (1 + Satz)“ mit einem Satz, der in der Anfrage steht (bei einem anderen Satz ist es keine Steuer). Die Bedeutung kommt aus der Form der Rechnung, nicht aus dem Namen, den das Modell wählt."""
+    try:
+        if eintrag[0] == "prozent" and len(eintrag[1]) >= 4 and eintrag[1][0] in ("aufschlag", "ohne_aufschlag"):
+            basis = _zahl(eintrag[1][1])
+            ergebnis = (rechnungen or {}).get(re.sub(r"\W", "", str(eintrag[1][3]).lower())) or _zahl(re.findall(r"\d[\d.]*(?:,\d+)?", str(eintrag[2]).split("=")[-1])[-1])
+            if basis is None or ergebnis is None:
+                return None
+            return (basis, ergebnis) if eintrag[1][0] == "aufschlag" else (ergebnis, basis)
+        if eintrag[0] == "rechne" and len(eintrag[1]) >= 2 and (m := _STEUER_RECHNUNG.match(str(eintrag[1][1]).strip())):
+            satz = Decimal(m.group(2)) * 100
+            if not any(f in bezug for f in (str(satz.normalize()).replace(".", ","), str(satz.normalize()))):
+                return None
+            netto = T.safe_eval(m.group(1), {}, T.numbers_in_text(m.group(1)))
+            zahlen = re.findall(r"\d[\d.]*(?:,\d+)?", str(eintrag[2]).split("=")[-1])
+            brutto = _zahl(zahlen[-1]) if zahlen else None
+            return None if brutto is None else (netto, brutto)
+    except (IndexError, ValueError, TypeError, InvalidOperation, ArithmeticError, SyntaxError):
+        return None
+    return None
+
+
 def ableiten(lauf) -> dict[str, Wert]:
     """Die geschützten Werte dieses Laufs: aus der letzten Prozentrechnung mit Umsatzsteuerbezug (netto, brutto, Steuer) und den durch eine Korrektur ersetzten Beträgen (vorher_*)."""
     bezug = f"{lauf.kontext}\n{lauf.anfrage}"
@@ -70,14 +98,10 @@ def ableiten(lauf) -> dict[str, Wert]:
     if not _STEUERBEZUG.search(bezug):
         return out
     waehr = waehrung_von(bezug)
-    eintrag = next((x for x in reversed(lauf.rechenlog) if x and x[0] == "prozent" and len(x) >= 3 and len(x[1]) >= 4 and x[1][0] in ("aufschlag", "ohne_aufschlag")), None)
-    if eintrag is None:
+    paar = next(((e, nb) for e in reversed(lauf.rechenlog) if e and (nb := netto_brutto(e, bezug, lauf.rechnungen)) is not None), None)
+    if paar is None:
         return out
-    art, grund, _satz, name = eintrag[1][:4]
-    basis, ergebnis = _zahl(grund), lauf.rechnungen.get(name)
-    if basis is None or ergebnis is None:
-        return out
-    netto, brutto = (basis, ergebnis) if art == "aufschlag" else (ergebnis, basis)
+    eintrag, (netto, brutto) = paar
     herkunft = str(eintrag[2])[:120]
     fassung = 2 if getattr(lauf, "ersetzt", None) else 1
     out["gesamt_netto"] = Wert("gesamt_netto", _cent(netto), waehr, "netto", herkunft, fassung)

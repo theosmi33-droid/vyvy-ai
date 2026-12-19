@@ -2158,3 +2158,17 @@ def test_bedeutung_ein_satz_darf_netto_und_brutto_nennen_jeder_betrag_traegt_sei
     assert K.bedeutung("Der Betrag von 375,00 Euro brutto gilt.", lauf) and K.bedeutung("Der Betrag von 446,25 Euro netto gilt.", lauf)  # das Gegenteil am Betrag bleibt ein Befund
     assert K.bedeutung("Der Gesamtbetrag brutto beträgt 375,00 Euro.", lauf)  # das Wort steht vor dem Betrag: das Gegenteil am Betrag bleibt ein Befund
     assert K.bedeutung("Der Gesamtbetrag brutto beträgt 446,25 Euro, davon netto 375,00 Euro.", lauf) == []
+
+
+def test_mit_berechnetem_arbeitstag_gibt_es_kein_zeitwerkzeug_mehr():
+    gesehen = []
+
+    def chat(msgs, schema, max_tokens, timeout=None, tools=None):
+        gesehen.append(schema["properties"]["aktion"]["enum"])
+        return json.dumps({"aktion": "antwort", "args": [], "text": "Sie haben 480 Minuten gearbeitet."})
+
+    K.loese(chat, "Ich habe heute von 08:15 bis 16:45 gearbeitet, mit 30 Minuten Pause. Wie viele Minuten habe ich gearbeitet?", "2026-12-19")
+    assert gesehen and "zeit" not in gesehen[0]
+    gesehen.clear()
+    K.loese(chat, "Wie viele Minuten liegen zwischen 08:15 und 16:45 Uhr?", "2026-12-19")
+    assert gesehen and "zeit" in gesehen[0]

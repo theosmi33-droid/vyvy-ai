@@ -1768,16 +1768,9 @@ def _mengenangaben(text: str) -> list[tuple[int, str]]:
 
 
 def _ersetzt_merken(lauf: "Lauf", alt: list) -> None:
-    """The amounts of the replaced calculation (base and result of the earlier percentage calculation) become protected values of status "replaced"; only with a reference to tax."""
-    try:
-        art, grund, *_ = alt[1]
-        basis, ergebnis = G._zahl(grund), G._zahl(re.findall(r"[\d.]+(?:,\d+)?", str(alt[2]))[-1])
-    except (IndexError, ValueError, TypeError):
-        return
-    if basis is None or ergebnis is None or art not in ("aufschlag", "ohne_aufschlag"):
-        return
-    netto, brutto = (basis, ergebnis) if art == "aufschlag" else (ergebnis, basis)
-    lauf.ersetzt = {"gesamt_netto": netto, "gesamt_brutto": brutto}
+    """The amounts of the replaced calculation (a tax calculation of the conversation) become protected values of status "replaced"; only with a reference to tax."""
+    if (nb := G.netto_brutto(alt, f"{lauf.kontext}\n{lauf.anfrage}")) is not None:
+        lauf.ersetzt = {"gesamt_netto": nb[0], "gesamt_brutto": nb[1]}
 
 
 def _mengenkorrektur(anfrage: str, verlauf: list, log: list, lauf: "Lauf") -> str:
@@ -1812,26 +1805,28 @@ def _mengenkorrektur(anfrage: str, verlauf: list, log: list, lauf: "Lauf") -> st
             f"(vorher: {eintrag[2]}). Die frühere Rechnung bleibt unverändert.")
 
 
+def _satz_der_rechnung(x: list) -> str:
+    """The rate of a tax calculation of the log (percentage tool: the third argument; expression: the figure after "1 +")."""
+    return str(x[1][2]) if x[0] == "prozent" else (re.search(r"1\s*\+\s*(\d*\.?\d+)", str(x[1][1])) or [None, ""])[1]
+
+
 def _werte_aus_verlauf(verlauf: list, lauf: "Lauf") -> bool:
-    """The last percentage calculation of the conversation (with tax reference) counts again as the amount of this run when the run calculates nothing itself: the program takes its result over, so the amounts stand as
-    protected values. A calculation of the same kind (same type and rate) before it with another result is the replaced one."""
-    if any(x and x[0] == "prozent" for x in lauf.rechenlog):
+    """The last tax calculation of the conversation (percentage tool or expression "base * (1 + rate)", with a reference to tax) counts again as the amount of this run when the run calculates nothing
+    of the kind itself: the program takes its result over, so the amounts stand as protected values. An earlier calculation of the same rate with another result is the replaced one."""
+    bezug = f"{lauf.kontext}\n{lauf.anfrage}"
+    if any(x and G.netto_brutto(x, bezug, lauf.rechnungen) is not None for x in lauf.rechenlog):
         return False
-    log = [x for m in verlauf if m.get("role") == "assistant" for x in (m.get("rechenlog") or []) if x and x[0] == "prozent" and len(x) >= 3 and len(x[1]) >= 4]
+    log = [x for m in verlauf if m.get("role") == "assistant" for x in (m.get("rechenlog") or []) if x and len(x) >= 3 and len(x[1]) >= 2 and G.netto_brutto(x, bezug) is not None]
     if not log:
         return False
     letzte = log[-1]
-    zahlen = re.findall(r"\d[\d.]*(?:,\d+)?", str(letzte[2]).split("=")[-1])
-    wert = G._zahl(zahlen[-1]) if zahlen else None
-    if wert is None:
-        return False
-    name = re.sub(r"\W", "", str(letzte[1][3]).lower()) or str(letzte[1][0])
-    lauf.rechnungen[name] = wert  # the result the program itself calculated earlier in this conversation: taken over, not recalculated (the base value of a later turn is not a figure of its request)
+    name = re.sub(r"\W", "", str(letzte[1][3] if letzte[0] == "prozent" else letzte[1][0]).lower()) or letzte[0]
+    lauf.rechnungen[name] = G.netto_brutto(letzte, bezug)[1]  # the result the program itself calculated earlier in this conversation: taken over, not recalculated (the base value of a later turn is not a figure of its request)
     lauf.rechenlog.append(list(letzte))
-    lauf.daten += f"\n{name} = {T.de_number(wert)}"
+    lauf.daten += f"\n{name} = {T.de_number(lauf.rechnungen[name])}"
     if not G.ableiten(lauf):
         return False
-    frueher = next((x for x in reversed(log[:-1]) if x[1][:1] == letzte[1][:1] and x[1][2:3] == letzte[1][2:3] and str(x[2]) != str(letzte[2])), None)
+    frueher = next((x for x in reversed(log[:-1]) if x[0] == letzte[0] and _satz_der_rechnung(x) == _satz_der_rechnung(letzte) and G.netto_brutto(x, bezug)[1] != G.netto_brutto(letzte, bezug)[1]), None)
     if frueher is not None:
         _ersetzt_merken(lauf, frueher)
     return True
@@ -1914,6 +1909,8 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     if befunde and not T.arith_intent(anfrage):  # the program has the result already and the request carries no calculation of its own: no calculator in this run (live 18.12.2026, contract:
         ws = [w for w in ws if w.name not in ("rechne", "prozent")]  # three refused rechne calls, 25 s, before the answer from the findings)
         lauf.rechner = False
+    if "Prüfung eines Arbeitstags" in befunde:  # the net working time of the day is worked out: the range tool would give the presence (suite 50466183503, c8: 510 instead of 480 minutes)
+        ws = [w for w in ws if w.name != "zeit"]
     if befunde:  # counters, votes and contract dates the program works out from the documents (owner 18.12.2026: mileage log, minutes and electricity contract failed in the head of the 2B model)
         lauf.daten += "\n" + befunde
     if pool:
