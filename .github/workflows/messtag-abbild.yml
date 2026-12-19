@@ -31,7 +31,7 @@ jobs:
           set -euo pipefail
           docker run --rm vyvy-messtag plan
           docker run --rm vyvy-messtag schluessel
-          docker run --rm --entrypoint /opt/venv/bin/python vyvy-messtag -c "import sys, pypdf, PIL, babel, pint, docx, openpyxl, reportlab; print(sys.version.split()[0], 'Bibliotheken ok')"
+          docker run --rm --entrypoint /opt/venv/bin/python vyvy-messtag -c "import sys, pypdf, PIL, babel, pint, docx, openpyxl, reportlab, simpleeval, holidays, dateutil, pydantic; print(sys.version.split()[0], 'Bibliotheken ok')"
           docker run --rm --entrypoint sh vyvy-messtag -c 'test ! -e /app/data/sealed_sets.json && echo abnahmedaten-nicht-im-abbild'
       - name: Check without a GPU says so instead of passing
         run: |

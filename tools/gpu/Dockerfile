@@ -23,7 +23,7 @@ RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends python3
 ENV UV_PYTHON_INSTALL_DIR=/opt/python UV_LINK_MODE=copy
 RUN pip3 install --no-cache-dir uv==0.14.0 \
  && uv venv --python 3.12 /opt/venv \
- && uv pip install --python /opt/venv/bin/python pypdf==6.1.3 pillow==11.3.0 Babel==2.19.0 Pint==0.26.2 python-docx==1.2.0 openpyxl==3.1.5 reportlab==4.4.4
+ && uv pip install --python /opt/venv/bin/python pypdf==6.1.3 pillow==11.3.0 Babel==2.19.0 Pint==0.26.2 python-docx==1.2.0 openpyxl==3.1.5 reportlab==4.4.4 simpleeval==1.0.8 holidays==0.111 python-dateutil==2.9.0.post0 pydantic==2.12.5
 COPY --from=bau /src/build/bin/llama-server /opt/llama/llama-server
 WORKDIR /app
 COPY . /app
