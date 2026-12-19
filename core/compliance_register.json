@@ -639,6 +639,45 @@
    "needs_legal_release": true
   },
   {
+   "id": "LI-03",
+   "area": "Lizenzen",
+   "refs": [
+    "MIT",
+    "Apache-2.0",
+    "BSD",
+    "PolyForm Noncommercial 1.0.0"
+   ],
+   "requirement": "Bibliotheken des Produkts stehen unter MIT, Apache-2.0 oder BSD; keine (A/L)GPL- und keine MPL-Bibliothek im Produkt. Jede festgelegte Bibliothek steht mit Lizenz in NOTICE und Stückliste. Die Lizenz der eigenen Software (PolyForm Noncommercial) gilt, bis der Eigentümer etwas anderes schriftlich festlegt.",
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "tests/test_lizenzfilter.py",
+     "contains": "def test_jede_festgelegte_bibliothek_hat_eine_erlaubte_lizenz"
+    },
+    {
+     "file": "tools/sbom.py",
+     "contains": "PACKAGE_LICENSES"
+    },
+    {
+     "file": "LICENSE",
+     "contains": "PolyForm Noncommercial License 1.0.0"
+    }
+   ],
+   "legal_review": "offen",
+   "gap": "Die Lizenzen der festgelegten Bibliotheken sind geprüft (Stand 19.12.2026, aus den Paketangaben). Offen: (1) Mittelbare Abhängigkeiten werden nur einmalig von Hand gelesen, nicht je Lauf geprüft: typing-extensions steht unter PSF-2.0 (freizügig, aber nicht in der Liste MIT/Apache/BSD; es kommt über pydantic). (2) PolyForm Noncommercial untersagt die kommerzielle Nutzung: vor jeder entgeltlichen Auslieferung braucht es eine schriftliche Vereinbarung des Eigentümers; das ist eine Entscheidung des Eigentümers und der Rechtsberatung, nicht dieser Prüfung. (3) Rechtliche Prüfung steht aus.",
+   "legal_sources": [
+    {
+     "instrument": "PolyForm Noncommercial License 1.0.0",
+     "article": "gesamt",
+     "url": "https://polyformproject.org/licenses/noncommercial/1.0.0/",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": true,
+   "needs_legal_release": true
+  },
+  {
    "id": "UR-01",
    "area": "Urheberrecht",
    "refs": [
