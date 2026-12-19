@@ -21,6 +21,10 @@ on:
         options: [alt, frisch, datei, alltag, alltag2, erste, kontrast, paare, auswahl, gespraech]
         default: alt
 
+      ids:
+        description: "only these task ids, separated by spaces (empty = the whole set); for a chain of the conversation set all its turns, in order"
+        type: string
+        default: ""
       diagnose:
         description: "diagnostic stage on the pairs: A0 = the unchanged product way; D0 = the same model and tasks with the correct intent, source and facts given by tools/diagnose_d0.py (measurement only, never the product)"
         type: choice
@@ -59,6 +63,7 @@ jobs:
       VYVY_KERN_FRIST: ${{ inputs.kern_frist }}
       VYVY_PROMPT_VARIANTE: ${{ matrix.variante }}
       VYVY_DIAGNOSE: ${{ inputs.diagnose == 'D0' && 'D0' || '' }}
+      IDS: ${{ inputs.ids }}
       PERSON: ${{ matrix.person }}
     steps:
       - name: Class, official file and revision
@@ -95,7 +100,7 @@ jobs:
           set -euo pipefail
           mkdir -p "lab-models/$KEY"
           ln -s "$PWD/model-dl/$FROZEN" "lab-models/$KEY/$FROZEN"
-          python tools/cloud_lab.py suite --class "$KEY" --weg "$WEG" --server "$PWD/build/bin/llama-server" --models-dir "$PWD/lab-models" --satz "$SATZ" --erste-angaben "$PERSON" --out "suite-$KEY-$WEG-v${{ strategy.job-index }}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/cloud_lab.py suite --class "$KEY" --weg "$WEG" --server "$PWD/build/bin/llama-server" --models-dir "$PWD/lab-models" --satz "$SATZ" --erste-angaben "$PERSON" ${IDS:+--ids $IDS} --out "suite-$KEY-$WEG-v${{ strategy.job-index }}.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

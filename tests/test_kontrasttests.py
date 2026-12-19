@@ -157,7 +157,7 @@ def test_gespraechssatz_ketten_teilen_die_sitzung_und_haben_den_testkalender():
     ketten = {}
     for a in aufgaben:
         ketten.setdefault(a["sitzung"], []).append(a)
-    assert len(aufgaben) == 18 and len(ketten) == 8
+    assert len(aufgaben) == 21 and len(ketten) == 9  # 19.12.2026: die Kette c8 (Stundenzettel, Pause von 30 auf 45 Minuten) kam hinzu
     assert all(len(v) >= 1 for v in ketten.values()) and ketten["c1"][0]["id"] == "c1a"
     assert all(a.get("termine") for k in ("c1", "c2", "c3") for a in ketten[k])  # der Kalender steht in jedem Zug, sonst räumt ihn der nächste Fall ab
     assert ketten["c5"][1]["art_antwort"] == "ablehnung" and not ketten["c5"][1]["keine_ablehnung"]
