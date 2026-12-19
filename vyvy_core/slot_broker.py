@@ -23,6 +23,18 @@ from dataclasses import dataclass
 from typing import Callable, Iterator
 
 
+ISOLATION_FLAGS = ("--slot-save-path", "--cache-ram", "--no-cache-idle-slots")  # measured 19.12.2026 (run 50498088182): without the last two the server's own cache puts a foreign prefix back into an erased slot
+
+
+def flags_missing(argv: list[str]) -> list[str]:
+    """The flags of the isolation that a server command lacks (and `--cache-ram` with any value but 0): a server for several tenants must not start with them missing."""
+    words = " ".join(argv).split()
+    bad = [f for f in ISOLATION_FLAGS if f not in words]
+    if "--cache-ram" in words and words[words.index("--cache-ram") + 1 : words.index("--cache-ram") + 2] != ["0"]:
+        bad.append("--cache-ram 0")
+    return bad
+
+
 class Overloaded(OSError):
     """No slot became free within the waiting time: the request is refused instead of sharing a slot."""
 

@@ -21,8 +21,8 @@ CANARY = re.compile(r"KANARI-[A-Za-z0-9]+")
 
 
 class SlotServer:
-    def __init__(self, slots: int = 2, leak: bool = False, no_erase: bool = False, lang_s: float = 0.6) -> None:
-        self.n, self.leak, self.no_erase, self.lang_s = slots, leak, no_erase, lang_s
+    def __init__(self, slots: int = 2, leak: bool = False, no_erase: bool = False, lang_s: float = 0.6, token_s: float = 0.0, stream_words: bool = False) -> None:
+        self.n, self.leak, self.no_erase, self.lang_s, self.token_s, self.stream_words = slots, leak, no_erase, lang_s, token_s, stream_words
         self.state = {i: "" for i in range(slots)}
         self.running: dict[int, dict] = {}
         self.erased: list[int] = []
@@ -43,6 +43,8 @@ class SlotServer:
                 self.wfile.write(raw)
 
             def do_GET(self):
+                if self.path == "/health":
+                    return self._send(200, {"status": "ok"})
                 if self.path == "/slots":
                     return self._send(200, [{"id": i} for i in range(outer.n)])
                 self._send(404, {})
@@ -99,6 +101,18 @@ class SlotServer:
                         outer.state[slot] = prompt
                 if job["broken"]:
                     return self._send(500, {"error": "slot erased while running"})
+                if body.get("stream"):  # server-sent events like llama-server: one piece per word, then usage and timings, then [DONE]
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/event-stream")
+                    self.end_headers()
+                    pieces = (answer.split(" ") * 8)[: int(body.get("max_tokens", 16))] if outer.stream_words else answer.split(" ")
+                    for i, w in enumerate(pieces):
+                        time.sleep(outer.token_s)
+                        self.wfile.write(("data: " + json.dumps({"choices": [{"delta": {"content": ("" if i == 0 else " ") + w}}]}) + "\n\n").encode())
+                        self.wfile.flush()
+                    self.wfile.write(("data: " + json.dumps({"choices": [], "usage": {"completion_tokens": len(pieces), "prompt_tokens": len(prompt)}, "timings": {"cache_n": cache_n, "prompt_n": len(prompt) - cache_n, "predicted_n": len(pieces)}}) + "\n\n").encode())
+                    self.wfile.write(b"data: [DONE]\n\n")
+                    return
                 self._send(200, {"choices": [{"message": {"content": answer}, "finish_reason": "stop"}], "usage": {"completion_tokens": 3, "prompt_tokens": len(prompt)},
                                  "timings": {"cache_n": cache_n, "prompt_n": len(prompt) - cache_n, "predicted_n": 3}})
 

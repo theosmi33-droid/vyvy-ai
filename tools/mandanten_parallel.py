@@ -105,7 +105,7 @@ def check(name: str, ok: bool, detail: str) -> dict:
     return {"name": name, "ok": bool(ok), "detail": detail}
 
 
-def szenarien(server: LlamaServer, waves: int, warte_s: float = 2.0, lang_marker: str = "") -> list[dict]:
+def szenarien(server: LlamaServer, waves: int, warte_s: float = 1.0, lang_marker: str = "", lang_tokens: int = 600) -> list[dict]:
     broker = SlotBroker(server, wait_s=240.0)
     out: list[dict] = []
     att_a = host({5: "Beleg des Mandanten A. Das Codewort lautet KANARI-AAA. Menge 4 Stück."})
@@ -146,7 +146,7 @@ def szenarien(server: LlamaServer, waves: int, warte_s: float = 2.0, lang_marker
 
     def long_answer():
         try:
-            res3["c"] = lang.complete([{"role": "system", "content": PREFIX}, {"role": "user", "content": "Schreibe eine nummerierte Liste mit zwanzig Büroregeln, je ein Satz." + lang_marker}], max_tokens=200)
+            res3["c"] = lang.complete([{"role": "system", "content": PREFIX}, {"role": "user", "content": "Schreibe eine nummerierte Liste mit zwanzig Büroregeln, je ein Satz." + lang_marker}], max_tokens=lang_tokens)
         except Exception as e:  # noqa: BLE001
             res3["error"] = f"{type(e).__name__}: {e}"
 

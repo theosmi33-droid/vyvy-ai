@@ -54,3 +54,4 @@ def test_registry_und_betriebsprofile_tragen_die_umstellung_ohne_die_historie_zu
     for stufe in prof["cloud_stufen"].values():
         assert stufe["ausgangsverkehr"] == "gesperrt" and stufe["kontext_je_nutzer"] is None  # no invented numbers before the first GPU run
         assert "NUR der neu zugewiesene Slot" in stufe["slot_strategie"] or stufe["slot_strategie"] == "wie cloud-pilot"
+        assert "--cache-ram" in stufe["server_flags_isolation"] and "--no-cache-idle-slots" in stufe["server_flags_isolation"] and "--slot-save-path" in stufe["server_flags_isolation"]  # measured: without them a foreign prefix returns into an erased slot

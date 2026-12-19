@@ -163,7 +163,7 @@
    "requirement": "Nachgewiesene strikte Mandanten- und Sitzungsisolation am HTTP-Adapter, insbesondere kein mandantenübergreifendes KV- oder Prompt-Cache-Sharing",
    "alt_dod": 7,
    "status": "PARTIAL",
-   "nachweisstand": "Implementiert / Attrappe",
+   "nachweisstand": "Implementiert / Attrappe / Echtes Modell (Referenzmodell, CPU-Läufer)",
    "evidence": [
     {
      "file": "vyvy_core/cases_isolation.py",
@@ -176,9 +176,17 @@
     {
      "file": "vyvy_core/llm.py",
      "contains": "Löschen aller Slots bei Personen- oder Rechtewechsel (Cache-Trennung)"
+    },
+    {
+     "file": "vyvy_core/slot_broker.py",
+     "contains": "ein Slot je Sitzung, Löschen nur des eigenen oder neu zugewiesenen Slots, cache_prompt aus bei nicht belegter Leere"
+    },
+    {
+     "file": "tools/mandanten_parallel.py",
+     "contains": "Zwei-Mandanten-Lauf am echten Server (Lauf 50498088182): gehaertet 5 von 5, default 4 von 5"
     }
    ],
-   "gap": "Der Cache wird bisher durch Löschen ALLER Slots beim Wechsel getrennt – für eine Sitzung gedacht. Im Mehrbenutzerbetrieb würde das fremde Sitzungen stören, und cache_prompt=True mit gemeinsamen Slots kann Zustände mandantenübergreifend wiederherstellen (llama.cpp #27148). Slot je Mandant oder cache_prompt aus, plus Test mit zwei Mandanten am echten Server, fehlen",
+   "gap": "Implementiert und am echten Server gemessen (Referenzmodell, CPU, Lauf 50498088182): Slot je Sitzung, nur der eigene Slot wird gelöscht, die laufende Antwort wird nie abgebrochen, Rechteentzug löscht nur den eigenen Slot, Anhangs-Prüfwert passt nicht zum anderen Mandanten. Befund: Mit den Standardflags (default) stellt der Serverzwischenspeicher den Vorspann einer fremden Sitzung in den frisch gelöschten Slot zurück (cache_n 769); mit `--cache-ram 0 --no-cache-idle-slots` (gehaertet) besteht alles. Diese Flags sind Pflicht (core/operating_profiles.json, cloud_stufen). Offen: derselbe Lauf auf der EU-GPU-Instanz mit dem Cloud-Modell und mehr Sitzungen als Slots, 120-Minuten-Dauerlauf (C09), unabhängige Abnahme",
    "unlocks": "Session (Entwurf, Test), Auditor (Abnahme)"
   },
   {

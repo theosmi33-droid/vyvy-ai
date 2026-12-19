@@ -695,7 +695,9 @@ def main(argv: list[str] | None = None) -> int:
     sv.add_argument("--out", type=Path, default=None, help="with --out: run the self test and end (probe); without: start the browser interface")
     su = sub.add_parser("suite", help="the independent suite of 100+ unknown tasks along one way (O official model, R frozen raw model, P product core, Z general core, N general core with native function calling); headless, resumable")
     su.add_argument("--class", dest="klass", choices=("edge", "professional"), default="edge")
-    su.add_argument("--server", required=True)
+    su.add_argument("--server", default="", help="llama-server binary; the lab starts and checks the frozen model itself (edge, professional)")
+    su.add_argument("--extern", default="", help="URL of an already running model server on this machine (the GPU instance of the cloud operation); nothing is started, no process budget applies; ways O is not available")
+    su.add_argument("--extern-meta", default="{}", help="JSON shown with every answer: model, SHA-256, server flags, GPU")
     su.add_argument("--models-dir", type=Path, default=Path.home() / "lab-models")
     su.add_argument("--weg", choices=("O", "R", "P", "Z", "K", "N", "S"), required=True)  # K: the core alone, no router behind it; O: the official model file, loaded and checked against its pinned hash
     su.add_argument("--out", type=Path, required=True)
@@ -712,7 +714,14 @@ def main(argv: list[str] | None = None) -> int:
         import lab_models
         import lab_suite
 
-        backend = B.Backend(a.server, a.models_dir, Path("lab-run"), {k: v[2] for k, v in lab_models.OFFICIAL.items()}, a.klass)
+        if a.extern:
+            if a.weg == "O":
+                raise SystemExit("Weg O (offizielle Datei) gibt es am externen Server nicht")
+            backend = B.ExternalBackend(a.extern, a.klass, json.loads(a.extern_meta))
+        elif a.server:
+            backend = B.Backend(a.server, a.models_dir, Path("lab-run"), {k: v[2] for k, v in lab_models.OFFICIAL.items()}, a.klass)
+        else:
+            raise SystemExit("--server oder --extern ist nötig")
         lab = Lab(backend=backend)
         try:
             ids = a.ids

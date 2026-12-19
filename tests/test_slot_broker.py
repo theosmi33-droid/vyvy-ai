@@ -206,3 +206,17 @@ def test_das_werkzeug_fuer_den_echtlauf_laeuft_gegen_die_attrappe_vollstaendig_d
         checks = mp.szenarien(LlamaServer(srv.url), waves=1, warte_s=0.3, lang_marker=" LANG")
     assert [c["name"] for c in checks] == ["parallel_kanarienwort", "zwischenspeicher", "laufende_antwort", "rechteentzug", "anhangspruefwert"]
     assert all(c["ok"] for c in checks), [c for c in checks if not c["ok"]]
+
+
+def test_ein_server_fuer_mehrere_mandanten_darf_ohne_die_gemessenen_isolationsflags_nicht_starten():
+    from vyvy_core.slot_broker import flags_missing
+
+    ok = ["llama-server", "-np", "4", "--slot-save-path", "slots", "--cache-ram", "0", "--no-cache-idle-slots"]
+    assert flags_missing(ok) == []
+    assert flags_missing(["llama-server", "-np", "4", "--slot-save-path", "slots"]) == ["--cache-ram", "--no-cache-idle-slots"]
+    assert "--cache-ram 0" in flags_missing(["llama-server", "--slot-save-path", "slots", "--cache-ram", "8192", "--no-cache-idle-slots"])
+    import json
+
+    prof = json.loads((Path(__file__).resolve().parent.parent / "core" / "operating_profiles.json").read_text(encoding="utf-8"))
+    for stufe in prof["cloud_stufen"].values():
+        assert flags_missing(stufe["server_flags_isolation"]) == []  # the profile of the cloud stages names exactly the measured set

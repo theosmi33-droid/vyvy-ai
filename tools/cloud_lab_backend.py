@@ -192,6 +192,49 @@ class Backend:
             return self.load_seconds
 
 
+class ExternalBackend:
+    """An already running model server, for the cloud operation (owner decision 19.12.2026): the GPU instance runs the server, the lab only talks to it. Nothing is started, loaded or stopped here; the weights,
+    their SHA-256 and the server flags are those of the deployment and are stated by `meta` (shown with every answer). The URL stays on the loopback address like every model URL of the product
+    (`nur_lokal`): the lab runs on the instance next to the server. The comparison with the official file (way O) does not exist here."""
+
+    def __init__(self, url: str, klass: str = "professional", meta: dict | None = None) -> None:
+        from urllib.parse import urlsplit
+
+        from vyvy_core.llm import nur_lokal
+
+        self.url = nur_lokal(url).rstrip("/")
+        self.port = urlsplit(self.url).port or 80
+        self.klass, self.active, self.workdir, self.host = klass, "frozen", Path("lab-run"), None
+        self.rt = self.ev = self.proc = None
+        self.load_seconds = 0.0
+        self.commit = git_commit(Path(__file__).resolve().parent.parent)
+        self.meta = {"profil": "externer Server (Cloud-Betrieb)", "klasse": klass, "commit": self.commit, **(meta or {})}
+        self.budget_mb = 0  # the memory budget of the cloud operation is the VRAM of the instance, measured by tools/gpu_benchmark.py, not a process budget of the lab
+
+    def pids(self) -> list[int]:
+        return []
+
+    def alive(self) -> bool:
+        try:
+            with urllib.request.urlopen(self.url + "/health", timeout=5) as r:
+                return r.status == 200
+        except OSError:
+            return False
+
+    def select(self, klass: str) -> None:
+        self.klass = klass
+
+    def ensure(self, kind: str) -> float:
+        if kind != "frozen":
+            raise ValueError("Der Vergleich mit der offiziellen Datei (Weg O) gibt es am externen Server nicht")
+        if not self.alive():
+            raise OSError("Der externe Modellserver antwortet nicht auf /health")
+        return 0.0
+
+    def stop(self) -> None:
+        return None
+
+
 def stream_complete(url: str, messages: list[dict], max_tokens: int, on_token, cancelled, template_kwargs: dict | None = None) -> dict:
     """Streamed answer of a server (server-sent events): `on_token(text so far)` for every piece, `cancelled()` is asked between pieces. Returns text, the server's own timings, usage, time to the first token."""
     body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0, "seed": 1, "stream": True, "stream_options": {"include_usage": True}, "cache_prompt": True,

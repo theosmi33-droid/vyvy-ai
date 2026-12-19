@@ -420,7 +420,15 @@
    "ausgangsverkehr": "gesperrt",
    "kontext_je_nutzer": null,
    "parallelitaet": null,
-   "ueberlastgrenze": null
+   "ueberlastgrenze": null,
+   "server_flags_isolation": [
+    "--slot-save-path",
+    "slots",
+    "--cache-ram",
+    "0",
+    "--no-cache-idle-slots"
+   ],
+   "server_flags_note": "Pflicht für den Mehrbenutzerbetrieb: ohne `--cache-ram 0 --no-cache-idle-slots` stellt der Server den Vorspann einer fremden Sitzung nach dem Löschen des Slots wieder her (gemessen: Lauf 50498088182, Variante default: cache_n 769 bei der fremden Sitzung; Variante gehaertet: 0). Gate vor jeder Freigabe: tools/mandanten_parallel.py."
   },
   "cloud-kmu": {
    "status": "geplant",
@@ -430,7 +438,15 @@
    "ausgangsverkehr": "gesperrt",
    "kontext_je_nutzer": null,
    "parallelitaet": null,
-   "ueberlastgrenze": null
+   "ueberlastgrenze": null,
+   "server_flags_isolation": [
+    "--slot-save-path",
+    "slots",
+    "--cache-ram",
+    "0",
+    "--no-cache-idle-slots"
+   ],
+   "server_flags_note": "Pflicht für den Mehrbenutzerbetrieb: ohne `--cache-ram 0 --no-cache-idle-slots` stellt der Server den Vorspann einer fremden Sitzung nach dem Löschen des Slots wieder her (gemessen: Lauf 50498088182, Variante default: cache_n 769 bei der fremden Sitzung; Variante gehaertet: 0). Gate vor jeder Freigabe: tools/mandanten_parallel.py."
   }
  }
 }
