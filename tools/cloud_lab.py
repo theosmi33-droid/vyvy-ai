@@ -700,8 +700,9 @@ def main(argv: list[str] | None = None) -> int:
     su.add_argument("--weg", choices=("O", "R", "P", "Z", "K", "N", "S"), required=True)  # K: the core alone, no router behind it; O: the official model file, loaded and checked against its pinned hash
     su.add_argument("--out", type=Path, required=True)
     su.add_argument("--ids", nargs="*", default=None)
+    su.add_argument("--teil", default="", help="deterministischer Anteil i/n des Satzes (ganze Gespräche bleiben zusammen); leer = alles; mit --ids der Schnitt beider")
     su.add_argument("--erste-angaben", default="", help='the answers of the getting-to-know the run starts with, JSON ({"anrede": "du", "land": "AT", …}); empty: none')
-    su.add_argument("--satz", choices=("alt", "frisch", "datei", "alltag", "alltag2", "erste", "kontrast", "paare", "auswahl", "gespraech"), default="alt", help="alt: the main suite; frisch: the frozen holdout set (lab_suite_frisch), never a basis for a correction; datei: file tasks judged by the file (lab_suite_datei); kontrast: office tasks against a reference answer (data/vyvy_kontrasttests.jsonl)")
+    su.add_argument("--satz", choices=("alt", "frisch", "datei", "alltag", "alltag2", "erste", "kontrast", "paare", "auswahl", "gespraech", "varianten"), default="alt", help="alt: the main suite; frisch: the frozen holdout set (lab_suite_frisch), never a basis for a correction; datei: file tasks judged by the file (lab_suite_datei); kontrast: office tasks against a reference answer (data/vyvy_kontrasttests.jsonl)")
     sub.choices["selftest"].add_argument("--out", type=Path, required=True)
     sub.choices["replay"].add_argument("report", type=Path)
     a = ap.parse_args(argv)
@@ -713,7 +714,15 @@ def main(argv: list[str] | None = None) -> int:
         backend = B.Backend(a.server, a.models_dir, Path("lab-run"), {k: v[2] for k, v in lab_models.OFFICIAL.items()}, a.klass)
         lab = Lab(backend=backend)
         try:
-            rep = lab_suite.run(lab, a.weg, a.out, a.ids, satz=a.satz, angaben=json.loads(a.erste_angaben) if a.erste_angaben.strip() else None)
+            ids = a.ids
+            if a.teil.strip():
+                os.environ["VYVY_TEIL"] = a.teil.strip()
+                anteil = lab_suite.teil_ids(a.satz, a.teil)
+                ids = [i for i in anteil if not a.ids or i in a.ids]
+            rep = lab_suite.run(lab, a.weg, a.out, ids, satz=a.satz, angaben=json.loads(a.erste_angaben) if a.erste_angaben.strip() else None)
+            doc = json.loads(Path(a.out).read_text(encoding="utf-8"))
+            doc["peak_mb"] = round(lab.peak_mb)  # Spitze des Modellserver-Prozesses auf dem Läufer, nicht der Gesamtspeicher des Produkts
+            Path(a.out).write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
             print(json.dumps({"weg": a.weg, "klasse": a.klass, **rep["zusammenfassung"], "peak_mb": round(lab.peak_mb)}, ensure_ascii=False))
         finally:
             backend.stop()

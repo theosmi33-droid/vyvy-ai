@@ -18,13 +18,21 @@ on:
       satz:
         description: "alt = main suite (155 items); frisch = frozen holdout set, never a basis for a correction; datei = file tasks judged by the file (14 items); alltag = connected everyday scenarios of several turns, judged by the replacement rate; alltag2 = the second, unseen set of them (no correction is derived from it); erste = the first ten interactions of a new person (run it with personen); kontrast = office tasks against a reference answer with checked sources (data/vyvy_kontrasttests.jsonl, development set); paare = the owner's contrast pairs (data/vyvy_kontrastpaare.jsonl), a pair counts when both pass"
         type: choice
-        options: [alt, frisch, datei, alltag, alltag2, erste, kontrast, paare, auswahl, gespraech]
+        options: [alt, frisch, datei, alltag, alltag2, erste, kontrast, paare, auswahl, gespraech, varianten]
         default: alt
 
       ids:
         description: "only these task ids, separated by spaces (empty = the whole set); for a chain of the conversation set all its turns, in order"
         type: string
         default: ""
+      teile:
+        description: 'shards of the set as a JSON list ("1/3" = first third; "" = the whole set); each shard runs as its own parallel job, conversations stay whole (tools/lab_suite.teil_ids)'
+        type: string
+        default: '[""]'
+      wiederholungen:
+        description: 'repetitions as a JSON list of numbers ([1,2,3] = three runs of the same tasks in parallel); the number is written into the result (meta.wiederholung) for the evaluation by median and range (tools/auswertung_klassen.py)'
+        type: string
+        default: '[1]'
       diagnose:
         description: "diagnostic stage on the pairs: A0 = the unchanged product way; D0 = the same model and tasks with the correct intent, source and facts given by tools/diagnose_d0.py (measurement only, never the product)"
         type: choice
@@ -56,6 +64,8 @@ jobs:
         weg: ${{ fromJSON(inputs.wege) }}
         variante: ${{ fromJSON(inputs.varianten) }}
         person: ${{ fromJSON(inputs.personen) }}
+        teil: ${{ fromJSON(inputs.teile) }}
+        wdh: ${{ fromJSON(inputs.wiederholungen) }}
     env:
       KEY: ${{ inputs.profile_key }}
       WEG: ${{ matrix.weg }}
@@ -65,6 +75,8 @@ jobs:
       VYVY_DIAGNOSE: ${{ inputs.diagnose == 'D0' && 'D0' || '' }}
       IDS: ${{ inputs.ids }}
       PERSON: ${{ matrix.person }}
+      TEIL: ${{ matrix.teil }}
+      VYVY_WIEDERHOLUNG: ${{ matrix.wdh }}
     steps:
       - name: Class, official file and revision
         run: |
@@ -100,11 +112,11 @@ jobs:
           set -euo pipefail
           mkdir -p "lab-models/$KEY"
           ln -s "$PWD/model-dl/$FROZEN" "lab-models/$KEY/$FROZEN"
-          python tools/cloud_lab.py suite --class "$KEY" --weg "$WEG" --server "$PWD/build/bin/llama-server" --models-dir "$PWD/lab-models" --satz "$SATZ" --erste-angaben "$PERSON" ${IDS:+--ids $IDS} --out "suite-$KEY-$WEG-v${{ strategy.job-index }}.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/cloud_lab.py suite --class "$KEY" --weg "$WEG" --server "$PWD/build/bin/llama-server" --models-dir "$PWD/lab-models" --satz "$SATZ" --erste-angaben "$PERSON" ${IDS:+--ids $IDS} ${TEIL:+--teil "$TEIL"} --out "suite-$KEY-$WEG-v${{ strategy.job-index }}.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: suite-${{ inputs.profile_key }}-${{ matrix.weg }}${{ inputs.satz == 'frisch' && '-frisch' || inputs.satz == 'datei' && '-datei' || inputs.satz == 'alltag' && '-alltag' || inputs.satz == 'alltag2' && '-alltag2' || inputs.satz == 'erste' && '-erste' || inputs.satz == 'kontrast' && '-kontrast' || inputs.satz == 'paare' && '-paare' || inputs.satz == 'auswahl' && '-auswahl' || inputs.satz == 'gespraech' && '-gespraech' || '' }}-v${{ strategy.job-index }}
+          name: suite-${{ inputs.profile_key }}-${{ matrix.weg }}${{ inputs.satz == 'frisch' && '-frisch' || inputs.satz == 'datei' && '-datei' || inputs.satz == 'alltag' && '-alltag' || inputs.satz == 'alltag2' && '-alltag2' || inputs.satz == 'erste' && '-erste' || inputs.satz == 'kontrast' && '-kontrast' || inputs.satz == 'paare' && '-paare' || inputs.satz == 'auswahl' && '-auswahl' || inputs.satz == 'gespraech' && '-gespraech' || inputs.satz == 'varianten' && '-varianten' || '' }}-v${{ strategy.job-index }}
           path: |
             suite-*.json
             lab-run/**/*.log

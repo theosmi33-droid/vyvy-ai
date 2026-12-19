@@ -347,6 +347,8 @@ def aufgaben_satz(satz: str = "alt", mit_person: bool = False) -> list[dict]:
         return auswahl_satz()
     if satz == "gespraech":
         return gespraech_satz()
+    if satz == "varianten":
+        return gespraech_satz(VARIANTEN)
     if satz == "erste":  # the first ten interactions of a new person, with or without the answers of the getting-to-know
         import lab_suite_erste
 
@@ -429,6 +431,27 @@ def auswahl_satz(pfad: Path = AUSWAHL) -> list[dict]:
 
 
 GESPRAECH = Path(__file__).resolve().parent.parent / "data" / "vyvy_gespraech.jsonl"
+VARIANTEN = Path(__file__).resolve().parent.parent / "data" / "vyvy_varianten.jsonl"  # ungesehene Fassungen der Büroketten: andere Zahlen, Personen, Währungen (EUR, CHF), Sätze und Wörter; nur zum Messen, nie als Grundlage einer Korrektur
+
+
+def teil_ids(satz: str, teil: str) -> list[str] | None:
+    """Deterministischer Anteil „i/n“ eines Satzes (i von 1 bis n): ganze Gespräche bleiben zusammen, die Gruppen werden der Reihe nach verteilt. Leer = alles. Der Anteil hängt nur vom Satz ab, nie vom Lauf,
+    damit parallele Läufer sich nicht überschneiden und ein Wiederholungslauf dieselben Aufgaben bekommt."""
+    if not (teil or "").strip():
+        return None
+    try:
+        i, n = (int(x) for x in teil.split("/"))
+    except ValueError as e:
+        raise ValueError(f"Anteil „{teil}“: erwartet i/n, etwa 2/3") from e
+    if not 1 <= i <= n:
+        raise ValueError(f"Anteil „{teil}“: i muss zwischen 1 und n liegen")
+    gruppen: dict[str, list[str]] = {}
+    for a in aufgaben_satz(satz):
+        gruppen.setdefault(a.get("sitzung") or a["id"], []).append(a["id"])
+    ids = [x for k, g in enumerate(gruppen.values()) if k % n == i - 1 for x in g]
+    if not ids:
+        raise ValueError(f"Anteil „{teil}“ ist leer: der Satz „{satz}“ hat nur {len(gruppen)} Gruppen")
+    return ids
 
 
 def gespraech_satz(pfad: Path = GESPRAECH) -> list[dict]:
@@ -440,7 +463,7 @@ def gespraech_satz(pfad: Path = GESPRAECH) -> list[dict]:
             continue
         k = json.loads(zeile)
         a = {"id": k["id"], "art": f"Gespräch {k['art']}", "frage": k["frage"], "sitzung": k["sitzung"], "web": False, "keine_ablehnung": k.get("keine_ablehnung", True), "nicht_leer": True, "frei": True, "verneinung": False}
-        a.update({x: k[x] for x in ("gruppen", "zahlen", "verboten", "laenge_min", "art_antwort", "termine", "brutto_betrag") if x in k})
+        a.update({x: k[x] for x in ("gruppen", "zahlen", "verboten", "laenge_min", "art_antwort", "termine", "brutto_betrag", "klasse") if x in k})
         out.append(a)
     return out
 
@@ -462,7 +485,7 @@ def umgebung(lab) -> dict:
     except (OSError, subprocess.SubprocessError):
         commit = ""
     return {**(lab.meta or {}), **(getattr(getattr(lab, "backend", None), "meta", None) or {}), "code_commit": commit, "bibliotheken": bib, "python": sys.version.split()[0],
-            "variante": os.environ.get("VYVY_PROMPT_VARIANTE", ""), "diagnose": os.environ.get("VYVY_DIAGNOSE", "") or "A0", "erste_angaben": dict(getattr(lab, "erste_angaben", None) or {}), "prompt_zeichen": len(KERN.prompt(KERN.registry(False, True), "2026-12-17", True))}  # the prompt variant of an optimisation run and the length of the prompt it gives
+            "variante": os.environ.get("VYVY_PROMPT_VARIANTE", ""), "wiederholung": os.environ.get("VYVY_WIEDERHOLUNG", "") or "1", "teil": os.environ.get("VYVY_TEIL", ""), "diagnose": os.environ.get("VYVY_DIAGNOSE", "") or "A0", "erste_angaben": dict(getattr(lab, "erste_angaben", None) or {}), "prompt_zeichen": len(KERN.prompt(KERN.registry(False, True), "2026-12-17", True))}  # the prompt variant of an optimisation run and the length of the prompt it gives
 
 
 def fortsetzbar(aufgaben: list[dict], done: set[str]) -> set[str]:
