@@ -1,0 +1,165 @@
+"""Geschützte Werte: Geldbeträge, die das Programm berechnet hat, setzt das Programm in den Text ein – das Modell nennt nur die Bedeutung.
+
+Das Modell schreibt statt einer Zahl einen Platzhalter mit Bedeutung ({gesamt_brutto}, {gesamt_netto}, {steuer}, {vorher_gesamt_brutto}, {vorher_gesamt_netto}); das Programm setzt den Betrag ein, den
+seine eigene Rechnung ergeben hat. Ein Wert hat Betrag, Währung, Bedeutung, Herkunft (die Rechnung), Fassung und Status (gilt oder ist durch eine Korrektur ersetzt).
+Eine gültige Referenz beweist keine richtige Aussage: der fertige Text wird danach geprüft (Bedeutung im Satz, Währung, ersetzter Betrag als aktueller, unbekannte Referenz).
+Texte aus Unterlagen und Werkzeugen tragen keine Platzhalter in das Modell: `entschaerfe` macht aus {name} dort ein ‹name›, ein Dokument kann keine Referenz einschleusen.
+Ableitung nur aus Rechnungen dieses Laufs (Rechenlog) und dem Wortlaut der Anfrage; ohne Umsatzsteuerbezug entstehen keine Brutto-/Netto-Werte (ein Aufschlag kann auch eine Marge sein).
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+
+from . import tools as T
+
+ROLLEN = ("gesamt_brutto", "gesamt_netto", "steuer", "vorher_gesamt_brutto", "vorher_gesamt_netto")
+_KLAMMER = re.compile(r"\{(\w+)\}")
+_STEUERBEZUG = re.compile(r"(?i)umsatzsteuer|mehrwertsteuer|\bmwst\b|\bust\b|\bbrutto\b|\bnetto\b")
+_FRANKEN = re.compile(r"(?i)\bchf\b|franken|\bsfr\b")
+_FRUEHER = re.compile(r"(?i)\b(?:vorher|zuvor|bisher\w*|ursprünglich\w*|früher\w*|frueher\w*|alt\w*|statt|anstatt|anstelle|ersetzt|korrigiert\w*|nicht\s+mehr|erste[mnrs]?\s+entwurf)\b")
+_BEDEUTUNG_WORT = {"brutto": r"\bbrutto\b|inklusive\s+(?:mehrwertsteuer|mwst|umsatzsteuer)|inkl\.?\s*(?:mwst|ust)", "netto": r"\bnetto\b|ohne\s+(?:mehrwertsteuer|mwst|umsatzsteuer)|exklusive\s+(?:mehrwertsteuer|mwst)"}
+_WAEHRUNG_NACH = re.compile(r"^\s*(€|eur\b|euro\b|chf\b|fr\.|franken\b)", re.I)
+
+
+@dataclass(frozen=True)
+class Wert:
+    schluessel: str
+    betrag: Decimal
+    waehrung: str
+    bedeutung: str  # brutto | netto | steuer
+    herkunft: str
+    fassung: int = 1
+    gilt: bool = True
+
+
+def _cent(x: Decimal) -> Decimal:
+    return x.quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+
+def zeige(x: Decimal) -> str:
+    """Ein Geldbetrag mit zwei Nachkommastellen in deutscher Schreibweise (1.234,56)."""
+    return f"{_cent(x):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def formen(x: Decimal) -> set[str]:
+    """Die Schreibweisen eines Betrags im Text: mit Nachkommastellen und, bei ganzen Beträgen, ohne."""
+    z = zeige(x)
+    return {z, z[:-3]} if z.endswith(",00") else {z}
+
+
+def waehrung_von(text: str) -> str:
+    return "CHF" if _FRANKEN.search(text) else "EUR"
+
+
+def _zahl(s: str) -> Decimal | None:
+    t = str(s).strip().replace("%", "")
+    if re.fullmatch(r"-?\d{1,3}(?:\.\d{3})+(?:,\d+)?", t):
+        t = t.replace(".", "")
+    t = t.replace(",", ".")
+    try:
+        return Decimal(t)
+    except InvalidOperation:
+        return None
+
+
+def ableiten(lauf) -> dict[str, Wert]:
+    """Die geschützten Werte dieses Laufs: aus der letzten Prozentrechnung mit Umsatzsteuerbezug (netto, brutto, Steuer) und den durch eine Korrektur ersetzten Beträgen (vorher_*)."""
+    bezug = f"{lauf.kontext}\n{lauf.anfrage}"
+    out: dict[str, Wert] = {}
+    if not _STEUERBEZUG.search(bezug):
+        return out
+    waehr = waehrung_von(bezug)
+    eintrag = next((x for x in reversed(lauf.rechenlog) if x and x[0] == "prozent" and len(x) >= 3 and len(x[1]) >= 4 and x[1][0] in ("aufschlag", "ohne_aufschlag")), None)
+    if eintrag is None:
+        return out
+    art, grund, _satz, name = eintrag[1][:4]
+    basis, ergebnis = _zahl(grund), lauf.rechnungen.get(name)
+    if basis is None or ergebnis is None:
+        return out
+    netto, brutto = (basis, ergebnis) if art == "aufschlag" else (ergebnis, basis)
+    herkunft = str(eintrag[2])[:120]
+    fassung = 2 if getattr(lauf, "ersetzt", None) else 1
+    out["gesamt_netto"] = Wert("gesamt_netto", _cent(netto), waehr, "netto", herkunft, fassung)
+    out["gesamt_brutto"] = Wert("gesamt_brutto", _cent(brutto), waehr, "brutto", herkunft, fassung)
+    out["steuer"] = Wert("steuer", _cent(brutto - netto), waehr, "steuer", herkunft, fassung)
+    for schluessel, betrag in (getattr(lauf, "ersetzt", None) or {}).items():
+        out[f"vorher_{schluessel}"] = Wert(f"vorher_{schluessel}", _cent(betrag), waehr, schluessel.split("_")[-1], "durch die Korrektur ersetzt", max(1, fassung - 1), False)
+    return out
+
+
+def hinweis(werte: dict[str, Wert]) -> str:
+    """Eine Zeile für das Modell: welche Platzhalter es gibt und was sie bedeuten (ohne Zahl; die setzt das Programm ein)."""
+    if not werte:
+        return ""
+    teile = []
+    for w in werte.values():
+        wort = {"brutto": "Gesamtbetrag brutto", "netto": "Gesamtbetrag netto", "steuer": "Umsatzsteuer"}[w.bedeutung]
+        teile.append(f"{{{w.schluessel}}} = {'früherer ' if not w.gilt else ''}{wort}")
+    return "Beträge für die Antwort, das Programm setzt die Zahl ein: " + "; ".join(teile) + "."
+
+
+def entschaerfe(text: str) -> str:
+    """Platzhalter aus Unterlagen und Werkzeugergebnissen werden nie zu Referenzen: {name} wird ‹name›."""
+    return _KLAMMER.sub(lambda m: f"‹{m.group(1)}›", text or "")
+
+
+def aufloesen(text: str, werte: dict[str, Wert]) -> tuple[str, list[str]]:
+    """Setzt die Beträge ein. Eine Referenz, die es hier nicht gibt, bleibt stehen und wird gemeldet."""
+    probleme: list[str] = []
+
+    def ersetze(m: re.Match) -> str:
+        w = werte.get(m.group(1).lower())
+        if w is not None:
+            return zeige(w.betrag)
+        if m.group(1).lower() in ROLLEN:
+            probleme.append(f"Die Referenz {{{m.group(1)}}} gibt es in dieser Rechnung nicht; verfügbar: {', '.join('{' + k + '}' for k in werte) or 'keine'}")
+        return m.group(0)
+
+    return _KLAMMER.sub(ersetze, text), probleme
+
+
+def nahe_bedeutung(satz: str, m: re.Match) -> set[str]:
+    """Die Bedeutungswörter (netto, brutto), die an dem Betrag m hängen: das Wort direkt dahinter (nach der Währung, bis Komma, Klammer oder nächster Zahl) und direkt davor (bis Komma oder Zahl).
+    Ein Satz darf netto und brutto nennen, jeder Betrag trägt nur das Wort, das an ihm steht."""
+    danach = re.split(r"[\d,;:()]", satz[m.end():], maxsplit=1)[0][:24]
+    davor = re.split(r"[\d,;()]", satz[max(0, m.start() - 32):m.start()])[-1]
+    nah = set()
+    for rolle, muster in _BEDEUTUNG_WORT.items():
+        if re.search(muster, danach + " " + davor, re.I):
+            nah.add(rolle)
+    return nah
+
+
+def _saetze(text: str) -> list[str]:
+    return [s for s in re.split(r"(?<=[.!?])(?<!\d\.)\s+|\n+", text) if s.strip()]
+
+
+def _vorkommen(satz: str, betrag: Decimal) -> list[re.Match]:
+    return [m for f in sorted(formen(betrag), key=len, reverse=True) for m in re.finditer(rf"(?<![\d.,]){re.escape(f)}(?![\d]|,\d)", satz)]
+
+
+def pruefen(text: str, werte: dict[str, Wert], lauf) -> list[str]:
+    """Der fertige Text gegen die Werte: ersetzter Betrag als aktueller, Bedeutung im Satz, Währung."""
+    if not werte:
+        return []
+    probleme = []
+    aktuell = {zeige(w.betrag) for w in werte.values() if w.gilt}
+    for satz in _saetze(text):
+        for w in werte.values():
+            for m in _vorkommen(satz, w.betrag):
+                if not w.gilt and zeige(w.betrag) not in aktuell and not _FRUEHER.search(satz):
+                    probleme.append(f"Der Betrag {zeige(w.betrag)} ist durch die Korrektur ersetzt: nenne ihn nur als früheren Wert („{satz[:60]}“)")
+                if w.gilt and w.bedeutung in _BEDEUTUNG_WORT:
+                    gegenteil = "netto" if w.bedeutung == "brutto" else "brutto"
+                    nah = nahe_bedeutung(satz, m)
+                    if gegenteil in nah and w.bedeutung not in nah:
+                        probleme.append(f"Der Betrag {zeige(w.betrag)} ist {w.bedeutung}, im Text steht {gegenteil} dabei („{satz[:60]}“)")
+                nach = _WAEHRUNG_NACH.match(satz[m.end():])
+                if nach:
+                    gemeint = "CHF" if nach.group(1).lower() in ("chf", "fr.", "franken") else "EUR"
+                    if gemeint != w.waehrung:
+                        probleme.append(f"Der Betrag {zeige(w.betrag)} ist in {w.waehrung}, im Text steht {nach.group(1)}")
+    return list(dict.fromkeys(probleme))

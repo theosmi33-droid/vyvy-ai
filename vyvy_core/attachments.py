@@ -1,8 +1,9 @@
 """Mail attachments as documents and tables for the tools that already exist (pdf_find, doc_compare, sheet_sum), without a second authorisation or a second storage.
 
 The partner application holds the attachments (bytes) of a mail. This adapter wraps its `PartnerData`: an attachment gets the id `<mail id>#<n>` (running number; only for a source that has no stable ids) or,
-with `listing` and `fetch`, the id `<mail id>#<host id>~<version>`: the host's own id plus its version (size). A selection stays bound to that file: a changed order, a removed neighbour or a replaced
-file never lets the id point to another file (missing or changed = not available, no substitute); only the selected file is fetched. And
+with `listing` and `fetch`, the id `<mail id>#<host id>~<version>~<content>`: the host's own id, its version (size) and the first 12 hex digits of the SHA-256 of the content, taken when the catalog
+offered the file. A selection stays bound to that file: a changed order, a removed neighbour or a replaced file (also one of the same size) never lets the id point to another file (missing, changed
+or different content = not available, no substitute, an earlier approval is void); only the selected file is fetched. And
   * is readable only if the person may read the MAIL (the mail check of the wrapped data decides: owner user and tenant), never through its own list of rights,
   * is extracted by the universal input engine (`inputs.extract`: real format from the content, size limits, macro/encryption/archive-bomb checks), text with references per unit,
   * is offered as a document (pages = extracted units, in order) or, for tables (xlsx, csv, ods), as a sheet (first row = column names, numbers in German notation),
@@ -13,6 +14,7 @@ Nothing is cached here: the partner application decides what to keep.
 
 from __future__ import annotations
 
+import hashlib
 import re
 from decimal import Decimal, InvalidOperation
 from typing import Callable
@@ -20,6 +22,7 @@ from typing import Callable
 from . import inputs
 from .auth import Identity
 
+_ID = re.compile(r"(.+)#([A-Za-z0-9._:-]{1,40})(?:~([A-Za-z0-9]{0,20})(?:~([0-9a-f]{12}))?)?")  # id~version~content; without a version id~~content
 MAX_ATTACHMENTS = 10
 PAGE_CHARS = 3000
 TABLE_KINDS = {"xlsx", "xlsm", "csv", "ods"}
@@ -52,13 +55,22 @@ class AttachmentData:
 
     @staticmethod
     def split(att_id: str) -> tuple[str, str] | None:
-        m = re.fullmatch(r"(.+)#([A-Za-z0-9._:-]{1,40})(?:~([A-Za-z0-9]{1,20}))?", att_id or "")
+        m = _ID.fullmatch(att_id or "")
         return (m.group(1), m.group(2)) if m else None
 
     @staticmethod
     def _version_of(att_id: str) -> str:
-        m = re.fullmatch(r".+#[A-Za-z0-9._:-]{1,40}(?:~([A-Za-z0-9]{1,20}))?", att_id or "")
-        return (m.group(1) or "") if m else ""
+        m = _ID.fullmatch(att_id or "")
+        return (m.group(3) or "") if m else ""
+
+    @staticmethod
+    def _content_of(att_id: str) -> str:
+        m = _ID.fullmatch(att_id or "")
+        return (m.group(4) or "") if m else ""
+
+    @staticmethod
+    def _content_mark(data: bytes) -> str:
+        return hashlib.sha256(data).hexdigest()[:12]
 
     def _stable_entries(self, who: Identity, mail_id: str) -> list[dict]:
         out = []
@@ -77,7 +89,11 @@ class AttachmentData:
             if entry is None or (wanted and entry["version"] != wanted):  # missing, revoked or replaced: the source ends, no other file takes its place
                 return None
             data = self._fetch(who, parts[0], entry["host_id"])
-            return None if data is None else inputs.extract(data, entry["name"])
+            if data is None:
+                return None
+            if (mark := self._content_of(att_id)) and self._content_mark(data) != mark:  # same id, same size, other content: the file the person chose is not the file now behind the id
+                return None
+            return inputs.extract(data, entry["name"])
         if not re.fullmatch(r"\d{1,2}", parts[1]):
             return None
         files = self._files(who, parts[0])[:MAX_ATTACHMENTS]
@@ -98,7 +114,7 @@ class AttachmentData:
                     out.append({"id": e["id"], "name": e["name"], "kind": "", "status": "unavailable", "reason": "vom Host nicht lieferbar", "offered": False})
                     continue
                 ex = inputs.extract(data, e["name"])
-                out.append({"id": e["id"], "name": e["name"], "kind": ex.kind, "status": ex.status, "reason": ex.reason or "; ".join(ex.warnings[:2]), "offered": ex.status in ("ok", "partial")})
+                out.append({"id": f"{e['id']}~{self._content_mark(data)}" if re.search(r"~[A-Za-z0-9]{1,20}$", e["id"]) else f"{e['id']}~~{self._content_mark(data)}", "name": e["name"], "kind": ex.kind, "status": ex.status, "reason": ex.reason or "; ".join(ex.warnings[:2]), "offered": ex.status in ("ok", "partial")})
             return out
         for n, (name, data) in enumerate(self._files(who, mail_id)[:MAX_ATTACHMENTS], 1):
             ex = inputs.extract(data, name)

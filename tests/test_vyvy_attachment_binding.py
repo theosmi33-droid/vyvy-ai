@@ -114,3 +114,54 @@ def test_ist_die_ganze_mail_nicht_mehr_sichtbar_endet_die_quelle_ohne_laden():
     att._base.transport = h.transport
     h.loaded.clear()
     assert _text(att, b) is None and h.loaded == []
+
+
+def test_gleich_grosse_ersetzte_datei_ist_nicht_mehr_die_gewaehlte():
+    """Gleiche Host-Kennung, gleiche Größe, anderer Inhalt: die Größe allein erkennt den Austausch nicht, der Inhaltsprüfwert in der Kennung schon."""
+    h, att = _setup()
+    b = _id_of(att, B_ID)
+    assert WERT[B_ID] in _text(att, b)
+    WERT[B_ID], alt = "Menge 7 Stück zu 99,00 Euro.", WERT[B_ID]
+    try:
+        assert _text(att, b) is None  # eine frühere Wahl gilt für die ersetzte Datei nicht mehr
+        assert "99,00" not in " ".join(att.document_pages(ANNA, b) or [])
+    finally:
+        WERT[B_ID] = alt
+
+
+def test_die_kennung_traegt_version_und_inhaltspruefwert_und_ist_je_inhalt_verschieden():
+    h, att = _setup()
+    a, b = _id_of(att, A_ID), _id_of(att, B_ID)
+    assert a != b
+    assert a.count("~") == 2 and b.count("~") == 2
+    assert b.endswith(att._content_mark(docx_text(WERT[B_ID])))
+
+
+def test_ohne_host_version_traegt_die_kennung_trotzdem_den_inhaltspruefwert():
+    h, att = _setup()
+    att._listing = lambda who, mail_id: [{"id": "5", "name": "Beleg.docx", "version": ""}, {"id": "6", "name": "Beleg.docx", "version": ""}]
+    b = _id_of(att, B_ID)
+    assert "~~" in b and WERT[B_ID] in _text(att, b)
+
+
+def test_andere_sitzung_ohne_leserecht_an_der_mail_laedt_nichts():
+    """Der Adapter ist an EINE Sitzung des Hosts gebunden und sendet keine Identität: den Mandantenwechsel entscheidet der Host (404 für fremde Mails). Hier die Folge am Adapter: Mail unsichtbar, nichts geladen."""
+    h, att = _setup()
+    b = _id_of(att, B_ID)
+    fremd = Host()
+    fremd.transport = lambda path, params: (_ for _ in ()).throw(HostError(404, "not_found"))
+    daten = PartnerHttpData(fremd.transport, fremd.fetch, "t2")
+    andere = AttachmentData(daten, listing=daten.mail_attachments, fetch=daten.mail_file)
+    assert andere.document_pages(ANNA, b) is None and fremd.loaded == []
+
+
+def test_neue_sitzung_nutzt_die_kennung_weiter_aber_nichts_bleibt_im_zwischenspeicher():
+    h, att = _setup()
+    b = _id_of(att, B_ID)
+    data = PartnerHttpData(h.transport, h.fetch, "t1")
+    zweite = AttachmentData(data, listing=data.mail_attachments, fetch=data.mail_file)  # Sitzungswechsel: neuer Wrapper, dieselbe Kennung
+    assert WERT[B_ID] in _text(zweite, b)
+    h.loaded.clear()
+    _text(zweite, b)
+    _text(zweite, b)
+    assert h.loaded == [B_ID, B_ID]  # jedes Lesen holt die Datei neu, kein veralteter Stand

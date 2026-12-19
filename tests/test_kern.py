@@ -2147,3 +2147,14 @@ def test_wertkorrektur_gleicher_nomen_rechnet_die_arbeitszeit_neu():
     assert "Pause von 30 auf 45" in text and "- 45 = 465" in text and "vorher: arbeit = (16*60+45) - (8*60+15) - 30 = 480" in text
     for q2 in ("Korrektur: die Anreise war 45 Minuten.", "Korrektur: die Pause war 30 Minuten."):
         assert "neu gerechnet" not in K.rechenkorrektur(q2, verlauf, K.Lauf(q2, HEUTE, kontext=kt)), q2  # anderes Nomen, unveränderte Zahl
+
+
+def test_bedeutung_ein_satz_darf_netto_und_brutto_nennen_jeder_betrag_traegt_sein_wort():
+    lauf = K.Lauf("Angebot", HEUTE)
+    lauf.werte = [({"375,00", "375"}, "netto"), ({"446,25"}, "brutto")]
+    assert K.bedeutung("Die Positionen kosten 375,00 Euro netto, mit Steuer 446,25 Euro brutto.", lauf) == []
+    assert K.bedeutung("Netto 375,00 Euro, brutto 446,25 Euro.", lauf) == []
+    assert K.bedeutung("Der Gesamtbetrag beträgt jetzt 446,25 Euro brutto (netto 375,00 Euro).", lauf) == []
+    assert K.bedeutung("Der Betrag von 375,00 Euro brutto gilt.", lauf) and K.bedeutung("Der Betrag von 446,25 Euro netto gilt.", lauf)  # das Gegenteil am Betrag bleibt ein Befund
+    assert K.bedeutung("Der Gesamtbetrag brutto beträgt 375,00 Euro.", lauf)  # das Wort steht vor dem Betrag: das Gegenteil am Betrag bleibt ein Befund
+    assert K.bedeutung("Der Gesamtbetrag brutto beträgt 446,25 Euro, davon netto 375,00 Euro.", lauf) == []
