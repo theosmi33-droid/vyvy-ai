@@ -21,7 +21,7 @@ Die aktuelle Linie: modellunabhängiger Kern, eingefrorene Modellbasis bis zum i
 | `tests/` | aktuell | Tests der Engine, der Werkzeuge und der Register; die breite Menge läuft nur auf GitHub |
 | `docs/` | aktuell, gemischt | Verträge und Konzepte; `benchmark-legacy.md` ist Altbestand; `EXECUTOR_HANDOVER.md` ist die kurze gültige Übergabe (die frühere Fassung liegt unter `research/archive/`) |
 | `research/` | aktuell, gemischt | `DECISIONS.md` (nur 10.12.2026 ff.; ältere Einträge: `archive/DECISIONS_2026-12-06_bis_2026-12-09.md`), `reports/`, `manifests/`, `provenance/`, `upstream/`, `sbom/`, `acceptance/` sind aktuell; `moe/`, `qwen4/`, `kernels/`, `notebooks/`, `archive/` sind Forschung oder Archiv |
-| `.devcontainer/` | aktuell | privates Cloud-Labor (Codespace) für die Browseroberfläche `tools/cloud_lab.py`; Einrichtung `tools/lab_setup.sh`, Start `tools/lab_run.sh` |
+| `.devcontainer/` | aktuell | privates Cloud-Labor (Codespace) für die Browseroberfläche `tools/cloud_lab.py`; Einrichtung `tools/lab_setup.sh`, Start `tools/lab_run.sh`; daneben `live/`: Live-Start des Dienstes `vyvy_core/dienst.py` mit kleinem öffentlichem CPU-Modell (`tools/live/`, `core/live_start.json`), Probierumgebung im kostenlosen Kontingent |
 | `.github/` | aktuell, gemischt | Arbeitsabläufe, nach Zustand aufgeteilt (unten) |
 | `vsae/` | Forschung | Eigenbau-Bausteine (Laufzeit-Backend, Dokumente, Gedächtnis, Wächter, Audio); der aktuelle Produktstartweg nutzt sie nicht, Tests halten sie lauffähig |
 | `training/` | Altbestand | LoRA-Training und synthetische Trainingssätze der Adapterlinie |

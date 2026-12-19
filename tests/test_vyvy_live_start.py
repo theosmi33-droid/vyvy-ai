@@ -1,0 +1,101 @@
+"""Der Live-Start (tools/live, core/live_start.json, .devcontainer/live): die festen Stände stimmen mit den Plänen überein, der Serverbefehl trägt die Pflicht-Flags, und der Rauchtest läuft gegen den echten
+Dienst auf echten Sockets (Ersatz-Modellserver). Nachweisstand: Attrappe; Bau des Modellservers, Download und Tempo auf der Codespace-Maschine sind nicht gemessen."""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools" / "live"))
+sys.path.insert(0, str(ROOT))
+import live  # noqa: E402
+import smoke  # noqa: E402
+
+from tests.test_vyvy_dienst import Modell, starte  # noqa: E402
+
+CFG = live.CFG
+
+
+def test_modell_und_server_sind_dieselben_wie_in_den_plaenen():
+    prov = json.loads((ROOT / "research" / "provenance" / "qwen3.5-4b-gguf-unsloth.json").read_text(encoding="utf-8"))
+    datei = next(f for f in prov["files"] if f["path"] == CFG["modell"]["datei"])
+    assert (datei["bytes"], datei["sha256"]) == (CFG["modell"]["bytes"], CFG["modell"]["sha256"])
+    pack = json.loads((ROOT / "core" / "model_packs.json").read_text(encoding="utf-8"))["packs"][CFG["modell"]["paket"]]
+    assert pack["revision"] == CFG["modell"]["revision"] and pack["repo"] == CFG["modell"]["repo"] and pack["license"] == "Apache-2.0" == CFG["modell"]["lizenz"]
+    plan = json.loads((ROOT / "research" / "gpu_messtag_plan.json").read_text(encoding="utf-8"))
+    assert plan["server"]["commit"] == CFG["server"]["commit"] and plan["server"]["repo"] == CFG["server"]["repo"]
+    assert len(CFG["server"]["commit"]) == 40 and len(CFG["modell"]["revision"]) == 40
+
+
+def test_der_serverbefehl_hoert_nur_auf_loopback_traegt_die_pflicht_flags_und_legt_die_slots_in_den_arbeitsspeicher():
+    argv = live.server_befehl("llama-server", "m.gguf", True, 4)
+    w = " ".join(argv)
+    assert "--host 127.0.0.1" in w and "--cache-ram 0" in w and "--no-cache-idle-slots" in w and "--slot-save-path /dev/shm/" in w and "--jinja" in w and "--reasoning off" in w
+    assert f"-np {CFG['slots']}" in w and f"-c {CFG['slots'] * CFG['kontext_je_slot']}" in w
+    assert "--reasoning" not in " ".join(live.server_befehl("llama-server", "m.gguf", False, 4))
+
+
+def test_eine_modelldatei_mit_falscher_pruefsumme_oder_groesse_wird_nicht_gestartet(tmp_path, monkeypatch):
+    p = tmp_path / "x.gguf"
+    p.write_bytes(b"nicht das Modell")
+    assert live.modell_ok(p) is False
+    monkeypatch.setitem(live.CFG["modell"], "bytes", p.stat().st_size)
+    monkeypatch.setitem(live.CFG["modell"], "sha256", live.sha256(p))
+    assert live.modell_ok(p) is True
+
+
+def test_die_devcontainer_konfiguration_oeffnet_nur_den_privaten_port_und_startet_mit_einem_befehl():
+    dc = json.loads((ROOT / ".devcontainer" / "live" / "devcontainer.json").read_text(encoding="utf-8"))
+    assert dc["forwardPorts"] == [CFG["ports"]["dienst"]] and dc["portsAttributes"][str(CFG["ports"]["dienst"])]["visibility"] == "private"
+    assert "tools/live/start.sh" in dc["postStartCommand"] and "live.py einrichten" in dc["postCreateCommand"]
+    assert dc["hostRequirements"]["cpus"] <= 4  # das kostenlose Kontingent: 4 Kerne = 30 Stunden im Monat
+    sh = (ROOT / "tools" / "live" / "start.sh").read_text(encoding="utf-8")
+    assert "set -euo pipefail" in sh and "live.py" in sh and "0.0.0.0" not in sh + (ROOT / "tools" / "live" / "live.py").read_text(encoding="utf-8")
+
+
+@pytest.fixture()
+def laufender_dienst(tmp_path):
+    m = Modell()
+    dienst, httpd, url = starte(m, tmp_path)
+    yield url
+    httpd.shutdown()
+    httpd.server_close()
+    m.schliessen()
+
+
+def test_der_rauchtest_besteht_gegen_den_laufenden_dienst_und_trennt_dienst_von_modell(laufender_dienst, capsys):
+    assert smoke.main([laufender_dienst]) == 0
+    out = capsys.readouterr().out
+    assert "Hart: 8/8" in out and "Weich (Modell)" in out and "Isolation" in out
+
+
+def test_der_rauchtest_schlaegt_an_wenn_der_dienst_nicht_da_ist():
+    with pytest.raises(OSError):
+        smoke.main(["http://127.0.0.1:9"])
+
+
+def test_start_und_stop_mit_einem_laufenden_modellserver_starten_den_dienst_als_eigenen_prozess_und_loeschen_die_slots(tmp_path, monkeypatch, capsys):
+    import socket
+
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    m = Modell()
+    monkeypatch.setattr(live, "HOME", tmp_path / "live")
+    monkeypatch.setitem(live.CFG["ports"], "dienst", port)
+    monkeypatch.setenv("VYVY_EXTERN", m.url)
+    try:
+        assert live.start() == 0
+        assert "Läuft. Im Browser öffnen" in capsys.readouterr().out
+        assert smoke.main([f"http://127.0.0.1:{port}"]) == 0
+        s1 = smoke.rufe(f"http://127.0.0.1:{port}", "/v1/sitzung", "POST", {})[1]["sitzung"]
+        smoke.rufe(f"http://127.0.0.1:{port}", "/v1/antwort", "POST", {"frage": "Hallo"}, s1)
+        vorher = len(m.erased)
+        assert live.stop() == 0
+        assert len(m.erased) > vorher  # SIGTERM: der Dienst beendet die Sitzungen und löscht ihre Slots
+        assert live.lebt(tmp_path / "live" / "dienst.pid") is False
+    finally:
+        live.stoppe("dienst")
+        m.schliessen()

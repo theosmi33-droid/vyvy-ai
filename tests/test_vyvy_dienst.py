@@ -1,0 +1,226 @@
+"""Der HTTP-Dienst (vyvy_core/dienst.py) gegen einen Ersatz-Modellserver auf echten Sockets: Haut, Sitzungen, Mengenbegrenzung, ehrliches „alle Plätze belegt“, Zero-Retention.
+
+Nachweisstand: Attrappe für das Modell (der Ersatz antwortet mit einem festen Schritt), echt sind die HTTP-Schicht, SlotBroker, SessionRegistry und dialog.antworte."""
+
+import json
+import re
+import threading
+import time
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+
+import pytest
+
+from vyvy_core import dienst as D
+from vyvy_core.llm import LlamaServer
+
+
+class Modell:
+    """Ersatz für llama-server: Slots, Löschen, Schritt-Antwort; „LANG“ in der Frage hält die Anfrage fest."""
+
+    def __init__(self, slots=2, lang_s=1.0):
+        self.n, self.lang_s, self.erased, self.anfragen, self.gesund = slots, lang_s, [], [], True
+        outer = self
+
+        class H(BaseHTTPRequestHandler):
+            def log_message(self, *a):
+                pass
+
+            def _send(self, code, doc):
+                raw = json.dumps(doc).encode()
+                self.send_response(code)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+            def do_GET(self):
+                if self.path == "/health":
+                    return self._send(200 if outer.gesund else 503, {"status": "ok"})
+                if self.path == "/slots":
+                    return self._send(200, [{"id": i} for i in range(outer.n)])
+                self._send(404, {})
+
+            def do_POST(self):
+                body = json.loads(self.rfile.read(int(self.headers.get("Content-Length", 0))) or b"{}")
+                m = re.fullmatch(r"/slots/(\d+)\?action=erase", self.path)
+                if m:
+                    outer.erased.append(int(m.group(1)))
+                    return self._send(200, {"n_erased": 1})
+                if self.path == "/v1/chat/completions":
+                    prompt = "\n".join(str(x.get("content", "")) for x in body["messages"])
+                    outer.anfragen.append({"slot": body.get("id_slot"), "cache": body.get("cache_prompt")})
+                    if "LANG" in prompt:
+                        time.sleep(outer.lang_s)
+                    text = json.dumps({"aktion": "antwort", "args": [], "art": "wissen", "text": "Das ist die Antwort des Ersatzmodells."})
+                    return self._send(200, {"choices": [{"message": {"content": text}, "finish_reason": "stop"}], "usage": {"completion_tokens": 5, "prompt_tokens": len(prompt)}})
+                self._send(404, {})
+
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}"
+        threading.Thread(target=self.httpd.serve_forever, daemon=True).start()
+
+    def schliessen(self):
+        self.httpd.shutdown()
+        self.httpd.server_close()
+
+
+@pytest.fixture()
+def modell():
+    m = Modell()
+    yield m
+    m.schliessen()
+
+
+def starte(modell, tmp_path, **kw):
+    dienst = D.Dienst(LlamaServer(modell.url, timeout=20), tmp_path / "daten", **kw)
+    httpd = D.baue(dienst, "127.0.0.1", 0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return dienst, httpd, f"http://127.0.0.1:{httpd.server_address[1]}"
+
+
+def rufe(url, pfad, methode="GET", doc=None, kopf=None, roh=None):
+    req = urllib.request.Request(url + pfad, data=roh if roh is not None else (json.dumps(doc).encode() if doc is not None else None), method=methode, headers={"Content-Type": "application/json", **(kopf or {})})
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return r.status, json.loads(r.read() or b"{}") if "json" in r.headers.get("Content-Type", "") else r.read(), dict(r.headers)
+    except urllib.error.HTTPError as e:
+        raw = e.read()
+        return e.code, json.loads(raw) if raw else {}, dict(e.headers)
+
+
+def sitzung(url, kopf=None):
+    return rufe(url, "/v1/sitzung", "POST", {}, kopf)[1]["sitzung"]
+
+
+@pytest.fixture()
+def dienst_url(modell, tmp_path):
+    dienst, httpd, url = starte(modell, tmp_path)
+    yield dienst, url
+    httpd.shutdown()
+    httpd.server_close()
+
+
+def test_die_seite_ist_deutsch_ohne_fremde_adressen_und_ohne_pillenknoepfe(dienst_url):
+    _, url = dienst_url
+    code, html, kopf = rufe(url, "/")
+    text = html.decode()
+    assert code == 200 and 'lang="de"' in text and not re.search(r"https?://", text) and "999px" not in text and "rounded-full" not in text and "linear-gradient" not in text
+    assert "default-src 'self'" in kopf["Content-Security-Policy"] and kopf["Cache-Control"] == "no-store"
+
+
+def test_health_meldet_das_modell_und_ist_503_wenn_es_fehlt(modell, dienst_url):
+    _, url = dienst_url
+    code, doc, _ = rufe(url, "/health")
+    assert code == 200 and doc["modell"] is True and doc["slots"] == 2 and "sitzung" not in json.dumps(doc).lower().replace("sitzungen", "")
+    modell.gesund = False
+    assert rufe(url, "/health")[0] == 503
+
+
+def test_eine_frage_wird_durch_dialog_antworte_beantwortet_und_gehoert_der_sitzung(dienst_url, modell):
+    dienst, url = dienst_url
+    s = sitzung(url)
+    code, doc, _ = rufe(url, "/v1/antwort", "POST", {"frage": "Wie heißt die Hauptstadt von Frankreich?"}, {"X-Vyvy-Sitzung": s})
+    assert code == 200 and doc["text"] and doc["status"] in ("answered", "partial") and doc["modus"] in ("zentral", "ergaenzend", "aus"), doc
+    assert modell.anfragen and all(a["slot"] in (0, 1) for a in modell.anfragen)  # immer im Slot der Sitzung
+    assert rufe(url, "/v1/antwort", "POST", {"frage": "Hallo"}, {"X-Vyvy-Sitzung": "geraten"})[0] == 404
+
+
+def test_schlechte_anfragen_werden_abgelehnt_ohne_den_dienst_zu_beschaedigen(dienst_url):
+    _, url = dienst_url
+    s = sitzung(url)
+    k = {"X-Vyvy-Sitzung": s}
+    assert rufe(url, "/v1/antwort", "POST", roh=b"{kaputt", kopf=k)[0] == 400
+    assert rufe(url, "/v1/antwort", "POST", {"frage": ""}, k)[0] == 400
+    assert rufe(url, "/v1/antwort", "POST", {"frage": "x" * (D.MAX_FRAGE + 1)}, k)[0] == 400
+    assert rufe(url, "/v1/antwort", "POST", roh=b"[1]", kopf=k)[0] == 400
+    assert rufe(url, "/v1/antwort", "POST", roh=b" " * (D.MAX_BODY + 10), kopf=k)[0] == 400
+    assert rufe(url, "/v1/gibtsnicht", "POST", {}, k)[0] == 404 and rufe(url, "/gibtsnicht")[0] == 404
+    assert rufe(url, "/health")[0] == 200
+
+
+def test_mit_token_ist_v1_geschuetzt_die_seite_und_health_nicht(modell, tmp_path):
+    dienst, httpd, url = starte(modell, tmp_path, token="geheim-nur-im-test")
+    try:
+        assert rufe(url, "/")[0] == 200 and rufe(url, "/health")[0] == 200
+        assert rufe(url, "/v1/sitzung", "POST", {})[0] == 401
+        assert rufe(url, "/v1/sitzung", "POST", {}, {"Authorization": "Bearer falsch"})[0] == 401
+        assert rufe(url, "/v1/sitzung", "POST", {}, {"Authorization": "Bearer geheim-nur-im-test"})[0] == 200
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def test_die_mengenbegrenzung_antwortet_429_mit_wartezeit(modell, tmp_path):
+    dienst, httpd, url = starte(modell, tmp_path, rate_je_minute=1, stoss=2)
+    try:
+        s = sitzung(url)
+        k = {"X-Vyvy-Sitzung": s}
+        codes = [rufe(url, "/v1/antwort", "POST", {"frage": "Hallo"}, k)[0] for _ in range(3)]
+        assert codes[:2] == [200, 200] and codes[2] == 429
+        _, doc, kopf = rufe(url, "/v1/antwort", "POST", {"frage": "Hallo"}, k)
+        assert doc["wiederholen_in_s"] >= 1 and int(kopf["Retry-After"]) >= 1
+        assert rufe(url, "/v1/antwort", "POST", {"frage": "Hallo"}, {"X-Vyvy-Sitzung": sitzung(url)})[0] == 200  # eine andere Sitzung hat ihren eigenen Eimer
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def test_mehr_sitzungen_als_slots_ergibt_503_alle_plaetze_belegt_nie_einen_geteilten_slot(tmp_path):
+    m = Modell(slots=1, lang_s=1.5)
+    dienst, httpd, url = starte(m, tmp_path, warten_s=0.3)
+    try:
+        a, b = sitzung(url), sitzung(url)
+        erg = {}
+        t = threading.Thread(target=lambda: erg.update(a=rufe(url, "/v1/antwort", "POST", {"frage": "LANG bitte"}, {"X-Vyvy-Sitzung": a})))
+        t.start()
+        time.sleep(0.4)
+        code, doc, kopf = rufe(url, "/v1/antwort", "POST", {"frage": "Hallo"}, {"X-Vyvy-Sitzung": b})
+        assert code == 503 and "Plätze" in doc["fehler"] and int(kopf["Retry-After"]) >= 1
+        t.join()
+        assert erg["a"][0] == 200
+        assert rufe(url, "/v1/antwort", "POST", {"frage": "Hallo"}, {"X-Vyvy-Sitzung": b})[0] == 200  # frei geworden: der Slot geht an B, nach dem Löschen
+        assert all(x["slot"] == 0 for x in m.anfragen)
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        m.schliessen()
+
+
+def test_zero_retention_kein_inhalt_im_protokoll_und_beim_ende_der_sitzung_ist_der_slot_geloescht(modell, tmp_path, capfd):
+    dienst, httpd, url = starte(modell, tmp_path)
+    try:
+        s = sitzung(url)
+        k = {"X-Vyvy-Sitzung": s}
+        rufe(url, "/v1/antwort", "POST", {"frage": "Merke dir KANARI-GEHEIM-4711 bitte"}, k)
+        belegt = dienst.broker.slot_of(f"live|{s}")
+        assert belegt is not None
+        vorher = len(modell.erased)
+        assert rufe(url, "/v1/sitzung", "DELETE", kopf=k)[1] == {"geloescht": True}
+        assert modell.erased[vorher:] == [belegt] and dienst.broker.slot_of(f"live|{s}") is None
+        assert rufe(url, "/v1/antwort", "POST", {"frage": "Hallo"}, k)[0] == 404
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    protokoll = capfd.readouterr().err
+    assert "POST /v1/antwort 200" in protokoll and "KANARI" not in protokoll and "GEHEIM" not in protokoll and "?" not in protokoll.replace("/v1/datei/<name>", "")
+
+
+def test_eine_datei_gehoert_nur_ihrer_sitzung_und_pfadtricks_laufen_ins_leere(dienst_url, tmp_path):
+    dienst, url = dienst_url
+    a, b = sitzung(url), sitzung(url)
+    ordner = dienst.daten / "dateien" / a
+    ordner.mkdir(parents=True)
+    (ordner / "angebot.txt").write_text("inhalt", encoding="utf-8")
+    assert rufe(url, "/v1/datei/angebot.txt", kopf={"X-Vyvy-Sitzung": a})[2]["Content-Disposition"].endswith('"angebot.txt"')
+    assert rufe(url, "/v1/datei/angebot.txt", kopf={"X-Vyvy-Sitzung": b})[0] == 404
+    assert rufe(url, "/v1/datei/..%2F..%2Fetc%2Fpasswd", kopf={"X-Vyvy-Sitzung": a})[0] == 404
+    dienst.schliessen(a)
+    assert not ordner.exists()
+
+
+def test_der_start_verlangt_ein_token_ausser_auf_der_loopback_adresse_und_die_pflicht_flags(monkeypatch, modell, tmp_path):
+    monkeypatch.delenv("VYVY_DIENST_TOKEN", raising=False)
+    assert D.main(["--host", "0.0.0.0", "--server-url", modell.url, "--daten", str(tmp_path)]) == 2
+    assert D.main(["--server-url", modell.url, "--daten", str(tmp_path), "--server-befehl", "llama-server -m x.gguf"]) == 2

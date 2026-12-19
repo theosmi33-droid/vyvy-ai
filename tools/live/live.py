@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Live-Start des Assistenten in einem Codespace (oder auf jedem Linux-Rechner): Einrichten einmal, Starten mit einem Befehl, Prüfen, Beenden.
+
+    bash tools/live/start.sh             richtet ein, wenn nötig, und startet Modellserver und Dienst
+    python tools/live/live.py einrichten Bibliotheken, Modellserver bauen (gepinnter Stand), Modell laden und gegen die SHA-256 prüfen
+    python tools/live/live.py start      Modellserver (mit den Pflicht-Flags, Slots im Arbeitsspeicher) und Dienst starten; VYVY_EXTERN=http://127.0.0.1:<port> nimmt einen schon laufenden Server
+    python tools/live/live.py status     läuft es, und was sagt /health
+    python tools/live/live.py stop       beendet beide, die Slots werden vorher gelöscht (Sitzungen enden)
+
+Kein Geheimnis, kein Konto, kein ausgehender Verkehr außer den einmaligen Downloads beim Einrichten (Quelltext von GitHub, Modell von Hugging Face, beides mit festem Stand und Prüfsumme).
+Der Dienst hört nur auf 127.0.0.1; erreichbar wird er im Codespace über die private Portweiterleitung (nur das angemeldete GitHub-Konto). Konfiguration: core/live_start.json.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import shutil
+import signal
+import subprocess
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(ROOT / "tools"))
+
+CFG = json.loads((ROOT / "core" / "live_start.json").read_text(encoding="utf-8"))
+HOME = Path(os.environ.get("VYVY_LIVE_DIR", str(Path.home() / "vyvy-live")))
+NICHT_NOETIG = {"llama-cpp-python", "huggingface_hub"}  # die Laufzeit ist der Modellserver, geladen wird mit tools/hf_fetch_pinned.py
+
+
+def sha256(pfad: Path) -> str:
+    h = hashlib.sha256()
+    with pfad.open("rb") as f:
+        for block in iter(lambda: f.read(8 * 1024 * 1024), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def modell_pfad() -> Path:
+    return HOME / "modelle" / CFG["modell"]["datei"]
+
+
+def modell_ok(pfad: Path | None = None) -> bool:
+    """Die Datei ist da, hat die Größe und die SHA-256 des Plans: nur dann wird sie geladen und gestartet."""
+    p = pfad or modell_pfad()
+    return p.is_file() and p.stat().st_size == CFG["modell"]["bytes"] and sha256(p) == CFG["modell"]["sha256"]
+
+
+def server_befehl(server_bin: str, modell: str, mit_reasoning_flag: bool, threads: int) -> list[str]:
+    """Die Zeile des Modellservers: nur Loopback, Slots im Arbeitsspeicher, die Pflicht-Flags der Isolation, Kontext = Slots × Kontext je Slot."""
+    from vyvy_core.slot_broker import flags_missing
+
+    n, ctx = int(CFG["slots"]), int(CFG["kontext_je_slot"])
+    argv = [server_bin, "-m", modell, "-c", str(n * ctx), "-np", str(n), "-t", str(threads), "--jinja", *(["--reasoning", "off"] if mit_reasoning_flag else []), "--host", "127.0.0.1",
+            "--port", str(CFG["ports"]["modell"]), "--slot-save-path", CFG["slot_ordner"], "--cache-ram", "0", "--no-cache-idle-slots"]
+    if (fehlt := flags_missing(argv)):
+        raise SystemExit(f"Der Serverbefehl enthält die Pflicht-Flags nicht: {fehlt}")
+    return argv
+
+
+def lauf(argv: list[str], **kw) -> None:
+    print("+", " ".join(argv), flush=True)
+    subprocess.run(argv, check=True, **kw)
+
+
+def einrichten() -> int:
+    HOME.mkdir(parents=True, exist_ok=True)
+    pins = [z.strip() for z in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines() if "==" in z and z.split("==")[0].strip() not in NICHT_NOETIG]
+    lauf([sys.executable, "-m", "pip", "install", "--quiet", *pins])
+    server = HOME / "llama.cpp"
+    if not (server / ".git").is_dir():
+        lauf(["git", "init", "-q", str(server)])
+        lauf(["git", "-C", str(server), "remote", "add", "origin", f"https://github.com/{CFG['server']['repo']}"])
+    lauf(["git", "-C", str(server), "fetch", "-q", "--depth", "1", "origin", CFG["server"]["commit"]])
+    lauf(["git", "-C", str(server), "checkout", "-q", "--detach", "FETCH_HEAD"])
+    if subprocess.run(["git", "-C", str(server), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() != CFG["server"]["commit"]:
+        print("Der ausgecheckte Stand weicht vom gepinnten ab.", file=sys.stderr)
+        return 2
+    if not (server / "build" / "bin" / "llama-server").is_file():
+        lauf(["cmake", "-S", str(server), "-B", str(server / "build"), "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", "-DGGML_NATIVE=ON", "-DLLAMA_CURL=OFF", "-DLLAMA_BUILD_TESTS=OFF", "-DLLAMA_BUILD_EXAMPLES=OFF"])
+        lauf(["cmake", "--build", str(server / "build"), "-j", str(os.cpu_count() or 2), "--target", "llama-server"])
+    if not modell_ok():
+        m = CFG["modell"]
+        ordner = HOME / "modelle"
+        ordner.mkdir(parents=True, exist_ok=True)
+        lauf([sys.executable, str(ROOT / "tools" / "hf_fetch_pinned.py"), "--repo", m["repo"], "--revision", m["revision"], "--pattern", m["datei"], "--out", str(ordner),
+              "--max-bytes", str(m["bytes"] + 1_000_000), "--verify-sha", "--workers", "1"])
+        if not modell_ok():
+            modell_pfad().unlink(missing_ok=True)
+            print("Die Modelldatei hat nicht die gepinnte Prüfsumme und wurde gelöscht.", file=sys.stderr)
+            return 3
+    print("Einrichtung fertig.")
+    return 0
+
+
+def warte(url: str, bis: float) -> bool:
+    while time.time() < bis:
+        try:
+            with urllib.request.urlopen(url, timeout=3) as r:
+                if r.status == 200:
+                    return True
+        except OSError:
+            pass
+        time.sleep(2)
+    return False
+
+
+def lebt(pidfile: Path) -> bool:
+    try:
+        os.kill(int(pidfile.read_text()), 0)
+        return True
+    except (OSError, ValueError):
+        return False
+
+
+def start() -> int:
+    HOME.mkdir(parents=True, exist_ok=True)
+    (HOME / "logs").mkdir(exist_ok=True)
+    extern = os.environ.get("VYVY_EXTERN", "")
+    modell_url = extern or f"http://127.0.0.1:{CFG['ports']['modell']}"
+    if not extern and not lebt(HOME / "modell.pid"):
+        bin_ = HOME / "llama.cpp" / "build" / "bin" / "llama-server"
+        if not bin_.is_file() or not modell_ok():
+            print("Noch nicht eingerichtet: python tools/live/live.py einrichten", file=sys.stderr)
+            return 2
+        Path(CFG["slot_ordner"]).mkdir(mode=0o700, parents=True, exist_ok=True)
+        hilfe = subprocess.run([str(bin_), "--help"], capture_output=True, text=True).stdout
+        argv = server_befehl(str(bin_), str(modell_pfad()), "--reasoning" in hilfe, os.cpu_count() or 2)
+        with open(HOME / "logs" / "modell.log", "ab") as lf:
+            p = subprocess.Popen(argv, stdout=lf, stderr=subprocess.STDOUT, start_new_session=True)
+        (HOME / "modell.pid").write_text(str(p.pid))
+        print("Modellserver startet (Laden dauert einige Minuten) …", flush=True)
+    if not warte(modell_url + "/health", time.time() + 600):
+        print("Der Modellserver wurde nicht gesund; siehe", HOME / "logs" / "modell.log", file=sys.stderr)
+        return 1
+    if not lebt(HOME / "dienst.pid"):
+        env = {**os.environ, "VYVY_SERVER_URL": modell_url, "VYVY_DATEN": str(HOME / "daten")}
+        with open(HOME / "logs" / "dienst.log", "ab") as lf:
+            p = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", "127.0.0.1", "--port", str(CFG["ports"]["dienst"]), "--pack", CFG["modell"]["paket"], "--mandant", "live"],
+                                 stdout=lf, stderr=subprocess.STDOUT, cwd=ROOT, env=env, start_new_session=True)
+        (HOME / "dienst.pid").write_text(str(p.pid))
+    if not warte(f"http://127.0.0.1:{CFG['ports']['dienst']}/health", time.time() + 60):
+        print("Der Dienst wurde nicht gesund; siehe", HOME / "logs" / "dienst.log", file=sys.stderr)
+        return 1
+    name, domain = os.environ.get("CODESPACE_NAME"), os.environ.get("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN")
+    adresse = f"https://{name}-{CFG['ports']['dienst']}.{domain}/" if name and domain else f"http://127.0.0.1:{CFG['ports']['dienst']}/"
+    print(f"Läuft. Im Browser öffnen: {adresse}")
+    print("Im Codespace: Reiter „Ports“, Port 8000 (privat, nur Ihr GitHub-Konto). Prüfen: python tools/live/smoke.py")
+    return 0
+
+
+def stoppe(name: str) -> None:
+    pid = HOME / f"{name}.pid"
+    if lebt(pid):
+        os.kill(int(pid.read_text()), signal.SIGTERM)  # der Dienst löscht beim Ende die Slots aller Sitzungen
+        for _ in range(60):
+            if not lebt(pid):
+                break
+            time.sleep(0.5)
+    pid.unlink(missing_ok=True)
+
+
+def stop() -> int:
+    stoppe("dienst")
+    stoppe("modell")
+    shutil.rmtree(CFG["slot_ordner"], ignore_errors=True)
+    print("Beendet; Slots gelöscht.")
+    return 0
+
+
+def status() -> int:
+    for n, port in (("modell", CFG["ports"]["modell"]), ("dienst", CFG["ports"]["dienst"])):
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=3) as r:
+                print(f"{n}: läuft ({r.status})")
+        except OSError:
+            print(f"{n}: nicht erreichbar")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("befehl", choices=["einrichten", "start", "status", "stop"])
+    a = ap.parse_args(argv)
+    return {"einrichten": einrichten, "start": start, "status": status, "stop": stop}[a.befehl]()
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

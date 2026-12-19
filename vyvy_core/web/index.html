@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vyvy – Büroassistent</title>
+<style>
+  :root { --text: #1d2430; --leise: #5b6572; --linie: #c9d0d8; --flaeche: #ffffff; --grund: #f3f5f7; --marke: #0b5c6b; --marke-dunkel: #08434e; --fehler: #9b1c1c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; color: var(--text); background: var(--grund); }
+  main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
+  p.hinweis { margin: 0 0 1rem; color: var(--leise); }
+  #verlauf { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: .75rem; }
+  #verlauf li { padding: .75rem 1rem; border: 1px solid var(--linie); border-radius: 6px; background: var(--flaeche); white-space: pre-wrap; overflow-wrap: anywhere; }
+  #verlauf li.frage { background: #e8eef1; border-color: #b9c6cd; }
+  #verlauf li.fehler { border-color: var(--fehler); color: var(--fehler); }
+  #verlauf .meta { display: block; margin-top: .5rem; font-size: .85rem; color: var(--leise); }
+  label { display: block; font-weight: 600; margin: 0 0 .25rem; }
+  textarea, input[type=password] { width: 100%; font: inherit; padding: .5rem .75rem; border: 1px solid var(--linie); border-radius: 4px; background: var(--flaeche); color: var(--text); }
+  textarea { min-height: 6rem; resize: vertical; }
+  button { font: inherit; padding: .5rem 1rem; border: 1px solid var(--marke); border-radius: 4px; background: var(--marke); color: #fff; cursor: pointer; }
+  button.zweit { background: var(--flaeche); color: var(--marke); }
+  button:disabled { opacity: .55; cursor: default; }
+  button:hover:not(:disabled) { background: var(--marke-dunkel); color: #fff; }
+  :focus-visible { outline: 3px solid var(--marke); outline-offset: 2px; }
+  .zeile { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; align-items: center; }
+  details { margin-top: 1rem; }
+  #status { color: var(--leise); font-size: .9rem; margin-left: auto; }
+  a.datei { color: var(--marke); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Büroassistent</h1>
+  <p class="hinweis">Entwicklungsstand zum Ausprobieren: Bitte jede Antwort prüfen. Es sind keine Ihrer Daten verbunden; Rechnen, Fristen, Texte und Dateien funktionieren ohne Anbindung.</p>
+  <ol id="verlauf" aria-live="polite"></ol>
+  <form id="formular">
+    <label for="frage">Ihre Frage oder Aufgabe</label>
+    <textarea id="frage" name="frage" required maxlength="4000"></textarea>
+    <details>
+      <summary>Markierten Text mitschicken (zum Umformulieren oder Kürzen)</summary>
+      <label for="auswahl">Text</label>
+      <textarea id="auswahl" name="auswahl" maxlength="20000"></textarea>
+    </details>
+    <div class="zeile">
+      <button type="submit" id="senden">Senden</button>
+      <button type="button" class="zweit" id="neu">Neues Gespräch</button>
+      <span id="status" role="status"></span>
+    </div>
+  </form>
+  <details id="anmeldung" hidden>
+    <summary>Zugangsschlüssel</summary>
+    <label for="token">Schlüssel dieses Dienstes</label>
+    <input type="password" id="token" autocomplete="off">
+  </details>
+</main>
+<script>
+"use strict";
+const verlauf = document.getElementById("verlauf"), status = document.getElementById("status"), senden = document.getElementById("senden");
+let sitzung = sessionStorage.getItem("vyvy_sitzung") || "";
+
+function kopf(extra) {
+  const h = Object.assign({ "Content-Type": "application/json" }, extra || {});
+  const t = document.getElementById("token").value;
+  if (t) h["Authorization"] = "Bearer " + t;
+  if (sitzung) h["X-Vyvy-Sitzung"] = sitzung;
+  return h;
+}
+function eintrag(klasse, text, meta) {
+  const li = document.createElement("li");
+  li.className = klasse;
+  li.textContent = text;
+  if (meta) { const m = document.createElement("span"); m.className = "meta"; m.textContent = meta; li.appendChild(m); }
+  verlauf.appendChild(li);
+  li.scrollIntoView({ block: "nearest" });
+  return li;
+}
+async function neueSitzung() {
+  const r = await fetch("/v1/sitzung", { method: "POST", headers: kopf(), body: "{}" });
+  if (r.status === 401) { document.getElementById("anmeldung").hidden = false; document.getElementById("anmeldung").open = true; throw new Error("Bitte den Zugangsschlüssel eintragen."); }
+  if (!r.ok) throw new Error("Der Dienst nimmt gerade keine neue Sitzung an.");
+  sitzung = (await r.json()).sitzung;
+  sessionStorage.setItem("vyvy_sitzung", sitzung);
+}
+async function datei(name, a) {
+  a.addEventListener("click", async (e) => {
+    e.preventDefault();
+    const r = await fetch("/v1/datei/" + encodeURIComponent(name), { headers: kopf() });
+    if (!r.ok) { status.textContent = "Die Datei ist nicht mehr da."; return; }
+    const url = URL.createObjectURL(await r.blob());
+    const l = document.createElement("a"); l.href = url; l.download = name; l.click(); URL.revokeObjectURL(url);
+  });
+}
+async function frageSenden(ev) {
+  ev.preventDefault();
+  const frage = document.getElementById("frage").value.trim();
+  if (!frage) return;
+  senden.disabled = true; status.textContent = "Ich arbeite daran …";
+  eintrag("frage", frage);
+  try {
+    if (!sitzung) await neueSitzung();
+    let r = await fetch("/v1/antwort", { method: "POST", headers: kopf(), body: JSON.stringify({ frage, auswahl: document.getElementById("auswahl").value }) });
+    if (r.status === 404) { await neueSitzung(); r = await fetch("/v1/antwort", { method: "POST", headers: kopf(), body: JSON.stringify({ frage, auswahl: document.getElementById("auswahl").value }) }); }
+    const d = await r.json();
+    if (!r.ok) { eintrag("fehler", d.fehler || "Der Dienst hat nicht geantwortet."); }
+    else {
+      const li = eintrag("antwort", d.text, d.sekunden + " s");
+      for (const f of d.dateien || []) { const a = document.createElement("a"); a.className = "datei"; a.href = "#"; a.textContent = f.name; li.appendChild(document.createElement("br")); li.appendChild(a); datei(f.name, a); }
+      document.getElementById("frage").value = ""; document.getElementById("auswahl").value = "";
+    }
+    status.textContent = "";
+  } catch (e) { eintrag("fehler", String(e.message || e)); status.textContent = ""; }
+  senden.disabled = false;
+}
+document.getElementById("formular").addEventListener("submit", frageSenden);
+document.getElementById("neu").addEventListener("click", async () => {
+  if (sitzung) { await fetch("/v1/sitzung", { method: "DELETE", headers: kopf() }).catch(() => {}); }
+  sitzung = ""; sessionStorage.removeItem("vyvy_sitzung"); verlauf.replaceChildren(); status.textContent = "Neues Gespräch.";
+});
+</script>
+</body>
+</html>

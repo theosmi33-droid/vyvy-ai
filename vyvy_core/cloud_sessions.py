@@ -42,12 +42,16 @@ class SessionRegistry:
             self.broker.release(k)
         return key, assistant, lock
 
-    def ask(self, tenant: str, session: str, who: Identity, utterance: str, catalog: dict):
+    def mit_sitzung(self, tenant: str, session: str, who: Identity, fn: Callable[[object], object]):
+        """`fn(assistant)` for the assistant of this session, one request of a session at a time (the HTTP service runs `dialog.antworte` here)."""
         if who.tenant != tenant:
             raise PermissionError("Die Identität gehört nicht zum Mandanten der Sitzung")
         _, assistant, lock = self._get(tenant, session)
-        with lock:  # one request of a session at a time
-            return assistant.ask(who, utterance, catalog)
+        with lock:
+            return fn(assistant)
+
+    def ask(self, tenant: str, session: str, who: Identity, utterance: str, catalog: dict):
+        return self.mit_sitzung(tenant, session, who, lambda assistant: assistant.ask(who, utterance, catalog))
 
     def close(self, tenant: str, session: str) -> bool:
         """The session ends: forget the assistant and erase ITS slot. True when nothing of the session can remain in the server."""

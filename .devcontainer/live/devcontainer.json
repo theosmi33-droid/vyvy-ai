@@ -1,0 +1,26 @@
+{
+  "name": "Vyvy AI Live-Start (Probierumgebung, kostenloses Kontingent)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "hostRequirements": {
+    "cpus": 4,
+    "memory": "8gb",
+    "storage": "32gb"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "3.12"
+    }
+  },
+  "forwardPorts": [
+    8000
+  ],
+  "portsAttributes": {
+    "8000": {
+      "label": "Vyvy AI Büroassistent",
+      "visibility": "private",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "postCreateCommand": "sudo apt-get update -qq && sudo apt-get install -y -qq build-essential cmake ninja-build git && python3 tools/live/live.py einrichten",
+  "postStartCommand": "bash tools/live/start.sh start"
+}

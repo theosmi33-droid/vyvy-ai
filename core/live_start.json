@@ -1,0 +1,25 @@
+{
+ "schema": 1,
+ "stand": "19.12.2026",
+ "zweck": "Live-Start in GitHub Codespaces (kostenloses Kontingent, Entwicklungs- und Probierumgebung, kein Dauerbetrieb): ein kleines öffentliches Referenzmodell auf der CPU, der Dienst vyvy_core/dienst.py davor. Nachweisstand: Implementiert, gegen einen Ersatz-Modellserver getestet; Tempo und Qualität am echten Modell in dieser Umgebung nicht gemessen.",
+ "modell": {
+  "paket": "qwen3.5-4b",
+  "repo": "unsloth/Qwen3.5-4B-GGUF",
+  "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+  "datei": "Qwen3.5-4B-Q4_K_M.gguf",
+  "bytes": 2740937888,
+  "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+  "lizenz": "Apache-2.0",
+  "quelle_der_pruefsumme": "research/provenance/qwen3.5-4b-gguf-unsloth.json"
+ },
+ "server": {
+  "repo": "ggml-org/llama.cpp",
+  "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535",
+  "quelle": "research/gpu_messtag_plan.json (derselbe Stand wie der Kaggle-Lauf)"
+ },
+ "slots": 2,
+ "kontext_je_slot": 4096,
+ "ports": {"modell": 8080, "dienst": 8000},
+ "pflicht_flags": ["--slot-save-path", "--cache-ram", "0", "--no-cache-idle-slots"],
+ "slot_ordner": "/dev/shm/vyvy-slots"
+}
