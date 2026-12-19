@@ -45,21 +45,16 @@ def test_keine_vorgabe_enthaelt_die_referenzantwort_oder_ein_urteil():
         assert not any(w in text.lower() for w in ("nein,", "ja,", "darf nicht", "zulässig", "unzulässig", "nicht erlaubt")), i
 
 
-def test_ohne_schalter_aendert_der_kern_nichts_und_mit_schalter_steht_die_vorgabe_im_modelltext():
+def test_ohne_vorgabe_aendert_der_kern_nichts_und_mit_vorgabe_steht_sie_im_modelltext():
     frage = "Wann muss die Kündigung laut Klausel eingehen?"
     chat0 = skript({"aktion": "antwort", "text": "Das weiß ich nicht."})
-    assert K.DIAGNOSE is None
     K.loese(chat0, frage, HEUTE)
     assert not any("Spätester Zugang" in m for ms in chat0.gesehen for m in ms)
-    K.DIAGNOSE = D.vorgaben()["04A"]
-    try:
-        chat1 = skript({"aktion": "antwort", "text": "Spätestens am 03.01.2028."})
-        r = K.loese(chat1, frage, HEUTE)
-    finally:
-        K.DIAGNOSE = None
+    chat1 = skript({"aktion": "antwort", "text": "Spätestens am 03.01.2028."})
+    r = K.loese(chat1, frage, HEUTE, vorgabe=D.zeilen(D.vorgaben()["04A"]))
     sichtbar = "\n".join(chat1.gesehen[0])
     assert "Spätester Zugang: Montag, 03.01.2028" in sichtbar and "Aufgabe der Person (vorgegeben)" in sichtbar and r["status"] == "answered", r
-    assert K.DIAGNOSE is None
+    assert D.zeilen(None) == () and not hasattr(K, "DIAGNOSE")  # kein Modulzustand im Produktpfad
 
 
 def test_die_rechtsquelle_kommt_mit_ihrer_id_nicht_ueber_die_wortwahl():

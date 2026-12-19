@@ -49,6 +49,15 @@ def _angebot(menge: int, einzel: str = "125", satz: str = "19", waehrung: str = 
     return _eur(netto, waehrung), _eur(steuer, waehrung), _eur(netto + steuer, waehrung)
 
 
+def zeilen(vorgabe: dict | None) -> tuple[str, ...]:
+    """Die Vorgabe einer Aufgabe als Zeilen für den Kern (kern.loese, Parameter vorgabe): die Aufgabe der Person, die Rechtsquellen des Rechtsbestands, die unabhängig gerechneten Fakten."""
+    from vyvy_core import angaben as A
+
+    if not vorgabe:
+        return ()
+    return (*([f"Aufgabe der Person (vorgegeben): {vorgabe['absicht']}"] if vorgabe.get("absicht") else []), *A.rechtsquellen_nach_id(vorgabe.get("rechtsquellen", [])), *vorgabe.get("fakten", []))
+
+
 def vorgaben() -> dict[str, dict]:
     """Je Aufgabe: absicht, rechtsquellen (Ids des Rechtsbestands), fakten (unabhängig gerechnet), nicht_auswertbar (Grund) oder fehlt ganz."""
     ende = dt.date(2028, 1, 31)

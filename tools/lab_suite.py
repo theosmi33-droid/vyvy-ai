@@ -501,13 +501,13 @@ def fortsetzbar(aufgaben: list[dict], done: set[str]) -> set[str]:
     return done - halb
 
 
-def _diagnose_vorgabe(aufgabe: str) -> dict | None:
-    """The given intermediate information of the diagnostic stage D0 for a task (tools/diagnose_d0.py); without the switch always None."""
+def _diagnose_vorgabe(aufgabe: str) -> tuple[str, ...]:
+    """The given intermediate information of the diagnostic stage D0 for a task as lines for the core (tools/diagnose_d0.py); without the switch always empty."""
     if os.environ.get("VYVY_DIAGNOSE", "") != "D0":
-        return None
+        return ()
     import diagnose_d0
 
-    return diagnose_d0.vorgaben().get(aufgabe)
+    return diagnose_d0.zeilen(diagnose_d0.vorgaben().get(aufgabe))
 
 
 def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, log=print, satz: str = "alt", angaben: dict | None = None) -> dict:
@@ -559,13 +559,13 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
         lab.lernen = bool(a.get("lernen"))
         t0 = time.monotonic()
         try:
-            KERN.DIAGNOSE = _diagnose_vorgabe(a["id"])  # stage D0 of the diagnosis only (VYVY_DIAGNOSE=D0); None = the unchanged product way (A0)
+            lab.assistant.kern_vorgabe = _diagnose_vorgabe(a["id"])  # stage D0 of the diagnosis only (VYVY_DIAGNOSE=D0); empty = the unchanged product way (A0)
             r = lab.ask(mode, a["frage"], auswahl=a.get("auswahl", ""))
             fehler = ""
         except Exception as e:  # noqa: BLE001 - a failed run is a result
             r, fehler = {"answer": "", "status": "error"}, f"{type(e).__name__}: {str(e)[:100]}"
         finally:
-            KERN.DIAGNOSE = None
+            lab.assistant.kern_vorgabe = ()
         gelesen = None
         if r.get("dateien"):  # a file task is judged by the file the person would get
             try:

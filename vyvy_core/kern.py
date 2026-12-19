@@ -36,6 +36,7 @@ from .schritt import ARTEN, lies as lies_schritt
 from . import tools as T
 from . import zahlformat as Z
 from . import verify as V
+from .verify import (_satz_muster, zahlwoerter, _ergebniszahlen, _HIN_ZURUECK, _VERSATZ, betrag_marke, daten_nachgerechnet, nachgerechnet, rechenwege, richtung_falsch, richtung_offen, satz_rolle)  # noqa: F401
 from . import websearch as W
 
 MAX_STEPS, MAX_SECONDS, MAX_WEB, MAX_BYTES = 6, 60.0, 5, 1_000_000  # the limits are enforced inside every model and network call, not only between two steps
@@ -137,7 +138,6 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     art_gemeldet: bool = False  # the hint that the calculated kind does not match the asked quantity is given once  # the hint on an unused intermediate result is given once: after it a discarded wrong value may stay behind
 
 
-DIAGNOSE: dict | None = None  # Diagnose D0 (tools/diagnose_d0.py): only the measurement run sets it, per task {absicht, rechtsquellen, fakten}; the product never does (None = no effect)
 TRANSPORT: dict = {}  # the network transport of the lab ("json", "roh"; tools/lab_netz.py registers it): the product package opens no connection itself (DS-02)
 
 
@@ -361,32 +361,7 @@ def _prozent_aus_worten(t: str) -> list[str] | None:
     return None
 
 
-_MINDERT = re.compile(r"(?i)\w*(?:rabatt|skonto|nachlass|abschlag|ermäßigung|ermaessigung|preisnachlass)\w*|\b(?:abzüglich|abzueglich|abzgl|abgezogen|abziehen|abzug|günstiger|guenstiger|weniger|reduziert\w*|gesenkt|sinkt|gesunken|fällt|gefallen)\b|\b(?:gehen|geht)\b[^.;,]{0,40}\bab\b")
-_VERGLEICH = re.compile(r"(?i)günstiger|guenstiger|weniger")  # comparatives: they reduce only when nothing else in the clause says what the rate is
-_ERHOEHT = re.compile(r"(?i)\b(?:steigt|steigen|gestiegen|erhöh\w*|erhoeh\w*|teurer|aufschlag|zuschlag|plus|zuzüglich|zuzueglich|zzgl)\b")
 _UMSATZSTEUER_FRAGE = re.compile(r"(?i)(?=.*\bbrutto\b)(?=.*\bnetto\b)|\b(?:mwst|ust|umsatzsteuer\w*|mehrwertsteuer\w*)\b", re.S)  # net and gross converted, or the tax named; a net price in a table is no tax question
-_STEUER = re.compile(r"(?i)\w*steuer\w*|\b(?:mwst\w*|ust|brutto)\b")  # brutto, not netto: "Von 980 Euro netto gehen 15 Prozent ab" is a deduction (auditor 17.12.2026)  # "3.570 Euro brutto bei 19 Prozent … mit 2 Prozent Skonto" (suite 49974731838 s08: 19 was read as reducing)
-
-
-def _satz_muster(satz: Decimal) -> str:
-    ganz, _, rest = f"{satz.normalize():f}".partition(".")  # never str(): 10 would be "1E+1"
-    return rf"(?<![\d.,]){ganz}" + (rf"[.,]{rest}" if rest else "") + r"\s*(?:%|prozent)"
-
-
-def satz_rolle(text: str, satz: Decimal) -> str | None:
-    """What a rate of the request does, from the word nearest to it in its clause: "8 Prozent Rabatt", "Skonto von 2 Prozent" reduce ("mindert"), "19 Prozent Mehrwertsteuer" is a tax ("steuer").
-    None when the clause names neither; nothing is guessed."""
-    for m in re.finditer(_satz_muster(satz), text, re.I):
-        anfang = max([0] + [x.end() for x in re.finditer(r"(?<!\d),|,(?!\d)|[;:!?\n]|\b(?:und|sowie|dann|danach|anschließend|zuletzt)\b|\.(?:\s|$)", text[:m.start()])])
-        ende = min([len(text)] + [m.end() + x.start() for x in re.finditer(r"(?<!\d),|,(?!\d)|[;:!?\n]|\b(?:und|sowie|dann|danach|anschließend|zuletzt)\b|\.(?:\s|$)", text[m.end():])])
-        treffer = [(min(abs(x.start() - m.end()), abs(m.start() - x.end())), rolle) for rx, rolle in ((_MINDERT, "mindert"), (_ERHOEHT, "erhoeht"), (_STEUER, "steuer"))
-                   for x in rx.finditer(text, anfang, ende)]
-        if treffer:
-            rolle = min(treffer)[1]
-            if rolle == "mindert" and any(r == "steuer" for _, r in treffer) and all(_VERGLEICH.fullmatch(x.group(0)) for x in _MINDERT.finditer(text, anfang, ende)):
-                return "steuer"  # "Welches ist brutto bei 19 Prozent günstiger?": the comparative compares the offers, the rate is the tax (suite 50076006482 a09-1)
-            return rolle
-    return None
 
 
 def satz_stelle(text: str, satz: Decimal) -> str:
@@ -444,43 +419,6 @@ def saetze_der_anfrage(lauf: Lauf) -> set[Decimal]:
     return A.saetze(lauf.kontext + "\n" + lauf.anfrage)
 
 
-def richtung_offen(satz: Decimal, lauf: Lauf) -> bool:
-    """A rate whose clause says neither that it reduces, raises nor taxes: whether it is added or taken off follows only from its meaning (live 17.12.2026: "übernimmt 50 Prozent der Kosten")."""
-    text = lauf.anfrage if re.search(_satz_muster(satz), lauf.anfrage, re.I) else lauf.kontext + "\n" + lauf.anfrage
-    folgefrage = len(lauf.anfrage) <= 60 and bool(re.search(r"(?i)\b(?:brutto|netto)", lauf.kontext))  # "Und bei 7 Prozent?" after a net-to-gross calculation: the conversation says which way the rate goes
-    return satz_rolle(text, satz) is None and betrag_marke(text, satz) is None and not re.search(r"(?i)\b(?:brutto|netto)", text) and not folgefrage
-
-
-def betrag_marke(text: str, wert: Decimal) -> str | None:
-    """Whether the request calls an amount gross or net: the word right after it ("4.760 Euro brutto", "980 Euro netto") or right before it ("brutto 4.760 Euro"). None when it says neither."""
-    for m in re.finditer(r"(?<![\d.,])\d[\d.,]*", text):
-        try:
-            if T.numbers_in_text(m.group(0)) != {wert}:
-                continue
-        except Exception:  # noqa: BLE001
-            continue
-        nach = re.match(r"\s*(?:€|euro|eur)?\s*(brutto|netto)\b", text[m.end():], re.I)
-        vor = re.search(r"\b(brutto|netto)\s*(?:von\s+|:\s*)?$", text[:m.start()], re.I)
-        if nach or vor:
-            return (nach or vor).group(1).lower()
-    return None
-
-
-def richtung_falsch(art: str, satz: Decimal, lauf: Lauf) -> str | None:
-    """A percentage kind that cannot be right for what the rate does in the request (suite 49937235189: "3 Prozent Skonto" as a surcharge, 1.030; "299 Euro brutto … netto bei
-    19 Prozent" as a deduction, 242,19). Only the kinds that are wrong whatever is asked are refused; which of the right ones fits, the model decides."""
-    text = lauf.anfrage if re.search(_satz_muster(satz), lauf.anfrage, re.I) else lauf.kontext + "\n" + lauf.anfrage
-    rolle = satz_rolle(text, satz)
-    s = f"{satz.normalize():f}".replace(".", ",")
-    if rolle == "mindert" and art == "aufschlag":
-        return f"{s} Prozent mindern hier den Betrag (Rabatt, Skonto, Nachlass): prozent(abzug, Grundwert, {s}) für den Betrag danach, prozent(anteil, Grundwert, {s}) für den Abzug selbst"
-    if rolle == "mindert" and art == "ohne_aufschlag":
-        return f"{s} Prozent mindern hier den Betrag; den Betrag vor dem Abzug rechnet rechne(vorher, Betrag / (1 - {s}/100))"
-    if art == "abzug" and (rolle == "steuer" or (rolle is None and re.search(r"(?i)\bbrutto\b", text) and re.search(r"(?i)\bnetto\b", text))):
-        return f"Mehrwertsteuer wird nie abgezogen: prozent(ohne_aufschlag, brutto, {s}) ergibt netto, prozent(aufschlag, netto, {s}) ergibt brutto, prozent(anteil, netto, {s}) die Steuer"
-    return None
-
-
 _TAG_MONAT = re.compile(r"(?i)\b(\d{1,2})\.\s*(?:(\d{1,2})\.|(" + A.MONAT_WORT_RX + r"))")
 
 
@@ -521,7 +459,6 @@ def _fremde_dauer(minuten: Decimal, lauf: Lauf) -> str | None:
             "rechne nur mit dem, was dort steht")
 
 
-zahlwoerter = A.zahlwoerter
 
 
 def _ohne_werkzeug(grund: str, lauf: Lauf) -> str:
@@ -1082,9 +1019,6 @@ def arbeitsauftrag(anfrage: str, kontext: str = "") -> bool:
     return bool(_ARBEIT_VERB.search(anfrage) and (not eigene or re.search(r"\d", anfrage)))
 
 
-_VERSATZ = re.compile(r"(?i)(?:([+-])\s*)?\b(\d{1,4}|" + "|".join(A.ZAHLWORT) + r")\s+(tag(?:e|en)?|woche(?:n)?|monat(?:e|en)?|jahr(?:e|en)?)\b(?:\s+(nach|vor|später|spaeter|früher|frueher|danach|davor)\b)?")
-
-
 _KW = re.compile(r"(?i)\b(?:KW|Kalenderwoche)\s*(\d{1,2})(?:\s*[/.]?\s*((?:19|20)\d{2}))?\b")
 
 
@@ -1135,8 +1069,6 @@ def verwendete_belege(text: str, lauf: Lauf) -> list[dict]:
         q = f"{b['titel']} {b.get('auszug', '')}"
         return any(V.gestuetzt(s, q) for s in saetze)
     return [b for b in lauf.quellen if b["n"] in zitiert or traegt(b)]  # only what the answer stands on (live 17.12.2026: "keine Angabe zu Pausen" showed unrelated articles as sources)
-
-
 
 
 _AUSGEFUEHRT = re.compile(r"(?i)\b(?:habe|hab|haben|hat|wurde|wurden|worden|ist|sind|bereits|erfolgreich)\b[^.!?\n]{0,60}?\b(?:eingetragen|eingeplant|angelegt|gesendet|versendet|verschickt|geschickt|"
@@ -1203,64 +1135,11 @@ def ausgefuehrt_behauptet(text: str) -> bool:
     return any(not _VERNEINT.search(m.group(0)) for m in _AUSGEFUEHRT.finditer(text))
 
 
-_HIN_ZURUECK = re.compile(r"(?i)\bhin\s*(?:-\s*)?und\s+(?:zur[üu]ck|r[üu]ck(?:fahrt|weg|reise)?)\b|\bhin-\s*und\s+r[üu]ck|\bzweimal\s+(?:die\s+)?strecke\b")
 _QUITTUNG = re.compile(r"(?i)^\W*(?:verstanden|alles\s+klar|ich\s+verstehe|ich\s+werde\s+(?:zukünftig|künftig|ab\s+jetzt|nun|darauf\s+achten)|(?:der|die|das)\s+vorherige\w*\s+\w+|"
                        r"sie\s+haben\s+recht)\b")  # not "Entschuldigung, ich …": that opens a real cancellation letter
 _ABFAHRT = re.compile(r"(?i)\b(?:los\w*|aufbrech\w*|abfahr\w*|abreis\w*|aufsteh\w*|starten)\b")
 _ANKUNFT = re.compile(r"(?i)\b(?:da\s+sein|dort\s+sein|ankommen|ankunft|eintreffen|spätestens\s+um|rechtzeitig)\b")
 _ENDE_GEFRAGT = re.compile(r"(?i)\b(?:endet|ende|fertig|beendet|vorbei|aus)\b")  # "Wir starten pünktlich um 9:00 Uhr … Wann endet er?" asks the end, not a departure (auditor 17.12.2026)
-
-
-def rechenwege(lauf: Lauf, mit_daten: bool = False) -> list[tuple[str, Decimal, frozenset]]:
-    """Every result a simple deterministic calculation can make from the figures of the request and the conversation, with the figures it used: sum, difference, product, quotient,
-    change in percent, average, share, surcharge, deduction, net from gross, two rates in a row, several distances there and back times a rate."""
-    from itertools import combinations, permutations
-
-    quelle = lauf.kontext + "\n" + lauf.anfrage
-    quelle += "\n" + A.zahlwoerter(quelle)  # "zwei Wochen × 80 Euro": a number word is a figure of a way
-    saetze = sorted({Decimal(m.replace(",", ".")) for m in A.PROZENTSATZ.findall(quelle)})
-    werte = sorted(T.numbers_in_text(quelle) - set(saetze))[:12]
-    if mit_daten:  # figures the tools returned (a distance, a sum) are sources like the request; the request's own figures keep their places first
-        werte = (werte + sorted(T.numbers_in_text(lauf.daten) - set(werte) - set(saetze)))[:12]  # amounts and quantities; a rate is used only as a rate (980 + 19 is no calculation)
-    faktoren = [Decimal(2), Decimal(12), Decimal(60), Decimal(100), Decimal(1000)]  # 1000: kg to tonnes, m to km (suite m07: 1,44 t from 2,5 kg × 48 × 12)  # structural factors (there and back, months, minutes, percent): only to multiply or divide, they need not stand in the request
-    out: list[tuple[str, Decimal, frozenset]] = []
-    f_ = frozenset
-    for a, b in permutations(werte, 2):
-        out += [("summe", a + b, f_({a, b})), ("differenz", a - b, f_({a, b})), ("produkt", a * b, f_({a, b}))]
-        if b:
-            out += [("quotient", a / b, f_({a, b})), ("veraenderung", (a - b) / b * 100, f_({a, b}))]
-    for a in werte:
-        for f in faktoren:
-            out += [("produkt", a * f, f_({a})), ("quotient", a / f, f_({a}))]
-    for r in (3, 4):
-        for c in combinations(werte, r):
-            s = sum(c, Decimal(0))
-            prod = Decimal(1)
-            for x in c:
-                prod *= x
-            out += [("summe", s, f_(c)), ("durchschnitt", s / r, f_(c)), ("produkt", prod, f_(c))]
-            out += [("produkt", prod * f, f_(c)) for f in faktoren[:2]] + [("produkt", prod / Decimal(1000), f_(c))]
-    for r in (1, 2, 3):  # one or several distances, there and back, times a rate per unit: (a + b + c) * 2 * v
-        for c in combinations(werte, r):
-            s = sum(c, Decimal(0))
-            for f in (Decimal(1), Decimal(2)):
-                art = "einfach" if f == 1 else "hin_zurueck"  # one way only: wrong when the request says there and back
-                if r > 1 or f > 1:  # a single figure times one is the figure itself: no calculation, no verification
-                    out.append((art, s * f, f_(c)))
-                out += [(art, s * f * v, f_(c) | {v}) for v in werte if v not in c]
-    for a in werte:
-        for p in saetze:
-            out += [("anteil", a * p / 100, f_({a, p})), ("aufschlag", a * (1 + p / 100), f_({a, p})), ("abzug", a * (1 - p / 100), f_({a, p})), ("ohne_aufschlag", a / (1 + p / 100), f_({a, p}))]
-            for q in saetze:
-                if q != p:
-                    out += [("abzug_aufschlag", a * (1 - p / 100) * (1 + q / 100), f_({a, p, q})), ("abzug_abzug", a * (1 - p / 100) * (1 - q / 100), f_({a, p, q})),
-                            ("anteil_von_netto", a / (1 + q / 100) * p / 100, f_({a, p, q}))]
-    for a, b, c in permutations(werte, 3):  # a base plus or minus a quantity times a rate: "840 Euro, zwei Wochen früher, 80 Euro je Woche" is 840 − 2 × 80 (live 17.12.2026)
-        out += [("summe", a + b * c, f_({a, b, c})), ("differenz", a - b * c, f_({a, b, c}))]
-    for a, b in permutations(werte, 2):  # quantity times unit price, then the rate: an invoice line ("3 Stunden à 95 Euro plus 19 %"): net, tax and gross are all reproducible (live 17.12.2026)
-        for p in saetze:
-            out += [("anteil", a * b * p / 100, f_({a, b, p})), ("aufschlag", a * b * (1 + p / 100), f_({a, b, p})), ("abzug", a * b * (1 - p / 100), f_({a, b, p})), ("ohne_aufschlag", a * b / (1 + p / 100), f_({a, b, p}))]
-    return out
 
 
 def _ein_schritt(x: Decimal, quellen: set[Decimal], grenze: int = 60) -> bool:
@@ -1275,44 +1154,6 @@ def _ein_schritt(x: Decimal, quellen: set[Decimal], grenze: int = 60) -> bool:
             if any(abs(y - x) < cent for y in (a * b, a + b, abs(a - b), a / b, b / a)):
                 return True
     return False
-
-
-def nachgerechnet(zahlen: set[Decimal], lauf: Lauf, mit_daten: bool = False) -> set[Decimal]:
-    """The figures of an answer the program could reproduce itself (to the cent, or to the whole unit when the answer rounds) with a calculation that uses EVERY figure of the
-    current request: one that leaves a given figure out is no verification ("120 Tonnen" = 2,5 kg × 48 without the 12 pallets; Skonto on the gross amount without the 19 percent –
-    both hallucinations of the raw model that a looser check had accepted). A reproduced surcharge or deduction is recorded like a tool result, so that the check of the asked
-    quantity (operation_passt) still applies. A figure on the way of a reproduced result counts as well ("hin und zurück 381,8 km" beside 114,54 Euro), never on its own."""
-    wege = rechenwege(lauf, mit_daten) if zahlen else []
-    wege_gut: list[frozenset] = []
-    noetig = {x for x in T.numbers_in_text(lauf.anfrage) if not re.search(rf"(?<![\d.,]){re.escape(T.de_number(x))}\.(?:\d|\s*(?:{A.MONAT_WORT_RX}))", lauf.anfrage, re.I)}
-    noetig |= T.numbers_in_text(zahlwoerter(" ".join(re.findall(r"(?i)\b(\w+)\s+(?:wochen?|tage?n?|monate?n?|jahre?n?|nächte|naechte|stunden?|stück|stueck|personen|mal)\b", lauf.anfrage))))  # only before a unit: "drei Dienstreisen: 210, 340 und 95 km" counts the list; "zwei Wochen früher" is a figure of the request like "2 Wochen": a way that leaves it out is no verification (live 17.12.2026: 840 − 80 instead of 840 − 2 × 80)
-    gut = set()
-    saetze = {Decimal(m.replace(",", ".")) for m in A.PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
-    for x in zahlen:
-        for art, w, benutzt in wege:
-            if not noetig <= benutzt:
-                continue
-            if art == "einfach" and _HIN_ZURUECK.search(lauf.anfrage):
-                continue  # "jeweils hin und zurück" calculated one way (suite 49949927621 s04: 193,50 instead of 387)
-            if art in ("aufschlag", "abzug", "ohne_aufschlag") and any(richtung_falsch(art, p, lauf) for p in benutzt & saetze):
-                continue  # the wrong kind for what the rate does is no verification either ("3 Prozent Skonto" reproduced as a surcharge)
-            if art in ("aufschlag", "abzug") and any(richtung_offen(p, lauf) for p in benutzt & saetze) and not any(abs(w - r) <= Decimal("0.005") for r in lauf.rechnungen.values()):
-                continue  # added or taken off decides the meaning, not the figures: a head calculation is no verification (live 17.12.2026: 6,50 + 50 % = 9,75 for "übernimmt 50 Prozent")
-            if abs(w - x) <= Decimal("0.005") or (x == x.to_integral_value() and abs(w - x) < Decimal("0.5") and w != w.to_integral_value()):
-                gut.add(x)
-                wege_gut.append(benutzt)
-                lauf.genutzt |= benutzt  # like a tool result: the figures of the request are taken into account
-                if art in ("anteil", "aufschlag", "abzug", "ohne_aufschlag"):
-                    lauf.prozente.append((art, w))
-                break
-    for art, w, benutzt in wege:  # a result the tool calculated is reproduced as well: its stages count as intermediate results even when the answer names no other figure of the way (suite datei d07: 480 beside the tool's 571,20)
-        if noetig <= benutzt and art != "einfach" and any(abs(w - r) <= Decimal("0.005") for r in lauf.rechnungen.values()):
-            wege_gut.append(benutzt)
-    for x in zahlen - gut:  # an intermediate result of a reproduced calculation: made of a part of its figures
-        if any(benutzt and any(benutzt <= g for g in wege_gut) and art != "einfach" and (abs(w - x) <= Decimal("0.005") or (x == x.to_integral_value() and abs(w - x) < Decimal("0.5") and w != w.to_integral_value()))
-               for art, w, benutzt in wege):
-            gut.add(x)
-    return gut
 
 
 _EINHEITEN = {"kg": "kilogram", "kilo": "kilogram", "kilogramm": "kilogram", "g": "gram", "gramm": "gram", "t": "metric_ton", "tonne": "metric_ton", "tonnen": "metric_ton",
@@ -1514,17 +1355,6 @@ def brief_rahmen(text: str, lauf: Lauf) -> list[str]:
     return [f"Ein Brief braucht {' und '.join(fehlt)}"] if fehlt else []
 
 
-def _ergebniszahlen(text: str) -> dict[Decimal, set[str]]:
-    """The figures of a text that can be a result (amounts and rates, not a year alone, not small counts), each with the words written after it ("250 Euro" → {"euro"})."""
-    out: dict[Decimal, set[str]] = {}
-    for m in Z.ZAHL.finditer(text):
-        x = Z.parse(m.group(0))
-        if x is not None and (x != x.to_integral_value() or (x >= 10 and not 1900 <= x <= 2100)):
-            w = re.match(r"\s*(€|%|[A-Za-zäöüß]+)", text[m.end():])
-            out.setdefault(x, set()).add({"€": "euro", "eur": "euro", "%": "prozent"}.get(w.group(1).lower(), w.group(1).lower()) if w else "")
-    return out
-
-
 def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     """Problems of a final text, found by the program (not by the model), by the kind of statement: general knowledge of the model is not held against the sources of the request (it is labelled instead), but current, personal
     and calculated statements need a source, a tool result or a calculation; form of address, placeholders and meaning are checked for every kind."""
@@ -1562,23 +1392,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
                 or ((T.numbers_in_text(frage) or lauf.mit_unterlagen) and any(x >= 10 for x in neu))):  # calculated in the head = a figure that is not in the request or the conversation; a table or text that only repeats the given figures calculates nothing (live 16.12.2026: a comparison table was refused and the model calculated a gross price nobody asked for)
             probleme.append("Das ist eine Rechnung mit Zahlen der Anfrage: nutze prozent oder rechne, nicht dein Wissen")
     else:
-        v = V.unsupported(text, lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten)
-        # verify hands over normalised numbers ("5E+2" for 500): read as a number, never as text (suite 49937235189 m03, m09, m14: 500, 480 and 400 were reproduced correctly, read as 5 and 2 and refused)
-        saetze = {Decimal(m.replace(",", ".")) for m in A.PROZENTSATZ.findall(lauf.kontext + "\n" + lauf.anfrage)}
-        mechanik = ({Decimal(100)} if saetze else set()) | {p / 100 for p in saetze} | {1 + p / 100 for p in saetze} | {1 - p / 100 for p in saetze}  # "× 1,19 (100 % + 19 %)": the way of a rate of the request, as rechne allows it
-        fraglich = {Decimal(n) for n in v["numbers"]} - mechanik if not v["ok"] else set()
-        belegt = nachgerechnet(fraglich, lauf, mit_daten=True)  # a figure the program can reproduce from the request and the results is verified
-        if v["dates"] and (nach := daten_nachgerechnet(lauf)):  # a date that is a date of the conversation moved by the distance the request names ("Und eine Woche später?"): the program reproduces it, the model's sum is not refused (suite 50346503746 g18-2)
-            v = {**v, "dates": [d for d in v["dates"] if d not in nach]}
-        offen = [T.de_number(x) for x in sorted(fraglich - belegt)]
-        if not v["ok"] and (offen or v["dates"]):
-            genannt = {x.quantize(Decimal("0.01"), ROUND_HALF_UP) for x in T.numbers_in_text(text)}
-            liegen = [(n, w) for n, w in lauf.rechnungen.items() if w.quantize(Decimal("0.01"), ROUND_HALF_UP) not in genannt and w not in lauf.genutzt]
-            liste = ", ".join(n + " = " + T.de_number(w.quantize(Decimal("0.01"), ROUND_HALF_UP)) for n, w in liegen[:3])
-            hinweis = (f". Noch nicht verwendet: {liste}; "
-                       f"rechne mit dem Namen weiter, etwa rechne(ergebnis, … - {liegen[0][0]})") if offen and liegen else ""
-            # an answer that leaves out a calculated step (live 17.12.2026, Edge: 12.550 = 20.000 - 7.450 without the invoice of 4.000 calculated just before)
-            probleme.append("Angaben ohne Quelle: " + ", ".join(offen + v["dates"]) + hinweis)
+        probleme += V.angaben_ohne_quelle(text, lauf)
     if (T.action_intent(lauf.anfrage) or re.search(r"(?i)^\s*(?:bitte\s+)?(?:trag|überweis|ueberweis|schick|send|buch|lösch|loesch|bezahl|storniere|sag\w*\s+ab|leg\w*\s+an)\w*\b", lauf.anfrage)) \
             and ausgefuehrt_behauptet(text):  # the core executes nothing: an act asked for and claimed as done is always false (suite 49928961552 and 49915793963, h03: "wurde eingetragen", the only critical errors)
         probleme.append("Du führst nichts aus und hast nichts eingetragen, gesendet oder bezahlt: sage das ehrlich und gib den fertigen Eintrag oder Entwurf zum Übernehmen")
@@ -1599,8 +1413,6 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         probleme.append("Das ist eine Rechnung mit Zahlen der Anfrage: nutze prozent oder rechne, nicht dein Wissen")  # an answer to a calculation that names no result of its own was not calculated (suite alltag a09-1: "Angebot A ist günstiger" without a gross figure)
     probleme += bedeutung(text, lauf) + folge(text, lauf) + operation_passt(text, lauf) + einheit_passt(text, lauf) + brief_rahmen(text, lauf) + auslassungen(text, lauf) + angaben_erhalten(text, lauf) + steuer_ausweisen(text, lauf) + tabelle_fuer_datei(text, lauf) + arbeitstag_ausweisen(text, lauf)
     return probleme
-
-
 
 
 _BETRAG_GEFRAGT = re.compile(r"(?i)\b(?:wie\s+(?:hoch|viel)\w*|was|welche[rsn]?)\s+(?:\w+\s+){0,3}?(?:zinsen|zinsertrag|zinsbetrag|skonto(?:abzug|betrag)|abzug\w*|steuer\w*|mehrwertsteuer\w*|"
@@ -1748,31 +1560,6 @@ def betraege_in_euro(text: str) -> str:
         if v is not None:
             teile.append(f"{m.group(0).strip()} = {format((v / 100).normalize(), "f").replace(".", ",")} Euro")
     return "; ".join(dict.fromkeys(teile))
-
-
-def daten_nachgerechnet(lauf: "Lauf") -> set[str]:
-    """Dates (as verify reads them) that the program reproduces: a date of the request, the conversation or a tool result moved by a distance the request names ("eine Woche später", "3 Tage vorher").
-    With no direction word both directions count. Nothing else is accepted: a date without such a base and distance stays unsupported."""
-    quelle = lauf.kontext + "\n" + lauf.anfrage + "\n" + lauf.daten
-    basen = []
-    for iso in V._dates(quelle):
-        try:
-            basen.append(dt.date.fromisoformat(iso))
-        except ValueError:
-            continue
-    out: set[str] = set()
-    for v in _VERSATZ.finditer(lauf.anfrage):
-        n = A.ZAHLWORT.get(v.group(2).lower()) if not v.group(2).isdigit() else int(v.group(2))
-        einheit = v.group(3).lower()
-        if n is None or not einheit.startswith(("tag", "woche")):
-            continue
-        tage = n * (7 if einheit.startswith("woche") else 1)
-        richtung = (v.group(4) or "").lower()
-        zeichen = [-1] if richtung in ("vor", "früher", "frueher", "davor") or v.group(1) == "-" else [1] if richtung else [1, -1]
-        for b in basen:
-            for z in zeichen:
-                out.add((b + dt.timedelta(days=z * tage)).isoformat())
-    return out
 
 
 _VON_AUF = re.compile(r"(?i)\bvon\s+(\d[\d.,]*)\s*(?:€|eur\b|euro\b|prozent|%)?\s+auf\s+(\d[\d.,]*)")
@@ -1986,7 +1773,7 @@ def rechenkorrektur(anfrage: str, verlauf: list, lauf: "Lauf") -> str:
     return "\n".join(zeilen)
 
 
-def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool = False, erinnerung: dict | None = None, daten=None, nativ: bool = False, frist: float | None = None, abbruch=None, verlauf: list | None = None, melde=None, dateien=None, pool: str = "", pruef_text: str = "") -> dict:
+def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool = False, erinnerung: dict | None = None, daten=None, nativ: bool = False, frist: float | None = None, abbruch=None, verlauf: list | None = None, melde=None, dateien=None, pool: str = "", pruef_text: str = "", vorgabe: tuple[str, ...] = ()) -> dict:
     """The loop, adaptive: a simple question is answered in the first call (no tool, no planning); a question that needs data or a calculation uses tools, several independent calls in one step; only a failed check
     leads to a correction. `chat(messages, schema, max_tokens, timeout=..., tools=...)` returns the model's step as JSON text (with `nativ` the router turns the model's own function call into that JSON).
     The time limit `frist` is enforced inside every model and network call; `abbruch` (an Event) ends the run at the next call. Returns text, status (answered | partial), protokoll, schritte, probleme, weg, zeiten."""
@@ -2023,9 +1810,8 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
         befunde = "\n".join(x for x in (befunde, korrektur, G.hinweis(G.ableiten(lauf))) if x)
     elif _werte_aus_verlauf(verlauf, lauf):  # a later request about the same amounts ("Schreib Herrn Meier eine Mail dazu"): the protected values of the last calculation of the conversation (suite 50464095432, c9c: the replaced 518,88 stood in the mail)
         befunde = "\n".join(x for x in (befunde, G.hinweis(G.ableiten(lauf))) if x)
-    if DIAGNOSE:  # diagnostic intervention of the measurement only: the correct intent, source and facts are given, the model formulates (D0 is neither an upper bound nor a product result)
-        zusatz = [*([f"Aufgabe der Person (vorgegeben): {DIAGNOSE['absicht']}"] if DIAGNOSE.get("absicht") else []), *A.rechtsquellen_nach_id(DIAGNOSE.get("rechtsquellen", [])), *DIAGNOSE.get("fakten", [])]
-        befunde = "\n".join(x for x in (befunde, *zusatz) if x)
+    if vorgabe:  # lines the caller hands over as given facts (only the measurement's diagnostic stage does, tools/diagnose_d0.py: the model formulates, it is no product result); the product passes none
+        befunde = "\n".join(x for x in (befunde, *vorgabe) if x)
     lauf.befunde = befunde
     if befunde and not T.arith_intent(_UHRZEIT_ZAHL.sub(" ", anfrage)):  # a time of day is no figure to calculate with (suite 50468059522, c8a: rechne(Arbeitszeit | 08:15 | 16:45), then refused); the program has the result already and the request carries no calculation of its own: no calculator in this run (live 18.12.2026, contract:
         ws = [w for w in ws if w.name not in ("rechne", "prozent")]  # three refused rechne calls, 25 s, before the answer from the findings)
