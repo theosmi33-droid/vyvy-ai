@@ -65,7 +65,7 @@ jobs:
       - name: Document, image and interface libraries; OCR and audio converter
         run: |
           set -euo pipefail
-          pip install --quiet pypdf==6.1.3 pillow==11.3.0 gradio==5.50.0 playwright Babel==2.19.0 Pint==0.26.2 python-docx==1.2.0 openpyxl==3.1.5 reportlab==4.4.4 simpleeval==1.0.8 holidays==0.111 python-dateutil==2.9.0.post0 pydantic==2.12.3
+          pip install --quiet pypdf==6.1.3 pillow==11.3.0 gradio==5.50.0 playwright Babel==2.19.0 Pint==0.26.2 python-docx==1.2.0 openpyxl==3.1.5 reportlab==4.4.4 simpleeval==1.0.8 holidays==0.111 drafthorse==2025.2.0 lxml==6.2.1 python-dateutil==2.9.0.post0 pydantic==2.12.3
           sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu poppler-utils ffmpeg ninja-build cmake
       - name: Sets without and with the adapter (alternating order, one result file each)
         timeout-minutes: 240

@@ -509,9 +509,9 @@ class _Rechner(SimpleEval):
     durchschnitt, summe, min und max. Alles andere (Attribute, Indizes, Vergleiche, Texte, Wahrheitswerte, Aufrufe mit Namen=Wert) ist kein Knoten dieses Rechners. Jede Zahl wird zu Decimal, und
     bei `strict` muss sie in der Anfrage stehen (oder eine Prozentmechanik davon sein)."""
 
-    def __init__(self, bekannt: dict, ok: set, strict: bool) -> None:
+    def __init__(self, bekannt: dict, ok: set, strict: bool, funktionen: dict | None = None) -> None:
         super().__init__(operators={ast.Add: operator.add, ast.Sub: operator.sub, ast.Mult: operator.mul, ast.Div: _teile, ast.USub: operator.neg},
-                         functions={"_mittel": _funktion(lambda w: sum(w, Decimal(0)) / len(w)), "_summe": _funktion(lambda w: sum(w, Decimal(0))), "_min": _funktion(min), "_max": _funktion(max)},
+                         functions={"_mittel": _funktion(lambda w: sum(w, Decimal(0)) / len(w)), "_summe": _funktion(lambda w: sum(w, Decimal(0))), "_min": _funktion(min), "_max": _funktion(max), **(funktionen or {})},
                          names=dict(bekannt))
         self.nodes = {k: v for k, v in self.nodes.items() if k in (ast.Name, ast.UnaryOp, ast.BinOp, ast.Call, ast.Constant)}
         self.ok, self.ok_normal, self.strict = ok, {x.normalize() for x in ok}, strict
@@ -523,6 +523,21 @@ class _Rechner(SimpleEval):
         if self.strict and d not in self.ok and d.normalize() not in self.ok_normal:
             raise ValueError(f"Zahl {d} steht nicht in der Anfrage")
         return d
+
+
+def rechne_direkt(text: str, namen: dict[str, Decimal], funktionen: dict | None = None) -> Decimal:
+    """Ein Ausdruck in Programmschreibweise (Punkt als Dezimalzeichen, wie ihn eine Tabellenformel trägt) mit denselben Grenzen wie safe_eval, aber ohne die Lesehilfe für Modelltext und ohne die Pflicht,
+    dass jede Zahl in einer Anfrage steht: für Werte, die das Programm selbst aus einer Datei liest. `funktionen` nennt weitere erlaubte Aufrufe (Name in Kleinbuchstaben mit Unterstrich davor)."""
+    try:
+        baum = ast.parse(text, mode="eval")
+        wert = _Rechner(namen, set(), False, funktionen).eval(text, previously_parsed=baum.body)
+    except SyntaxError:
+        raise ValueError("Ausdruck nicht lesbar") from None
+    except (InvalidExpression, TypeError, KeyError):
+        raise ValueError("nicht erlaubter Ausdruck") from None
+    if not isinstance(wert, Decimal):
+        raise ValueError("nicht erlaubter Ausdruck")
+    return wert
 
 
 def safe_eval(expr: str, known: dict[str, Decimal], allowed: set[Decimal], strict: bool = True) -> Decimal:

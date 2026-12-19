@@ -38,6 +38,18 @@
    "version": "51.0.1"
   },
   {
+   "bom-ref": "pkg:pypi/drafthorse@2025.2.0",
+   "licenses": [
+    {
+     "expression": "Apache-2.0"
+    }
+   ],
+   "name": "drafthorse",
+   "purl": "pkg:pypi/drafthorse@2025.2.0",
+   "type": "library",
+   "version": "2025.2.0"
+  },
+  {
    "bom-ref": "pkg:pypi/holidays@0.111",
    "licenses": [
     {
@@ -72,6 +84,18 @@
    "purl": "pkg:pypi/llama-cpp-python@0.3.16",
    "type": "library",
    "version": "0.3.16"
+  },
+  {
+   "bom-ref": "pkg:pypi/lxml@6.2.1",
+   "licenses": [
+    {
+     "expression": "BSD-3-Clause"
+    }
+   ],
+   "name": "lxml",
+   "purl": "pkg:pypi/lxml@6.2.1",
+   "type": "library",
+   "version": "6.2.1"
   },
   {
    "bom-ref": "pkg:pypi/openpyxl@3.1.5",
@@ -339,7 +363,7 @@
    }
   ]
  },
- "serialNumber": "urn:uuid:ff295b27-bd04-54bb-a237-42dd83c937ed",
+ "serialNumber": "urn:uuid:50a4efef-9134-5b66-a91f-77e6ff0b3566",
  "specVersion": "1.5",
  "version": 1
 }

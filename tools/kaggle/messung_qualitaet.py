@@ -26,7 +26,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 PLAN = ROOT / "research" / "gpu_messtag_plan.json"
 NACHWEIS = "Echtes Modell, Kaggle synthetisch (kein EU-GPU-Test; ersetzt C06–C09 nicht)"
 # Dieselben festen Bibliotheken wie im Messtag-Abbild (tools/gpu/Dockerfile); ein Test hält beide gleich.
-BIBLIOTHEKEN = ("pypdf==6.1.3", "pillow==11.3.0", "Babel==2.19.0", "Pint==0.26.2", "python-docx==1.2.0", "openpyxl==3.1.5", "reportlab==4.4.4", "simpleeval==1.0.8", "holidays==0.111", "python-dateutil==2.9.0.post0", "pydantic==2.12.3")
+BIBLIOTHEKEN = ("pypdf==6.1.3", "pillow==11.3.0", "Babel==2.19.0", "Pint==0.26.2", "python-docx==1.2.0", "openpyxl==3.1.5", "reportlab==4.4.4", "simpleeval==1.0.8", "holidays==0.111", "drafthorse==2025.2.0", "lxml==6.2.1", "python-dateutil==2.9.0.post0", "pydantic==2.12.3")
 UV = "uv==0.14.0"
 # Rechenfähigkeit nach Namen, falls nvidia-smi sie nicht nennt (Kaggle: T4 und P100).
 ARCH_NACH_NAME = (("p100", "60"), ("t4", "75"), ("v100", "70"), ("a100", "80"), ("l4", "89"), ("l40", "89"), ("a10", "86"))
