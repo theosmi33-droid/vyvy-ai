@@ -513,7 +513,7 @@ def befunde(anfrage: str, pool: str, heute: str, land: str = "", gespraech: str 
     elif AUFGABEN_FRAGE.search(anfrage):
         for titel, text in dokumente(pool):
             out += aufgaben(titel, text)
-    if ARBEITSTAG_FRAGE.search(anfrage) and (tag := arbeitstag(gespraech + "\n" + anfrage, land)):
+    if ARBEITSTAG_FRAGE.search(gespraech + "\n" + anfrage) and (tag := arbeitstag(gespraech + "\n" + anfrage, land)):  # a follow-up about the same day ("Schreib der Personalabteilung ...") belongs to it
         out += tag
     if FRIST_FRAGE.search(anfrage) or (TERMIN_FRAGE.search(anfrage) and FRIST_FRAGE.search(gespraech + "\n" + pool)):  # a date question about a contract the material or the conversation names
         out += vertragsfristen(gespraech + "\n" + anfrage + "\n" + pool, heute)  # an end date the person named before counts (kontrast pair 12B)

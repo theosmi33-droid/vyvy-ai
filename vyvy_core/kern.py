@@ -1812,6 +1812,31 @@ def _mengenkorrektur(anfrage: str, verlauf: list, log: list, lauf: "Lauf") -> st
             f"(vorher: {eintrag[2]}). Die frühere Rechnung bleibt unverändert.")
 
 
+def _werte_aus_verlauf(verlauf: list, lauf: "Lauf") -> bool:
+    """The last percentage calculation of the conversation (with tax reference) counts again as the amount of this run when the run calculates nothing itself: the program takes its result over, so the amounts stand as
+    protected values. A calculation of the same kind (same type and rate) before it with another result is the replaced one."""
+    if any(x and x[0] == "prozent" for x in lauf.rechenlog):
+        return False
+    log = [x for m in verlauf if m.get("role") == "assistant" for x in (m.get("rechenlog") or []) if x and x[0] == "prozent" and len(x) >= 3 and len(x[1]) >= 4]
+    if not log:
+        return False
+    letzte = log[-1]
+    zahlen = re.findall(r"\d[\d.]*(?:,\d+)?", str(letzte[2]).split("=")[-1])
+    wert = G._zahl(zahlen[-1]) if zahlen else None
+    if wert is None:
+        return False
+    name = re.sub(r"\W", "", str(letzte[1][3]).lower()) or str(letzte[1][0])
+    lauf.rechnungen[name] = wert  # the result the program itself calculated earlier in this conversation: taken over, not recalculated (the base value of a later turn is not a figure of its request)
+    lauf.rechenlog.append(list(letzte))
+    lauf.daten += f"\n{name} = {T.de_number(wert)}"
+    if not G.ableiten(lauf):
+        return False
+    frueher = next((x for x in reversed(log[:-1]) if x[1][:1] == letzte[1][:1] and x[1][2:3] == letzte[1][2:3] and str(x[2]) != str(letzte[2])), None)
+    if frueher is not None:
+        _ersetzt_merken(lauf, frueher)
+    return True
+
+
 def rechenkorrektur(anfrage: str, verlauf: list, lauf: "Lauf") -> str:
     """The earlier calculation of the conversation done again with the one figure the person replaces (19.12.2026, suite 50342632681 c4b/c4c: after "Es sind doch 520 Euro netto" the model wrote 520,19 and
     named the new gross as the earlier one). The person's message must carry exactly one figure; a figure with "%" replaces the rate, any other the base. Nothing is changed when the message names no correction or
@@ -1873,13 +1898,15 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
         lauf.daten += "\n" + steuer
         if land not in A.UMSATZSTEUER:
             lauf.laender_offen = [A.UMSATZSTEUER[x][0] for x in A.UMSATZSTEUER]  # no country is assumed: the answer asks or gives the result for each
-    befunde = "\n".join(U.befunde(anfrage, "\n\n".join(x for x in (pool, pruef_text) if x), heute, suche_modul.rechtsraum(anfrage) or lauf.rechtsraum, "\n".join(str(m["content"]) for m in verlauf if m["role"] == "user")[-1500:])) if pool or pruef_text or U.FRIST_FRAGE.search(anfrage) else ""  # pruef_text: read by the checks only, never shown
+    befunde = "\n".join(U.befunde(anfrage, "\n\n".join(x for x in (pool, pruef_text) if x), heute, suche_modul.rechtsraum(anfrage) or lauf.rechtsraum, "\n".join(str(m["content"]) for m in verlauf if m["role"] == "user")[-1500:])) if pool or pruef_text or U.FRIST_FRAGE.search(anfrage) or U.ARBEITSTAG_FRAGE.search(menschlich) else ""  # a working day told in words needs no document (suite 50464095432, c8: 510 instead of 480 minutes); pruef_text: read by the checks only, never shown
     gespraech = "\n".join([str(m["content"]) for m in verlauf if m["role"] == "user"][-2:] + [anfrage])  # what the person said before belongs to the question ("Es gab keine Pause." after the working hours; kontrast pair 02A)
     if (recht := A.rechtsquellen(gespraech, suche_modul.rechtsraum(anfrage) or lauf.rechtsraum)):  # checked law instead of the model's memory (kontrast 18.12.2026: "jederzeit kündigen", "fünf Jahre")
         befunde = "\n".join([befunde, *recht]).strip()
         lauf.daten += "\n" + "\n".join(recht)
     if (korrektur := rechenkorrektur(anfrage, verlauf, lauf)):  # a replaced figure: the calculation of the conversation repeated by the program, not by the model
         befunde = "\n".join(x for x in (befunde, korrektur, G.hinweis(G.ableiten(lauf))) if x)
+    elif _werte_aus_verlauf(verlauf, lauf):  # a later request about the same amounts ("Schreib Herrn Meier eine Mail dazu"): the protected values of the last calculation of the conversation (suite 50464095432, c9c: the replaced 518,88 stood in the mail)
+        befunde = "\n".join(x for x in (befunde, G.hinweis(G.ableiten(lauf))) if x)
     if DIAGNOSE:  # diagnostic intervention of the measurement only: the correct intent, source and facts are given, the model formulates (D0 is neither an upper bound nor a product result)
         zusatz = [*([f"Aufgabe der Person (vorgegeben): {DIAGNOSE['absicht']}"] if DIAGNOSE.get("absicht") else []), *A.rechtsquellen_nach_id(DIAGNOSE.get("rechtsquellen", [])), *DIAGNOSE.get("fakten", [])]
         befunde = "\n".join(x for x in (befunde, *zusatz) if x)

@@ -323,3 +323,11 @@ def test_arbeitstag_mit_pause_in_minuten_im_selben_satz_und_korrektur_der_pause(
     assert "Pause 45 Min." in U.arbeitstag("Ich habe von 08:00 bis 18:30 gearbeitet. Die Pause war von 12:00 bis 12:45.")[0]  # die Pause als Bereich bleibt eine Pause
     via_befunde = U.befunde("Korrektur: die Pause war 45 Minuten.", "", HEUTE, "", erst)
     assert via_befunde and "465 Minuten" in via_befunde[0]
+
+
+def test_ein_arbeitstag_in_worten_braucht_keine_unterlagen_und_gilt_im_folgezug():
+    q = "Ich habe heute von 08:15 bis 16:45 gearbeitet, mit 30 Minuten Pause. Wie viele Minuten habe ich gearbeitet?"
+    assert any("480 Minuten" in b for b in U.befunde(q, "", "2026-12-19"))
+    folge = "Schreib der Personalabteilung zwei Sätze zum Unterschied von 15 Minuten im Stundenzettel."
+    b = U.befunde(folge, "", "2026-12-19", "", q + "\nKorrektur: die Pause war 45 Minuten.")
+    assert any("465 Minuten" in x for x in b)

@@ -13,8 +13,6 @@ import re
 from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 
-from . import tools as T
-
 ROLLEN = ("gesamt_brutto", "gesamt_netto", "steuer", "vorher_gesamt_brutto", "vorher_gesamt_netto")
 _KLAMMER = re.compile(r"\{(\w+)\}")
 _STEUERBEZUG = re.compile(r"(?i)umsatzsteuer|mehrwertsteuer|\bmwst\b|\bust\b|\bbrutto\b|\bnetto\b")
