@@ -979,7 +979,7 @@ _ZEIT_SIGNAL = re.compile(r"(?i)\d|\b(?:wochentag\w*|datum|kalenderwoche\w*|woch
 _DATUM_RECHNEN = re.compile(r"(?i)\b(?:heute|morgen|übermorgen|uebermorgen|gestern|nächste\w*|naechste\w*|kommende\w*|letzte\w*|vorige\w*|wann|wochentag\w*|kalenderwoche\w*|ostern|weihnacht\w*|silvester|feiertag\w*)\b|\bin\s+(?:\d+|\w+)\s+(?:tag|woche|monat|jahr)\w*|\b(?:tage|tagen|wochen|monate|monaten|jahre|jahren)\s+(?:nach|vor|später|spaeter|früher|frueher)\b")
 
 
-def werkzeuge_fuer(ws: list[Werkzeug], anfrage: str, kontext: str = "") -> list[Werkzeug]:
+def werkzeuge_fuer(ws: list[Werkzeug], anfrage: str, kontext: str = "", befunde: str = "") -> list[Werkzeug]:
     """The depth of a run by need, inside the one core: a request that names neither a figure, a calculation, a time nor a date and asks for no data and no web needs no tool, so the first step
     can only answer – ONE model call instead of two (measured: on Edge a plain question like "Wie heißt die Hauptstadt von Australien?" first called rechne, was refused and asked again: 59 of 155
     suite tasks, 8 s instead of about 4). Tools whose kind of need is visible in the request stay; data, documents and the web stay when connected. The prompt is not changed, so the model
@@ -995,6 +995,10 @@ def werkzeuge_fuer(ws: list[Werkzeug], anfrage: str, kontext: str = "") -> list[
         aus |= {"zeit"}
     if not zeit or (arbeitsauftrag(anfrage, kontext) and not braucht_rechnung(anfrage) and not _DATUM_RECHNEN.search(text)):  # a plan or a letter with weekdays and times IN it ("Montag Team-Meeting 9 Uhr") asks for no date to work out (live 17.12.2026: four needless date calls, 28 s for a table)
         aus |= {"datum"}
+    if befunde and not T.arith_intent(_UHRZEIT_ZAHL.sub(" ", anfrage)):  # the program has the result already and the request carries no calculation of its own (a time of day is no figure; suite 50468059522, c8a): no calculator
+        aus |= {"rechne", "prozent"}
+    if "Prüfung eines Arbeitstags" in befunde:  # the net working time of the day is worked out: neither the range tool (presence, not net) nor the calendar tool ("kein Datum erkannt") adds anything (suite 50466183503 c8, 50491891749 w4a, w4b)
+        aus |= {"zeit", "datum"}
     return [w for w in ws if w.name not in aus]
 
 
@@ -1783,11 +1787,10 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     ws_voll = registry(unterlagen is not None, web, daten is not None)  # the prompt always shows the whole registry (the model server's cache starts with the same text)
     verlauf = [m for m in (verlauf or []) if m.get("role") in ("user", "assistant") and m.get("content")][-8:]
     kontext = "\n".join(str(m["content"])[:800] for m in verlauf)
-    ws = werkzeuge_fuer(ws_voll, anfrage, kontext)  # what the grammar of a step allows: depth by need, see werkzeuge_fuer
     umrechnung = betraege_in_euro(anfrage + "\n" + kontext)
     menschlich = "\n".join([str(m["content"]) for m in verlauf if m["role"] == "user"] + [anfrage])
     vorige = next((str(m["content"]) for m in reversed(verlauf) if m["role"] == "assistant"), "")
-    lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, menschlich=menschlich, vorige_antwort=vorige, anrede=_anrede_aus(erinnerung), rechtsraum=str((erinnerung or {}).get("rechtsraum") or ""), web_erlaubt=web, melde=melde, rechner=any(w.name in ("rechne", "prozent") for w in ws))
+    lauf = Lauf(anfrage=anfrage, heute=heute, kontext=kontext, menschlich=menschlich, vorige_antwort=vorige, anrede=_anrede_aus(erinnerung), rechtsraum=str((erinnerung or {}).get("rechtsraum") or ""), web_erlaubt=web, melde=melde)
     if umrechnung:
         lauf.daten += "\n" + umrechnung  # the converted figure is a figure of the request
     if (zw := zahlwoerter(anfrage + "\n" + kontext)):  # "zwei Nächte zu je 94 Euro", "drei Wochen": a number written as a word is a figure of the request (suite 50102349646 b01-1, b05-1)
@@ -1813,11 +1816,8 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     if vorgabe:  # lines the caller hands over as given facts (only the measurement's diagnostic stage does, tools/diagnose_d0.py: the model formulates, it is no product result); the product passes none
         befunde = "\n".join(x for x in (befunde, *vorgabe) if x)
     lauf.befunde = befunde
-    if befunde and not T.arith_intent(_UHRZEIT_ZAHL.sub(" ", anfrage)):  # a time of day is no figure to calculate with (suite 50468059522, c8a: rechne(Arbeitszeit | 08:15 | 16:45), then refused); the program has the result already and the request carries no calculation of its own: no calculator in this run (live 18.12.2026, contract:
-        ws = [w for w in ws if w.name not in ("rechne", "prozent")]  # three refused rechne calls, 25 s, before the answer from the findings)
-        lauf.rechner = False
-    if "Prüfung eines Arbeitstags" in befunde:  # the net working time of the day is worked out: the range tool would give the presence (suite 50466183503, c8: 510 instead of 480 minutes)
-        ws = [w for w in ws if w.name not in ("zeit", "datum")]  # also the calendar tool: "datum(09:10 bis 17:55): kein Datum erkannt", then no answer (suite 50491891749, w4a, w4b)
+    ws = werkzeuge_fuer(ws_voll, anfrage, kontext, befunde)  # what the grammar of a step allows: by the request and the findings, decided in ONE place
+    lauf.rechner = any(w.name in ("rechne", "prozent") for w in ws)
     if befunde:  # counters, votes and contract dates the program works out from the documents (owner 18.12.2026: mileage log, minutes and electricity contract failed in the head of the 2B model)
         lauf.daten += "\n" + befunde
     if pool:

@@ -21,6 +21,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable
 
@@ -33,6 +34,31 @@ _SCHREIBT = re.compile(r"(?i)^\W*(?:bitte\s+)?(?:schreib|formulier|verfass|entwi
 _EIGENE_DATEN_FRAGE = re.compile(r"(?i)\b(?:meine?[nrms]?|unsere?[nrms]?)\s+(?:\w+\s+){0,2}\w*(?:termin|kalender|aufgabe|to-?do|e-?mail|mail|postfach|nachricht|stunden|arbeitszeit|zeiterfassung|urlaub)\w*")  # compounds too: "mein Werkstatttermin", "meine Überstunden"
 _FRAGE = re.compile(r"(?i)\?|^\W*(?:wann|wo|was|welche\w*|wie|wer|zeig|sag|nenn|gib|such)\b")
 MODI = ("zentral", "ergaenzend", "aus")
+
+@dataclass(frozen=True)
+class Regel:
+    """Eine Zeile der Wegetabelle: wenn `gilt` zutrifft, ersetzt `modus` den Modus (und `nur_system` hält den Kern ganz heraus, wenn es True ist). Die erste zutreffende Zeile entscheidet."""
+
+    name: str
+    gilt: Callable[[Assistant, str, str, bool], bool]
+    modus: str
+    nur_system: bool = False
+
+
+WEGE: tuple[Regel, ...] = (
+    Regel("aufgabe_oder_ausfuehrung", lambda a, u, m, s: m != "aus" and not _SCHREIBT.match(u) and (bool(T.reminder_intent(u)) or T.action_intent(u) == "nicht_unterstuetzt"), "aus", True),  # a task to create, a note, a mail to send or an entry: the router explains honestly that it does not carry out
+    Regel("werkzeug_nennt_der_wortlaut", lambda a, u, m, s: m != "aus" and not s and (T.fast_route(u, a.today()) or {}).get("tool") in T.TOOLS, "aus", True),  # the words alone name the tool (calendar of a day, overdue tasks, hours): the established path, no model
+    Regel("eigene_daten", lambda a, u, m, s: m == "zentral" and not s and bool(_EIGENE_DATEN_FRAGE.search(u)) and bool(_FRAGE.search(u)) and not _SCHREIBT.match(u), "ergaenzend"),  # the person's own stored data: looked up by the router first; a text to write about them stays with the solver
+)
+
+
+def waehle_weg(assistant: Assistant, utterance: str, modus: str, nur_system: bool) -> tuple[bool, str, str]:
+    """(nur_system, modus, Name der Regel) nach der Wegetabelle; ohne Treffer bleibt alles, wie es ist (Regel leer)."""
+    for r in WEGE:
+        if r.gilt(assistant, utterance, modus, nur_system):
+            return r.nur_system or nur_system, r.modus, r.name
+    return nur_system, modus, ""
+
 PRODUKTWEG = Path(__file__).resolve().parent.parent / "core" / "produktweg.json"
 
 
@@ -69,12 +95,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     vorher = list(assistant.user_turns)
     befehl = G.befehl(gedaechtnis, who, utterance, lernen) if gedaechtnis is not None else None  # deterministic control of the memory, no model
     nur_system = befehl is not None or T.system_question(utterance) in ("clock", "source")  # date, time and the origin of the last answer need no model
-    if modus != "aus" and not _SCHREIBT.match(utterance) and (T.reminder_intent(utterance) or T.action_intent(utterance) == "nicht_unterstuetzt"):  # a task to create, a note, a mail to send or an entry to make: the established path alone (proposal, confirmation, ledger, honest "I send nothing"); the solver never answers an act, it would claim it ("Ich habe die Aufgabe notiert", live 17.12.2026)
-        nur_system, modus = True, "aus"
-    elif modus != "aus" and not nur_system and (T.fast_route(utterance, assistant.today()) or {}).get("tool") in T.TOOLS:  # the words alone name the tool (calendar of a day, overdue tasks, hours): the guarded path answers without a model call and without a detour through the solver
-        nur_system, modus = True, "aus"
-    elif modus == "zentral" and not nur_system and _EIGENE_DATEN_FRAGE.search(utterance) and _FRAGE.search(utterance) and not _SCHREIBT.match(utterance):
-        modus = "ergaenzend"  # the person's own stored data: looked up by the router first (see the module note); a text to write about them stays with the solver
+    nur_system, modus, regel = waehle_weg(assistant, utterance, modus, nur_system)
     erinnerung = startkontext.zusammenfuehren(start, gedaechtnis.erinnere(who, utterance) if (gedaechtnis is not None and lernen) else None, utterance)  # the prepared session context (host, first start) and, with consent, the memory
     z, versucht = None, False
     if modus == "zentral" and not nur_system:
@@ -104,4 +125,5 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     verlauf.extend([{"role": "user", "content": utterance}, {"role": "assistant", "content": a.text[:800], **({"rechenlog": rechenlog} if rechenlog else {})}])
     a.trace["kern_versucht"] = versucht
     a.trace["modus"] = modus
+    a.trace["weg_regel"] = regel
     return a
