@@ -24,7 +24,7 @@ licenses and are not relicensed by it:
   Bitstream, Inc.; free license, see the file bitstream-vera-license.txt of the package); a
   subset of it is embedded in the PDF files the product writes for the person.
 - Rule libraries of the product (calculation, calendar, validation), pinned in requirements.txt: simpleeval 1.0.8 (MIT),
-  holidays 0.111 (MIT), python-dateutil 2.9.0.post0 (Apache-2.0 or BSD-3-Clause, dual), pydantic 2.12.5 (MIT). They are installed,
+  holidays 0.111 (MIT), python-dateutil 2.9.0.post0 (Apache-2.0 or BSD-3-Clause, dual), pydantic 2.12.3 (MIT). They are installed,
   not distributed.
 
 Reservation of rights for text and data mining (Article 4(3) of Directive

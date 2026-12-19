@@ -98,16 +98,16 @@
    "version": "11.3.0"
   },
   {
-   "bom-ref": "pkg:pypi/pydantic@2.12.5",
+   "bom-ref": "pkg:pypi/pydantic@2.12.3",
    "licenses": [
     {
      "expression": "MIT"
     }
    ],
    "name": "pydantic",
-   "purl": "pkg:pypi/pydantic@2.12.5",
+   "purl": "pkg:pypi/pydantic@2.12.3",
    "type": "library",
-   "version": "2.12.5"
+   "version": "2.12.3"
   },
   {
    "bom-ref": "pkg:pypi/pypdf@6.1.3",
@@ -339,7 +339,7 @@
    }
   ]
  },
- "serialNumber": "urn:uuid:19785352-ff7b-5c9c-a0ab-52c255e7e6de",
+ "serialNumber": "urn:uuid:ff295b27-bd04-54bb-a237-42dd83c937ed",
  "specVersion": "1.5",
  "version": 1
 }

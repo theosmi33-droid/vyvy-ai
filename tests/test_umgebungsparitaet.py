@@ -76,3 +76,11 @@ def test_a_prompt_variant_is_empty_by_default_and_named_in_every_result():
     wf = (ROOT / ".github/workflows/lab-suite.yml").read_text(encoding="utf-8")
     assert "default: '[\"\"]'" in wf and "VYVY_PROMPT_VARIANTE: ${{ matrix.variante }}" in wf
     assert '"variante": os.environ.get("VYVY_PROMPT_VARIANTE", "")' in (ROOT / "tools/lab_suite.py").read_text(encoding="utf-8")
+
+
+def test_pydantic_bleibt_in_dem_bereich_den_die_oberflaeche_des_labors_zulaesst():
+    """Befund 19.12.2026: gradio==5.50.0 verlangt pydantic<=2.12.3; mit 2.12.5 brach die Installation aller sechs Messläufe in 20 Sekunden ab (ResolutionImpossible)."""
+    pydantic = tuple(int(x) for x in _pins()["pydantic"].split("."))
+    for pfad in UMGEBUNGEN:
+        if "gradio==5.50.0" in _installiert(pfad):
+            assert pydantic <= (2, 12, 3), (pfad, pydantic)
