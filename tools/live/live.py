@@ -43,7 +43,11 @@ def sha256(pfad: Path) -> str:
 
 
 def modell_pfad() -> Path:
-    return HOME / "modelle" / CFG["modell"]["datei"]
+    return Path(os.environ.get("VYVY_MODELL_ORDNER", str(HOME / "modelle"))) / CFG["modell"]["datei"]
+
+
+def server_pfad() -> Path:
+    return Path(os.environ.get("VYVY_SERVER_BIN", str(HOME / "llama.cpp" / "build" / "bin" / "llama-server")))
 
 
 def modell_ok(pfad: Path | None = None) -> bool:
@@ -125,7 +129,7 @@ def start() -> int:
     extern = os.environ.get("VYVY_EXTERN", "")
     modell_url = extern or f"http://127.0.0.1:{CFG['ports']['modell']}"
     if not extern and not lebt(HOME / "modell.pid"):
-        bin_ = HOME / "llama.cpp" / "build" / "bin" / "llama-server"
+        bin_ = server_pfad()
         if not bin_.is_file() or not modell_ok():
             print("Noch nicht eingerichtet: python tools/live/live.py einrichten", file=sys.stderr)
             return 2
@@ -142,7 +146,7 @@ def start() -> int:
     if not lebt(HOME / "dienst.pid"):
         env = {**os.environ, "VYVY_SERVER_URL": modell_url, "VYVY_DATEN": str(HOME / "daten")}
         with open(HOME / "logs" / "dienst.log", "ab") as lf:
-            p = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", "127.0.0.1", "--port", str(CFG["ports"]["dienst"]), "--pack", CFG["modell"]["paket"], "--mandant", "live"],
+            p = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", os.environ.get("VYVY_DIENST_HOST", "127.0.0.1"), "--port", str(CFG["ports"]["dienst"]), "--pack", CFG["modell"]["paket"], "--mandant", "live"],
                                  stdout=lf, stderr=subprocess.STDOUT, cwd=ROOT, env=env, start_new_session=True)
         (HOME / "dienst.pid").write_text(str(p.pid))
     if not warte(f"http://127.0.0.1:{CFG['ports']['dienst']}/health", time.time() + 60):

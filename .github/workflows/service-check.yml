@@ -1,0 +1,101 @@
+name: Dienst im Container prüfen (echter Modellserver, Referenzmodell auf der CPU, ohne Netz)
+
+# Eigentümerauftrag 19.12.2026, Phase 5: das Abbild tools/service/Dockerfile (llama.cpp auf dem festen Stand von core/live_start.json plus vyvy_core/dienst.py) wird gebaut, mit dem öffentlichen
+# Referenzmodell (festgelegter Stand, SHA-256 geprüft, Volume, nicht im Abbild) OHNE Netz gestartet (--network none, Wurzel schreibgeschützt, Slots, Protokolle und Daten nur im Arbeitsspeicher) und geprüft:
+# Gesundheitsprüfung des Abbilds, Rauchtest, die Vertragstests tests/test_vyvy_vertrag.py gegen den echten Dienst, Zero-Retention-Kanari (Protokolle, Daten, Slots, Containerprotokoll),
+# null Verbindungsversuche nach außen (Python-Prüfhaken tools/service/netz/sitecustomize.py plus: im Container gibt es nur lo), Ende auf SIGTERM mit leeren Slots.
+# Nachweisstand: Messung auf einem Runner (CPU, kein Zielrechner); Tempo und Qualität des Referenzmodells sind hier kein Ziel. Kostenloser Runner, kein Geheimnis, keine Kundendaten.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dienst:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      KANARI: KANARI-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Feste Stände aus core/live_start.json
+        run: |
+          set -euo pipefail
+          python - <<'EOF' >> "$GITHUB_ENV"
+          import json
+          c = json.load(open("core/live_start.json", encoding="utf-8"))
+          print("LLAMA_COMMIT=" + c["server"]["commit"])
+          print("MODELL_REPO=" + c["modell"]["repo"])
+          print("MODELL_REVISION=" + c["modell"]["revision"])
+          print("MODELL_DATEI=" + c["modell"]["datei"])
+          print("MODELL_BYTES=" + str(c["modell"]["bytes"]))
+          EOF
+      - name: Referenzmodell laden (SHA-256 geprüft)
+        run: |
+          set -euo pipefail
+          mkdir modell
+          python tools/hf_fetch_pinned.py --repo "$MODELL_REPO" --revision "$MODELL_REVISION" --pattern "$MODELL_DATEI" --out modell --max-bytes "$((MODELL_BYTES + 1000000))" --verify-sha --workers 1 | tail -1 | cut -c1-120
+      - name: Abbild bauen (Prüfstufe und Auslieferungsstufe)
+        run: |
+          set -euo pipefail
+          docker build -f tools/service/Dockerfile --target pruefung --build-arg "LLAMA_COMMIT=$LLAMA_COMMIT" -t vyvy-dienst-pruefung . 2>&1 | tail -n 15
+          docker build -f tools/service/Dockerfile --build-arg "LLAMA_COMMIT=$LLAMA_COMMIT" -t vyvy-dienst . 2>&1 | tail -n 3
+          docker image inspect vyvy-dienst --format 'Größe {{.Size}} Bytes' | tee -a "$GITHUB_STEP_SUMMARY"
+          docker run --rm --entrypoint /opt/venv/bin/python vyvy-dienst -c "import pathlib; assert not list(pathlib.Path('/').rglob('*.gguf')), 'Gewichte im Abbild'; print('keine Gewichte im Abbild')"
+      - name: Start ohne Netz, Wurzel schreibgeschützt, Flüchtiges nur im Arbeitsspeicher
+        run: |
+          set -euo pipefail
+          docker run -d --name vyvy --network none --read-only \
+            --tmpfs /run/vyvy:uid=10001,mode=0700,size=256m --tmpfs /dev/shm/vyvy-slots:uid=10001,mode=0700,size=512m --tmpfs /tmp:size=64m \
+            -e PYTHONPATH=/app/tools/service/netz -e VYVY_NETZPROTOKOLL=/run/vyvy/netz.log \
+            -v "$PWD/modell:/modelle:ro" vyvy-dienst-pruefung
+          for i in $(seq 1 120); do
+            s=$(docker inspect -f '{{.State.Health.Status}}' vyvy)
+            echo "Gesundheit: $s ($i)"
+            if [ "$s" = healthy ]; then break; fi
+            if [ "$(docker inspect -f '{{.State.Running}}' vyvy)" != true ]; then docker logs vyvy 2>&1 | tail -n 40; exit 1; fi
+            sleep 15
+          done
+          if [ "$s" != healthy ]; then docker logs vyvy 2>&1 | tail -n 40; exit 1; fi
+          echo "Gesundheitsprüfung des Abbilds: gesund" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Im Container gibt es kein Netz außer der Loopback-Schnittstelle
+        run: |
+          set -euo pipefail
+          docker exec vyvy /opt/venv/bin/python -c "n=[l.split(':')[0].strip() for l in open('/proc/net/dev').read().splitlines()[2:]]; print('Schnittstellen:', n); raise SystemExit(0 if n == ['lo'] else 1)"
+      - name: Rauchtest
+        run: |
+          set -euo pipefail
+          docker exec -w /app vyvy /opt/venv/bin/python tools/live/smoke.py http://127.0.0.1:8000 2>&1 | tee smoke.txt
+          cat smoke.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Vertragstests gegen den echten Dienst
+        run: |
+          set -euo pipefail
+          docker exec -w /app -e VYVY_VERTRAG_URL=http://127.0.0.1:8000 -e VYVY_VERTRAG_ORTE=/run/vyvy/logs:/run/vyvy/daten -e VYVY_VERTRAG_SLOTS=/dev/shm/vyvy-slots -e "VYVY_KANARI=$KANARI" \
+            vyvy /opt/venv/bin/python -m pytest -q tests/test_vyvy_vertrag.py -p no:cacheprovider -rs 2>&1 | tee vertrag.txt
+          tail -n 5 vertrag.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Zero-Retention, Slots und null Verbindungsversuche nach außen
+        run: |
+          set -euo pipefail
+          docker exec vyvy /opt/venv/bin/python -c "import pathlib; p = pathlib.Path('/run/vyvy/netz.log'); t = p.read_text() if p.exists() else ''; print('Verbindungsversuche nach außen:', len(t.splitlines())); print(t); raise SystemExit(1 if t.strip() else 0)" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker logs vyvy > containerprotokoll.txt 2>&1
+          if grep -q "$KANARI" containerprotokoll.txt; then echo "Kanari im Containerprotokoll"; exit 1; fi
+          if docker exec vyvy grep -rl "$KANARI" /run/vyvy /dev/shm /tmp; then echo "Kanari im flüchtigen Speicher des Containers"; exit 1; fi
+          n=$(docker exec vyvy find /dev/shm/vyvy-slots -type f | wc -l)
+          echo "Dateien im Slot-Ordner nach den Sitzungen: $n" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$n" = 0
+          echo "Zero-Retention: Kanari weder im Protokoll noch in Daten, Slots oder Containerprotokoll" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Ende auf SIGTERM, Slots leer, Exit 0
+        run: |
+          set -euo pipefail
+          docker stop -t 90 vyvy
+          code=$(docker inspect -f '{{.State.ExitCode}}' vyvy)
+          echo "Exit-Code nach SIGTERM: $code" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$code" = 0
+      - name: Protokolle bei Fehlern
+        if: failure()
+        run: |
+          docker logs vyvy 2>&1 | tail -n 80 || true
