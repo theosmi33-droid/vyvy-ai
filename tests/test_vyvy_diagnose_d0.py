@@ -25,7 +25,7 @@ def skript(*schritte):
 
 def test_die_vorabpruefung_findet_keinen_fehler_und_jede_der_28_aufgaben_hat_eine_vorgabe():
     erg = D.pruefe()
-    assert erg["fehler"] == {} and erg["ohne_vorgabe"] == [] and erg["unbekannt"] == [] and erg["vorgaben"] == 34
+    assert erg["fehler"] == {} and erg["ohne_vorgabe"] == [] and erg["unbekannt"] == [] and erg["vorgaben"] == 37
 
 
 def test_die_gerechneten_fakten_stimmen_mit_den_referenzen_ueberein():

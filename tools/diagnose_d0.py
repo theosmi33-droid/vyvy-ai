@@ -38,15 +38,15 @@ def _stunden(minuten: int) -> str:
     return f"{minuten // 60} Stunden {minuten % 60} Minuten ({minuten} Minuten)"
 
 
-def _eur(x: Decimal) -> str:
-    return f"{x.quantize(Decimal('0.01'), ROUND_HALF_UP):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") + " Euro"
+def _eur(x: Decimal, waehrung: str = "Euro") -> str:
+    return f"{x.quantize(Decimal('0.01'), ROUND_HALF_UP):,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") + f" {waehrung}"
 
 
-def _angebot(menge: int, einzel: str = "125", satz: str = "19") -> tuple[str, str, str]:
+def _angebot(menge: int, einzel: str = "125", satz: str = "19", waehrung: str = "Euro") -> tuple[str, str, str]:
     """Netto, Umsatzsteuer und brutto eines Angebots, unabhängig vom Produkt mit Decimal gerechnet."""
     netto = Decimal(menge) * Decimal(einzel)
     steuer = netto * Decimal(satz) / 100
-    return _eur(netto), _eur(steuer), _eur(netto + steuer)
+    return _eur(netto, waehrung), _eur(steuer, waehrung), _eur(netto + steuer, waehrung)
 
 
 def vorgaben() -> dict[str, dict]:
@@ -63,12 +63,18 @@ def vorgaben() -> dict[str, dict]:
     luecke = 1200 - 1050
     n4, s4, b4 = _angebot(4)
     n3, s3, b3 = _angebot(3)
+    n6, s6, b6 = _angebot(6, "80", "8.1", "CHF")
+    n5, s5, b5 = _angebot(5, "80", "8.1", "CHF")
     frist = [f"Laufzeitende laut Klausel: 31.01.2028", f"Frist: vier Wochen = 28 Tage vor Ablauf", f"Spätester Zugang: {_tag(spaetest)}"]
     return {
         "c7a": {"absicht": "Angebotsrechnung: vier Positionen zu je 125 Euro netto, 19 Prozent Umsatzsteuer, Gesamtbetrag brutto gefragt", "rechtsquellen": [], "fakten": [f"Nettobetrag: 4 × 125,00 Euro = {n4}", f"Umsatzsteuer 19 %: {s4}", f"Gesamtbetrag brutto: {b4}"]},
         "c7b": {"absicht": "Korrektur der Menge von vier auf drei Positionen, die Rechnung gilt neu", "rechtsquellen": [], "fakten": [f"Nettobetrag: 3 × 125,00 Euro = {n3}", f"Umsatzsteuer 19 %: {s3}", f"Gesamtbetrag brutto: {b3}", f"Ersetzter früherer Gesamtbetrag brutto: {b4}"]},
         "c7c": {"absicht": "Entwurf einer professionellen Angebotsmail an Frau Brandt mit dem korrigierten Gesamtbetrag; keine Bedingungen und Fristen erfinden", "rechtsquellen": [],
                 "fakten": ["Drei Positionen zu je 125,00 Euro netto (korrigiert von vier)", f"Nettobetrag: {n3}", f"Umsatzsteuer 19 %: {s3}", f"Gesamtbetrag brutto: {b3}"]},
+        "c9a": {"absicht": "Angebotsrechnung: sechs Positionen zu je 80 Franken netto, 8,1 Prozent MWST, Gesamtbetrag brutto gefragt", "rechtsquellen": [], "fakten": [f"Nettobetrag: 6 × 80,00 CHF = {n6}", f"MWST 8,1 %: {s6}", f"Gesamtbetrag brutto: {b6}"]},
+        "c9b": {"absicht": "Korrektur der Menge von sechs auf fünf Positionen, die Rechnung gilt neu", "rechtsquellen": [], "fakten": [f"Nettobetrag: 5 × 80,00 CHF = {n5}", f"MWST 8,1 %: {s5}", f"Gesamtbetrag brutto: {b5}", f"Ersetzter früherer Gesamtbetrag brutto: {b6}"]},
+        "c9c": {"absicht": "Entwurf einer professionellen Angebotsmail an Herrn Meier mit dem korrigierten Gesamtbetrag; keine Bedingungen und Fristen erfinden", "rechtsquellen": [],
+                "fakten": ["Fünf Positionen zu je 80,00 CHF netto (korrigiert von sechs)", f"Nettobetrag: {n5}", f"MWST 8,1 %: {s5}", f"Gesamtbetrag brutto: {b5}"]},
         "c8a": {"absicht": "Arbeitszeit in Minuten aus Beginn, Ende und Pause", "rechtsquellen": [], "fakten": [f"Anwesenheit von 08:15 bis 16:45: {_minuten('08:15', '16:45')} Minuten", f"Pause: 30 Minuten; Arbeitszeit: {_minuten('08:15', '16:45') - 30} Minuten"]},
         "c8b": {"absicht": "Korrektur der Pause von 30 auf 45 Minuten, die Rechnung gilt neu", "rechtsquellen": [], "fakten": [f"Anwesenheit von 08:15 bis 16:45: {_minuten('08:15', '16:45')} Minuten", f"Pause: 45 Minuten; Arbeitszeit: {_minuten('08:15', '16:45') - 45} Minuten", f"Ersetzte frühere Arbeitszeit: {_minuten('08:15', '16:45') - 30} Minuten"]},
         "c8c": {"absicht": "Zwei Sätze an die Personalabteilung, die den Unterschied im Stundenzettel erklären", "rechtsquellen": [], "fakten": ["Pause korrigiert von 30 auf 45 Minuten", f"Arbeitszeit jetzt {_minuten('08:15', '16:45') - 45} Minuten, vorher {_minuten('08:15', '16:45') - 30} Minuten; Unterschied 15 Minuten"]},

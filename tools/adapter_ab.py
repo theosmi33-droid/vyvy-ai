@@ -94,7 +94,7 @@ def main(argv: list[str] | None = None) -> int:
     if len(a.basis) != len(a.lora):
         print("Je Satz ein Basis- und ein Adapterlauf", file=sys.stderr)
         return 2
-    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    sys.path[:0] = [str(Path(__file__).resolve().parent), str(Path(__file__).resolve().parent.parent)]
     import lab_suite
 
     basis, lora, folge = {}, {}, set()
