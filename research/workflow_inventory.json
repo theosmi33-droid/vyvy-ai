@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 101,
+ "count": 102,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -5163,6 +5163,46 @@
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "laut Repository-Karte aktuell",
+   "way_back": "-"
+  },
+  {
+   "file": "vyvy-adapter-ab.yml",
+   "name": "Vyvy adapter A/B (same base file, same runner, fresh sessions, alternating order; measurements only)",
+   "purpose": "Owner order 19.12.2026 (P1): A/B comparison of the approved Kaggle pilot adapter on the standard way S, same base file, same runner, fresh sessions, alternating order; measurements only (tools/adapter_ab.py).",
+   "repo_map_state": "aktuell",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": false,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "vyvy-adapter-ab"
+    ],
+    "consumed": []
+   },
+   "secrets": [
+    "KAGGLE_API_TOKEN",
+    "KAGGLE_USERNAME"
+   ],
+   "experiments": [],
+   "external": [
+    "huggingface",
+    "kaggle"
+   ],
+   "github": {},
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "laut Repository-Karte aktuell; nutzt die zentralen Komponenten der Produktlinie",
    "way_back": "-"
   },
   {

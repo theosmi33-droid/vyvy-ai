@@ -32,7 +32,9 @@ def start_frozen(profile_id: str, server: str, model: str, port: int, workdir: P
     prof = profile or rl.load_profile(profile_id)
     server, model, workdir = str(Path(server).resolve()), str(Path(model).resolve()), workdir.resolve()
     workdir.mkdir(parents=True, exist_ok=True)
-    rt = rl.Runtime(prof, server, model, port, allow_development=True, consent_cgroup=False, server_log=str(workdir / "server.log"), workdir=workdir / "run", **({"host": host} if host else {}))
+    lora = os.environ.get("VYVY_LAB_LORA", "")  # adapter A/B of the measurement only (workflow vyvy-adapter-ab.yml): the server gets --lora, the model file and every other flag stay the profile's; never set in the product
+    weitere = {"launch": (lambda argv, **kw: rl.popen_launcher([*argv, "--lora", str(Path(lora).resolve())], **kw))} if lora else {}
+    rt = rl.Runtime(prof, server, model, port, allow_development=True, consent_cgroup=False, server_log=str(workdir / "server.log"), workdir=workdir / "run", **weitere, **({"host": host} if host else {}))
     prep = rt.prepare()  # raises StartRefused when the file is not the profile's file or the host cannot carry the class
     rt.start()
     ev = threading.Event()

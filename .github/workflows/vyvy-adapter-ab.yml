@@ -1,0 +1,95 @@
+name: Vyvy adapter A/B (same base file, same runner, fresh sessions, alternating order; measurements only)
+
+# Owner order 19.12.2026 (P1): the approved Kaggle pilot is closed with the A/B comparison on the product's standard way S. Hypothesis (fixed before the first result, tools/adapter_ab.py): on tasks of the target
+# classes the adapter raises the share of fully solved tasks by at least five percentage points, without a critical regression and without losing a task that passed. One job, one runner: the frozen model file is
+# rebuilt once, the adapter of the private kernel is converted once, then three sets (kontrast, paare, gespraech) run each without and with the adapter (llama-server --lora, every other flag the profile's,
+# measurement only through VYVY_LAB_LORA), the order alternates per set (base first, adapter first, base first). Adapter, GGUF and model file stay on this runner; only results (answers, numbers) become the artifact.
+# A result below the hypothesis, or one the sample cannot separate from the spread between runs, ends the pilot without a product change. No further training.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ab:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 350
+    environment: kaggle
+    env:
+      KAGGLE_API_TOKEN: ${{ secrets.KAGGLE_API_TOKEN }}
+      KAGGLE_USERNAME: ${{ secrets.KAGGLE_USERNAME }}
+      PROFILE: edge-4gb/main/gemma-4-e2b-q40-ple-q3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Tools
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq && sudo apt-get install -y -qq ninja-build cmake
+          pip install -q kaggle==2.2.5 six==1.17.0 huggingface_hub
+      - name: Runtime at the commit of the profile
+        uses: ./.github/actions/runtime-build
+        with:
+          profile: ${{ env.PROFILE }}
+          targets: llama-server
+      - name: Frozen model file, rebuilt byte for byte (never stored)
+        timeout-minutes: 90
+        uses: ./.github/actions/frozen-weights
+        with:
+          key: edge
+      - name: Adapter of the private kernel, configuration files of the original
+        run: |
+          set -euo pipefail
+          kaggle kernels output "$KAGGLE_USERNAME/vyvy-adapter-e2b" -p out/raw > /dev/null
+          ls out/raw
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          snapshot_download("google/gemma-4-E2B-it-qat-q4_0-unquantized", revision="6befbaca7398925921802abd1f277b495b78b738", local_dir="base-config", allow_patterns=["*.json", "tokenizer*", "*.jinja"])
+          PY
+          ls base-config
+      - name: Converter requirements of the pinned runtime commit
+        run: |
+          set -euo pipefail
+          pip install -q torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -q numpy sentencepiece transformers safetensors protobuf
+          pip install -q ./llama/gguf-py
+      - name: Convert
+        run: |
+          set -euo pipefail
+          mkdir -p out/metrics
+          COMMIT_PIN="$(git -C llama rev-parse HEAD)"
+          python tools/vyvy_adapter_gguf.py convert --raw out/raw --base base-config --llama llama --commit "$COMMIT_PIN" --out gguf/adapter.gguf --result out/metrics/konvertiert.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Document, image and interface libraries; OCR and audio converter
+        run: |
+          set -euo pipefail
+          pip install --quiet pypdf==6.1.3 pillow==11.3.0 gradio==5.50.0 playwright Babel==2.19.0 Pint==0.26.2 python-docx==1.2.0 openpyxl==3.1.5 reportlab==4.4.4
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu poppler-utils ffmpeg ninja-build cmake
+      - name: Sets without and with the adapter (alternating order, one result file each)
+        timeout-minutes: 240
+        run: |
+          set -euo pipefail
+          mkdir -p lab-models/edge ab
+          ln -s "$PWD/model-dl/q40-ple-q3.gguf" "lab-models/edge/q40-ple-q3.gguf"
+          lauf() {
+            if [ "$2" = lora ]; then export VYVY_LAB_LORA="$PWD/gguf/adapter.gguf"; else unset VYVY_LAB_LORA; fi
+            python tools/cloud_lab.py suite --class edge --weg S --server "$PWD/build/bin/llama-server" --models-dir "$PWD/lab-models" --satz "$1" --out "ab/$1-$2.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          }
+          lauf kontrast basis; lauf kontrast lora
+          lauf paare lora; lauf paare basis
+          lauf gespraech basis; lauf gespraech lora
+      - name: Compare (paired, target class from the base run only)
+        run: |
+          set -euo pipefail
+          python tools/adapter_ab.py compare --basis ab/kontrast-basis.json --lora ab/kontrast-lora.json --basis ab/paare-basis.json --lora ab/paare-lora.json --basis ab/gespraech-basis.json --lora ab/gespraech-lora.json --out ab/vergleich.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: vyvy-adapter-ab
+          path: |
+            ab/*.json
+            lab-run/**/*.log
+          retention-days: 30
+          if-no-files-found: ignore
