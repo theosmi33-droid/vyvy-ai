@@ -17,6 +17,10 @@
     {
       "name": "Dokumentenverständnis (Tabellen, Protokolle, Anhänge)",
       "stufe": "Mit echtem Modell getestet (7 Aufgaben)"
+    },
+    {
+      "name": "Texte umschreiben mit Anrede (Paar 08)",
+      "stufe": "Mit echtem Modell getestet (Entwicklungssatz, Lauf 50491889081, ein Lauf)"
     }
   ],
   "scheitert": [
@@ -25,12 +29,8 @@
       "grund": "c8a: das Modell nennt aus dem Kopf 510 Minuten, die Antwortprüfung lehnt dreimal ab; c8c: allgemeiner Text statt der gerechneten Werte (auch unter D0). Nur c8b besteht."
     },
     {
-      "name": "Texte umschreiben mit Anrede (Paar 08)",
-      "grund": "Rückfall der Textprüfung, auch unter D0: Software, Ursache wird mit dem nächsten Lauf ablesbar"
-    },
-    {
       "name": "Pausenrecht mit Rechnung (Paar 02)",
-      "grund": "unter D0 lehnt die Prüfung ab: Software"
+      "grund": "die Arbeitszeit 9,75 Stunden wird jetzt richtig gerechnet; in der Antwort fehlen „9 Stunden 45“ und der Ausgleichshinweis (Modellformulierung, Prüfwort unverändert)"
     },
     {
       "name": "Erläuternder Text im Folgezug (c8c, v4c)",
@@ -38,9 +38,9 @@
     }
   ],
   "streuung": "Das Produkt rechnet mit Temperatur 0 und festem Seed: dieselben Eingaben ergeben byte-gleiche Antworten, Wiederholungen messen keine Streuung. Robustheit zeigt der Wechsel der Eingaben (Variantensätze).",
-  "beseitigt": "Steuersatz doppelt angewendet (v5a, v5c) und Arbeitstag mit „Pause“ in Minuten (v4a) behoben; dafür v3b und v4b verloren (Baf6b90, Lauf 50486808799): netto +1 auf 15 von 23, noch kein belegter Gewinn bis zur Messung auf varianten2.",
+  "beseitigt": "Paar 08 (08A, 08B): der zweite Textversuch nennt den verlorenen Satz im Wortlaut (Paare 16/28 → 18/28, nichts verloren, Lauf 50491889081). Vorher: Steuersatz doppelt (v5a, v5c) und Arbeitstag mit Pause in Minuten (v4a) behoben, v3b und v4b verloren (netto +1 auf 15/23). Varianten2 ungesehen: 16/23 – kein Vorher-Lauf, daher kein belegter Gewinn.",
   "blocker": [
-    "Zugang zum privaten Archiv und Zielhardware (i5-8500) für den Windows- und Geschwindigkeitstest mit echtem Modell",
+    "Messung auf dem Windows-PC des Eigentümers (Messskript im Beta-Paket bereit; CPU, RAM, GPU nachtragen) und Zielhardware i5-8500",
     "Unabhängige Abnahme (Auditor) und EU-/Schweizer Rechtsprüfung",
     "Kaggle-Synchronisation und Codespaces: Freigabe oder Token des Eigentümers"
   ]
