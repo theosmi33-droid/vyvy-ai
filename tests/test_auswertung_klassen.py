@@ -20,7 +20,7 @@ def _r(i, ok_, **kw):
 
 def test_jede_aufgabe_hat_genau_eine_klasse():
     tab = AK.tabelle()
-    assert len(tab) == sum(len(lab_suite.aufgaben_satz(s)) for s in ("paare", "gespraech", "kontrast", "auswahl", "varianten"))
+    assert len(tab) == sum(len(lab_suite.aufgaben_satz(s)) for s in ("paare", "gespraech", "kontrast", "auswahl", "varianten", "varianten2"))
     assert set(tab.values()) <= set(AK.ALLE)
     assert {"mehrstufige Büroabläufe", "Berechnungen", "Übersetzung", "Zusammenfassung"} <= set(tab.values())
 
@@ -68,6 +68,22 @@ def test_varianten_sollwerte_sind_unabhaengig_nachgerechnet(zeile):
         assert (7 * 60 + 45, 15 * 60 + 30) and (15 * 60 + 30) - (7 * 60 + 45) == 465 and 465 - 40 == 425 and 465 - 55 == 410
     else:
         assert zeile["id"].startswith("v7")  # Kalenderfragen prüfen Wörter, keine Zahl
+
+
+@pytest.mark.parametrize("zeile", [json.loads(z) for z in (ROOT / "data" / "vyvy_varianten2.jsonl").read_text(encoding="utf-8").splitlines() if z.strip()])
+def test_varianten2_sollwerte_sind_unabhaengig_nachgerechnet(zeile):
+    rechnung = {"w1a": (4, 60, "0.19"), "w1b": (6, 60, "0.19"), "w1c": (6, 60, "0.19"), "w2a": (3, 140, "0.081"), "w2b": (2, 140, "0.081"), "w2c": (2, 140, "0.081"), "w3a": (5, 64, "0.20"),
+                "w3b": (7, 64, "0.20"), "w3c": (7, 64, "0.20"), "w5a": (1, 240, "0.19"), "w5b": (1, 260, "0.19"), "w5c": (1, 240, "0.19"), "w6a": (1, 520, "0.077"), "w6b": (1, 480, "0.077"),
+                "w6c": (1, 520, "0.077"), "w8a": (4, 95, "0.19"), "w8b": (5, 95, "0.19"), "w8c": (5, 95, "0.19")}
+    if zeile["id"] in rechnung:
+        menge, preis, satz = rechnung[zeile["id"]]
+        brutto = D(menge * preis) * (1 + D(satz))
+        assert brutto == brutto.quantize(D("0.01"))
+        assert zeile["zahlen"] == [f"{brutto:.2f}".replace(".", ",")]
+    elif zeile["id"].startswith("w4"):
+        assert zeile["zahlen"] == {"w4a": ["490"], "w4b": ["475"], "w4c": ["475"]}[zeile["id"]] and (17 * 60 + 55) - (9 * 60 + 10) == 525 and 525 - 35 == 490 and 525 - 50 == 475
+    else:
+        assert zeile["id"].startswith("w7")
 
 
 def _lauf(paare_ok, ids):

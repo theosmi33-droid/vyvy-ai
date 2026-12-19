@@ -55,7 +55,7 @@ def klasse(satz: str, aufgabe: dict) -> str | None:
     return None
 
 
-def tabelle(saetze: tuple[str, ...] = ("paare", "gespraech", "kontrast", "auswahl", "varianten")) -> dict[str, str]:
+def tabelle(saetze: tuple[str, ...] = ("paare", "gespraech", "kontrast", "auswahl", "varianten", "varianten2")) -> dict[str, str]:
     """`satz:id` → Klasse für alle Aufgaben der genannten Sätze; eine nicht zugeordnete Aufgabe ist ein Fehler, keine stille Lücke."""
     import sys
     from pathlib import Path
