@@ -32,6 +32,7 @@ from . import feiertage
 from . import geschuetzt as G
 from . import unterlagen_pruefung as U
 from . import suche as suche_modul
+from .schritt import ARTEN, lies as lies_schritt
 from . import tools as T
 from . import zahlformat as Z
 from . import verify as V
@@ -1730,10 +1731,9 @@ def bedeutung(text: str, lauf: Lauf) -> list[str]:
 
 def _plan(raw: str, lauf: Lauf) -> tuple[str, list[str], list[tuple[str, list[str]]], str, str]:
     """The model's step: (action, arguments, further independent calls, kind of answer, text). `art` is inferred when the model did not say it (native function calling)."""
-    plan = json.loads(raw)
-    weitere = [(str(w["aktion"]), [str(x) for x in (w.get("args") or [])]) for w in (plan.get("weitere") or []) if isinstance(w, dict) and w.get("aktion")][:2]
-    art = str(plan.get("art") or ("daten" if echte_funde(lauf) else "wissen"))
-    return str(plan["aktion"]), [str(x) for x in (plan.get("args") or [])], weitere, art if art in ("wissen", "daten", "rechnung") else "daten", str(plan.get("text") or "")
+    s = lies_schritt(raw)
+    art = s.art or ("daten" if echte_funde(lauf) else "wissen")
+    return s.aktion, s.args, [(w.aktion, w.args) for w in s.weitere], art if art in ARTEN else "daten", s.text
 
 
 _CENT = re.compile(r"(?<![\w.,])(\d[\d.,]*)\s*(?:cent|ct)\b", re.I)
