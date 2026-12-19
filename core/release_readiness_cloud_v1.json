@@ -1,0 +1,299 @@
+{
+ "schema": 1,
+ "stand": "19.12.2026",
+ "status": "ENTWURF",
+ "note": "Entwurf der Cloud-v1-Freigabekriterien C01–C17 (Eigentümerentscheidung 19.12.2026: Strategiewechsel auf 100 % selbst gehosteten EU-Cloud-Dienst). Ersetzt die lokalen Kriterien (4/8 GB Speicher, 30 t/s auf CPU, Windows-Paket, Offlinefähigkeit) NICHT in der Datei core/release_readiness.json: diese bleibt als Historie unverändert. Nichts ist VERIFIED; die Nachweisstufen: Konzipiert, Implementiert, Attrappe, Echtes Modell, EU-GPU-Test, Partneranwendung, Unabhängig abgenommen. Alle Messzahlen stammen von der eingefrorenen E2B-Linie auf dem Cloud-Läufer und sind nur Vergleichswerte (Baseline), keine Aussage über das Cloud-Modell. Übernahme in die Geltung erst nach Bestätigung durch den Eigentümer; Abbildung auf die alten 17 Punkte: research/reports/CLOUD_V1_MIGRATION.md.",
+ "ziele": {
+  "C01": "98 %",
+  "C06": "1,5 s TTFT (Median)",
+  "C07": "40 Token/s je Stream",
+  "C09": "120 Minuten Dauerlauf"
+ },
+ "items": [
+  {
+   "id": "C01",
+   "group": "Qualität und fachliche Zuverlässigkeit",
+   "requirement": "Mindestens 98 % vollständig erledigte, repräsentative DACH-Büroaufgaben auf dem verdeckten Abnahmesatz buero-v1 durch den unabhängigen Auditor",
+   "alt_dod": 1,
+   "status": "OPEN",
+   "nachweisstand": "Konzipiert",
+   "evidence": [
+    {
+     "file": "research/ENTSCHEIDUNG_2027-01-01.md",
+     "contains": "Entwicklungssätze Edge E2B: Paare 18/28, Gespräche 20/24, Kontrast 21/24; kein GPU-Modell gemessen"
+    }
+   ],
+   "gap": "Abnahmesatz buero-v1 liegt nur beim Auditor (für Sessions tabu); kein GPU-Modell gemessen; die Entwicklungszahlen der E2B-Linie sind keine Aussage über das Cloud-Modell",
+   "unlocks": "Auditor (Abnahme), Eigentümer (GPU-Umgebung)"
+  },
+  {
+   "id": "C02",
+   "group": "Qualität und fachliche Zuverlässigkeit",
+   "requirement": "Vollständige mehrstufige Vorgänge (Angebote, Korrekturen, Stundenzettel, Entwürfe mit geschützten Werten) ohne erfundene Beträge, Namen oder Quellen",
+   "alt_dod": 1,
+   "status": "PARTIAL",
+   "nachweisstand": "Echtes Modell (E2B, Entwicklungssatz)",
+   "evidence": [
+    {
+     "file": "vyvy_core/geschuetzt.py",
+     "contains": "geschützte Werte"
+    },
+    {
+     "file": "tools/lab_suite.py",
+     "contains": "Gespräche c7–c9, Varianten"
+    }
+   ],
+   "gap": "Ketten c7 und c9 bestehen, c8a und c8c nicht; mehrstufige Büroabläufe 55 % auf E2B; Messung mit dem Cloud-Modell steht aus",
+   "unlocks": "Session (Messung nach GPU-Freigabe)"
+  },
+  {
+   "id": "C03",
+   "group": "Qualität und fachliche Zuverlässigkeit",
+   "requirement": "0 beobachtete kritische Fach-, Rechen-, Datenschutz- oder Berechtigungsfehler",
+   "alt_dod": 3,
+   "status": "PARTIAL",
+   "nachweisstand": "Echtes Modell (E2B, Entwicklungssatz)",
+   "evidence": [
+    {
+     "file": "research/ENTSCHEIDUNG_2027-01-01.md",
+     "contains": "Edge E2B, Entwicklungssätze: 0 kritisch, 7 Halluzinationen bei 140 Aufgabenläufen (Klasse halluzination: erwartete Zahl fehlt)"
+    }
+   ],
+   "gap": "Auf den Entwicklungssätzen 0 kritisch, aber 7 von 140 Aufgabenläufen als halluzination eingestuft (erwartete Zahl fehlt, u. a. Varianten2 w3b, w3c, w4b); gilt nur für E2B; Cloud-Modell und verdeckter Satz offen",
+   "unlocks": "Session (Messung), Auditor (Abnahme)"
+  },
+  {
+   "id": "C04",
+   "group": "Qualität und fachliche Zuverlässigkeit",
+   "requirement": "Keine Regression auf bestehenden Entwicklungssätzen und unverbrauchten Varianten (inkl. DACH DE/AT/CH)",
+   "alt_dod": 2,
+   "status": "PARTIAL",
+   "nachweisstand": "Echtes Modell (E2B, Entwicklungssatz)",
+   "evidence": [
+    {
+     "file": "data/vyvy_varianten2.jsonl",
+     "contains": "ungesehene Varianten EUR/CHF/AT, 16/23 auf E2B"
+    },
+    {
+     "file": "tools/regression_matrix.py",
+     "contains": "Regressionsmatrix vor jeder Landung"
+    }
+   ],
+   "gap": "Baseline E2B steht (Paare 18/28, Gespräche 20/24, Kontrast 21/24, Auswahl 13/18, Varianten 15/23, Varianten2 16/23); Vergleich mit dem Cloud-Modell und weitere DACH-Varianten fehlen",
+   "unlocks": "Session (Messung nach GPU-Freigabe)"
+  },
+  {
+   "id": "C05",
+   "group": "Qualität und fachliche Zuverlässigkeit",
+   "requirement": "Belegte Abdeckung der Aufgabenklassen: Texterstellung, Überarbeitung, Zusammenfassung, Übersetzung, interne Unternehmensrecherche, Dokumentenverständnis, Rechnen, Gesprächskorrekturen, DACH-Wissen",
+   "alt_dod": 14,
+   "status": "PARTIAL",
+   "nachweisstand": "Echtes Modell (E2B, Entwicklungssatz)",
+   "evidence": [
+    {
+     "file": "tools/aufgabenklassen.py",
+     "contains": "Zuordnung der Aufgaben zu den Klassen"
+    },
+    {
+     "file": "tools/auswertung_klassen.py",
+     "contains": "Auswertung je Klasse"
+    }
+   ],
+   "gap": "Acht Klassen gemessen; DACH-Wissen und externe/interne Recherche mit Quelle und Stand ohne Wissensbasis nicht belegt; Klassen mit dem Cloud-Modell nicht gemessen",
+   "unlocks": "Session (Wissensbasis, Messung)"
+  },
+  {
+   "id": "C06",
+   "group": "Geschwindigkeit und Mehrbenutzer-Last",
+   "requirement": "Zeit bis zum ersten nützlichen Inhalt (TTFT) höchstens 1,5 s im Median unter normaler Büro-Mischlast",
+   "alt_dod": 3,
+   "status": "OPEN",
+   "nachweisstand": "Konzipiert",
+   "evidence": [
+    {
+     "file": "tools/cloud_lab.py",
+     "contains": "TTFT wird bisher nur für einen Teil der Aufgaben erfasst (22 von 140)"
+    }
+   ],
+   "gap": "Keine GPU-Messung; TTFT-Erfassung deckt nicht alle Aufgaben; Mischlast-Profil fehlt",
+   "unlocks": "Eigentümer (GPU-Instanz), Session (Runner)"
+  },
+  {
+   "id": "C07",
+   "group": "Geschwindigkeit und Mehrbenutzer-Last",
+   "requirement": "Mindestens 40 sichtbare Ausgabetoken/s je Nutzerstream auf der freigegebenen EU-GPU-Zielinstanz",
+   "alt_dod": 3,
+   "status": "OPEN",
+   "nachweisstand": "Konzipiert",
+   "evidence": [],
+   "gap": "Keine GPU-Instanz, keine Messung; Zahl 40 t/s gilt je Stream bei gleichzeitiger Last, nicht für den Einzelstrom",
+   "unlocks": "Eigentümer (GPU-Instanz), Session (Runner)"
+  },
+  {
+   "id": "C08",
+   "group": "Geschwindigkeit und Mehrbenutzer-Last",
+   "requirement": "Gesamtvorgangsdauer (P95) gemessen und innerhalb alltagstauglicher Bürogrenzen dokumentiert",
+   "alt_dod": 3,
+   "status": "OPEN",
+   "nachweisstand": "Konzipiert",
+   "evidence": [
+    {
+     "file": "tools/lab_suite.py",
+     "contains": "P50 und P95 je Aufgabe (E2B auf 2-Kern-VM: P50 11,4 s, P95 40,9 s)"
+    }
+   ],
+   "gap": "Grenzwert für „alltagstauglich“ ist nicht festgelegt (Eigentümerentscheid); GPU-Messung fehlt",
+   "unlocks": "Eigentümer (Grenzwert), Session (Messung)"
+  },
+  {
+   "id": "C09",
+   "group": "Geschwindigkeit und Mehrbenutzer-Last",
+   "requirement": "Stabiler 120-Minuten-Dauerlauf unter realistischer Parallel-Last (mehrere Sitzungen und Mandanten) ohne Speicherleck, Absturz oder Antwortvermischung",
+   "alt_dod": 5,
+   "status": "OPEN",
+   "nachweisstand": "Konzipiert",
+   "evidence": [],
+   "gap": "Es gibt keinen Parallel-Lauf; der bisherige Messbetrieb fährt eine Sitzung gleichzeitig (Messläufe auf einem Cloud-Läufer mit einem Modellserver)",
+   "unlocks": "Session (Runner), Eigentümer (GPU-Instanz)"
+  },
+  {
+   "id": "C10",
+   "group": "Cloud-Sicherheit, Mandantentrennung und DSGVO",
+   "requirement": "Nachgewiesene strikte Mandanten- und Sitzungsisolation am HTTP-Adapter, insbesondere kein mandantenübergreifendes KV- oder Prompt-Cache-Sharing",
+   "alt_dod": 7,
+   "status": "PARTIAL",
+   "nachweisstand": "Implementiert / Attrappe",
+   "evidence": [
+    {
+     "file": "vyvy_core/cases_isolation.py",
+     "contains": "Isolation je Fall"
+    },
+    {
+     "file": "vyvy_core/partner_http.py",
+     "contains": "verbotene Parameter tenant, user, session, token"
+    },
+    {
+     "file": "vyvy_core/llm.py",
+     "contains": "Löschen aller Slots bei Personen- oder Rechtewechsel (Cache-Trennung)"
+    }
+   ],
+   "gap": "Der Cache wird bisher durch Löschen ALLER Slots beim Wechsel getrennt – für eine Sitzung gedacht. Im Mehrbenutzerbetrieb würde das fremde Sitzungen stören, und cache_prompt=True mit gemeinsamen Slots kann Zustände mandantenübergreifend wiederherstellen (llama.cpp #27148). Slot je Mandant oder cache_prompt aus, plus Test mit zwei Mandanten am echten Server, fehlen",
+   "unlocks": "Session (Entwurf, Test), Auditor (Abnahme)"
+  },
+  {
+   "id": "C11",
+   "group": "Cloud-Sicherheit, Mandantentrennung und DSGVO",
+   "requirement": "Anhangsbindung mit Inhaltsprüfwert und erneuter Berechtigungsprüfung je Anfrage (kein veralteter Cache, kein Zugriff nach Rechteentzug oder Sitzungswechsel)",
+   "alt_dod": 7,
+   "status": "PARTIAL",
+   "nachweisstand": "Implementiert / Attrappe",
+   "evidence": [
+    {
+     "file": "tests/test_vyvy_attachment_binding.py",
+     "contains": "anderer Mandant mit gleichen Nummern, Ersetzung innerhalb der Sitzung"
+    },
+    {
+     "file": "docs/product-interfaces.md",
+     "contains": "Abschnitt Inhaltsprüfwert und Mandantenbindung"
+    }
+   ],
+   "gap": "Zwölf Gegenfälle gegen eine Attrappe; offen: Verhalten des Hosts bei ersetzter Datei und bei Rechteänderung während der Sitzung, Test am echten Server",
+   "unlocks": "Session (Verträge), Partneranwendung (Host-Verhalten)"
+  },
+  {
+   "id": "C12",
+   "group": "Cloud-Sicherheit, Mandantentrennung und DSGVO",
+   "requirement": "Zero-Retention und Datenschutz durch Technikgestaltung: keine dauerhafte Speicherung von Nutzerinhalten, Anhängen oder personenbezogenen Daten in Logs, Caches oder Telemetrie außerhalb freigegebener Sitzungen",
+   "alt_dod": 14,
+   "status": "PARTIAL",
+   "nachweisstand": "Implementiert",
+   "evidence": [
+    {
+     "file": "vyvy_core/conversation_store.py",
+     "contains": "forget_user"
+    },
+    {
+     "file": "vyvy_core/audit.py",
+     "contains": "Fristen"
+    }
+   ],
+   "gap": "Löschfunktion und Fristen vorhanden; Nachweis, dass Server-Logs, Slot-Verzeichnis und Telemetrie im Cloud-Betrieb keine Inhalte halten, fehlt",
+   "unlocks": "Session (Prüfung), Auditor"
+  },
+  {
+   "id": "C13",
+   "group": "Cloud-Sicherheit, Mandantentrennung und DSGVO",
+   "requirement": "100 % EU-/DACH-Hosting mit selbst gehostetem Open-Weight-Modell; nachweislich 0 ausgehende Verbindungen an externe KI-Schnittstellen",
+   "alt_dod": 12,
+   "status": "PARTIAL",
+   "nachweisstand": "Implementiert",
+   "evidence": [
+    {
+     "file": "tests/test_compliance_register.py",
+     "contains": "nur vier Module dürfen Netzwerkmodule laden"
+    }
+   ],
+   "gap": "Der Quelltext ruft keine externe KI-Schnittstelle auf (Test); der Nachweis am laufenden Dienst (Ausgangsverkehr gesperrt und gemessen) und die EU-Umgebung fehlen",
+   "unlocks": "Eigentümer (Umgebung), Session (Nachweis)"
+  },
+  {
+   "id": "C14",
+   "group": "Cloud-Sicherheit, Mandantentrennung und DSGVO",
+   "requirement": "Technische AVV- und DSGVO-Nachweisunterlagen (Datenfluss, Speicherorte, Löschfristen, Unterauftragsverarbeiter) bereit für EU- und Schweizer Rechtsprüfung",
+   "alt_dod": 15,
+   "status": "OPEN",
+   "nachweisstand": "Konzipiert",
+   "evidence": [
+    {
+     "file": "research/reports/COMPLIANCE.md",
+     "contains": "Bestand des Compliance-Registers"
+    }
+   ],
+   "gap": "Unterlagen für den Cloud-Betrieb (Datenfluss, Unterauftragsverarbeiter der GPU-Miete) sind nicht geschrieben; die Rechtsbewertung selbst liegt beim Eigentümer",
+   "unlocks": "Session (technische Unterlagen), Eigentümer und Fachpersonal (Rechtsprüfung)"
+  },
+  {
+   "id": "C15",
+   "group": "Betrieb, Integration und Abnahme",
+   "requirement": "Reproduzierbares Linux-/Container-Deployment der Server-Komponenten mit Health-Checks, Rate-Limiting, sauberer Fehlerbehandlung und Überlastschutz",
+   "alt_dod": 8,
+   "status": "OPEN",
+   "nachweisstand": "Konzipiert",
+   "evidence": [
+    {
+     "file": "vyvy_core/runtime_launcher.py",
+     "contains": "Startweg für einen lokalen Prozess, kein Container"
+    }
+   ],
+   "gap": "Bisher Startweg für einen lokalen Prozess; Container, Rate-Limit und Überlastschutz sind nicht gebaut",
+   "unlocks": "Session (Blueprint, dann Bau nach Freigabe)"
+  },
+  {
+   "id": "C16",
+   "group": "Betrieb, Integration und Abnahme",
+   "requirement": "Bestätigte Integration an der Partneranwendung (Vertragstests und Prüfung am installierten System)",
+   "alt_dod": 17,
+   "status": "PARTIAL",
+   "nachweisstand": "Implementiert / Attrappe",
+   "evidence": [
+    {
+     "file": "docs/product-interfaces.md",
+     "contains": "Schnittstellen dialog.antworte, utterance, auswahl, verlauf, listing, fetch, trace.modus"
+    }
+   ],
+   "gap": "Vertragstests gegen Attrappe; Prüfung am installierten System der Partneranwendung fehlt",
+   "unlocks": "Partneranwendung, Session (Verträge)"
+  },
+  {
+   "id": "C17",
+   "group": "Betrieb, Integration und Abnahme",
+   "requirement": "Unabhängige Qualitäts- und Sicherheitsabnahme durch den vom Eigentümer beauftragten Auditor",
+   "alt_dod": 16,
+   "status": "BLOCKED",
+   "nachweisstand": "Konzipiert",
+   "evidence": [],
+   "gap": "Abnahmemengen und Läufe an den Auditor übergeben; Abnahme liegt nicht bei der Session",
+   "unlocks": "Auditor"
+  }
+ ]
+}
