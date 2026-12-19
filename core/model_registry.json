@@ -52,7 +52,8 @@
      "profile": "edge-4gb",
      "reason": "Gesamtspeicher 6143 MB (Edge 4000), Sondertoken </ifm|think> im Antworttext, Deutsch nur 67 % der Antworten; Qualität 97,3 % gegen 100 %. Interessant bleibt die vollständig offene Trainingskette (Daten, Code, Rezept, Zwischenprüfpunkte): nur als Beobachtung"
     }
-   ]
+   ],
+   "status": "eingefroren, nicht weiterverfolgt (Eigentümer 19.12.2026); Referenzwert gegen spätere GPU-Modelle"
   },
   "professional-8gb": {
    "stable": null,
@@ -102,7 +103,31 @@
      "profile": "professional-8gb",
      "reason": "Lauf 48253420518, früher Abbruch nach der Rohbatterie: Server-Spitze 9709 bis 9940 MB (Grenze 8000), Erzeugung 4,6 t/s (Referenz im selben Lauf 7,0), Vorbefüllung 10,2 t/s; Deutsch alt 8/12 (Referenz 7/12), Freitext 4/5, Mehrzug 2/2, Werkzeugauswahl 6/6; Engine-Suiten und H19-000 nicht gelaufen (Abbruchregel)"
     }
-   ]
+   ],
+   "status": "eingefroren, nicht weiterverfolgt (Eigentümer 19.12.2026); Referenzwert gegen spätere GPU-Modelle"
+  },
+  "cloud-pilot": {
+   "planned": true,
+   "status": "geplant: erste EU-GPU-Stufe (Eigentümer 19.12.2026)",
+   "vram_gb": "16-24",
+   "nutzer": "1-10 (Pilot, eigene Nutzung)",
+   "baselines": [
+    "gemma-4-e2b-qat (nur Referenzwert)",
+    "gemma-4-e4b-qat",
+    "qwen3.5-4b"
+   ],
+   "stable": null,
+   "candidate": null,
+   "note": "Kandidat wird erst nach dem ersten EU-GPU-Lauf gesetzt; bis dahin keine Rollen."
+  },
+  "cloud-kmu": {
+   "planned": true,
+   "status": "geplant: spätere Skalierung (Eigentümer 19.12.2026)",
+   "vram_gb": "24-48+",
+   "nutzer": "KMU-Mehrbenutzerbetrieb",
+   "stable": null,
+   "candidate": null,
+   "note": "Wird im Cloud-Serving-Blueprint mitgedacht; keine Rollen vor dem GPU-Lauf."
   }
  },
  "history": [],
@@ -125,6 +150,11 @@
    "time_gain": 0.25,
    "memory_gain": 0.2
   },
-  "market_watch": "läuft weiter (Heartbeat, Vorfilter, europäische Quellen), meldet nur; keine neuen umfangreichen Qualifikationsrunden im Freeze ohne begründete Ausnahme"
+  "market_watch": "läuft weiter (Heartbeat, Vorfilter, europäische Quellen), meldet nur; keine neuen umfangreichen Qualifikationsrunden im Freeze ohne begründete Ausnahme",
+  "superseded": {
+   "date": "2026-12-19",
+   "by": "Eigentümerentscheidung 19.12.2026 (Strategiewechsel auf 100 % eigenen EU-Cloud-Dienst), bestätigt zu Code 0370ddf8; research/DECISIONS.md, Abschnitt 19.12.2026 (Abend)",
+   "effect": "Der Modell-Freeze bis 2026-12-31 ist gegenstandslos; freeze_problems meldet nichts mehr. until, base und decision bleiben als Historie. E2B ist nur noch Referenzwert; die Kandidaten der Cloud-Klassen werden erst nach dem ersten EU-GPU-Lauf gesetzt."
+  }
  }
 }

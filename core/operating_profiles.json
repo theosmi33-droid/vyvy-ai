@@ -405,5 +405,32 @@
    },
    "acceptance": null
   }
- ]
+ ],
+ "superseded": {
+  "date": "2026-12-19",
+  "by": "Eigentümerentscheidung 19.12.2026 (Strategiewechsel auf 100 % eigenen EU-Cloud-Dienst)",
+  "effect": "Die Profile edge-4gb und professional-8gb sind eingefroren und bleiben mit allen Messwerten als Historie und Referenz erhalten (keine Pflege, keine Freigabe). Die Cloud-Stufen stehen unter cloud_stufen und sind noch keine Betriebsprofile: sie haben bewusst keine Zahlen, bis der erste EU-GPU-Lauf sie liefert."
+ },
+ "cloud_stufen": {
+  "cloud-pilot": {
+   "status": "geplant",
+   "vram_gb": "16-24",
+   "nutzer": "1-10",
+   "slot_strategie": "Bindung Mandant -> Slot; vor jedem Mandantenwechsel wird NUR der neu zugewiesene Slot gelöscht, nie alle; ist die Bindung nicht möglich, gilt cache_prompt=false (Eigentümer 19.12.2026)",
+   "ausgangsverkehr": "gesperrt",
+   "kontext_je_nutzer": null,
+   "parallelitaet": null,
+   "ueberlastgrenze": null
+  },
+  "cloud-kmu": {
+   "status": "geplant",
+   "vram_gb": "24-48+",
+   "nutzer": "Mehrbenutzerbetrieb",
+   "slot_strategie": "wie cloud-pilot",
+   "ausgangsverkehr": "gesperrt",
+   "kontext_je_nutzer": null,
+   "parallelitaet": null,
+   "ueberlastgrenze": null
+  }
+ }
 }

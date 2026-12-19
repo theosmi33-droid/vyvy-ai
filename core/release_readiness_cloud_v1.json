@@ -1,13 +1,14 @@
 {
  "schema": 1,
  "stand": "19.12.2026",
- "status": "ENTWURF",
- "note": "Entwurf der Cloud-v1-Freigabekriterien C01–C17 (Eigentümerentscheidung 19.12.2026: Strategiewechsel auf 100 % selbst gehosteten EU-Cloud-Dienst). Ersetzt die lokalen Kriterien (4/8 GB Speicher, 30 t/s auf CPU, Windows-Paket, Offlinefähigkeit) NICHT in der Datei core/release_readiness.json: diese bleibt als Historie unverändert. Nichts ist VERIFIED; die Nachweisstufen: Konzipiert, Implementiert, Attrappe, Echtes Modell, EU-GPU-Test, Partneranwendung, Unabhängig abgenommen. Alle Messzahlen stammen von der eingefrorenen E2B-Linie auf dem Cloud-Läufer und sind nur Vergleichswerte (Baseline), keine Aussage über das Cloud-Modell. Übernahme in die Geltung erst nach Bestätigung durch den Eigentümer; Abbildung auf die alten 17 Punkte: research/reports/CLOUD_V1_MIGRATION.md.",
+ "status": "IN KRAFT",
+ "note": "Cloud-v1-Freigabekriterien C01–C17, ab 19.12.2026 in Kraft (Eigentümerentscheidung: 100 % selbst gehosteter EU-Cloud-Dienst). Sie ersetzen die lokalen Kriterien (4/8 GB Speicher, 30 t/s auf CPU, Windows-Paket, Offlinefähigkeit); die Datei core/release_readiness.json bleibt als Historie unverändert. Nichts ist VERIFIED; Nachweisstufen: Konzipiert, Implementiert, Attrappe, Echtes Modell, EU-GPU-Test, Partneranwendung, Unabhängig abgenommen. Die Messzahlen der eingefrorenen E2B-Linie sind nur Vergleichswerte (Baseline), keine Aussage über das Cloud-Modell. Entscheide des Eigentümers vom 19.12.2026: alter Punkt 9 (gepinnte Gewichte mit SHA-256) als Unteranforderung in C15; alter Punkt 10 (netzisolierter Wiederaufbau) entfällt; alter Punkt 11 (signierte Client-Updates) entfällt, stattdessen versionierte, nachvollziehbare Container-Releases in C15.",
  "ziele": {
   "C01": "98 %",
   "C06": "1,5 s TTFT (Median)",
   "C07": "40 Token/s je Stream",
-  "C09": "120 Minuten Dauerlauf"
+  "C09": "120 Minuten Dauerlauf",
+  "C08": "P95 höchstens 15 s (reguläre Büroaufgaben), höchstens 30 s (mehrstufige Vorgänge oder lange Anhänge)"
  },
  "items": [
   {
@@ -132,7 +133,7 @@
   {
    "id": "C08",
    "group": "Geschwindigkeit und Mehrbenutzer-Last",
-   "requirement": "Gesamtvorgangsdauer (P95) gemessen und innerhalb alltagstauglicher Bürogrenzen dokumentiert",
+   "requirement": "Gesamtvorgangsdauer (P95) höchstens 15 Sekunden für reguläre Büroaufgaben (Einzelantwort, Überarbeitung, einfache Rechnung oder Dokumentenfrage) und höchstens 30 Sekunden für mehrstufige Vorgänge mit mehreren Werkzeugaufrufen oder langen Anhängen (Eigentümer 19.12.2026)",
    "alt_dod": 3,
    "status": "OPEN",
    "nachweisstand": "Konzipiert",
@@ -142,8 +143,8 @@
      "contains": "P50 und P95 je Aufgabe (E2B auf 2-Kern-VM: P50 11,4 s, P95 40,9 s)"
     }
    ],
-   "gap": "Grenzwert für „alltagstauglich“ ist nicht festgelegt (Eigentümerentscheid); GPU-Messung fehlt",
-   "unlocks": "Eigentümer (Grenzwert), Session (Messung)"
+   "gap": "Keine GPU-Messung. Baseline E2B auf der 2-Kern-CPU-VM: P50 11,4 s, P95 40,9 s je Aufgabe (nicht vergleichbar, nur Ausgangswert); die Aufgabenarten brauchen eine Zuordnung zu den zwei Grenzen im Runner",
+   "unlocks": "Eigentümer (GPU-Instanz), Session (Runner mit Aufgabenart-Zuordnung)"
   },
   {
    "id": "C09",
@@ -255,17 +256,25 @@
   {
    "id": "C15",
    "group": "Betrieb, Integration und Abnahme",
-   "requirement": "Reproduzierbares Linux-/Container-Deployment der Server-Komponenten mit Health-Checks, Rate-Limiting, sauberer Fehlerbehandlung und Überlastschutz",
+   "requirement": "Reproduzierbares Linux-/Container-Deployment der Server-Komponenten mit Health-Checks, Rate-Limiting, sauberer Fehlerbehandlung und Überlastschutz. Unteranforderungen: (a) in Produktion werden nur geprüfte, unveränderliche Modellartefakte geladen (gepinnte Gewichte mit SHA-256; früher Punkt 9); (b) versionierte, nachvollziehbare Container-Releases (ersetzt die signierten Client-Updates, früher Punkt 11)",
    "alt_dod": 8,
-   "status": "OPEN",
-   "nachweisstand": "Konzipiert",
+   "status": "PARTIAL",
+   "nachweisstand": "Implementiert (Prüfsumme der Modelldatei im Betriebsprofil) / Konzipiert (Container)",
    "evidence": [
+    {
+     "file": "vyvy_core/operating_profile.py",
+     "contains": "validate verlangt die Dateiprüfsumme (SHA-256) und die Quellrevision je Betriebsprofil"
+    },
+    {
+     "file": "tools/archive_artifacts.py",
+     "contains": "Modelldateien mit Lauf, Artefakt und SHA-256"
+    },
     {
      "file": "vyvy_core/runtime_launcher.py",
      "contains": "Startweg für einen lokalen Prozess, kein Container"
     }
    ],
-   "gap": "Bisher Startweg für einen lokalen Prozess; Container, Rate-Limit und Überlastschutz sind nicht gebaut",
+   "gap": "Prüfsumme und Quellrevision je Modelldatei sind im Betriebsprofil Pflicht (Implementiert); dass der Server beim Laden die Prüfsumme gegen die Datei vergleicht und nur unveränderliche Artefakte lädt, ist für den Cloud-Betrieb nicht belegt. Container, Release-Versionierung, Health-Checks, Rate-Limit und Überlastschutz sind nicht gebaut",
    "unlocks": "Session (Blueprint, dann Bau nach Freigabe)"
   },
   {
@@ -295,5 +304,7 @@
    "gap": "Abnahmemengen und Läufe an den Auditor übergeben; Abnahme liegt nicht bei der Session",
    "unlocks": "Auditor"
   }
- ]
+ ],
+ "bestaetigt": "Eigentümer 19.12.2026 (Bestätigung zu Code 0370ddf8)",
+ "ersetzt": "die 17 lokalen Kriterien in core/release_readiness.json (Historie, unverändert); Abbildung: research/reports/CLOUD_V1_MIGRATION.md"
 }

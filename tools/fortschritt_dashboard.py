@@ -3,7 +3,7 @@
 
     python tools/fortschritt_dashboard.py --auswertung ausw.json [--vorher alt.json] [--out fortschritt.md]
 
-Zahlen kommen aus den Dateien (core/release_readiness.json, die Auswertung von tools/auswertung_klassen.py); die kuratierten Teile (Abläufe, Speicher und Tempo mit Lauf-Nummer, Blocker) stehen in
+Zahlen kommen aus den Dateien (core/release_readiness_cloud_v1.json, die Auswertung von tools/auswertung_klassen.py); die kuratierten Teile (Abläufe, Speicher und Tempo mit Lauf-Nummer, Blocker) stehen in
 research/fortschritt_vorgaben.json und werden dort mit Beleg gepflegt. Jede Zahl gilt für den genannten Läufer; Cloud-Läufe sind kein Zielhardware- und kein Windows-Nachweis.
 """
 
@@ -68,7 +68,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--auswertung", type=Path, required=True)
     ap.add_argument("--vorher", type=Path)
     ap.add_argument("--vorgaben", type=Path, default=ROOT / "research" / "fortschritt_vorgaben.json")
-    ap.add_argument("--register", type=Path, default=ROOT / "core" / "release_readiness.json")
+    ap.add_argument("--register", type=Path, default=ROOT / "core" / "release_readiness_cloud_v1.json")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args(argv)
     md = erzeuge(json.loads(a.auswertung.read_text(encoding="utf-8")), json.loads(a.register.read_text(encoding="utf-8")), json.loads(a.vorgaben.read_text(encoding="utf-8")),

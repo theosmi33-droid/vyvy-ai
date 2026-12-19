@@ -76,6 +76,8 @@ def run(watch: dict, signals: dict, registry: dict, packs: dict, arch_names: set
 
     champs = {}
     for cls, roles in registry["classes"].items():
+        if roles.get("planned"):
+            continue  # a planned cloud class has no champion before the first EU GPU run
         ref = roles.get("stable") or roles.get("fallback")
         pk = packs[ref["pack"]]
         sig = lookup(signals, (champion_repo_by_class or {}).get(ref["pack"], pk.provenance.get("original") and json.loads((ROOT / pk.provenance["original"]).read_text(encoding="utf-8"))["repo"] or pk.repo))

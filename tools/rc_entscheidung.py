@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Die RC-Entscheidung über alle 17 Kriterien aus `core/release_readiness.json`: BEREIT nur, wenn jedes Kriterium VERIFIED ist, sonst GESPERRT mit dem, was je Kriterium fehlt und wer es entsperrt.
+"""Die RC-Entscheidung über alle 17 Cloud-v1-Kriterien aus `core/release_readiness_cloud_v1.json` (seit der Eigentümerentscheidung 19.12.2026; die lokalen Kriterien in `core/release_readiness.json` bleiben Historie und lassen sich mit `--register` weiter auswerten): BEREIT nur, wenn jedes Kriterium VERIFIED ist, sonst GESPERRT mit dem, was je Kriterium fehlt und wer es entsperrt.
 
     python tools/rc_entscheidung.py [--out research/reports/RC_ENTSCHEIDUNG.md]
 
@@ -27,6 +27,10 @@ def urteil(register: dict) -> tuple[str, Counter]:
     return ("BEREIT" if z.get("VERIFIED", 0) == len(register["items"]) else "GESPERRT"), z
 
 
+def nr(i: dict) -> str:
+    return str(i.get("id") or i.get("dod"))
+
+
 def erzeuge(register: dict) -> str:
     v, z = urteil(register)
     out = [f"# RC-Entscheidung (interne Release-Candidate-Entscheidung, Register-Stand {register['stand']})", "",
@@ -34,16 +38,16 @@ def erzeuge(register: dict) -> str:
            "Die Frist senkt keine Anforderung. BEREIT verlangt für jedes Kriterium VERIFIED (Nachweis in der Datei, gemessene Läufe, keine offene Lücke). Die Freigabe selbst bleibt beim Eigentümer; die unabhängige Abnahme steht aus.", "",
            "| Nr. | Kriterium | Status | Was fehlt (Register) | Wer entsperrt |", "|---|---|---|---|---|"]
     for i in register["items"]:
-        out.append(f"| {i['dod']} | {i['requirement']} | {i['status']} | {kurz(i.get('next') or i.get('gap'))} | {i.get('owner', '–')} |")
-    nur_eigentuemer = [i for i in register["items"] if i["status"] != "VERIFIED" and re.search(r"Eigentümer|Qualitätsauditor|Partneranwendung", i.get("owner", "")) and not re.search(r"Session", i.get("owner", ""))]
-    out += ["", f"Nur durch Eigentümer, Auditor oder Partneranwendung zu entsperren (keine Session-Arbeit möglich): {', '.join(str(i['dod']) for i in nur_eigentuemer) or '–'}.",
+        out.append(f"| {nr(i)} | {i['requirement']} | {i['status']} | {kurz(i.get('next') or i.get('gap'))} | {i.get('owner') or i.get('unlocks', '–')} |")
+    nur_eigentuemer = [i for i in register["items"] if i["status"] != "VERIFIED" and re.search(r"Eigentümer|Qualitätsauditor|Auditor|Partneranwendung", i.get("owner") or i.get("unlocks", "")) and not re.search(r"Session", i.get("owner") or i.get("unlocks", ""))]
+    out += ["", f"Nur durch Eigentümer, Auditor oder Partneranwendung zu entsperren (keine Session-Arbeit möglich): {', '.join(nr(i) for i in nur_eigentuemer) or '–'}.",
             f"Offene Umfänge laut Register: {len(register.get('rc_scope_open', []))} (`rc_scope_open`)."]
     return "\n".join(out) + "\n"
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--register", type=Path, default=ROOT / "core" / "release_readiness.json")
+    ap.add_argument("--register", type=Path, default=ROOT / "core" / "release_readiness_cloud_v1.json")
     ap.add_argument("--out", type=Path)
     a = ap.parse_args()
     md = erzeuge(json.loads(a.register.read_text(encoding="utf-8")))

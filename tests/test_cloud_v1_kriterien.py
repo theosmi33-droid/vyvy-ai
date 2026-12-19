@@ -36,5 +36,21 @@ def test_die_alte_historie_bleibt_unveraendert_siebzehn_punkte():
     assert len(ALT["items"]) == 17 and ALT["schema"] == 2
 
 
-def test_der_entwurf_gilt_nicht_vor_der_bestaetigung():
-    assert CLOUD["status"] == "ENTWURF"
+def test_die_kriterien_sind_in_kraft_und_tragen_die_entscheide_des_eigentuemers():
+    assert CLOUD["status"] == "IN KRAFT" and "19.12.2026" in CLOUD["bestaetigt"]
+    c08 = next(i for i in CLOUD["items"] if i["id"] == "C08")["requirement"]
+    assert "15 Sekunden" in c08 and "30 Sekunden" in c08 and CLOUD["ziele"]["C08"].startswith("P95 höchstens 15 s")
+    c15 = next(i for i in CLOUD["items"] if i["id"] == "C15")["requirement"]
+    assert "SHA-256" in c15 and "Container-Releases" in c15
+    assert "Punkt 10" in CLOUD["note"] and "entfällt" in CLOUD["note"]
+
+
+def test_registry_und_betriebsprofile_tragen_die_umstellung_ohne_die_historie_zu_verlieren():
+    reg = json.loads((ROOT / "core" / "model_registry.json").read_text(encoding="utf-8"))
+    prof = json.loads((ROOT / "core" / "operating_profiles.json").read_text(encoding="utf-8"))
+    assert reg["freeze"]["superseded"]["date"] == "2026-12-19" and reg["freeze"]["until"] == "2026-12-31" and reg["freeze"]["base"]["edge-4gb"]["main"] == "gemma-4-e2b-qat"
+    assert {"cloud-pilot", "cloud-kmu"} <= set(reg["classes"]) and reg["classes"]["cloud-pilot"]["vram_gb"] == "16-24"
+    assert prof["superseded"]["date"] == "2026-12-19" and [p["id"] for p in prof["profiles"]][0].startswith("edge-4gb/main")
+    for stufe in prof["cloud_stufen"].values():
+        assert stufe["ausgangsverkehr"] == "gesperrt" and stufe["kontext_je_nutzer"] is None  # no invented numbers before the first GPU run
+        assert "NUR der neu zugewiesene Slot" in stufe["slot_strategie"] or stufe["slot_strategie"] == "wie cloud-pilot"

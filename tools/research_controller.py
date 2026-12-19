@@ -801,17 +801,18 @@ def product_lines() -> list[str]:
         for cls, v in sorted(reg["classes"].items()):
             cand, fb, stable = v.get("candidate") or {}, v.get("fallback") or {}, v.get("stable") or {}
             parts.append(f"{cls}: candidate (main line) {cand.get('pack', 'none')}, fallback {fb.get('pack', 'none')}, stable {stable.get('pack') or 'empty (no independent acceptance yet)'}")
-        out.append(f"- Model line (core/model_registry.json, frozen until {fr.get('until', 'unknown')}; a change is the owner's decision): " + "; ".join(parts))
+        frozen = f"freeze superseded on {fr['superseded']['date']} (owner decision: EU cloud)" if fr.get("superseded") else f"frozen until {fr.get('until', 'unknown')}"
+        out.append(f"- Model line (core/model_registry.json, {frozen}; a change is the owner's decision): " + "; ".join(parts))
     except (OSError, ValueError, KeyError) as e:
         out.append(f"- Model line: core/model_registry.json unreadable ({type(e).__name__}); do not rely on any model name written elsewhere")
     try:
-        rr = json.loads((ROOT / "core" / "release_readiness.json").read_text(encoding="utf-8"))
+        rr = json.loads((ROOT / "core" / "release_readiness_cloud_v1.json").read_text(encoding="utf-8"))
         counts: dict[str, int] = {}
         for it in rr["items"]:
             counts[it["status"]] = counts.get(it["status"], 0) + 1
-        out.append(f"- Release status (core/release_readiness.json, as of {rr.get('stand', 'unknown')}): " + ", ".join(f"{n} {k}" for k, n in sorted(counts.items())) + "; no release without the owner")
+        out.append(f"- Release status (core/release_readiness_cloud_v1.json, as of {rr.get('stand', 'unknown')}): " + ", ".join(f"{n} {k}" for k, n in sorted(counts.items())) + "; no release without the owner")
     except (OSError, ValueError, KeyError) as e:
-        out.append(f"- Release status: core/release_readiness.json unreadable ({type(e).__name__})")
+        out.append(f"- Release status: core/release_readiness_cloud_v1.json unreadable ({type(e).__name__})")
     return out
 
 

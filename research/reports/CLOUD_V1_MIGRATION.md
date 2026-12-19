@@ -1,6 +1,8 @@
-# Cloud v1: Abbildung der Kriterien und Migrations-Diff (ENTWURF, nichts angewendet)
+# Cloud v1: Abbildung der Kriterien und Migrations-Diff (ANGEWENDET am 19.12.2026 nach Bestätigung des Eigentümers)
 
-Stand 19.12.2026. Grundlage: Eigentümerentscheidung 19.12.2026 (Strategiewechsel auf 100 % selbst gehosteten EU-Cloud-Dienst). Nachweisstand dieses Dokuments: **Konzipiert**. Keine Datei der Konfiguration ist geändert; `core/release_readiness.json`, `core/operating_profiles.json` und `core/model_registry.json` bleiben als Historie und als Laufzeitwahrheit unangetastet, bis der Eigentümer den Entwurf bestätigt.
+Stand 19.12.2026. Grundlage: Eigentümerentscheidung 19.12.2026 (Strategiewechsel auf 100 % selbst gehosteten EU-Cloud-Dienst), Bestätigung zu Code 0370ddf8. Nachweisstand dieses Dokuments: **Implementiert** (Konfiguration und Tests), kein GPU-Lauf. Angewendet sind: `core/release_readiness_cloud_v1.json` (in Kraft), `core/model_registry.json` (`freeze.superseded`, Klassen `cloud-pilot` und `cloud-kmu` als geplant ohne Rollen), `core/operating_profiles.json` (`superseded`, `cloud_stufen` ohne Zahlen), `tools/rc_entscheidung.py` und `tools/fortschritt_dashboard.py` (Cloud-Register als Standard), `vyvy_core/model_registry.py` (Wächter: nach `superseded` keine Freeze-Meldung, geplante Klassen ohne Rollen). Unverändert als Historie: `core/release_readiness.json`, der Bericht `research/reports/RC_ENTSCHEIDUNG_LOKAL_BIS_2026-12-19.md` und alle Messwerte der Profile.
+
+Entscheide des Eigentümers zu den offenen Punkten: Punkt 9 (gepinnte Gewichte mit SHA-256) bleibt als Unteranforderung in C15; Punkt 10 (netzisolierter Wiederaufbau) entfällt; Punkt 11 (signierte Client-Updates) entfällt, an die Stelle treten versionierte, nachvollziehbare Container-Releases in C15. C08: P95 höchstens 15 s (reguläre Büroaufgaben) und höchstens 30 s (mehrstufige Vorgänge, lange Anhänge). Erste EU-GPU-Stufe: Pilot mit 16–24 GB VRAM; die KMU-Stufe (24–48+ GB) wird im Blueprint mitgedacht. Nichts gemietet.
 
 ## 1. Abbildung der 17 bisherigen Punkte auf C01–C17
 
@@ -14,9 +16,9 @@ Stand 19.12.2026. Grundlage: Eigentümerentscheidung 19.12.2026 (Strategiewechse
 | 6 Keine SSD-Auslagerung | entfällt | Endgerätethema |
 | 7 Mandanten- und Sitzungsisolation | C10, C11 | verschärft: Cache-Isolation im Mehrbenutzerbetrieb |
 | 8 Kontrollierter Prozessabbruch | C15 | Health-Checks, Überlastschutz, Neustart im Container |
-| 9 Privates Modellarchiv | **nicht übernommen** | Eigentümerentscheid nötig, ob als Betriebsanforderung weitergeführt |
-| 10 Netzisolierter Wiederaufbau | **nicht übernommen** | Eigentümerentscheid nötig; C13 deckt nur den Ausgangsverkehr ab |
-| 11 Signierte Updates und Rollback | C15 (teilweise) | Deployment im Container; Signierung der Pakete ist Endgerätethema, Eigentümerentscheid nötig |
+| 9 Privates Modellarchiv (gepinnte Gewichte, SHA-256) | C15 (a) | Eigentümerentscheid 19.12.2026: behalten als Unteranforderung |
+| 10 Netzisolierter Wiederaufbau | entfällt | Eigentümerentscheid 19.12.2026; C13 deckt nur den Ausgangsverkehr ab |
+| 11 Signierte Updates und Rollback | C15 (b) | Eigentümerentscheid 19.12.2026: signierte Client-Updates entfallen, versionierte Container-Releases treten an die Stelle |
 | 12 Herkunfts- und Lizenznachweise | C13, C14 (teilweise) | Lizenz der Cloud-Modelle in der Shortlist; ob NOTICE-Pflichten ohne Weitergabe der Modelle an Kunden entfallen, ist rechtlich zu prüfen (nicht entschieden) |
 | 13 Windows- und Linux-Freigabe | entfällt | Windows-Paket gestoppt; Linux-Server in C15 |
 | 14 DACH-Kompetenz | C04, C05 | |
@@ -24,9 +26,9 @@ Stand 19.12.2026. Grundlage: Eigentümerentscheidung 19.12.2026 (Strategiewechse
 | 16 Unabhängige Qualitätsabnahme | C01, C17 | |
 | 17 Ende-zu-Ende-Nutzererfahrung | C16 | |
 
-Übergang: Der Bericht `research/reports/RC_ENTSCHEIDUNG.md` und das Werkzeug `tools/rc_entscheidung.py` laufen weiter gegen die alten 17 Punkte (GESPERRT, 0 VERIFIED). Ein gleiches Werkzeug für die Cloud-Datei wird erst nach Bestätigung der Kriterien gebaut.
+Übergang: `tools/rc_entscheidung.py` und der Bericht `research/reports/RC_ENTSCHEIDUNG.md` laufen jetzt gegen die Cloud-Kriterien (GESPERRT, 0 VERIFIED); der alte Bericht steht unverändert in `RC_ENTSCHEIDUNG_LOKAL_BIS_2026-12-19.md`, die alte Datei lässt sich mit `--register core/release_readiness.json` weiter auswerten.
 
-## 2. Vorschlag `core/model_registry.json` (nicht angewendet)
+## 2. `core/model_registry.json` (angewendet)
 
 - `freeze`: `until` und `decision` bleiben als Historie; neuer Schlüssel `superseded` mit Datum 19.12.2026 und Verweis auf die Eigentümerentscheidung (Text: lokale Edge-Linie nicht weiterverfolgt; E2B nur noch Referenzwert).
 - `classes`: zwei neue Klassen neben den vorhandenen, `edge-4gb` und `professional-8gb` bekommen `"status": "eingefroren, nicht weiterverfolgt"`.
@@ -39,9 +41,9 @@ Stand 19.12.2026. Grundlage: Eigentümerentscheidung 19.12.2026 (Strategiewechse
   "note": "Kandidat wird erst nach dem ersten EU-GPU-Lauf gesetzt"}
 ```
 
-Vor dem Anwenden zu prüfen und anzupassen: `tests/test_model_registry.py` (Freeze-Prüfung, Kernmodulgrenze), `tools/champion_challenger.py` (Schwellen 25 %/20 % gelten für die Edge-Linie), `vyvy_core/operating_profile.py` (`assert_unchanged`, feste Flags `--slot-save-path` und `--reasoning`).
+Angepasst wurden dabei: `tests/test_model_registry.py` (Freeze-Prüfung, Kernmodulgrenze), `tools/champion_challenger.py` (Schwellen 25 %/20 % gelten für die Edge-Linie), `vyvy_core/operating_profile.py` (`assert_unchanged`, feste Flags `--slot-save-path` und `--reasoning`).
 
-## 3. Vorschlag `core/operating_profiles.json` (nicht angewendet)
+## 3. `core/operating_profiles.json` (angewendet)
 
 - `edge-4gb`, `professional-8gb`: Feld `"status": "eingefroren (Eigentümer 19.12.2026)"`, keine Änderung an den Messwerten.
 - Neue Profile `cloud-pilot` und `cloud-kmu` mit: Serverengine auf Linux mit GPU, Kontext je Nutzer, **Slot je Mandant** (siehe Abschnitt 4), `cache_prompt` nur innerhalb eines Slots desselben Mandanten, Ausgangsverkehr gesperrt, Parallelität, Überlastgrenze. Zahlenwerte erst nach dem ersten EU-GPU-Lauf; bis dahin bleiben sie `null` (keine geschätzten Werte).

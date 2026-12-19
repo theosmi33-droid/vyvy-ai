@@ -28,7 +28,7 @@ def freeze_problems(reg: dict, today: dt.date | None = None) -> list[str]:
     """While the development freeze is active (`freeze.until`), the roles of the registry must still match the frozen base: MAIN (candidate) and FALLBACK per class as decided, no challenger. A change of the base
     is a decision of the owner: it needs the freeze entry to be changed on purpose (and DECISIONS.md to say why), never a side effect of a measurement or a market report."""
     fz = reg.get("freeze")
-    if not fz:
+    if not fz or fz.get("superseded"):  # owner decision 19.12.2026: the frozen base is void (strategy change to the EU cloud); `until` and `base` stay as history
         return []
     today = today or dt.date.today()
     if today > dt.date.fromisoformat(fz["until"]):
@@ -52,6 +52,9 @@ def validate(reg: dict, packs: dict) -> list[str]:
     """Every referenced package exists and has a file for its profile; the fallback and the stable entry are fully pinned; no package is in two roles of one class; a stable entry names its acceptance."""
     bad = []
     for cls, roles in reg["classes"].items():
+        if roles.get("planned"):  # a planned cloud class has no roles before the first EU GPU run: filling one is a decision with a measurement, not a side effect
+            bad += [f"{cls}: geplante Klasse darf noch keine Rolle {role} tragen" for role in ROLES if roles.get(role)]
+            continue
         seen: dict[tuple, str] = {}
         for role in ROLES:
             val = roles.get(role)
@@ -88,6 +91,8 @@ def profile_of(cls: str, profile: str) -> bool:
 def active(reg: dict, cls: str) -> dict:
     """What the product runs in this class: STABLE when there is one, otherwise the FALLBACK, and then `accepted` is False (development state, said in every answer)."""
     roles = reg["classes"][cls]
+    if roles.get("planned"):
+        raise ValueError(f"{cls}: geplante Cloud-Klasse ohne Rollen (erst nach dem ersten EU-GPU-Lauf)")
     if roles.get("stable"):
         return {**roles["stable"], "role": "stable", "accepted": True}
     return {**roles["fallback"], "role": "fallback", "accepted": False}

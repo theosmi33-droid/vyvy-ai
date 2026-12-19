@@ -22,7 +22,7 @@ TWO["classes"]["professional-8gb"]["challenger"] = [{"pack": "gemma-4-e4b-qat", 
 
 def test_the_registry_of_the_repository_is_valid_and_has_no_stable_entry_before_the_acceptance():
     assert mr.validate(REG, PACKS) == []
-    for cls in REG["classes"]:
+    for cls in (c for c, r in REG["classes"].items() if not r.get("planned")):
         a = mr.active(REG, cls)
         assert a["role"] == "fallback" and a["accepted"] is False and a["pack"] == "qwen3.5-4b"  # the reference runs, said unaccepted
 
@@ -92,9 +92,12 @@ def test_the_development_freeze_holds_the_frozen_base_and_a_change_of_it_is_foun
     from pathlib import Path
 
     fz = REG["freeze"]
+    assert fz["superseded"]["date"] == "2026-12-19" and mr.freeze_problems(REG, dt.date(2026, 12, 10)) == []  # owner decision 19.12.2026: the freeze is void
+    live = copy.deepcopy(REG)
+    del live["freeze"]["superseded"]  # the rule itself is still tested on the history of the entry
     assert fz["until"] == "2026-12-31" and fz["base"]["edge-4gb"] == {"main": "gemma-4-e2b-qat", "fallback": "qwen3.5-4b"} and fz["base"]["professional-8gb"]["main"] == "gemma-4-e4b-qat"
-    assert mr.freeze_problems(REG, dt.date(2026, 12, 10)) == [] and mr.validate(REG, PACKS) == []
-    changed = copy.deepcopy(REG)
+    assert mr.freeze_problems(live, dt.date(2026, 12, 10)) == [] and mr.validate(REG, PACKS) == []
+    changed = copy.deepcopy(live)
     changed["classes"]["edge-4gb"]["candidate"] = {"pack": "qwen3.5-4b", "profile": "edge-4gb"}
     changed["classes"]["professional-8gb"]["challenger"] = [{"pack": "granite-4.2-8b", "profile": "professional-8gb"}]
     changed["classes"]["professional-8gb"]["fallback"] = {"pack": "gemma-4-e2b-qat", "profile": "professional-8gb"}
@@ -120,3 +123,14 @@ def test_the_readme_names_the_registry_as_the_source_and_agrees_with_it_on_main_
         fb = REG["classes"][cls]["fallback"]
         assert PACKS[fb["pack"]].file_for(fb["profile"]).endswith(f"{fname}.gguf") and f"Qwen3.5-4B {fname}" in text  # the fallback files named in the README are the ones of the pack
 
+
+
+def test_the_planned_cloud_classes_have_no_roles_and_cannot_be_activated_before_the_first_gpu_run():
+    for cls in ("cloud-pilot", "cloud-kmu"):
+        assert REG["classes"][cls]["planned"] is True and not REG["classes"][cls].get("stable") and not REG["classes"][cls].get("candidate")
+        with pytest.raises(ValueError):
+            mr.active(REG, cls)
+    filled = copy.deepcopy(REG)
+    filled["classes"]["cloud-pilot"]["candidate"] = {"pack": "gemma-4-e4b-qat", "profile": "cloud-pilot"}
+    assert any("geplante Klasse" in m for m in mr.validate(filled, PACKS))
+    assert REG["classes"]["cloud-pilot"]["vram_gb"] == "16-24"

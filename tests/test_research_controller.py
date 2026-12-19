@@ -596,8 +596,8 @@ def test_the_restart_block_names_leases_kernels_errors_and_derives_the_product_l
     assert "boom" not in text  # a disabled task is no open error
     assert "Mission" not in text and "T-301" not in text and "Acceptance" not in text  # no typed mission or acceptance text: they go stale
     reg = json.loads((rc.ROOT / "core" / "model_registry.json").read_text(encoding="utf-8"))
-    assert all(v["candidate"]["pack"] in text and v["fallback"]["pack"] in text for v in reg["classes"].values())  # the model line is derived from the registry
-    assert "Release status (core/release_readiness.json" in text and "stop = False" in text
+    assert all(v["candidate"]["pack"] in text and v["fallback"]["pack"] in text for v in reg["classes"].values() if not v.get("planned"))  # the model line is derived from the registry
+    assert "Release status (core/release_readiness_cloud_v1.json" in text and "stop = False" in text
 
 
 def test_while_the_owner_stop_switch_is_set_the_restart_block_offers_no_next_tasks():
