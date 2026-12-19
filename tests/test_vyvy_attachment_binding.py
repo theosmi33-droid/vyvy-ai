@@ -165,3 +165,29 @@ def test_neue_sitzung_nutzt_die_kennung_weiter_aber_nichts_bleibt_im_zwischenspe
     _text(zweite, b)
     _text(zweite, b)
     assert h.loaded == [B_ID, B_ID]  # jedes Lesen holt die Datei neu, kein veralteter Stand
+
+
+def test_ein_anderer_mandant_mit_gleichen_nummern_und_anderem_inhalt_liefert_nie_dessen_text():
+    """Fremder Host (anderer Mandant) kennt dieselben Mail- und Anhangsnummern, aber andere Inhalte: die Kennung trägt den Inhaltsprüfwert, ein fremder Inhalt passt nicht, es wird nichts geliefert."""
+    h, att = _setup()
+    b = _id_of(att, B_ID)
+    fremd = Host()
+    fremd_text = {A_ID: "Menge 1 Stück zu 5,00 Euro.", B_ID: "Menge 2 Stück zu 6,00 Euro."}
+    fremd.fetch = lambda path, params: (fremd.loaded.append(int(path.rsplit("/", 1)[1])) or docx_text(fremd_text[int(path.rsplit("/", 1)[1])]))
+    daten = PartnerHttpData(fremd.transport, fremd.fetch, "t2")
+    andere = AttachmentData(daten, listing=daten.mail_attachments, fetch=daten.mail_file)
+    assert _text(andere, b) is None
+    assert not any("6,00" in (_text(andere, d) or "") and WERT[B_ID] in (_text(andere, d) or "") for d in andere.catalog(ANNA, ["m1"])["docs"])
+
+
+def test_wird_die_datei_innerhalb_der_sitzung_ersetzt_liefert_die_alte_kennung_nie_den_neuen_inhalt():
+    """Veralteter Stand: nach der Auswahl wird B beim Host durch eine andere Datei gleicher Größe ersetzt; derselbe Wrapper liest sie nicht unter der alten Kennung."""
+    h, att = _setup()
+    b = _id_of(att, B_ID)
+    assert WERT[B_ID] in _text(att, b)
+    WERT_ALT = WERT[B_ID]
+    try:
+        WERT[B_ID] = "Menge 9 Stück zu 10,00 Euro."
+        assert _text(att, b) is None
+    finally:
+        WERT[B_ID] = WERT_ALT
