@@ -103,7 +103,8 @@
     ".github/workflows/lab-probe.yml",
     ".github/workflows/lab-suite.yml",
     ".github/workflows/product-check.yml",
-    ".github/workflows/tests.yml"
+    ".github/workflows/tests.yml",
+    ".github/workflows/vyvy-adapter-ab.yml"
    ],
    "scope": "product",
    "status": "none_known",
@@ -146,7 +147,8 @@
    "version": "5.50.0",
    "where": [
     ".github/workflows/lab-probe.yml",
-    ".github/workflows/lab-suite.yml"
+    ".github/workflows/lab-suite.yml",
+    ".github/workflows/vyvy-adapter-ab.yml"
    ],
    "scope": "ci",
    "status": "findings",
@@ -231,6 +233,7 @@
     ".github/workflows/sealed-eval.yml",
     ".github/workflows/synth.yml",
     ".github/workflows/train.yml",
+    ".github/workflows/vyvy-adapter-ab.yml",
     ".github/workflows/vyvy-adapter-gguf.yml",
     ".github/workflows/vyvy-adapter-result.yml",
     ".github/workflows/vyvy-adapter-train.yml"
@@ -317,7 +320,8 @@
     ".github/workflows/lab-probe.yml",
     ".github/workflows/lab-suite.yml",
     ".github/workflows/product-check.yml",
-    ".github/workflows/tests.yml"
+    ".github/workflows/tests.yml",
+    ".github/workflows/vyvy-adapter-ab.yml"
    ],
    "scope": "product",
    "status": "none_known",
@@ -350,7 +354,8 @@
     ".github/workflows/lab-suite.yml",
     ".github/workflows/product-check.yml",
     ".github/workflows/product-check.yml",
-    ".github/workflows/tests.yml"
+    ".github/workflows/tests.yml",
+    ".github/workflows/vyvy-adapter-ab.yml"
    ],
    "scope": "product",
    "status": "findings",
@@ -463,7 +468,8 @@
     ".github/workflows/lab-probe.yml",
     ".github/workflows/lab-suite.yml",
     ".github/workflows/product-check.yml",
-    ".github/workflows/tests.yml"
+    ".github/workflows/tests.yml",
+    ".github/workflows/vyvy-adapter-ab.yml"
    ],
    "scope": "product",
    "status": "none_known",
@@ -500,7 +506,8 @@
     ".github/workflows/tests-platform.yml",
     ".github/workflows/tests-platform.yml",
     ".github/workflows/tests.yml",
-    ".github/workflows/virtual-office.yml"
+    ".github/workflows/virtual-office.yml",
+    ".github/workflows/vyvy-adapter-ab.yml"
    ],
    "scope": "product",
    "status": "findings",
@@ -646,7 +653,8 @@
     ".github/workflows/lab-probe.yml",
     ".github/workflows/lab-suite.yml",
     ".github/workflows/product-check.yml",
-    ".github/workflows/tests.yml"
+    ".github/workflows/tests.yml",
+    ".github/workflows/vyvy-adapter-ab.yml"
    ],
    "scope": "product",
    "status": "none_known",
@@ -662,7 +670,8 @@
     ".github/workflows/lab-probe.yml",
     ".github/workflows/lab-suite.yml",
     ".github/workflows/product-check.yml",
-    ".github/workflows/tests.yml"
+    ".github/workflows/tests.yml",
+    ".github/workflows/vyvy-adapter-ab.yml"
    ],
    "scope": "product",
    "status": "none_known",
@@ -713,6 +722,7 @@
     ".github/workflows/sealed-eval.yml",
     ".github/workflows/synth.yml",
     ".github/workflows/train.yml",
+    ".github/workflows/vyvy-adapter-ab.yml",
     ".github/workflows/vyvy-adapter-gguf.yml",
     ".github/workflows/vyvy-adapter-result.yml",
     ".github/workflows/vyvy-adapter-train.yml"
