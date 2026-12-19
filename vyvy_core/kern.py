@@ -1779,7 +1779,7 @@ _FRUEHER = re.compile(r"(?i)\b(?:vorher|zuvor|vorige[nrs]?|vorhin|ursprüngliche
 
 
 _BENANNT_VOR = re.compile(r"(?i)(?<![\w.,])(\d[\d.]*(?:,\d+)?)\s*(?:minuten|min\.?|stunden|std\.?|euro|eur|€|tage|stück|km|kg)\s+([A-Za-zÄÖÜäöüß]{4,})")
-_BENANNT_NACH = re.compile(r"(?i)\b([A-Za-zÄÖÜäöüß]{4,})\s+(?:war|ist|waren|sind|betrug|betrugen|dauerte|dauert|lag|lagen|von|mit)?\s*(\d[\d.]*(?:,\d+)?)\s*(?:minuten|min\.?|stunden|std\.?|euro|eur|€|tage|stück|km|kg)\b")
+_BENANNT_NACH = re.compile(r"(?i)\b([A-Za-zÄÖÜäöüß]{4,})\s+(?:war|ist|waren|sind|betrug|betrugen|beträgt|hat|hatte|dauerte|dauert|lag|lagen|von|mit)?\s*(\d[\d.]*(?:,\d+)?)\s*(?:minuten|min\.?|stunden|std\.?|euro|eur|€|tage|stück|km|kg)\b")
 
 
 def _benannte_zahlen(text: str) -> dict[str, str]:
@@ -1867,6 +1867,56 @@ def _mengenkorrektur(anfrage: str, verlauf: list, log: list, lauf: "Lauf") -> st
             f"(vorher: {eintrag[2]}). Die frühere Rechnung bleibt unverändert.")
 
 
+_EINZELPREIS = re.compile(r"(?i)(?:\bzu\s+je\b|\bzu\s+jeweils\b|\bjeweils\b|\bje\b|\bà\b|\bá\b|\bpro\s+(?:position|stück|stueck)\b\s*\w*\s*(?:zu|mit)?|\bzu\b)\s+(\d[\d.]*(?:,\d+)?)\s*(?:€|euro\b|eur\b|franken\b|chf\b|fr\.)(\s+(?:netto|brutto))?")
+_PROZENT_ZAHL = re.compile(r"(?i)(?<![\w.,])(\d{1,2}(?:,\d+)?)\s*(?:%|prozent\b)")
+_STEUERBEZUG = re.compile(r"(?i)\b(?:umsatzsteuer|mehrwertsteuer|mwst\.?|mwst|ust\.?|ust)\b")
+
+
+def _angebot_aus_text(texte: list[str]) -> tuple[int, str, str] | None:
+    """Menge, Einzelpreis netto und Steuersatz, wie die Person sie in ihren eigenen Worten nannte ("drei Positionen zu je 150 Euro netto, dazu 19 Prozent Umsatzsteuer"): nur wenn genau EINE Menge, genau EIN
+    Einzelpreis (nicht als brutto bezeichnet), genau EIN Satz und ein Bezug zur Steuer vorkommen; sonst nichts geraten. Die Quelle sind die Worte der Person, nicht der Ausdruck, den das Modell gerechnet hat."""
+    text = "\n".join(texte)
+    mengen: set[int] = set()
+    for x in reversed(texte):  # the count of the last message that names one (an earlier correction replaced the first)
+        if len(gezaehlt := {n for n, _ in _mengenangaben(x)}) == 1:
+            mengen = gezaehlt
+            break
+    preise = {(m.group(1), (m.group(2) or "").strip().lower()) for m in _EINZELPREIS.finditer(text)}
+    saetze = {m.group(1) for m in _PROZENT_ZAHL.finditer(text)}
+    if len(mengen) != 1 or len(preise) != 1 or len(saetze) != 1 or not _STEUERBEZUG.search(text):
+        return None
+    preis, marke = next(iter(preise))
+    if marke == "brutto":
+        return None
+    return next(iter(mengen)), preis.replace(".", "").replace(",", "."), next(iter(saetze))
+
+
+def _angebotskorrektur(anfrage: str, verlauf: list, log: list, lauf: "Lauf") -> str:
+    """A replaced COUNT ("Korrektur: es sind fünf Positionen") when the earlier calculation was the model's own expression (nothing recorded as factors): the program takes count, unit price and rate from the
+    person's earlier words, calculates again and keeps the earlier amounts as replaced values (suite 50486808799 v1b, v3b; 50491891749 w3b: the model added a position twice or invented 4.480 Euro)."""
+    if not _KORREKTUR.search(anfrage) or len(neue := _mengenangaben(anfrage)) != 1:
+        return ""
+    frueher = [str(m.get("content", "")) for m in verlauf if m.get("role") == "user"]
+    if (a := _angebot_aus_text(frueher)) is None or a[0] == neue[0][0]:
+        return ""
+    alt_menge, einzel, satz = a
+    try:
+        fuehre_aus("rechne", ["nettobetrag", f"{neue[0][0]} * {einzel}"], lauf)
+        netto = lauf.rechnungen["nettobetrag"]
+        erg = fuehre_aus("prozent", ["aufschlag", format(netto.normalize(), "f"), satz, "gesamtbetrag"], lauf)
+    except (ValueError, KeyError, IndexError, InvalidOperation, ArithmeticError):
+        return ""
+    if not re.search(r"=\s*[\d.,]+(?:\s*%)?\s*$", erg.strip()) or (brutto := lauf.rechnungen.get("gesamtbetrag")) is None:
+        return ""
+    cent = Decimal("0.01")
+    alt_netto = (Decimal(alt_menge) * Decimal(einzel)).quantize(cent, ROUND_HALF_UP)  # the replaced amounts from the person's words, by the program (the model's earlier expression may have been wrong)
+    alt_brutto = (alt_netto * (1 + Decimal(satz.replace(",", ".")) / 100)).quantize(cent, ROUND_HALF_UP)
+    lauf.ersetzt = {"gesamt_netto": alt_netto, "gesamt_brutto": alt_brutto}
+    fmt = lambda x: T.de_number(x.quantize(cent, ROUND_HALF_UP)) if x != x.to_integral_value() else f"{x:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")  # noqa: E731
+    return (f"Die Person ändert die Menge von {alt_menge} auf {neue[0][0]}; dieselbe Rechnung neu gerechnet: {neue[0][0]} × {T.de_number(Decimal(einzel))} = {fmt(netto)} netto; Umsatzsteuer {fmt(brutto - netto)}; {erg} "
+            f"(vorher: {alt_menge} × {T.de_number(Decimal(einzel))} = {fmt(alt_netto)} netto, brutto {fmt(alt_brutto)}). Die frühere Rechnung bleibt unverändert.")
+
+
 _UHRZEIT_ZAHL = re.compile(r"\b\d{1,2}:\d{2}(?:\s*Uhr)?\b|\b\d{1,2}\.\d{2}\s*Uhr\b|\b\d{1,2}\s*Uhr\b")  # not "01.02.2027": a dotted date stays a figure
 
 
@@ -1905,7 +1955,9 @@ def rechenkorrektur(anfrage: str, verlauf: list, lauf: "Lauf") -> str:
     log = [x for gruppe in frueher for x in gruppe]
     if not log:
         return ""
-    if not any(x[0] == "prozent" for x in log):  # no percentage calculation: a noun-bound figure replaced in the last plain calculation, else only the list of the earlier ones
+    if not any(x[0] == "prozent" for x in log):  # no percentage calculation: a replaced count of an offer, a noun-bound figure replaced in the last plain calculation, else only the list of the earlier ones
+        if _KORREKTUR.search(anfrage) and (ak := _angebotskorrektur(anfrage, verlauf, log, lauf)):
+            return ak
         if _KORREKTUR.search(anfrage) and (wk := _wertkorrektur(anfrage, verlauf, log, lauf)):
             return wk
         return "Bisherige Rechnungen dieses Gesprächs, die erste zuerst: " + "; ".join(f"{i}. {x[2]}" for i, x in enumerate(log, 1)) if _FRUEHER.search(anfrage) else ""
@@ -1923,7 +1975,7 @@ def rechenkorrektur(anfrage: str, verlauf: list, lauf: "Lauf") -> str:
             if neu_erg and re.search(r"=\s*[\d.,]+(?:\s*%)?\s*$", neu_erg.strip()):  # a result, not the tool's question back (a rate whose direction the request does not state stays with the model)
                 zeilen.append(f"Die Person ersetzt {'den Satz' if zahlen_[0][1].lower() in ('%', 'prozent') else 'den Ausgangswert'} der vorigen Rechnung durch {neu}; dieselbe Rechnung neu gerechnet: {neu_erg} (vorher: {alt}).")
                 _ersetzt_merken(lauf, [name, args, alt])
-    if not zeilen and (menge := _mengenkorrektur(anfrage, verlauf, log, lauf)):
+    if not zeilen and (menge := _mengenkorrektur(anfrage, verlauf, log, lauf) or _angebotskorrektur(anfrage, verlauf, log, lauf)):
         zeilen.append(menge)
     if _FRUEHER.search(anfrage) and not zeilen:
         zeilen.append("Bisherige Rechnungen dieses Gesprächs, die erste zuerst: " + "; ".join(f"{i}. {x[2]}" for i, x in enumerate(log, 1)))
@@ -1975,7 +2027,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
         ws = [w for w in ws if w.name not in ("rechne", "prozent")]  # three refused rechne calls, 25 s, before the answer from the findings)
         lauf.rechner = False
     if "Prüfung eines Arbeitstags" in befunde:  # the net working time of the day is worked out: the range tool would give the presence (suite 50466183503, c8: 510 instead of 480 minutes)
-        ws = [w for w in ws if w.name != "zeit"]
+        ws = [w for w in ws if w.name not in ("zeit", "datum")]  # also the calendar tool: "datum(09:10 bis 17:55): kein Datum erkannt", then no answer (suite 50491891749, w4a, w4b)
     if befunde:  # counters, votes and contract dates the program works out from the documents (owner 18.12.2026: mileage log, minutes and electricity contract failed in the head of the 2B model)
         lauf.daten += "\n" + befunde
     if pool:

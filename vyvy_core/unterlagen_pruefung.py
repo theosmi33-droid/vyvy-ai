@@ -443,7 +443,7 @@ def vertragsfristen(text: str, heute: str) -> list[str]:
 ARBEITSTAG_FRAGE = re.compile(r"(?i)\b(?:pause\w*|arbeitszeit\w*|arbeitstag\w*|gearbeitet|überstund\w*|ueberstund\w*|ruhezeit\w*|höchstarbeitszeit\w*)\b")
 _UHRZEIT = r"\d{1,2}[:.]\d{2}|\d{1,2}\s*Uhr"
 _BEREICH = re.compile(r"(?i)\b(" + _UHRZEIT + r")(?:\s*Uhr)?\s*(?:bis|–|-)\s*(" + _UHRZEIT + r")(?:\s*Uhr)?")
-_PAUSE_MIN = re.compile(r"(?i)(\d{1,3})\s*(?:min\w*)\s*(?:pause|unterbrechung)|(?:pause|unterbrechung)\w*\W{0,20}?(?:(?:war|ist|waren|betrug|dauerte|lag\s+bei|nur|etwa|genau)\W{0,5}){0,2}(\d{1,3})\s*min")
+_PAUSE_MIN = re.compile(r"(?i)(\d{1,3})\s*(?:min\w*)\s*(?:pause|unterbrechung)|(?:pause|unterbrechung)\w*\W{0,20}?(?:(?:war|ist|waren|hat|hatte|betrug|beträgt|dauerte|lag\s+bei|nur|etwa|genau)\W{0,5}){0,2}(\d{1,3})\s*min")
 _KEINE_PAUSE = re.compile(r"(?i)\b(?:keine|ohne|nie|nicht)\b\W+(?:\w+\W+){0,2}?pause|\bpause\w*\s+(?:gab\s+es\s+)?(?:nicht|keine|ausgefallen|entfiel)\b|\bhatte\s+keine\s+pause")
 
 
