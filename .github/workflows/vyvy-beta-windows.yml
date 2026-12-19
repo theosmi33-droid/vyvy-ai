@@ -39,7 +39,7 @@ jobs:
         run: |
           set -euo pipefail
           pip install -q pytest==8.3.3
-          python -m pytest -q -rs tests/test_windows_start.py tests/test_win_job.py 2>&1 | tail -25 | tee -a "$GITHUB_STEP_SUMMARY"
+          python -m pytest -q -rs tests/test_windows_start.py tests/test_win_job.py tests/test_windows_messung.py 2>&1 | tail -25 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Runtime commit of the profile and its source
         id: pin
         run: |
@@ -109,6 +109,12 @@ jobs:
           sys.exit(1 if 'llama-server.exe' in out else 0)
           "
           tail -20 C:/work/vydata/logs/server.log | tee dist/server-selbsttest.log
+      - name: Measurement script of the package with the small model (proves it runs on Windows; the figures are runner values, not the target hardware)
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          dist/Vyvy-Beta/python/python.exe tools/win_beta_selbsttest.py --messung --bundle dist/Vyvy-Beta --model C:/work/model/granite-4.0-350m-Q4_K_M.gguf --data C:/work/vymess --out dist/messtest.json 2>&1 | tail -20 | tee -a "$GITHUB_STEP_SUMMARY"
+          test -f dist/Vyvy-Beta/"Vyvy messen.bat"
       - name: Real frozen Edge model from the private archive (read only) through the first-install path of the package, then the full end-to-end test with the unchanged operating profile
         if: ${{ inputs.echtmodell }}
         timeout-minutes: 75
@@ -172,6 +178,7 @@ jobs:
             dist/Vyvy-Beta-*-Windows.zip
             dist/bundle-report.json
             dist/selbsttest.json
+            dist/messtest.json
             dist/echttest.json
             dist/echt-doppelklick.txt
             dist/echt-server.log

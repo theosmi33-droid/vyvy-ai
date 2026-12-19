@@ -29,6 +29,7 @@ def main() -> int:
     ap.add_argument("--data", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--echtmodell", action="store_true")
+    ap.add_argument("--messung", action="store_true", help="statt des Selbsttests das Messskript des Pakets (Tempo, Speicher) mit einer Wiederholung laufen lassen; belegt, dass es unter Windows läuft, nicht die Zahlen der Zielhardware")
     a = ap.parse_args()
     from vyvy_core import windows_start as ws
 
@@ -48,6 +49,14 @@ def main() -> int:
         fremd = "VERBINDUNG ERLAUBT"
     except OSError as e:
         fremd = f"gesperrt: {e}"[:160]
+    if a.messung:
+        from vyvy_core import windows_messung as wm
+
+        b = wm.messen(profil, server, modell, Path(a.data), wiederholungen=1, warte_s=900, schreibe=lambda z: print(z, flush=True))
+        b["lesbar"] = wm.lesbar(b) if b.get("ok") else b.get("meldung")
+        Path(a.out).write_text(json.dumps(b, ensure_ascii=False, indent=1), encoding="utf-8")
+        print(b["lesbar"])
+        return 0 if b.get("ok") and b.get("server_beendet") else 1
     befund = ws.pruefen(profil, server, modell, Path(a.data), warte_s=900, schreibe=lambda z: print(z, flush=True))
     befund.update(fremde_verbindung=fremd, python=sys.version.split()[0], betriebsart="echtmodell" if a.echtmodell else "testmodell", banner_ok="ENTWICKLUNGSVERSION" in ws.BANNER)
     Path(a.out).write_text(json.dumps(befund, ensure_ascii=False, indent=1), encoding="utf-8")

@@ -66,7 +66,7 @@ class H(http.server.BaseHTTPRequestHandler):
             self.send_response(500)
             self.end_headers()
             return
-        body = ('{"choices":[{"message":{"content":%s},"finish_reason":"stop"}],"usage":{"completion_tokens":3,"prompt_tokens":5}}' % ('""' if how == "leer" else '"Paris."')).encode()
+        body = ('{"choices":[{"message":{"content":%s},"finish_reason":"stop"}],"usage":{"completion_tokens":3,"prompt_tokens":5},"timings":{"prompt_n":5,"prompt_per_second":120.5,"predicted_n":3,"predicted_per_second":14.2}}' % ('""' if how == "leer" else '"Paris."')).encode()
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
         self.end_headers()

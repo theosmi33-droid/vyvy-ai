@@ -41,6 +41,19 @@ STARTDATEI = (
     "exit /b %RC%\r\n"
 )
 
+MESSDATEI = (
+    "@echo off\r\n"
+    "setlocal\r\n"
+    "chcp 65001 >nul\r\n"
+    "set PYTHONUTF8=1\r\n"
+    "set PYTHONIOENCODING=utf-8\r\n"
+    "title VYVY - Messung\r\n"
+    'cd /d "%~dp0"\r\n'
+    '"%~dp0python\\python.exe" -m vyvy_core.windows_messung %*\r\n'
+    "echo.\r\n"
+    "pause\r\n"
+)
+
 LIES_MICH = """VYVY – Entwicklungsversion (persönliche Beta), Version {version}
 
 Das ist ein Entwicklungsstand für Ihren eigenen Rechner. Er ist nicht freigegeben und nicht veröffentlicht.
@@ -50,6 +63,11 @@ Ressourcenprüfung, Schutz des Modellprozesses) sind aktiv. Antworten bitte imme
 STARTEN
   Doppelklick auf „Vyvy starten.bat“. Es öffnet sich ein Fenster. Fragen eingeben, Eingabetaste drücken.
   Eine leere Zeile oder das Schließen des Fensters beendet VYVY und den Modellprozess.
+
+MESSEN (Tempo und Speicher dieses Rechners)
+  Doppelklick auf „Vyvy messen.bat“. Es lädt das Modell, stellt einige feste, erfundene Aufgaben und schreibt Ergebnis und Zusammenfassung
+  in den Ordner „%LOCALAPPDATA%\\VYVY\\messung“ (Dateien „messung-…​.txt“ und „.json“). Dauer etwa 5 bis 10 Minuten; währenddessen den Rechner
+  möglichst nichts anderes tun lassen. Nichts wird gesendet; die Dateien können Sie selbst weitergeben.
 
 ERSTER START (einmalig)
   Die Modelldatei (2,4 GB) liegt nicht im Paket, sondern in Ihrem privaten Archiv. Beim ersten Start fragt VYVY:
@@ -112,6 +130,7 @@ def bauen(a: argparse.Namespace) -> dict:
     server = wurzel / "llama" / "llama-server.exe"
     shutil.copy2(a.server, server)
     (wurzel / "Vyvy starten.bat").write_bytes(STARTDATEI.encode("ascii"))
+    (wurzel / "Vyvy messen.bat").write_bytes(MESSDATEI.encode("ascii"))
     (wurzel / "LIES MICH.txt").write_text(LIES_MICH.replace("{version}", BETA_VERSION).replace("\n", "\r\n"), encoding="utf-8-sig")
     info = {
         "name": "VYVY Entwicklungsversion (persönliche Beta)",
