@@ -1805,6 +1805,9 @@ def _mengenkorrektur(anfrage: str, verlauf: list, log: list, lauf: "Lauf") -> st
             f"(vorher: {eintrag[2]}). Die frühere Rechnung bleibt unverändert.")
 
 
+_UHRZEIT_ZAHL = re.compile(r"\b\d{1,2}:\d{2}(?:\s*Uhr)?\b|\b\d{1,2}\.\d{2}\s*Uhr\b|\b\d{1,2}\s*Uhr\b")  # not "01.02.2027": a dotted date stays a figure
+
+
 def _satz_der_rechnung(x: list) -> str:
     """The rate of a tax calculation of the log (percentage tool: the third argument; expression: the figure after "1 +")."""
     return str(x[1][2]) if x[0] == "prozent" else (re.search(r"1\s*\+\s*(\d*\.?\d+)", str(x[1][1])) or [None, ""])[1]
@@ -1906,7 +1909,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
         zusatz = [*([f"Aufgabe der Person (vorgegeben): {DIAGNOSE['absicht']}"] if DIAGNOSE.get("absicht") else []), *A.rechtsquellen_nach_id(DIAGNOSE.get("rechtsquellen", [])), *DIAGNOSE.get("fakten", [])]
         befunde = "\n".join(x for x in (befunde, *zusatz) if x)
     lauf.befunde = befunde
-    if befunde and not T.arith_intent(anfrage):  # the program has the result already and the request carries no calculation of its own: no calculator in this run (live 18.12.2026, contract:
+    if befunde and not T.arith_intent(_UHRZEIT_ZAHL.sub(" ", anfrage)):  # a time of day is no figure to calculate with (suite 50468059522, c8a: rechne(Arbeitszeit | 08:15 | 16:45), then refused); the program has the result already and the request carries no calculation of its own: no calculator in this run (live 18.12.2026, contract:
         ws = [w for w in ws if w.name not in ("rechne", "prozent")]  # three refused rechne calls, 25 s, before the answer from the findings)
         lauf.rechner = False
     if "Prüfung eines Arbeitstags" in befunde:  # the net working time of the day is worked out: the range tool would give the presence (suite 50466183503, c8: 510 instead of 480 minutes)
