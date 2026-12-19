@@ -141,7 +141,7 @@ def szenarien(server: LlamaServer, waves: int, warte_s: float = 1.0, lang_marker
     lang = SlotChat(broker, owner_key("L1", "s1"))
     ask(lang, "Kurze Frage.")
     lang_slot = broker.slot_of(owner_key("L1", "s1"))
-    erased_before = list(broker.erased)
+    list(broker.erased)
     res3: dict = {}
 
     def long_answer():
@@ -156,7 +156,7 @@ def szenarien(server: LlamaServer, waves: int, warte_s: float = 1.0, lang_marker
     errors = []
     cut = []
     running_at_assignment = t.is_alive()
-    for k in ("N1", "N2"):  # two more sessions: one takes the free slot, the next must wait or evict an idle one, never the running one
+    for k in (f"N{i}" for i in range(broker.status()["slots"])):  # as many more sessions as there are slots: the free slots fill up, the last one must evict an idle owner, never the running one
         n_before = len(broker.erased)
         try:
             ask(SlotChat(broker, owner_key(k, "s1")), "Hallo.", n=8)

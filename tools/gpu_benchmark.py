@@ -21,7 +21,6 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import statistics
 import subprocess
 import sys
 import threading
@@ -155,11 +154,11 @@ def dauerlauf(url: str, minuten: float, streams: int, max_tokens: int) -> dict:
     return {"minuten": minuten, "sitzungen": streams, "anfragen": zaehler["anfragen"], "fehler": len(fehler), "fehlerbeispiele": fehler[:3], "fremde_codewoerter": len(fremd), "vram": v, "vram_anstieg_mb": anstieg}
 
 
-def qualitaet(url: str, saetze: list[str], klasse: str, meta: str, out_dir: Path) -> dict:
+def qualitaet(url: str, saetze: list[str], klasse: str, meta: str, out_dir: Path, ids: list[str] | None = None) -> dict:
     res = {}
     for satz in saetze:
         datei = out_dir / f"qualitaet-{satz}.json"
-        cmd = [sys.executable, str(ROOT / "tools" / "cloud_lab.py"), "suite", "--extern", url, "--extern-meta", meta, "--class", klasse, "--weg", "S", "--satz", satz, "--out", str(datei)]
+        cmd = [sys.executable, str(ROOT / "tools" / "cloud_lab.py"), "suite", "--extern", url, "--extern-meta", meta, "--class", klasse, "--weg", "S", "--satz", satz, "--out", str(datei), *(["--ids", *ids] if ids else [])]
         p = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
         if p.returncode != 0 or not datei.exists():
             res[satz] = {"fehler": (p.stderr or p.stdout)[-300:]}
@@ -197,6 +196,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--mandanten", action="store_true")
     p.add_argument("--qualitaet", default="")
     p.add_argument("--klasse", default="professional")
+    p.add_argument("--ids", default="", help="nur diese Aufgaben der Sätze (Leerzeichen getrennt); nur für den Probelauf des Ablaufs")
     p.add_argument("--meta", default="{}", help="JSON: Modell, SHA-256, Serverflags, GPU (steht in jedem Ergebnis)")
     a = p.parse_args(argv)
     sp = VramSpitze()
@@ -211,7 +211,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.dauer_min > 0:
         erg["dauerlauf"] = dauerlauf(a.url, a.dauer_min, a.parallel, a.max_tokens)
     if a.qualitaet:
-        erg["qualitaet"] = qualitaet(a.url, a.qualitaet.split(","), a.klasse, a.meta, a.out.parent)
+        erg["qualitaet"] = qualitaet(a.url, a.qualitaet.split(","), a.klasse, a.meta, a.out.parent, a.ids.split() or None)
     sp.stop_.set()
     erg["vram"] = sp.ergebnis()
     erg["urteil"] = urteil(erg, a.parallel)

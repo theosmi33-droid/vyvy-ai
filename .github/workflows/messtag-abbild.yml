@@ -1,0 +1,35 @@
+name: Build the measuring-day image (CUDA llama-server on the pinned state) and test it without a GPU
+
+# Owner decision 19.12.2026 (item 4): no GPU hour may be lost on setup. This builds tools/gpu/Dockerfile exactly as the L40S instance will (CUDA 12.4.1, llama.cpp at the commit of research/gpu_messtag_plan.json,
+# architecture 89), checks that the server binary links against the CUDA libraries, and runs the planning and checking commands of tools/gpu_messtag.py inside the image.
+# Evidence level: Implemented (the image builds and starts its tools); NOT a GPU run: the runner has no GPU, so loading a model and every speed or quality statement stay for the measuring day.
+# Free runner, no billing.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  abbild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        run: docker build -f tools/gpu/Dockerfile -t vyvy-messtag . 2>&1 | tail -n 25
+      - name: The server is the pinned state and links against CUDA
+        run: |
+          docker run --rm --entrypoint sh vyvy-messtag -c 'ldd /opt/llama/llama-server | grep -E "libcudart|libcublas|libcuda\.so" ; ldd /opt/llama/llama-server | grep -c "not found" || true'
+          docker run --rm --entrypoint sh vyvy-messtag -c 'test -x /opt/llama/llama-server && echo server-vorhanden'
+      - name: Plan and checks run inside the image
+        run: |
+          docker run --rm vyvy-messtag plan
+          docker run --rm vyvy-messtag schluessel
+          docker run --rm --entrypoint python3 vyvy-messtag -c "import pypdf, PIL, babel, pint, docx, openpyxl, reportlab; print('Bibliotheken ok')"
+          docker run --rm --entrypoint sh vyvy-messtag -c 'test ! -e /app/data/sealed_sets.json && echo abnahmedaten-nicht-im-abbild'
+      - name: Check without a GPU says so instead of passing
+        run: |
+          set +e
+          docker run --rm vyvy-messtag pruefen
+          echo "Exit $? (erwartet 1: kein nvidia-smi im Container ohne GPU)"

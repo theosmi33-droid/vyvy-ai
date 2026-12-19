@@ -21,7 +21,7 @@ CANARY = re.compile(r"KANARI-[A-Za-z0-9]+")
 
 
 class SlotServer:
-    def __init__(self, slots: int = 2, leak: bool = False, no_erase: bool = False, lang_s: float = 0.6, token_s: float = 0.0, stream_words: bool = False) -> None:
+    def __init__(self, slots: int = 2, leak: bool = False, no_erase: bool = False, lang_s: float = 0.6, token_s: float = 0.0, stream_words: bool = False, port: int = 0) -> None:
         self.n, self.leak, self.no_erase, self.lang_s, self.token_s, self.stream_words = slots, leak, no_erase, lang_s, token_s, stream_words
         self.state = {i: "" for i in range(slots)}
         self.running: dict[int, dict] = {}
@@ -116,7 +116,7 @@ class SlotServer:
                 self._send(200, {"choices": [{"message": {"content": answer}, "finish_reason": "stop"}], "usage": {"completion_tokens": 3, "prompt_tokens": len(prompt)},
                                  "timings": {"cache_n": cache_n, "prompt_n": len(prompt) - cache_n, "predicted_n": 3}})
 
-        self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.httpd = ThreadingHTTPServer(("127.0.0.1", port), H)
         self.port = self.httpd.server_address[1]
         self.url = f"http://127.0.0.1:{self.port}"
         self.thread = threading.Thread(target=self.httpd.serve_forever, daemon=True)

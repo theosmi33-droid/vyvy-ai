@@ -5560,6 +5560,48 @@
    "recommendation": "keep",
    "reason": "Evidence for the cloud criteria C10 and C11 (tenant, session and cache isolation); new 19.12.2026",
    "way_back": "-"
+  },
+  {
+   "file": "messtag-abbild.yml",
+   "name": "Build the measuring-day image (CUDA llama-server on the pinned state) and test it without a GPU",
+   "purpose": "Owner decision 19.12.2026: no GPU hour lost on setup. Builds tools/gpu/Dockerfile like the L40S instance will and runs the planning and checking commands of tools/gpu_messtag.py inside the image (no GPU, no model).",
+   "repo_map_state": "Messlauf",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": false,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "tools": [
+     "tools/gpu_messtag.py",
+     "tools/gpu/Dockerfile"
+    ],
+    "docs": [
+     "docs/REPO_MAP.md",
+     "research/workflow_inventory.json"
+    ]
+   },
+   "artifacts": {
+    "produced": [],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [
+    "huggingface"
+   ],
+   "github": {
+    "last_run": null,
+    "active_now": 0
+   },
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "Evidence for the cloud criteria C10 and C11 (tenant, session and cache isolation); new 19.12.2026",
+   "way_back": "-"
   }
  ]
 }
