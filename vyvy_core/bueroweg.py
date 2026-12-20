@@ -25,7 +25,8 @@ from . import tools as T
 DATEINAME = re.compile(r"[\w][\w .()-]{0,78}")
 ENDUNGEN = {"docx": ".docx", "xlsx": ".xlsx", "pdf": ".pdf", "xml": ".xml"}
 MAX_BYTES = 10 * 1024 * 1024
-MAX_DATEIEN = 20
+MAX_DATEIEN = 20  # per conversation: uploads AND files the orders write
+MAX_GESAMT = 30 * 1024 * 1024  # all files of one conversation together; one upload is at most MAX_BYTES, one order may not push the folder beyond this
 MAX_TEXT = 6000
 _ZELLE = re.compile(r"[A-Z]{1,3}[1-9]\d{0,6}")
 MAX_ENTPACKT = 100 * 1024 * 1024  # a Word or Excel file is a zip: its content may not grow beyond this (zip bomb)
@@ -275,6 +276,18 @@ def liste(ordner: Path) -> list[str]:
     return sorted(f.name for f in ordner.iterdir() if f.is_file()) if ordner.is_dir() else []
 
 
+def belegt(ordner: Path) -> int:
+    return sum(f.stat().st_size for f in ordner.iterdir() if f.is_file()) if ordner.is_dir() else 0
+
+
+def pruefe_platz(ordner: Path, zusatz: int) -> None:
+    """A new file needs room: not more than MAX_DATEIEN files and not more than MAX_GESAMT bytes in the folder of one conversation (uploads and results count alike)."""
+    if len(liste(ordner)) >= MAX_DATEIEN:
+        raise ValueError(f"Mehr als {MAX_DATEIEN} Dateien je Gespräch sind nicht möglich")
+    if belegt(ordner) + zusatz > MAX_GESAMT:
+        raise ValueError(f"Die Dateien dieses Gesprächs dürfen zusammen höchstens {MAX_GESAMT // (1024 * 1024)} MB groß sein; bitte nicht mehr benötigte Dateien weglassen oder ein neues Gespräch beginnen")
+
+
 _MAGIE = {"docx": b"PK", "xlsx": b"PK", "pdf": b"%PDF", "xml": b"<"}
 
 
@@ -287,8 +300,7 @@ def speichere(ordner: Path, name: str, inhalt: bytes) -> str:
         raise ValueError(f"Die Datei ist leer oder größer als {MAX_BYTES // (1024 * 1024)} MB")
     if not inhalt.lstrip(b"\xef\xbb\xbf \r\n\t").startswith(_MAGIE[art]):
         raise ValueError("Der Inhalt passt nicht zur Endung der Datei")
-    if len(liste(ordner)) >= MAX_DATEIEN:
-        raise ValueError(f"Mehr als {MAX_DATEIEN} Dateien je Gespräch sind nicht möglich")
+    pruefe_platz(ordner, len(inhalt))
     ordner.mkdir(parents=True, exist_ok=True)
     p = _pfad(ordner, name, vorhanden=False)
     p.write_bytes(inhalt)
@@ -390,7 +402,14 @@ def fuehre_aus(auftrag: BaseModel, ordner: Path) -> Ergebnis:
     try:
         if art and quelle:
             _pruefe_datei(_pfad(ordner, quelle, True), art)
-        return _ausfuehren(auftrag, ordner)
+        if getattr(auftrag, "ziel", None):  # an order that writes a new file: room first, then a check that the result did not push the folder over the limit
+            pruefe_platz(ordner, _pfad(ordner, quelle, True).stat().st_size if quelle else 0)
+        erg = _ausfuehren(auftrag, ordner)
+        if erg.dateien and belegt(ordner) > MAX_GESAMT:
+            for n in erg.dateien:
+                _pfad(ordner, n, True).unlink(missing_ok=True)
+            raise ValueError(f"Das Ergebnis würde die Dateien dieses Gesprächs über {MAX_GESAMT // (1024 * 1024)} MB bringen; es wurde nicht gespeichert")
+        return erg
     except (LookupError, ValueError) as e:
         if type(e).__name__ == "EbInterfaceError":
             raise ValueError(f"Die Datei „{quelle}“ ist eine ältere ebInterface-Rechnung (vor Fassung 5.0); diese Fassung lese ich nicht. Gelesen werden ebInterface 5.0, 6.0 und 6.1, XRechnung und ZUGFeRD (CII) sowie XRechnung (UBL)") from None

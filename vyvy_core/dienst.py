@@ -9,7 +9,7 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   POST /v1/antwort            {"frage": "...", "auswahl": "..."} mit Kopf X-Vyvy-Sitzung; Antwort {"text", "status", ...}
   GET  /v1/datei/<name>       eine Datei der Sitzung (hochgeladen oder erzeugt; nur diese Sitzung)
   GET  /v1/dateien            die Dateien der Sitzung: {"dateien": [{"name", "groesse"}]}
-  POST /v1/hochladen          eine Bürodatei (.docx .xlsx .pdf .xml) als Rohinhalt, Name im Kopf X-Vyvy-Dateiname (prozentkodiert), höchstens 10 MB, 20 Dateien je Sitzung
+  POST /v1/hochladen          eine Bürodatei (.docx .xlsx .pdf .xml) als Rohinhalt, Name im Kopf X-Vyvy-Dateiname (prozentkodiert), höchstens 10 MB, 20 Dateien und 30 MB je Sitzung (Uploads und Ergebnisse zusammen), 120 MB insgesamt (sonst 507)
   POST /v1/buero              ein Auftrag nach vyvy_core/bueroweg.py (Word, Excel, PDF, E-Rechnung lesen oder in einer NEUEN Datei ändern), ohne Modell; Antwort {"text", "dateien", "werte"}
   DELETE /v1/sitzung          beendet die Sitzung und löscht ihren Slot
 
@@ -51,6 +51,8 @@ from .slot_broker import Overloaded, SlotBroker, flags_missing
 SEITE = Path(__file__).resolve().parent / "web" / "index.html"
 MAX_BODY = 64 * 1024
 MAX_FRAGE = 4000
+SPEICHER_MAX = 120 * 1024 * 1024  # all office files of all conversations together: the volatile memory of the container (/run/vyvy, 256 MB in service-check.yml) also holds logs and data
+SPEICHER_VOLL = "Der Speicher des Dienstes für Dateien ist voll. Bitte später noch einmal versuchen oder ein Gespräch beenden."
 MAX_AUSWAHL = 20000
 DATEINAME = re.compile(r"[\w][\w .()-]{0,78}")
 SITZUNG_KOPF = "X-Vyvy-Sitzung"
@@ -96,8 +98,9 @@ class _MerkeUeberlast:
 
 class Dienst:
     def __init__(self, server: LlamaServer, daten: Path, *, mandant: str = "live", max_sitzungen: int = 50, warten_s: float = 8.0, frist_s: float = 120.0, rate_je_minute: float = 20.0,
-                 stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic) -> None:
+                 stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX) -> None:
         self.server, self.daten, self.mandant, self.frist_s, self.token = server, Path(daten), mandant, frist_s, token
+        self.speicher_max = speicher_max
         try:
             self.broker = SlotBroker(server, slots=slots, wait_s=warten_s)
         except ValueError as e:
@@ -198,13 +201,21 @@ class Dienst:
         ordner = self.daten / "dateien" / sitzung
         return [{"name": n, "groesse": (ordner / n).stat().st_size} for n in BW.liste(ordner)]
 
+    def _belegt_alle(self) -> int:
+        wurzel = self.daten / "dateien"
+        return sum(BW.belegt(o) for o in wurzel.iterdir() if o.is_dir()) if wurzel.is_dir() else 0
+
     def hochladen(self, sitzung: str, name: str, inhalt: bytes) -> tuple[int, dict]:
         if not self.kenne(sitzung):
             return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
+        if self._belegt_alle() + len(inhalt) > self.speicher_max:
+            return 507, {"fehler": SPEICHER_VOLL}
         try:
             gespeichert = BW.speichere(self.daten / "dateien" / sitzung, name, inhalt)
         except ValueError as e:
             return 422, {"fehler": str(e)}
+        except OSError:  # the volatile memory of the service is full: one sentence, no path
+            return 507, {"fehler": SPEICHER_VOLL}
         return 200, {"name": gespeichert, "groesse": len(inhalt)}
 
     def buero(self, sitzung: str, doc: dict) -> tuple[int, dict]:
@@ -216,10 +227,14 @@ class Dienst:
         ordner = self.daten / "dateien" / sitzung
         try:
             auftrag = BW.pruefe(doc)
+            if getattr(auftrag, "ziel", None) and self._belegt_alle() > self.speicher_max - BW.MAX_BYTES:  # a result can be as large as one upload
+                return 507, {"fehler": SPEICHER_VOLL}
             ordner.mkdir(parents=True, exist_ok=True)  # a new file (a built e-invoice) needs no upload before
             erg = BW.fuehre_aus(auftrag, ordner)
         except BW.ValidationError as e:
             return 400, {"fehler": BW.fehlertext(e)}
+        except OSError:
+            return 507, {"fehler": SPEICHER_VOLL}
         except LookupError as e:
             return 404, {"fehler": str(e.args[0]) if e.args else "Nicht gefunden"}
         except ValueError as e:
