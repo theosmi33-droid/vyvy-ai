@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import subprocess
 import sys
@@ -157,14 +158,16 @@ def dauerlauf(url: str, minuten: float, streams: int, max_tokens: int) -> dict:
 WEGE_EXTERN = ("S", "R", "N")  # S: Produktkern mit allen Haken, R: rohes Modell ohne Kern, N: Kern mit dem nativen Funktionsaufruf des Modells; O gibt es am externen Server nicht
 
 
-def qualitaet(url: str, saetze: list[str], klasse: str, meta: str, out_dir: Path, ids: list[str] | None = None, weg: str = "S") -> dict:
+def qualitaet(url: str, saetze: list[str], klasse: str, meta: str, out_dir: Path, ids: list[str] | None = None, weg: str = "S", wiederholung: int = 1) -> dict:
     if weg not in WEGE_EXTERN:
         raise ValueError(f"Weg {weg}: erlaubt sind {', '.join(WEGE_EXTERN)}")
     res = {}
     for satz in saetze:
         datei = out_dir / (f"qualitaet-{satz}.json" if weg == "S" else f"qualitaet-{satz}-{weg}.json")
+        if wiederholung > 1:  # derselbe Satz, derselbe Server noch einmal: eigene Datei, die erste bleibt unverändert
+            datei = datei.with_name(datei.stem + f"-w{wiederholung}.json")
         cmd = [sys.executable, str(ROOT / "tools" / "cloud_lab.py"), "suite", "--extern", url, "--extern-meta", meta, "--class", klasse, "--weg", weg, "--satz", satz, "--out", str(datei), *(["--ids", *ids] if ids else [])]
-        p = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
+        p = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, env={**os.environ, "VYVY_WIEDERHOLUNG": str(wiederholung)})
         if p.returncode != 0 or not datei.exists():
             res[satz] = {"fehler": (p.stderr or p.stdout)[-300:]}
             continue

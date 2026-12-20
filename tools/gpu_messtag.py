@@ -39,10 +39,23 @@ def lade_plan(pfad: Path = PLAN) -> dict:
 
 
 def modell(plan: dict, key: str) -> dict:
-    for m in plan["reihenfolge"]:
+    """Die Modelle des Messtags und die zusätzlichen der kostenlosen Kaggle-Messung (`zusatz_kaggle`, nicht Teil der Zeit- und Kostenrechnung des Messtags)."""
+    alle = [*plan["reihenfolge"], *plan.get("zusatz_kaggle", [])]
+    for m in alle:
         if m["key"] == key:
             return m
-    raise SystemExit(f"Unbekanntes Modell {key!r}; erlaubt: {', '.join(m['key'] for m in plan['reihenfolge'])}")
+    raise SystemExit(f"Unbekanntes Modell {key!r}; erlaubt: {', '.join(m['key'] for m in alle)}")
+
+
+def wiederholungen_lesen(text: str) -> dict[str, int]:
+    """„auswahl=2,kontrolle=3“ → {"auswahl": 2, "kontrolle": 3}: so oft läuft der Satz am selben Server (mindestens 1)."""
+    out = {}
+    for teil in filter(None, (t.strip() for t in (text or "").split(","))):
+        satz, _, n = teil.partition("=")
+        if not satz or not n.isdigit() or int(n) < 1:
+            raise SystemExit(f"--wiederholungen: „{teil}“ ist nicht von der Form satz=Anzahl")
+        out[satz] = int(n)
+    return out
 
 
 def sha256_datei(p: Path) -> str:
@@ -235,8 +248,10 @@ def cmd_qualitaet(a, plan: dict) -> int:
     meta = json.dumps({"modell": m["original"], "datei": m["datei"], "sha256": m["sha256"], "revision": m["revision"], "gpu": a.gpu, "umgebung": a.umgebung, "nachweisstand": NACHWEIS[a.umgebung],
                        "server_commit": plan["server"]["commit"], "flags": plan["pflicht_flags"]})
     wege = [w for w in a.wege.split(",") if w]
+    wdh = wiederholungen_lesen(a.wiederholungen)
     erg: dict = {}
     weitere: dict = {}
+    wiederholt: dict = {}
 
     def tun(url: str) -> None:  # ein Server, alle Wege nacheinander: das Modell wird nur einmal geladen
         for i, weg in enumerate(wege):
@@ -245,12 +260,17 @@ def cmd_qualitaet(a, plan: dict) -> int:
                 erg.update(r)
             else:
                 weitere[weg] = {"saetze": r, "gesamt": {"bestanden": sum(v.get("bestanden", 0) for v in r.values()), "von": sum(v.get("von", 0) for v in r.values())}}
+        for satz, n in wdh.items():  # derselbe Server, dasselbe Modell: der Satz noch einmal, um die Streuung zu messen (die erste Fassung bleibt die gezählte)
+            for weg in wege:
+                for k in range(2, n + 1):
+                    r = gpu_benchmark.qualitaet(url, [satz], "professional", meta, out, a.ids.split() or None, weg, k)
+                    wiederholt.setdefault(weg, {}).setdefault(satz, []).append(r.get(satz, {}))
 
     zeiten = mit_server(plan, m, a, tun)
     basis = plan.get("vergleichsbasis_e2b", {}).get("saetze", {})
     gesamt = [sum(v.get("bestanden", 0) for v in erg.values()), sum(v.get("von", 0) for v in erg.values())]
     doc = {"modell": m["key"], "umgebung": a.umgebung, "gpu": a.gpu, "nachweisstand": NACHWEIS[a.umgebung], "weg": wege[0], "saetze": erg, "gesamt": {"bestanden": gesamt[0], "von": gesamt[1]}, **({"weitere_wege": weitere} if weitere else {}),
-           "vergleichsbasis_e2b": plan.get("vergleichsbasis_e2b"), **zeiten}
+           **({"wiederholungen": wiederholt} if wiederholt else {}), "vergleichsbasis_e2b": plan.get("vergleichsbasis_e2b"), **zeiten}
     (out / "qualitaet.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for s, v in erg.items():
         b = basis.get(s)
@@ -368,6 +388,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("schluessel")
     s.add_argument("--umgebung", choices=sorted(NACHWEIS), default="eu-gpu")
     s.add_argument("--wege", default="S", help="Komma getrennt, der erste ist der Hauptweg: S Produktkern (Standard), R rohes Modell, N nativer Funktionsaufruf")
+    s.add_argument("--wiederholungen", default="", help="Sätze, die am selben Server mehrfach laufen, etwa auswahl=2 (Streuungstest)")
     sub.add_parser("waehle")
     s = sub.add_parser("dauerlauf")
     s.add_argument("schluessel")

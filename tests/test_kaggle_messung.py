@@ -106,3 +106,28 @@ def test_der_bericht_stellt_die_wege_desselben_modells_nebeneinander():
     assert "| S | 24/28 | paare 24/28 |" in text and "| R | 10/28 | paare 10/28 |" in text and "| N | 22/28 |" in text
     assert text.index("| Weg | Ergebnis |") < text.index("Grenzen:")
     assert "Weg |" not in mq.bericht({**doc, "weitere_wege": {}}, "a" * 40)
+
+
+def test_die_serie_liest_modelle_saetze_und_wiederholungen_oder_nimmt_das_eine_modell():
+    assert mq.serie_lesen("", "paare,auswahl", "qwen35-9b") == [{"modell": "qwen35-9b", "saetze": "paare,auswahl", "wiederholungen": ""}]
+    s = mq.serie_lesen("qwen35-9b=auswahl,kontrolle|auswahl=2; qwen35-35b-a3b=kontrolle;", "x", "y")
+    assert s == [{"modell": "qwen35-9b", "saetze": "auswahl,kontrolle", "wiederholungen": "auswahl=2"}, {"modell": "qwen35-35b-a3b", "saetze": "kontrolle", "wiederholungen": ""}]
+    with pytest.raises(SystemExit):
+        mq.serie_lesen("qwen35-9b", "x", "y")
+
+
+def test_der_fallback_4b_ist_ein_zusatzmodell_und_stimmt_mit_dem_live_start_ueberein():
+    live = json.loads((Path(__file__).resolve().parents[1] / "core" / "live_start.json").read_text(encoding="utf-8"))["modell"]
+    m = mq.modell(PLAN, "qwen35-4b")
+    assert all(m[k] == live[k] for k in ("repo", "revision", "datei", "bytes", "sha256"))
+    assert "qwen35-4b" not in [e["key"] for e in PLAN["reihenfolge"]]  # zählt nicht in die Messtag-Rechnung
+    with pytest.raises(SystemExit):
+        mq.modell(PLAN, "gibt-es-nicht")
+
+
+def test_der_bericht_nennt_die_wiederholungen_getrennt_von_der_gezaehlten_fassung():
+    s = {"auswahl": {"bestanden": 20, "von": 28}}
+    doc = {"modell": "qwen35-9b", "gpu": "Tesla T4", "weg": "N", "saetze": s, "gesamt": {"bestanden": 20, "von": 28}, "wiederholungen": {"N": {"auswahl": [{"bestanden": 19, "von": 28}]}}}
+    text = mq.bericht(doc, "a" * 40)
+    assert "Wiederholungen am selben Server" in text and "Weg N, auswahl: erste Fassung 20/28; Wiederholungen 19/28" in text
+    assert "Wiederholungen am selben Server" not in mq.bericht({k: v for k, v in doc.items() if k != "wiederholungen"}, "a" * 40)

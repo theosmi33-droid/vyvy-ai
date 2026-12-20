@@ -97,6 +97,22 @@
    "minuten_geplant": 50
   }
  ],
+ "zusatz_kaggle": [
+  {
+   "key": "qwen35-4b",
+   "rolle": "Fallback (4B, Q4_K_M), nur Kaggle-Messung 20.12.2026, nicht Teil der Messtag-Rechnung",
+   "repo": "unsloth/Qwen3.5-4B-GGUF",
+   "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+   "datei": "Qwen3.5-4B-Q4_K_M.gguf",
+   "bytes": 2740937888,
+   "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+   "original": "Qwen/Qwen3.5-4B",
+   "original_revision": "851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a",
+   "lizenz_metadaten": "apache-2.0",
+   "lizenz_gguf": "apache-2.0",
+   "minuten_geplant": 5
+  }
+ ],
  "ausgeschlossen": [
   {
    "modell": "google/gemma-4-26B-A4B-it",

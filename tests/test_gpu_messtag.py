@@ -195,3 +195,16 @@ def test_ein_unbekannter_weg_wird_nicht_gestartet():
 
     with pytest.raises(ValueError):
         gpu_benchmark.qualitaet("http://127.0.0.1:1", ["auswahl"], "professional", "{}", Path("."), None, "O")
+
+
+def test_wiederholungen_werden_gelesen_und_falsche_formen_brechen_ab():
+    assert gm.wiederholungen_lesen("") == {}
+    assert gm.wiederholungen_lesen("auswahl=2, kontrolle=3") == {"auswahl": 2, "kontrolle": 3}
+    for falsch in ("auswahl", "auswahl=0", "auswahl=x", "=2"):
+        with pytest.raises(SystemExit):
+            gm.wiederholungen_lesen(falsch)
+
+
+def test_das_zusatzmodell_des_plans_ist_auffindbar_ohne_in_der_messtag_reihenfolge_zu_stehen():
+    assert gm.modell(PLAN, "qwen35-4b")["key"] == "qwen35-4b"
+    assert "qwen35-4b" not in [m["key"] for m in PLAN["reihenfolge"]]

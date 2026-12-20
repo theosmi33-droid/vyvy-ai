@@ -85,10 +85,26 @@ def lade_plan() -> dict:
 
 
 def modell(plan: dict, key: str) -> dict:
-    for m in plan["reihenfolge"]:
+    alle = [*plan["reihenfolge"], *plan.get("zusatz_kaggle", [])]
+    for m in alle:
         if m["key"] == key:
             return m
-    raise SystemExit(f"Modell {key!r} steht nicht im Plan: {[m['key'] for m in plan['reihenfolge']]}")
+    raise SystemExit(f"Modell {key!r} steht nicht im Plan: {[m['key'] for m in alle]}")
+
+
+def serie_lesen(text: str, vorgabe_saetze: str, vorgabe_modell: str) -> list[dict]:
+    """„modell=satz,satz|satz=2;modell2=satz“ → je Modell die Sätze und die Wiederholungen („|satz=n,…“). Leer: das eine Modell der Kommandozeile mit den Sätzen des Plans.
+    Mehrere Modelle laufen nacheinander mit EINEM Serverbau; die Modelldatei eines fertigen Modells wird gelöscht, damit der Platz für das nächste reicht."""
+    if not (text or "").strip():
+        return [{"modell": vorgabe_modell, "saetze": vorgabe_saetze, "wiederholungen": ""}]
+    out = []
+    for teil in filter(None, (t.strip() for t in text.split(";"))):
+        key, _, rest = teil.partition("=")
+        saetze, _, wdh = rest.partition("|")
+        if not key.strip() or not saetze.strip():
+            raise SystemExit(f"--serie: „{teil}“ ist nicht von der Form modell=satz,satz[|satz=n]")
+        out.append({"modell": key.strip(), "saetze": saetze.strip(), "wiederholungen": wdh.strip()})
+    return out
 
 
 def lauf(argv: list[str], **kw) -> None:
@@ -215,6 +231,12 @@ def bericht(doc: dict, commit: str) -> str:
         wege = ["", "Derselbe Server, dasselbe Modell, mehrere Wege (S Produktkern mit allen Haken, R rohes Modell ohne Kern, N Kern mit nativem Funktionsaufruf):", "", "| Weg | Ergebnis | je Satz |", "|---|---|---|",
                 zeile(doc.get("weg", "S"), doc["saetze"], doc["gesamt"]), *[zeile(w, d["saetze"], d["gesamt"]) for w, d in doc["weitere_wege"].items()]]
         z[z.index(next(x for x in z if x.startswith("Grenzen"))):0] = wege + [""]
+    if doc.get("wiederholungen"):  # derselbe Satz noch einmal am selben Server: die gezählte Fassung steht oben, hier die Wiederholungen
+        z += ["", "Wiederholungen am selben Server (Streuungstest, nicht in der Summe oben):", ""]
+        for weg, je in doc["wiederholungen"].items():
+            for satz, laeufe in je.items():
+                erste = (doc["saetze"] if weg == doc.get("weg", "S") else doc["weitere_wege"][weg]["saetze"]).get(satz, {})
+                z.append(f"- Weg {weg}, {satz}: erste Fassung {erste.get('bestanden', '?')}/{erste.get('von', '?')}; Wiederholungen " + ", ".join(f"{x.get('bestanden', '?')}/{x.get('von', '?')}" for x in laeufe))
     return "\n".join(z) + "\n"
 
 
@@ -229,35 +251,49 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--trotzdem", action="store_true", help="auch starten, wenn die Schätzung sagt, dass das Modell nicht passt")
     p.add_argument("--ids", default="", help="nur diese Aufgaben (Probelauf)")
     p.add_argument("--wege", default="S", help="Komma getrennt: S Produktkern (Standard), R rohes Modell ohne Kern, N nativer Funktionsaufruf; derselbe Server, dasselbe Modell")
+    p.add_argument("--wiederholungen", default="", help="Sätze, die am selben Server mehrfach laufen, etwa auswahl=2 (Streuungstest); gilt für --modell")
+    p.add_argument("--serie", default="", help="mehrere Modelle nacheinander mit einem Serverbau: modell=satz,satz|satz=n;modell2=satz (ersetzt --modell, --saetze, --wiederholungen)")
     a = p.parse_args(argv)
     pruefe_commit(a.commit)
     arbeit = a.arbeit
     plan = lade_plan()
-    saetze = a.saetze or ",".join(plan["qualitaetssaetze"])
-    m = modell(plan, a.modell)
-    info = schritt_umgebung(a, arbeit)
+    serie = serie_lesen(a.serie, a.saetze or ",".join(plan["qualitaetssaetze"]), a.modell)
+    if len(serie) > 1 and a.schritt != "alles":
+        raise SystemExit("--serie läuft nur mit --schritt alles")
+    for eintrag in serie:  # alle Modelle vor dem Bau prüfen: Passt es? Gibt es den Schlüssel? Ein Fehler kostet sonst die Bauzeit
+        a.modell = eintrag["modell"]
+        info = schritt_umgebung(a, arbeit)
     if a.schritt == "umgebung":
         return 0
     server = schritt_bauen(a, arbeit, info["arch"]) if a.schritt in ("alles", "bauen", "laden", "messen") else arbeit / "llama-server"
     if a.schritt == "bauen":
         return 0
-    modelle = waehle_ordner([arbeit / "modelle", Path("/tmp/modelle")], m["bytes"])
     py = python_312(arbeit)
     gpu = " + ".join(k["name"] for k in info["gpus"])
-    if a.schritt in ("alles", "laden", "messen"):
-        lauf(messwerkzeug(py, arbeit, modelle, server, gpu, saetze, "laden", m["key"]), cwd=ROOT)
-    if a.schritt == "laden":
-        return 0
-    if a.schritt in ("alles", "messen"):
-        extra = ["--ids", a.ids] if a.ids else []
-        befehl = messwerkzeug(py, arbeit, modelle, server, gpu, saetze, "qualitaet", m["key"], "--umgebung", "kaggle", "--wege", a.wege)
-        lauf([*befehl[:2], *extra, *befehl[2:]], cwd=arbeit / "ergebnis")  # das Slot-Verzeichnis des Servers entsteht im Arbeitsordner der Ergebnisse
-    f = arbeit / "ergebnis" / m["key"] / "qualitaet.json"
-    if not f.exists():
-        raise SystemExit(f"{f} fehlt: zuerst messen")
-    text = bericht(json.loads(f.read_text(encoding="utf-8")), a.commit)
-    (arbeit / "ergebnis" / "BERICHT.md").write_text(text, encoding="utf-8")
-    print(text)
+    berichte = []
+    for eintrag in serie:
+        m = modell(plan, eintrag["modell"])
+        saetze = eintrag["saetze"]
+        modelle = waehle_ordner([arbeit / "modelle", Path("/tmp/modelle")], m["bytes"])
+        if a.schritt in ("alles", "laden", "messen"):
+            lauf(messwerkzeug(py, arbeit, modelle, server, gpu, saetze, "laden", m["key"]), cwd=ROOT)
+        if a.schritt == "laden":
+            return 0
+        if a.schritt in ("alles", "messen"):
+            extra = ["--ids", a.ids] if a.ids else []
+            wdh = ["--wiederholungen", eintrag["wiederholungen"] or a.wiederholungen] if (eintrag["wiederholungen"] or a.wiederholungen) else []
+            befehl = messwerkzeug(py, arbeit, modelle, server, gpu, saetze, "qualitaet", m["key"], "--umgebung", "kaggle", "--wege", a.wege, *wdh)
+            lauf([*befehl[:2], *extra, *befehl[2:]], cwd=arbeit / "ergebnis")  # das Slot-Verzeichnis des Servers entsteht im Arbeitsordner der Ergebnisse
+        f = arbeit / "ergebnis" / m["key"] / "qualitaet.json"
+        if not f.exists():
+            raise SystemExit(f"{f} fehlt: zuerst messen")
+        text = bericht(json.loads(f.read_text(encoding="utf-8")), a.commit)
+        (arbeit / "ergebnis" / f"BERICHT-{m['key']}.md").write_text(text, encoding="utf-8")
+        berichte.append(text)
+        print(text)
+        if len(serie) > 1:  # nächstes Modell: der Platz dieser Datei wird gebraucht; nur die Modelldatei, nie ein Ergebnis
+            (modelle / m["datei"]).unlink(missing_ok=True)
+    (arbeit / "ergebnis" / "BERICHT.md").write_text("\n".join(berichte), encoding="utf-8")
     return 0
 
 
