@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "stand": "09.12.2026",
+ "stand": "20.12.2026",
  "note": "Überprüfbare Anforderungen (Compliance by Design). Das Register ordnet Anforderungen technischen Nachweisen zu; es ist KEINE Rechtsberatung und KEIN Konformitätsnachweis. `legal_review` bleibt `offen`, bis der Owner oder qualifiziertes Fachpersonal bestätigt (dann `bestätigt` mit `confirmed_by` und `confirmed_on`). Nachweise werden von tools/compliance_check.py gegen die Dateien geprüft.",
  "requirements": [
   {
@@ -344,6 +344,73 @@
    ],
    "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
    "technically_tested": false,
+   "needs_legal_release": true
+  },
+  {
+   "id": "DS-09",
+   "area": "Datensouveränität",
+   "refs": [
+    "DSGVO Art. 5 Abs. 1 lit. c und e",
+    "DSGVO Art. 25",
+    "DSGVO Art. 32",
+    "DSG-CH Art. 7"
+   ],
+   "requirement": "Datenfluss und Aufbewahrung des Dienstes (vyvy_core/dienst.py): Fragen, Antworten und hochgeladene Dateien bleiben im Arbeitsspeicher und im Sitzungsordner des Dienstes, sie gehen nur an den Modellserver auf 127.0.0.1 und in keine Protokolldatei; mit dem Ende der Sitzung (auch durch Verdrängung) sind Slot und Dateien gelöscht, beim Abschalten alle; der Container läuft ohne Netz, mit schreibgeschützter Wurzel und flüchtigem Speicher nur im Arbeitsspeicher.",
+   "status": "teilweise",
+   "evidence": [
+    {
+     "file": "vyvy_core/dienst.py",
+     "contains": "def schliessen"
+    },
+    {
+     "file": "tests/test_vyvy_dienst.py",
+     "contains": "test_zero_retention_kein_inhalt_im_protokoll_und_beim_ende_der_sitzung_ist_der_slot_geloescht"
+    },
+    {
+     "file": "tests/test_vyvy_dienst.py",
+     "contains": "test_eine_verdraengte_sitzung_verliert_ihre_hochgeladenen_dateien"
+    },
+    {
+     "file": "tests/test_vyvy_vertrag.py",
+     "contains": "VYVY_KANARI"
+    },
+    {
+     "file": ".github/workflows/service-check.yml",
+     "contains": "Zero-Retention, Slots und null Verbindungsversuche nach außen"
+    },
+    {
+     "file": "tools/service/netz/sitecustomize.py",
+     "contains": "VYVY_NETZPROTOKOLL"
+    },
+    {
+     "file": "docs/data-retention-concept.md",
+     "contains": "Datenfluss des Dienstes"
+    }
+   ],
+   "legal_review": "offen",
+   "gap": "Gemessen auf einem GitHub-Runner (Containerlauf 50609983803 zum Stand 04caa14e: Kanari weder in Protokoll, Daten, Slots noch Containerprotokoll, 0 Verbindungsversuche, nur lo, Exit 0), nicht auf dem Zielrechner. Es gibt keine Frist für untätige Sitzungen: eine Sitzung, die der Client nie beendet, behält Slot und Dateien, bis sie verdrängt wird oder der Dienst endet. Die Betriebsart ohne Container (tools/live) schützt Slot-Ordner und Daten nur durch die Startparameter, nicht durch ein schreibgeschütztes Wurzeldateisystem. Rechtliche Prüfung, ob der Ablauf als Verarbeitung im Auftrag oder als eigene Verarbeitung zu führen ist, steht aus.",
+   "legal_sources": [
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 5 Abs. 1 lit. c und e",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 25",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Verordnung (EU) 2016/679 (DSGVO)",
+     "article": "Art. 32",
+     "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    }
+   ],
+   "applicability": "zu prüfen (Rolle als Anbieter oder Betreiber und Einsatz im Einzelfall; fachliche Freigabe)",
+   "technically_tested": true,
    "needs_legal_release": true
   },
   {
@@ -747,7 +814,7 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Quellenpflicht umgesetzt (20.12.2026): Rechts-, Steuer- und Fristenthemen (core/rechtsthemen.json) werden nur mit einer datierten Quelle des geprüften Bestands (core/rechtsbestand.json, 13 Einträge DE/AT/CH/EU) beantwortet; die Antwort trägt Quelle und Stand (trace und Dienstantwort), ohne Quelle kommt eine ehrliche Ablehnung mit dem Weg zur amtlichen Fassung, ohne das Modell zu fragen. Offen: der Bestand ist klein (Verjährung, Gewährleistung, Mindestlohn, Sozialversicherung, Steuerfristen sind noch nicht darin und werden deshalb abgelehnt), die Themenerkennung ist eine Wortliste und umgehbar, und die Pflege des Bestands samt fachlicher Prüfung der Texte liegt bei der Fachstelle; die rechtliche Freigabe steht aus.",
+   "gap": "Quellenpflicht umgesetzt (20.12.2026): Rechts-, Steuer- und Fristenthemen (core/rechtsthemen.json) werden nur mit einer datierten Quelle des geprüften Bestands (core/rechtsbestand.json, 19 Einträge DE/AT/CH/EU, 20.12.2026 um DE Verjährung, Kaufgewährleistung, Widerruf, Rechnungsangaben sowie AT Gewährleistung und Schadenersatzverjährung erweitert, jeweils am amtlichen Text gelesen) beantwortet; die Antwort trägt Quelle und Stand (trace und Dienstantwort), ohne Quelle kommt eine ehrliche Ablehnung mit dem Weg zur amtlichen Fassung, ohne das Modell zu fragen. Offen: der Bestand ist klein (Mindestlohn, Sozialversicherung, Steuerfristen sowie fast alles für die Schweiz und die übrigen österreichischen Themen sind nicht darin und werden deshalb abgelehnt; Fedlex ließ sich ohne JavaScript nicht lesen), die Themenerkennung ist eine Wortliste und umgehbar, und die Pflege des Bestands samt fachlicher Prüfung der Texte liegt bei der Fachstelle; die rechtliche Freigabe steht aus.",
    "legal_sources": [],
    "applicability": "keine Rechtsquelle im Sinn des Registers (Eigentümerentscheid oder Auskunftsgrenze)",
    "technically_tested": true,

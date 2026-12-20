@@ -224,3 +224,19 @@ def test_der_start_verlangt_ein_token_ausser_auf_der_loopback_adresse_und_die_pf
     monkeypatch.delenv("VYVY_DIENST_TOKEN", raising=False)
     assert D.main(["--host", "0.0.0.0", "--server-url", modell.url, "--daten", str(tmp_path)]) == 2
     assert D.main(["--server-url", modell.url, "--daten", str(tmp_path), "--server-befehl", "llama-server -m x.gguf"]) == 2
+
+
+def test_eine_verdraengte_sitzung_verliert_ihre_hochgeladenen_dateien(modell, tmp_path):
+    """Aufbewahrung (DS-05): wer keine Sitzung mehr hat, hinterlässt keine Datei – auch wenn er sie nie selbst beendet hat."""
+    dienst, httpd, url = starte(modell, tmp_path, max_sitzungen=1)
+    try:
+        erste = sitzung(url)
+        ordner = dienst.daten / "dateien" / erste
+        ordner.mkdir(parents=True)
+        (ordner / "angebot.txt").write_text("inhalt", encoding="utf-8")
+        for _ in range(4):  # 4 Sitzungen Platz; die fünfte verdrängt die erste
+            sitzung(url)
+        assert not dienst.kenne(erste) and not ordner.exists()
+    finally:
+        httpd.shutdown()
+        httpd.server_close()

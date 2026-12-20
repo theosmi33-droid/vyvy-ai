@@ -11,11 +11,16 @@ Gilt für das, was der Kern selbst speichert. Alle Fristen sind **Entwicklungspr
 | Ergebnisse bestätigter Aktionen | Schlüssel (Hash über Person, Mandant, Aktion, Angaben), Zustand, Ergebnis, Zeitpunkt | `SqliteLedgerStore` | Frist bestimmt der Betreiber; mindestens das Doppelte der Gültigkeit einer Bestätigung | `Ledger.purge`, nur für abgeschlossene Einträge; unklare (`in_flight`, `unknown`) bleiben |
 | Prompt-Zustände des Modellprozesses | Zwischenzustand der Sitzung im Arbeitsspeicher des Servers | Prozess, kein Datenträger (das Verzeichnis für gespeicherte Zustände bleibt leer, solange kein Client speichert) | Lebensdauer des Prozesses | Wechsel der Person oder der Rechte löscht den Zustand (`reset_cache`); gelingt das nicht, trägt die Antwort `cache_isolation: not_assured` |
 | Protokoll des Modellprozesses | Zeitmessungen und Zustände | `server.log` im Arbeitsverzeichnis | bis zur Rotation oder Löschung durch den Betreiber | Betreiber |
+| Hochgeladene Dateien und Ergebnisdateien des Dienstes | Dateien einer Sitzung (Word, Excel, PDF, E-Rechnung), höchstens 20 je Sitzung und 10 MB je Datei | `daten/dateien/<Sitzung>` des Dienstes (im Container nur Arbeitsspeicher) | Lebensdauer der Sitzung; keine Frist für untätige Sitzungen (offen) | `DELETE /v1/sitzung`, Verdrängung durch eine neuere Sitzung, Abschaltung des Dienstes (`Dienst.schliessen`, `Dienst.beenden`) |
 | Modellpakete | Dateien mit Prüfsumme, Manifest, Lizenzen | Speicher der Aktualisierung | die aktive und die vorherige Fassung | `prune` |
 
 ## Was bewusst nicht gespeichert wird
 
 Wortlaut von Anfragen und Antworten, Mail- und Dokumentinhalte, Suchwörter, Notiztexte. Belegt für das Protokoll des Modellprozesses: im Echtlauf 48299734991 enthält `server.log` (403 Zeilen, Prompt von 7488 Token) weder Text des Prompts noch der Antwort (Suche nach der eingefügten Ablagenummer und nach Wörtern des Prompts: 0 Treffer). Das gilt für die Standardeinstellung des Modellprozesses; ein Betreiber, der ausführliche Protokolle einschaltet, ändert das.
+
+## Datenfluss des Dienstes
+
+Frage, Antwort und Dateien gehen vom Client an den Dienst (`/v1/antwort`, `/v1/hochladen`, `/v1/buero`) und von dort nur an den Modellserver auf 127.0.0.1; es gibt keinen ausgehenden Verkehr zu anderen Adressen, die Websuche ist aus. Der Zustand der Sitzung liegt im Slot des Modellservers (Arbeitsspeicher oder der RAM-Ordner `--slot-save-path`) und wird beim Ende der Sitzung gelöscht. Protokolle des Dienstes tragen weder Frage noch Antwort noch Dateiname. Nachweis: Containerlauf 50609983803 (Messung auf einem Runner, nicht auf dem Zielrechner), `service-check.yml`, Schritt Zero-Retention.
 
 ## Löschverlangen einer Person (DSGVO Art. 17)
 

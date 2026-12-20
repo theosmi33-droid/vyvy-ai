@@ -121,11 +121,14 @@ class Dienst:
 
     # ---- Sitzungen ----
     def neue_sitzung(self) -> str:
+        verdraengt = []
         with self._lock:
             sitzung = secrets.token_urlsafe(16)
             self._ids[sitzung] = None
             while len(self._ids) > self._max_ids:
-                self._ids.popitem(last=False)
+                verdraengt.append(self._ids.popitem(last=False)[0])
+        for alte in verdraengt:  # a session pushed out is closed for real: its slot is erased and its uploaded files are gone (retention, DS-05)
+            self.schliessen(alte)
         return sitzung
 
     def kenne(self, sitzung: str) -> bool:
