@@ -7,9 +7,11 @@ Quelle bleibt unverändert. Beträge rechnet vyvy_core/buerodatei.py in Decimal 
 
 from __future__ import annotations
 
+import os
 import re
+import zipfile
 from datetime import date
-from decimal import Decimal
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Annotated, Literal, Union
 
@@ -25,6 +27,10 @@ MAX_BYTES = 10 * 1024 * 1024
 MAX_DATEIEN = 20
 MAX_TEXT = 6000
 _ZELLE = re.compile(r"[A-Z]{1,3}[1-9]\d{0,6}")
+MAX_ENTPACKT = 100 * 1024 * 1024  # a Word or Excel file is a zip: its content may not grow beyond this (zip bomb)
+MAX_SEITEN = 2000
+# a formula the program can compute (cell references, + - * / ( ), SUM and ROUND) – nothing else is written into a cell: no external reference, no DDE call, no function that fetches or runs something
+_FORMEL = re.compile(r"=(?:(?:SUM|ROUND)\(|[A-Z]{1,3}[1-9]\d{0,6}|\d+(?:[.,]\d+)?|[-+*/(),;: ])+", re.I)
 
 
 def _dezimal(v):
@@ -70,6 +76,13 @@ class DocxErsetzen(_Basis):
     ersetzungen: dict[str, str] = Field(min_length=1, max_length=50)
     ziel: str
 
+    @field_validator("ersetzungen")
+    @classmethod
+    def _e(cls, v: dict[str, str]) -> dict[str, str]:
+        if any(not k.strip() or len(k) > 500 or len(w) > 5000 for k, w in v.items()):
+            raise ValueError("der gesuchte Text ist nicht leer (höchstens 500 Zeichen), der neue höchstens 5000 Zeichen")
+        return v
+
     _d = _datei(".docx", "datei")
     _z = _datei(".docx", "ziel")
 
@@ -92,6 +105,18 @@ class Zelle(_Basis):
         v = v.upper()
         if not _ZELLE.fullmatch(v):
             raise ValueError("eine Zelladresse wie B7")
+        return v
+
+    @field_validator("wert")
+    @classmethod
+    def _w(cls, v):
+        if isinstance(v, str):
+            if len(v) > 5000:
+                raise ValueError("höchstens 5000 Zeichen je Zelle")
+            if v.lstrip().startswith(("=", "+", "-", "@")) and not (v.startswith("=") and _FORMEL.fullmatch(v)) and not (v.lstrip()[:1] in "+-" and T.parse_amount(v) is not None):
+                raise ValueError("eine Formel nur mit Zellbezügen, + - * /, Klammern, SUM und ROUND; Text darf nicht mit = + - @ beginnen")
+        elif isinstance(v, float) and v != v:
+            raise ValueError("keine Zahl")
         return v
 
 
@@ -270,6 +295,16 @@ def speichere(ordner: Path, name: str, inhalt: bytes) -> str:
 
 
 # ---------------------------------------------------------------- Ausführung
+def _zellwert(v):
+    """A text that is a plain number in the way of the office ("200", "1.234,56", "-12,50") is stored as a number, so that sums over the cell work; everything else stays text. A code with a leading zero
+    ("007", "0123") stays text: it is a code, not an amount."""
+    if isinstance(v, str) and not v.startswith("=") and not re.fullmatch(r"-?0\d+", v.strip()):
+        d = T.parse_amount(v) if re.fullmatch(r"[-+]?[\d.,' \u2019]+", v.strip()) else None
+        if d is not None:
+            return int(d) if d == d.to_integral_value() else float(d)
+    return v
+
+
 def _geld(w: G.Wert) -> str:
     return f"{G.zeige(w.betrag)} {w.waehrung}"
 
@@ -288,8 +323,53 @@ def _rechnung(r: B.Rechnung) -> str:
     return "\n".join([kopf, *zeilen, _summen_text(r.summen())])
 
 
+def _pruefe_datei(pfad: Path, art: str) -> None:
+    """Die Datei ist, was ihre Endung sagt, und nicht gefährlich groß: ein Zip (Word, Excel) muss sich öffnen lassen und darf entpackt nicht über MAX_ENTPACKT wachsen, ein PDF darf nicht
+    verschlüsselt sein und nicht über MAX_SEITEN Seiten haben."""
+    if not pfad.is_file() or not os.access(pfad, os.R_OK):
+        raise LookupError(f"Die Datei „{pfad.name}“ gibt es in diesem Gespräch nicht")
+    if art in ("docx", "xlsx"):
+        try:
+            with zipfile.ZipFile(pfad) as z:
+                if z.testzip() is not None or sum(i.file_size for i in z.infolist()) > MAX_ENTPACKT:
+                    raise ValueError(f"Die Datei „{pfad.name}“ ist beschädigt oder entpackt zu groß")
+                if not any(n.startswith("word/" if art == "docx" else "xl/") for n in z.namelist()):
+                    raise ValueError(f"Die Datei „{pfad.name}“ ist keine {'Word' if art == 'docx' else 'Excel'}-Datei")
+        except zipfile.BadZipFile:
+            raise ValueError(f"Die Datei „{pfad.name}“ ist beschädigt oder keine {'Word' if art == 'docx' else 'Excel'}-Datei") from None
+    elif art == "pdf":
+        from pypdf import PdfReader
+
+        r = PdfReader(str(pfad))
+        if r.is_encrypted:
+            raise ValueError(f"Die PDF-Datei „{pfad.name}“ ist verschlüsselt; ich öffne sie nicht")
+        if len(r.pages) > MAX_SEITEN:
+            raise ValueError(f"Die PDF-Datei „{pfad.name}“ hat mehr als {MAX_SEITEN} Seiten")
+
+
+_ART = {"DocxLesen": "docx", "DocxErsetzen": "docx", "XlsxLesen": "xlsx", "XlsxAendern": "xlsx", "XlsxBerechnen": "xlsx", "PdfLesen": "pdf", "PdfAendern": "pdf", "ErechnungLesen": "xml", "ErechnungAendern": "xml"}
+
+
 def fuehre_aus(auftrag: BaseModel, ordner: Path) -> Ergebnis:
-    """Führt einen geprüften Auftrag aus. LookupError (Datei, Blatt, Text, Position nicht vorhanden) und ValueError (nicht zulässig, nicht berechenbar) sind Meldungen für die Person, kein Absturz."""
+    """Führt einen geprüften Auftrag aus. LookupError (Datei, Blatt, Text, Position nicht vorhanden) und ValueError (nicht zulässig, nicht berechenbar, Datei beschädigt) sind Meldungen für die Person,
+    kein Absturz: was eine Bibliothek an einer kaputten Datei wirft, wird zu einem Satz."""
+    art = _ART.get(type(auftrag).__name__)
+    quelle = getattr(auftrag, "datei", "")
+    try:
+        if art and quelle:
+            _pruefe_datei(_pfad(ordner, quelle, True), art)
+        return _ausfuehren(auftrag, ordner)
+    except (LookupError, ValueError) as e:
+        if type(e) is KeyError or (art == "xml" and type(e).__name__ == "EInvoiceError"):  # a missing part inside a file, or a document that is no e-invoice: one sentence, not the parser's English
+            raise ValueError(f"Die Datei „{quelle}“ ist beschädigt oder keine gültige E-Rechnung (CII)" if art == "xml" else f"Die Datei „{quelle}“ ist beschädigt oder hat nicht das erwartete Format") from None
+        raise
+    except Exception as e:  # noqa: BLE001 – what the libraries throw at a damaged file (zip, xml, pdf, number formats) is one sentence for the person; their text may hold content and is not shown
+        if type(e).__module__.split(".")[0] in ("zipfile", "pypdf", "lxml", "docx", "openpyxl", "decimal", "xml", "struct") or isinstance(e, (AttributeError, TypeError, IndexError, EOFError, InvalidOperation, ZeroDivisionError, OverflowError)):
+            raise ValueError(f"Die Datei „{quelle or 'neue Datei'}“ ist beschädigt, hat nicht das erwartete Format oder enthält eine Angabe, die ich nicht verarbeiten kann") from None
+        raise
+
+
+def _ausfuehren(auftrag: BaseModel, ordner: Path) -> Ergebnis:
     a = auftrag
     if isinstance(a, DocxLesen):
         d = B.lies_docx(_pfad(ordner, a.datei, True))
@@ -304,7 +384,7 @@ def fuehre_aus(auftrag: BaseModel, ordner: Path) -> Ergebnis:
         return Ergebnis(text=_kuerze("\n".join(f"[{b}] " + "; ".join(f"{k}={v}" for k, v in z.items()) for b, z in blaetter.items())))
     if isinstance(a, XlsxAendern):
         quelle, ziel = _pfad(ordner, a.datei, True), _pfad(ordner, a.ziel, False)
-        B.aendere_xlsx(quelle, ziel, {(c.blatt, c.zelle): c.wert for c in a.aenderungen})
+        B.aendere_xlsx(quelle, ziel, {(c.blatt, c.zelle): _zellwert(c.wert) for c in a.aenderungen})
         return Ergebnis(text=f"{len(a.aenderungen)} Zelle(n) geändert in neuer Datei {a.ziel}; Formeln und Formate der übrigen Zellen bleiben. Die Quelle blieb unverändert.", dateien=[a.ziel])
     if isinstance(a, XlsxBerechnen):
         werte = B.berechne_xlsx(_pfad(ordner, a.datei, True))
