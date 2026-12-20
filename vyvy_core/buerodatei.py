@@ -60,11 +60,45 @@ def summen(positionen: list[Position], waehrung: str = "EUR", herkunft: str = "P
 
 
 # ---------------------------------------------------------------- Word
+_W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+
+
+def _absatztext(p) -> str:
+    """The text of a paragraph as the person sees it in Word with all changes accepted: text inserted by a tracked change is in (python-docx leaves it out), deleted text is not; tab and line break as in python-docx."""
+    teile = []
+    for e in p._p.iter(_W + "t", _W + "tab", _W + "br", _W + "cr"):
+        teile.append(e.text or "" if e.tag == _W + "t" else "\t" if e.tag == _W + "tab" else "\n")
+    return "".join(teile)
+
+
+def _zeilen(absaetze) -> list[str]:
+    return [t for t in (_absatztext(p).strip() for p in absaetze) if t]
+
+
 def lies_docx(pfad: Path) -> dict:
+    """Absätze und Tabellen wie bisher; dazu Kopf- und Fußzeilen und Fußnoten (stehen oft Preis, Datum oder Vertragsnummer) und die Zahl der nachverfolgten Änderungen, die im Text stecken."""
     from docx import Document
 
     d = Document(str(pfad))
-    return {"absaetze": [p.text for p in d.paragraphs], "tabellen": [[[c.text for c in z.cells] for z in t.rows] for t in d.tables]}
+    kopf, fuss = [], []
+    for s in d.sections:
+        kopf += [z for z in _zeilen(s.header.paragraphs) if z not in kopf]
+        fuss += [z for z in _zeilen(s.footer.paragraphs) if z not in fuss]
+    fussnoten = []
+    for teil in d.part.package.iter_parts():
+        if str(teil.partname).endswith("/footnotes.xml"):
+            from lxml import etree
+
+            wurzel = etree.fromstring(teil.blob, parser=etree.XMLParser(resolve_entities=False, no_network=True))
+            for fn in wurzel.iter(_W + "footnote"):
+                if fn.get(_W + "type") in (None, "normal"):
+                    t = "".join(x.text or "" for x in fn.iter(_W + "t")).strip()
+                    if t:
+                        fussnoten.append(t)
+    koerper = d.element.body
+    aenderungen = sum(1 for _ in koerper.iter(_W + "ins", _W + "del"))
+    return {"absaetze": [_absatztext(p) for p in d.paragraphs], "tabellen": [[["\n".join(_absatztext(p) for p in c.paragraphs) for c in z.cells] for z in t.rows] for t in d.tables],
+            "kopfzeilen": kopf, "fusszeilen": fuss, "fussnoten": fussnoten, "aenderungen": aenderungen}
 
 
 def _ersetze_absatz(absatz, ersetzungen: dict[str, str]) -> dict[str, int]:
@@ -119,6 +153,9 @@ def aendere_docx(quelle: Path, ziel: Path, ersetzungen: dict[str, str]) -> dict[
             zaehler[alt] += n
     fehlt = [a for a, n in zaehler.items() if n == 0]
     if fehlt:
+        in_aenderung = [a for a in fehlt if any(a in _absatztext(p) for p in _absaetze(d))]  # readable (lies_docx shows it) but inside a tracked change, where the runs of python-docx do not reach
+        if in_aenderung:
+            raise ValueError(f"{', '.join(repr(f) for f in in_aenderung)} steht in einer nachverfolgten Änderung und lässt sich so nicht ersetzen; bitte die Änderungen in Word annehmen oder ablehnen und die Datei neu hochladen")
         raise LookupError(f"Nicht gefunden: {', '.join(repr(f) for f in fehlt)}")
     d.save(str(ziel))
     return zaehler

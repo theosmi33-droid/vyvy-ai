@@ -427,7 +427,13 @@ def _ausfuehren(auftrag: BaseModel, ordner: Path) -> Ergebnis:
     if isinstance(a, DocxLesen):
         d = B.lies_docx(_pfad(ordner, a.datei, True))
         tab = "\n".join(" | ".join(z) for t in d["tabellen"] for z in t)
-        return Ergebnis(text=_kuerze("\n".join(x for x in d["absaetze"] if x.strip()) + (("\nTabellen:\n" + tab) if tab else "")))
+        text = _kuerze("\n".join(x for x in d["absaetze"] if x.strip()) + (("\nTabellen:\n" + tab) if tab else ""))
+        for titel, zeilen in (("Kopfzeile", d["kopfzeilen"]), ("Fußzeile", d["fusszeilen"]), ("Fußnoten", d["fussnoten"])):
+            if zeilen:
+                text += f"\n{titel}: " + " | ".join(zeilen)
+        if d["aenderungen"]:
+            text += f"\nHinweis: Die Datei enthält {d['aenderungen']} nachverfolgte Änderung(en); eingefügter Text steht oben, gelöschter nicht."
+        return Ergebnis(text=text)
     if isinstance(a, DocxErsetzen):
         quelle, ziel = _pfad(ordner, a.datei, True), _pfad(ordner, a.ziel, False)
         zaehler = B.aendere_docx(quelle, ziel, a.ersetzungen)
