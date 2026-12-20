@@ -151,17 +151,25 @@ def aendere_xlsx(quelle: Path, ziel: Path, aenderungen: dict[tuple[str, str], ob
     wb.save(str(ziel))
 
 
-def _bereich(m: re.Match) -> str:
+def _bereich_liste(sp1: str, z1: str, sp2: str, z2: str) -> list[str]:
     from openpyxl.utils import column_index_from_string, get_column_letter
 
-    c1, r1, c2, r2 = column_index_from_string(m.group(1)), int(m.group(2)), column_index_from_string(m.group(3)), int(m.group(4))
-    if (c2 - c1 + 1) * (r2 - r1 + 1) > 10000:
+    c1, r1, c2, r2 = column_index_from_string(sp1), int(z1), column_index_from_string(sp2), int(z2)
+    if (abs(c2 - c1) + 1) * (abs(r2 - r1) + 1) > 10000:
         raise ValueError("Bereich zu groß")
-    return ", ".join(f"{get_column_letter(c)}{r}" for r in range(min(r1, r2), max(r1, r2) + 1) for c in range(min(c1, c2), max(c1, c2) + 1))
+    return [f"{get_column_letter(c)}{r}" for r in range(min(r1, r2), max(r1, r2) + 1) for c in range(min(c1, c2), max(c1, c2) + 1)]
+
+
+def _bereich(m: re.Match) -> str:
+    return ", ".join(_bereich_liste(m.group(1), m.group(2), m.group(3), m.group(4)))
+
+
+# a reference into another sheet: 'Preis Liste'!B2, Preise!B2, Preise!B2:B9 (a quote inside a quoted name is doubled)
+_BLATTBEZUG = re.compile(r"(?:'((?:[^']|'')+)'|([^\W\d][\w.]*))!([A-Z]{1,3})(\d{1,7})(?::([A-Z]{1,3})(\d{1,7}))?")
 
 
 def berechne_xlsx(pfad: Path) -> dict[tuple[str, str], Decimal]:
-    """Die Werte aller Formelzellen, vom Programm gerechnet (Decimal): + - * /, Klammern, Zellbezüge im selben Blatt, SUM und ROUND. Eine Formel mit etwas anderem ergibt ValueError mit
+    """Die Werte aller Formelzellen, vom Programm gerechnet (Decimal): + - * /, Klammern, Zellbezüge im selben und in anderen Blättern (Preise!B2, 'Preis Liste'!B2:B9), SUM und ROUND. Eine Formel mit etwas anderem ergibt ValueError mit
     der Adresse; es wird nichts geraten. Das ist der Wert, den Excel beim Öffnen zeigen muss; die Datei selbst trägt keinen berechneten Wert."""
     from openpyxl import load_workbook
 
@@ -186,12 +194,26 @@ def berechne_xlsx(pfad: Path) -> dict[tuple[str, str], Decimal]:
         raise ValueError(f"{blatt}!{adresse}: kein Zahlenwert ({v!r})")
 
     def formel(blatt: str, adresse: str, text: str, offen: tuple) -> Decimal:
+        fremd: dict[str, tuple[str, str]] = {}
+
+        def blattbezug(m: re.Match) -> str:
+            name = (m.group(1) or m.group(2)).replace("''", "'")
+            if name not in wb.sheetnames:
+                raise ValueError(f"{blatt}!{adresse}: das Blatt „{name}“ gibt es nicht")
+            adressen = _bereich_liste(m.group(3), m.group(4), m.group(5), m.group(6)) if m.group(5) else [m.group(3) + m.group(4)]
+            marken = []
+            for ad in adressen:
+                marken.append(f"_q{len(fremd)}")
+                fremd[marken[-1]] = (name, ad)
+            return ", ".join(marken)
+
+        text = _BLATTBEZUG.sub(blattbezug, text)  # before the blanks are taken out: a sheet name may hold some
         t = re.sub(r"(?i)\bsum\(", "_summe(", text.replace(" ", ""))
         t = re.sub(r"(?i)\bround\(", "_runde(", t)
-        if re.search(r"[A-Za-z]", re.sub(r"_summe|_runde|\b[A-Z]{1,3}\d+\b", "", t)):  # vor dem Auflösen der Bezüge: eine nicht gerechnete Funktion wird genannt, ihre Bezüge werden nicht gelesen
+        if re.search(r"[A-Za-z]", re.sub(r"_summe|_runde|_q\d+|\b[A-Z]{1,3}\d+\b", "", t)):  # vor dem Auflösen der Bezüge: eine nicht gerechnete Funktion wird genannt, ihre Bezüge werden nicht gelesen
             raise ValueError(f"{blatt}!{adresse}: Formel mit Funktion oder Name, den das Programm nicht rechnet ({text})")
         t = _BEREICH.sub(_bereich, t.replace(";", ","))
-        namen: dict[str, Decimal] = {}
+        namen: dict[str, Decimal] = {k: wert(b, ad, offen) for k, (b, ad) in fremd.items()}
         for m in set(_REF.findall(t)):
             adr = m[0] + m[1]
             namen["_" + adr] = wert(blatt, adr, offen)
