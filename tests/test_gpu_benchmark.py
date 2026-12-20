@@ -71,3 +71,34 @@ def test_der_externe_server_startet_nichts_bleibt_auf_loopback_und_kennt_keinen_
         be2.ensure("frozen")
     with pytest.raises(ValueError):
         be2.ensure("official")
+
+
+@pytest.mark.parametrize("satz", ["paare", "gespraech", "kontrast", "auswahl", "varianten", "varianten2", "kontrolle"])
+@pytest.mark.parametrize("wiederholung", [1, 2])
+def test_der_befehl_des_runners_wird_von_der_suite_angenommen_fuer_jeden_messsatz(satz, wiederholung, monkeypatch, tmp_path):
+    """Version 5 (20.12.2026) lief 44 Minuten bis zu diesem Fehler: die Suite kannte den neuen Satz „kontrolle“ nicht und wies den Befehl ab. Hier läuft der echte Befehl des Runners durch den echten Argumentleser der Suite."""
+    import cloud_lab
+    import cloud_lab_backend
+    import lab_suite
+
+    befehle: list[list[str]] = []
+
+    class Ersatz:
+        returncode = 1
+        stdout = stderr = ""
+
+    monkeypatch.setattr(gb.subprocess, "run", lambda cmd, **kw: (befehle.append(cmd), Ersatz())[1])
+    gb.qualitaet("http://127.0.0.1:9", [satz], "professional", "{}", tmp_path, None, "N", wiederholung)
+    assert len(befehle) == 1
+
+    class Rueck:
+        def stop(self):
+            pass
+
+    angenommen = []
+    monkeypatch.setattr(cloud_lab_backend, "ExternalBackend", lambda *a, **k: Rueck())
+    monkeypatch.setattr(cloud_lab, "Lab", lambda **k: type("L", (), {"peak_mb": 0})())
+    monkeypatch.setattr(lab_suite, "run", lambda lab, weg, out, ids, satz, angaben: angenommen.append((weg, satz)) or (_ for _ in ()).throw(RuntimeError("angenommen")))
+    with pytest.raises(RuntimeError, match="angenommen"):
+        cloud_lab.main(befehle[0][2:])
+    assert angenommen == [("N", satz)]

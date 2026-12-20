@@ -20,7 +20,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import os
 import re
 import subprocess
 import sys
@@ -166,8 +165,8 @@ def qualitaet(url: str, saetze: list[str], klasse: str, meta: str, out_dir: Path
         datei = out_dir / (f"qualitaet-{satz}.json" if weg == "S" else f"qualitaet-{satz}-{weg}.json")
         if wiederholung > 1:  # derselbe Satz, derselbe Server noch einmal: eigene Datei, die erste bleibt unverändert
             datei = datei.with_name(datei.stem + f"-w{wiederholung}.json")
-        cmd = [sys.executable, str(ROOT / "tools" / "cloud_lab.py"), "suite", "--extern", url, "--extern-meta", meta, "--class", klasse, "--weg", weg, "--satz", satz, "--out", str(datei), *(["--ids", *ids] if ids else [])]
-        p = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, env={**os.environ, "VYVY_WIEDERHOLUNG": str(wiederholung)})
+        cmd = [sys.executable, str(ROOT / "tools" / "cloud_lab.py"), "suite", "--extern", url, "--extern-meta", meta, "--class", klasse, "--weg", weg, "--satz", satz, "--wiederholung", str(wiederholung), "--out", str(datei), *(["--ids", *ids] if ids else [])]
+        p = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
         if p.returncode != 0 or not datei.exists():
             res[satz] = {"fehler": (p.stderr or p.stdout)[-300:]}
             continue
