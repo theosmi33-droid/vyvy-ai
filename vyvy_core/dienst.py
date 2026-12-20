@@ -301,6 +301,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mandant", default="live")
     ap.add_argument("--max-sitzungen", type=int, default=50)
     ap.add_argument("--warten", type=float, default=8.0, help="Sekunden, die eine Anfrage auf einen freien Slot wartet, bevor „alle Plätze belegt“ kommt")
+    ap.add_argument("--frist", type=float, default=120.0, help="Sekunden, die eine Antwort höchstens dauern darf (auf einer CPU mit kleinem Modell länger wählen)")
     ap.add_argument("--rate", type=float, default=20.0, help="Anfragen je Minute und Sitzung")
     ap.add_argument("--ohne-token", action="store_true", help="auf einer Nicht-Loopback-Adresse ohne Token starten (nur hinter einem angemeldeten Zugang)")
     ap.add_argument("--server-befehl", default="", help="(nur Prüfung) die Zeile, mit der der Modellserver gestartet wurde; ohne die Pflicht-Flags startet der Dienst nicht")
@@ -313,7 +314,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Der Modellserver läuft ohne die Pflicht-Flags der Isolation: {fehlt}", file=sys.stderr)
         return 2
     server = LlamaServer.for_pack(model_pack.load()[a.pack], a.server_url, timeout=300)
-    dienst = Dienst(server, a.daten, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, rate_je_minute=a.rate, token=token)
+    dienst = Dienst(server, a.daten, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token)
     httpd = baue(dienst, a.host, a.port)
 
     def ende(*_):

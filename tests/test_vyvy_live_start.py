@@ -99,3 +99,20 @@ def test_start_und_stop_mit_einem_laufenden_modellserver_starten_den_dienst_als_
     finally:
         live.stoppe("dienst")
         m.schliessen()
+
+
+def test_die_frist_einer_antwort_ist_fuer_die_cpu_ausgelegt_und_geht_an_den_dienst(monkeypatch, tmp_path):
+    """Der Lauf service-check.yml (50549421324) zeigte: das Referenzmodell braucht auf vier Kernen rund zwei Minuten je Antwort, die Standardfrist von 120 s lief ab."""
+    assert CFG["frist_s"] >= 300
+    gestartet = []
+
+    class P:
+        pid = 1
+
+    monkeypatch.setattr(live, "HOME", tmp_path)
+    monkeypatch.setattr(live, "warte", lambda *a, **k: True)
+    monkeypatch.setattr(live.subprocess, "Popen", lambda argv, **k: gestartet.append(argv) or P())
+    monkeypatch.setenv("VYVY_EXTERN", "http://127.0.0.1:1")
+    assert live.start() == 0
+    dienst = next(a for a in gestartet if "vyvy_core.dienst" in a)
+    assert dienst[dienst.index("--frist") + 1] == str(CFG["frist_s"])

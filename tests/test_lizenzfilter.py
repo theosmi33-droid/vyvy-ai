@@ -1,4 +1,4 @@
-"""Lizenzfilter (LI-03): jede festgelegte Bibliothek hat eine erlaubte Lizenz (MIT, Apache-2.0, BSD und gleichwertig freizügige Formen), keine (A/L)GPL, keine MPL, und NOTICE nennt jede mit Lizenz."""
+"""Lizenzfilter (LI-03): jede festgelegte Bibliothek hat eine erlaubte Lizenz (MIT, Apache-2.0, BSD, PSF-2.0 seit der Freigabe des Eigentümers vom 20.12.2026), keine (A/L)GPL, keine MPL, und NOTICE nennt jede mit Lizenz."""
 
 import re
 import sys
@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import sbom  # noqa: E402
 
-ERLAUBT = re.compile(r"^(MIT|MIT-CMU|BSD-[23]-Clause|Apache-2\.0)( OR (MIT|MIT-CMU|BSD-[23]-Clause|Apache-2\.0))*$")
+ERLAUBT = re.compile(r"^(MIT|MIT-CMU|BSD-[23]-Clause|Apache-2\.0|PSF-2\.0)( OR (MIT|MIT-CMU|BSD-[23]-Clause|Apache-2\.0|PSF-2\.0))*$")
 VERBOTEN = re.compile(r"\b(A|L)?GPL\b|\bMPL\b|GNU|Mozilla|SSPL|BUSL|Commons Clause", re.I)
 # Laufzeit und Ladewerkzeug sind nicht Teil des Dienstes im Abbild, stehen aber in der Stückliste
 VERLANGT_IN_NOTICE = {"simpleeval": "MIT", "holidays": "MIT", "drafthorse": "Apache-2.0", "lxml": "BSD-3-Clause", "pydantic": "MIT", "python-dateutil": "Apache-2.0 or BSD-3-Clause"}
@@ -26,7 +26,7 @@ def test_jede_festgelegte_bibliothek_hat_eine_erlaubte_lizenz():
 def test_der_filter_erkennt_eine_verbotene_lizenz():
     for schlecht in ("GPL-3.0-only", "AGPL-3.0", "LGPL-2.1", "MPL-2.0", "GNU General Public License", "SSPL-1.0"):
         assert VERBOTEN.search(schlecht) and not ERLAUBT.match(schlecht), schlecht
-    for gut in ("MIT", "Apache-2.0", "BSD-3-Clause", "Apache-2.0 OR BSD-3-Clause", "MIT-CMU"):
+    for gut in ("MIT", "Apache-2.0", "BSD-3-Clause", "Apache-2.0 OR BSD-3-Clause", "MIT-CMU", "PSF-2.0"):
         assert ERLAUBT.match(gut) and not VERBOTEN.search(gut), gut
 
 

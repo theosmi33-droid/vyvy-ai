@@ -645,9 +645,10 @@
     "MIT",
     "Apache-2.0",
     "BSD",
+    "PSF-2.0",
     "PolyForm Noncommercial 1.0.0"
    ],
-   "requirement": "Bibliotheken des Produkts stehen unter MIT, Apache-2.0 oder BSD; keine (A/L)GPL- und keine MPL-Bibliothek im Produkt. Jede festgelegte Bibliothek steht mit Lizenz in NOTICE und Stückliste. Die Lizenz der eigenen Software (PolyForm Noncommercial) gilt, bis der Eigentümer etwas anderes schriftlich festlegt.",
+   "requirement": "Bibliotheken des Produkts stehen unter MIT, Apache-2.0, BSD oder PSF-2.0 (freigegeben vom Eigentümer am 20.12.2026); keine (A/L)GPL- und keine MPL-Bibliothek im Produkt. Jede festgelegte Bibliothek steht mit Lizenz in NOTICE und Stückliste. Die Lizenz der eigenen Software (PolyForm Noncommercial) gilt, bis der Eigentümer etwas anderes schriftlich festlegt.",
    "status": "teilweise",
    "evidence": [
     {
@@ -664,12 +665,18 @@
     }
    ],
    "legal_review": "offen",
-   "gap": "Die Lizenzen der festgelegten Bibliotheken sind geprüft (Stand 19.12.2026, aus den Paketangaben). Offen: (1) Mittelbare Abhängigkeiten werden nur einmalig von Hand gelesen, nicht je Lauf geprüft: typing-extensions steht unter PSF-2.0 (freizügig, aber nicht in der Liste MIT/Apache/BSD; es kommt über pydantic). (2) PolyForm Noncommercial untersagt die kommerzielle Nutzung: vor jeder entgeltlichen Auslieferung braucht es eine schriftliche Vereinbarung des Eigentümers; das ist eine Entscheidung des Eigentümers und der Rechtsberatung, nicht dieser Prüfung. (3) Rechtliche Prüfung steht aus.",
+   "gap": "Die Lizenzen der festgelegten Bibliotheken sind geprüft (Stand 19.12.2026, aus den Paketangaben). typing-extensions (PSF-2.0, über pydantic) ist mit der Freigabe des Eigentümers vom 20.12.2026 erlaubt. Offen: (1) Mittelbare Abhängigkeiten werden nur einmalig von Hand gelesen, nicht je Lauf geprüft. (2) PolyForm Noncommercial untersagt die kommerzielle Nutzung: vor jeder entgeltlichen Auslieferung braucht es eine schriftliche Vereinbarung des Eigentümers; das ist eine Entscheidung des Eigentümers und der Rechtsberatung, nicht dieser Prüfung. (3) Rechtliche Prüfung steht aus.",
    "legal_sources": [
     {
      "instrument": "PolyForm Noncommercial License 1.0.0",
      "article": "gesamt",
      "url": "https://polyformproject.org/licenses/noncommercial/1.0.0/",
+     "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
+    },
+    {
+     "instrument": "Python Software Foundation License 2.0",
+     "article": "gesamt",
+     "url": "https://spdx.org/licenses/PSF-2.0.html",
      "valid_as_of": "UNBELEGT: Fassung und Gültigkeitsstand vor der Freigabe durch die Fachstelle bestätigen lassen"
     }
    ],

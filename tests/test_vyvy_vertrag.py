@@ -267,7 +267,7 @@ def test_mehr_gleichzeitige_sitzungen_als_plaetze_ergeben_nur_200_oder_ehrlich_5
     ergebnis: list[tuple[int, dict, dict]] = [None] * n  # type: ignore[list-item]
 
     def lauf(i):
-        ergebnis[i] = ziel.frage(sitzungen[i], f"Schreibe einen ausführlichen Absatz über Büroorganisation, Nummer {i}.")
+        ergebnis[i] = ziel.frage(sitzungen[i], f"Nenne zwei Büromaterialien, Nummer {i}.")
 
     try:
         faeden = [threading.Thread(target=lauf, args=(i,)) for i in range(n)]

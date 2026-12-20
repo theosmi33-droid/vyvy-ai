@@ -18,6 +18,7 @@
   "quelle": "research/gpu_messtag_plan.json (derselbe Stand wie der Kaggle-Lauf)"
  },
  "slots": 2,
+ "frist_s": 600,
  "kontext_je_slot": 4096,
  "ports": {"modell": 8080, "dienst": 8000},
  "pflicht_flags": ["--slot-save-path", "--cache-ram", "0", "--no-cache-idle-slots"],
