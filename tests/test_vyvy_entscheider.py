@@ -85,3 +85,18 @@ def test_die_wegetabelle_entscheidet_wie_die_fruehere_kette(modus, nur_system):
 def test_jede_regel_der_tabelle_hat_einen_namen_und_wird_von_einem_satz_getroffen():
     getroffen = {DL.waehle_weg(Stand(), s, m, False)[2] for s in SAETZE for m in ("zentral", "ergaenzend", "aus")}
     assert {r.name for r in DL.WEGE} <= getroffen | {""}, {r.name for r in DL.WEGE} - getroffen
+
+
+def test_eine_leere_antwort_des_modells_gilt_nicht_als_antwort_sondern_wird_korrigiert():
+    """service-check 50608348560: HTTP 200, Status answered, leerer Text. Jetzt: eine Korrektur, dann der Text; bleibt er leer, ist es keine beantwortete Anfrage."""
+    schritte = []
+
+    def chat(msgs, schema, max_tokens, timeout=None, tools=None):
+        schritte.append(msgs[-1]["content"])
+        return json.dumps({"aktion": "antwort", "args": [], "art": "wissen", "text": "" if len(schritte) == 1 else "Der 3. Oktober 2026 ist ein Samstag und der Tag der Deutschen Einheit."})
+
+    r = K.loese(chat, "Welcher Wochentag ist der 3. Oktober 2026?", HEUTE)
+    assert r["status"] == "answered" and "Samstag" in r["text"] and "Die Antwort ist leer" in schritte[1]
+
+    immer_leer = K.loese(lambda *a, **k: json.dumps({"aktion": "antwort", "args": [], "art": "wissen", "text": "  "}), "Welcher Wochentag ist der 3. Oktober 2026?", HEUTE)
+    assert not (immer_leer["status"] == "answered" and not immer_leer["text"].strip())

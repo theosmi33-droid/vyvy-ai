@@ -1898,6 +1898,8 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             t1 = time.monotonic()
             melde_schritt(lauf, "pruefen", "Ich prüfe die Antwort")
             probleme = ungueltig + G.pruefen(text, geschuetzt, lauf) + pruefe(text, lauf, art)
+            if not text.strip():  # an empty text is no answer (service-check 50608348560: HTTP 200, status answered, empty text after 161 s on the CPU model)
+                probleme = ["Die Antwort ist leer"]
             z["pruefung_s"] += time.monotonic() - t1
             if not probleme:
                 gekennzeichnet = art == "wissen" and not echte_funde(lauf) and not lauf.rechnungen and not lauf.mit_unterlagen and not lauf.befunde and re.search(r"\d", text) and not arbeitsauftrag(lauf.anfrage, lauf.kontext)  # a calculated answer is no general knowledge (live 17.12.2026: 12 × 35 = 420 marked "Allgemeinwissen")  # a draft, a plan or a list from the person's material states no knowledge; an answer about the attached files neither (live 17.12.2026: the log book check was marked "Allgemeinwissen")
