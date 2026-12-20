@@ -100,7 +100,7 @@ TAGS = ["Gut", "Fehlerhaft", "Unnatürliches Deutsch", "Fremdsprachenausbruch", 
 
 class Lab:
     def __init__(self, url: str = "", official_url: str = "", *, today: dt.date | None = None, meta: dict | None = None, whisper_cli: str = "", whisper_model: str = "", server_pid=None, chats: dict | None = None, backend=None, demo_data: bool = False) -> None:
-        self.today = today or dt.date.today()
+        self.today = today or (dt.date.fromisoformat(os.environ["VYVY_LAB_HEUTE"]) if os.environ.get("VYVY_LAB_HEUTE") else dt.date.today())  # a fixed day makes runs of different days comparable (20.12.2026: „morgen“ was Sunday in one run and Monday in the next)
         self.demo = demo_data
         self.meta = meta or {}
         self.whisper_cli, self.whisper_model = whisper_cli, whisper_model

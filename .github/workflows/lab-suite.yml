@@ -71,6 +71,7 @@ jobs:
       WEG: ${{ matrix.weg }}
       SATZ: ${{ inputs.satz }}
       VYVY_KERN_FRIST: ${{ inputs.kern_frist }}
+      VYVY_LAB_HEUTE: "2026-12-19"  # fixed day of the measurement: the demo calendar is relative to it, so runs of different days stay comparable (Saturday, the day of the baseline)
       VYVY_PROMPT_VARIANTE: ${{ matrix.variante }}
       VYVY_DIAGNOSE: ${{ inputs.diagnose == 'D0' && 'D0' || '' }}
       IDS: ${{ inputs.ids }}

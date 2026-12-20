@@ -454,3 +454,11 @@ def test_labor_und_messweg_s_antworten_auf_demselben_produktweg():
     for key, v in S.WEGE["P"][1].items():
         setattr(p, key, v)
     assert p.antwortweg_wirksam() == ("aus", False)
+
+
+def test_a_fixed_lab_day_makes_runs_of_different_days_comparable(monkeypatch):
+    monkeypatch.setenv("VYVY_LAB_HEUTE", "2026-12-19")
+    lb, _ = lab()
+    assert lb.today == dt.date(2026, 12, 19) and lb.today.weekday() == 5  # Saturday: the day of the baseline
+    monkeypatch.delenv("VYVY_LAB_HEUTE")
+    assert lab()[0].today == dt.date.today()
