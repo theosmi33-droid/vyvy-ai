@@ -222,6 +222,33 @@ def lies_pdf(pfad: Path) -> dict:
     return {"seiten": [(s.extract_text() or "") for s in r.pages], "felder": felder}
 
 
+EINGEBETTET_MAX = 2_000_000
+
+
+def eingebettete_rechnung(pfad: Path):
+    """Ein PDF, das den XML-Teil seiner Rechnung trägt (ZUGFeRD, Factur-X, XRechnung als PDF/A-3): die erste eingebettete XML-Datei, die sich als E-Rechnung lesen lässt, sonst None. Zu große Anhänge,
+    Anhänge mit DOCTYPE oder ENTITY und alles, was keine E-Rechnung ist, werden nicht gelesen; ein beschädigter Namensbaum kostet nie den Text der Seiten."""
+    from pypdf import PdfReader
+
+    from . import einvoice
+
+    try:
+        anhaenge = dict(PdfReader(str(pfad)).attachments)
+    except Exception:  # noqa: BLE001 – a damaged name tree is no reason to lose the pages
+        return None
+    for name, blobs in anhaenge.items():
+        if not str(name).lower().endswith(".xml") or not blobs:
+            continue
+        blob = blobs[0]
+        if not isinstance(blob, (bytes, bytearray)) or len(blob) > EINGEBETTET_MAX:
+            continue
+        try:
+            return einvoice.parse(bytes(blob))
+        except einvoice.EInvoiceError:
+            continue
+    return None
+
+
 def aendere_pdf(quelle: Path, ziel: Path, felder: dict[str, str] | None = None, entferne_seiten: tuple[int, ...] = (), stempel: str = "") -> None:
     """Füllt Formularfelder, entfernt Seiten (1-basiert), setzt einen Stempeltext oben rechts auf jede Seite; die übrigen Seiten und ihr Text bleiben unverändert."""
     from pypdf import PdfReader, PdfWriter

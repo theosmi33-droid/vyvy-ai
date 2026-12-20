@@ -18,6 +18,7 @@ from typing import Annotated, Literal, Union
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from . import buerodatei as B
+from . import einvoice as E
 from . import geschuetzt as G
 from . import tools as T
 
@@ -323,6 +324,34 @@ def _rechnung(r: B.Rechnung) -> str:
     return "\n".join([kopf, *zeilen, _summen_text(r.summen())])
 
 
+def _kopfsummen(inv: E.Invoice, herkunft: str) -> tuple[str, list[G.Wert]]:
+    """Kopfsummen einer gelesenen E-Rechnung als Satz und als geschützte Werte; fehlt Währung oder ein Betrag, steht er nicht im Satz und nicht in den Werten (nichts wird ergänzt)."""
+    teile, werte = [], []
+    if inv.currency:
+        for schluessel, betrag, wort, bedeutung in (("gesamt_netto", inv.net, "Netto", "netto"), ("steuer", inv.tax, "Umsatzsteuer", "steuer"), ("gesamt_brutto", inv.gross, "Brutto", "brutto")):
+            if betrag is not None:
+                w = G.Wert(schluessel, betrag, inv.currency, bedeutung, herkunft)
+                werte.append(w)
+                teile.append(f"{wort} {_geld(w)}")
+    return ", ".join(teile), werte
+
+
+def _datum_de(iso: str) -> str:
+    try:
+        return date.fromisoformat(iso).strftime("%d.%m.%Y")
+    except ValueError:
+        return iso
+
+
+def _kopf_rechnung(inv: E.Invoice, herkunft: str) -> tuple[str, list[G.Wert]]:
+    summen, werte = _kopfsummen(inv, herkunft)
+    kopf = f"E-Rechnung {inv.number or '(ohne Nummer)'}" + (f" vom {_datum_de(inv.issue_date)}" if inv.issue_date else " ohne Datum") + f" ({'XRechnung/ZUGFeRD CII' if inv.syntax == 'CII' else 'XRechnung UBL'})"
+    if inv.seller or inv.buyer:
+        kopf += f", von {inv.seller or 'unbekannt'} an {inv.buyer or 'unbekannt'}"
+    hinweise = "".join(f"\nHinweis zur Prüfung: {p}" for p in inv.problems)
+    return kopf + (": " + summen if summen else "") + hinweise, werte
+
+
 def _pruefe_datei(pfad: Path, art: str) -> None:
     """Die Datei ist, was ihre Endung sagt, und nicht gefährlich groß: ein Zip (Word, Excel) muss sich öffnen lassen und darf entpackt nicht über MAX_ENTPACKT wachsen, ein PDF darf nicht
     verschlüsselt sein und nicht über MAX_SEITEN Seiten haben."""
@@ -360,8 +389,10 @@ def fuehre_aus(auftrag: BaseModel, ordner: Path) -> Ergebnis:
             _pruefe_datei(_pfad(ordner, quelle, True), art)
         return _ausfuehren(auftrag, ordner)
     except (LookupError, ValueError) as e:
+        if type(e).__name__ == "EbInterfaceError":
+            raise ValueError(f"Die Datei „{quelle}“ ist eine ebInterface-Rechnung (Österreich); dieses Format lese ich noch nicht. Gelesen werden XRechnung und ZUGFeRD (CII) sowie XRechnung (UBL)") from None
         if type(e) is KeyError or (art == "xml" and type(e).__name__ == "EInvoiceError"):  # a missing part inside a file, or a document that is no e-invoice: one sentence, not the parser's English
-            raise ValueError(f"Die Datei „{quelle}“ ist beschädigt oder keine gültige E-Rechnung (CII)" if art == "xml" else f"Die Datei „{quelle}“ ist beschädigt oder hat nicht das erwartete Format") from None
+            raise ValueError(f"Die Datei „{quelle}“ ist beschädigt oder keine lesbare E-Rechnung (gelesen werden XRechnung und ZUGFeRD als CII sowie XRechnung als UBL)" if art == "xml" else f"Die Datei „{quelle}“ ist beschädigt oder hat nicht das erwartete Format") from None
         raise
     except Exception as e:  # noqa: BLE001 – what the libraries throw at a damaged file (zip, xml, pdf, number formats) is one sentence for the person; their text may hold content and is not shown
         if type(e).__module__.split(".")[0] in ("zipfile", "pypdf", "lxml", "docx", "openpyxl", "decimal", "xml", "struct") or isinstance(e, (AttributeError, TypeError, IndexError, EOFError, InvalidOperation, ZeroDivisionError, OverflowError)):
@@ -394,7 +425,12 @@ def _ausfuehren(auftrag: BaseModel, ordner: Path) -> Ergebnis:
     if isinstance(a, PdfLesen):
         d = B.lies_pdf(_pfad(ordner, a.datei, True))
         felder = "\nFormularfelder: " + "; ".join(f"{k}={v}" for k, v in d["felder"].items()) if d["felder"] else ""
-        return Ergebnis(text=_kuerze("\n".join(f"[Seite {i}] {t.strip()}" for i, t in enumerate(d["seiten"], 1)) + felder))
+        text = _kuerze("\n".join(f"[Seite {i}] {t.strip()}" for i, t in enumerate(d["seiten"], 1)) + felder)
+        eingebettet = B.eingebettete_rechnung(_pfad(ordner, a.datei, True))
+        if eingebettet is None:
+            return Ergebnis(text=text)
+        satz, werte = _kopf_rechnung(eingebettet, "eingebettete E-Rechnung der PDF-Datei (Kopfsummen)")
+        return Ergebnis(text=text + "\nEingebettete Rechnungsdaten der Datei: " + satz, werte=werte)
     if isinstance(a, PdfAendern):
         quelle, ziel = _pfad(ordner, a.datei, True), _pfad(ordner, a.ziel, False)
         B.aendere_pdf(quelle, ziel, a.felder or None, tuple(a.entferne_seiten), a.stempel)
@@ -412,8 +448,13 @@ def _ausfuehren(auftrag: BaseModel, ordner: Path) -> Ergebnis:
         return Ergebnis(text=f"E-Rechnung {a.nummer} (EN 16931, CII) gebaut und zurückgelesen: {_summen_text(s)}. Datei {a.ziel}.", dateien=[a.ziel], werte=list(s.values()))
     if isinstance(a, ErechnungLesen):
         xml = _pfad(ordner, a.datei, True).read_bytes()
+        inv = E.parse(xml)  # DOCTYPE/ENTITY, ebInterface und Nicht-Rechnungen enden hier mit einem klaren Grund
+        if inv.syntax == "UBL":
+            satz, werte = _kopf_rechnung(inv, "E-Rechnung der Datei (Kopfsummen)")
+            return Ergebnis(text=satz + "\nDie Einzelpositionen dieses Formats liste ich nicht auf.", werte=werte)
         r = B.lies_rechnung(xml)
-        return Ergebnis(text=_rechnung(r), werte=list(r.summen().values()))
+        hinweise = "".join(f"\nHinweis zur Prüfung: {p}" for p in inv.problems)
+        return Ergebnis(text=_rechnung(r) + hinweise, werte=list(r.summen().values()))
     if isinstance(a, ErechnungAendern):
         quelle, ziel = _pfad(ordner, a.datei, True), _pfad(ordner, a.ziel, False)
         neu = B.aendere_rechnung(quelle.read_bytes(), a.position, menge=a.menge, einzelpreis=a.einzelpreis, satz=a.satz)

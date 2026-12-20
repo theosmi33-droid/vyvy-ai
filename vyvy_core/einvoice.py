@@ -15,8 +15,15 @@ from decimal import Decimal, InvalidOperation
 DANGEROUS_XML = re.compile(rb"<!DOCTYPE|<!ENTITY", re.I)
 
 
+UBL_INVOICE_NS = "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+
+
 class EInvoiceError(ValueError):
     pass
+
+
+class EbInterfaceError(EInvoiceError):
+    """Austrian ebInterface: a different syntax with the root element Invoice; it is recognised by its namespace and named, never read as UBL (the fields would silently come out empty)."""
 
 
 @dataclass
@@ -125,6 +132,11 @@ def parse(data: bytes) -> Invoice:
             inv.net, inv.tax, inv.gross, inv.payable = vals.get("TaxBasisTotalAmount"), vals.get("TaxTotalAmount"), vals.get("GrandTotalAmount"), vals.get("DuePayableAmount")
             inv.refs = {k: f"SpecifiedTradeSettlementHeaderMonetarySummation/{k}" for k in vals}
     elif name == "Invoice":
+        ns = root.tag[1:].split("}", 1)[0] if root.tag.startswith("{") else ""
+        if "ebinterface.at" in ns.lower():
+            raise EbInterfaceError("ebInterface (Austria) is not read")
+        if ns != UBL_INVOICE_NS:
+            raise EInvoiceError(f"Invoice element of an unsupported namespace: {ns or 'none'}")
         inv = Invoice("UBL")
         inv.number = _text(root, "ID")
         inv.issue_date = _date(_text(root, "IssueDate"))
