@@ -20,7 +20,7 @@ Wortlaut von Anfragen und Antworten, Mail- und Dokumentinhalte, Suchwörter, Not
 
 ## Datenfluss des Dienstes
 
-Frage, Antwort und Dateien gehen vom Client an den Dienst (`/v1/antwort`, `/v1/hochladen`, `/v1/buero`) und von dort nur an den Modellserver auf 127.0.0.1; es gibt keinen ausgehenden Verkehr zu anderen Adressen, die Websuche ist aus. Der Zustand der Sitzung liegt im Slot des Modellservers (Arbeitsspeicher oder der RAM-Ordner `--slot-save-path`) und wird beim Ende der Sitzung gelöscht. Protokolle des Dienstes tragen weder Frage noch Antwort noch Dateiname. Nachweis: Containerlauf 50609983803 (Messung auf einem Runner, nicht auf dem Zielrechner), `service-check.yml`, Schritt Zero-Retention.
+Frage, Antwort und Dateien gehen vom Client an den Dienst (`/v1/antwort`, `/v1/hochladen`, `/v1/buero`) und von dort nur an den Modellserver auf 127.0.0.1; es gibt keinen ausgehenden Verkehr zu anderen Adressen, die Websuche ist aus. Der Zustand der Sitzung liegt im Slot des Modellservers (Arbeitsspeicher oder der RAM-Ordner `--slot-save-path`) und wird beim Ende der Sitzung gelöscht. Protokolle des Dienstes tragen weder Frage noch Antwort noch Dateiname. Dateien einer Sitzung sind begrenzt: höchstens 20 Stück und 30 MB je Gespräch (hochgeladene und vom Dienst erzeugte zusammen), 120 MB für alle Gespräche des Dienstes; darüber lehnt der Dienst ab (507), statt das flüchtige Laufwerk zu füllen. Nachweis: Containerlauf 50609983803 (Messung auf einem Runner, nicht auf dem Zielrechner), `service-check.yml`, Schritt Zero-Retention.
 
 ## Löschverlangen einer Person (DSGVO Art. 17)
 
