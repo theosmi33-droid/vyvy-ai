@@ -351,6 +351,8 @@ def aufgaben_satz(satz: str = "alt", mit_person: bool = False) -> list[dict]:
         return gespraech_satz(VARIANTEN)
     if satz == "varianten2":
         return gespraech_satz(VARIANTEN2)
+    if satz == "kontrolle":
+        return gespraech_satz(KONTROLLE)
     if satz == "erste":  # the first ten interactions of a new person, with or without the answers of the getting-to-know
         import lab_suite_erste
 
@@ -435,6 +437,9 @@ def auswahl_satz(pfad: Path = AUSWAHL) -> list[dict]:
 GESPRAECH = Path(__file__).resolve().parent.parent / "data" / "vyvy_gespraech.jsonl"
 VARIANTEN = Path(__file__).resolve().parent.parent / "data" / "vyvy_varianten.jsonl"  # ungesehene Fassungen der Büroketten: andere Zahlen, Personen, Währungen (EUR, CHF), Sätze und Wörter; nur zum Messen, nie als Grundlage einer Korrektur
 VARIANTEN2 = Path(__file__).resolve().parent.parent / "data" / "vyvy_varianten2.jsonl"  # zweiter, bis zur Messung ungesehener Satz: die Korrekturen vom 19.12.2026 stammen aus dem ersten, dieser prüft sie ohne Bezug
+
+
+KONTROLLE = Path(__file__).resolve().parent.parent / "data" / "vyvy_kontrolle.jsonl"  # Kontrollsatz (20.12.2026): 25 Büroaufgaben, die NIE zum Einstellen von Regeln dienen; Erwartungswerte aus Rechnung, nicht aus Läufen; kein Satz der Standardliste, nur mit --saetze kontrolle
 
 
 def teil_ids(satz: str, teil: str) -> list[str] | None:
