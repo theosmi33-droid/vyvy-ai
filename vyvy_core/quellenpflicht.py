@@ -48,6 +48,7 @@ def _daten() -> dict:
     d = json.loads(THEMEN.read_text(encoding="utf-8"))
     d["_themen"] = [(t["id"], [re.compile(r"(?<!\w)(?:" + w + ")", re.I) for w in t["woerter"]], [re.compile(m, re.I) for m in t.get("marker", [])]) for t in d["themen"]]
     d["_eigene"] = [re.compile(x, re.I) for x in d["eigene_unterlagen"]]
+    d["_gesetz"] = [re.compile(x, re.I) for x in d["gesetz_ausdruecklich"]]
     return d
 
 
@@ -64,8 +65,8 @@ def bestand(anfrage: str, land: str = "") -> list[Quelle]:
 def thema(anfrage: str) -> str:
     """Die Kennung des Rechtsthemas, das die Anfrage berührt, oder leer (auch leer, wenn sie nach dem Inhalt eines eigenen Dokuments fragt)."""
     d = _daten()
-    if any(rx.search(anfrage) for rx in d["_eigene"]):
-        return ""
+    if any(rx.search(anfrage) for rx in d["_eigene"]) and not any(rx.search(anfrage) for rx in d["_gesetz"]):
+        return ""  # a question about the content of the person's own document, unless it names the law itself
     for tid, woerter, marker in d["_themen"]:
         if any(w.search(anfrage) for w in woerter) and (not marker or any(m.search(anfrage) for m in marker)):
             return tid

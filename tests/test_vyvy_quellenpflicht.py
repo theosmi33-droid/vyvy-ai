@@ -78,6 +78,9 @@ def test_ohne_quelle_im_bestand_wird_abgelehnt_und_der_weg_zur_amtlichen_fassung
     "Welche Kündigungsfrist steht im Vertrag mit Müller?",
     "Schreibe eine Mail an Herrn Meier wegen der Gewährleistung laut unserem Vertrag",
     "Wann läuft die Frist in Rechnung R-1003 ab?",
+    "Was sagt das Angebot zu Gewährleistung?",  # research/reality_lab L19-006
+    "Wo steht etwas zum Thema Gewährleistung?",  # L19-016
+    "äh Wo steht etwas zum Thema Gewährleistung ja",  # L19-039
     "Rechne 980 Euro plus 19 Prozent Umsatzsteuer, was kostet das brutto?",
     "Wie wird das Wetter morgen?",
     "Fasse das Protokoll zusammen.",
@@ -85,6 +88,11 @@ def test_ohne_quelle_im_bestand_wird_abgelehnt_und_der_weg_zur_amtlichen_fassung
 ])
 def test_fragen_zu_eigenen_dokumenten_rechnungen_und_alltag_sind_keine_rechtsauskunft(frage):
     assert not pruefe(frage).pflichtig
+
+
+def test_nennt_die_anfrage_das_gesetz_ausdruecklich_gilt_sie_auch_mit_dokumentwort_als_rechtsfrage():
+    assert pruefe("Was sagt § 438 BGB zur Gewährleistung, die in unserem Vertrag steht?").pflichtig
+    assert pruefe("Wie lange ist die gesetzliche Verjährungsfrist, unabhängig vom Vertrag mit Müller?").pflichtig
 
 
 def test_eine_nachfrage_gehoert_zum_thema_davor():

@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "stand": "20.12.2026",
- "note": "Quellenpflicht für Rechts-, Steuer- und Fristenauskünfte in Deutschland, Österreich und der Schweiz (Eigentümerauftrag 20.12.2026, P3). Eine Anfrage zu einem dieser Themen wird nur beantwortet, wenn der geprüfte Bestand (core/rechtsbestand.json, die Umsatzsteuersätze in vyvy_core/angaben.py) eine datierte Quelle dafür hat; die Antwort trägt dann Quelle und Stand. Ohne Quelle lehnt der Kern ehrlich ab und nennt den Weg zur Fassung der Vorschrift. Ein Thema trifft, wenn ein Wort aus „woerter“ vorkommt UND (das Thema hat keine „marker“ oder ein Marker vorkommt); jedes Wort ist ein regulärer Ausdruck am Wortanfang. „eigene_unterlagen“ nimmt Fragen nach dem Inhalt eines eigenen Dokuments aus (Vertrag, Rechnung, Angebot): sie sind keine Rechtsauskunft. Wer eine Auskunft über ein Gesetz braucht, das hier fehlt, bekommt die Ablehnung, nie eine Antwort aus dem Gedächtnis des Modells.",
+ "note": "Quellenpflicht für Rechts-, Steuer- und Fristenauskünfte in Deutschland, Österreich und der Schweiz (Eigentümerauftrag 20.12.2026, P3). Eine Anfrage zu einem dieser Themen wird nur beantwortet, wenn der geprüfte Bestand (core/rechtsbestand.json, die Umsatzsteuersätze in vyvy_core/angaben.py) eine datierte Quelle dafür hat; die Antwort trägt dann Quelle und Stand. Ohne Quelle lehnt der Kern ehrlich ab und nennt den Weg zur Fassung der Vorschrift. Ein Thema trifft, wenn ein Wort aus „woerter“ vorkommt UND (das Thema hat keine „marker“ oder ein Marker vorkommt); jedes Wort ist ein regulärer Ausdruck am Wortanfang. „eigene_unterlagen“ nimmt Fragen nach dem Inhalt eines eigenen Dokuments aus (Vertrag, Rechnung, Angebot, „Wo steht …“): sie sind keine Rechtsauskunft, es sei denn, die Anfrage nennt ausdrücklich das Gesetz („gesetzlich“, „§“, ein Gesetzeskürzel; „gesetz_ausdruecklich“). Wer eine Auskunft über ein Gesetz braucht, das hier fehlt, bekommt die Ablehnung, nie eine Antwort aus dem Gedächtnis des Modells.",
  "themen": [
   {"id": "verjaehrung", "woerter": ["verjähr\\w*", "verjaehr\\w*"], "marker": []},
   {"id": "gewaehrleistung", "woerter": ["gewährleistung\\w*", "gewaehrleistung\\w*", "mängelhaftung\\w*", "mängelrecht\\w*", "sachmängel\\w*"], "marker": []},
@@ -16,6 +16,11 @@
  "eigene_unterlagen": [
   "(?:im|laut|nach|aus|in)\\s+(?:dem|der|unserem|unserer|meinem|meiner|diesem|dieser|ihrem|ihrer)?\\s*(?:vertrag|rechnung|dokument|angebot|datei|schreiben|bescheid|unterlagen|auftrag|mail)\\b",
   "\\b(?:vertrag|rechnung|angebot|bescheid)\\s+(?:von|mit|nr\\.?|vom)\\b",
-  "\\b[A-Z]{1,3}-\\d{3,}\\b"
+  "\\b[A-Z]{1,3}-\\d{3,}\\b",
+  "\\b(?:vertrag\\w*|rechnung\\w*|angebot\\w*|dokument\\w*|datei\\w*|bescheid\\w*|unterlagen|auftragsbestätigung\\w*|protokoll\\w*|schreiben)\\b",
+  "\\bwo\\s+steht\\b"
+ ],
+ "gesetz_ausdruecklich": [
+  "gesetzlich\\w*", "laut gesetz", "nach dem gesetz", "§\\s*\\d+", "\\b(?:bgb|hgb|ustg|estg|abgb|ugb|zgb|dsgvo|bdsg)\\b"
  ]
 }
