@@ -8,7 +8,8 @@
   "research_archived": "Werkzeuge der archivierten Linien (MicroMoE, Qwen2.5, Qwen4, Feinabstimmung) mit torch, transformers, peft: nicht auf dem Produktweg (Eigentümerauftrag 07.12.2026)",
   "measurement_tooling": "Hilfswerkzeug der Messläufe (reportlab für ein Testdokument)",
   "environment": "fehlendes Hilfsmittel der Prüfumgebung (gcc, FTS5, Zeitzonendaten, git-Checkout, Profil-Lader, Root-Rechte)",
-  "lab_tooling": "Weboberfläche und Diagnose des persönlichen Labors (fastapi, httpx, gradio): nicht im öffentlichen Testabbild, läuft im Codespace; experimentell, nicht der Releaseumfang"
+  "lab_tooling": "Weboberfläche und Diagnose des persönlichen Labors (fastapi, httpx, gradio): nicht im öffentlichen Testabbild, läuft im Codespace; experimentell, nicht der Releaseumfang",
+  "real_service": "braucht den laufenden Dienst mit echtem Modellserver und Referenzmodell (Datei oder URL); läuft im Workflow service-check.yml, nicht im öffentlichen Testabbild"
  },
  "modules": {
   "test_vyvy_audio_pipeline.py": "product_dependency",
@@ -51,6 +52,7 @@
   "test_dialog.py": "product_dependency",
   "test_avatar.py": "lab_tooling",
   "test_startkontext.py": "lab_tooling",
-  "test_build_vyvy_train.py": "environment"
+  "test_build_vyvy_train.py": "environment",
+  "test_vyvy_vertrag.py": "real_service"
  }
 }

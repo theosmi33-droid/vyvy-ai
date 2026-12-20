@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 103,
+ "count": 105,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -4505,6 +4505,44 @@
    "recommendation": "keep",
    "reason": "Name nennt Sicherheit, Test, Qualifikation oder Freigabe",
    "way_back": "-"
+  },
+  {
+   "file": "service-check.yml",
+   "name": "Dienst im Container prüfen (echter Modellserver, Referenzmodell auf der CPU, ohne Netz)",
+   "purpose": "Eigentümerauftrag 19.12.2026, Phase 5: das Abbild tools/service/Dockerfile (llama.cpp auf dem festen Stand von core/live_start.json plus vyvy_core/dienst.py) wird gebaut, mit dem öffentlichen Referenzmodell (festgelegter Stand, SHA-256 geprüft, Volume, nicht i",
+   "repo_map_state": "Forschung",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": false,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "tests": [
+     "tests/test_vyvy_container.py",
+     "tests/test_vyvy_live_start.py"
+    ],
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [
+    "huggingface"
+   ],
+   "github": {},
+   "required_status_check": false,
+   "recommendation": "disable",
+   "reason": "Einmalmessung oder Altbestand; letzter Lauf nie; Tests nennen die Datei (tests/test_vyvy_container.py, tests/test_vyvy_live_start.py): erst Test anpassen, dann archivieren",
+   "way_back": "`gh workflow enable`"
   },
   {
    "file": "spec-ab.yml",
