@@ -98,4 +98,6 @@ jobs:
       - name: Protokolle bei Fehlern
         if: failure()
         run: |
-          docker logs vyvy 2>&1 | tail -n 80 || true
+          docker logs vyvy 2>&1 | tail -n 40 || true
+          docker exec vyvy tail -n 60 /run/vyvy/logs/dienst.log || true
+          docker exec vyvy tail -n 40 /run/vyvy/logs/modell.log || true

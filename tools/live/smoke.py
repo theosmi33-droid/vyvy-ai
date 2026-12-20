@@ -39,9 +39,12 @@ def main(argv: list[str] | None = None) -> int:
     hart: list[tuple[str, bool]] = []
     weich: list[tuple[str, bool]] = []
 
-    def ok(name: str, wert: bool, liste=None) -> None:
+    def ok(name: str, wert: bool, liste=None, detail: str = "") -> None:
         (hart if liste is None else liste).append((name, bool(wert)))
-        print(("  ok     " if wert else "  FEHLT  ") + name, flush=True)
+        print(("  ok     " if wert else "  FEHLT  ") + name + (f"   [{detail}]" if detail and not wert else ""), flush=True)
+
+    def kurz(code: int, d: dict) -> str:
+        return f"HTTP {code}, Status {d.get('status', '-')}, {str(d.get('fehler', ''))[:120]}, {d.get('sekunden', '-')} s"
 
     code, z = rufe(a.url, "/health")
     ok("Gesundheit: Dienst und Modell antworten", code == 200 and z.get("modell") is True)
@@ -66,13 +69,13 @@ def main(argv: list[str] | None = None) -> int:
     ok("Büro: Datei abrufbar und eine CII-Rechnung", xml.lstrip().startswith(b"<?xml") and b"CrossIndustryInvoice" in xml)
     ok("Büro: unzulässiger Auftrag wird abgelehnt (400)", rufe(a.url, "/v1/buero", "POST", {"aktion": "docx_lesen", "datei": "../x.docx"}, s1, a.token)[0] == 400)
     code, d = rufe(a.url, "/v1/antwort", "POST", {"frage": "Was sind 19 Prozent Umsatzsteuer auf 250 Euro netto, und was kostet das brutto?"}, s1, a.token)
-    ok("Antwort 200 auf eine Rechenaufgabe", code == 200 and bool(d.get("text")))
+    ok("Antwort 200 auf eine Rechenaufgabe", code == 200 and bool(d.get("text")), detail=kurz(code, d))
     ok("Weich: die Antwort nennt 297,50 (Modell)", "297,50" in d.get("text", ""), weich)
     code, d = rufe(a.url, "/v1/antwort", "POST", {"frage": "In Deutschland: welcher Wochentag ist der 3. Oktober 2026, und ist das ein Feiertag?"}, s1, a.token)
-    ok("Antwort 200 auf eine Datumsfrage", code == 200 and bool(d.get("text")))
+    ok("Antwort 200 auf eine Datumsfrage", code == 200 and bool(d.get("text")), detail=kurz(code, d))
     ok("Weich: Samstag und Tag der Deutschen Einheit (Modell)", "Samstag" in d.get("text", "") and "Einheit" in d.get("text", ""), weich)
     code, d = rufe(a.url, "/v1/antwort", "POST", {"frage": "Formuliere den markierten Text höflicher.", "auswahl": "Schick mir die Zahlen bis morgen."}, s1, a.token)
-    ok("Antwort 200 auf eine Umformulierung", code == 200 and bool(d.get("text")))
+    ok("Antwort 200 auf eine Umformulierung", code == 200 and bool(d.get("text")), detail=kurz(code, d))
     ok("Weich: der Text ist umformuliert (Modell)", code == 200 and d.get("text", "").strip() != "Schick mir die Zahlen bis morgen.", weich)
     kanari = "KANARI-" + secrets.token_hex(4).upper()
     rufe(a.url, "/v1/antwort", "POST", {"frage": f"Merke dir das Codewort {kanari}."}, s1, a.token)
