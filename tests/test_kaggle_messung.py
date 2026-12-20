@@ -27,6 +27,16 @@ def test_die_architektur_kommt_aus_der_rechenfaehigkeit_oder_dem_namen_und_gemis
         mq.cuda_architektur([{"name": "Unbekannte Karte", "mib": 8000, "cap": ""}])
 
 
+def test_der_bau_nennt_die_treiberbibliothek_oder_laeuft_ohne_virtuelle_speicherverwaltung(tmp_path, monkeypatch):
+    assert mq.cmake_cuda_argumente("/usr/local/cuda/lib64/stubs/libcuda.so") == ["-DCUDA_cuda_driver_LIBRARY=/usr/local/cuda/lib64/stubs/libcuda.so"]
+    assert mq.cmake_cuda_argumente("") == ["-DGGML_CUDA_NO_VMM=ON"]
+    stub = tmp_path / "cuda" / "lib64" / "stubs" / "libcuda.so"
+    stub.parent.mkdir(parents=True)
+    stub.write_text("")
+    monkeypatch.setenv("CUDA_HOME", str(tmp_path / "cuda"))
+    assert mq.cuda_treiber_bibliothek() == str(stub)
+
+
 def test_welche_modelle_in_ein_oder_zwei_karten_passen_ist_eine_ehrlich_gekennzeichnete_schaetzung():
     gross = {m["key"]: m["bytes"] for m in PLAN["reihenfolge"]}
     assert mq.passt_in_grafikspeicher(gross["qwen35-9b"], [T4])[0]

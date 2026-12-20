@@ -140,6 +140,26 @@ def python_312(arbeit: Path) -> str:
     return str(py)
 
 
+def cuda_treiber_bibliothek() -> str:
+    """Pfad der CUDA-Treiberbibliothek für das Linken (Stub des Toolkits, sonst der echte Treiber). Leer, wenn keine zu finden ist.
+    Befund Kaggle 20.12.2026 (Version 2): CMake fand `CUDA::cuda_driver` nicht, weil im Abbild kein libcuda.so-Stub im Toolkit liegt."""
+    wurzeln = [os.environ.get("CUDA_HOME", ""), "/usr/local/cuda", *sorted(str(p) for p in Path("/usr/local").glob("cuda-*"))]
+    for w in filter(None, wurzeln):
+        for stub in (Path(w) / "lib64" / "stubs" / "libcuda.so", Path(w) / "targets" / "x86_64-linux" / "lib" / "stubs" / "libcuda.so"):
+            if stub.exists():
+                return str(stub)
+    r = subprocess.run(["ldconfig", "-p"], capture_output=True, text=True)
+    for zeile in r.stdout.splitlines():
+        if "libcuda.so.1" in zeile and "x86-64" in zeile and "=>" in zeile:
+            return zeile.split("=>")[1].strip()
+    return ""
+
+
+def cmake_cuda_argumente(treiber: str) -> list[str]:
+    """Mit gefundener Treiberbibliothek wird sie dem Bau genannt; ohne sie läuft der Bau ohne virtuelle Speicherverwaltung (GGML_CUDA_NO_VMM), die den Treiber beim Linken braucht."""
+    return [f"-DCUDA_cuda_driver_LIBRARY={treiber}"] if treiber else ["-DGGML_CUDA_NO_VMM=ON"]
+
+
 def schritt_bauen(a, arbeit: Path, arch: str) -> Path:
     plan = lade_plan()
     commit = plan["server"]["commit"]
@@ -161,7 +181,7 @@ def schritt_bauen(a, arbeit: Path, arch: str) -> Path:
     if kopf != commit:
         raise SystemExit(f"llama.cpp steht auf {kopf[:12]}, nicht auf dem Stand des Plans {commit[:12]}")
     lauf(["cmake", "-S", ".", "-B", "build", "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", "-DGGML_CUDA=ON", f"-DCMAKE_CUDA_ARCHITECTURES={arch}", "-DBUILD_SHARED_LIBS=OFF", "-DLLAMA_CURL=OFF", "-DLLAMA_BUILD_TESTS=OFF",
-          "-DLLAMA_BUILD_EXAMPLES=OFF"], cwd=quelle)
+          "-DLLAMA_BUILD_EXAMPLES=OFF", *cmake_cuda_argumente(cuda_treiber_bibliothek())], cwd=quelle)
     lauf(["cmake", "--build", "build", "-j", str(os.cpu_count() or 4), "--target", "llama-server"], cwd=quelle)
     shutil.copy2(quelle / "build" / "bin" / "llama-server", ziel)
     return ziel
