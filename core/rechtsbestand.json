@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "stand": "18.12.2026",
+ "stand": "20.12.2026",
  "note": "Geprüfter Rechtsbestand für Büroaufgaben (Auftrag des Eigentümers 18.12.2026: veränderliches Fachwissen in aktualisierbaren Quellen statt im Modell). Jeder Eintrag ist am angegebenen Tag im amtlichen Text gelesen. Ausgelöst wird ein Eintrag, wenn die Anfrage aus JEDER Gruppe von „wenn“ ein Wort enthält; jedes Wort ist ein regulärer Ausdruck, der an einem Wortanfang beginnen muss (\\\\w* davor lässt Zusammensetzungen zu, \\\\b am Ende verlangt das Wortende; 18.12.2026: „erstelle“ traf „stelle“, „Jobcenter“ traf „job“); dann steht sein Text als Quelle im Lauf. Sonderregeln (Tarifvertrag, Jugendschutz, Branchen) sind nicht erfasst und werden nicht behauptet.",
  "eintraege": [
   {
@@ -206,6 +206,87 @@
    ],
    "text": "Frist bei Anträgen betroffener Personen (Art. 12 Abs. 3 DSGVO): Informationen unverzüglich, in jedem Fall innerhalb eines Monats nach Eingang des Antrags; verlängerbar um weitere zwei Monate, wenn Komplexität und Anzahl der Anträge das erfordern; über die Verlängerung und die Gründe ist die Person innerhalb eines Monats nach Eingang zu unterrichten.",
    "quelle": "Art. 12 Abs. 3 DSGVO, BfDI Info 1 S. 156, gelesen 18.12.2026"
+  },
+  {
+   "id": "de-verjaehrung",
+   "land": "DE",
+   "wenn": [
+    [
+     "verjähr\\w*",
+     "verjaehr\\w*"
+    ]
+   ],
+   "text": "Regelmäßige Verjährungsfrist in Deutschland: drei Jahre (§ 195 BGB). Sie beginnt am Ende des Jahres, in dem der Anspruch entstanden ist und die Gläubigerin oder der Gläubiger die anspruchsbegründenden Umstände und den Schuldner kennt oder ohne grobe Fahrlässigkeit kennen müsste (§ 199 Abs. 1 BGB). Für einzelne Ansprüche gelten andere Fristen; sie sind hier nicht erfasst.",
+   "quelle": "§§ 195, 199 BGB, gesetze-im-internet.de, gelesen 20.12.2026"
+  },
+  {
+   "id": "de-gewaehrleistung",
+   "land": "DE",
+   "wenn": [
+    [
+     "gewährleistung\\w*",
+     "gewaehrleistung\\w*",
+     "mängelhaftung\\w*",
+     "mängelrecht\\w*",
+     "sachmängel\\w*"
+    ]
+   ],
+   "text": "Verjährung der Mängelansprüche beim Kauf in Deutschland (§ 438 Abs. 1 BGB): zwei Jahre im Regelfall, fünf Jahre bei Bauwerken und bei Sachen, die für ein Bauwerk verwendet wurden und dessen Mangelhaftigkeit verursacht haben, 30 Jahre bei einem dinglichen Recht eines Dritten, auf Grund dessen die Sache herausverlangt werden kann, oder bei einem sonstigen im Grundbuch eingetragenen Recht. Werkverträge und andere Vertragsarten sind hier nicht erfasst.",
+   "quelle": "§ 438 Abs. 1 BGB, gesetze-im-internet.de, gelesen 20.12.2026"
+  },
+  {
+   "id": "de-widerruf",
+   "land": "DE",
+   "wenn": [
+    [
+     "widerrufsrecht\\w*",
+     "widerrufsfrist\\w*"
+    ]
+   ],
+   "text": "Widerruf bei Verbraucherverträgen in Deutschland (§ 355 BGB): die Widerrufsfrist beträgt 14 Tage und beginnt mit Vertragsschluss, soweit nichts anderes bestimmt ist (Abs. 2). Der Widerruf wird gegenüber dem Unternehmer erklärt, eine Begründung ist nicht nötig, zur Fristwahrung genügt die rechtzeitige Absendung (Abs. 1). Ob im Einzelfall ein Widerrufsrecht besteht und wann die Frist beginnt, regeln weitere Vorschriften, die hier nicht erfasst sind.",
+   "quelle": "§ 355 BGB, gesetze-im-internet.de, gelesen 20.12.2026"
+  },
+  {
+   "id": "de-rechnungsangaben",
+   "land": "DE",
+   "wenn": [
+    [
+     "rechnungsangabe\\w*",
+     "rechnungspflichtangabe\\w*",
+     "pflichtangabe\\w*"
+    ]
+   ],
+   "text": "Pflichtangaben einer Rechnung in Deutschland (§ 14 Abs. 4 Satz 1 UStG): vollständiger Name und Anschrift des leistenden Unternehmers und des Leistungsempfängers; Steuernummer oder Umsatzsteuer-Identifikationsnummer des leistenden Unternehmers; Ausstellungsdatum; fortlaufende Rechnungsnummer; Menge und handelsübliche Bezeichnung der Leistung; Zeitpunkt der Lieferung oder Leistung; Entgelt nach Steuersätzen und Steuerbefreiungen aufgeschlüsselt samt vorab vereinbarter Minderungen; Steuersatz und Steuerbetrag oder bei Befreiung ein Hinweis darauf; in den Fällen des § 14b Abs. 1 Satz 5 UStG ein Hinweis auf die Aufbewahrungspflicht des Empfängers; bei Ausstellung durch den Empfänger die Angabe „Gutschrift“. Bei Rechnungen bis 250 Euro gilt § 33 UStDV.",
+   "quelle": "§ 14 Abs. 4 UStG, gesetze-im-internet.de, gelesen 20.12.2026"
+  },
+  {
+   "id": "at-gewaehrleistung",
+   "land": "AT",
+   "wenn": [
+    [
+     "gewährleistung\\w*",
+     "gewaehrleistung\\w*"
+    ]
+   ],
+   "text": "Gewährleistungsfrist in Österreich (§ 933 Abs. 1 ABGB): der Übergeber leistet Gewähr für jeden Mangel, der bei Übergabe vorliegt und innerhalb von zwei Jahren, bei einer unbeweglichen Sache innerhalb von drei Jahren nach der Übergabe hervorkommt. Bei Rechtsmängeln leistet er Gewähr, wenn der Mangel bei Übergabe vorliegt. Weitere Vorschriften, etwa zu Waren mit digitalen Elementen, sind hier nicht erfasst.",
+   "quelle": "§ 933 Abs. 1 ABGB, RIS, gelesen 20.12.2026"
+  },
+  {
+   "id": "at-schadenersatz-verjaehrung",
+   "land": "AT",
+   "wenn": [
+    [
+     "verjähr\\w*",
+     "verjaehr\\w*"
+    ],
+    [
+     "schaden\\w*",
+     "schadensersatz\\w*",
+     "schadenersatz\\w*"
+    ]
+   ],
+   "text": "Verjährung von Schadenersatzansprüchen in Österreich (§ 1489 ABGB): drei Jahre ab dem Zeitpunkt, zu dem der Geschädigte Schaden und Schädiger kennt, gleichgültig ob der Schaden aus der Verletzung eines Vertrags oder ohne Vertragsverhältnis entstanden ist. Ist Schaden oder Schädiger nicht bekannt geworden, erlischt das Klagerecht erst nach dreißig Jahren; dasselbe gilt, wenn der Schaden aus einer vorsätzlichen, gerichtlich strafbaren Handlung stammt, die mit mehr als einem Jahr Freiheitsstrafe bedroht ist. Andere Ansprüche verjähren nach anderen Vorschriften, die hier nicht erfasst sind.",
+   "quelle": "§ 1489 ABGB, RIS, gelesen 20.12.2026"
   }
  ]
 }

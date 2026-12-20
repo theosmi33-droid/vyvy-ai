@@ -26,7 +26,7 @@ def pruefe(frage: str, land: str = ""):
 # ---------------------------------------------------------------- Daten
 def test_jeder_eintrag_des_bestands_hat_land_quelle_und_einen_tag_der_lesung():
     eintraege = json.loads((ROOT / "core" / "rechtsbestand.json").read_text(encoding="utf-8"))["eintraege"]
-    assert len(eintraege) >= 13
+    assert len(eintraege) >= 19
     for e in eintraege:
         assert e["land"] in ("DE", "AT", "CH", "") and e["quelle"].strip() and e["text"].strip() and e["id"], e["id"]
         assert re.fullmatch(r"\d{2}\.\d{2}\.\d{4}", Q.stand_von(e["quelle"])), f"{e['id']}: der Tag der Lesung steht nicht in der Quelle"
@@ -57,14 +57,37 @@ def test_mit_quelle_im_bestand_ist_die_anfrage_beantwortbar_und_traegt_quelle_un
     assert zeile.startswith("Quelle: ") and "(Stand 18.12.2026)" in zeile and "gelesen" not in zeile
 
 
+@pytest.mark.parametrize("frage,eintrag,land,wort", [
+    ("Wie lange ist die Verjährungsfrist für Forderungen in Deutschland?", "de-verjaehrung", "DE", "drei Jahre"),
+    ("Wie lange gilt die Gewährleistung beim Kauf in Deutschland?", "de-gewaehrleistung", "DE", "zwei Jahre"),
+    ("Wie lang ist die Widerrufsfrist in Deutschland?", "de-widerruf", "DE", "14 Tage"),
+    ("Wie lange ist die Gewährleistungsfrist in Österreich?", "at-gewaehrleistung", "AT", "drei Jahre"),
+    ("Wann verjährt ein Schadenersatzanspruch in Österreich?", "at-schadenersatz-verjaehrung", "AT", "drei Jahre"),
+])
+def test_die_am_20_12_2026_gelesenen_quellen_beantworten_ihr_thema_mit_stand(frage, eintrag, land, wort):
+    p = pruefe(frage)
+    assert not p.fehlt and [q.id for q in p.quellen] == [eintrag] and p.quellen[0].land == land
+    assert p.quellen[0].stand == "20.12.2026" and wort in p.quellen[0].text
+    assert "(Stand 20.12.2026)" in Q.fusszeile(Q.fuer_antwort(p))
+
+
+def test_rechnungsangaben_nennen_alle_zehn_pflichtangaben_samt_quelle():
+    q = Q.bestand("Welche Pflichtangaben muss eine Rechnung haben?", "DE")
+    assert [x.id for x in q] == ["de-rechnungsangaben"] and q[0].stand == "20.12.2026"
+    for wort in ("Anschrift", "Steuernummer", "Ausstellungsdatum", "fortlaufende Rechnungsnummer", "Zeitpunkt", "Steuerbetrag", "Aufbewahrungspflicht", "Gutschrift"):
+        assert wort in q[0].text
+
+
 # ---------------------------------------------------------------- fehlende Quelle: ehrliche Ablehnung
 @pytest.mark.parametrize("frage,land,amtlich", [
-    ("Wie lange ist die Verjährungsfrist für Forderungen in Deutschland?", "DE", "gesetze-im-internet.de"),
     ("Wie lange ist die Verjährungsfrist für Forderungen in Österreich?", "AT", "ris.bka.gv.at"),
     ("Wie lange ist die Verjährungsfrist für Forderungen in der Schweiz?", "CH", "fedlex.admin.ch"),
     ("Gilt die gesetzliche Kündigungsfrist von vier Wochen auch in Österreich?", "AT", "ris.bka.gv.at"),  # der Bestand kennt nur die deutsche Regel: für Österreich gibt es keine Quelle
     ("Wie hoch ist der Mindestlohn in Deutschland?", "DE", "gesetze-im-internet.de"),
     ("Was besagt § 626 BGB?", "", "gesetze-im-internet.de"),
+    ("Wie lange ist die Gewährleistung in der Schweiz?", "CH", "fedlex.admin.ch"),  # 20.12.2026: Fedlex ließ sich nicht lesen, also keine Quelle
+    ("Gibt es in Österreich ein Widerrufsrecht für Verbraucher?", "AT", "ris.bka.gv.at"),  # der Bestand kennt nur die deutsche Regel
+    ("Wie lange verjähren Mietforderungen in Österreich?", "AT", "ris.bka.gv.at"),  # § 1489 ABGB gilt für Schadenersatz, nicht für Forderungen allgemein
     ("Bis wann muss ich die Umsatzsteuervoranmeldung abgeben?", "", "gesetze-im-internet.de"),
 ])
 def test_ohne_quelle_im_bestand_wird_abgelehnt_und_der_weg_zur_amtlichen_fassung_genannt(frage, land, amtlich):
