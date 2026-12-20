@@ -15,7 +15,17 @@
  "server": {
   "repo": "ggml-org/llama.cpp",
   "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535",
-  "quelle": "research/gpu_messtag_plan.json (derselbe Stand wie der Kaggle-Lauf)"
+  "quelle": "research/gpu_messtag_plan.json (derselbe Stand wie der Kaggle-Lauf)",
+  "binaer": {
+   "release": "b13065",
+   "datei": "llama-b13065-bin-ubuntu-x64.tar.gz",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13065/llama-b13065-bin-ubuntu-x64.tar.gz",
+   "bytes": 23831707,
+   "sha256": "e75f3303b42c92baaf5303e45aed39b25560cee5582c203d3222fd572d2034a4",
+   "plattform": "linux x86_64",
+   "wurzel": "llama-b13065",
+   "stand": "Im Codespace gilt das vorgebaute Release statt des Baus aus dem Quelltext (der Bau dauert dort 30 bis 45 Minuten); gebaut wird nur mit dem Schalter --bauen. Für genau den gepinnten commit gibt es kein Release. b13065 ist zwei Commits neuer (610149b6 Weboberfläche des Servers, 5bc3f57a Modellcode für command-r und cohere2); beides berührt Qwen3.5 nicht. Am 20.12.2026 über die Vergleichsschnittstelle von GitHub gelesen: ahead 2, behind 0. Prüfsumme: SHA-256 des Archivs, selbst berechnet und gleich der Angabe von GitHub. Container-Lauf und Kaggle-Lauf bleiben auf dem Quelltext-commit oben."
+  }
  },
  "slots": 2,
  "frist_s": 600,

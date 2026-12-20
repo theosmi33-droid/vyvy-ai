@@ -116,3 +116,83 @@ def test_die_frist_einer_antwort_ist_fuer_die_cpu_ausgelegt_und_geht_an_den_dien
     assert live.start() == 0
     dienst = next(a for a in gestartet if "vyvy_core.dienst" in a)
     assert dienst[dienst.index("--frist") + 1] == str(CFG["frist_s"])
+
+
+def _archiv(pfad, inhalt):
+    """Ein kleines Archiv wie das Release: Wurzelordner mit llama-server; inhalt: {Name im Archiv: Bytes}."""
+    import tarfile
+
+    with tarfile.open(pfad, "w:gz") as t:
+        for name, daten in inhalt.items():
+            import io
+
+            info = tarfile.TarInfo(name)
+            info.size = len(daten)
+            info.mode = 0o755
+            t.addfile(info, io.BytesIO(daten))
+
+
+def _auf_archiv_einstellen(monkeypatch, tmp_path, archiv):
+    monkeypatch.setattr(live, "HOME", tmp_path / "home")
+    for k, v in (("bytes", archiv.stat().st_size), ("sha256", live.sha256(archiv))):
+        monkeypatch.setitem(live.CFG["server"]["binaer"], k, v)
+    return archiv.as_uri()
+
+
+def test_das_vorgebaute_release_ist_gepinnt_und_passt_zu_seinem_namen():
+    b = CFG["server"]["binaer"]
+    assert b["release"].startswith("b") and b["datei"] == f"llama-{b['release']}-bin-ubuntu-x64.tar.gz" and b["wurzel"] == f"llama-{b['release']}"
+    assert b["url"] == f"https://github.com/{CFG['server']['repo']}/releases/download/{b['release']}/{b['datei']}"
+    assert len(b["sha256"]) == 64 and int(b["sha256"], 16) >= 0 and b["bytes"] > 1_000_000 and b["plattform"] == "linux x86_64"
+
+
+def test_das_release_wird_geprueft_entpackt_und_dann_vom_server_pfad_gefunden(tmp_path, monkeypatch):
+    b = CFG["server"]["binaer"]
+    archiv = tmp_path / "quelle.tar.gz"
+    _archiv(archiv, {f"{b['wurzel']}/llama-server": b"#!/bin/sh\n", f"{b['wurzel']}/libggml.so": b"x"})
+    url = _auf_archiv_einstellen(monkeypatch, tmp_path, archiv)
+    monkeypatch.delenv("VYVY_SERVER_BIN", raising=False)
+    assert live.server_pfad() == live.binaer_pfad()
+    assert live.binaer_holen(url) == 0
+    assert live.binaer_pfad().is_file() and live.server_pfad() == live.binaer_pfad()
+    assert live.binaer_holen(url) == 0  # zweiter Aufruf ändert nichts
+
+
+def test_ein_archiv_mit_falscher_pruefsumme_wird_geloescht_und_nicht_entpackt(tmp_path, monkeypatch):
+    b = CFG["server"]["binaer"]
+    archiv = tmp_path / "quelle.tar.gz"
+    _archiv(archiv, {f"{b['wurzel']}/llama-server": b"echt"})
+    url = _auf_archiv_einstellen(monkeypatch, tmp_path, archiv)
+    monkeypatch.setitem(live.CFG["server"]["binaer"], "sha256", "0" * 64)
+    assert live.binaer_holen(url) == 4
+    assert not live.binaer_pfad().exists() and not list((tmp_path / "home" / "llama-bin" / b["release"]).glob("*.tar.gz"))
+
+
+def test_ein_archiv_mit_pfad_nach_aussen_wird_abgelehnt(tmp_path, monkeypatch):
+    b = CFG["server"]["binaer"]
+    archiv = tmp_path / "quelle.tar.gz"
+    _archiv(archiv, {f"{b['wurzel']}/llama-server": b"x", "../../fremd.txt": b"fremd"})
+    url = _auf_archiv_einstellen(monkeypatch, tmp_path, archiv)
+    assert live.binaer_holen(url) == 4
+    assert not (tmp_path / "fremd.txt").exists() and not (tmp_path / "home" / "fremd.txt").exists()
+
+
+def test_ohne_linux_x86_64_wird_nichts_geladen_und_der_bauweg_genannt(monkeypatch, capsys):
+    monkeypatch.setattr(live.platform, "system", lambda: "Darwin")
+    assert live.binaer_holen() == 5
+    assert "--bauen" in capsys.readouterr().err
+
+
+def test_einrichten_baut_nur_mit_dem_schalter_und_der_startbefehl_installiert_nur_dafuer_werkzeuge(tmp_path, monkeypatch):
+    aufrufe = []
+    monkeypatch.setattr(live, "HOME", tmp_path)
+    monkeypatch.setattr(live, "lauf", lambda argv, **k: aufrufe.append(argv))
+    monkeypatch.setattr(live, "server_bauen", lambda: aufrufe.append("bauen") or 0)
+    monkeypatch.setattr(live, "binaer_holen", lambda *a: aufrufe.append("binaer") or 0)
+    monkeypatch.setattr(live, "modell_ok", lambda *a: True)
+    assert live.einrichten() == 0 and live.einrichten(True) == 0
+    assert [a for a in aufrufe if isinstance(a, str)] == ["binaer", "bauen"]
+    sh = (ROOT / "tools" / "live" / "start.sh").read_text(encoding="utf-8")
+    assert "--bauen" in sh and sh.index("apt-get") > sh.index('-n "$bauen"')
+    dc = json.loads((ROOT / ".devcontainer" / "live" / "devcontainer.json").read_text(encoding="utf-8"))
+    assert "apt-get" not in dc["postCreateCommand"] and "cmake" not in dc["postCreateCommand"]

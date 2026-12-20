@@ -47,10 +47,18 @@ def test_der_arbeitsablauf_startet_ohne_netz_schreibgeschuetzt_und_prueft_kanari
     assert "secrets." not in FLUSS and "workflow_dispatch" in FLUSS and "runs-on: ubuntu-latest" in FLUSS
 
 
-def test_serverbinary_und_modellordner_lassen_sich_ueberschreiben_ohne_den_standard_zu_aendern(monkeypatch, tmp_path):
+def test_serverbinary_und_modellordner_lassen_sich_ueberschreiben_standard_ist_das_geprueft_release_dann_der_eigene_bau(monkeypatch, tmp_path):
+    """Seit 20.12.2026 (Nutzerauftrag, Codespace ohne 45-Minuten-Bau): ohne Vorgabe gilt das geprüfte Release; nur wenn es fehlt und ein eigener Bau da ist, dieser."""
     monkeypatch.delenv("VYVY_SERVER_BIN", raising=False)
     monkeypatch.delenv("VYVY_MODELL_ORDNER", raising=False)
-    assert live.server_pfad() == live.HOME / "llama.cpp" / "build" / "bin" / "llama-server"
+    monkeypatch.setattr(live, "HOME", tmp_path / "leer")
+    assert live.server_pfad() == live.binaer_pfad() == live.HOME / "llama-bin" / live.CFG["server"]["binaer"]["release"] / live.CFG["server"]["binaer"]["wurzel"] / "llama-server"
+    live.gebaut_pfad().parent.mkdir(parents=True)
+    live.gebaut_pfad().write_bytes(b"")
+    assert live.server_pfad() == live.gebaut_pfad() == live.HOME / "llama.cpp" / "build" / "bin" / "llama-server"
+    live.binaer_pfad().parent.mkdir(parents=True)
+    live.binaer_pfad().write_bytes(b"")
+    assert live.server_pfad() == live.binaer_pfad()
     assert live.modell_pfad() == live.HOME / "modelle" / live.CFG["modell"]["datei"]
     monkeypatch.setenv("VYVY_SERVER_BIN", "/opt/llama/llama-server")
     monkeypatch.setenv("VYVY_MODELL_ORDNER", str(tmp_path))

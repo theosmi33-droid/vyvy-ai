@@ -2,12 +2,12 @@
 """Live-Start des Assistenten in einem Codespace (oder auf jedem Linux-Rechner): Einrichten einmal, Starten mit einem Befehl, Prüfen, Beenden.
 
     bash tools/live/start.sh             richtet ein, wenn nötig, und startet Modellserver und Dienst
-    python tools/live/live.py einrichten Bibliotheken, Modellserver bauen (gepinnter Stand), Modell laden und gegen die SHA-256 prüfen
+    python tools/live/live.py einrichten Bibliotheken, vorgebautes Modellserver-Release laden (gepinnt, SHA-256), Modell laden und gegen die SHA-256 prüfen; mit --bauen stattdessen aus dem Quelltext bauen
     python tools/live/live.py start      Modellserver (mit den Pflicht-Flags, Slots im Arbeitsspeicher) und Dienst starten; VYVY_EXTERN=http://127.0.0.1:<port> nimmt einen schon laufenden Server
     python tools/live/live.py status     läuft es, und was sagt /health
     python tools/live/live.py stop       beendet beide, die Slots werden vorher gelöscht (Sitzungen enden)
 
-Kein Geheimnis, kein Konto, kein ausgehender Verkehr außer den einmaligen Downloads beim Einrichten (Quelltext von GitHub, Modell von Hugging Face, beides mit festem Stand und Prüfsumme).
+Kein Geheimnis, kein Konto, kein ausgehender Verkehr außer den einmaligen Downloads beim Einrichten (vorgebautes Release des Modellservers von GitHub, Modell von Hugging Face, beides mit festem Stand und Prüfsumme).
 Der Dienst hört nur auf 127.0.0.1; erreichbar wird er im Codespace über die private Portweiterleitung (nur das angemeldete GitHub-Konto). Konfiguration: core/live_start.json.
 """
 
@@ -17,10 +17,12 @@ import argparse
 import hashlib
 import json
 import os
+import platform
 import shutil
 import signal
 import subprocess
 import sys
+import tarfile
 import time
 import urllib.request
 from pathlib import Path
@@ -46,8 +48,20 @@ def modell_pfad() -> Path:
     return Path(os.environ.get("VYVY_MODELL_ORDNER", str(HOME / "modelle"))) / CFG["modell"]["datei"]
 
 
+def binaer_pfad() -> Path:
+    b = CFG["server"]["binaer"]
+    return HOME / "llama-bin" / b["release"] / b["wurzel"] / "llama-server"
+
+
+def gebaut_pfad() -> Path:
+    return HOME / "llama.cpp" / "build" / "bin" / "llama-server"
+
+
 def server_pfad() -> Path:
-    return Path(os.environ.get("VYVY_SERVER_BIN", str(HOME / "llama.cpp" / "build" / "bin" / "llama-server")))
+    """Vorrang: VYVY_SERVER_BIN, dann das geprüfte Release, dann der selbst gebaute Server."""
+    if "VYVY_SERVER_BIN" in os.environ:
+        return Path(os.environ["VYVY_SERVER_BIN"])
+    return binaer_pfad() if binaer_pfad().is_file() or not gebaut_pfad().is_file() else gebaut_pfad()
 
 
 def modell_ok(pfad: Path | None = None) -> bool:
@@ -73,10 +87,45 @@ def lauf(argv: list[str], **kw) -> None:
     subprocess.run(argv, check=True, **kw)
 
 
-def einrichten() -> int:
-    HOME.mkdir(parents=True, exist_ok=True)
-    pins = [z.strip() for z in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines() if "==" in z and z.split("==")[0].strip() not in NICHT_NOETIG]
-    lauf([sys.executable, "-m", "pip", "install", "--quiet", *pins])
+def archiv_ok(pfad: Path) -> bool:
+    b = CFG["server"]["binaer"]
+    return pfad.is_file() and pfad.stat().st_size == b["bytes"] and sha256(pfad) == b["sha256"]
+
+
+def binaer_holen(quelle: str | None = None) -> int:
+    """Das vorgebaute Release laden (feste Größe und SHA-256), erst nach der Prüfung entpacken; Pfade aus dem Archiv dürfen den Zielordner nicht verlassen."""
+    b = CFG["server"]["binaer"]
+    if binaer_pfad().is_file():
+        return 0
+    if quelle is None and (platform.system(), platform.machine()) != ("Linux", "x86_64"):
+        print(f"Das vorgebaute Release gilt für {b['plattform']}; hier mit --bauen aus dem Quelltext einrichten.", file=sys.stderr)
+        return 5
+    ziel = HOME / "llama-bin" / b["release"]
+    ziel.mkdir(parents=True, exist_ok=True)
+    archiv = ziel / b["datei"]
+    if not archiv_ok(archiv):
+        teil = archiv.with_suffix(archiv.suffix + ".teil")
+        print("+ Laden:", b["url"], flush=True)
+        with urllib.request.urlopen(quelle or b["url"], timeout=60) as r, teil.open("wb") as f:
+            shutil.copyfileobj(r, f)
+        teil.replace(archiv)
+    if not archiv_ok(archiv):
+        archiv.unlink(missing_ok=True)
+        print("Das Archiv hat nicht die gepinnte Größe oder Prüfsumme und wurde gelöscht.", file=sys.stderr)
+        return 4
+    try:
+        with tarfile.open(archiv) as t:
+            t.extractall(ziel, filter="data")
+    except tarfile.TarError as e:
+        print(f"Das Archiv lässt sich nicht sicher entpacken: {e}", file=sys.stderr)
+        return 4
+    if not binaer_pfad().is_file():
+        print("Im Archiv fehlt llama-server.", file=sys.stderr)
+        return 4
+    return 0
+
+
+def server_bauen() -> int:
     server = HOME / "llama.cpp"
     if not (server / ".git").is_dir():
         lauf(["git", "init", "-q", str(server)])
@@ -86,9 +135,18 @@ def einrichten() -> int:
     if subprocess.run(["git", "-C", str(server), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip() != CFG["server"]["commit"]:
         print("Der ausgecheckte Stand weicht vom gepinnten ab.", file=sys.stderr)
         return 2
-    if not (server / "build" / "bin" / "llama-server").is_file():
+    if not gebaut_pfad().is_file():
         lauf(["cmake", "-S", str(server), "-B", str(server / "build"), "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", "-DGGML_NATIVE=ON", "-DLLAMA_CURL=OFF", "-DLLAMA_BUILD_TESTS=OFF", "-DLLAMA_BUILD_EXAMPLES=OFF"])
         lauf(["cmake", "--build", str(server / "build"), "-j", str(os.cpu_count() or 2), "--target", "llama-server"])
+    return 0
+
+
+def einrichten(bauen: bool = False) -> int:
+    HOME.mkdir(parents=True, exist_ok=True)
+    pins = [z.strip() for z in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines() if "==" in z and z.split("==")[0].strip() not in NICHT_NOETIG]
+    lauf([sys.executable, "-m", "pip", "install", "--quiet", *pins])
+    if (rc := server_bauen() if bauen else binaer_holen()) != 0:
+        return rc
     if not modell_ok():
         m = CFG["modell"]
         ordner = HOME / "modelle"
@@ -191,8 +249,11 @@ def status() -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("befehl", choices=["einrichten", "start", "status", "stop"])
+    ap.add_argument("--bauen", action="store_true", help="Modellserver aus dem Quelltext bauen (dauert im Codespace 30 bis 45 Minuten) statt das geprüfte Release zu laden")
     a = ap.parse_args(argv)
-    return {"einrichten": einrichten, "start": start, "status": status, "stop": stop}[a.befehl]()
+    if a.befehl == "einrichten":
+        return einrichten(a.bauen)
+    return {"start": start, "status": status, "stop": stop}[a.befehl]()
 
 
 if __name__ == "__main__":
