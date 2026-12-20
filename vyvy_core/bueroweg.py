@@ -450,7 +450,7 @@ def _ausfuehren(auftrag: BaseModel, ordner: Path) -> Ergebnis:
         d = B.lies_docx(_pfad(ordner, a.datei, True))
         tab = "\n".join(" | ".join(z) for t in d["tabellen"] for z in t)
         text = _kuerze("\n".join(x for x in d["absaetze"] if x.strip()) + (("\nTabellen:\n" + tab) if tab else ""))
-        for titel, zeilen in (("Kopfzeile", d["kopfzeilen"]), ("Fußzeile", d["fusszeilen"]), ("Fußnoten", d["fussnoten"])):
+        for titel, zeilen in (("Kopfzeile", d["kopfzeilen"]), ("Fußzeile", d["fusszeilen"]), ("Fußnoten", d["fussnoten"]), ("Kommentare", d["kommentare"])):
             if zeilen:
                 text += f"\n{titel}: " + " | ".join(zeilen)
         if d["aenderungen"]:

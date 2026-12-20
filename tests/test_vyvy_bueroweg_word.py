@@ -99,3 +99,39 @@ def test_text_in_einer_nachverfolgten_aenderung_ist_lesbar_aber_nicht_ersetzbar_
     with pytest.raises(LookupError, match="Nicht gefunden"):
         lauf({"aktion": "docx_ersetzen", "datei": "v.docx", "ersetzungen": {"gibt es nicht": "x"}, "ziel": "n.docx"}, tmp_path)
     assert "ersetzt" in lauf({"aktion": "docx_ersetzen", "datei": "v.docx", "ersetzungen": {"Der Preis": "Der Betrag"}, "ziel": "n.docx"}, tmp_path).text.lower()
+
+
+def mit_teil(grundlage: bytes, name: str, inhalt: str, typ: str, beziehung: str) -> bytes:
+    ein, aus = io.BytesIO(grundlage), io.BytesIO()
+    with zipfile.ZipFile(ein) as zi, zipfile.ZipFile(aus, "w", zipfile.ZIP_DEFLATED) as zo:
+        for n in zi.namelist():
+            roh = zi.read(n)
+            if n == "[Content_Types].xml":
+                roh = roh.replace(b"</Types>", f'<Override PartName="/word/{name}" ContentType="{typ}"/></Types>'.encode())
+            if n == "word/_rels/document.xml.rels":
+                roh = roh.replace(b"</Relationships>", f'<Relationship Id="rId{name[:3]}" Type="{beziehung}" Target="{name}"/></Relationships>'.encode())
+            zo.writestr(n, roh)
+        zo.writestr(f"word/{name}", inhalt.encode())
+    return aus.getvalue()
+
+
+def test_kommentare_werden_mit_autor_gelesen(tmp_path):
+    kommentare = (f'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:comments {W}><w:comment w:id="0" w:author="Frau Berger" w:date="2026-12-01T10:00:00Z">'
+                  '<w:p><w:r><w:t>Preis noch mit dem Kunden klären</w:t></w:r></w:p></w:comment></w:comments>')
+    (tmp_path / "c.docx").write_bytes(mit_teil(docx_bytes(), "comments.xml", kommentare, "application/vnd.openxmlformats-officedocument.wordprocessingml.comments+xml",
+                                               "http://schemas.openxmlformats.org/officeDocument/2006/relationships/comments"))
+    t = lauf({"aktion": "docx_lesen", "datei": "c.docx"}, tmp_path).text
+    assert "Kommentare: Frau Berger: Preis noch mit dem Kunden klären" in t
+
+
+def test_ein_textfeld_wird_einmal_gelesen_nicht_zweimal_trotz_fallback(tmp_path):
+    d = Document()
+    p = d.add_paragraph("Angebot")
+    p._p.append(parse_xml(
+        f'<w:r {W} xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"><mc:AlternateContent>'
+        '<mc:Choice Requires="wps"><w:txbxContent><w:p><w:r><w:t>Gültig bis 31.01.2027</w:t></w:r></w:p></w:txbxContent></mc:Choice>'
+        '<mc:Fallback><w:txbxContent><w:p><w:r><w:t>Gültig bis 31.01.2027</w:t></w:r></w:p></w:txbxContent></mc:Fallback>'
+        '</mc:AlternateContent></w:r>'))
+    (tmp_path / "t.docx").write_bytes(speichere(d))
+    t = lauf({"aktion": "docx_lesen", "datei": "t.docx"}, tmp_path).text
+    assert t.count("Gültig bis 31.01.2027") == 1

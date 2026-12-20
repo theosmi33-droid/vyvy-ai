@@ -63,11 +63,29 @@ def summen(positionen: list[Position], waehrung: str = "EUR", herkunft: str = "P
 _W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 
 
+_MC_FALLBACK = "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"
+
+
+def _laufende_elemente(e):
+    """The elements of a paragraph in document order; the fallback of a compatibility block (Word writes a text box twice, as DrawingML and as VML) is skipped so that its text is read once."""
+    for c in e:
+        if c.tag == _MC_FALLBACK:
+            continue
+        yield c
+        yield from _laufende_elemente(c)
+
+
 def _absatztext(p) -> str:
-    """The text of a paragraph as the person sees it in Word with all changes accepted: text inserted by a tracked change is in (python-docx leaves it out), deleted text is not; tab and line break as in python-docx."""
+    """The text of a paragraph as the person sees it in Word with all changes accepted: text inserted by a tracked change is in (python-docx leaves it out), deleted text is not; tab and line break as in
+    python-docx; the text of a text box that sits in the paragraph is part of it."""
     teile = []
-    for e in p._p.iter(_W + "t", _W + "tab", _W + "br", _W + "cr"):
-        teile.append(e.text or "" if e.tag == _W + "t" else "\t" if e.tag == _W + "tab" else "\n")
+    for e in _laufende_elemente(p._p):
+        if e.tag == _W + "t":
+            teile.append(e.text or "")
+        elif e.tag == _W + "tab":
+            teile.append("\t")
+        elif e.tag in (_W + "br", _W + "cr"):
+            teile.append("\n")
     return "".join(teile)
 
 
@@ -76,7 +94,7 @@ def _zeilen(absaetze) -> list[str]:
 
 
 def lies_docx(pfad: Path) -> dict:
-    """Absätze und Tabellen wie bisher; dazu Kopf- und Fußzeilen und Fußnoten (stehen oft Preis, Datum oder Vertragsnummer) und die Zahl der nachverfolgten Änderungen, die im Text stecken."""
+    """Absätze und Tabellen wie bisher; dazu Kopf- und Fußzeilen, Fußnoten (stehen oft Preis, Datum oder Vertragsnummer), Kommentare und die Zahl der nachverfolgten Änderungen, die im Text stecken."""
     from docx import Document
 
     d = Document(str(pfad))
@@ -95,10 +113,20 @@ def lies_docx(pfad: Path) -> dict:
                     t = "".join(x.text or "" for x in fn.iter(_W + "t")).strip()
                     if t:
                         fussnoten.append(t)
+    kommentare = []
+    for teil in d.part.package.iter_parts():
+        if str(teil.partname).endswith("/comments.xml"):
+            from lxml import etree
+
+            wurzel = etree.fromstring(teil.blob, parser=etree.XMLParser(resolve_entities=False, no_network=True))
+            for c in wurzel.iter(_W + "comment"):
+                t = " ".join("".join(x.text or "" for x in p.iter(_W + "t")) for p in c.iter(_W + "p")).strip()
+                if t:
+                    kommentare.append(f"{c.get(_W + 'author') or 'unbekannt'}: {t}")
     koerper = d.element.body
     aenderungen = sum(1 for _ in koerper.iter(_W + "ins", _W + "del"))
     return {"absaetze": [_absatztext(p) for p in d.paragraphs], "tabellen": [[["\n".join(_absatztext(p) for p in c.paragraphs) for c in z.cells] for z in t.rows] for t in d.tables],
-            "kopfzeilen": kopf, "fusszeilen": fuss, "fussnoten": fussnoten, "aenderungen": aenderungen}
+            "kopfzeilen": kopf, "fusszeilen": fuss, "fussnoten": fussnoten, "kommentare": kommentare, "aenderungen": aenderungen}
 
 
 def _ersetze_absatz(absatz, ersetzungen: dict[str, str]) -> dict[str, int]:
