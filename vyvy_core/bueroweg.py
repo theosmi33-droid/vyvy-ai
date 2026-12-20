@@ -18,6 +18,7 @@ from typing import Annotated, Literal, Union
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from . import buerodatei as B
+from . import dach_ids as D
 from . import einvoice as E
 from . import geschuetzt as G
 from . import tools as T
@@ -336,6 +337,27 @@ def _rechnung(r: B.Rechnung) -> str:
     return "\n".join([kopf, *zeilen, _summen_text(r.summen())])
 
 
+_QR_KOPF = re.compile(r"Zahlteil|Empfangsschein|Section de paiement|Récépissé|Sezione di pagamento|Ricevuta|Payment part", re.I)
+_CH_IBAN = re.compile(r"\b(?:CH|LI)\d{2}(?:\s?[0-9A-Z]{4}){4}\s?[0-9A-Z]\b")
+_QR_REFERENZ = re.compile(r"(?<!\d)(?:\d{2}(?:\s\d{5}){5}|\d{27})(?!\d)")
+
+
+def _qr_hinweise(seiten: list[str]) -> list[str]:
+    """The payment part of a Swiss QR-bill (text of the page): the check digits of its IBAN and QR reference, nothing else. Only a page that names itself payment part or receipt is looked at, so an IBAN in a letter
+    or a contract is not judged. A QR-IBAN goes with a QR reference; an ordinary IBAN with a creditor reference or none."""
+    hinweise: list[str] = []
+    for text in seiten:
+        if not _QR_KOPF.search(text):
+            continue
+        ibans = list(dict.fromkeys(re.sub(r"\s+", "", m.group(0)) for m in _CH_IBAN.finditer(text)))
+        referenzen = list(dict.fromkeys(m.group(0) for m in _QR_REFERENZ.finditer(text)))
+        hinweise += [f"IBAN {i} im Zahlteil hat keine gültige Prüfziffer oder Länge" for i in ibans if not D.iban_valid(i)]
+        hinweise += [f"QR-Referenz {r} im Zahlteil hat keine gültige Prüfziffer" for r in referenzen if not D.qr_reference_valid(r)]
+        if any(D.is_qr_iban(i) for i in ibans) and not any(D.qr_reference_valid(r) for r in referenzen):
+            hinweise.append("Zum Zahlteil mit QR-IBAN gehört eine QR-Referenz; im Text steht keine gültige")
+    return list(dict.fromkeys(hinweise))
+
+
 _SYNTAX = {"CII": "XRechnung/ZUGFeRD CII", "UBL": "XRechnung UBL", "ebInterface": "ebInterface, Österreich"}
 
 
@@ -454,6 +476,7 @@ def _ausfuehren(auftrag: BaseModel, ordner: Path) -> Ergebnis:
         d = B.lies_pdf(_pfad(ordner, a.datei, True))
         felder = "\nFormularfelder: " + "; ".join(f"{k}={v}" for k, v in d["felder"].items()) if d["felder"] else ""
         text = _kuerze("\n".join(f"[Seite {i}] {t.strip()}" for i, t in enumerate(d["seiten"], 1)) + felder)
+        text += "".join(f"\nHinweis zur Prüfung (QR-Rechnung): {h}" for h in _qr_hinweise(d["seiten"]))
         eingebettet = B.eingebettete_rechnung(_pfad(ordner, a.datei, True))
         if eingebettet is None:
             return Ergebnis(text=text)
