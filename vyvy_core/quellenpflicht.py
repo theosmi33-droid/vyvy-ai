@@ -1,0 +1,101 @@
+"""Quellenpflicht für Rechts-, Steuer- und Fristenauskünfte (DE/AT/CH): eine Antwort zu einem Rechtsthema gibt es nur mit belegter, datierter Quelle aus dem geprüften Bestand, sonst eine ehrliche Ablehnung.
+
+Die Themen stehen als Daten in core/rechtsthemen.json, der Bestand in core/rechtsbestand.json (je Eintrag Land, Text, Quelle, Tag der Lesung). Dieses Modul entscheidet nur:
+  - betrifft die Anfrage ein Rechtsthema (und ist sie keine Frage nach dem Inhalt eines eigenen Dokuments)?
+  - hat der Bestand dafür eine Quelle im Rechtsraum der Anfrage (genannt, vom Gastgeber eingestellt oder, wenn keiner feststeht, jede treffende)?
+Ohne Quelle: Ablehnung mit dem Weg zur amtlichen Fassung. Mit Quelle: die Quellen gehen mit Stand an die Antwort (trace["rechtsquellen"]); der Kern bekommt sie weiter über angaben.rechtsquellen als
+Quelle, das Modell formuliert nur. Keine Satzmuster im Kern: die Wörter sind Daten."""
+
+from __future__ import annotations
+
+import json
+import re
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
+
+from . import angaben as A
+
+THEMEN = Path(__file__).resolve().parent.parent / "core" / "rechtsthemen.json"
+_STAND = re.compile(r"gelesen\s+(\d{2}\.\d{2}\.\d{4})")
+LAENDER = {"DE": "Deutschland", "AT": "Österreich", "CH": "die Schweiz"}
+AMTLICH = {"DE": "gesetze-im-internet.de", "AT": "ris.bka.gv.at", "CH": "fedlex.admin.ch"}
+
+
+@dataclass(frozen=True)
+class Quelle:
+    id: str
+    land: str
+    quelle: str
+    stand: str
+    text: str
+
+
+@dataclass
+class Pruefung:
+    pflichtig: bool = False
+    thema: str = ""
+    land: str = ""
+    quellen: list[Quelle] = field(default_factory=list)
+
+    @property
+    def fehlt(self) -> bool:
+        return self.pflichtig and not self.quellen
+
+
+@lru_cache(maxsize=1)
+def _daten() -> dict:
+    d = json.loads(THEMEN.read_text(encoding="utf-8"))
+    d["_themen"] = [(t["id"], [re.compile(r"(?<!\w)(?:" + w + ")", re.I) for w in t["woerter"]], [re.compile(m, re.I) for m in t.get("marker", [])]) for t in d["themen"]]
+    d["_eigene"] = [re.compile(x, re.I) for x in d["eigene_unterlagen"]]
+    return d
+
+
+def stand_von(quelle: str, vorgabe: str = "") -> str:
+    m = _STAND.search(quelle)  # the day the text was read; a version date inside the source ("Fedlex Stand 01.01.2025") stays part of the source line
+    return m.group(1) if m else vorgabe
+
+
+def bestand(anfrage: str, land: str = "") -> list[Quelle]:
+    """Die geprüften Quellen, die die Anfrage berührt (dieselbe Auswahl wie der Kern: angaben.rechtseintraege), mit Land, Quelle und Tag der Lesung."""
+    return [Quelle(e["id"], e["land"], e["quelle"], stand_von(e["quelle"]), e["text"]) for e in A.rechtseintraege(anfrage, land)]
+
+
+def thema(anfrage: str) -> str:
+    """Die Kennung des Rechtsthemas, das die Anfrage berührt, oder leer (auch leer, wenn sie nach dem Inhalt eines eigenen Dokuments fragt)."""
+    d = _daten()
+    if any(rx.search(anfrage) for rx in d["_eigene"]):
+        return ""
+    for tid, woerter, marker in d["_themen"]:
+        if any(w.search(anfrage) for w in woerter) and (not marker or any(m.search(anfrage) for m in marker)):
+            return tid
+    return ""
+
+
+def pruefe(anfrage: str, land: str = "", verlauf: str = "") -> Pruefung:
+    """Die Anfrage gegen Themen und Bestand. `land` ist der Rechtsraum der Anfrage (DE, AT, CH) oder leer. Der Verlauf zählt nur für den Rechtsraum und die Quellen (eine Nachfrage
+    „Und in Österreich?“ gehört zum Thema davor), nie als Thema selbst."""
+    tid = thema(anfrage) or (thema(verlauf) if verlauf and len(anfrage.split()) <= 8 else "")
+    quellen = bestand(f"{verlauf}\n{anfrage}" if verlauf else anfrage, land)
+    return Pruefung(bool(tid), tid, land, quellen)  # a source of the stock travels with the answer even where no topic demands one
+
+
+def ablehnung(p: Pruefung) -> str:
+    wo = LAENDER.get(p.land)
+    ort = f" für {wo}" if wo else " für Deutschland, Österreich oder die Schweiz"
+    amtlich = AMTLICH.get(p.land) or "gesetze-im-internet.de (DE), ris.bka.gv.at (AT) oder fedlex.admin.ch (CH)"
+    return (f"Dazu habe ich{ort} keine geprüfte, datierte Quelle, und ohne eine antworte ich zu Recht, Steuern und Fristen nicht: Gesetze ändern sich, und eine Antwort aus dem Gedächtnis des Sprachmodells "
+            f"wäre nicht verlässlich. Die aktuelle Fassung der Vorschrift steht bei {amtlich}; Ihre Rechts- oder Steuerberatung sagt, wie sie in Ihrem Fall gilt. Ich kann gern Fristen und Beträge aus Ihren "
+            "Unterlagen heraussuchen oder einen Entwurf für die Rückfrage an Ihre Beratung schreiben.")
+
+
+def fuer_antwort(p: Pruefung) -> list[dict]:
+    """Die Quellen mit Stand, wie sie an der Antwort stehen."""
+    return [{"id": q.id, "land": q.land, "quelle": q.quelle, "stand": q.stand} for q in p.quellen]
+
+
+def fusszeile(quellen: list[dict]) -> str:
+    """Eine Zeile für die Anzeige: „Quelle: § 622 BGB, gesetze-im-internet.de (Stand 18.12.2026)“; leer ohne Quellen."""
+    if not quellen:
+        return ""
+    return "Quelle: " + "; ".join(f"{q['quelle'].split(', gelesen')[0]} (Stand {q['stand']})" for q in quellen)

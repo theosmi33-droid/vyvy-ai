@@ -736,10 +736,18 @@
     {
      "file": "tests/test_vyvy_ai_act.py",
      "contains": "test_legal_and_tax_advice_is_declined_with_the_way_to_a_source"
+    },
+    {
+     "file": "vyvy_core/quellenpflicht.py",
+     "contains": "def pruefe"
+    },
+    {
+     "file": "tests/test_vyvy_quellenpflicht.py",
+     "contains": "test_ohne_quelle_im_bestand_wird_abgelehnt_und_der_weg_zur_amtlichen_fassung_genannt"
     }
    ],
    "legal_review": "offen",
-   "gap": "Rechts- und Steuerauskünfte werden kontrolliert abgelehnt (Musterliste, durch Umformulierung umgehbar). Eine Antwort aus geprüften, datierten Quellen gibt es noch nicht: dafür fehlt eine gepflegte Wissensbasis im lokalen RAG mit Quelle und Stand in der Antwort.",
+   "gap": "Quellenpflicht umgesetzt (20.12.2026): Rechts-, Steuer- und Fristenthemen (core/rechtsthemen.json) werden nur mit einer datierten Quelle des geprüften Bestands (core/rechtsbestand.json, 13 Einträge DE/AT/CH/EU) beantwortet; die Antwort trägt Quelle und Stand (trace und Dienstantwort), ohne Quelle kommt eine ehrliche Ablehnung mit dem Weg zur amtlichen Fassung, ohne das Modell zu fragen. Offen: der Bestand ist klein (Verjährung, Gewährleistung, Mindestlohn, Sozialversicherung, Steuerfristen sind noch nicht darin und werden deshalb abgelehnt), die Themenerkennung ist eine Wortliste und umgehbar, und die Pflege des Bestands samt fachlicher Prüfung der Texte liegt bei der Fachstelle; die rechtliche Freigabe steht aus.",
    "legal_sources": [],
    "applicability": "keine Rechtsquelle im Sinn des Registers (Eigentümerentscheid oder Auskunftsgrenze)",
    "technically_tested": true,

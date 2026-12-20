@@ -28,6 +28,8 @@ from .guard import ForeignDataBlocked, GuardedData, check_answer, identity_key
 from . import dateien as dateien_mod
 from . import mailtrim
 from . import path_choice
+from . import quellenpflicht as QP
+from . import suche as suche_modul
 from .agent_loop import CONDITION
 from .state import ConversationState
 from .telemetry import Recorder
@@ -466,6 +468,11 @@ class Assistant:
                 return self._finish(who, part, event="purpose_declined")
             ans = Answer("refused", scope.reply, trace={"ai_act": scope.category, "basis": scope.basis, "tier": scope.tier, "via": scope.via, **({"health_kind": scope.kind} if scope.kind else {})})
             return self._finish(who, ans, event="purpose_declined")
+        self._rechtsquellen = []
+        qp = QP.pruefe(utterance, suche_modul.rechtsraum(utterance) or self.country or "", "\n".join(self.user_turns[-3:-1]))  # law, tax and deadlines only from a dated source of the checked stock (core/rechtsthemen.json, core/rechtsbestand.json)
+        if qp.fehlt:
+            return self._finish(who, Answer("refused", QP.ablehnung(qp), trace={"ai_act": "legal_source", "basis": "Quellenpflicht für Rechts-, Steuer- und Fristenauskünfte", "tier": "controlled", "via": "request", "thema": qp.thema}), event="purpose_declined")
+        self._rechtsquellen = QP.fuer_antwort(qp)
         if (edit := T.text_edit_request(utterance)) is not None:  # an edit of a text the person gave: no data of the application is read, so no route and no rights are needed (the purpose check above already ran)
             try:
                 return self._finish(who, self._text_edit(who, edit))
@@ -666,6 +673,8 @@ class Assistant:
         """Provenance of the content and one data-sparing audit row; neither stores or adds any text of the answer."""
         if not ans.telemetry:
             ans.telemetry = self._rec.summary()
+        if getattr(self, "_rechtsquellen", None) and ans.status in ("answered", "written", "partial") and not ans.trace.get("ai_act"):
+            ans.trace["rechtsquellen"] = list(self._rechtsquellen)  # the dated sources the answer rests on travel with it
         taken = "purpose_guard" if ans.trace.get("ai_act") else "cycle" if "cycle" in ans.trace else "established"  # the path this answer really took, for every answer (a test of one path must not pass on another)
         ans.trace["path"] = {**{"taken": taken, "expected": getattr(self, "_expected_path", "")}, **(ans.trace.get("path") or {})}
         if self.seal is not None and ans.proposal and "mac" not in ans.proposal:
@@ -1024,6 +1033,9 @@ class Assistant:
         verbunden = not isinstance(quelle, FixtureData) or any(isinstance(getattr(quelle, x, None), (list, dict)) and getattr(quelle, x) for x in ("events", "task_rows", "times", "mails", "projects")) or any(catalog.get(x) for x in ("mails", "docs", "sheets"))  # documents count through the catalog of THIS request, never the stored files of other conversations (kontrast k23/k24, 18.12.2026: after uploads in earlier conversations every knowledge question was offered the data tool)
         if ai_act.classify_request(utterance, self.user_turns[-3:], self.country).blocked:  # the purpose guard comes first on EVERY call of the core, central or not, with or without a data source
             return None  # (b1bba13b had moved it under "a data source is connected": without one, a credit check of a private person reached the core – found by the lab test, fixed here)
+        qp = QP.pruefe(utterance, suche_modul.rechtsraum(utterance) or self.country or "", "\n".join(self.user_turns[-3:-1]))
+        if qp.fehlt:
+            return None  # law, tax and deadlines without a dated source of the checked stock: the core does not answer; `ask` gives the honest refusal (Quellenpflicht)
         if zentral and verbunden:  # data of the person only through the established, guarded path (a tool); offered only when a source is connected (suite 49875969276: with nothing connected the model asked it for "Wer schrieb Faust?")
 
             def daten(frage: str) -> str:
@@ -1052,7 +1064,7 @@ class Assistant:
         text = r["text"]  # when and where it was asked stands with each source, not in the answer (tool errors stay diagnosis)
         abgerufen = dt.datetime.now().strftime("%d.%m.%Y, %H:%M Uhr")
         belege = [{**b, "abgerufen": abgerufen} for b in (r.get("belege") or [])]
-        return Answer(r["status"] if r["status"] in ("answered", "unavailable") else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug, "belege": belege, "dateien": list(r.get("dateien") or [])}, completion_tokens=calls["tokens"])
+        return Answer(r["status"] if r["status"] in ("answered", "unavailable") else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug, "belege": belege, "dateien": list(r.get("dateien") or []), **({"rechtsquellen": QP.fuer_antwort(qp)} if qp.quellen else {})}, completion_tokens=calls["tokens"])
 
     def _unterlagen_pool(self, who: Identity, docs: dict) -> str:
         """The person's documents as one text for the question itself, when ALL of them fit the budget of the class (context stuffing, the way a chat assistant reads an attached file); a larger collection stays with the

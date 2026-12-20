@@ -122,7 +122,7 @@ RECHTSBESTAND = Path(__file__).resolve().parent.parent / "core" / "rechtsbestand
 _LAND_NAME = {"DE": "Deutschland", "AT": "Österreich", "CH": "Schweiz"}
 
 
-def rechtsquellen(anfrage: str, land: str = "") -> list[str]:
+def rechtseintraege(anfrage: str, land: str = "") -> list[dict]:
     """The checked statements of law a request touches (core/rechtsbestand.json): an entry counts when the request holds a word of each of its groups. With a country (named or the region)
     only that country's entries and the European ones; without one every matching entry, each with its country named – the answer can give each rule, nothing is assumed."""
     import json
@@ -134,8 +134,13 @@ def rechtsquellen(anfrage: str, land: str = "") -> list[str]:
             continue
         if land and e["land"] and e["land"] != land:
             continue
-        out.append(f"Geprüfte Rechtsquelle ({e['quelle']}): {e['text']}")
+        out.append(e)
     return out
+
+
+def rechtsquellen(anfrage: str, land: str = "") -> list[str]:
+    """The entries of `rechtseintraege` as source lines for the run."""
+    return [f"Geprüfte Rechtsquelle ({e['quelle']}): {e['text']}" for e in rechtseintraege(anfrage, land)]
 
 
 def rechtsquellen_nach_id(ids: list[str]) -> list[str]:

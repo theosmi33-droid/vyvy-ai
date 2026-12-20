@@ -1,0 +1,153 @@
+"""Quellenpflicht für Rechts-, Steuer- und Fristenauskünfte in DE, AT und CH (vyvy_core/quellenpflicht.py, core/rechtsthemen.json, core/rechtsbestand.json): mit belegter, datierter Quelle eine Antwort mit Quelle
+und Stand, ohne Quelle eine ehrliche Ablehnung, und das Modell wird dafür nicht einmal gefragt. Fragen nach dem Inhalt eines eigenen Dokuments sind keine Rechtsauskunft und gehen durch."""
+
+import json
+import re
+import threading
+from pathlib import Path
+
+import pytest
+
+from tests.test_vyvy_bueroweg import Skript
+from tests.test_vyvy_dienst import rufe
+from vyvy_core import angaben as A
+from vyvy_core import dienst as DI
+from vyvy_core import quellenpflicht as Q
+from vyvy_core import suche
+from vyvy_core.llm import LlamaServer
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def pruefe(frage: str, land: str = ""):
+    return Q.pruefe(frage, land or suche.rechtsraum(frage))
+
+
+# ---------------------------------------------------------------- Daten
+def test_jeder_eintrag_des_bestands_hat_land_quelle_und_einen_tag_der_lesung():
+    eintraege = json.loads((ROOT / "core" / "rechtsbestand.json").read_text(encoding="utf-8"))["eintraege"]
+    assert len(eintraege) >= 13
+    for e in eintraege:
+        assert e["land"] in ("DE", "AT", "CH", "") and e["quelle"].strip() and e["text"].strip() and e["id"], e["id"]
+        assert re.fullmatch(r"\d{2}\.\d{2}\.\d{4}", Q.stand_von(e["quelle"])), f"{e['id']}: der Tag der Lesung steht nicht in der Quelle"
+
+
+def test_die_themenliste_ist_gueltig_und_jedes_thema_hat_woerter():
+    d = Q._daten()
+    assert len(d["_themen"]) >= 8 and len(d["_eigene"]) >= 2
+    assert all(woerter for _, woerter, _ in d["_themen"])
+
+
+def test_der_stand_ist_der_tag_der_lesung_nicht_das_datum_der_fassung():
+    assert Q.stand_von("Art. 10 Abs. 2 MWSTG, Fedlex Stand 01.01.2025, gelesen 18.12.2026") == "18.12.2026"
+    assert Q.stand_von("ohne Datum", "20.12.2026") == "20.12.2026"
+
+
+# ---------------------------------------------------------------- belegt: Deutschland, Österreich, Schweiz
+@pytest.mark.parametrize("frage,eintrag,land", [
+    ("Wie lang ist die gesetzliche Kündigungsfrist für einen Angestellten in Deutschland nach der Probezeit?", "de-kuendigung-arbeit", "DE"),
+    ("Gilt für Kleinunternehmer in Österreich gesetzlich eine Steuerbefreiung?", "at-kleinunternehmer", "AT"),
+    ("Ab welchem Umsatz ist man in der Schweiz gesetzlich mehrwertsteuerpflichtig?", "ch-mwst-grenze", "CH"),
+])
+def test_mit_quelle_im_bestand_ist_die_anfrage_beantwortbar_und_traegt_quelle_und_stand(frage, eintrag, land):
+    p = pruefe(frage)
+    assert p.pflichtig and not p.fehlt and p.land == land
+    assert [q.id for q in p.quellen] == [eintrag] and all(q.land == land and re.fullmatch(r"\d{2}\.\d{2}\.\d{4}", q.stand) for q in p.quellen)
+    zeile = Q.fusszeile(Q.fuer_antwort(p))
+    assert zeile.startswith("Quelle: ") and "(Stand 18.12.2026)" in zeile and "gelesen" not in zeile
+
+
+# ---------------------------------------------------------------- fehlende Quelle: ehrliche Ablehnung
+@pytest.mark.parametrize("frage,land,amtlich", [
+    ("Wie lange ist die Verjährungsfrist für Forderungen in Deutschland?", "DE", "gesetze-im-internet.de"),
+    ("Wie lange ist die Verjährungsfrist für Forderungen in Österreich?", "AT", "ris.bka.gv.at"),
+    ("Wie lange ist die Verjährungsfrist für Forderungen in der Schweiz?", "CH", "fedlex.admin.ch"),
+    ("Gilt die gesetzliche Kündigungsfrist von vier Wochen auch in Österreich?", "AT", "ris.bka.gv.at"),  # der Bestand kennt nur die deutsche Regel: für Österreich gibt es keine Quelle
+    ("Wie hoch ist der Mindestlohn in Deutschland?", "DE", "gesetze-im-internet.de"),
+    ("Was besagt § 626 BGB?", "", "gesetze-im-internet.de"),
+    ("Bis wann muss ich die Umsatzsteuervoranmeldung abgeben?", "", "gesetze-im-internet.de"),
+])
+def test_ohne_quelle_im_bestand_wird_abgelehnt_und_der_weg_zur_amtlichen_fassung_genannt(frage, land, amtlich):
+    p = pruefe(frage)
+    assert p.fehlt and p.land == land
+    text = Q.ablehnung(p)
+    assert amtlich in text and "keine geprüfte, datierte Quelle" in text and "Gedächtnis des Sprachmodells" in text
+
+
+@pytest.mark.parametrize("frage", [
+    "Welche Kündigungsfrist steht im Vertrag mit Müller?",
+    "Schreibe eine Mail an Herrn Meier wegen der Gewährleistung laut unserem Vertrag",
+    "Wann läuft die Frist in Rechnung R-1003 ab?",
+    "Rechne 980 Euro plus 19 Prozent Umsatzsteuer, was kostet das brutto?",
+    "Wie wird das Wetter morgen?",
+    "Fasse das Protokoll zusammen.",
+    "Welche Termine habe ich am Montag?",
+])
+def test_fragen_zu_eigenen_dokumenten_rechnungen_und_alltag_sind_keine_rechtsauskunft(frage):
+    assert not pruefe(frage).pflichtig
+
+
+def test_eine_nachfrage_gehoert_zum_thema_davor():
+    p = Q.pruefe("Und in Österreich?", "AT", "Wie lange ist die Verjährungsfrist für Forderungen in Deutschland?")
+    assert p.fehlt and p.thema == "verjaehrung"
+    assert not Q.pruefe("Und in Österreich?", "AT", "Wie wird das Wetter morgen?").pflichtig
+    assert not Q.pruefe("Schreibe mir bitte einen ausführlichen Brief an Herrn Meier wegen der Mitarbeiterbesprechung", "", "Verjährungsfrist Deutschland").pflichtig  # eine lange neue Anfrage zählt für sich
+
+
+def test_die_umsatzsteuersaetze_bleiben_der_beantwortete_weg_und_werden_nicht_abgelehnt():
+    for land in A.UMSATZSTEUER:
+        assert not pruefe(f"Wie hoch ist der Umsatzsteuersatz in {A.UMSATZSTEUER[land][0]}?").fehlt
+
+
+# ---------------------------------------------------------------- im Dienst: das Modell wird nicht gefragt, die Antwort trägt die Quelle
+@pytest.fixture()
+def dienst(tmp_path):
+    modell = Skript([{"aktion": "antwort", "args": [], "art": "wissen", "text": "Die Kündigungsfrist beträgt nach der Probezeit grundsätzlich vier Wochen zum 15. oder zum Monatsende."}])
+    anfragen = []
+    handler = modell.httpd.RequestHandlerClass
+    original = handler.do_POST
+
+    def zaehle(self):
+        anfragen.append(self.path)
+        return original(self)
+
+    handler.do_POST = zaehle
+    d = DI.Dienst(LlamaServer(modell.url, timeout=20), tmp_path / "daten", rate_je_minute=600, stoss=50)
+    httpd = DI.baue(d, "127.0.0.1", 0)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{httpd.server_address[1]}", anfragen
+    httpd.shutdown()
+    httpd.server_close()
+    modell.httpd.shutdown()
+
+
+def frage(url: str, text: str):
+    s = rufe(url, "/v1/sitzung", "POST", {})[1]["sitzung"]
+    code, d, _ = rufe(url, "/v1/antwort", "POST", {"frage": text}, {"X-Vyvy-Sitzung": s})
+    rufe(url, "/v1/sitzung", "DELETE", kopf={"X-Vyvy-Sitzung": s})
+    return code, d
+
+
+def modellaufrufe(anfragen) -> int:
+    return sum(1 for a in anfragen if a == "/v1/chat/completions")
+
+
+def test_ohne_quelle_antwortet_der_dienst_mit_der_ablehnung_und_fragt_das_modell_nicht(dienst):
+    url, anfragen = dienst
+    code, d = frage(url, "Wie lange ist die Verjährungsfrist für Forderungen in Österreich?")
+    assert code == 200 and d["status"] == "refused" and "ris.bka.gv.at" in d["text"] and d["rechtsquellen"] == []
+    assert modellaufrufe(anfragen) == 0
+
+
+def test_mit_quelle_traegt_die_antwort_quelle_und_stand_im_text_und_als_feld(dienst):
+    url, anfragen = dienst
+    code, d = frage(url, "Wie lang ist die gesetzliche Kündigungsfrist für einen Angestellten in Deutschland nach der Probezeit?")
+    assert code == 200 and d["status"] == "answered" and modellaufrufe(anfragen) >= 1
+    assert [q["id"] for q in d["rechtsquellen"]] == ["de-kuendigung-arbeit"] and d["rechtsquellen"][0]["stand"] == "18.12.2026"
+    assert d["text"].rstrip().endswith("(Stand 18.12.2026)") and "Quelle: § 622 BGB" in d["text"]
+
+
+def test_eine_frage_zum_eigenen_vertrag_geht_an_das_modell_ohne_quellenzeile(dienst):
+    url, anfragen = dienst
+    code, d = frage(url, "Welche Kündigungsfrist steht im Vertrag mit Müller?")
+    assert code == 200 and modellaufrufe(anfragen) >= 1 and "Quelle:" not in d["text"]

@@ -39,6 +39,7 @@ from pathlib import Path
 
 from . import acceptance as acc
 from . import bueroweg as BW
+from . import quellenpflicht as QP
 from . import dateien, dialog, model_pack
 from .auth import Identity, Ledger, Policy
 from .cloud_sessions import SessionRegistry
@@ -179,7 +180,8 @@ class Dienst:
             return 503, belegt
         if ans.status == "unavailable":
             return 503, {"fehler": "Das Sprachmodell antwortet gerade nicht. Es wurde nichts ausgeführt. Bitte noch einmal versuchen."}
-        return 200, {"text": ans.text, "status": ans.status, "quellen": ans.sources, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
+        rq = ans.trace.get("rechtsquellen") or []
+        return 200, {"text": ans.text + (("\n\n" + QP.fusszeile(rq)) if rq and ans.status in ("answered", "written") else ""), "status": ans.status, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
 
     def datei(self, sitzung: str, name: str) -> Path | None:
