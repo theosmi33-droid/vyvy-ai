@@ -13,7 +13,7 @@ NICHT_IN_DIESEN_UMGEBUNGEN = {"llama-cpp-python", "huggingface_hub"}
 NUR_IM_TESTLAUF = {"cryptography"}  # the signature check of update packages: not on the path of an answer, so neither the lab nor the measurements need it
 UMGEBUNGEN = (".github/workflows/tests.yml", ".github/workflows/lab-suite.yml", ".github/workflows/lab-probe.yml", ".github/workflows/product-check.yml", "tools/lab_setup.sh")
 # behaviour switches that a measurement of the general solver may set (everything else would make the lab measure another product)
-ERLAUBTE_SCHALTER = {"VYVY_DIAGNOSE", "VYVY_KERN_FRIST", "VYVY_LAB_GEDAECHTNIS", "VYVY_PROMPT_VARIANTE"}  # the time limit per answer; the place of the memory file (a path, no behaviour); the prompt variant of an
+ERLAUBTE_SCHALTER = {"VYVY_DIAGNOSE", "VYVY_KERN_FRIST", "VYVY_LAB_GEDAECHTNIS", "VYVY_LAB_HEUTE", "VYVY_PROMPT_VARIANTE"}  # the time limit per answer; the place of the memory file (a path, no behaviour); the fixed day of the lab (a date for the demo calendar, no behaviour: runs of different days stay comparable); the prompt variant of an
 # offline optimisation run; VYVY_DIAGNOSE=D0 is the diagnostic stage of the pairs (tools/diagnose_d0.py): it gives correct intermediate information in the measurement only, is named in the result's meta and is never reported as a product result
 # (empty by default = the product's blocks; a set variant is named in the result's meta and is never reported as a measurement of the product)
 
