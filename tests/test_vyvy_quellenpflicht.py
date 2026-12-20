@@ -26,7 +26,7 @@ def pruefe(frage: str, land: str = ""):
 # ---------------------------------------------------------------- Daten
 def test_jeder_eintrag_des_bestands_hat_land_quelle_und_einen_tag_der_lesung():
     eintraege = json.loads((ROOT / "core" / "rechtsbestand.json").read_text(encoding="utf-8"))["eintraege"]
-    assert len(eintraege) >= 19
+    assert len(eintraege) >= 21
     for e in eintraege:
         assert e["land"] in ("DE", "AT", "CH", "") and e["quelle"].strip() and e["text"].strip() and e["id"], e["id"]
         assert re.fullmatch(r"\d{2}\.\d{2}\.\d{4}", Q.stand_von(e["quelle"])), f"{e['id']}: der Tag der Lesung steht nicht in der Quelle"
@@ -62,6 +62,7 @@ def test_mit_quelle_im_bestand_ist_die_anfrage_beantwortbar_und_traegt_quelle_un
     ("Wie lange gilt die Gewährleistung beim Kauf in Deutschland?", "de-gewaehrleistung", "DE", "zwei Jahre"),
     ("Wie lang ist die Widerrufsfrist in Deutschland?", "de-widerruf", "DE", "14 Tage"),
     ("Wie lange ist die Gewährleistungsfrist in Österreich?", "at-gewaehrleistung", "AT", "drei Jahre"),
+    ("Wie lange gilt die Entgeltfortzahlung bei Krankheit in Deutschland?", "de-entgeltfortzahlung", "DE", "sechs Wochen"),
     ("Wann verjährt ein Schadenersatzanspruch in Österreich?", "at-schadenersatz-verjaehrung", "AT", "drei Jahre"),
 ])
 def test_die_am_20_12_2026_gelesenen_quellen_beantworten_ihr_thema_mit_stand(frage, eintrag, land, wort):
@@ -182,3 +183,9 @@ def test_eine_frage_zum_eigenen_vertrag_geht_an_das_modell_ohne_quellenzeile(die
     url, anfragen = dienst
     code, d = frage(url, "Welche Kündigungsfrist steht im Vertrag mit Müller?")
     assert code == 200 and modellaufrufe(anfragen) >= 1 and "Quelle:" not in d["text"]
+
+
+def test_rechnungen_werden_acht_jahre_aufbewahrt_und_die_ao_fristen_bleiben_daneben_stehen():
+    ids = [q.id for q in Q.bestand("Wie lange muss ich Rechnungen aufbewahren?", "DE")]
+    assert ids == ["de-aufbewahrung", "de-rechnungsaufbewahrung"]
+    assert "acht Jahre" in Q.bestand("Wie lange muss ich Rechnungen aufbewahren?", "DE")[1].text

@@ -287,6 +287,32 @@
    ],
    "text": "Verjährung von Schadenersatzansprüchen in Österreich (§ 1489 ABGB): drei Jahre ab dem Zeitpunkt, zu dem der Geschädigte Schaden und Schädiger kennt, gleichgültig ob der Schaden aus der Verletzung eines Vertrags oder ohne Vertragsverhältnis entstanden ist. Ist Schaden oder Schädiger nicht bekannt geworden, erlischt das Klagerecht erst nach dreißig Jahren; dasselbe gilt, wenn der Schaden aus einer vorsätzlichen, gerichtlich strafbaren Handlung stammt, die mit mehr als einem Jahr Freiheitsstrafe bedroht ist. Andere Ansprüche verjähren nach anderen Vorschriften, die hier nicht erfasst sind.",
    "quelle": "§ 1489 ABGB, RIS, gelesen 20.12.2026"
+  },
+  {
+   "id": "de-rechnungsaufbewahrung",
+   "land": "DE",
+   "wenn": [
+    [
+     "\\w*aufbewahr\\w*"
+    ],
+    [
+     "rechnung\\w*"
+    ]
+   ],
+   "text": "Aufbewahrung von Rechnungen in Deutschland (§ 14b Abs. 1 Satz 1 UStG): Unternehmer müssen eine Kopie der von ihnen ausgestellten und alle erhaltenen Rechnungen acht Jahre aufbewahren. Die Frist beginnt nach dem Ende des Kalenderjahres, in dem die Rechnung ausgestellt wurde (Satz 3). Daneben gelten die Fristen der Abgabenordnung für Bücher und Belege.",
+   "quelle": "§ 14b Abs. 1 UStG, gesetze-im-internet.de, gelesen 20.12.2026"
+  },
+  {
+   "id": "de-entgeltfortzahlung",
+   "land": "DE",
+   "wenn": [
+    [
+     "entgeltfortzahlung\\w*",
+     "lohnfortzahlung\\w*"
+    ]
+   ],
+   "text": "Entgeltfortzahlung im Krankheitsfall in Deutschland (§ 3 Abs. 1 Satz 1 EFZG): wird ein Arbeitnehmer durch Arbeitsunfähigkeit infolge Krankheit an der Arbeitsleistung verhindert, ohne dass ihn ein Verschulden trifft, zahlt der Arbeitgeber das Entgelt bis zur Dauer von sechs Wochen weiter. Weitere Voraussetzungen und Sonderfälle sind hier nicht erfasst.",
+   "quelle": "§ 3 Abs. 1 EFZG, gesetze-im-internet.de, gelesen 20.12.2026"
   }
  ]
 }
