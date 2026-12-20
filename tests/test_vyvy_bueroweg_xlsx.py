@@ -76,3 +76,35 @@ def test_ein_riesiger_bereich_ueber_ein_anderes_blatt_wird_abgelehnt(tmp_path):
     mappe(tmp_path / "t.xlsx", {"Rechnung": {"A1": "=SUM(Preise!A1:Z9999)"}, "Preise": {"A1": 1}})
     with pytest.raises(ValueError, match="Bereich zu groß"):
         lauf({"aktion": "xlsx_berechnen", "datei": "t.xlsx"}, tmp_path)
+
+
+# ---------------------------------------------------------------- AVERAGE, MIN, MAX, COUNT: eine leere Zelle ist dort kein Wert (anders als in SUM und im Produkt)
+def test_der_mittelwert_uebergeht_leere_zellen_statt_sie_als_null_zu_zaehlen(tmp_path):
+    t = rechne(tmp_path, {"S": {"A1": 10, "A3": 20, "B1": "=AVERAGE(A1:A3)", "B2": "=A1+A2", "B3": "=A1*A2", "B4": "=SUM(A1:A3)"}})
+    assert "S!B1 = 15,00" in t and "S!B2 = 10,00" in t and "S!B3 = 0,00" in t and "S!B4 = 30,00" in t
+
+
+def test_minimum_und_maximum_uebergehen_leere_zellen_auch_bei_negativen_zahlen(tmp_path):
+    t = rechne(tmp_path, {"S": {"A1": 5, "A3": 9, "C1": -3, "C2": -5, "B1": "=MIN(A1:A3)", "B2": "=MAX(C1:C4)", "B3": "=MIN(C1:C4)"}})
+    assert "S!B1 = 5,00" in t and "S!B2 = -3,00" in t and "S!B3 = -5,00" in t
+
+
+def test_anzahl_zaehlt_nur_zahlen_und_feste_zahlen_im_aufruf_zaehlen_mit(tmp_path):
+    t = rechne(tmp_path, {"S": {"A1": 1, "A2": 2, "A5": 3, "B1": "=COUNT(A1:A5)", "B2": "=COUNT(1,2,A1)", "B3": "=MAX(A1,50)", "B4": "=COUNT(D1:D3)"}})
+    assert "S!B1 = 3,00" in t and "S!B2 = 3,00" in t and "S!B3 = 50,00" in t and "S!B4 = 0,00" in t
+
+
+def test_der_mittelwert_ohne_einen_zahlenwert_ist_eine_meldung_und_min_max_ohne_werte_sind_null(tmp_path):
+    mappe(tmp_path / "t.xlsx", {"S": {"B1": "=AVERAGE(A1:A3)"}})
+    with pytest.raises(ValueError, match="Division durch null"):
+        lauf({"aktion": "xlsx_berechnen", "datei": "t.xlsx"}, tmp_path)
+
+
+def test_min_und_max_ohne_zahlenwerte_geben_null_wie_excel(tmp_path):
+    t = rechne(tmp_path, {"S": {"B1": "=MIN(A1:A3)", "B2": "=MAX(A1:A3)"}})
+    assert "S!B1 = 0,00" in t and "S!B2 = 0,00" in t
+
+
+def test_mittelwert_ueber_ein_anderes_blatt_und_geschachtelt_mit_runden(tmp_path):
+    t = rechne(tmp_path, {"Auswertung": {"A1": "=ROUND(AVERAGE(Preise!B2:B5),2)"}, "Preise": {"B2": 10, "B3": 20, "B5": 25}})
+    assert "Auswertung!A1 = 18,33" in t  # (10 + 20 + 25) / 3, die leere B4 zählt nicht

@@ -169,7 +169,7 @@ _BLATTBEZUG = re.compile(r"(?:'((?:[^']|'')+)'|([^\W\d][\w.]*))!([A-Z]{1,3})(\d{
 
 
 def berechne_xlsx(pfad: Path) -> dict[tuple[str, str], Decimal]:
-    """Die Werte aller Formelzellen, vom Programm gerechnet (Decimal): + - * /, Klammern, Zellbezüge im selben und in anderen Blättern (Preise!B2, 'Preis Liste'!B2:B9), SUM und ROUND. Eine Formel mit etwas anderem ergibt ValueError mit
+    """Die Werte aller Formelzellen, vom Programm gerechnet (Decimal): + - * /, Klammern, Zellbezüge im selben und in anderen Blättern (Preise!B2, 'Preis Liste'!B2:B9), SUM, ROUND, AVERAGE, MIN, MAX und COUNT (leere Zellen zählen in den letzten vier nicht). Eine Formel mit etwas anderem ergibt ValueError mit
     der Adresse; es wird nichts geraten. Das ist der Wert, den Excel beim Öffnen zeigen muss; die Datei selbst trägt keinen berechneten Wert."""
     from openpyxl import load_workbook
 
@@ -183,7 +183,7 @@ def berechne_xlsx(pfad: Path) -> dict[tuple[str, str], Decimal]:
             raise ValueError(f"Zirkelbezug bei {blatt}!{adresse}")
         v = wb[blatt][adresse].value
         if v is None:
-            return Decimal(0)
+            return _Leer(0)
         if isinstance(v, bool):
             raise ValueError(f"{blatt}!{adresse}: Wahrheitswert")
         if isinstance(v, (int, float, Decimal)):
@@ -210,7 +210,9 @@ def berechne_xlsx(pfad: Path) -> dict[tuple[str, str], Decimal]:
         text = _BLATTBEZUG.sub(blattbezug, text)  # before the blanks are taken out: a sheet name may hold some
         t = re.sub(r"(?i)\bsum\(", "_summe(", text.replace(" ", ""))
         t = re.sub(r"(?i)\bround\(", "_runde(", t)
-        if re.search(r"[A-Za-z]", re.sub(r"_summe|_runde|_q\d+|\b[A-Z]{1,3}\d+\b", "", t)):  # vor dem Auflösen der Bezüge: eine nicht gerechnete Funktion wird genannt, ihre Bezüge werden nicht gelesen
+        for excel, intern in (("average", "_mittel"), ("min", "_min"), ("max", "_max"), ("count", "_anzahl")):
+            t = re.sub(rf"(?i)\b{excel}\(", intern + "(", t)
+        if re.search(r"[A-Za-z]", re.sub(r"_summe|_runde|_mittel|_min|_max|_anzahl|_q\d+|\b[A-Z]{1,3}\d+\b", "", t)):  # vor dem Auflösen der Bezüge: eine nicht gerechnete Funktion wird genannt, ihre Bezüge werden nicht gelesen
             raise ValueError(f"{blatt}!{adresse}: Formel mit Funktion oder Name, den das Programm nicht rechnet ({text})")
         t = _BEREICH.sub(_bereich, t.replace(";", ","))
         namen: dict[str, Decimal] = {k: wert(b, ad, offen) for k, (b, ad) in fremd.items()}
@@ -218,7 +220,7 @@ def berechne_xlsx(pfad: Path) -> dict[tuple[str, str], Decimal]:
             adr = m[0] + m[1]
             namen["_" + adr] = wert(blatt, adr, offen)
         t = _REF.sub(lambda m: "_" + m.group(0), t)
-        return T.rechne_direkt(t, namen, {"_runde": lambda *a: _runde(a), "_summe": lambda *a: sum(a, Decimal(0))})
+        return T.rechne_direkt(t, namen, {"_runde": lambda *a: _runde(a), "_summe": lambda *a: sum(a, Decimal(0)), "_mittel": _mittelwert, "_min": _kleinster, "_max": _groesster, "_anzahl": _anzahl})
 
     for ws in wb.worksheets:
         for z in ws.iter_rows():
@@ -226,6 +228,35 @@ def berechne_xlsx(pfad: Path) -> dict[tuple[str, str], Decimal]:
                 if isinstance(c.value, str) and c.value.startswith("="):
                     wert(ws.title, c.coordinate, ())
     return erg
+
+
+class _Leer(Decimal):
+    """An empty cell: it counts as zero in a sum or a product, like in Excel, but AVERAGE, MIN, MAX and COUNT pass it by (an empty cell is no value there)."""
+
+
+def _ohne_leer(a: tuple) -> list[Decimal]:
+    return [x for x in a if not isinstance(x, _Leer)]
+
+
+def _mittelwert(*a: Decimal) -> Decimal:
+    w = _ohne_leer(a)
+    if not w:
+        raise ValueError("Division durch null (AVERAGE ohne einen Zahlenwert)")
+    return sum(w, Decimal(0)) / len(w)
+
+
+def _kleinster(*a: Decimal) -> Decimal:
+    w = _ohne_leer(a)
+    return min(w) if w else Decimal(0)
+
+
+def _groesster(*a: Decimal) -> Decimal:
+    w = _ohne_leer(a)
+    return max(w) if w else Decimal(0)
+
+
+def _anzahl(*a: Decimal) -> Decimal:
+    return Decimal(len(_ohne_leer(a)))
 
 
 def _runde(a: tuple) -> Decimal:
