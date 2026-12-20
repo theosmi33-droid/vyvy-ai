@@ -324,6 +324,9 @@ def _rechnung(r: B.Rechnung) -> str:
     return "\n".join([kopf, *zeilen, _summen_text(r.summen())])
 
 
+_SYNTAX = {"CII": "XRechnung/ZUGFeRD CII", "UBL": "XRechnung UBL", "ebInterface": "ebInterface, Österreich"}
+
+
 def _kopfsummen(inv: E.Invoice, herkunft: str) -> tuple[str, list[G.Wert]]:
     """Kopfsummen einer gelesenen E-Rechnung als Satz und als geschützte Werte; fehlt Währung oder ein Betrag, steht er nicht im Satz und nicht in den Werten (nichts wird ergänzt)."""
     teile, werte = [], []
@@ -345,7 +348,7 @@ def _datum_de(iso: str) -> str:
 
 def _kopf_rechnung(inv: E.Invoice, herkunft: str) -> tuple[str, list[G.Wert]]:
     summen, werte = _kopfsummen(inv, herkunft)
-    kopf = f"E-Rechnung {inv.number or '(ohne Nummer)'}" + (f" vom {_datum_de(inv.issue_date)}" if inv.issue_date else " ohne Datum") + f" ({'XRechnung/ZUGFeRD CII' if inv.syntax == 'CII' else 'XRechnung UBL'})"
+    kopf = f"E-Rechnung {inv.number or '(ohne Nummer)'}" + (f" vom {_datum_de(inv.issue_date)}" if inv.issue_date else " ohne Datum") + f" ({_SYNTAX[inv.syntax]})"
     if inv.seller or inv.buyer:
         kopf += f", von {inv.seller or 'unbekannt'} an {inv.buyer or 'unbekannt'}"
     hinweise = "".join(f"\nHinweis zur Prüfung: {p}" for p in inv.problems)
@@ -390,9 +393,9 @@ def fuehre_aus(auftrag: BaseModel, ordner: Path) -> Ergebnis:
         return _ausfuehren(auftrag, ordner)
     except (LookupError, ValueError) as e:
         if type(e).__name__ == "EbInterfaceError":
-            raise ValueError(f"Die Datei „{quelle}“ ist eine ebInterface-Rechnung (Österreich); dieses Format lese ich noch nicht. Gelesen werden XRechnung und ZUGFeRD (CII) sowie XRechnung (UBL)") from None
+            raise ValueError(f"Die Datei „{quelle}“ ist eine ältere ebInterface-Rechnung (vor Fassung 5.0); diese Fassung lese ich nicht. Gelesen werden ebInterface 5.0, 6.0 und 6.1, XRechnung und ZUGFeRD (CII) sowie XRechnung (UBL)") from None
         if type(e) is KeyError or (art == "xml" and type(e).__name__ == "EInvoiceError"):  # a missing part inside a file, or a document that is no e-invoice: one sentence, not the parser's English
-            raise ValueError(f"Die Datei „{quelle}“ ist beschädigt oder keine lesbare E-Rechnung (gelesen werden XRechnung und ZUGFeRD als CII sowie XRechnung als UBL)" if art == "xml" else f"Die Datei „{quelle}“ ist beschädigt oder hat nicht das erwartete Format") from None
+            raise ValueError(f"Die Datei „{quelle}“ ist beschädigt oder keine lesbare E-Rechnung (gelesen werden XRechnung und ZUGFeRD als CII, XRechnung als UBL und ebInterface 5.0 bis 6.1)" if art == "xml" else f"Die Datei „{quelle}“ ist beschädigt oder hat nicht das erwartete Format") from None
         raise
     except Exception as e:  # noqa: BLE001 – what the libraries throw at a damaged file (zip, xml, pdf, number formats) is one sentence for the person; their text may hold content and is not shown
         if type(e).__module__.split(".")[0] in ("zipfile", "pypdf", "lxml", "docx", "openpyxl", "decimal", "xml", "struct") or isinstance(e, (AttributeError, TypeError, IndexError, EOFError, InvalidOperation, ZeroDivisionError, OverflowError)):
@@ -449,7 +452,7 @@ def _ausfuehren(auftrag: BaseModel, ordner: Path) -> Ergebnis:
     if isinstance(a, ErechnungLesen):
         xml = _pfad(ordner, a.datei, True).read_bytes()
         inv = E.parse(xml)  # DOCTYPE/ENTITY, ebInterface und Nicht-Rechnungen enden hier mit einem klaren Grund
-        if inv.syntax == "UBL":
+        if inv.syntax != "CII":
             satz, werte = _kopf_rechnung(inv, "E-Rechnung der Datei (Kopfsummen)")
             return Ergebnis(text=satz + "\nDie Einzelpositionen dieses Formats liste ich nicht auf.", werte=werte)
         r = B.lies_rechnung(xml)

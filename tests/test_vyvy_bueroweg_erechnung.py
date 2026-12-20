@@ -113,16 +113,53 @@ def test_ein_anhang_der_keine_lesbare_rechnung_ist_wird_nicht_gelesen_und_der_se
     assert "Mahnung Nummer 7" in e.text and "Eingebettete" not in e.text and e.werte == []
 
 
-# ---------------------------------------------------------------- ebInterface (Österreich): erkannt, genannt, nicht als UBL gelesen
-EBINTERFACE = b"""<?xml version="1.0" encoding="UTF-8"?><Invoice xmlns="http://www.ebinterface.at/schema/6p1/" GeneratingSystem="Test" DocumentType="Invoice" InvoiceCurrency="EUR" Language="ger">
-<InvoiceNumber>AT-2026-5</InvoiceNumber><InvoiceDate>2026-12-01</InvoiceDate><Biller><VATIdentificationNumber>ATU13585627</VATIdentificationNumber></Biller><TotalGrossAmount>120.00</TotalGrossAmount><PayableAmount>120.00</PayableAmount></Invoice>"""
+# ---------------------------------------------------------------- ebInterface (Österreich) 5.0, 6.0, 6.1
+def ebinterface(version="6p1", uid="ATU13585627", iban="AT611904300234573201", brutto="175.00", steuer2="5.00", weitere_steuer="", datum="2026-12-01+01:00") -> bytes:
+    """Eine Rechnung mit zwei Steuersätzen (20 % auf 100,00 und 10 % auf 50,00): Steuer 25,00, Brutto 175,00. Aufbau nach den veröffentlichten Schemas (austriapro/ebinterface-standards)."""
+    return f"""<?xml version="1.0" encoding="UTF-8"?><Invoice xmlns="http://www.ebinterface.at/schema/{version}/" GeneratingSystem="Test" DocumentType="Invoice" InvoiceCurrency="EUR" Language="ger">
+<InvoiceNumber>AT-2026-5</InvoiceNumber><InvoiceDate>{datum}</InvoiceDate>
+<Delivery><Date>2026-11-30</Date></Delivery>
+<Biller><VATIdentificationNumber>{uid}</VATIdentificationNumber><Address><Name>Wiener Werkstatt GmbH</Name><Street>Ring 1</Street><Town>Wien</Town><ZIP>1010</ZIP><Country CountryCode="AT">Österreich</Country></Address></Biller>
+<InvoiceRecipient><VATIdentificationNumber>ATU13585627</VATIdentificationNumber><Address><Name>Käufer KG</Name><Street>Gasse 2</Street><Town>Graz</Town><ZIP>8010</ZIP><Country CountryCode="AT">Österreich</Country></Address></InvoiceRecipient>
+<Details><ItemList><ListLineItem><PositionNumber>1</PositionNumber><Description>Arbeit</Description><Quantity Unit="HUR">2</Quantity><UnitPrice>50.00</UnitPrice><TaxItem><TaxableAmount>100.00</TaxableAmount><TaxPercent TaxCategoryCode="S">20</TaxPercent></TaxItem><LineItemAmount>100.00</LineItemAmount></ListLineItem></ItemList></Details>
+<Tax><TaxItem><TaxableAmount>100.00</TaxableAmount><TaxPercent TaxCategoryCode="S">20</TaxPercent><TaxAmount>20.00</TaxAmount></TaxItem><TaxItem><TaxableAmount>50.00</TaxableAmount><TaxPercent TaxCategoryCode="S">10</TaxPercent><TaxAmount>{steuer2}</TaxAmount></TaxItem>{weitere_steuer}</Tax>
+<TotalGrossAmount>{brutto}</TotalGrossAmount><PayableAmount>{brutto}</PayableAmount>
+<PaymentMethod><UniversalBankTransaction><BeneficiaryAccount><BIC>BKAUATWW</BIC><IBAN>{iban}</IBAN></BeneficiaryAccount></UniversalBankTransaction></PaymentMethod></Invoice>""".encode()
 
 
-def test_ebinterface_wird_ehrlich_abgelehnt_statt_leer_als_ubl_gelesen(tmp_path):
-    (tmp_path / "eb.xml").write_bytes(EBINTERFACE)
+@pytest.mark.parametrize("version", ["5p0", "6p0", "6p1"])
+def test_ebinterface_wird_gelesen_mit_kopfsummen_je_fassung_und_ohne_hinweis_wenn_alles_stimmt(tmp_path, version):
+    (tmp_path / "eb.xml").write_bytes(ebinterface(version))
+    e = lauf({"aktion": "erechnung_lesen", "datei": "eb.xml"}, tmp_path)
+    assert "E-Rechnung AT-2026-5 vom 01.12.2026 (ebInterface, Österreich), von Wiener Werkstatt GmbH an Käufer KG" in e.text
+    assert "Netto 150,00 EUR, Umsatzsteuer 25,00 EUR, Brutto 175,00 EUR" in e.text and "Hinweis zur Prüfung" not in e.text
+    assert {w.schluessel: str(w.betrag) for w in e.werte} == {"gesamt_netto": "150.00", "steuer": "25.00", "gesamt_brutto": "175.00"}
+
+
+def test_ebinterface_nennt_falsche_nummer_falsche_iban_und_rechenfehler(tmp_path):
+    (tmp_path / "eb.xml").write_bytes(ebinterface(uid="ATU13585628", iban="AT611904300234573202", brutto="176.00"))
+    t = lauf({"aktion": "erechnung_lesen", "datei": "eb.xml"}, tmp_path).text
+    assert "Umsatzsteuer-Identifikationsnummer des Verkäufers (ATU13585628)" in t and "IBAN des Zahlungsempfängers (AT611904300234573202)" in t
+    assert "Rechenfehler im Dokument: Netto 150.00 + Steuer 25.00 ergibt 175.00, angegeben ist Brutto 176.00" in t
+
+
+def test_ebinterface_mit_weiterer_steuer_wird_nicht_gegen_brutto_geprueft_und_sagt_es(tmp_path):
+    (tmp_path / "eb.xml").write_bytes(ebinterface(brutto="180.00", weitere_steuer="<OtherTax><Comment>Abgabe</Comment><Amount>5.00</Amount></OtherTax>"))
+    t = lauf({"aktion": "erechnung_lesen", "datei": "eb.xml"}, tmp_path).text
+    assert "weitere Steuer (OtherTax)" in t and "Rechenfehler" not in t and "Brutto 180,00 EUR" in t
+
+
+def test_ebinterface_fehlt_ein_steuerbetrag_steht_keine_steuer_im_satz(tmp_path):
+    (tmp_path / "eb.xml").write_bytes(ebinterface().replace(b"<TaxAmount>5.00</TaxAmount>", b""))
+    e = lauf({"aktion": "erechnung_lesen", "datei": "eb.xml"}, tmp_path)
+    assert "Umsatzsteuer" not in e.text and "Netto 150,00 EUR" in e.text and "steuer" not in {w.schluessel for w in e.werte}
+
+
+def test_eine_aeltere_ebinterface_fassung_wird_ehrlich_abgelehnt_statt_leer_gelesen(tmp_path):
+    (tmp_path / "eb.xml").write_bytes(ebinterface("4p3"))
     with pytest.raises(ValueError) as e:
         lauf({"aktion": "erechnung_lesen", "datei": "eb.xml"}, tmp_path)
-    assert "eb.xml" in str(e.value) and "ebInterface" in str(e.value) and "Österreich" in str(e.value) and "AT-2026-5" not in str(e.value)
+    assert "eb.xml" in str(e.value) and "ältere ebInterface" in str(e.value) and "AT-2026-5" not in str(e.value)
 
 
 def test_ein_invoice_element_ohne_den_namensraum_von_ubl_ist_keine_lesbare_rechnung(tmp_path):
