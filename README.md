@@ -6,7 +6,7 @@ Vyvy ersetzt nicht das Programm, in dem die Daten liegen. Es ist die Sprachschic
 
 ## Was gilt, was ist alt
 
-**Aktuell** (Stand 14.12.2026): modellunabhängiger Kern, Modellbasis eingefroren bis zum internen Release Candidate am 31.12.2026, eigene Quantisierung, Betriebsprofile, Produktstartweg mit Wächter. Maßgeblich sind `core/model_registry.json` (Rollen und Freeze), `core/operating_profiles.json` (Betriebsprofile), `core/release_readiness.json` (Stand der Freigabe, Bericht `research/reports/READINESS.md`) und `research/DECISIONS.md` (Entscheidungen mit Messwerten, neueste zuerst). **Noch nicht freigegeben:** kein Modell ist STABLE, kein Betriebsprofil freigegeben; Zielhardware und unabhängige Abnahme stehen aus. Seit dem 09.12.2026 neu: Rechnungsleser mit Gegenrechnung, Sprachsuite und Mehrdeutigkeitssuite, Betriebsmodus mit geringerem Speicher (`-lm none`), neutrale Betriebsauskunft, Aufnahmetor für weitere freie Modelle und der Vergleich der Laufzeiten (Abschnitt „Laufzeit“). Gemessen wird ausschließlich in der freien Cloud, nie auf einem Arbeitsrechner.
+**Aktuell** (Stand 14.12.2026): modellunabhängiger Kern, Modelllinie seit dem 20.12.2026 Main und Fallback auf Apache-2.0-Modellen (Abschnitt „Modellbasis und eigene Quantisierung“; der Edge-Freeze vom 09.12.2026 ist abgelöst), eigene Quantisierung, Betriebsprofile, Produktstartweg mit Wächter. Maßgeblich sind `core/model_registry.json` (Rollen und Freeze), `core/operating_profiles.json` (Betriebsprofile), `core/release_readiness.json` (Stand der Freigabe, Bericht `research/reports/READINESS.md`) und `research/DECISIONS.md` (Entscheidungen mit Messwerten, neueste zuerst). **Noch nicht freigegeben:** kein Modell ist STABLE, kein Betriebsprofil freigegeben; Zielhardware und unabhängige Abnahme stehen aus. Seit dem 09.12.2026 neu: Rechnungsleser mit Gegenrechnung, Sprachsuite und Mehrdeutigkeitssuite, Betriebsmodus mit geringerem Speicher (`-lm none`), neutrale Betriebsauskunft, Aufnahmetor für weitere freie Modelle und der Vergleich der Laufzeiten (Abschnitt „Laufzeit“). Gemessen wird ausschließlich in der freien Cloud, nie auf einem Arbeitsrechner.
 
 **Richtung seit 20.12.2026:** Vyvy wird der souveräne Büroassistent für den DACH-Raum auf einem leistungsfähigen lokalen Sprachmodell (starker Einzelrechner, Server im Büro oder private EU-GPU; Zielklasse etwa 9B bis 35B, offene Gewichte unter Apache-2.0 oder MIT), ohne externe KI-Dienste. Die Sonderpflege für 4-GB-Rechner (Edge, i5-8500, Windows-Beta) ist stillgelegt; die Zeilen dazu unten sind Altbestand und kein Versprechen. Entwickelt und gemessen wird im kostenlosen Rahmen (GitHub Actions, Kaggle-GPU für synthetische Messungen, Codespaces nur für kurze Live-Tests, danach löschen). Neu im Produktweg: Word, Excel (mit Formeln), PDF und E-Rechnung nach EN 16931 für DE, AT und CH in Euro und Franken (`vyvy_core/bueroweg.py`, `vyvy_core/buerodatei.py`, Dienstwege `/v1/hochladen` und `/v1/buero`); Auskünfte zu Recht, Steuern und Fristen nur mit datierter amtlicher Quelle aus `core/rechtsbestand.json` (24 Einträge, Stand 20.12.2026), sonst eine ehrliche Ablehnung (`vyvy_core/quellenpflicht.py`); Dienst im Container ohne Netz mit Zero-Retention-Nachweis (`.github/workflows/service-check.yml`). Der Dienst zeigt Fragen und Antworten nie in Protokollen und löscht Sitzungsdateien mit dem Ende der Sitzung.
 
@@ -39,6 +39,8 @@ Deutsch steht im Mittelpunkt, auch kurze, ungenaue oder fehlerhaft geschriebene 
 5. Bestätigen: Aktionen mit Folgen laufen erst nach Bestätigung genau der gezeigten Daten, werden unmittelbar davor erneut berechtigt und höchstens einmal ausgeführt.
 
 ## Zwei Hardwareklassen, eine Engine
+
+**Überholt seit 19./20.12.2026:** Die 4-GB- und 8-GB-Klassen und das Ziel von 30 Token/s auf Büro-CPU sind kein Produktziel mehr (Eigentümerentscheidung, `research/DECISIONS.md`). Die Tabelle bleibt als Bestand der CPU-Linie stehen; das Produkt läuft auf einem KMU-Server oder einer starken lokalen oder EU-/DACH-GPU.
 
 | Klasse | KI-Gesamtspeicher | Zielrechner | Untergrenze Erzeugung |
 |---|---|---|---|
@@ -87,7 +89,16 @@ Ein Wert wie 98 Prozent je Aufgabe klingt hoch, ergibt aber bei zehn Aufgaben hi
 
 ## Modellbasis und eigene Quantisierung
 
-**Verbindliche Quelle der Rollen ist die Registry `core/model_registry.json`** (Entwicklungsfreeze bis zum internen Release Candidate am 31.12.2026; Änderungen nur durch den Eigentümer, Ausnahmen bei Sicherheits- oder Lizenzproblemen):
+**Linie seit dem 20.12.2026 (Eigentümerentscheidung, ersetzt den Freeze vom 09.12.2026):**
+
+| Rolle | Modell | Einsatz | Stand |
+|---|---|---|---|
+| FALLBACK | Qwen3.5-4B (Apache-2.0) | Routine, Schnellpfad, CI, Überlast, schwache Hardware; schon im Container und im Codespace aktiv (`core/live_start.json`) | gemessen in der Laborsuite |
+| MAIN | offen, Wahl nach Messdaten aus Apache-2.0-Kandidaten | Büroserver, starke lokale GPU, EU-GPU | Pilotlauf 1: Qwen3.5-9B Q6_K auf Kaggle T4 x2 (Nachweisstand „Echtes Modell, Kaggle synthetisch“), Pilotlauf 2 bei Bedarf Qwen3.5-35B-A3B Q4_K_M oder Mistral-Small-3.2-24B (nur nach geprüfter LICENSE-Datei) |
+
+Gemma 4 E2B bleibt nur als historische CPU-Regressionsbasis (112 von 140 in der Laborsuite) im Bestand, nicht als Produkt-Hauptmodell; kein Nachtraining und kein Adapter auf Gemma E2B oder E4B. Solange die Frage „Apache-2.0-Text neben einer Richtlinie zur untersagten Nutzung“ juristisch nicht geklärt ist, gilt „Unklares entfällt“ für alle kommerziellen Produktkandidaten der Gemma-4-Familie. Eine Modellwahl für MAIN trifft die Messung, nicht dieser Text.
+
+**Abgelöst (Stand 09.12.2026, Registry `core/model_registry.json`, Block `freeze.superseded`; Entwicklungsfreeze bis 31.12.2026, gegenstandslos seit 19.12.2026):**
 
 | Klasse | MAIN-Kandidat (noch nicht freigegeben) | Optionaler FALLBACK | Gesamtspeicher-Grenze |
 |---|---|---|---|
@@ -159,4 +170,4 @@ Tests der Engine: `python -m pytest tests/test_vyvy_core.py tests/test_pass_k.py
 
 ## Lizenz und Bestandteile
 
-Gemma 4 (Basis der eigenen Quantisierung) und Qwen3.5 (Rückfall) stehen unter Apache-2.0, llama.cpp unter MIT; die Quellen und Prüfsummen stehen in `research/provenance/` und `research/sbom/vyvy-core.cdx.json`. Die Ausgangsgewichte gehören nicht Vyvy. Für Kalibrierung und Messung dienen Artikel der deutschsprachigen Wikipedia (CC BY-SA 4.0); die Fassungen stehen in den Messdateien. Forschungscode mit nichtkommerzieller Lizenz wird nicht in den Produktpfad übernommen.
+Qwen3.5 (Fallback und MAIN-Kandidaten) steht unter Apache-2.0; Gemma 4 (Basis der abgelösten eigenen Quantisierung) trägt einen Apache-Text, dessen Bindung zur Richtlinie zur untersagten Nutzung nicht geklärt ist, und gilt deshalb nicht als Produktkandidat, llama.cpp unter MIT; die Quellen und Prüfsummen stehen in `research/provenance/` und `research/sbom/vyvy-core.cdx.json`. Die Ausgangsgewichte gehören nicht Vyvy. Für Kalibrierung und Messung dienen Artikel der deutschsprachigen Wikipedia (CC BY-SA 4.0); die Fassungen stehen in den Messdateien. Forschungscode mit nichtkommerzieller Lizenz wird nicht in den Produktpfad übernommen.
