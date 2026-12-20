@@ -50,6 +50,21 @@ def main(argv: list[str] | None = None) -> int:
     ok("Sitzung eröffnet", code == 200 and bool(s1))
     if not s1:
         return 1
+    # Bürodateien ohne Modell: E-Rechnung bauen, zurücklesen, eine Position ändern, die Datei abrufen (die Summen rechnet das Programm)
+    partei = {"strasse": "Hauptstraße 1", "plz": "10115", "ort": "Berlin", "land": "DE"}
+    bau = {"aktion": "erechnung_bauen", "nummer": "SMOKE-1", "datum": "2026-12-19", "waehrung": "EUR", "verkaeufer": {"name": "Muster GmbH", **partei}, "kaeufer": {"name": "Käufer AG", **partei},
+           "positionen": [{"bezeichnung": "Fliesen", "menge": "6", "einzelpreis": "85,00", "satz": 19}, {"bezeichnung": "Material", "menge": 1, "einzelpreis": "120,50", "satz": 19}], "ziel": "smoke.xml"}
+    code, d = rufe(a.url, "/v1/buero", "POST", bau, s1, a.token)
+    ok("Büro: E-Rechnung gebaut, Brutto 750,30 aus dem Programm", code == 200 and "Brutto 750,30 EUR" in d.get("text", "") and d.get("dateien") == [{"name": "smoke.xml"}])
+    code, d = rufe(a.url, "/v1/buero", "POST", {"aktion": "erechnung_aendern", "datei": "smoke.xml", "position": 2, "menge": 2, "ziel": "smoke2.xml"}, s1, a.token)
+    ok("Büro: Position geändert, neue Netto-Summe 751,00", code == 200 and "Netto 751,00 EUR" in d.get("text", ""))
+    code, d = rufe(a.url, "/v1/buero", "POST", {"aktion": "erechnung_lesen", "datei": "smoke2.xml"}, s1, a.token)
+    ok("Büro: die neue Datei zurückgelesen, die Quelle blieb", code == 200 and "Netto 751,00 EUR" in d.get("text", "") and "Netto 630,50 EUR" in rufe(a.url, "/v1/buero", "POST", {"aktion": "erechnung_lesen", "datei": "smoke.xml"}, s1, a.token)[1].get("text", ""))
+    kopf = {"X-Vyvy-Sitzung": s1, **({"Authorization": f"Bearer {a.token}"} if a.token else {})}
+    with urllib.request.urlopen(urllib.request.Request(a.url.rstrip("/") + "/v1/datei/smoke2.xml", headers=kopf), timeout=60) as r:
+        xml = r.read()
+    ok("Büro: Datei abrufbar und eine CII-Rechnung", xml.lstrip().startswith(b"<?xml") and b"CrossIndustryInvoice" in xml)
+    ok("Büro: unzulässiger Auftrag wird abgelehnt (400)", rufe(a.url, "/v1/buero", "POST", {"aktion": "docx_lesen", "datei": "../x.docx"}, s1, a.token)[0] == 400)
     code, d = rufe(a.url, "/v1/antwort", "POST", {"frage": "Was sind 19 Prozent Umsatzsteuer auf 250 Euro netto, und was kostet das brutto?"}, s1, a.token)
     ok("Antwort 200 auf eine Rechenaufgabe", code == 200 and bool(d.get("text")))
     ok("Weich: die Antwort nennt 297,50 (Modell)", "297,50" in d.get("text", ""), weich)

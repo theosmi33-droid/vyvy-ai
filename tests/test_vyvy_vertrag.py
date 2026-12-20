@@ -300,3 +300,38 @@ def test_zero_retention_der_kanari_steht_nach_dem_ende_der_sitzung_nirgends_mehr
                 assert KANARI not in f.read_text(errors="replace"), f"Kanari im Protokoll des Modellservers: {f}"
             else:
                 assert KANARI.encode() not in f.read_bytes(), f
+
+
+def _bau(ziel: str) -> dict:
+    p = {"strasse": "Ring 2", "plz": "1010", "ort": "Wien", "land": "AT"}
+    return {"aktion": "erechnung_bauen", "nummer": "V-1", "datum": "2026-12-19", "waehrung": "EUR", "verkaeufer": {"name": "Alpen Handel GmbH", **p}, "kaeufer": {"name": "Käufer GmbH", **p},
+            "positionen": [{"bezeichnung": "Beratung", "menge": 3, "einzelpreis": "110,00", "satz": 20}], "ziel": ziel}
+
+
+def test_buero_eine_e_rechnung_wird_gebaut_geaendert_abgerufen_und_zurueckgelesen_ohne_modell(ziel):
+    s = ziel.neue_sitzung()
+    try:
+        code, d, _ = ziel.rufe("/v1/buero", "POST", _bau("v.xml"), s)
+        assert code == 200 and "Brutto 396,00 EUR" in d["text"] and d["dateien"] == [{"name": "v.xml"}]
+        assert {w["schluessel"] for w in d["werte"]} == {"gesamt_netto", "steuer", "gesamt_brutto"} and all(w["waehrung"] == "EUR" for w in d["werte"])
+        code, d, _ = ziel.rufe("/v1/buero", "POST", {"aktion": "erechnung_aendern", "datei": "v.xml", "position": 1, "menge": 4, "ziel": "v2.xml"}, s)
+        assert code == 200 and "Brutto 528,00 EUR" in d["text"]
+        code, roh, kopf = ziel.rufe("/v1/datei/v2.xml", sitzung=s)
+        assert code == 200 and b"CrossIndustryInvoice" in roh and "attachment" in kopf["Content-Disposition"]
+        assert "Brutto 396,00 EUR" in ziel.rufe("/v1/buero", "POST", {"aktion": "erechnung_lesen", "datei": "v.xml"}, s)[1]["text"]
+        assert sorted(f["name"] for f in ziel.rufe("/v1/dateien", sitzung=s)[1]["dateien"]) == ["v.xml", "v2.xml"]
+    finally:
+        ziel.rufe("/v1/sitzung", "DELETE", sitzung=s)
+
+
+def test_buero_unzulaessige_auftraege_und_fremde_sitzungen_werden_abgelehnt(ziel):
+    a, b = ziel.neue_sitzung(), ziel.neue_sitzung()
+    try:
+        assert ziel.rufe("/v1/buero", "POST", {"aktion": "docx_lesen", "datei": "../x.docx"}, a)[0] == 400
+        assert ziel.rufe("/v1/buero", "POST", _bau("w.xml"), a)[0] == 200
+        assert ziel.rufe("/v1/buero", "POST", {"aktion": "erechnung_lesen", "datei": "w.xml"}, b)[0] == 404
+        assert ziel.rufe("/v1/buero", "POST", _bau("w.xml"), a)[0] == 422  # nie über eine vorhandene Datei
+        assert ziel.rufe("/v1/buero", "POST", _bau("x.xml"), "unbekannt")[0] == 404
+    finally:
+        for s in (a, b):
+            ziel.rufe("/v1/sitzung", "DELETE", sitzung=s)

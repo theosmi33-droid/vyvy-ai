@@ -302,6 +302,7 @@ class Assistant:
         self.fast = os.environ.get("VYVY_FAST") != "0" if fast is None else fast  # certain requests need no model call (tools.fast_route; on by default since 09.12.2026: 0 wrong of 1267 cases in tools/fast_path_coverage.py); VYVY_FAST=0 switches it off (feature flag, rollback)
         self.parts = os.environ.get("VYVY_PARTS") == "1" if parts is None else parts  # the model names the further concerns of a request (measured against the regex split before it becomes the default)
         self.kern_debug: dict = {}
+        self.buero_sink = None  # set by a host that keeps the person's office files of the conversation: callable(JSON order text) -> result text (vyvy_core/bueroweg.werkzeug_aufruf); without it the tool does not exist
         self.datei_sink = None  # set by a host that can hand files to the person (art, name, content) -> {name, pfad, art, groesse}; without it the core has no file tool
         self.kern_vorgabe: tuple[str, ...] = ()  # lab only: given facts of the diagnostic stage of the measurement (tools/diagnose_d0.py); empty in the product
         self.kern_fetch = None  # lab only: the retrieval function of the general solver (tests replace it)
@@ -1046,7 +1047,7 @@ class Assistant:
             daten = None  # only documents are connected, and they stand in the question: no detour through the data tool
         if docs and daten is not None and (any(T.title_words_named(utterance, t) for t in docs.values()) or not self._datenbezug(utterance)):
             daten = None  # files are attached and the request names one or asks for no personal data: the data tool would run the whole answer path a second time (live 17.12.2026: 19–40 s per call, the answer over the time limit); the files stand in the question or the document search finds them
-        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, frist=frist, abbruch=abbruch, verlauf=verlauf, melde=melde, dateien=self.datei_sink, pool=pool, pruef_text=pruef_text, vorgabe=self.kern_vorgabe)
+        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, frist=frist, abbruch=abbruch, verlauf=verlauf, melde=melde, dateien=self.datei_sink, pool=pool, pruef_text=pruef_text, vorgabe=self.kern_vorgabe, buero=self.buero_sink)
         self.kern_debug = {k: r.get(k) for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten", "funde", "quellen_voll", "fehlaufrufe", "rechenlog")}
         text = r["text"]  # when and where it was asked stands with each source, not in the answer (tool errors stay diagnosis)
         abgerufen = dt.datetime.now().strftime("%d.%m.%Y, %H:%M Uhr")

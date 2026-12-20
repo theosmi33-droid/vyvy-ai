@@ -1,0 +1,371 @@
+"""Der Weg zu den Bürodateien (Word, Excel, PDF, E-Rechnung): EIN Auftragsschema (pydantic), EINE Ausführung, kein Modell und keine Satzmuster.
+
+Der Auftrag kommt strukturiert an: vom Dienst (`POST /v1/buero`) oder als Aufruf des Werkzeugs `buerodatei` im Kern (das Modell schreibt den Auftrag als JSON nach `auftrag_schema()`). Beides läuft durch
+dieselbe Prüfung (`Auftrag`) und dieselbe Ausführung (`fuehre_aus`). Dateien liegen im Ordner EINER Sitzung; ein Name ist nur ein Name (kein Pfad), eine neue Datei überschreibt nie eine vorhandene, die
+Quelle bleibt unverändert. Beträge rechnet vyvy_core/buerodatei.py in Decimal als geschützte Werte (geschuetzt.Wert); der Text des Ergebnisses nennt genau diese Zahlen, so kann eine Antwort sie
+übernehmen und die Prüfung findet sie in der Quelle."""
+
+from __future__ import annotations
+
+import re
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+from typing import Annotated, Literal, Union
+
+from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+
+from . import buerodatei as B
+from . import geschuetzt as G
+from . import tools as T
+
+DATEINAME = re.compile(r"[\w][\w .()-]{0,78}")
+ENDUNGEN = {"docx": ".docx", "xlsx": ".xlsx", "pdf": ".pdf", "xml": ".xml"}
+MAX_BYTES = 10 * 1024 * 1024
+MAX_DATEIEN = 20
+MAX_TEXT = 6000
+_ZELLE = re.compile(r"[A-Z]{1,3}[1-9]\d{0,6}")
+
+
+def _dezimal(v):
+    """Ein Betrag oder eine Menge in der Schreibweise des Büros (1.234,56 · CHF 1'234.50 · 19); alles andere ist ein Fehler, nie geraten."""
+    if isinstance(v, Decimal):
+        return v
+    d = T.parse_amount(v)
+    if d is None:
+        raise ValueError("keine eindeutige Zahl")
+    return d
+
+
+class _Basis(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+
+
+def _datei(endung: str, *felder: str):
+    def pruefe_name(cls, v: str) -> str:
+        if not DATEINAME.fullmatch(v) or ".." in v or not v.lower().endswith(endung):
+            raise ValueError(f"ein Dateiname ohne Pfad, endet auf {endung}")
+        return v
+
+    return field_validator(*felder)(classmethod(pruefe_name))
+
+
+def _zahlen(*felder: str):
+    def lies(cls, v):
+        return None if v is None else _dezimal(v)
+
+    return field_validator(*felder, mode="before")(classmethod(lies))
+
+
+class DocxLesen(_Basis):
+    aktion: Literal["docx_lesen"]
+    datei: str
+
+    _d = _datei(".docx", "datei")
+
+
+class DocxErsetzen(_Basis):
+    aktion: Literal["docx_ersetzen"]
+    datei: str
+    ersetzungen: dict[str, str] = Field(min_length=1, max_length=50)
+    ziel: str
+
+    _d = _datei(".docx", "datei")
+    _z = _datei(".docx", "ziel")
+
+
+class XlsxLesen(_Basis):
+    aktion: Literal["xlsx_lesen"]
+    datei: str
+
+    _d = _datei(".xlsx", "datei")
+
+
+class Zelle(_Basis):
+    blatt: str = Field(min_length=1, max_length=31)
+    zelle: str
+    wert: str | int | float
+
+    @field_validator("zelle")
+    @classmethod
+    def _z(cls, v: str) -> str:
+        v = v.upper()
+        if not _ZELLE.fullmatch(v):
+            raise ValueError("eine Zelladresse wie B7")
+        return v
+
+
+class XlsxAendern(_Basis):
+    aktion: Literal["xlsx_aendern"]
+    datei: str
+    aenderungen: list[Zelle] = Field(min_length=1, max_length=200)
+    ziel: str
+
+    _d = _datei(".xlsx", "datei")
+    _z = _datei(".xlsx", "ziel")
+
+
+class XlsxBerechnen(_Basis):
+    aktion: Literal["xlsx_berechnen"]
+    datei: str
+
+    _d = _datei(".xlsx", "datei")
+
+
+class PdfLesen(_Basis):
+    aktion: Literal["pdf_lesen"]
+    datei: str
+
+    _d = _datei(".pdf", "datei")
+
+
+class PdfAendern(_Basis):
+    aktion: Literal["pdf_aendern"]
+    datei: str
+    felder: dict[str, str] = {}
+    entferne_seiten: list[Annotated[int, Field(ge=1, le=10000)]] = []
+    stempel: str = Field(default="", max_length=80)
+    ziel: str
+
+    _d = _datei(".pdf", "datei")
+    _z = _datei(".pdf", "ziel")
+
+
+class ParteiAngabe(_Basis):
+    name: str = Field(min_length=1, max_length=120)
+    strasse: str = Field(max_length=120)
+    plz: str = Field(max_length=12)
+    ort: str = Field(max_length=80)
+    land: Literal["DE", "AT", "CH"]
+    ust_id: str = Field(default="", max_length=20)
+
+
+class PositionAngabe(_Basis):
+    bezeichnung: str = Field(min_length=1, max_length=200)
+    menge: Decimal
+    einzelpreis: Decimal
+    satz: Decimal = Field(description="Umsatzsteuer in Prozent, z. B. 19, 20, 8.1, 0")
+
+    _m = _zahlen("menge", "einzelpreis", "satz")
+
+    @field_validator("menge")
+    @classmethod
+    def _menge(cls, v: Decimal) -> Decimal:
+        if v <= 0:
+            raise ValueError("die Menge ist größer als null")
+        return v
+
+    @field_validator("satz")
+    @classmethod
+    def _satz(cls, v: Decimal) -> Decimal:
+        if not 0 <= v <= 30:
+            raise ValueError("ein Steuersatz zwischen 0 und 30 Prozent")
+        return v
+
+
+class ErechnungBauen(_Basis):
+    aktion: Literal["erechnung_bauen"]
+    nummer: str = Field(min_length=1, max_length=40)
+    datum: date
+    waehrung: Literal["EUR", "CHF"] = "EUR"
+    verkaeufer: ParteiAngabe
+    kaeufer: ParteiAngabe
+    positionen: list[PositionAngabe] = Field(min_length=1, max_length=200)
+    iban: str = Field(default="", max_length=34)
+    ziel: str
+
+    _z = _datei(".xml", "ziel")
+
+
+class ErechnungLesen(_Basis):
+    aktion: Literal["erechnung_lesen"]
+    datei: str
+
+    _d = _datei(".xml", "datei")
+
+
+class ErechnungAendern(_Basis):
+    aktion: Literal["erechnung_aendern"]
+    datei: str
+    position: int = Field(ge=1, le=200)
+    menge: Decimal | None = None
+    einzelpreis: Decimal | None = None
+    satz: Decimal | None = None
+    ziel: str
+
+    _m = _zahlen("menge", "einzelpreis", "satz")
+    _d = _datei(".xml", "datei")
+    _z = _datei(".xml", "ziel")
+
+
+Auftrag = Annotated[Union[DocxLesen, DocxErsetzen, XlsxLesen, XlsxAendern, XlsxBerechnen, PdfLesen, PdfAendern, ErechnungBauen, ErechnungLesen, ErechnungAendern], Field(discriminator="aktion")]
+
+
+class _Huelle(BaseModel):
+    auftrag: Auftrag
+
+
+def auftrag_schema() -> dict:
+    """Das JSON-Schema des Auftrags (Werkzeugbeschreibung und Dokumentation kommen von hier, nicht von Hand)."""
+    return _Huelle.model_json_schema()["$defs"]
+
+
+def pruefe(doc: dict) -> BaseModel:
+    """Der Auftrag als Modell; pydantic.ValidationError, wenn er nicht dem Schema entspricht."""
+    return _Huelle.model_validate({"auftrag": doc}).auftrag
+
+
+def fehlertext(e: ValidationError) -> str:
+    """Was am Auftrag nicht stimmt, ohne die Eingabe zu wiederholen (kein Inhalt in Meldungen)."""
+    teile = []
+    for f in e.errors(include_input=False, include_url=False, include_context=False)[:6]:
+        ort = ".".join(str(x) for x in f["loc"][1:]) or "Auftrag"
+        teile.append(f"{ort}: {f['msg']}")
+    return "Der Auftrag ist nicht gültig – " + "; ".join(teile)
+
+
+class Ergebnis(BaseModel):
+    model_config = ConfigDict(arbitrary_types_allowed=True)
+    text: str
+    dateien: list[str] = []
+    werte: list[G.Wert] = []
+
+
+# ---------------------------------------------------------------- Dateien einer Sitzung
+def _pfad(ordner: Path, name: str, vorhanden: bool) -> Path:
+    if not DATEINAME.fullmatch(name):
+        raise ValueError("Der Dateiname ist nicht zulässig")
+    p = (ordner / name).resolve()
+    if p.parent != ordner.resolve():
+        raise ValueError("Der Dateiname ist nicht zulässig")
+    if vorhanden and not p.is_file():
+        raise LookupError(f"Die Datei „{name}“ gibt es in diesem Gespräch nicht")
+    if not vorhanden and p.exists():
+        raise ValueError(f"Die Datei „{name}“ gibt es schon; die Quelle und vorhandene Dateien werden nicht überschrieben – ein anderer Name für die neue Datei")
+    return p
+
+
+def liste(ordner: Path) -> list[str]:
+    return sorted(f.name for f in ordner.iterdir() if f.is_file()) if ordner.is_dir() else []
+
+
+_MAGIE = {"docx": b"PK", "xlsx": b"PK", "pdf": b"%PDF", "xml": b"<"}
+
+
+def speichere(ordner: Path, name: str, inhalt: bytes) -> str:
+    """Eine hochgeladene Datei in den Ordner der Sitzung: Endung aus der Liste, Kopf passt zur Endung, Größe begrenzt, nie über eine vorhandene."""
+    art = next((a for a, e in ENDUNGEN.items() if name.lower().endswith(e)), None)
+    if art is None:
+        raise ValueError("Zulässig sind Word (.docx), Excel (.xlsx), PDF (.pdf) und E-Rechnung (.xml)")
+    if not inhalt or len(inhalt) > MAX_BYTES:
+        raise ValueError(f"Die Datei ist leer oder größer als {MAX_BYTES // (1024 * 1024)} MB")
+    if not inhalt.lstrip(b"\xef\xbb\xbf \r\n\t").startswith(_MAGIE[art]):
+        raise ValueError("Der Inhalt passt nicht zur Endung der Datei")
+    if len(liste(ordner)) >= MAX_DATEIEN:
+        raise ValueError(f"Mehr als {MAX_DATEIEN} Dateien je Gespräch sind nicht möglich")
+    ordner.mkdir(parents=True, exist_ok=True)
+    p = _pfad(ordner, name, vorhanden=False)
+    p.write_bytes(inhalt)
+    return p.name
+
+
+# ---------------------------------------------------------------- Ausführung
+def _geld(w: G.Wert) -> str:
+    return f"{G.zeige(w.betrag)} {w.waehrung}"
+
+
+def _summen_text(s: dict[str, G.Wert]) -> str:
+    return f"Netto {_geld(s['gesamt_netto'])}, Umsatzsteuer {_geld(s['steuer'])}, Brutto {_geld(s['gesamt_brutto'])}"
+
+
+def _kuerze(t: str) -> str:
+    return t if len(t) <= MAX_TEXT else t[:MAX_TEXT] + "\n[gekürzt]"
+
+
+def _rechnung(r: B.Rechnung) -> str:
+    kopf = f"E-Rechnung {r.nummer} vom {r.datum.strftime('%d.%m.%Y')}, {r.waehrung}, von {r.verkaeufer.name} an {r.kaeufer.name}"
+    zeilen = [f"{i}. {p.bezeichnung}: {p.menge:f} × {G.zeige(p.einzelpreis)} = {G.zeige(p.netto)} netto, {p.satz:f} % Umsatzsteuer" for i, p in enumerate(r.positionen, 1)]
+    return "\n".join([kopf, *zeilen, _summen_text(r.summen())])
+
+
+def fuehre_aus(auftrag: BaseModel, ordner: Path) -> Ergebnis:
+    """Führt einen geprüften Auftrag aus. LookupError (Datei, Blatt, Text, Position nicht vorhanden) und ValueError (nicht zulässig, nicht berechenbar) sind Meldungen für die Person, kein Absturz."""
+    a = auftrag
+    if isinstance(a, DocxLesen):
+        d = B.lies_docx(_pfad(ordner, a.datei, True))
+        tab = "\n".join(" | ".join(z) for t in d["tabellen"] for z in t)
+        return Ergebnis(text=_kuerze("\n".join(x for x in d["absaetze"] if x.strip()) + (("\nTabellen:\n" + tab) if tab else "")))
+    if isinstance(a, DocxErsetzen):
+        quelle, ziel = _pfad(ordner, a.datei, True), _pfad(ordner, a.ziel, False)
+        zaehler = B.aendere_docx(quelle, ziel, a.ersetzungen)
+        return Ergebnis(text="Ersetzt in neuer Datei " + a.ziel + ": " + "; ".join(f"„{k}“ {n}-mal" for k, n in zaehler.items()) + ". Die Quelle blieb unverändert.", dateien=[a.ziel])
+    if isinstance(a, XlsxLesen):
+        blaetter = B.lies_xlsx(_pfad(ordner, a.datei, True))
+        return Ergebnis(text=_kuerze("\n".join(f"[{b}] " + "; ".join(f"{k}={v}" for k, v in z.items()) for b, z in blaetter.items())))
+    if isinstance(a, XlsxAendern):
+        quelle, ziel = _pfad(ordner, a.datei, True), _pfad(ordner, a.ziel, False)
+        B.aendere_xlsx(quelle, ziel, {(c.blatt, c.zelle): c.wert for c in a.aenderungen})
+        return Ergebnis(text=f"{len(a.aenderungen)} Zelle(n) geändert in neuer Datei {a.ziel}; Formeln und Formate der übrigen Zellen bleiben. Die Quelle blieb unverändert.", dateien=[a.ziel])
+    if isinstance(a, XlsxBerechnen):
+        werte = B.berechne_xlsx(_pfad(ordner, a.datei, True))
+        if not werte:
+            return Ergebnis(text="Die Datei enthält keine Formeln.")
+        return Ergebnis(text="Berechnete Formelzellen: " + "; ".join(f"{b}!{z} = {G.zeige(v)}" for (b, z), v in sorted(werte.items())))
+    if isinstance(a, PdfLesen):
+        d = B.lies_pdf(_pfad(ordner, a.datei, True))
+        felder = "\nFormularfelder: " + "; ".join(f"{k}={v}" for k, v in d["felder"].items()) if d["felder"] else ""
+        return Ergebnis(text=_kuerze("\n".join(f"[Seite {i}] {t.strip()}" for i, t in enumerate(d["seiten"], 1)) + felder))
+    if isinstance(a, PdfAendern):
+        quelle, ziel = _pfad(ordner, a.datei, True), _pfad(ordner, a.ziel, False)
+        B.aendere_pdf(quelle, ziel, a.felder or None, tuple(a.entferne_seiten), a.stempel)
+        return Ergebnis(text=f"PDF geändert in neuer Datei {a.ziel}. Die Quelle blieb unverändert.", dateien=[a.ziel])
+    if isinstance(a, ErechnungBauen):
+        ziel = _pfad(ordner, a.ziel, False)
+        r = B.Rechnung(a.nummer, a.datum, a.waehrung, B.Partei(**a.verkaeufer.model_dump()), B.Partei(**a.kaeufer.model_dump()),
+                       [B.Position(p.bezeichnung, p.menge, p.einzelpreis, p.satz) for p in a.positionen], a.iban)
+        xml = B.baue_rechnung(r)
+        zurueck = B.lies_rechnung(xml)
+        s = zurueck.summen()
+        if s != r.summen():
+            raise ValueError("Die gelesene E-Rechnung hat andere Summen als die gerechneten; sie wurde nicht geschrieben")
+        ziel.write_bytes(xml)
+        return Ergebnis(text=f"E-Rechnung {a.nummer} (EN 16931, CII) gebaut und zurückgelesen: {_summen_text(s)}. Datei {a.ziel}.", dateien=[a.ziel], werte=list(s.values()))
+    if isinstance(a, ErechnungLesen):
+        xml = _pfad(ordner, a.datei, True).read_bytes()
+        r = B.lies_rechnung(xml)
+        return Ergebnis(text=_rechnung(r), werte=list(r.summen().values()))
+    if isinstance(a, ErechnungAendern):
+        quelle, ziel = _pfad(ordner, a.datei, True), _pfad(ordner, a.ziel, False)
+        neu = B.aendere_rechnung(quelle.read_bytes(), a.position, menge=a.menge, einzelpreis=a.einzelpreis, satz=a.satz)
+        s = B.lies_rechnung(neu).summen()
+        ziel.write_bytes(neu)
+        return Ergebnis(text=f"Position {a.position} geändert in neuer Datei {a.ziel}; neue Summen: {_summen_text(s)}. Die Quelle blieb unverändert.", dateien=[a.ziel], werte=list(s.values()))
+    raise ValueError("Unbekannter Auftrag")
+
+
+def fuehre_aus_dict(doc: dict, ordner: Path) -> Ergebnis:
+    return fuehre_aus(pruefe(doc), ordner)
+
+
+WERKZEUG_BESCHREIBUNG = ("Bürodateien dieses Gesprächs (Word, Excel, PDF, E-Rechnung) lesen oder in einer NEUEN Datei ändern; die Quelle bleibt. args = [ein JSON-Objekt mit \"aktion\" und den Feldern der Aktion]. "
+                         "Aktionen: docx_lesen{datei} · docx_ersetzen{datei, ersetzungen{alt:neu}, ziel} · xlsx_lesen{datei} · xlsx_aendern{datei, aenderungen[{blatt, zelle, wert}], ziel} · xlsx_berechnen{datei} · "
+                         "pdf_lesen{datei} · pdf_aendern{datei, felder{}, entferne_seiten[], stempel, ziel} · erechnung_bauen{nummer, datum JJJJ-MM-TT, waehrung EUR|CHF, verkaeufer{name,strasse,plz,ort,land DE|AT|CH,ust_id}, kaeufer{…}, positionen[{bezeichnung,menge,einzelpreis,satz}], iban, ziel .xml} · "
+                         "erechnung_lesen{datei} · erechnung_aendern{datei, position, menge, einzelpreis, satz, ziel}. Summen und Beträge rechnet das Programm; sie stehen im Ergebnis und nur sie gelten")
+
+
+def werkzeug_aufruf(ordner: Path, json_text: str) -> str:
+    """Der Aufruf aus dem Kern: JSON-Text rein, Ergebnistext raus; jede Ablehnung ist ein ValueError mit einem Satz für die Person."""
+    import json
+
+    try:
+        doc = json.loads(json_text)
+    except ValueError:
+        raise ValueError("Das Argument ist kein JSON-Objekt") from None
+    if not isinstance(doc, dict):
+        raise ValueError("Das Argument ist kein JSON-Objekt")
+    try:
+        return fuehre_aus(pruefe(doc), ordner).text
+    except ValidationError as e:
+        raise ValueError(fehlertext(e)) from None
+    except LookupError as e:
+        raise ValueError(str(e.args[0]) if e.args else "nicht gefunden") from None

@@ -7,7 +7,10 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   GET  /health                200 mit Zahlen, 503 solange das Sprachmodell nicht antwortet (nie Inhalte, nie Sitzungsnamen)
   POST /v1/sitzung            neue Sitzung; Antwort {"sitzung": "<zufällig>"}; sie trägt Slot und Verlauf
   POST /v1/antwort            {"frage": "...", "auswahl": "..."} mit Kopf X-Vyvy-Sitzung; Antwort {"text", "status", ...}
-  GET  /v1/datei/<name>       eine Datei, die die Antwort der Sitzung erzeugt hat (nur diese Sitzung)
+  GET  /v1/datei/<name>       eine Datei der Sitzung (hochgeladen oder erzeugt; nur diese Sitzung)
+  GET  /v1/dateien            die Dateien der Sitzung: {"dateien": [{"name", "groesse"}]}
+  POST /v1/hochladen          eine Bürodatei (.docx .xlsx .pdf .xml) als Rohinhalt, Name im Kopf X-Vyvy-Dateiname (prozentkodiert), höchstens 10 MB, 20 Dateien je Sitzung
+  POST /v1/buero              ein Auftrag nach vyvy_core/bueroweg.py (Word, Excel, PDF, E-Rechnung lesen oder in einer NEUEN Datei ändern), ohne Modell; Antwort {"text", "dateien", "werte"}
   DELETE /v1/sitzung          beendet die Sitzung und löscht ihren Slot
 
 Mandant und Sitzung kommen NIE aus den Worten oder Parametern der Person: der Mandant steht in der Einrichtung, die Sitzung vergibt der Dienst selbst (unratbar) und die Person nennt sie nur im Kopf.
@@ -30,10 +33,12 @@ import sys
 import threading
 import time
 from collections import OrderedDict
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import acceptance as acc
+from . import bueroweg as BW
 from . import dateien, dialog, model_pack
 from .auth import Identity, Ledger, Policy
 from .cloud_sessions import SessionRegistry
@@ -98,6 +103,7 @@ class Dienst:
             raise RuntimeError(f"Der Modellserver ist nicht bereit oder läuft ohne --slot-save-path: {e}") from None
         self.registry = SessionRegistry(self.broker, self._baue, max_sessions=max_sitzungen)
         self.begrenzer = Begrenzer(rate_je_minute, stoss, uhr)
+        self.begrenzer_buero = Begrenzer(rate_je_minute * 3, stoss * 4, uhr)  # a file order needs no model: its own, wider bucket, so a few orders do not use up the questions
         self._ids: OrderedDict[str, None] = OrderedDict()  # vom Dienst vergebene Sitzungen; was nicht hier steht, kennt der Dienst nicht
         self._max_ids = max_sitzungen * 4
         self._lock = threading.Lock()
@@ -157,9 +163,11 @@ class Dienst:
         def lauf(a: Assistant):
             a.dienst_chat.ueberlastet = False
             a.datei_sink = lambda art, name, inhalt: dateien.erzeuge(art, name, inhalt, ordner)
+            a.buero_sink = (lambda auftrag: BW.werkzeug_aufruf(ordner, auftrag)) if BW.liste(ordner) else None  # the tool exists only when the person put office files into the conversation
             antwort = dialog.antworte(a, self.who, frage, self.katalog, web=False, verlauf=a.dienst_verlauf, frist=self.frist_s, auswahl=auswahl)
             return antwort, a.dienst_chat.ueberlastet
 
+        vorher = set(BW.liste(ordner))
         belegt = {"fehler": "Alle Plätze sind gerade belegt. Bitte in einigen Sekunden noch einmal senden.", "wiederholen_in_s": 5}
         try:
             ans, ueberlastet = self.registry.mit_sitzung(self.mandant, sitzung, self.who, lauf)
@@ -172,13 +180,46 @@ class Dienst:
         if ans.status == "unavailable":
             return 503, {"fehler": "Das Sprachmodell antwortet gerade nicht. Es wurde nichts ausgeführt. Bitte noch einmal versuchen."}
         return 200, {"text": ans.text, "status": ans.status, "quellen": ans.sources, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
-                     "dateien": [{"name": f["name"]} for f in (ans.trace.get("dateien") or [])]}
+                     "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
 
     def datei(self, sitzung: str, name: str) -> Path | None:
         if not self.kenne(sitzung) or not DATEINAME.fullmatch(name):
             return None
         p = self.daten / "dateien" / sitzung / name
         return p if p.is_file() else None
+
+    # ---- Bürodateien ----
+    def dateien_der_sitzung(self, sitzung: str) -> list[dict]:
+        ordner = self.daten / "dateien" / sitzung
+        return [{"name": n, "groesse": (ordner / n).stat().st_size} for n in BW.liste(ordner)]
+
+    def hochladen(self, sitzung: str, name: str, inhalt: bytes) -> tuple[int, dict]:
+        if not self.kenne(sitzung):
+            return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
+        try:
+            gespeichert = BW.speichere(self.daten / "dateien" / sitzung, name, inhalt)
+        except ValueError as e:
+            return 422, {"fehler": str(e)}
+        return 200, {"name": gespeichert, "groesse": len(inhalt)}
+
+    def buero(self, sitzung: str, doc: dict) -> tuple[int, dict]:
+        if not self.kenne(sitzung):
+            return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
+        warten = self.begrenzer_buero.pruefe(sitzung)
+        if warten > 0:
+            return 429, {"fehler": "Zu viele Anfragen in kurzer Zeit. Bitte einen Moment warten.", "wiederholen_in_s": max(1, round(warten))}
+        ordner = self.daten / "dateien" / sitzung
+        try:
+            auftrag = BW.pruefe(doc)
+            ordner.mkdir(parents=True, exist_ok=True)  # a new file (a built e-invoice) needs no upload before
+            erg = BW.fuehre_aus(auftrag, ordner)
+        except BW.ValidationError as e:
+            return 400, {"fehler": BW.fehlertext(e)}
+        except LookupError as e:
+            return 404, {"fehler": str(e.args[0]) if e.args else "Nicht gefunden"}
+        except ValueError as e:
+            return 422, {"fehler": str(e)}
+        return 200, {"text": erg.text, "dateien": [{"name": n} for n in erg.dateien], "werte": [{"schluessel": w.schluessel, "betrag": format(w.betrag, "f"), "waehrung": w.waehrung, "bedeutung": w.bedeutung} for w in erg.werte]}
 
     def gesundheit(self) -> tuple[int, dict]:
         modell = bool(self.server.slot_ids())  # der Dienst öffnet selbst keine Verbindung: der Modellserver wird über den Client des Modells (llm.py, nur Loopback) gefragt
@@ -242,10 +283,17 @@ def handler(dienst: Dienst):
             if pfad == "/health":
                 code, z = dienst.gesundheit()
                 return self._senden(code, z, t0)
+            if pfad == "/v1/dateien":
+                if not self._erlaubt():
+                    return self._senden(401, {"fehler": "Anmeldung nötig"}, t0, extra={"WWW-Authenticate": "Bearer"})
+                sitzung = self.headers.get(SITZUNG_KOPF, "")
+                if not dienst.kenne(sitzung):
+                    return self._senden(404, {"fehler": "Sitzung unbekannt"}, t0)
+                return self._senden(200, {"dateien": dienst.dateien_der_sitzung(sitzung)}, t0)
             if pfad.startswith("/v1/datei/"):
                 if not self._erlaubt():
                     return self._senden(401, {"fehler": "Anmeldung nötig"}, t0, extra={"WWW-Authenticate": "Bearer"})
-                p = dienst.datei(self.headers.get(SITZUNG_KOPF, ""), pfad[len("/v1/datei/"):])
+                p = dienst.datei(self.headers.get(SITZUNG_KOPF, ""), urllib.parse.unquote(pfad[len("/v1/datei/"):]))
                 if p is None:
                     return self._senden(404, {"fehler": "Datei nicht gefunden"}, t0)
                 return self._senden(200, p.read_bytes(), t0, "application/octet-stream", {"Content-Disposition": f'attachment; filename="{p.name}"'})
@@ -258,9 +306,22 @@ def handler(dienst: Dienst):
                 return self._senden(404, {"fehler": "Nicht gefunden"}, t0)
             if not self._erlaubt():
                 return self._senden(401, {"fehler": "Anmeldung nötig"}, t0, extra={"WWW-Authenticate": "Bearer"})
+            if pfad == "/v1/hochladen":
+                try:
+                    n = int(self.headers.get("Content-Length", "0"))
+                except ValueError:
+                    n = -1
+                if n <= 0 or n > BW.MAX_BYTES:
+                    return self._senden(413 if n > BW.MAX_BYTES else 400, {"fehler": "Die Datei fehlt oder ist größer als 10 MB."}, t0)
+                name = urllib.parse.unquote(self.headers.get("X-Vyvy-Dateiname", ""))
+                code, antwort = dienst.hochladen(self.headers.get(SITZUNG_KOPF, ""), name, self.rfile.read(n))
+                return self._senden(code, antwort, t0)
             doc = self._koerper()
             if doc is None:
                 return self._senden(400, {"fehler": "Die Anfrage ist kein gültiges JSON-Objekt oder zu groß."}, t0)
+            if pfad == "/v1/buero":
+                code, antwort = dienst.buero(self.headers.get(SITZUNG_KOPF, ""), doc)
+                return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
             if pfad == "/v1/sitzung":
                 return self._senden(200, {"sitzung": dienst.neue_sitzung()}, t0)
             if pfad == "/v1/antwort":
