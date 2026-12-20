@@ -313,6 +313,56 @@
    ],
    "text": "Entgeltfortzahlung im Krankheitsfall in Deutschland (§ 3 Abs. 1 Satz 1 EFZG): wird ein Arbeitnehmer durch Arbeitsunfähigkeit infolge Krankheit an der Arbeitsleistung verhindert, ohne dass ihn ein Verschulden trifft, zahlt der Arbeitgeber das Entgelt bis zur Dauer von sechs Wochen weiter. Weitere Voraussetzungen und Sonderfälle sind hier nicht erfasst.",
    "quelle": "§ 3 Abs. 1 EFZG, gesetze-im-internet.de, gelesen 20.12.2026"
+  },
+  {
+   "id": "ch-verjaehrung",
+   "land": "CH",
+   "wenn": [
+    [
+     "verjähr\\w*",
+     "verjaehr\\w*"
+    ]
+   ],
+   "text": "Verjährung von Forderungen in der Schweiz: die allgemeine Frist beträgt zehn Jahre, soweit das Bundeszivilrecht nichts anderes bestimmt (Art. 127 OR). Fünf Jahre gelten unter anderem für Forderungen aus Miete, Pacht, Kapitalzinsen und anderen periodisch wiederkehrenden Leistungen, aus der Lieferung von Lebensmitteln, Verpflegung und Wirtshausschulden, aus Handwerksarbeit, Kleinverkauf von Waren, ärztlicher Besorgung und Berufsarbeiten von Anwälten, Rechtsagenten, Prokuratoren und Notaren sowie aus dem Arbeitsverhältnis von Arbeitnehmenden (Art. 128 OR). Weitere Fristen, etwa für Schadenersatz, sind hier nicht erfasst.",
+   "quelle": "Art. 127, 128 OR, Fedlex Fassung 01.01.2025, gelesen 20.12.2026"
+  },
+  {
+   "id": "ch-gewaehrleistung",
+   "land": "CH",
+   "wenn": [
+    [
+     "gewährleistung\\w*",
+     "gewaehrleistung\\w*",
+     "mängelhaftung\\w*",
+     "mängelrecht\\w*",
+     "sachmängel\\w*"
+    ]
+   ],
+   "text": "Verjährung der Gewährleistung beim Kauf in der Schweiz (Art. 210 OR): die Ansprüche wegen Mängeln der Kaufsache verjähren zwei Jahre nach der Übergabe an den Käufer, auch wenn er den Mangel erst später entdeckt, sofern der Verkäufer nicht ausdrücklich für längere Zeit haftet; fünf Jahre gelten bei Sachen, die bestimmungsgemäss in ein unbewegliches Werk eingebaut wurden und dessen Mangelhaftigkeit verursacht haben. Eine Verkürzung unter zwei Jahre (bei gebrauchten Sachen unter ein Jahr) ist unwirksam, wenn die Sache für den persönlichen oder familiären Gebrauch des Käufers bestimmt ist und der Verkäufer beruflich oder gewerblich handelt. Arglist des Verkäufers schliesst die Berufung auf die Verjährung aus. Werkverträge sind hier nicht erfasst.",
+   "quelle": "Art. 210 OR, Fedlex Fassung 01.01.2025, gelesen 20.12.2026"
+  },
+  {
+   "id": "ch-kuendigung-arbeit",
+   "land": "CH",
+   "wenn": [
+    [
+     "\\w*kündig",
+     "\\w*kuendig"
+    ],
+    [
+     "angestellt",
+     "arbeitnehmer",
+     "arbeitsvertrag",
+     "arbeitsverhältnis",
+     "probezeit",
+     "beschäftig",
+     "jobs?\\b",
+     "stelle",
+     "arbeitgeber"
+    ]
+   ],
+   "text": "Kündigung des Arbeitsverhältnisses in der Schweiz: Probezeit ist der erste Monat, in ihr gilt eine Kündigungsfrist von sieben Tagen; schriftlich, durch Normalarbeitsvertrag oder Gesamtarbeitsvertrag kann abgewichen werden, die Probezeit darf aber höchstens drei Monate betragen (Art. 335b OR). Nach der Probezeit beträgt die Kündigungsfrist im ersten Dienstjahr einen Monat, im zweiten bis neunten Dienstjahr zwei Monate und danach drei Monate, jeweils auf das Monatsende; sie kann schriftlich, durch Normalarbeitsvertrag oder Gesamtarbeitsvertrag geändert werden, eine Frist unter einem Monat aber nur im ersten Dienstjahr und nur durch Gesamtarbeitsvertrag (Art. 335c OR).",
+   "quelle": "Art. 335b, 335c OR, Fedlex Fassung 01.01.2025, gelesen 20.12.2026"
   }
  ]
 }

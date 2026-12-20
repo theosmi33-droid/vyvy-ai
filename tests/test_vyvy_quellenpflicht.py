@@ -26,7 +26,7 @@ def pruefe(frage: str, land: str = ""):
 # ---------------------------------------------------------------- Daten
 def test_jeder_eintrag_des_bestands_hat_land_quelle_und_einen_tag_der_lesung():
     eintraege = json.loads((ROOT / "core" / "rechtsbestand.json").read_text(encoding="utf-8"))["eintraege"]
-    assert len(eintraege) >= 21
+    assert len(eintraege) >= 24
     for e in eintraege:
         assert e["land"] in ("DE", "AT", "CH", "") and e["quelle"].strip() and e["text"].strip() and e["id"], e["id"]
         assert re.fullmatch(r"\d{2}\.\d{2}\.\d{4}", Q.stand_von(e["quelle"])), f"{e['id']}: der Tag der Lesung steht nicht in der Quelle"
@@ -62,6 +62,9 @@ def test_mit_quelle_im_bestand_ist_die_anfrage_beantwortbar_und_traegt_quelle_un
     ("Wie lange gilt die Gewährleistung beim Kauf in Deutschland?", "de-gewaehrleistung", "DE", "zwei Jahre"),
     ("Wie lang ist die Widerrufsfrist in Deutschland?", "de-widerruf", "DE", "14 Tage"),
     ("Wie lange ist die Gewährleistungsfrist in Österreich?", "at-gewaehrleistung", "AT", "drei Jahre"),
+    ("Wie lange ist die Verjährungsfrist für Forderungen in der Schweiz?", "ch-verjaehrung", "CH", "zehn Jahre"),
+    ("Wie lange gilt die Gewährleistung beim Kauf in der Schweiz?", "ch-gewaehrleistung", "CH", "zwei Jahre"),
+    ("Welche Kündigungsfrist gilt in der Schweiz für einen Angestellten nach der Probezeit?", "ch-kuendigung-arbeit", "CH", "zwei Monate"),
     ("Wie lange gilt die Entgeltfortzahlung bei Krankheit in Deutschland?", "de-entgeltfortzahlung", "DE", "sechs Wochen"),
     ("Wann verjährt ein Schadenersatzanspruch in Österreich?", "at-schadenersatz-verjaehrung", "AT", "drei Jahre"),
 ])
@@ -82,11 +85,10 @@ def test_rechnungsangaben_nennen_alle_zehn_pflichtangaben_samt_quelle():
 # ---------------------------------------------------------------- fehlende Quelle: ehrliche Ablehnung
 @pytest.mark.parametrize("frage,land,amtlich", [
     ("Wie lange ist die Verjährungsfrist für Forderungen in Österreich?", "AT", "ris.bka.gv.at"),
-    ("Wie lange ist die Verjährungsfrist für Forderungen in der Schweiz?", "CH", "fedlex.admin.ch"),
     ("Gilt die gesetzliche Kündigungsfrist von vier Wochen auch in Österreich?", "AT", "ris.bka.gv.at"),  # der Bestand kennt nur die deutsche Regel: für Österreich gibt es keine Quelle
     ("Wie hoch ist der Mindestlohn in Deutschland?", "DE", "gesetze-im-internet.de"),
     ("Was besagt § 626 BGB?", "", "gesetze-im-internet.de"),
-    ("Wie lange ist die Gewährleistung in der Schweiz?", "CH", "fedlex.admin.ch"),  # 20.12.2026: Fedlex ließ sich nicht lesen, also keine Quelle
+    ("Wie hoch ist der Mindestlohn in der Schweiz?", "CH", "fedlex.admin.ch"),  # kein Bundesmindestlohn im Bestand
     ("Gibt es in Österreich ein Widerrufsrecht für Verbraucher?", "AT", "ris.bka.gv.at"),  # der Bestand kennt nur die deutsche Regel
     ("Wie lange verjähren Mietforderungen in Österreich?", "AT", "ris.bka.gv.at"),  # § 1489 ABGB gilt für Schadenersatz, nicht für Forderungen allgemein
     ("Bis wann muss ich die Umsatzsteuervoranmeldung abgeben?", "", "gesetze-im-internet.de"),
