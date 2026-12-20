@@ -22,7 +22,7 @@ def zipbytes(files: dict[str, str | bytes]) -> bytes:
     b = io.BytesIO()
     with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z:
         for n, c in files.items():
-            z.writestr(n, c)
+            z.writestr(zipfile.ZipInfo(n, date_time=(2026, 1, 1, 0, 0, 0)), c, compress_type=zipfile.ZIP_DEFLATED)  # fester Zeitstempel: dieselbe Datei ergibt dieselben Bytes (sonst wechselt der Inhaltswert der Anhangskennung beim Sprung der 2-Sekunden-Uhr, test-Flake 20.12.2026)
     return b.getvalue()
 
 

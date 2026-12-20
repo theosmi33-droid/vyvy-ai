@@ -191,3 +191,23 @@ def test_wird_die_datei_innerhalb_der_sitzung_ersetzt_liefert_die_alte_kennung_n
         assert _text(att, b) is None
     finally:
         WERT[B_ID] = WERT_ALT
+
+
+def test_die_gewaehlte_datei_bleibt_bei_springender_uhr_dieselbe(monkeypatch):
+    """Befund 20.12.2026 (Lauf 50659668390): der Testhelfer schrieb die Uhrzeit in das Zip; sprang die 2-Sekunden-Uhr zwischen zwei Bauten, wechselte der Inhaltswert der Kennung und die Datei galt als ersetzt."""
+    import time as _time
+    import types
+    import zipfile
+
+    stand = {"t": 1_800_000_000.0}
+
+    def tick() -> float:
+        stand["t"] += 3.0
+        return stand["t"]
+
+    monkeypatch.setattr(zipfile, "time", types.SimpleNamespace(time=tick, localtime=_time.localtime, gmtime=_time.gmtime))
+    assert docx_text(WERT[B_ID]) == docx_text(WERT[B_ID])
+    h, att = _setup()
+    b = _id_of(att, B_ID)
+    h.order = [B_ID, A_ID]
+    assert b and WERT[B_ID] in _text(att, b) and WERT[A_ID] not in (_text(att, b) or "")
