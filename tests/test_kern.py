@@ -2274,3 +2274,21 @@ def test_eine_uhrzeit_im_text_ist_keine_rechnung_im_kopf():
     chat = skript({"aktion": "antwort", "art": "wissen", "text": "Das Elterngespräch beginnt um 16:30 Uhr."})
     K.loese(chat, "Und wann ist das Elterngespräch?", HEUTE, verlauf=verlauf)
     assert not any("nutze prozent" in m for gesehen in chat.gesehen for m in gesehen)
+
+
+def test_ein_faktor_mit_punkt_und_drei_nachkommastellen_ist_keine_tausendergruppe():
+    """Version 7: {=250*1.081} (8,1 Prozent MWST) wurde als 250 * 1081 gelesen und als „nicht auswertbar“ zurückgewiesen (v6a, v6b, w6a). 1.081 ist hier 1 + 8,1/100, keine Tausendergruppe."""
+    anfrage = "Ein Stuhl kostet 400 Franken netto. Was kostet er brutto bei 7,7 Prozent MWST?"
+    lauf = K.Lauf(anfrage, HEUTE)
+    assert K.rechne_inline("Das sind {=400*1.077} Franken.", lauf) == "Das sind 430,80 Franken." and not lauf.inline_fehler, lauf.inline_fehler
+    lauf = K.Lauf(anfrage, HEUTE)
+    assert K.rechne_inline("Das sind {=400 * 1,077} Franken.", lauf) == "Das sind 430,80 Franken." and not lauf.inline_fehler  # Dezimalkomma wie bisher
+    lauf = K.Lauf("Ein Stuhl kostet 400 Franken netto. Wie viel kosten 3 Stück?", HEUTE)
+    assert K.rechne_inline("Das sind {=400*1.077} Franken.", lauf) == "Das sind {=400*1.077} Franken." and lauf.inline_fehler  # ohne Prozentsatz in der Anfrage bleibt der Faktor unbelegt
+
+
+def test_eine_tausendergruppe_bleibt_eine_tausendergruppe():
+    lauf = K.Lauf("Zwei Positionen zu je 1.250 Euro netto. Was ist die Summe?", HEUTE)
+    assert K.rechne_inline("Das sind {=1.250*2} Euro.", lauf) == "Das sind 2.500 Euro." and not lauf.inline_fehler, lauf.inline_fehler
+    lauf = K.Lauf("Ich möchte in 18 Monaten 4.500 Euro sparen. Wie viel pro Monat?", HEUTE)
+    assert K.rechne_inline("Das sind {=4.500/18} Euro.", lauf) == "Das sind 250 Euro." and not lauf.inline_fehler, lauf.inline_fehler

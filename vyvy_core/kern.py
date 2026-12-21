@@ -1167,7 +1167,15 @@ def rechne_inline(text: str, lauf: Lauf) -> str:
             except ValueError as e:
                 lauf.inline_fehler.append(f"{m.group(1)[:40]}: {str(e)[:80]}")
                 return m.group(0)
-        expr = re.sub(r"\s*[×x]\s*", "*", re.sub(r"\s*÷\s*", "/", Z.ZAHL.sub(lambda z: format(Z.parse(z.group(0)) or Decimal(0), "f"), m.group(1))))
+        def lies(z: re.Match, einzeln: bool) -> str:
+            if einzeln and re.fullmatch(r"\d{1,3}\.\d{3}", z.group(0)):  # "1.081" is 1081 or the factor 1,081: the evaluator decides by the figures of the request (1 + 8,1/100), not the reading of the text
+                return z.group(0)
+            return format(Z.parse(z.group(0)) or Decimal(0), "f")
+
+        def operatoren(t: str) -> str:
+            return re.sub(r"\s*[×x]\s*", "*", re.sub(r"\s*÷\s*", "/", t))
+
+        expr = operatoren(Z.ZAHL.sub(lambda z: lies(z, False), m.group(1)))
         name = f"r{len(lauf.rechnungen) + 1}"
         if (nackt := re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*(?:[A-Za-zÄÖÜäöüß€%]{1,12}\.?)?\s*", expr)):  # the result instead of the calculation ("{=250}"; suite 50076006482 a02-1: 4500/18 done in the head)
             x = Decimal(nackt.group(1))
@@ -1176,7 +1184,7 @@ def rechne_inline(text: str, lauf: Lauf) -> str:
             lauf.inline_fehler.append(f"{m.group(1)[:40]}: das ist ein Ergebnis, das ich nicht nachrechnen kann; schreibe die Rechnung aus Zahlen der Anfrage, etwa {{=Betrag / Monate}}")
             return m.group(0)
         try:
-            fuehre_aus("rechne", [name, expr], lauf)
+            fuehre_aus("rechne", [name, operatoren(Z.ZAHL.sub(lambda z: lies(z, True), m.group(1)))], lauf)
         except (ValueError, ArithmeticError, TypeError) as e:
             lauf.inline_fehler.append(f"{m.group(1)[:40]}: {str(e)[:80]}")
             return m.group(0)
