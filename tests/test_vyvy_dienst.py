@@ -21,6 +21,7 @@ class Modell:
 
     def __init__(self, slots=2, lang_s=1.0):
         self.n, self.lang_s, self.erased, self.anfragen, self.gesund = slots, lang_s, [], [], True
+        self.antwort_text = "Das ist die Antwort des Ersatzmodells."
         outer = self
 
         class H(BaseHTTPRequestHandler):
@@ -53,7 +54,7 @@ class Modell:
                     outer.anfragen.append({"slot": body.get("id_slot"), "cache": body.get("cache_prompt"), "tools": bool(body.get("tools"))})
                     if "LANG" in prompt:
                         time.sleep(outer.lang_s)
-                    text = json.dumps({"aktion": "antwort", "args": [], "art": "wissen", "text": "Das ist die Antwort des Ersatzmodells."})
+                    text = json.dumps({"aktion": "antwort", "args": [], "art": "wissen", "text": outer.antwort_text})
                     return self._send(200, {"choices": [{"message": {"content": text}, "finish_reason": "stop"}], "usage": {"completion_tokens": 5, "prompt_tokens": len(prompt)}})
                 self._send(404, {})
 
@@ -139,6 +140,17 @@ def test_mit_nativ_ruft_das_modell_die_werkzeuge_selbst_auf_ohne_den_json_schrit
         finally:
             httpd.shutdown()
             httpd.server_close()
+
+
+def test_der_text_eines_werkzeugaufrufs_wird_nie_als_antwort_gezeigt(dienst_url, modell):
+    """Browserlauf 21.12.2026 (9B, Weg N, Scan-Frage): die Antwort war fünfmal der Aufruf {"aktion": "buerodatei", ...} als Text, 331 s lang; das Protokoll des Modells gehört nicht in die Oberfläche."""
+    _, url = dienst_url
+    s = sitzung(url)
+    modell.antwort_text = '{"aktion": "buerodatei", "args": {"auftrag": "{\\"aktion\\": \\"pdf_lesen\\", \\"datei\\": \\"scan.pdf\\"}"}}\n{"aktion": "buerodatei", "args": {}}'
+    code, doc, _ = rufe(url, "/v1/antwort", "POST", {"frage": "Lies die Datei scan.pdf."}, {"X-Vyvy-Sitzung": s})
+    assert code == 502 and "aktion" not in doc["fehler"] and doc["fehler"].strip().endswith(".") and "noch einmal" in doc["fehler"], (code, doc)
+    modell.antwort_text = "Das ist die Antwort des Ersatzmodells."
+    assert rufe(url, "/v1/antwort", "POST", {"frage": "Wie heißt die Hauptstadt von Frankreich?"}, {"X-Vyvy-Sitzung": s})[0] == 200
 
 
 def test_die_kommandozeile_nimmt_nativ_an_und_ohne_schalter_gilt_der_json_schritt():

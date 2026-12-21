@@ -96,6 +96,9 @@ class _MerkeUeberlast:
         return getattr(self._chat, name)
 
 
+_WERKZEUGTEXT = re.compile(r'^\s*\{\s*"aktion"\s*:')
+
+
 class Dienst:
     def __init__(self, server: LlamaServer, daten: Path, *, mandant: str = "live", max_sitzungen: int = 50, warten_s: float = 8.0, frist_s: float = 120.0, rate_je_minute: float = 20.0,
                  stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False) -> None:
@@ -187,6 +190,8 @@ class Dienst:
             return 503, belegt
         if ans.status == "unavailable":
             return 503, {"fehler": "Das Sprachmodell antwortet gerade nicht. Es wurde nichts ausgeführt. Bitte noch einmal versuchen."}
+        if _WERKZEUGTEXT.match(ans.text or ""):  # das Modell hat seinen Werkzeugaufruf als Text ausgegeben (Weg N, Messung 21.12.2026): nie als Antwort zeigen
+            return 502, {"fehler": "Das Sprachmodell hat die Aufgabe nicht sauber abgeschlossen; es wurde nichts angezeigt. Bitte die Frage noch einmal stellen, bei langen Aufgaben mit weniger Dateien oder einer kürzeren Frage."}
         rq = ans.trace.get("rechtsquellen") or []
         return 200, {"text": ans.text + (("\n\n" + QP.fusszeile(rq)) if rq and ans.status in ("answered", "written") else ""), "status": ans.status, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
