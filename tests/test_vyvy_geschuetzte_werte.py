@@ -199,3 +199,57 @@ def test_der_folgezug_nach_einer_ausdrucksrechnung_nennt_den_neuen_betrag_und_er
                   {"aktion": "antwort", "text": "Sehr geehrter Herr Meier,\n\nder Gesamtbetrag brutto beträgt {gesamt_brutto} Franken.\n\nMit freundlichen Grüßen\n[Name]"})
     r = K.loese(chat, "Schreib Herrn Meier eine kurze Mail zum Angebot.", HEUTE, verlauf=_verlauf_rechne())
     assert "432,40" in r["text"] and "518,88" not in r["text"], r
+
+
+# ---- Schritt B, zweite Fassung: nur der Betrag, den das Programm aus den Worten der Person gerechnet hat, ersetzt einen ersetzten Betrag ----
+
+def _werte_nach_korrektur(laufbetrag: str | None = None):
+    werte = G.ableiten(_nach_korrektur())
+    if laufbetrag:  # das Modell hat im Lauf selbst etwas anderes gerechnet
+        werte["gesamt_brutto"] = G.Wert("gesamt_brutto", Decimal(laufbetrag), "EUR", "brutto", "eigene Rechnung des Laufs")
+    return werte
+
+
+ERSETZT = {"gesamt_netto": Decimal("500.00"), "gesamt_brutto": Decimal("595.00")}
+NEU = {"gesamt_netto": Decimal("375.00"), "gesamt_brutto": Decimal("446.25")}
+
+
+def test_ein_ersetzter_betrag_als_aktueller_wird_durch_den_programmbetrag_ersetzt_ein_frueherer_bleibt():
+    text, getauscht = G.repariere("Der Gesamtbetrag beträgt 595,00 Euro brutto. Vorher waren es 595,00 Euro.", ERSETZT, NEU, _werte_nach_korrektur())
+    assert text == "Der Gesamtbetrag beträgt 446,25 Euro brutto. Vorher waren es 595,00 Euro." and getauscht == ["595,00 → 446,25"]
+
+
+def test_ein_alter_betrag_ueberschreibt_den_neueren_nie_zwei_geltende_betraege_ergeben_keinen_tausch():
+    """Messung Version 7 (c9c): die letzte eigene Rechnung des Laufs (die alten Positionen noch einmal) galt als geltend und setzte den richtigen Betrag gegen den alten aus. Neu: gilt neben dem
+    Programmbetrag ein anderer Betrag aus dem Lauf, ist die Zuordnung nicht eindeutig, und der Text bleibt, wie das Modell ihn schrieb."""
+    text = "Der Gesamtbetrag beträgt 595,00 Euro brutto."
+    assert G.repariere(text, ERSETZT, NEU, _werte_nach_korrektur("518.88")) == (text, [])
+    assert G.repariere(text, ERSETZT, {}, _werte_nach_korrektur()) == (text, [])  # kein Programmbetrag: kein Tausch
+    assert G.repariere(text, {}, NEU, _werte_nach_korrektur()) == (text, [])  # nichts ersetzt: kein Tausch
+    gleich = {"gesamt_netto": Decimal("375.00"), "gesamt_brutto": Decimal("595.00")}  # der „ersetzte“ Betrag ist zugleich ein geltender
+    assert G.repariere(text, ERSETZT, gleich, _werte_nach_korrektur()) == (text, [])
+
+
+def test_ein_betrag_mit_der_anderen_bedeutung_am_wort_wird_nicht_getauscht():
+    text = "Der Betrag 595,00 Euro netto steht so in der Unterlage."
+    assert G.repariere(text, ERSETZT, NEU, _werte_nach_korrektur()) == (text, [])
+
+
+def test_in_der_korrektur_setzt_das_programm_den_neuen_betrag_statt_den_alten_zu_mahnen():
+    lauf0 = _lauf()
+    verlauf = [{"role": "user", "content": FRAGE}, {"role": "assistant", "content": "595,00", "rechenlog": lauf0.rechenlog}]
+    antwort = {"aktion": "antwort", "art": "daten", "text": "Sehr geehrte Frau Brandt, der Gesamtbetrag beträgt 595,00 Euro brutto. Freundliche Grüße"}
+    chat = skript(antwort, antwort, antwort)
+    r = K.loese(chat, "Korrektur: es sind nur drei Positionen. Schreib Frau Brandt eine kurze Nachricht dazu.", HEUTE, verlauf=verlauf)
+    assert r["status"] == "answered" and "446,25 Euro brutto" in r["text"] and "595,00" not in r["text"], r
+    assert len(chat.gesehen) == 1, "keine Korrekturrunde nötig"
+    assert any("getauscht" in p for p in r["protokoll"]), r["protokoll"]
+
+
+def test_ein_folgezug_ohne_korrektur_tauscht_nie_und_der_alte_betrag_bleibt_ein_fall_fuer_die_mahnung():
+    """Der Mailzug nach der Korrektur rechnet selbst noch einmal (die alten sechs Positionen): das Programm tauscht keinen Betrag, die bisherige Prüfung entscheidet."""
+    antwort = {"aktion": "antwort", "art": "daten", "text": "Sehr geehrte Frau Keller, der korrigierte Gesamtbetrag beträgt 432,40 CHF. Freundliche Grüße"}
+    chat = skript({"aktion": "rechne", "args": ["posten", "6*80"]}, {"aktion": "prozent", "args": ["aufschlag", "480", "8,1", "angebot"]}, antwort, antwort, antwort, antwort)
+    r = K.loese(chat, "Schreib Frau Keller eine Angebotsmail mit dem korrigierten Gesamtbetrag.", HEUTE, verlauf=_verlauf_chf())
+    assert not any("getauscht" in p for p in r["protokoll"]), r["protokoll"]
+    assert "432,40 CHF" not in r["text"] or "518,88 CHF" not in r["text"], r["text"]  # nie beide: der Betrag des Modells wird nicht stillschweigend gegen den alten getauscht

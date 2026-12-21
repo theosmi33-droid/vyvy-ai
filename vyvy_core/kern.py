@@ -120,6 +120,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     werte: list = field(default_factory=list)  # (written forms of a number, meaning tag): "776,7" is a single route
     funde: list = field(default_factory=list)  # what the tools really returned (shown when no checked answer results)
     offen: list = field(default_factory=list)  # what the last checked draft was held against when the corrections ran out (named in the exit text, without the draft's figures)
+    neu_vom_programm: dict = field(default_factory=dict)  # the amounts of a correction the PROGRAM calculated from the person's words (gesamt_netto, gesamt_brutto): the only source for setting a replaced amount in the text
     folgetag: str = ""  # the day a follow-up names ("Und am Tag danach?", "Und übermorgen?"), worked out by the program as dd.mm.yyyy; handed to the data tool with the model's own question
 
     def __post_init__(self) -> None:
@@ -1725,6 +1726,8 @@ def _mengenkorrektur(anfrage: str, verlauf: list, log: list, lauf: "Lauf") -> st
     if art == "aufschlag" and rest and (brutto := lauf.rechnungen.get(re.sub(r"\W", "", str(rest[0]).lower()))) is not None:
         steuer = f"; Umsatzsteuer {fmt(brutto - netto)}"
     _ersetzt_merken(lauf, eintrag)
+    if art == "aufschlag" and steuer and lauf.ersetzt:
+        lauf.neu_vom_programm = {"gesamt_netto": netto.quantize(Decimal("0.01"), ROUND_HALF_UP), "gesamt_brutto": brutto.quantize(Decimal("0.01"), ROUND_HALF_UP)}
     return (f"Die Person ändert die Menge von {alt_menge} auf {neue[0][0]}; dieselbe Rechnung neu gerechnet: {neue[0][0]} × {einzel} = {fmt(netto)} netto{steuer}; {erg} "
             f"(vorher: {eintrag[2]}). Die frühere Rechnung bleibt unverändert.")
 
@@ -1774,6 +1777,7 @@ def _angebotskorrektur(anfrage: str, verlauf: list, log: list, lauf: "Lauf") -> 
     alt_netto = (Decimal(alt_menge) * Decimal(einzel)).quantize(cent, ROUND_HALF_UP)  # the replaced amounts from the person's words, by the program (the model's earlier expression may have been wrong)
     alt_brutto = (alt_netto * (1 + Decimal(satz.replace(",", ".")) / 100)).quantize(cent, ROUND_HALF_UP)
     lauf.ersetzt = {"gesamt_netto": alt_netto, "gesamt_brutto": alt_brutto}
+    lauf.neu_vom_programm = {"gesamt_netto": netto.quantize(cent, ROUND_HALF_UP), "gesamt_brutto": brutto.quantize(cent, ROUND_HALF_UP)}
     fmt = lambda x: T.de_number(x.quantize(cent, ROUND_HALF_UP)) if x != x.to_integral_value() else f"{x:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")  # noqa: E731
     return (f"Die Person ändert die Menge von {alt_menge} auf {neue[0][0]}; dieselbe Rechnung neu gerechnet: {neue[0][0]} × {T.de_number(Decimal(einzel))} = {fmt(netto)} netto; Umsatzsteuer {fmt(brutto - netto)}; {erg} "
             f"(vorher: {alt_menge} × {T.de_number(Decimal(einzel))} = {fmt(alt_netto)} netto, brutto {fmt(alt_brutto)}). Die frühere Rechnung bleibt unverändert.")
@@ -1970,6 +1974,9 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             text = re.sub(r"\{(\w+)\}", lambda m: T.de_number(lauf.rechnungen[m.group(1).lower()].quantize(Decimal("0.01"), ROUND_HALF_UP)) if m.group(1).lower() in lauf.rechnungen else m.group(0), text)
             geschuetzt = G.ableiten(lauf)
             text, ungueltig = G.aufloesen(text, geschuetzt)  # the program sets the protected amounts
+            text, getauscht = G.repariere(text, lauf.ersetzt, lauf.neu_vom_programm, geschuetzt)  # a replaced amount stated as the current one: the amount the program calculated from the person's words replaces it (nothing when unclear)
+            if getauscht:
+                lauf.protokoll.append("ersetzter Betrag durch den Programmbetrag getauscht: " + "; ".join(getauscht[:3]))
             t1 = time.monotonic()
             melde_schritt(lauf, "pruefen", "Ich prüfe die Antwort")
             probleme = ungueltig + G.pruefen(text, geschuetzt, lauf) + pruefe(text, lauf, art)

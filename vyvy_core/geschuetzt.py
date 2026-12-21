@@ -182,6 +182,38 @@ def _vorkommen(satz: str, betrag: Decimal) -> list[re.Match]:
     return [m for f in sorted(formen(betrag), key=len, reverse=True) for m in re.finditer(rf"(?<![\d.,]){re.escape(f)}(?![\d]|,\d)", satz)]
 
 
+def repariere(text: str, ersetzt: dict[str, Decimal], neu: dict[str, Decimal], werte: dict[str, Wert]) -> tuple[str, list[str]]:
+    """Ein durch die Korrektur ersetzter Betrag, der im Text als aktueller steht, wird durch den neuen Betrag ersetzt, den das PROGRAMM aus den Worten der Person gerechnet hat (`neu`, nie die letzte
+    Rechnung des Modells im Lauf). Sicherheit vor Komfort: nichts wird ersetzt, wenn die Zuordnung nicht eindeutig ist: kein Programmbetrag, ein ersetzter Betrag, der zugleich ein geltender ist, eine
+    eigene Rechnung des Laufs, die vom Programmbetrag abweicht, oder ein Satz, der den früheren Wert kennzeichnet („vorher“, „statt“, „ersetzt“) oder die andere Bedeutung (netto/brutto) am Betrag trägt."""
+    if not ersetzt or not neu:
+        return text, []
+    geltend = {w.betrag for w in werte.values() if w.gilt} | set(neu.values())
+    for rolle, betrag in neu.items():
+        if (w := werte.get(rolle)) is not None and w.gilt and w.betrag != betrag:
+            return text, []  # der Lauf hat selbst etwas anderes gerechnet: zwei geltende Beträge, kein Tausch
+    getauscht: list[str] = []
+    teile = re.split(r"((?<=[.!?])(?<!\d\.)\s+|\n+)", text)
+    for i in range(0, len(teile), 2):
+        satz = teile[i]
+        if _FRUEHER.search(satz):
+            continue
+        for rolle, alt in ersetzt.items():
+            neuer = neu.get(rolle)
+            if neuer is None or alt == neuer or alt in geltend:
+                continue
+            bedeutung = rolle.split("_")[-1]
+            gegenteil = "netto" if bedeutung == "brutto" else "brutto"
+            for m in sorted(_vorkommen(satz, alt), key=lambda x: -x.start()):
+                nah = nahe_bedeutung(satz, m)
+                if gegenteil in nah and bedeutung not in nah:
+                    continue
+                satz = satz[:m.start()] + zeige(neuer) + satz[m.end():]
+                getauscht.append(f"{zeige(alt)} → {zeige(neuer)}")
+        teile[i] = satz
+    return "".join(teile), getauscht
+
+
 def pruefen(text: str, werte: dict[str, Wert], lauf) -> list[str]:
     """Der fertige Text gegen die Werte: ersetzter Betrag als aktueller, Bedeutung im Satz, Währung."""
     if not werte:
