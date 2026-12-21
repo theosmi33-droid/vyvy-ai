@@ -477,6 +477,7 @@ def _ausfuehren(auftrag: BaseModel, ordner: Path) -> Ergebnis:
         felder = "\nFormularfelder: " + "; ".join(f"{k}={v}" for k, v in d["felder"].items()) if d["felder"] else ""
         text = _kuerze("\n".join(f"[Seite {i}] {t.strip()}" for i, t in enumerate(d["seiten"], 1)) + felder)
         text += "".join(f"\nHinweis zur Prüfung (QR-Rechnung): {h}" for h in _qr_hinweise(d["seiten"]))
+        text += "".join(f"\nHinweis zur Prüfung (Texterkennung): {h}" for h in d.get("hinweise", []))
         eingebettet = B.eingebettete_rechnung(_pfad(ordner, a.datei, True))
         if eingebettet is None:
             return Ergebnis(text=text)

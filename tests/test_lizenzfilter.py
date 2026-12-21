@@ -11,7 +11,7 @@ import sbom  # noqa: E402
 ERLAUBT = re.compile(r"^(MIT|MIT-CMU|BSD-[23]-Clause|Apache-2\.0|PSF-2\.0)( OR (MIT|MIT-CMU|BSD-[23]-Clause|Apache-2\.0|PSF-2\.0))*$")
 VERBOTEN = re.compile(r"\b(A|L)?GPL\b|\bMPL\b|GNU|Mozilla|SSPL|BUSL|Commons Clause", re.I)
 # Laufzeit und Ladewerkzeug sind nicht Teil des Dienstes im Abbild, stehen aber in der Stückliste
-VERLANGT_IN_NOTICE = {"simpleeval": "MIT", "holidays": "MIT", "drafthorse": "Apache-2.0", "lxml": "BSD-3-Clause", "pydantic": "MIT", "python-dateutil": "Apache-2.0 or BSD-3-Clause"}
+VERLANGT_IN_NOTICE = {"simpleeval": "MIT", "holidays": "MIT", "drafthorse": "Apache-2.0", "lxml": "BSD-3-Clause", "pydantic": "MIT", "python-dateutil": "Apache-2.0 or BSD-3-Clause", "pypdfium2": "Apache-2.0", "pytesseract": "Apache-2.0"}
 
 
 def test_jede_festgelegte_bibliothek_hat_eine_erlaubte_lizenz():

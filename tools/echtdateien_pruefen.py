@@ -59,8 +59,10 @@ def pruefe_datei(quelle: Path, arbeit: Path, nr: int) -> dict:
         e = BW.fuehre_aus_dict({"aktion": ART[endung], "datei": name}, arbeit)
         erg["text"] = e.text
         erg["hinweise"] = e.text.count("Hinweis zur Prüfung")
-        if endung == ".pdf" and not re.search(r"\w", re.sub(r"\[Seite \d+\]", "", e.text)):
+        if endung == ".pdf" and not re.search(r"\w", re.sub(r"\[Seite \d+\]", "", e.text.split("\nHinweis zur Prüfung")[0])):  # the notes of the program are no text of the file
             erg["klasse"] = "ohne Text (vermutlich Scan)"
+        elif endung == ".pdf" and "per OCR gelesen" in e.text:
+            erg["klasse"] = "per OCR gelesen (Prüfung empfohlen)"
         elif erg["hinweise"]:
             erg["klasse"] = "gelesen mit Hinweis"
         if endung == ".xlsx":

@@ -332,12 +332,97 @@ def _runde(a: tuple) -> Decimal:
 
 
 # ---------------------------------------------------------------- PDF
-def lies_pdf(pfad: Path) -> dict:
+OCR_MAX_SEITEN = 20  # so many pages without a text layer are read per file; a 200-page scan costs minutes and memory, not the product
+OCR_MAX_PIXEL = 16_000_000  # one rendered page at most (about A4 at 300 dpi is 8.7 million): the scale shrinks to stay under it
+OCR_DPI = 200
+OCR_ZEIT_S = 60  # per page; tesseract is stopped after that
+OCR_MIN_ZEICHEN = 20  # fewer letters and digits than this: the page counts as an image page
+OCR_SPRACHE = "deu"
+OCR_HINWEIS = "per OCR gelesen (Prüfung empfohlen)"
+
+
+def _ohne_textschicht(text: str) -> bool:
+    return len(re.findall(r"\w", text or "")) < OCR_MIN_ZEICHEN
+
+
+def _text_der_seiten(r) -> list[str]:
+    return [(s.extract_text() or "") for s in r.pages]
+
+
+def ocr_verfuegbar() -> bool:
+    """Offline text recognition is set up: the page renderer (pypdfium2), the wrapper (pytesseract), the program tesseract and its German language data. Nothing is fetched at run time; a missing part means
+    no OCR, never an error. Licences (LI-03): pypdfium2 Apache-2.0 or BSD-3-Clause, pytesseract and tesseract Apache-2.0, Pillow MIT-CMU; no PyMuPDF (AGPL), no Poppler (GPL), no OCRmyPDF (MPL)."""
+    try:
+        import pypdfium2  # noqa: F401
+        import pytesseract
+        from PIL import Image  # noqa: F401
+
+        return OCR_SPRACHE in pytesseract.get_languages(config="")
+    except Exception:  # noqa: BLE001 – a missing library or program is the answer "not available"
+        return False
+
+
+def _seite_als_bild(pfad: Path, nr: int, max_pixel: int = OCR_MAX_PIXEL):
+    """Page `nr` (from 0) as a grey image at OCR_DPI, smaller when the page would exceed `max_pixel` (the size is known before the pixels are made)."""
+    import pypdfium2 as pdfium
+
+    pdf = pdfium.PdfDocument(str(pfad))
+    try:
+        seite = pdf[nr]
+        breite, hoehe = seite.get_size()
+        massstab = OCR_DPI / 72
+        if breite * hoehe * massstab * massstab > max_pixel:
+            massstab = (max_pixel / (breite * hoehe)) ** 0.5
+        bild = seite.render(scale=massstab, grayscale=True).to_pil()
+        seite.close()
+        return bild
+    finally:
+        pdf.close()
+
+
+def _erkenne_text(bild) -> str:
+    """Tesseract as a local program (no socket); OMP threads limited so that it shares the machine with the model."""
+    import os
+
+    import pytesseract
+
+    os.environ.setdefault("OMP_THREAD_LIMIT", "2")
+    return pytesseract.image_to_string(bild, lang=OCR_SPRACHE, config="--psm 3", timeout=OCR_ZEIT_S)
+
+
+def lies_pdf(pfad: Path, ocr: bool = True) -> dict:
+    """Text and form fields of a PDF. A page without a text layer (a scan) is read by OCR when it is set up: only such pages, at most OCR_MAX_SEITEN per file, each with the note that it was read by OCR.
+    `seiten` holds one text per page (empty where nothing could be read), `ocr_seiten` the pages (from 1) read by OCR, `hinweise` the notes for the person."""
     from pypdf import PdfReader
 
     r = PdfReader(str(pfad))
     felder = {k: (v.get("/V") if isinstance(v, dict) else None) for k, v in (r.get_fields() or {}).items()}
-    return {"seiten": [(s.extract_text() or "") for s in r.pages], "felder": felder}
+    seiten = _text_der_seiten(r)
+    bildseiten = [i for i, t in enumerate(seiten) if _ohne_textschicht(t)] if ocr else []
+    gelesen: list[int] = []
+    hinweise: list[str] = []
+    if bildseiten:
+        if not ocr_verfuegbar():
+            hinweise.append(f"{len(bildseiten)} Seite(n) ohne Textschicht (vermutlich gescannt): die Texterkennung ist nicht eingerichtet, die Seite(n) blieben ungelesen.")
+        else:
+            fehler = []
+            for i in bildseiten[:OCR_MAX_SEITEN]:
+                try:
+                    text = _erkenne_text(_seite_als_bild(pfad, i, OCR_MAX_PIXEL)).strip()
+                except Exception:  # noqa: BLE001 – a page that cannot be read costs this page, never the file
+                    fehler.append(i + 1)
+                    continue
+                if text:
+                    seiten[i], gelesen = (seiten[i].strip() + "\n" + text).strip(), [*gelesen, i + 1]  # a few letters of a text layer stay (a page number), the recognised text comes after them
+                else:
+                    fehler.append(i + 1)
+            if gelesen:
+                hinweise.append(f"Seite {', '.join(map(str, gelesen))}: {OCR_HINWEIS}")
+            if fehler:
+                hinweise.append(f"Seite {', '.join(map(str, fehler))} konnte nicht gelesen werden (kein Text erkannt).")
+            if len(bildseiten) > OCR_MAX_SEITEN:
+                hinweise.append(f"Texterkennung nur die ersten {OCR_MAX_SEITEN} Seiten ohne Textschicht; {len(bildseiten) - OCR_MAX_SEITEN} weitere blieben ungelesen.")
+    return {"seiten": seiten, "felder": felder, "ocr_seiten": gelesen, "hinweise": hinweise}
 
 
 EINGEBETTET_MAX = 2_000_000
