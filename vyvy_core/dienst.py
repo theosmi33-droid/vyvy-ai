@@ -211,12 +211,13 @@ class Dienst:
         if self._belegt_alle() + len(inhalt) > self.speicher_max:
             return 507, {"fehler": SPEICHER_VOLL}
         try:
+            hinweise = BW.untersuche(name, inhalt) if inhalt and len(inhalt) <= BW.MAX_BYTES else []
             gespeichert = BW.speichere(self.daten / "dateien" / sitzung, name, inhalt)
         except ValueError as e:
             return 422, {"fehler": str(e)}
         except OSError:  # the volatile memory of the service is full: one sentence, no path
             return 507, {"fehler": SPEICHER_VOLL}
-        return 200, {"name": gespeichert, "groesse": len(inhalt)}
+        return 200, {"name": gespeichert, "groesse": len(inhalt), "hinweise": hinweise}
 
     def buero(self, sitzung: str, doc: dict) -> tuple[int, dict]:
         if not self.kenne(sitzung):

@@ -15,7 +15,9 @@ def bauen(i: int) -> dict:
 
 
 def gross(n: int) -> bytes:
-    return b"%PDF-1.4\n" + b"0" * n
+    """Eine lesbare PDF von genau n Byte, hinten mit Füllbytes aufgefüllt (der Dienst prüft beim Hochladen, ob die Datei zu öffnen ist)."""
+    pdf = pdf_bytes()
+    return pdf + b"\n%" + b"0" * (n - len(pdf) - 2)
 
 
 # ---------------------------------------------------------------- je Gespräch

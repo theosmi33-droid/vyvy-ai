@@ -284,23 +284,65 @@ def belegt(ordner: Path) -> int:
 def pruefe_platz(ordner: Path, zusatz: int) -> None:
     """A new file needs room: not more than MAX_DATEIEN files and not more than MAX_GESAMT bytes in the folder of one conversation (uploads and results count alike)."""
     if len(liste(ordner)) >= MAX_DATEIEN:
-        raise ValueError(f"Mehr als {MAX_DATEIEN} Dateien je Gespräch sind nicht möglich")
+        raise ValueError(f"Mehr als {MAX_DATEIEN} Dateien je Gespräch sind nicht möglich. Bitte ein neues Gespräch beginnen.")
     if belegt(ordner) + zusatz > MAX_GESAMT:
-        raise ValueError(f"Die Dateien dieses Gesprächs dürfen zusammen höchstens {MAX_GESAMT // (1024 * 1024)} MB groß sein; bitte nicht mehr benötigte Dateien weglassen oder ein neues Gespräch beginnen")
+        raise ValueError(f"Die Dateien dieses Gesprächs dürfen zusammen höchstens {MAX_GESAMT // (1024 * 1024)} MB groß sein; bitte nicht mehr benötigte Dateien weglassen oder ein neues Gespräch beginnen.")
 
 
 _MAGIE = {"docx": b"PK", "xlsx": b"PK", "pdf": b"%PDF", "xml": b"<"}
+
+
+_OLE = b"\xd0\xcf\x11\xe0"  # altes Office-Format, auch so legt Office eine mit Kennwort verschlüsselte Datei ab
+_ART_NAME = {"docx": "Word", "xlsx": "Excel", "pdf": "PDF", "xml": "E-Rechnung"}
+
+
+def untersuche(name: str, inhalt: bytes) -> list[str]:
+    """Vor dem Ablegen: ist die Datei überhaupt zu öffnen? Ein Satz als ValueError, wenn nicht (beschädigt oder mit Kennwort geschützt); sonst die Hinweise für die Person (heute: eine PDF mit Seiten
+    ohne Textschicht und was mit ihnen geschieht). Erkennt die Endung nicht, ist das Sache von speichere."""
+    import io
+
+    art = next((a for a, e in ENDUNGEN.items() if name.lower().endswith(e)), None)
+    if art in ("docx", "xlsx"):
+        wichtig = "word/document.xml" if art == "docx" else "xl/workbook.xml"
+        if inhalt.startswith(_OLE):
+            raise ValueError(f"Die {_ART_NAME[art]}-Datei ist mit einem Kennwort geschützt oder im alten Format gespeichert. Bitte ohne Kennwortschutz als {ENDUNGEN[art]} speichern und noch einmal hochladen.")
+        try:
+            with zipfile.ZipFile(io.BytesIO(inhalt)) as z:
+                if z.testzip() is not None or wichtig not in z.namelist():
+                    raise zipfile.BadZipFile
+        except (zipfile.BadZipFile, OSError, ValueError, KeyError, NotImplementedError):
+            raise ValueError(f"Die {_ART_NAME[art]}-Datei ist beschädigt und lässt sich nicht öffnen. Bitte die Datei im Programm öffnen, neu speichern und noch einmal hochladen.") from None
+    elif art == "pdf":
+        from pypdf import PdfReader
+
+        try:
+            r = PdfReader(io.BytesIO(inhalt))
+            if r.is_encrypted:
+                raise ValueError("Die PDF ist durch ein Kennwort geschützt. Bitte eine Fassung ohne Kennwortschutz hochladen.")
+            seiten = B._text_der_seiten(r)
+        except ValueError:
+            raise
+        except Exception:  # noqa: BLE001  pypdf wirft je nach Schaden sehr verschiedene Fehler
+            raise ValueError("Die PDF ist beschädigt und lässt sich nicht öffnen. Bitte die Datei neu erzeugen und noch einmal hochladen.") from None
+        bild = [i for i, t in enumerate(seiten) if B._ohne_textschicht(t)]
+        if bild:
+            n = len(bild)
+            if B.ocr_verfuegbar():
+                grenze = f" Gelesen werden nur die ersten {B.OCR_MAX_SEITEN}." if n > B.OCR_MAX_SEITEN else ""
+                return [f"{n} Seite(n) ohne Textschicht (vermutlich gescannt): beim Lesen wird die Texterkennung verwendet, das Ergebnis bitte prüfen.{grenze}"]
+            return [f"{n} Seite(n) ohne Textschicht (vermutlich gescannt): die Texterkennung ist nicht eingerichtet, diese Seite(n) bleiben ungelesen."]
+    return []
 
 
 def speichere(ordner: Path, name: str, inhalt: bytes) -> str:
     """Eine hochgeladene Datei in den Ordner der Sitzung: Endung aus der Liste, Kopf passt zur Endung, Größe begrenzt, nie über eine vorhandene."""
     art = next((a for a, e in ENDUNGEN.items() if name.lower().endswith(e)), None)
     if art is None:
-        raise ValueError("Zulässig sind Word (.docx), Excel (.xlsx), PDF (.pdf) und E-Rechnung (.xml)")
+        raise ValueError("Zulässig sind Word (.docx), Excel (.xlsx), PDF (.pdf) und E-Rechnung (.xml).")
     if not inhalt or len(inhalt) > MAX_BYTES:
-        raise ValueError(f"Die Datei ist leer oder größer als {MAX_BYTES // (1024 * 1024)} MB")
+        raise ValueError(f"Die Datei ist leer oder größer als {MAX_BYTES // (1024 * 1024)} MB.")
     if not inhalt.lstrip(b"\xef\xbb\xbf \r\n\t").startswith(_MAGIE[art]):
-        raise ValueError("Der Inhalt passt nicht zur Endung der Datei")
+        raise ValueError("Der Inhalt passt nicht zur Endung der Datei. Bitte die richtige Datei auswählen.")
     pruefe_platz(ordner, len(inhalt))
     ordner.mkdir(parents=True, exist_ok=True)
     p = _pfad(ordner, name, vorhanden=False)

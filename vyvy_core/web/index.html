@@ -15,6 +15,7 @@
   #verlauf li { padding: .75rem 1rem; border: 1px solid var(--linie); border-radius: 6px; background: var(--flaeche); white-space: pre-wrap; overflow-wrap: anywhere; }
   #verlauf li.frage { background: #e8eef1; border-color: #b9c6cd; }
   #verlauf li.fehler { border-color: var(--fehler); color: var(--fehler); }
+  #verlauf li.hinweis { border-color: var(--marke); color: var(--text); background: #eef5f6; }
   #verlauf .meta { display: block; margin-top: .5rem; font-size: .85rem; color: var(--leise); }
   label { display: block; font-weight: 600; margin: 0 0 .25rem; }
   textarea, input[type=password] { width: 100%; font: inherit; padding: .5rem .75rem; border: 1px solid var(--linie); border-radius: 4px; background: var(--flaeche); color: var(--text); }
@@ -48,7 +49,7 @@
     <details id="dateien">
       <summary>Dateien zum Bearbeiten (Word, Excel, PDF, E-Rechnung)</summary>
       <label for="datei">Datei auswählen</label>
-      <input type="file" id="datei" accept=".docx,.xlsx,.pdf,.xml">
+      <input type="file" id="datei" accept=".docx,.xlsx,.pdf,.xml" multiple>
       <ul id="dateiliste"></ul>
       <p class="hinweis">Beschreiben Sie danach in Ihrer Frage, was mit der Datei geschehen soll. Das Ergebnis steht als neue Datei hier; das Original bleibt unverändert.</p>
     </details>
@@ -114,13 +115,19 @@ async function dateiliste() {
   }
 }
 document.getElementById("datei").addEventListener("change", async (ev) => {
-  const f = ev.target.files[0];
-  if (!f) return;
+  const dateien = Array.from(ev.target.files);
+  if (!dateien.length) return;
   try {
     if (!sitzung) await neueSitzung();
-    const r = await fetch("/v1/hochladen", { method: "POST", headers: kopf({ "Content-Type": "application/octet-stream", "X-Vyvy-Dateiname": encodeURIComponent(f.name) }), body: f });
-    if (!r.ok) eintrag("fehler", (await r.json()).fehler || "Die Datei wurde nicht angenommen.");
-    else status.textContent = "„" + f.name + "“ ist im Gespräch.";
+    let angenommen = 0;
+    for (const f of dateien) {
+      const r = await fetch("/v1/hochladen", { method: "POST", headers: kopf({ "Content-Type": "application/octet-stream", "X-Vyvy-Dateiname": encodeURIComponent(f.name) }), body: f });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok) { eintrag("fehler", "„" + f.name + "“: " + (d.fehler || "Die Datei wurde nicht angenommen.")); continue; }
+      angenommen += 1;
+      for (const h of d.hinweise || []) eintrag("hinweis", "„" + f.name + "“: " + h);
+    }
+    status.textContent = angenommen === 0 ? "" : angenommen === 1 ? "Eine Datei ist im Gespräch." : angenommen + " Dateien sind im Gespräch.";
     await dateiliste();
   } catch (e) { eintrag("fehler", String(e.message || e)); }
   ev.target.value = "";
