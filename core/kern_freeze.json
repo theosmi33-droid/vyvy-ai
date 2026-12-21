@@ -1,0 +1,11 @@
+{
+ "schema": 1,
+ "stand_commit": "0ef0081c",
+ "beschluss": "Eigentümer 21.12.2026 nach Version 8 (9B 115/140, kritisch 0, Halluzination 1, Kontrollsatz 18/25)",
+ "regel": "Kein Feintuning mehr auf den 140 Entwicklungsfällen. Eingriffe nur bei einem reproduzierbaren, allgemeinen Fehler aus echtem Produkt- oder Alltagsbetrieb, mit rotem Test vorher; dann diese Datei mit neuer Prüfsumme und dem Grund fortschreiben.",
+ "dateien": {
+  "vyvy_core/kern.py": "484d4eac6bc9377c0d255a40dfaff2d4de07bee88682708d0a59d3f2a00735cb",
+  "vyvy_core/tools.py": "10d69df4d0d850706b36061487f40ae010a87f62d435e4656c2e36f05226ee07"
+ },
+ "aenderungen": []
+}
