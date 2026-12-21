@@ -68,3 +68,36 @@ def test_der_serverbau_ist_fuer_intel_und_amd_gesetzt_ohne_rechnerspezifische_fl
 def test_die_nachweisstufe_hat_dieselben_systempakete_wie_der_dienst():
     paket = r"apt-get install[^\n]*\btesseract-ocr\b[^\n]*\btesseract-ocr-deu\b"
     assert re.search(paket, _stufe("dienst")) and re.search(paket, _stufe("ocr_nachweis"))
+
+
+FLUSS = (ROOT / ".github" / "workflows" / "service-check.yml").read_text(encoding="utf-8")
+
+
+def _schritt(name_teil: str) -> str:
+    teile = re.split(r"^      - name: ", FLUSS, flags=re.M)
+    treffer = [t for t in teile[1:] if name_teil in t.splitlines()[0]]
+    assert len(treffer) == 1, f"genau ein Schritt mit {name_teil!r} erwartet, gefunden {len(treffer)}"
+    return treffer[0]
+
+
+def test_der_arbeitsablauf_belegt_die_architektur_auf_dem_runner_und_im_abbild():
+    s = _schritt("Architektur")
+    assert re.search(r"uname -m", s) and "x86_64" in s and "vyvy-dienst" in s
+    assert "/opt/llama/llama-server" in s and "--version" in s and re.search(r'grep -q "x86_64" server\.txt', s), "der Modellserver im Abbild muss als x86_64-Programm ausgewiesen werden"
+    assert "--entrypoint tesseract" in s and "--list-langs" in s and "grep -qx deu" in s
+
+
+def test_der_arbeitsablauf_fuehrt_die_ocr_nachweisstufe_ohne_netz_und_mit_schreibschutz_aus():
+    s = _schritt("Texterkennung im Container")
+    assert "--target ocr_nachweis" in s
+    assert "--network none" in s and "--read-only" in s and "--cap-drop ALL" in s
+    assert "GITHUB_STEP_SUMMARY" in s
+
+
+def test_beide_schritte_laufen_vor_dem_start_des_dienstes_und_ohne_modell():
+    namen = re.findall(r"^      - name: (.+)$", FLUSS, flags=re.M)
+    start = next(i for i, n in enumerate(namen) if n.startswith("Start ohne Netz"))
+    bau = next(i for i, n in enumerate(namen) if n.startswith("Abbild bauen"))
+    for teil in ("Architektur", "Texterkennung im Container"):
+        i = next(i for i, n in enumerate(namen) if teil in n)
+        assert bau < i < start, teil

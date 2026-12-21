@@ -46,6 +46,25 @@ jobs:
           docker build -f tools/service/Dockerfile --build-arg "LLAMA_COMMIT=$LLAMA_COMMIT" -t vyvy-dienst . 2>&1 | tail -n 3
           docker image inspect vyvy-dienst --format 'Größe {{.Size}} Bytes' | tee -a "$GITHUB_STEP_SUMMARY"
           docker run --rm --entrypoint /opt/venv/bin/python vyvy-dienst -c "import pathlib; assert not list(pathlib.Path('/').rglob('*.gguf')), 'Gewichte im Abbild'; print('keine Gewichte im Abbild')"
+      - name: Architektur des Runners und des Abbilds (echte x86_64-Hardware, kein QEMU)
+        run: |
+          set -euo pipefail
+          echo "Runner: $(uname -m)" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$(uname -m)" = x86_64
+          docker run --rm --entrypoint uname vyvy-dienst -m | tee arch.txt
+          grep -qx x86_64 arch.txt
+          docker run --rm --entrypoint /opt/llama/llama-server vyvy-dienst --version 2>&1 | tee server.txt
+          grep -q "x86_64" server.txt
+          docker run --rm --entrypoint tesseract vyvy-dienst --list-langs 2>&1 | tee sprachen.txt
+          grep -qx deu sprachen.txt
+          { echo "Abbild: x86_64, Modellserver für Linux x86_64, Tesseract mit deu"; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Texterkennung im Container ohne Netz (synthetisches Scan-PDF, Wurzel schreibgeschützt)
+        run: |
+          set -euo pipefail
+          docker build -f tools/service/Dockerfile --target ocr_nachweis -t vyvy-ocr-nachweis . 2>&1 | tail -n 3
+          docker run --rm --network none --read-only --tmpfs /tmp:uid=10001,mode=0700,size=64m --cap-drop ALL vyvy-ocr-nachweis | tee ocr.json
+          grep -q '"ok": true' ocr.json
+          { echo "Texterkennung im Container (ohne Netz, schreibgeschützt):"; cat ocr.json; } >> "$GITHUB_STEP_SUMMARY"
       - name: Start ohne Netz, Wurzel schreibgeschützt, Flüchtiges nur im Arbeitsspeicher
         run: |
           set -euo pipefail
