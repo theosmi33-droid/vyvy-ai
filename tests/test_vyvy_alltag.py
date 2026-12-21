@@ -205,7 +205,7 @@ def test_zu_wenig_arbeitsspeicher_ist_ein_klarer_abbruch_mit_ausweg(tmp_path, mo
     monkeypatch.setattr(live.subprocess, "Popen", lambda *a, **k: gestartet.append(a))
     assert live.start() == 7
     err = capsys.readouterr().err
-    assert "8 GB" in err and "16 GB" in err and "alltag" in err and "ohne --profil" in err and "VYVY_RAM_PRUEFUNG" in err
+    assert "8.0 GB" in err and "16 GB" in err and "alltag" in err and "ohne --profil" in err and "VYVY_RAM_PRUEFUNG" in err
     assert gestartet == []
     monkeypatch.setenv("VYVY_RAM_PRUEFUNG", "aus")  # ausdrücklich gewollt: dann gilt der Rest der Prüfungen
     monkeypatch.setenv("VYVY_SERVER_BIN", str(tmp_path / "gibt-es-nicht"))
@@ -224,6 +224,15 @@ def test_genug_arbeitsspeicher_und_das_referenzmodell_laufen_ohne_ramabbruch(tmp
     monkeypatch.delenv("VYVY_PROFIL")
     monkeypatch.setattr(live, "ram_gb", lambda: 8.0)
     assert live.start() == 2  # das Referenzmodell (2,7 GB) darf auf 8 GB starten
+
+
+@pytest.mark.parametrize("ram, erlaubt", [(15.62, True), (15.0, True), (14.5, True), (14.0, False), (8.0, False)])
+def test_ein_16_gb_rechner_wird_nicht_abgewiesen_weil_er_15_komma_6_gib_meldet(monkeypatch, ram, erlaubt):
+    """Messung Codespace 21.12.2026: 4 Kerne, 15.993 MB gesamt (15,6 GiB); der Schutz verlangte 16,0 und wies die Maschine ab, für die das Profil gedacht ist."""
+    monkeypatch.delenv("VYVY_RAM_PRUEFUNG", raising=False)
+    monkeypatch.setenv("VYVY_PROFIL", "alltag")
+    monkeypatch.setattr(live, "ram_gb", lambda: ram)
+    assert (live.ram_hinweis() == "") is erlaubt
 
 
 def test_jedes_profil_nennt_seinen_mindest_arbeitsspeicher():

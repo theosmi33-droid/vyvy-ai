@@ -276,14 +276,17 @@ def ram_gb() -> float:
         return float("inf")  # nicht messbar: nicht blockieren
 
 
+RAM_TOLERANZ = 0.9  # Rechner melden weniger als aufgedruckt (Firmware, Grafikanteil): ein 16-GB-Rechner zeigt 15,3 bis 15,9 GiB; Messung Codespace 21.12.2026: 15.993 MB
+
+
 def ram_hinweis() -> str:
     """Leer, wenn der Arbeitsspeicher für das gewählte Modell reicht (oder die Prüfung ausdrücklich aus ist); sonst die Meldung mit Ausweg."""
     cfg = modell_cfg()
     ram, noetig = ram_gb(), float(cfg.get("ram_min_gb", 0))
-    if ram >= noetig or os.environ.get("VYVY_RAM_PRUEFUNG") == "aus":
+    if ram >= noetig * RAM_TOLERANZ or os.environ.get("VYVY_RAM_PRUEFUNG") == "aus":
         return ""
     profil = os.environ.get("VYVY_PROFIL", "").strip()
-    return (f"{cfg['datei']} braucht mindestens {noetig:.0f} GB Arbeitsspeicher, dieser Rechner hat {ram:.0f} GB. Das Modell würde im Swap laufen (gemessen: 8 GB, 9B Q6_K, rund 4 Token/s "
+    return (f"{cfg['datei']} braucht mindestens {noetig:.0f} GB Arbeitsspeicher, dieser Rechner hat {ram:.1f} GB. Das Modell würde im Swap laufen (gemessen: 8 GB, 9B Q6_K, rund 4 Token/s "
             f"bei der Prompt-Verarbeitung, Antworten über fünf Minuten). Auf diesem Rechner: ohne --profil starten (Referenzmodell Qwen3.5-4B, 2,7 GB)"
             + (f"; das Profil {profil} gehört auf einen Rechner mit mindestens {noetig:.0f} GB" if profil else "") + ". Wer es trotzdem will: VYVY_RAM_PRUEFUNG=aus.")
 
