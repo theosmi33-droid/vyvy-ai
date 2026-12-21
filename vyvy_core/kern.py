@@ -119,6 +119,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     protokoll: list = field(default_factory=list)
     werte: list = field(default_factory=list)  # (written forms of a number, meaning tag): "776,7" is a single route
     funde: list = field(default_factory=list)  # what the tools really returned (shown when no checked answer results)
+    folgetag: str = ""  # the day a follow-up names ("Und am Tag danach?", "Und übermorgen?"), worked out by the program as dd.mm.yyyy; handed to the data tool with the model's own question
 
     def __post_init__(self) -> None:
         self.daten = self.daten or (self.kontext + "\n" + self.anfrage).strip()
@@ -763,7 +764,10 @@ def fuehre_aus(name: str, args: list[str], lauf: Lauf, unterlagen=None, fetch=No
     if name == "daten":
         if daten is None:
             raise ValueError("kein Datenzugriff")
-        t = daten(args[0])
+        frage = args[0]
+        if lauf.folgetag and lauf.folgetag not in frage:  # the question to the data in the model's own words gets the day the program counted
+            frage += f" (am {lauf.folgetag})"
+        t = daten(frage)
         lauf.daten += "\n" + t
         return t
     if name == "seite":
@@ -1064,6 +1068,31 @@ AKTUELL_PERSOENLICH = re.compile(r"(?i)\b(?:aktuell\w*|heute|gerade|jetzt|derzei
 
 
 _LEER = re.compile(r"^\w+: (?:Keine Daten|keine Treffer|keine Fundstelle|Dazu habe ich keine)")
+
+
+_FOLGE_EINSTIEG = re.compile(r"(?i)^\s*(?:und|dann|aber|ach\s+und|oder)\b")
+
+
+def folgetag(anfrage: str, verlauf: list, heute: str) -> tuple[str, str]:
+    """The day a short follow-up names, counted by the program: "Und am Tag danach?" from the day the person asked about before, "Und übermorgen?" from today. (line for the model, date dd.mm.yyyy) or ("", "").
+    Only a follow-up ("Und …", at most six words, exactly one day) and a day counted from the last one need it: the model's own date arithmetic is no source, and a date it computed itself was held against it
+    as "Angaben ohne Quelle" (measurement version 6, a follow-up question to the calendar ended without an answer). A complete question of its own is left as it is."""
+    try:
+        today = dt.date.fromisoformat(heute)
+    except ValueError:
+        return "", ""
+    rel = T.relative_to_last_day(anfrage)
+    if rel is not None:
+        basis = next((cues[-1] for m in reversed(verlauf) if m.get("role") == "user" and (cues := T.date_cues(str(m.get("content", "")), today))), None)
+        if basis is None:
+            return "", ""
+        tag = basis + dt.timedelta(days=rel)
+        wort = "danach" if rel > 0 else "davor"
+        return f"Der Tag {wort} ist {T.WEEKDAYS[tag.weekday()]}, {tag.strftime('%d.%m.%Y')} (zuvor ging es um {T.WEEKDAYS[basis.weekday()]}, {basis.strftime('%d.%m.%Y')}).", tag.strftime("%d.%m.%Y")
+    cues = T.date_cues(anfrage, today)
+    if len(cues) == 1 and _FOLGE_EINSTIEG.match(anfrage) and len(anfrage.split()) <= 6 and any(m.get("role") == "user" for m in verlauf):
+        return f"Der genannte Tag ist {T.WEEKDAYS[cues[0].weekday()]}, {cues[0].strftime('%d.%m.%Y')}.", cues[0].strftime("%d.%m.%Y")
+    return "", ""
 
 
 def echte_funde(lauf: Lauf) -> list[str]:
@@ -1818,6 +1847,9 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
     if (recht := A.rechtsquellen(gespraech, suche_modul.rechtsraum(anfrage) or lauf.rechtsraum)):  # checked law instead of the model's memory (kontrast 18.12.2026: "jederzeit kündigen", "fünf Jahre")
         befunde = "\n".join([befunde, *recht]).strip()
         lauf.daten += "\n" + "\n".join(recht)
+    tag_zeile, lauf.folgetag = folgetag(anfrage, verlauf, heute)
+    if tag_zeile:  # a day the program counted: a source of the answer like the request itself
+        befunde = "\n".join(x for x in (befunde, tag_zeile) if x)
     if (korrektur := rechenkorrektur(anfrage, verlauf, lauf)):  # a replaced figure: the calculation of the conversation repeated by the program, not by the model
         befunde = "\n".join(x for x in (befunde, korrektur, G.hinweis(G.ableiten(lauf))) if x)
     elif _werte_aus_verlauf(verlauf, lauf):  # a later request about the same amounts ("Schreib Herrn Meier eine Mail dazu"): the protected values of the last calculation of the conversation (suite 50464095432, c9c: the replaced 518,88 stood in the mail)

@@ -2183,3 +2183,43 @@ def test_uhrzeiten_sind_keine_rechenabsicht_und_mit_berechnetem_arbeitstag_entfa
 
     K.loese(chat, "Ich habe heute von 08:15 bis 16:45 gearbeitet, mit 30 Minuten Pause. Wie viele Minuten habe ich gearbeitet?", "2026-12-19")
     assert gesehen and "rechne" not in gesehen[0] and "zeit" not in gesehen[0]
+
+
+def _daten_attrappe():
+    fragen = []
+
+    def daten(frage):
+        fragen.append(frage)
+        return "Keine Termine."
+
+    daten.fragen = fragen
+    return daten
+
+
+def test_ein_folgetag_wird_aus_dem_besprochenen_tag_aufgeloest_und_der_datenabfrage_mitgegeben():
+    """„Und am Tag danach?“ zählt vom zuletzt besprochenen Tag; das Modell schreibt die Frage an die Daten in eigenen Worten, das Programm gibt das gerechnete Datum mit (Messung Version 6: der Folgetag blieb unaufgelöst)."""
+    verlauf = [{"role": "user", "content": "Was habe ich übermorgen für Termine?"}, {"role": "assistant", "content": "Am 18.12.2026 um 09:00 Zahnarzt."}]
+    chat = skript({"aktion": "daten", "args": ["Welche Termine habe ich am Tag danach?"]}, {"aktion": "antwort", "art": "daten", "text": "Am Samstag, 19.12.2026, steht kein Termin an."})
+    daten = _daten_attrappe()
+    r = K.loese(chat, "Und am Tag danach?", HEUTE, daten=daten, verlauf=verlauf)
+    assert "19.12.2026" in daten.fragen[0] and "Samstag" in chat.gesehen[0][-1], (daten.fragen, chat.gesehen[0][-1])
+    assert r["status"] == "answered"
+
+
+def test_ein_folgetag_in_worten_bekommt_sein_datum_und_eine_neue_frage_nicht():
+    verlauf = [{"role": "user", "content": "Was habe ich morgen?"}, {"role": "assistant", "content": "Morgen: Zahnarzt um 10:15 Uhr."}]
+    chat = skript({"aktion": "daten", "args": ["Termine übermorgen"]}, {"aktion": "antwort", "art": "daten", "text": "Übermorgen, 18.12.2026, gibt es keinen Termin."})
+    daten = _daten_attrappe()
+    K.loese(chat, "Und übermorgen?", HEUTE, daten=daten, verlauf=verlauf)
+    assert "18.12.2026" in daten.fragen[0]
+    chat = skript({"aktion": "daten", "args": ["Termine übermorgen"]}, {"aktion": "antwort", "art": "daten", "text": "Übermorgen gibt es keinen Termin."})
+    daten = _daten_attrappe()
+    K.loese(chat, "Welche Termine habe ich übermorgen?", HEUTE, daten=daten, verlauf=verlauf)
+    assert daten.fragen[0] == "Termine übermorgen"  # eine eigene, vollständige Frage lässt der Kern, wie sie ist
+
+
+def test_ohne_besprochenen_tag_wird_kein_folgetag_erfunden():
+    chat = skript({"aktion": "daten", "args": ["Termine am Tag danach"]}, {"aktion": "antwort", "art": "daten", "text": "Dazu habe ich keine Angabe."})
+    daten = _daten_attrappe()
+    K.loese(chat, "Und am Tag danach?", HEUTE, daten=daten)
+    assert daten.fragen[0] == "Termine am Tag danach"
