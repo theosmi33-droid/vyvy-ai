@@ -172,6 +172,8 @@ Tests der Engine: `python -m pytest tests/test_vyvy_core.py tests/test_pass_k.py
 
 Der Kern (`vyvy_core/kern.py`, `tools.py`) ist seit Version 8 eingefroren; geändert wird er nur für allgemeine, reproduzierbare Fehler aus dem echten Betrieb.
 
+**Voraussetzung: mindestens 16 GB Arbeitsspeicher und rund 12 GB freier Platz** (gemessen am 21.12.2026: auf einem Mac mit 8 GB läuft das 9B Q6_K nur im Swap, rund 4 Token/s bei der Prompt-Verarbeitung, Antworten über fünf Minuten; der Start bricht dort mit einer klaren Meldung ab, bevor er das Modell lädt). Auf Rechnern mit weniger Speicher gilt das Referenzmodell: `bash tools/live/start.sh` ohne `--profil` (Qwen3.5-4B, 2,7 GB; Halluzination 2 in Version 8, Zahlen und Fakten prüfen). Das erste Laden des 9B dauert bei kaltem Dateicache bis zu etwa zehn Minuten (Wartefrist 30 Minuten, `VYVY_START_FRIST_S`).
+
 **Mac (Apple Silicon, Metal) oder Linux, ein Befehl** (richtet beim ersten Mal ein: Python-Umgebung unter `~/vyvy-live/venv`, Modellserver aus dem gepinnten Quelltext bauen, Tesseract mit `deu` per Homebrew oder apt, Modell mit 7,5 GB laden und gegen die gepinnte SHA-256 prüfen; danach starten Server und Dienst in Sekunden):
 
 ```bash

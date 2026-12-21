@@ -72,6 +72,7 @@ def test_der_slot_ordner_liegt_ohne_dev_shm_in_einem_privaten_ordner(tmp_path, m
 
 def test_start_ohne_modelldatei_nennt_datei_ort_und_befehl(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(live, "HOME", tmp_path)
+    monkeypatch.setattr(live, "ram_gb", lambda: 64.0)  # hier geht es um Datei und Prüfsumme, nicht um den Arbeitsspeicher des Testrechners
     monkeypatch.setenv("VYVY_PROFIL", "alltag")
     monkeypatch.delenv("VYVY_EXTERN", raising=False)
     monkeypatch.setenv("VYVY_SERVER_BIN", str(tmp_path / "llama-server"))
@@ -83,6 +84,7 @@ def test_start_ohne_modelldatei_nennt_datei_ort_und_befehl(tmp_path, monkeypatch
 
 def test_start_mit_falscher_pruefsumme_sagt_es_und_startet_nichts(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(live, "HOME", tmp_path)
+    monkeypatch.setattr(live, "ram_gb", lambda: 64.0)  # hier geht es um Datei und Prüfsumme, nicht um den Arbeitsspeicher des Testrechners
     monkeypatch.setenv("VYVY_PROFIL", "alltag")
     monkeypatch.delenv("VYVY_EXTERN", raising=False)
     monkeypatch.setenv("VYVY_MODELL_ORDNER", str(tmp_path / "m"))
@@ -152,3 +154,91 @@ def test_die_readme_nennt_den_startbefehl_den_containerstart_und_die_rollen():
     assert "docker run" in r and "VYVY_PROFIL=alltag" in r and "VYVY_DIENST_TOKEN" in r and "--read-only" in r and ":/modelle:ro" in r
     assert "| MAIN | Qwen3.5-9B Q6_K auf Weg N" in r and "| FALLBACK | Qwen3.5-4B" in r and "Halluzination 2" in r
     assert CFG["profile"]["alltag"]["datei"] in r
+    assert "mindestens 16 GB Arbeitsspeicher" in r and "VYVY_START_FRIST_S" in r
+
+
+def test_das_erste_laden_des_9b_darf_laenger_dauern_als_zehn_minuten(tmp_path, monkeypatch):
+    """Messung 21.12.2026 auf dem Mac: das erste Laden der 7,5 GB dauerte fast elf Minuten (Platte fast voll, Dateicache kalt); die alte Frist von 600 s meldete „nicht gesund“, obwohl der Server danach lief."""
+    fristen = []
+    monkeypatch.setattr(live, "HOME", tmp_path)
+    monkeypatch.setattr(live, "ocr_bereit", lambda: True)
+    monkeypatch.setenv("VYVY_EXTERN", "http://127.0.0.1:1")
+    monkeypatch.delenv("VYVY_START_FRIST_S", raising=False)
+    import time as _t
+
+    jetzt = _t.time()
+    monkeypatch.setattr(live, "warte", lambda url, bis: fristen.append(bis - jetzt) or False)
+    live.start()
+    assert fristen and fristen[0] >= 1700
+    fristen.clear()
+    monkeypatch.setenv("VYVY_START_FRIST_S", "90")
+    live.start()
+    assert 60 <= fristen[0] <= 120
+
+
+def test_die_meldung_bei_ueberschrittener_frist_sagt_dass_der_server_noch_laden_kann(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(live, "HOME", tmp_path)
+    monkeypatch.setattr(live, "ocr_bereit", lambda: True)
+    monkeypatch.setenv("VYVY_EXTERN", "http://127.0.0.1:1")
+    monkeypatch.setattr(live, "warte", lambda *a: False)
+    assert live.start() == 1
+    err = capsys.readouterr().err
+    assert "noch laden" in err and "start" in err and "VYVY_START_FRIST_S" in err
+
+
+def test_die_gesundheitsfrist_des_containers_deckt_das_erste_laden_des_9b_ab():
+    import re
+
+    m = re.search(r"--start-period=(\d+)s", (ROOT / "tools" / "service" / "Dockerfile").read_text(encoding="utf-8"))
+    assert m and int(m.group(1)) >= live.start_frist_s()
+
+
+def test_zu_wenig_arbeitsspeicher_ist_ein_klarer_abbruch_mit_ausweg(tmp_path, monkeypatch, capsys):
+    """Messung 21.12.2026: auf einem Mac mit 8 GB lief das 9B Q6_K (7,5 GB) im Swap, rund 4 Token/s bei der Prompt-Verarbeitung, eine Antwort brauchte über fünf Minuten."""
+    monkeypatch.setattr(live, "HOME", tmp_path)
+    monkeypatch.setattr(live, "ocr_bereit", lambda: True)
+    monkeypatch.delenv("VYVY_EXTERN", raising=False)
+    monkeypatch.delenv("VYVY_RAM_PRUEFUNG", raising=False)
+    monkeypatch.setenv("VYVY_PROFIL", "alltag")
+    monkeypatch.setattr(live, "ram_gb", lambda: 8.0)
+    gestartet = []
+    monkeypatch.setattr(live.subprocess, "Popen", lambda *a, **k: gestartet.append(a))
+    assert live.start() == 7
+    err = capsys.readouterr().err
+    assert "8 GB" in err and "16 GB" in err and "alltag" in err and "ohne --profil" in err and "VYVY_RAM_PRUEFUNG" in err
+    assert gestartet == []
+    monkeypatch.setenv("VYVY_RAM_PRUEFUNG", "aus")  # ausdrücklich gewollt: dann gilt der Rest der Prüfungen
+    monkeypatch.setenv("VYVY_SERVER_BIN", str(tmp_path / "gibt-es-nicht"))
+    assert live.start() == 2
+
+
+def test_genug_arbeitsspeicher_und_das_referenzmodell_laufen_ohne_ramabbruch(tmp_path, monkeypatch):
+    monkeypatch.setattr(live, "HOME", tmp_path)
+    monkeypatch.setattr(live, "ocr_bereit", lambda: True)
+    monkeypatch.delenv("VYVY_EXTERN", raising=False)
+    monkeypatch.delenv("VYVY_RAM_PRUEFUNG", raising=False)
+    monkeypatch.setenv("VYVY_SERVER_BIN", str(tmp_path / "gibt-es-nicht"))
+    monkeypatch.setenv("VYVY_PROFIL", "alltag")
+    monkeypatch.setattr(live, "ram_gb", lambda: 32.0)
+    assert live.start() == 2  # weiter bis zum fehlenden Server
+    monkeypatch.delenv("VYVY_PROFIL")
+    monkeypatch.setattr(live, "ram_gb", lambda: 8.0)
+    assert live.start() == 2  # das Referenzmodell (2,7 GB) darf auf 8 GB starten
+
+
+def test_jedes_profil_nennt_seinen_mindest_arbeitsspeicher():
+    assert CFG["profile"]["alltag"]["ram_min_gb"] >= 16 and CFG["modell"]["ram_min_gb"] >= 6
+
+
+def test_die_einrichtung_bricht_bei_zu_wenig_arbeitsspeicher_ab_bevor_sie_7_gb_laedt(tmp_path, monkeypatch, capsys):
+    aufrufe = []
+    monkeypatch.setattr(live, "HOME", tmp_path)
+    monkeypatch.setattr(live, "lauf", lambda argv, **k: aufrufe.append(argv))
+    monkeypatch.setattr(live, "binaer_holen", lambda *a: aufrufe.append("binaer") or 0)
+    monkeypatch.setattr(live, "server_bauen", lambda: aufrufe.append("bauen") or 0)
+    monkeypatch.delenv("VYVY_EXTERN", raising=False)
+    monkeypatch.delenv("VYVY_RAM_PRUEFUNG", raising=False)
+    monkeypatch.setenv("VYVY_PROFIL", "alltag")
+    monkeypatch.setattr(live, "ram_gb", lambda: 8.0)
+    assert live.einrichten() == 7 and aufrufe == []
+    assert "16 GB" in capsys.readouterr().err

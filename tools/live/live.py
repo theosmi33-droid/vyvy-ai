@@ -214,6 +214,9 @@ def ocr_einrichten() -> bool:
 
 
 def einrichten(bauen: bool = False) -> int:
+    if not os.environ.get("VYVY_EXTERN") and (hinweis := ram_hinweis()):
+        print(f"Einrichtung abgebrochen, bevor etwas geladen wird: {hinweis}", file=sys.stderr)
+        return 7
     HOME.mkdir(parents=True, exist_ok=True)
     pins = [z.strip() for z in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines() if "==" in z and z.split("==")[0].strip() not in NICHT_NOETIG]
     lauf([sys.executable, "-m", "pip", "install", "--quiet", *pins])
@@ -255,6 +258,44 @@ def lebt(pidfile: Path) -> bool:
         return False
 
 
+def ram_gb() -> float:
+    """Arbeitsspeicher dieses Rechners (im Container das Limit, wenn eines gesetzt ist)."""
+    try:
+        if platform.system() == "Darwin":
+            gesamt = float(subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True, timeout=10).stdout.strip())
+        else:
+            gesamt = float(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES"))
+            try:
+                grenze = Path("/sys/fs/cgroup/memory.max").read_text().strip()
+                if grenze.isdigit():
+                    gesamt = min(gesamt, float(grenze))
+            except OSError:
+                pass
+        return gesamt / 1024**3
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return float("inf")  # nicht messbar: nicht blockieren
+
+
+def ram_hinweis() -> str:
+    """Leer, wenn der Arbeitsspeicher für das gewählte Modell reicht (oder die Prüfung ausdrücklich aus ist); sonst die Meldung mit Ausweg."""
+    cfg = modell_cfg()
+    ram, noetig = ram_gb(), float(cfg.get("ram_min_gb", 0))
+    if ram >= noetig or os.environ.get("VYVY_RAM_PRUEFUNG") == "aus":
+        return ""
+    profil = os.environ.get("VYVY_PROFIL", "").strip()
+    return (f"{cfg['datei']} braucht mindestens {noetig:.0f} GB Arbeitsspeicher, dieser Rechner hat {ram:.0f} GB. Das Modell würde im Swap laufen (gemessen: 8 GB, 9B Q6_K, rund 4 Token/s "
+            f"bei der Prompt-Verarbeitung, Antworten über fünf Minuten). Auf diesem Rechner: ohne --profil starten (Referenzmodell Qwen3.5-4B, 2,7 GB)"
+            + (f"; das Profil {profil} gehört auf einen Rechner mit mindestens {noetig:.0f} GB" if profil else "") + ". Wer es trotzdem will: VYVY_RAM_PRUEFUNG=aus.")
+
+
+def start_frist_s() -> float:
+    """Wie lange der Start auf den Modellserver wartet (Standard 1800 s; Messung 21.12.2026: das erste Laden des 9B auf dem Mac dauerte fast elf Minuten)."""
+    try:
+        return max(30.0, float(os.environ.get("VYVY_START_FRIST_S", "1800")))
+    except ValueError:
+        return 1800.0
+
+
 def start() -> int:
     HOME.mkdir(parents=True, exist_ok=True)
     (HOME / "logs").mkdir(exist_ok=True)
@@ -267,8 +308,12 @@ def start() -> int:
             return 6
         print(f"Hinweis: {text}", file=sys.stderr)
     if not extern and not lebt(HOME / "modell.pid"):
+        cfg = modell_cfg()
+        if (hinweis := ram_hinweis()):
+            print(f"Start abgebrochen: {hinweis}", file=sys.stderr)
+            return 7
         bin_ = server_pfad()
-        pfad, cfg = modell_pfad(), modell_cfg()
+        pfad = modell_pfad()
         if not bin_.is_file():
             print(f"Der Modellserver (llama-server) fehlt: {bin_}. Einrichten: python tools/live/live.py einrichten (auf macOS und arm64 mit --bauen).", file=sys.stderr)
             return 2
@@ -285,8 +330,9 @@ def start() -> int:
             p = subprocess.Popen(argv, stdout=lf, stderr=subprocess.STDOUT, start_new_session=True)
         (HOME / "modell.pid").write_text(str(p.pid))
         print("Modellserver startet (Laden dauert einige Minuten) …", flush=True)
-    if not warte(modell_url + "/health", time.time() + 600):
-        print("Der Modellserver wurde nicht gesund; siehe", HOME / "logs" / "modell.log", file=sys.stderr)
+    if not warte(modell_url + "/health", time.time() + start_frist_s()):
+        print(f"Der Modellserver ist nach {start_frist_s():.0f} s noch nicht gesund. Er kann noch laden (das erste Laden eines großen Modells dauert bei kaltem Dateicache oder voller Platte lange): "
+              f"mit „python tools/live/live.py status“ nachsehen und danach erneut „start“ aufrufen, oder die Frist mit VYVY_START_FRIST_S verlängern. Protokoll: {HOME / 'logs' / 'modell.log'}", file=sys.stderr)
         return 1
     if not lebt(HOME / "dienst.pid"):
         env = {**os.environ, "VYVY_SERVER_URL": modell_url, "VYVY_DATEN": str(HOME / "daten")}
@@ -300,7 +346,10 @@ def start() -> int:
     name, domain = os.environ.get("CODESPACE_NAME"), os.environ.get("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN")
     adresse = f"https://{name}-{CFG['ports']['dienst']}.{domain}/" if name and domain else f"http://127.0.0.1:{CFG['ports']['dienst']}/"
     print(f"Läuft. Im Browser öffnen: {adresse}")
-    print("Im Codespace: Reiter „Ports“, Port 8000 (privat, nur Ihr GitHub-Konto). Prüfen: python tools/live/smoke.py")
+    if name and domain:
+        print("Im Codespace: Reiter „Ports“, Port 8000 (privat, nur Ihr GitHub-Konto). Prüfen: python tools/live/smoke.py")
+    else:
+        print("Prüfen: python tools/live/smoke.py; beenden: bash tools/live/start.sh stop")
     return 0
 
 

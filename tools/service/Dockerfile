@@ -40,7 +40,7 @@ COPY tools/hf_fetch_pinned.py /app/tools/hf_fetch_pinned.py
 ENV VYVY_LIVE_DIR=/run/vyvy VYVY_SERVER_BIN=/opt/llama/llama-server VYVY_MODELL_ORDNER=/modelle VYVY_OCR_PFLICHT=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 USER vyvy
 EXPOSE 8000
-HEALTHCHECK --interval=15s --timeout=5s --start-period=600s --retries=3 \
+HEALTHCHECK --interval=15s --timeout=5s --start-period=1800s --retries=3 \
   CMD ["/opt/venv/bin/python", "-c", "import sys, urllib.request; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4).status == 200 else 1)"]
 ENTRYPOINT ["/opt/venv/bin/python", "tools/service/entry.py"]
 
