@@ -12,6 +12,7 @@
   "real_service": "braucht den laufenden Dienst mit echtem Modellserver und Referenzmodell (Datei oder URL); läuft im Workflow service-check.yml, nicht im öffentlichen Testabbild"
  },
  "modules": {
+  "test_buerodatei_ocr.py": "environment",
   "test_vyvy_audio_pipeline.py": "product_dependency",
   "test_vision_bench.py": "product_dependency",
   "test_vsae_isolate.py": "platform",
