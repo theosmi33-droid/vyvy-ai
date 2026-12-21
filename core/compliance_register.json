@@ -719,12 +719,16 @@
     "PSF-2.0",
     "PolyForm Noncommercial 1.0.0"
    ],
-   "requirement": "Bibliotheken des Produkts stehen unter MIT, Apache-2.0, BSD oder PSF-2.0 (freigegeben vom Eigentümer am 20.12.2026); keine (A/L)GPL- und keine MPL-Bibliothek im Produkt. Jede festgelegte Bibliothek steht mit Lizenz in NOTICE und Stückliste. Die Lizenz der eigenen Software (PolyForm Noncommercial) gilt, bis der Eigentümer etwas anderes schriftlich festlegt.",
+   "requirement": "Bibliotheken des Produkts stehen unter MIT, Apache-2.0, BSD oder PSF-2.0 (freigegeben vom Eigentümer am 20.12.2026); keine (A/L)GPL- und keine MPL-Bibliothek im Produkt. Gebündelter Bestandteil mit eigener Freigabe: FreeType unter der FreeType Project License (im Rad von pypdfium2; permissiv, Namensnennung in NOTICE; Eigentümer 21.12.2026). Jede festgelegte Bibliothek steht mit Lizenz in NOTICE und Stückliste. Die Lizenz der eigenen Software (PolyForm Noncommercial) gilt, bis der Eigentümer etwas anderes schriftlich festlegt.",
    "status": "teilweise",
    "evidence": [
     {
      "file": "tests/test_lizenzfilter.py",
      "contains": "def test_jede_festgelegte_bibliothek_hat_eine_erlaubte_lizenz"
+    },
+    {
+     "file": "tests/test_lizenzfilter.py",
+     "contains": "def test_gebuendelte_freetype_lizenz_ist_freigegeben_und_in_notice_genannt"
     },
     {
      "file": "tools/sbom.py",

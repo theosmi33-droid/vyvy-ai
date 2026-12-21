@@ -141,10 +141,34 @@ def server_bauen() -> int:
     return 0
 
 
+def _hat_sprachdaten() -> bool:
+    try:
+        antwort = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return "deu" in antwort.stdout.split()
+
+
+def ocr_einrichten() -> bool:
+    """Das Programm tesseract mit den deutschen Sprachdaten (Systemvoraussetzung der Texterkennung für Scan-PDFs): holt es einmal beim Einrichten (apt, Apache-2.0), wenn es fehlt. Ein Fehlschlag
+    bricht die Einrichtung nie ab; ohne Tesseract bleiben Scan-Seiten leer, mit Hinweis."""
+    if shutil.which("tesseract") and _hat_sprachdaten():
+        return True
+    for befehl in (["apt-get", "install", "-y", "-qq", "--no-install-recommends", "tesseract-ocr", "tesseract-ocr-deu"],):
+        try:
+            if subprocess.run(["sudo", "-n", *befehl] if os.geteuid() != 0 else befehl, capture_output=True, text=True, timeout=600).returncode != 0:
+                return False
+        except (OSError, subprocess.SubprocessError):
+            return False
+    return bool(shutil.which("tesseract")) and _hat_sprachdaten()
+
+
 def einrichten(bauen: bool = False) -> int:
     HOME.mkdir(parents=True, exist_ok=True)
     pins = [z.strip() for z in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines() if "==" in z and z.split("==")[0].strip() not in NICHT_NOETIG]
     lauf([sys.executable, "-m", "pip", "install", "--quiet", *pins])
+    if not ocr_einrichten():
+        print("Hinweis: tesseract mit deu fehlt; Scan-PDFs bleiben ungelesen (apt-get install tesseract-ocr tesseract-ocr-deu).", file=sys.stderr)
     if (rc := server_bauen() if bauen else binaer_holen()) != 0:
         return rc
     if not modell_ok():

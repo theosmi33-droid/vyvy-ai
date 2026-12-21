@@ -21,7 +21,8 @@ RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -D
  && cmake --build build -j"$(nproc)" --target llama-server
 
 FROM ubuntu:24.04 AS dienst
-RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 python3-venv libgomp1 ca-certificates && apt-get clean
+# tesseract-ocr und tesseract-ocr-deu (Apache-2.0): lokale Systemvoraussetzung der Texterkennung für PDF-Seiten ohne Textschicht (vyvy_core/buerodatei.py), ohne Netz zur Laufzeit
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 python3-venv libgomp1 ca-certificates tesseract-ocr tesseract-ocr-deu && apt-get clean
 COPY requirements.txt /tmp/requirements.txt
 RUN python3 -m venv /opt/venv \
  && grep '==' /tmp/requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > /tmp/pins.txt \
@@ -47,3 +48,22 @@ USER root
 RUN /opt/venv/bin/pip install --no-cache-dir pytest==8.3.3
 COPY tests /app/tests
 USER vyvy
+
+# Nur für den Nachweis der Texterkennung im Container (kein ausgeliefertes Abbild): dieselben Systempakete und dieselben Pins wie der Dienst, ohne Modellserver. Bauen und Lauf:
+#   docker build -f tools/service/Dockerfile --target ocr_nachweis -t vyvy-ocr-nachweis .
+#   docker run --rm --network none --read-only --tmpfs /tmp:uid=10001,mode=0700,size=64m --cap-drop ALL vyvy-ocr-nachweis
+# lauf.py baut ein synthetisches Scan-PDF, liest es per OCR und prüft Netzsperre (nur lo, keine Verbindung, keine Namensauflösung), Schreibschutz der Wurzel und leeren flüchtigen Speicher danach.
+FROM ubuntu:24.04 AS ocr_nachweis
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 python3-venv libgomp1 ca-certificates tesseract-ocr tesseract-ocr-deu && apt-get clean
+COPY requirements.txt /tmp/requirements.txt
+RUN python3 -m venv /opt/venv \
+ && grep '==' /tmp/requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > /tmp/pins.txt \
+ && /opt/venv/bin/pip install --no-cache-dir -r /tmp/pins.txt
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin vyvy
+WORKDIR /app
+COPY core /app/core
+COPY vyvy_core /app/vyvy_core
+COPY tools/ocr_nachweis /app/tools/ocr_nachweis
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+USER vyvy
+ENTRYPOINT ["/opt/venv/bin/python", "tools/ocr_nachweis/lauf.py"]

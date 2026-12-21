@@ -168,6 +168,13 @@ Vollständige Karte mit Zustand je Ordner, Datei und Arbeitsablauf (aktuell, Mes
 
 Tests der Engine: `python -m pytest tests/test_vyvy_core.py tests/test_pass_k.py`. Vorabprüfung vor jedem teuren Lauf (Arbeitsabläufe lesbar, Slot-Verzeichnisse, qualifizierte Thread-Werte, PDF-Leser, Dateiadapter): `python tools/preflight.py`.
 
+## Systemvoraussetzung am Arbeitsplatz: Texterkennung
+
+PDF-Seiten ohne Textschicht (Scans) liest `vyvy_core/buerodatei.py` per Texterkennung, vollständig lokal und ohne Netz. Dafür muss das Programm `tesseract` mit den deutschen Sprachdaten auf dem Rechner sein
+(Ubuntu: `tesseract-ocr`, `tesseract-ocr-deu`; macOS: `brew install tesseract tesseract-lang`). Das Dienstabbild (`tools/service/Dockerfile`) und die Einrichtung des Codespaces (`tools/lab_setup.sh`, `tools/live/live.py einrichten`)
+bringen es mit. Fehlt es, bleibt eine Scan-Seite leer, und der Hinweis sagt, warum. Gelesene Seiten tragen den Vermerk „per OCR gelesen (Prüfung empfohlen)“. Nachweis im Container ohne Netz:
+`docker build -f tools/service/Dockerfile --target ocr_nachweis -t vyvy-ocr-nachweis .`, dann `docker run --rm --network none --read-only --tmpfs /tmp:uid=10001,mode=0700,size=64m --cap-drop ALL vyvy-ocr-nachweis`.
+
 ## Lizenz und Bestandteile
 
 Qwen3.5 (Fallback und MAIN-Kandidaten) steht unter Apache-2.0; Gemma 4 (Basis der abgelösten eigenen Quantisierung) trägt einen Apache-Text, dessen Bindung zur Richtlinie zur untersagten Nutzung nicht geklärt ist, und gilt deshalb nicht als Produktkandidat, llama.cpp unter MIT; die Quellen und Prüfsummen stehen in `research/provenance/` und `research/sbom/vyvy-core.cdx.json`. Die Ausgangsgewichte gehören nicht Vyvy. Für Kalibrierung und Messung dienen Artikel der deutschsprachigen Wikipedia (CC BY-SA 4.0); die Fassungen stehen in den Messdateien. Forschungscode mit nichtkommerzieller Lizenz wird nicht in den Produktpfad übernommen.

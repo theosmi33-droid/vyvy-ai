@@ -41,3 +41,17 @@ def test_notice_nennt_die_regelbibliotheken_mit_ihrer_lizenz():
 def test_die_eigene_lizenz_ist_noncommercial_und_nennt_den_weg_zur_kommerziellen_nutzung():
     text = (ROOT / "LICENSE").read_text(encoding="utf-8")
     assert "PolyForm Noncommercial License 1.0.0" in text and "Commercial use needs a separate written agreement" in text
+
+
+# Bestandteile, die ein festgelegtes Paket mitbringt und die selbst nicht in ERLAUBT stehen: Freigabe des Eigentümers, Namensnennung in NOTICE (Pflicht der Lizenz)
+GEBUENDELT_FREIGEGEBEN = {"pypdfium2": ("FreeType Project License", "21.12.2026")}
+
+
+def test_gebuendelte_freetype_lizenz_ist_freigegeben_und_in_notice_genannt():
+    """pypdfium2 bringt FreeType unter der FreeType Project License (FTL: BSD-artig, kein Copyleft, Namensnennung). Eigentümer 21.12.2026: erlaubt, wenn NOTICE den Namen nennt."""
+    notice = (ROOT / "NOTICE").read_text(encoding="utf-8").replace("\n  ", " ")
+    for paket, (lizenz, datum) in GEBUENDELT_FREIGEGEBEN.items():
+        assert paket in dict(sbom._requirements()), paket
+        assert lizenz in notice and datum in notice, (paket, lizenz)
+        assert "Portions of this software are copyright" in notice and "The FreeType Project (www.freetype.org)" in notice  # die Namensnennung, die die Lizenz verlangt
+        assert not VERBOTEN.search(lizenz) and not ERLAUBT.match(lizenz)  # sie steht bewusst nicht auf der allgemeinen Liste, sondern einzeln und mit Datum

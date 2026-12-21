@@ -27,6 +27,9 @@ licenses and are not relicensed by it:
   (BSD-3-Clause, Apache-2.0) and its parts: FreeType under the FreeType Project License (a BSD-style licence with attribution, chosen instead of the GPL alternative), ICU under the Unicode
   License, libjpeg-turbo, libpng, zlib, OpenJPEG, lcms2), pytesseract 0.3.13 (Apache-2.0, needs packaging, Apache-2.0 or BSD-2-Clause, and pillow). The program tesseract (Apache-2.0) with the
   German language data `deu` (Apache-2.0) is a system program called as a process, not a pip package; it makes no network connection. Not used: PyMuPDF (AGPL), Poppler (GPL), OCRmyPDF (MPL-2.0).
+  Attribution required by the FreeType Project License (approved by the owner on 21.12.2026 as a permissive, BSD-style component bundled in pypdfium2):
+  Portions of this software are copyright (c) The FreeType Project (www.freetype.org). All rights reserved.
+  System requirement: the program tesseract with the German data (Ubuntu packages tesseract-ocr, tesseract-ocr-deu) is part of the service image (tools/service/Dockerfile) and of the setup of the Codespace.
 - Rule libraries of the product (calculation, calendar, validation), pinned in requirements.txt: simpleeval 1.0.8 (MIT),
   holidays 0.111 (MIT), python-dateutil 2.9.0.post0 (Apache-2.0 or BSD-3-Clause, dual), pydantic 2.12.3 (MIT), drafthorse 2025.2.0 (Apache-2.0, writes and checks the
   electronic invoice, EN 16931), lxml 6.2.1 (BSD-3-Clause). They are installed,
