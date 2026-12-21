@@ -34,6 +34,7 @@ def test_der_serverbefehl_hoert_nur_auf_loopback_traegt_die_pflicht_flags_und_le
     argv = live.server_befehl("llama-server", "m.gguf", True, 4)
     w = " ".join(argv)
     assert "--host 127.0.0.1" in w and "--cache-ram 0" in w and "--no-cache-idle-slots" in w and "--slot-save-path /dev/shm/" in w and "--jinja" in w and "--reasoning off" in w
+    assert f"-b {CFG['batch']} -ub {CFG['batch']}" in w and CFG["batch"] <= 256, "kleiner Stapel: ein Abbruch greift zwischen zwei Stapeln"
     assert f"-np {CFG['slots']}" in w and f"-c {CFG['slots'] * CFG['kontext_je_slot']}" in w
     assert "--reasoning" not in " ".join(live.server_befehl("llama-server", "m.gguf", False, 4))
 

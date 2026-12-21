@@ -111,11 +111,11 @@ def modell_ok(pfad: Path | None = None) -> bool:
 
 
 def server_befehl(server_bin: str, modell: str, mit_reasoning_flag: bool, threads: int) -> list[str]:
-    """Die Zeile des Modellservers: nur Loopback, Slots im Arbeitsspeicher, die Pflicht-Flags der Isolation, Kontext = Slots × Kontext je Slot."""
+    """Die Zeile des Modellservers: nur Loopback, Slots im Arbeitsspeicher, die Pflicht-Flags der Isolation, Kontext = Slots × Kontext je Slot. Die Stapelgröße (-b, -ub) ist klein, damit ein Abbruch greift: der Server prüft zwischen zwei Stapeln, ob der Auftrag noch gewollt ist (Messung 21.12.2026, 9B ohne GPU, Standardstapel: 57 s bis zur Freigabe)."""
     from vyvy_core.slot_broker import flags_missing
 
     n, ctx = int(CFG["slots"]), int(CFG["kontext_je_slot"])
-    argv = [server_bin, "-m", modell, "-c", str(n * ctx), "-np", str(n), "-t", str(threads), "--jinja", *(["--reasoning", "off"] if mit_reasoning_flag else []), "--host", "127.0.0.1",
+    argv = [server_bin, "-m", modell, "-c", str(n * ctx), "-np", str(n), "-t", str(threads), "-b", str(CFG["batch"]), "-ub", str(CFG["batch"]), "--jinja", *(["--reasoning", "off"] if mit_reasoning_flag else []), "--host", "127.0.0.1",
             "--port", str(CFG["ports"]["modell"]), "--slot-save-path", str(slot_ordner()), "--cache-ram", "0", "--no-cache-idle-slots"]
     if (fehlt := flags_missing(argv)):
         raise SystemExit(f"Der Serverbefehl enthält die Pflicht-Flags nicht: {fehlt}")
