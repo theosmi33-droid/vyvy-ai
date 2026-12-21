@@ -1953,6 +1953,9 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             text = re.sub(r"\{(\w+)\}", lambda m: T.de_number(lauf.rechnungen[m.group(1).lower()].quantize(Decimal("0.01"), ROUND_HALF_UP)) if m.group(1).lower() in lauf.rechnungen else m.group(0), text)
             geschuetzt = G.ableiten(lauf)
             text, ungueltig = G.aufloesen(text, geschuetzt)  # the program sets the protected amounts
+            text, getauscht = G.repariere(text, geschuetzt)  # an amount a correction replaced stands in the text as the current one: the program sets the current amount (the warning to the model saved 0 of 4 cases)
+            if getauscht:
+                lauf.protokoll.append("geschützter Betrag eingesetzt: " + "; ".join(getauscht[:3]))
             t1 = time.monotonic()
             melde_schritt(lauf, "pruefen", "Ich prüfe die Antwort")
             probleme = ungueltig + G.pruefen(text, geschuetzt, lauf) + pruefe(text, lauf, art)
