@@ -2223,3 +2223,29 @@ def test_ohne_besprochenen_tag_wird_kein_folgetag_erfunden():
     daten = _daten_attrappe()
     K.loese(chat, "Und am Tag danach?", HEUTE, daten=daten)
     assert daten.fragen[0] == "Termine am Tag danach"
+
+
+def test_ein_werkzeugaufruf_als_antworttext_ist_keine_antwort_sondern_wird_ausgefuehrt():
+    """Das Modell steckt den Aufruf als JSON in das Textfeld der Antwort (Messung Version 6: die Antwort blieb rohes Aktions-JSON). Das Programm liest ihn als Schritt, führt ihn aus und zeigt nie das JSON."""
+    aufruf = json.dumps({"aktion": "rechne", "args": ["x", "2+3"]})
+    chat = skript({"aktion": "antwort", "art": "rechnung", "text": aufruf}, {"aktion": "antwort", "art": "rechnung", "text": "Das Ergebnis ist {x}."})
+    r = K.loese(chat, "Was ist 2 plus 3?", HEUTE)
+    assert r["status"] == "answered" and "5" in r["text"] and '"aktion"' not in r["text"], r
+    assert r["weg"] == ["rechne"]
+
+
+def test_ein_unbekannter_werkzeugaufruf_als_antworttext_wird_nie_gezeigt():
+    chat = skript({"aktion": "antwort", "art": "wissen", "text": json.dumps({"aktion": "gibtsnicht", "args": ["a"]})},
+                  {"aktion": "antwort", "art": "wissen", "text": "Skonto ist ein Preisnachlass bei schneller Zahlung."})
+    r = K.loese(chat, "Erkläre mir Skonto.", HEUTE)
+    assert r["status"] == "answered" and "Skonto ist ein Preisnachlass" in r["text"] and "aktion" not in r["text"]
+    chat = skript(*[{"aktion": "antwort", "art": "wissen", "text": "```json\n" + json.dumps({"aktion": "gibtsnicht", "args": []}) + "\n```"}] * 4)
+    r = K.loese(chat, "Erkläre mir Skonto.", HEUTE)
+    assert "aktion" not in r["text"] and r["status"] == "partial"
+
+
+def test_der_ausgang_nach_zwei_erfolglosen_korrekturen_nennt_den_grund_statt_pauschal_abzulehnen():
+    chat = skript(*[{"aktion": "antwort", "art": "daten", "text": "Der Preis liegt bei 4.711,35 Euro."}] * 4)
+    r = K.loese(chat, "Was kostet das Produkt Zeta?", HEUTE)
+    assert r["status"] == "partial" and "4.711,35" not in r["text"]  # die nicht belegte Zahl wird nicht wiederholt
+    assert "Nicht belegt" in r["text"] and "Angaben ohne Quelle" in r["text"], r["text"]

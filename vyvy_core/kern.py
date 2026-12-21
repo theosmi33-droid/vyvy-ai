@@ -119,6 +119,7 @@ class Lauf:  # one run: the request, what may support the answer, the results an
     protokoll: list = field(default_factory=list)
     werte: list = field(default_factory=list)  # (written forms of a number, meaning tag): "776,7" is a single route
     funde: list = field(default_factory=list)  # what the tools really returned (shown when no checked answer results)
+    offen: list = field(default_factory=list)  # what the last checked draft was held against when the corrections ran out (named in the exit text, without the draft's figures)
     folgetag: str = ""  # the day a follow-up names ("Und am Tag danach?", "Und übermorgen?"), worked out by the program as dd.mm.yyyy; handed to the data tool with the model's own question
 
     def __post_init__(self) -> None:
@@ -1095,6 +1096,17 @@ def folgetag(anfrage: str, verlauf: list, heute: str) -> tuple[str, str]:
     return "", ""
 
 
+def _aktion_als_text(text: str):
+    """The step the model wrote INTO the text field of its answer ({"aktion": "rechne", "args": [...]}, also in a code fence): a tool call is never an answer. None for any other text."""
+    t = re.sub(r"^```(?:json)?\s*|\s*```$", "", (text or "").strip())
+    if not t.startswith("{"):
+        return None
+    try:
+        return lies_schritt(t)
+    except ValueError:
+        return None
+
+
 def echte_funde(lauf: Lauf) -> list[str]:
     """What the tools really found: an empty answer ("Keine Daten", "keine Treffer") is no finding and does not turn general knowledge into a claim that needs a source
     (suite 49875969276: "Wer schrieb Faust?" asked the data tool, got "Keine Daten" and the right answer "Goethe" was then rejected for having no source)."""
@@ -1922,6 +1934,20 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
             melde_schritt(lauf, "fehler", "Das Sprachmodell antwortet nicht rechtzeitig" if lauf.rest() <= 3 else "Das Sprachmodell ist nicht erreichbar", "fehler")
             break
         msgs.append({"role": "assistant", "content": raw})
+        if aktion == "antwort" and (inner := _aktion_als_text(text)) is not None:  # the call stands in the text of the answer (measurement version 6: the answer stayed a raw action JSON)
+            if inner.aktion == "antwort":
+                text, art = inner.text, (inner.art if inner.art in ARTEN else art)
+            elif inner.aktion in {w.name for w in ws} and not (letzte or nur_antworten or not ws):
+                aktion, args, weitere, text = inner.aktion, inner.args, [(w.aktion, w.args) for w in inner.weitere], ""  # the program runs it as the step it is
+            else:
+                lauf.protokoll.append("Antworttext war ein Werkzeugaufruf")
+                if korrekturen >= 2:
+                    break
+                korrekturen += 1
+                z["korrekturen"] = korrekturen
+                lauf.korrigiert = True
+                msgs.append({"role": "user", "content": f"Das war ein Werkzeugaufruf, keine Antwort. Schreibe jetzt nur die Antwort auf die Anfrage „{lauf.anfrage.strip()[:200]}“ in Worten."})
+                continue
         if aktion == "antwort":
             text = rechne_inline(text, lauf)
             text = re.sub(r"\{(\w+)\}", lambda m: T.de_number(lauf.rechnungen[m.group(1).lower()].quantize(Decimal("0.01"), ROUND_HALF_UP)) if m.group(1).lower() in lauf.rechnungen else m.group(0), text)
@@ -1938,6 +1964,7 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 return fertig(text, art, "\n\n_Allgemeinwissen, ohne Quellenprüfung._" if gekennzeichnet else "")
             z.setdefault("pruefverlauf", []).append([p[:60] for p in probleme[:3]])  # what each failed check found: the yield of a correction can be told from it (19.12.2026: 18 of 19 tasks with two corrections stayed red)
             if korrekturen >= 2:
+                lauf.offen = probleme
                 if all(p.startswith(("Anrede", "Ein Brief", "Für die Datei", "Der Text lässt Angaben", "Der Dateiname")) for p in probleme):  # only the form of address or the frame of a letter is off: shown as it is, a usable text beats none
                     return fertig(brief_zeilen(text) if brief_rahmen(text, lauf) else text, art)
                 break
@@ -2017,9 +2044,10 @@ def teilergebnis(lauf: Lauf, web: bool) -> str:
             [f"{n} = {T.de_number(v.quantize(Decimal('0.01'), ROUND_HALF_UP))}" for n, v in [*[(n, v) for n, v in lauf.rechnungen.items() if n != lauf.letzte], *([(lauf.letzte, lauf.rechnungen[lauf.letzte])] if lauf.letzte in lauf.rechnungen else [])]]
         return ("Eine geprüfte Antwort habe ich dazu nicht. Gerechnet habe ich:\n" + "\n".join(f"- {x.replace('_', ' ')}" for x in schritte[-4:])
                 + "\nBitte prüfen Sie, ob das die gefragte Größe ist.")
-    gefunden = "\n".join("- " + f for f in list(dict.fromkeys(x.split(": ", 1)[-1] for x in lauf.funde))[-4:])
+    gefunden = "\n".join("- " + f for f in list(dict.fromkeys(x.split(": ", 1)[-1] for x in lauf.funde if not x.split(": ", 1)[-1].lstrip().startswith("{")))[-4:])
     braucht_netz = any("Websuche ist ausgeschaltet" in p for p in lauf.protokoll) or bool(AKTUELL_PERSOENLICH.search(lauf.anfrage))
-    return ("Dazu habe ich keine geprüfte Antwort." + (f" Gefunden habe ich:\n{gefunden}" if gefunden else "")
+    grund = list(dict.fromkeys(p.split(":", 1)[0][:60] for p in lauf.offen))[:2]  # the kind of finding, never the figures of the unchecked draft
+    return ("Dazu habe ich keine geprüfte Antwort." + (f" Nicht belegt: {'; '.join(grund)}." if grund else "") + (f" Gefunden habe ich:\n{gefunden}" if gefunden else "")
             + (" Für aktuelle Angaben bitte die Websuche einschalten." if braucht_netz and not web else ""))
 
 
