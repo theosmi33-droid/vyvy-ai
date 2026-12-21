@@ -6,7 +6,11 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   GET  /                      die Seite (vyvy_core/web/index.html, keine Schriften und Skripte von außen)
   GET  /health                200 mit Zahlen, 503 solange das Sprachmodell nicht antwortet (nie Inhalte, nie Sitzungsnamen)
   POST /v1/sitzung            neue Sitzung; Antwort {"sitzung": "<zufällig>"}; sie trägt Slot und Verlauf
-  POST /v1/antwort            {"frage": "...", "auswahl": "..."} mit Kopf X-Vyvy-Sitzung; Antwort {"text", "status", ...}
+  POST /v1/antwort            {"frage": "...", "auswahl": "..."} mit Kopf X-Vyvy-Sitzung; Antwort {"text", "status", ...} (synchron: nur für kurze Aufgaben und Programme ohne Zeitgrenze davor)
+  POST /v1/auftrag            dieselbe Frage als Auftrag: sofort 202 {"auftrag": "<Kennung>", "status": "wartet"}; höchstens ein laufender Auftrag je Sitzung (sonst 409); für Proxys mit Zeitgrenze (100 s) und lange Antworten ohne GPU
+  GET  /v1/auftrag/<id>       Status im Klartext {"status": wartet|denkt|liest_dateien|rechnet|prueft|fertig|fehler|abgebrochen, "text", "sekunden"}; bei fertig {"ergebnis": {wie /v1/antwort}}, bei fehler {"code", "fehler"};
+                              ein Endergebnis wird einmal ausgeliefert und danach vergessen. Wer länger als --verwaist Sekunden nicht abfragt (Tab geschlossen), dessen Auftrag bricht der Dienst ab
+  DELETE /v1/auftrag/<id>     bricht den Auftrag ab: die Verbindung zum Modellserver wird geschlossen, der Slot ist sofort frei; Aufträge leben nur im Arbeitsspeicher und enden mit dem Gespräch
   GET  /v1/datei/<name>       eine Datei der Sitzung (hochgeladen oder erzeugt; nur diese Sitzung)
   GET  /v1/dateien            die Dateien der Sitzung: {"dateien": [{"name", "groesse"}]}
   POST /v1/hochladen          eine Bürodatei (.docx .xlsx .pdf .xml) als Rohinhalt, Name im Kopf X-Vyvy-Dateiname (prozentkodiert), höchstens 10 MB, 20 Dateien und 30 MB je Sitzung (Uploads und Ergebnisse zusammen), 120 MB insgesamt (sonst 507)
@@ -83,9 +87,11 @@ class _MerkeUeberlast:
     """Der Chat einer Sitzung; merkt sich, dass kein Slot frei wurde. Der Kern fängt jeden OSError (auch Overloaded) als „Modell nicht erreichbar“, der Dienst muss beides unterscheiden können."""
 
     def __init__(self, chat) -> None:
-        self._chat, self.ueberlastet = chat, False
+        self._chat, self.ueberlastet, self.abbruch = chat, False, None
 
     def complete(self, *a, **k):
+        if self.abbruch is not None:  # ein Auftrag läuft: seine Anfrage an das Modell lässt sich abbrechen
+            k["abbruch"] = self.abbruch
         try:
             return self._chat.complete(*a, **k)
         except Overloaded:
@@ -97,11 +103,39 @@ class _MerkeUeberlast:
 
 
 _WERKZEUGTEXT = re.compile(r'^\s*\{\s*"aktion"\s*:')
+AKTIV = ("wartet", "denkt", "liest_dateien", "rechnet", "prueft")
+ERGEBNIS_S = 300.0  # ein fertiges, nie abgeholtes Ergebnis bleibt höchstens so lange im Arbeitsspeicher
+UNBEKANNT_AUFTRAG = {"fehler": "Diesen Auftrag gibt es nicht (mehr). Bitte die Frage noch einmal senden."}
+
+
+class _Auftrag:
+    """Ein laufender oder gerade beendeter Auftrag einer Sitzung: nur Zustand und Ergebnis, nie die Frage; lebt im Arbeitsspeicher."""
+
+    def __init__(self, kennung: str, jetzt: float) -> None:
+        self.kennung, self.status, self.text, self.t0, self.zuletzt, self.fertig_um = kennung, "wartet", "Ich warte auf einen freien Platz", jetzt, jetzt, None
+        self.abbruch = threading.Event()
+        self.code, self.doc, self.faden = 0, None, None
+
+
+def _status_aus(m: dict) -> tuple[str, str] | None:
+    """Der Schritt, den der Kern meldet, als Status des Auftrags in den Worten der Person."""
+    art, text = m.get("art"), str(m.get("text") or "")
+    if art == "denken":
+        return "denkt", text
+    if art == "rechnen":
+        return "rechnet", text
+    if art == "dokumente":
+        return "liest_dateien", text
+    if art == "recherche":  # ohne Websuche kann so nur das Werkzeug für die Bürodateien heißen; sein Aufruf (JSON) bleibt unsichtbar
+        return "liest_dateien", "Ich lese deine Dateien"
+    if art == "pruefen":
+        return "prueft", text
+    return None
 
 
 class Dienst:
     def __init__(self, server: LlamaServer, daten: Path, *, mandant: str = "live", max_sitzungen: int = 50, warten_s: float = 8.0, frist_s: float = 120.0, rate_je_minute: float = 20.0,
-                 stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False) -> None:
+                 stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False, verwaist_s: float = 45.0) -> None:
         self.server, self.daten, self.mandant, self.frist_s, self.token = server, Path(daten), mandant, frist_s, token
         self.nativ = nativ  # Weg N: das Modell ruft die Werkzeuge selbst auf (Messung Version 8); ohne gilt der JSON-Schritt (Weg S)
         self.speicher_max = speicher_max
@@ -118,6 +152,10 @@ class Dienst:
         self.who = Identity("person", mandant, frozenset({"buero"}))
         self.katalog = {"mails": {}, "docs": {}, "sheets": {}, "projects": {}}
         self.beendet = threading.Event()
+        self._uhr, self.verwaist_s = uhr, verwaist_s
+        self._auftraege: dict[str, _Auftrag] = {}  # je Sitzung höchstens einer; nur im Arbeitsspeicher
+        self._lock_a = threading.Lock()
+        threading.Thread(target=self._wache, daemon=True).start()
 
     def _baue(self, chat) -> Assistant:
         d = NichtVerbundeneDaten()
@@ -145,6 +183,12 @@ class Dienst:
     def schliessen(self, sitzung: str) -> bool:
         with self._lock:
             self._ids.pop(sitzung, None)
+        with self._lock_a:
+            a = self._auftraege.pop(sitzung, None)
+        if a is not None:  # ein laufender Auftrag endet mit dem Gespräch: erst die Verbindung zum Modell trennen, dann den Slot freigeben
+            a.abbruch.set()
+            if a.faden is not None and a.faden is not threading.current_thread():
+                a.faden.join(5.0)
         ok = self.registry.close(self.mandant, sitzung)
         ordner = self.daten / "dateien" / sitzung
         if ordner.is_dir():
@@ -163,6 +207,9 @@ class Dienst:
 
     # ---- Antworten ----
     def antworten(self, sitzung: str, frage: str, auswahl: str = "") -> tuple[int, dict]:
+        return self._antworte(sitzung, frage, auswahl)
+
+    def _antworte(self, sitzung: str, frage: str, auswahl: str = "", abbruch: threading.Event | None = None, melde=None) -> tuple[int, dict]:
         if not self.kenne(sitzung):
             return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
         warten = self.begrenzer.pruefe(sitzung)
@@ -175,7 +222,11 @@ class Dienst:
             a.dienst_chat.ueberlastet = False
             a.datei_sink = lambda art, name, inhalt: dateien.erzeuge(art, name, inhalt, ordner)
             a.buero_sink = (lambda auftrag: BW.werkzeug_aufruf(ordner, auftrag)) if BW.liste(ordner) else None  # the tool exists only when the person put office files into the conversation
-            antwort = dialog.antworte(a, self.who, frage, self.katalog, web=False, verlauf=a.dienst_verlauf, frist=self.frist_s, auswahl=auswahl, nativ=self.nativ)
+            a.dienst_chat.abbruch = abbruch
+            try:
+                antwort = dialog.antworte(a, self.who, frage, self.katalog, web=False, verlauf=a.dienst_verlauf, frist=self.frist_s, auswahl=auswahl, nativ=self.nativ, abbruch=abbruch, melde=melde)
+            finally:
+                a.dienst_chat.abbruch = None
             return antwort, a.dienst_chat.ueberlastet
 
         vorher = set(BW.liste(ordner))
@@ -195,6 +246,93 @@ class Dienst:
         rq = ans.trace.get("rechtsquellen") or []
         return 200, {"text": ans.text + (("\n\n" + QP.fusszeile(rq)) if rq and ans.status in ("answered", "written") else ""), "status": ans.status, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
+
+    # ---- Aufträge ----
+    def auftrag_starten(self, sitzung: str, frage: str, auswahl: str = "") -> tuple[int, dict]:
+        if not self.kenne(sitzung):
+            return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
+        with self._lock_a:
+            alt = self._auftraege.get(sitzung)
+            if alt is not None and alt.status in AKTIV:
+                return 409, {"fehler": "In diesem Gespräch läuft schon ein Auftrag. Bitte warten oder ihn abbrechen.", "auftrag": alt.kennung}
+        warten = self.begrenzer.pruefe(sitzung)
+        if warten > 0:
+            return 429, {"fehler": "Zu viele Anfragen in kurzer Zeit. Bitte einen Moment warten.", "wiederholen_in_s": max(1, round(warten))}
+        neu = _Auftrag(secrets.token_urlsafe(12), self._uhr())
+        with self._lock_a:
+            if (alt := self._auftraege.get(sitzung)) is not None and alt.status in AKTIV:
+                return 409, {"fehler": "In diesem Gespräch läuft schon ein Auftrag. Bitte warten oder ihn abbrechen.", "auftrag": alt.kennung}
+            self._auftraege[sitzung] = neu
+        neu.faden = threading.Thread(target=self._arbeite, args=(sitzung, neu, frage, auswahl), daemon=True)
+        neu.faden.start()
+        return 202, {"auftrag": neu.kennung, "status": neu.status, "text": neu.text}
+
+    def _arbeite(self, sitzung: str, a: _Auftrag, frage: str, auswahl: str) -> None:
+        def melde(m: dict) -> None:
+            neu = _status_aus(m)
+            with self._lock_a:
+                if neu is not None and a.status in AKTIV and not a.abbruch.is_set():
+                    a.status, a.text = neu
+
+        with self._lock_a:
+            if a.status in AKTIV and not a.abbruch.is_set():
+                a.status, a.text = "denkt", "Ich erfasse deine Anfrage"
+        try:
+            code, doc = self._antworte(sitzung, frage, auswahl, abbruch=a.abbruch, melde=melde)
+        except Exception:  # noqa: BLE001 - nie ein Absturz des Fadens ohne Meldung an die Person
+            code, doc = 500, {"fehler": "Beim Bearbeiten ist ein Fehler aufgetreten. Bitte die Frage noch einmal senden."}
+        with self._lock_a:
+            if a.abbruch.is_set():
+                a.status, a.text, a.doc = "abgebrochen", "Abgebrochen.", None
+            elif code == 200:
+                a.status, a.text, a.doc = "fertig", "Fertig.", doc
+            else:
+                a.status, a.text, a.code, a.doc = "fehler", "Der Auftrag ist fehlgeschlagen.", code, doc
+            a.fertig_um = self._uhr()
+
+    def auftrag_abfragen(self, sitzung: str, kennung: str) -> tuple[int, dict]:
+        with self._lock_a:
+            a = self._auftraege.get(sitzung)
+            if not self.kenne(sitzung) or a is None or a.kennung != kennung:
+                return 404, UNBEKANNT_AUFTRAG
+            jetzt = self._uhr()
+            a.zuletzt = jetzt
+            doc = {"status": a.status, "text": a.text, "sekunden": round(jetzt - a.t0, 1)}
+            if a.status == "fertig":
+                doc["ergebnis"] = a.doc
+            elif a.status == "fehler":
+                doc.update({"code": a.code, **{k: v for k, v in (a.doc or {}).items() if k in ("fehler", "wiederholen_in_s")}})
+            if a.status not in AKTIV:  # einmal ausgeliefert, dann vergessen (Zero-Retention)
+                self._auftraege.pop(sitzung, None)
+            return 200, doc
+
+    def auftrag_abbrechen(self, sitzung: str, kennung: str) -> tuple[int, dict]:
+        with self._lock_a:
+            a = self._auftraege.get(sitzung)
+            if not self.kenne(sitzung) or a is None or a.kennung != kennung:
+                return 404, UNBEKANNT_AUFTRAG
+            if a.status in AKTIV:
+                a.abbruch.set()
+                a.status, a.text, a.fertig_um = "abgebrochen", "Abgebrochen.", self._uhr()
+                return 200, {"status": "abgebrochen"}
+            self._auftraege.pop(sitzung, None)
+            return 200, {"status": a.status}
+
+    def _wache(self) -> None:
+        takt = max(0.05, min(5.0, self.verwaist_s / 4))
+        while not self.beendet.wait(takt):
+            self._wache_einmal()
+
+    def _wache_einmal(self) -> None:
+        """Ein Auftrag, den niemand mehr abfragt (Tab geschlossen), wird abgebrochen; ein nie abgeholtes Ergebnis wird vergessen."""
+        jetzt = self._uhr()
+        with self._lock_a:
+            for sitzung, a in list(self._auftraege.items()):
+                if a.status in AKTIV and jetzt - a.zuletzt > self.verwaist_s:
+                    a.abbruch.set()
+                    a.status, a.text, a.fertig_um = "abgebrochen", "Abgebrochen.", jetzt
+                elif a.status not in AKTIV and a.fertig_um is not None and jetzt - a.fertig_um > ERGEBNIS_S:
+                    self._auftraege.pop(sitzung, None)
 
     def datei(self, sitzung: str, name: str) -> Path | None:
         if not self.kenne(sitzung) or not DATEINAME.fullmatch(name):
@@ -265,7 +403,7 @@ def handler(dienst: Dienst):
 
         def _protokoll(self, status: int, t0: float) -> None:
             pfad = self.path.split("?", 1)[0]
-            pfad = re.sub(r"^(/v1/datei/).*$", r"\1<name>", pfad)
+            pfad = re.sub(r"^(/v1/(?:datei|auftrag)/).*$", r"\1<name>", pfad)
             print(f"{self.command} {pfad} {status} {time.monotonic() - t0:.2f}s", file=sys.stderr, flush=True)
 
         def _senden(self, status: int, doc, t0: float, typ: str = "application/json", extra: dict | None = None) -> None:
@@ -317,6 +455,11 @@ def handler(dienst: Dienst):
                 if not dienst.kenne(sitzung):
                     return self._senden(404, {"fehler": "Sitzung unbekannt"}, t0)
                 return self._senden(200, {"dateien": dienst.dateien_der_sitzung(sitzung)}, t0)
+            if pfad.startswith("/v1/auftrag/"):
+                if not self._erlaubt():
+                    return self._senden(401, {"fehler": "Anmeldung nötig"}, t0, extra={"WWW-Authenticate": "Bearer"})
+                code, antwort = dienst.auftrag_abfragen(self.headers.get(SITZUNG_KOPF, ""), pfad[len("/v1/auftrag/"):])
+                return self._senden(code, antwort, t0)
             if pfad.startswith("/v1/datei/"):
                 if not self._erlaubt():
                     return self._senden(401, {"fehler": "Anmeldung nötig"}, t0, extra={"WWW-Authenticate": "Bearer"})
@@ -351,17 +494,23 @@ def handler(dienst: Dienst):
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
             if pfad == "/v1/sitzung":
                 return self._senden(200, {"sitzung": dienst.neue_sitzung()}, t0)
-            if pfad == "/v1/antwort":
+            if pfad in ("/v1/antwort", "/v1/auftrag"):
                 frage, auswahl = doc.get("frage"), doc.get("auswahl", "")
                 if not isinstance(frage, str) or not frage.strip() or len(frage) > MAX_FRAGE or not isinstance(auswahl, str) or len(auswahl) > MAX_AUSWAHL:
                     return self._senden(400, {"fehler": f"Die Frage fehlt oder ist länger als {MAX_FRAGE} Zeichen."}, t0)
-                code, antwort = dienst.antworten(self.headers.get(SITZUNG_KOPF, ""), frage, auswahl)
+                code, antwort = (dienst.auftrag_starten if pfad == "/v1/auftrag" else dienst.antworten)(self.headers.get(SITZUNG_KOPF, ""), frage, auswahl)
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
             self._senden(404, {"fehler": "Nicht gefunden"}, t0)
 
         def do_DELETE(self):
             t0 = time.monotonic()
-            if self.path.split("?", 1)[0] != "/v1/sitzung":
+            pfad = self.path.split("?", 1)[0]
+            if pfad.startswith("/v1/auftrag/"):
+                if not self._erlaubt():
+                    return self._senden(401, {"fehler": "Anmeldung nötig"}, t0, extra={"WWW-Authenticate": "Bearer"})
+                code, antwort = dienst.auftrag_abbrechen(self.headers.get(SITZUNG_KOPF, ""), pfad[len("/v1/auftrag/"):])
+                return self._senden(code, antwort, t0)
+            if pfad != "/v1/sitzung":
                 return self._senden(404, {"fehler": "Nicht gefunden"}, t0)
             if not self._erlaubt():
                 return self._senden(401, {"fehler": "Anmeldung nötig"}, t0, extra={"WWW-Authenticate": "Bearer"})
@@ -390,6 +539,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--max-sitzungen", type=int, default=50)
     ap.add_argument("--warten", type=float, default=8.0, help="Sekunden, die eine Anfrage auf einen freien Slot wartet, bevor „alle Plätze belegt“ kommt")
     ap.add_argument("--frist", type=float, default=120.0, help="Sekunden, die eine Antwort höchstens dauern darf (auf einer CPU mit kleinem Modell länger wählen)")
+    ap.add_argument("--verwaist", type=float, default=45.0, help="Sekunden ohne Abfrage, nach denen ein laufender Auftrag als verwaist abgebrochen wird (die Oberfläche fragt alle 1,5 s)")
     ap.add_argument("--rate", type=float, default=20.0, help="Anfragen je Minute und Sitzung")
     ap.add_argument("--nativ", action="store_true", default=os.environ.get("VYVY_NATIV") == "1", help="Weg N: das Modell ruft Werkzeuge mit seinem eigenen Funktionsaufruf auf (der Modellserver braucht --jinja); so wurden 115/140 gemessen")
     ap.add_argument("--ohne-token", action="store_true", help="auf einer Nicht-Loopback-Adresse ohne Token starten (nur hinter einem angemeldeten Zugang)")
@@ -403,7 +553,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Der Modellserver läuft ohne die Pflicht-Flags der Isolation: {fehlt}", file=sys.stderr)
         return 2
     server = LlamaServer.for_pack(model_pack.load()[a.pack], a.server_url, timeout=300)
-    dienst = Dienst(server, a.daten, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ)
+    dienst = Dienst(server, a.daten, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist)
     httpd = baue(dienst, a.host, a.port)
 
     def ende(*_):

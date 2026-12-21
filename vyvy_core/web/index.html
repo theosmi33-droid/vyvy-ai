@@ -28,6 +28,7 @@
   .zeile { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; align-items: center; }
   details { margin-top: 1rem; }
   #status { color: var(--leise); font-size: .9rem; margin-left: auto; }
+  #dauer { color: var(--leise); font-size: .9rem; min-width: 3.5rem; text-align: right; }
   a.datei { color: var(--marke); }
   input[type=file] { display: block; margin: .25rem 0 .5rem; font: inherit; }
   #dateiliste { margin: .25rem 0; padding-left: 1.25rem; }
@@ -55,8 +56,9 @@
     </details>
     <div class="zeile">
       <button type="submit" id="senden">Senden</button>
+      <button type="button" class="zweit" id="abbrechen" hidden>Abbrechen</button>
       <button type="button" class="zweit" id="neu">Neues Gespräch</button>
-      <span id="status" role="status"></span>
+      <span id="status" role="status"></span><span id="dauer"></span>
     </div>
   </form>
   <details id="anmeldung" hidden>
@@ -86,10 +88,12 @@ function eintrag(klasse, text, meta) {
   li.scrollIntoView({ block: "nearest" });
   return li;
 }
+function satz(text) { return Object.assign(new Error("Satz"), { satz: text }); }  // Fehler mit fertigem Satz für die Person; alles andere zeigt „Keine Verbindung zum Dienst“
+const pause = (ms) => new Promise((fertig) => setTimeout(fertig, ms));
 async function neueSitzung() {
   const r = await fetch("/v1/sitzung", { method: "POST", headers: kopf(), body: "{}" });
-  if (r.status === 401) { document.getElementById("anmeldung").hidden = false; document.getElementById("anmeldung").open = true; throw new Error("Bitte den Zugangsschlüssel eintragen."); }
-  if (!r.ok) throw new Error("Der Dienst nimmt gerade keine neue Sitzung an.");
+  if (r.status === 401) { document.getElementById("anmeldung").hidden = false; document.getElementById("anmeldung").open = true; throw satz("Bitte den Zugangsschlüssel eintragen."); }
+  if (!r.ok) throw satz("Der Dienst nimmt gerade keine neue Sitzung an.");
   sitzung = (await r.json()).sitzung;
   sessionStorage.setItem("vyvy_sitzung", sitzung);
 }
@@ -131,37 +135,74 @@ document.getElementById("datei").addEventListener("change", async (ev) => {
     }
     status.textContent = angenommen === 0 ? "" : angenommen === 1 ? "Eine Datei ist im Gespräch." : angenommen + " Dateien sind im Gespräch.";
     await dateiliste();
-  } catch (e) { eintrag("fehler", "Keine Verbindung zum Dienst. Bitte die Seite neu laden und die Dateien noch einmal hochladen."); }
+  } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und die Dateien noch einmal hochladen."); }
   ev.target.value = "";
 });
+const abbrechen = document.getElementById("abbrechen"), dauer = document.getElementById("dauer");
+let epoche = 0;  // „Neues Gespräch“ beendet jede noch wartende Schleife dieser Seite
+function laeuft(an) { senden.disabled = an; abbrechen.hidden = !an; abbrechen.disabled = false; if (!an) { dauer.textContent = ""; } }
+async function auftragStarten(frage, auswahl) {
+  const los = () => fetch("/v1/auftrag", { method: "POST", headers: kopf(), body: JSON.stringify({ frage, auswahl }) });
+  let r = await los();
+  if (r.status === 404) { await neueSitzung(); r = await los(); }
+  const d = await r.json().catch(() => null);
+  if (d === null) throw satz("Die Antwort ist nicht angekommen: die Verbindung wurde unterbrochen, bevor der Dienst den Auftrag angenommen hat. Bitte noch einmal senden.");
+  if (!r.ok) throw satz(d.fehler || "Der Dienst hat nicht geantwortet.");
+  return d.auftrag;
+}
+async function abfragenBis(kennung, mein) {
+  let fehlversuche = 0;
+  for (;;) {
+    await pause(1500);
+    if (mein !== epoche) return null;
+    let r = null, d = null;
+    try { r = await fetch("/v1/auftrag/" + encodeURIComponent(kennung), { headers: kopf() }); d = await r.json().catch(() => null); } catch (e) { r = null; }
+    if (mein !== epoche) return null;
+    if (r === null || d === null) { if (++fehlversuche >= 6) throw satz("Keine Verbindung zum Dienst. Bitte die Seite neu laden; ein laufender Auftrag wird nach kurzer Zeit vom Dienst beendet."); continue; }
+    fehlversuche = 0;
+    if (r.status === 404) throw satz("Der Auftrag ist nicht mehr da: der Dienst wurde neu gestartet oder das Gespräch ist beendet. Bitte die Frage noch einmal senden.");
+    if (!r.ok) throw satz(d.fehler || "Der Dienst hat nicht geantwortet.");
+    status.textContent = d.text; dauer.textContent = Math.round(d.sekunden) + " s";
+    if (d.status === "fertig" || d.status === "fehler" || d.status === "abgebrochen") return d;
+  }
+}
+async function verarbeiten(kennung) {
+  const mein = ++epoche;
+  sessionStorage.setItem("vyvy_auftrag", kennung);
+  laeuft(true);
+  abbrechen.onclick = async () => { abbrechen.disabled = true; status.textContent = "Ich breche ab …"; await fetch("/v1/auftrag/" + encodeURIComponent(kennung), { method: "DELETE", headers: kopf() }).catch(() => {}); };
+  try {
+    const d = await abfragenBis(kennung, mein);
+    if (d === null) return;
+    if (d.status === "abgebrochen") { eintrag("hinweis", "Der Auftrag wurde abgebrochen. Ihre Dateien und Ihre Frage sind noch da."); }
+    else if (d.status === "fehler") { eintrag("fehler", d.fehler || "Der Dienst hat nicht geantwortet."); }
+    else {
+      const e = d.ergebnis, li = eintrag("antwort", e.text, e.sekunden + " s");
+      for (const f of e.dateien || []) { const a = document.createElement("a"); a.className = "datei"; a.href = "#"; a.textContent = f.name; li.appendChild(document.createElement("br")); li.appendChild(a); datei(f.name, a); }
+      document.getElementById("frage").value = ""; document.getElementById("auswahl").value = "";
+      await dateiliste();
+    }
+  } catch (e) { if (mein === epoche) eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); }
+  if (mein === epoche) { sessionStorage.removeItem("vyvy_auftrag"); status.textContent = ""; laeuft(false); }
+}
 async function frageSenden(ev) {
   ev.preventDefault();
   const frage = document.getElementById("frage").value.trim();
   if (!frage) return;
-  senden.disabled = true; status.textContent = "Ich arbeite daran …";
+  laeuft(true); status.textContent = "Ich schicke die Aufgabe ab …";
   eintrag("frage", frage);
   try {
     if (!sitzung) await neueSitzung();
-    let r = await fetch("/v1/antwort", { method: "POST", headers: kopf(), body: JSON.stringify({ frage, auswahl: document.getElementById("auswahl").value }) });
-    if (r.status === 404) { await neueSitzung(); r = await fetch("/v1/antwort", { method: "POST", headers: kopf(), body: JSON.stringify({ frage, auswahl: document.getElementById("auswahl").value }) }); }
-    const d = await r.json().catch(() => null);
-    if (d === null) { eintrag("fehler", "Die Antwort ist nicht angekommen: die Verbindung wurde unterbrochen, bevor der Dienst fertig war. Ihre Dateien sind noch da. Bitte noch einmal senden, bei langen Aufgaben mit einer kürzeren Frage."); }
-    else if (!r.ok) { eintrag("fehler", d.fehler || "Der Dienst hat nicht geantwortet."); }
-    else {
-      const li = eintrag("antwort", d.text, d.sekunden + " s");
-      for (const f of d.dateien || []) { const a = document.createElement("a"); a.className = "datei"; a.href = "#"; a.textContent = f.name; li.appendChild(document.createElement("br")); li.appendChild(a); datei(f.name, a); }
-      document.getElementById("frage").value = ""; document.getElementById("auswahl").value = "";
-      await dateiliste();
-    }
-    status.textContent = "";
-  } catch (e) { eintrag("fehler", "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); status.textContent = ""; }
-  senden.disabled = false;
+    await verarbeiten(await auftragStarten(frage, document.getElementById("auswahl").value));
+  } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); status.textContent = ""; laeuft(false); }
 }
 document.getElementById("formular").addEventListener("submit", frageSenden);
 document.getElementById("neu").addEventListener("click", async () => {
+  epoche += 1; laeuft(false); sessionStorage.removeItem("vyvy_auftrag");
   if (sitzung) { await fetch("/v1/sitzung", { method: "DELETE", headers: kopf() }).catch(() => {}); }
   sitzung = ""; sessionStorage.removeItem("vyvy_sitzung"); verlauf.replaceChildren(); document.getElementById("dateiliste").replaceChildren(); status.textContent = "Neues Gespräch.";
 });
+if (sitzung && sessionStorage.getItem("vyvy_auftrag")) { verarbeiten(sessionStorage.getItem("vyvy_auftrag")); }  // die Seite wurde neu geladen, während ein Auftrag lief
 </script>
 </body>
 </html>

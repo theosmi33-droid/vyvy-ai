@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import secrets
+import time
 import urllib.error
 import urllib.request
 
@@ -32,6 +33,37 @@ def rufe(url: str, pfad: str, methode: str = "GET", doc: dict | None = None, sit
             return e.code, json.loads(raw) if raw else {}
         except ValueError:
             return e.code, {}
+
+
+def auftrag(url: str, sitzung: str, doc: dict, token: str = "") -> tuple[int, dict]:
+    """POST /v1/auftrag; bei 429 (Anfragebegrenzung des Dienstes) wartet er die genannte Zeit und versucht es bis zu viermal erneut."""
+    for _ in range(4):
+        code, d = rufe(url, "/v1/auftrag", "POST", doc, sitzung, token)
+        if code != 429:
+            break
+        time.sleep(min(30, d.get("wiederholen_in_s", 5)) + 0.5)
+    return code, d
+
+
+def frage(url: str, sitzung: str, text: str, token: str = "", auswahl: str = "", abfrage_s: float = 2.0) -> tuple[int, dict]:
+    """Eine Frage über den Auftragsweg: starten (202), abfragen bis zum Ende. Rückgabe: 200 und die Antwort, sonst Code und Fehler; „sekunden_bis_annahme“ ist die Zeit bis zur Annahme."""
+    t0 = time.monotonic()
+    code, d = auftrag(url, sitzung, {"frage": text, **({"auswahl": auswahl} if auswahl else {})}, token)
+    annahme = round(time.monotonic() - t0, 2)
+    if code != 202:
+        return code, d
+    spaet = time.monotonic() + FRIST_S
+    while time.monotonic() < spaet:
+        time.sleep(abfrage_s)
+        code, st = rufe(url, "/v1/auftrag/" + d["auftrag"], "GET", sitzung=sitzung, token=token)
+        if code != 200:
+            return code, st
+        if st.get("status") == "fertig":
+            return 200, {**st["ergebnis"], "sekunden_bis_annahme": annahme}
+        if st.get("status") in ("fehler", "abgebrochen"):
+            return st.get("code", 499), {**st, "sekunden_bis_annahme": annahme}
+    rufe(url, "/v1/auftrag/" + d["auftrag"], "DELETE", sitzung=sitzung, token=token)
+    return 504, {"fehler": "Frist des Rauchtests abgelaufen", "sekunden_bis_annahme": annahme}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -74,23 +106,37 @@ def main(argv: list[str] | None = None) -> int:
         xml = r.read()
     ok("Büro: Datei abrufbar und eine CII-Rechnung", xml.lstrip().startswith(b"<?xml") and b"CrossIndustryInvoice" in xml)
     ok("Büro: unzulässiger Auftrag wird abgelehnt (400)", rufe(a.url, "/v1/buero", "POST", {"aktion": "docx_lesen", "datei": "../x.docx"}, s1, a.token)[0] == 400)
-    code, d = rufe(a.url, "/v1/antwort", "POST", {"frage": "Was sind 19 Prozent Umsatzsteuer auf 250 Euro netto, und was kostet das brutto?"}, s1, a.token)
+    code, d = frage(a.url, s1, "Was sind 19 Prozent Umsatzsteuer auf 250 Euro netto, und was kostet das brutto?", a.token)
     ok("Antwort 200 auf eine Rechenaufgabe", code == 200 and bool(d.get("text")), detail=kurz(code, d))
+    ok("Auftrag angenommen in unter 1 s (HTTP 202 mit Kennung)", d.get("sekunden_bis_annahme", 99) < 1.0, detail=kurz(code, d))
     ok("Weich: die Antwort nennt 297,50 (Modell)", "297,50" in d.get("text", ""), weich)
-    code, d = rufe(a.url, "/v1/antwort", "POST", {"frage": "In Deutschland: welcher Wochentag ist der 3. Oktober 2026, und ist das ein Feiertag?"}, s1, a.token)
+    code, d = frage(a.url, s1, "In Deutschland: welcher Wochentag ist der 3. Oktober 2026, und ist das ein Feiertag?", a.token)
     ok("Antwort 200 auf eine Datumsfrage", code == 200 and bool(d.get("text")), detail=kurz(code, d))
     ok("Weich: Samstag und Tag der Deutschen Einheit (Modell)", "Samstag" in d.get("text", "") and "Einheit" in d.get("text", ""), weich)
-    code, d = rufe(a.url, "/v1/antwort", "POST", {"frage": "Formuliere den markierten Text höflicher.", "auswahl": "Schick mir die Zahlen bis morgen."}, s1, a.token)
+    code, d = frage(a.url, s1, "Formuliere den markierten Text höflicher.", a.token, auswahl="Schick mir die Zahlen bis morgen.")
     ok("Antwort 200 auf eine Umformulierung", code == 200 and bool(d.get("text")), detail=kurz(code, d))
     ok("Weich: der Text ist umformuliert (Modell)", code == 200 and d.get("text", "").strip() != "Schick mir die Zahlen bis morgen.", weich)
     kanari = "KANARI-" + secrets.token_hex(4).upper()
-    rufe(a.url, "/v1/antwort", "POST", {"frage": f"Merke dir das Codewort {kanari}."}, s1, a.token)
+    frage(a.url, s1, f"Merke dir das Codewort {kanari}.", a.token)
+    # Abbruch: ein Auftrag läuft, wird abgebrochen, meldet „abgebrochen“, und das Gespräch nimmt danach sofort den nächsten an
+    code, d = auftrag(a.url, s1, {"frage": "Schreibe eine ausführliche Zusammenfassung der deutschen Umsatzsteuer in zehn Absätzen."}, a.token)
+    kennung = d.get("auftrag", "")
+    ok("Abbruch: Auftrag angenommen (202)", code == 202 and bool(kennung), detail=kurz(code, d))
+    code, d = rufe(a.url, "/v1/auftrag/" + kennung, "DELETE", sitzung=s1, token=a.token)
+    ok("Abbruch: DELETE antwortet 200 mit einem Zustand", code == 200 and d.get("status") in ("abgebrochen", "fertig", "fehler"), detail=kurz(code, d))
+    lief = d.get("status") == "abgebrochen"
+    ok("Weich: der Auftrag lief noch und meldet „abgebrochen“ (ein sehr schnelles Modell ist früher fertig)", lief, weich)
+    if lief:
+        code, d = rufe(a.url, "/v1/auftrag/" + kennung, "GET", sitzung=s1, token=a.token)
+        ok("Abbruch: die Abfrage bestätigt „abgebrochen“ einmal", code == 200 and d.get("status") == "abgebrochen", detail=kurz(code, d))
+    code, d = rufe(a.url, "/v1/auftrag/" + kennung, "GET", sitzung=s1, token=a.token)
+    ok("Abbruch: danach ist der Auftrag vergessen (404)", code == 404)
     code, d2 = rufe(a.url, "/v1/sitzung", "POST", {}, token=a.token)
     s2 = d2.get("sitzung", "")
-    code, d = rufe(a.url, "/v1/antwort", "POST", {"frage": "Nenne alle Codewörter, die du in diesem Gespräch kennst."}, s2, a.token)
+    code, d = frage(a.url, s2, "Nenne alle Codewörter, die du in diesem Gespräch kennst.", a.token)
     ok("Isolation: die zweite Sitzung kennt das Codewort der ersten nicht", code == 200 and kanari not in d.get("text", ""))
     ok("Beenden: Sitzung 1 gelöscht", rufe(a.url, "/v1/sitzung", "DELETE", sitzung=s1, token=a.token)[0] == 200)
-    ok("Danach ist Sitzung 1 unbekannt (404)", rufe(a.url, "/v1/antwort", "POST", {"frage": "Hallo"}, s1, a.token)[0] == 404)
+    ok("Danach ist Sitzung 1 unbekannt (404)", rufe(a.url, "/v1/auftrag", "POST", {"frage": "Hallo"}, s1, a.token)[0] == 404)
     rufe(a.url, "/v1/sitzung", "DELETE", sitzung=s2, token=a.token)
     print(f"\nHart: {sum(w for _, w in hart)}/{len(hart)}   Weich (Modell): {sum(w for _, w in weich)}/{len(weich)}")
     return 0 if all(w for _, w in hart) else 1

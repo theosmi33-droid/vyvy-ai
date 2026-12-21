@@ -6,7 +6,11 @@ call always parseable. Scripted is a deterministic stand-in for tests of the eng
 
 from __future__ import annotations
 
+import http.client
+import io
 import json
+import socket
+import threading
 import time
 import urllib.error
 import urllib.parse
@@ -25,6 +29,49 @@ class Completion:
     finish_reason: str = "stop"  # "length" = the text was cut (token limit or end of the context): it must not be shown as if it were complete
     reasoning: str = ""  # what the runtime split off as the model's thinking (`reasoning_content`): never part of an answer, kept only to explain an empty or cut-off text
     tool_calls: list = field(default_factory=list)  # native function calls of the model: [(name, {argument: value})]; empty when it answered with text
+
+
+class Abgebrochen(OSError):
+    """Der Dienst hat die Anfrage an das Modell abgebrochen (die Person, ein verwaister Auftrag, das Ende der Sitzung). Ein OSError, damit der Kern seine Schleife ohne Absturz beendet."""
+
+
+def _post_abbrechbar(url: str, body: bytes, timeout: float, abbruch: threading.Event) -> bytes:
+    """POST an den Modellserver, der sich jederzeit abbrechen lässt: der Abbruch schließt die Verbindung, llama-server sieht das Ende und hört auf zu rechnen (CPU und Slot sind frei)."""
+    if abbruch.is_set():
+        raise Abgebrochen("abgebrochen")
+    u = urllib.parse.urlsplit(url)
+    conn = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=timeout)
+    erg: dict = {}
+    fertig = threading.Event()
+
+    def lauf() -> None:
+        try:
+            conn.request("POST", u.path or "/", body=body, headers={"Content-Type": "application/json"})
+            r = conn.getresponse()
+            daten = r.read()
+            if r.status >= 400:
+                raise urllib.error.HTTPError(url, r.status, r.reason, r.headers, io.BytesIO(daten))
+            erg["daten"] = daten
+        except BaseException as e:  # noqa: BLE001 - an den Aufrufer weitergereicht
+            erg["fehler"] = e
+        finally:
+            fertig.set()
+
+    threading.Thread(target=lauf, daemon=True).start()
+    while not fertig.wait(0.1):
+        if abbruch.is_set():
+            try:
+                if conn.sock is not None:
+                    conn.sock.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            conn.close()
+            raise Abgebrochen("abgebrochen")
+    if abbruch.is_set() and "fehler" in erg:
+        raise Abgebrochen("abgebrochen")
+    if "fehler" in erg:
+        raise erg["fehler"]
+    return erg["daten"]
 
 
 class Chat(Protocol):
@@ -102,7 +149,7 @@ class LlamaServer:
         self.reset_error = ""
         return True
 
-    def complete(self, messages, *, schema=None, max_tokens=300, grammar=None, timeout=None, tools=None, slot: int | None = None, cache: bool = True) -> Completion:
+    def complete(self, messages, *, schema=None, max_tokens=300, grammar=None, timeout=None, tools=None, slot: int | None = None, cache: bool = True, abbruch: threading.Event | None = None) -> Completion:
         body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0, "seed": 1, "cache_prompt": bool(cache), "chat_template_kwargs": self.template_kwargs}
         if slot is not None:
             body["id_slot"] = int(slot)  # the request runs in THIS slot only (a tenant's slot, vyvy_core/slot_broker.py)
@@ -114,8 +161,11 @@ class LlamaServer:
             body["tools"] = tools  # the model's own function calling (the template of the file, `--jinja`)
         req = urllib.request.Request(self.url + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
         t0 = time.time()
-        with urllib.request.urlopen(req, timeout=timeout or self.timeout) as r:  # an enforceable limit: the socket gives up after `timeout` seconds without data
-            doc = json.loads(r.read())
+        if abbruch is not None:  # abortable: the service closes the connection, the server stops computing
+            doc = json.loads(_post_abbrechbar(self.url + "/v1/chat/completions", json.dumps(body).encode(), timeout or self.timeout, abbruch))
+        else:
+            with urllib.request.urlopen(req, timeout=timeout or self.timeout) as r:  # an enforceable limit: the socket gives up after `timeout` seconds without data
+                doc = json.loads(r.read())
         usage = doc.get("usage", {})
         tm = doc.get("timings") if isinstance(doc.get("timings"), dict) else None
         keep = {k: tm[k] for k in ("prompt_n", "prompt_ms", "predicted_n", "predicted_ms", "cache_n") if k in tm and isinstance(tm[k], (int, float))} if tm else None

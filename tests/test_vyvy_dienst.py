@@ -4,6 +4,8 @@ Nachweisstand: Attrappe für das Modell (der Ersatz antwortet mit einem festen S
 
 import json
 import re
+import select
+import socket
 import threading
 import time
 import urllib.error
@@ -22,6 +24,7 @@ class Modell:
     def __init__(self, slots=2, lang_s=1.0):
         self.n, self.lang_s, self.erased, self.anfragen, self.gesund = slots, lang_s, [], [], True
         self.antwort_text = "Das ist die Antwort des Ersatzmodells."
+        self.getrennt = 0
         outer = self
 
         class H(BaseHTTPRequestHandler):
@@ -53,7 +56,12 @@ class Modell:
                     prompt = "\n".join(str(x.get("content", "")) for x in body["messages"])
                     outer.anfragen.append({"slot": body.get("id_slot"), "cache": body.get("cache_prompt"), "tools": bool(body.get("tools"))})
                     if "LANG" in prompt:
-                        time.sleep(outer.lang_s)
+                        ende = time.time() + outer.lang_s
+                        while time.time() < ende:  # wie llama-server: merkt, wenn der Client die Verbindung schließt, und hört auf zu rechnen
+                            bereit, _, _ = select.select([self.connection], [], [], 0.05)
+                            if bereit and self.connection.recv(1, socket.MSG_PEEK) == b"":
+                                outer.getrennt += 1
+                                return
                     text = json.dumps({"aktion": "antwort", "args": [], "art": "wissen", "text": outer.antwort_text})
                     return self._send(200, {"choices": [{"message": {"content": text}, "finish_reason": "stop"}], "usage": {"completion_tokens": 5, "prompt_tokens": len(prompt)}})
                 self._send(404, {})
