@@ -11,6 +11,8 @@ ARG LLAMA_COMMIT=8387d233a5c1024f236c53ce6d9dea8087deb535
 
 FROM ubuntu:24.04 AS bau
 ARG LLAMA_COMMIT
+# Auf einem fremden Rechner (arm64-Mac, der amd64 nachbildet) stürzt der Compiler bei voller Parallelität ab (Messung 21.12.2026: „internal compiler error: Segmentation fault“ in cc1plus bei -j8): dort --build-arg BAU_JOBS=2
+ARG BAU_JOBS
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends git cmake ninja-build build-essential ca-certificates && apt-get clean
 WORKDIR /src
 RUN git init -q . && git remote add origin https://github.com/ggml-org/llama.cpp \
@@ -18,7 +20,7 @@ RUN git init -q . && git remote add origin https://github.com/ggml-org/llama.cpp
  && test "$(git rev-parse HEAD)" = "${LLAMA_COMMIT}"
 RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON \
     -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
- && cmake --build build -j"$(nproc)" --target llama-server
+ && cmake --build build -j"${BAU_JOBS:-$(nproc)}" --target llama-server
 
 FROM ubuntu:24.04 AS dienst
 # tesseract-ocr und tesseract-ocr-deu (Apache-2.0): lokale Systemvoraussetzung der Texterkennung für PDF-Seiten ohne Textschicht (vyvy_core/buerodatei.py), ohne Netz zur Laufzeit
@@ -67,3 +69,7 @@ COPY tools/ocr_nachweis /app/tools/ocr_nachweis
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 USER vyvy
 ENTRYPOINT ["/opt/venv/bin/python", "tools/ocr_nachweis/lauf.py"]
+
+# Die letzte Stufe ist die Auslieferung: ein Bau ohne --target (docker build -f tools/service/Dockerfile -t vyvy-dienst .) liefert den Dienst, nicht die Prüf- oder Nachweisstufe.
+# Für Büro-Mini-PCs und KMU-Server (Intel/AMD): --platform linux/amd64; die Flags des Servers (AVX2, FMA, F16C, ohne -march=native) sind für diese Architektur gesetzt, das Abbild ist auf arm64 ebenso baubar.
+FROM dienst AS auslieferung

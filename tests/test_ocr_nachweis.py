@@ -51,3 +51,20 @@ def test_die_einrichtung_im_codespace_holt_tesseract_nur_wenn_es_fehlt_und_schei
     monkeypatch.setattr(live.shutil, "which", lambda n: "/usr/bin/tesseract")
     monkeypatch.setattr(live, "_hat_sprachdaten", lambda: True)
     assert live.ocr_einrichten() is True and not aufrufe
+
+
+def test_ein_bau_ohne_target_liefert_den_dienst_und_nicht_die_pruef_oder_nachweisstufe():
+    """Die letzte Stufe zählt: `docker build -t vyvy-dienst .` (Kopf des Dockerfiles, Arbeitsablauf service-check) baut sonst die Nachweisstufe als „Dienst“."""
+    stufen = re.findall(r"^FROM\s+(\S+)(?:\s+AS\s+(\S+))?", DOCKERFILE, flags=re.M)
+    assert stufen[-1][0] == "dienst", stufen
+
+
+def test_der_serverbau_ist_fuer_intel_und_amd_gesetzt_ohne_rechnerspezifische_flags():
+    bau = _stufe("bau")
+    assert "-DGGML_NATIVE=OFF" in bau and "-DGGML_AVX2=ON" in bau and "-DGGML_FMA=ON" in bau and "-march=native" not in bau
+    assert "--platform linux/amd64" in DOCKERFILE  # der Weg für Büro-Mini-PCs steht im Dockerfile
+
+
+def test_die_nachweisstufe_hat_dieselben_systempakete_wie_der_dienst():
+    paket = r"apt-get install[^\n]*\btesseract-ocr\b[^\n]*\btesseract-ocr-deu\b"
+    assert re.search(paket, _stufe("dienst")) and re.search(paket, _stufe("ocr_nachweis"))
