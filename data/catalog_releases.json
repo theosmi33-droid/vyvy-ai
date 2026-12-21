@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "fetched": "2026-12-19T22:45:48Z",
+ "fetched": "2026-12-21T09:37:35Z",
  "source": "GitHub releases of this repository and the Hugging Face API at the pinned revisions (public)",
  "base_files": {
   "qwen2.5-1.5b-instruct-q8_0.gguf": {
@@ -523,6 +523,40 @@
    "platform": "Darwin arm64",
    "machine": "Apple M1 (Virtual)",
    "threads": 3,
+   "run": "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50768262065",
+   "measured_at": "2026-12-21T09:17:42Z",
+   "data": "data/holdout_blind_v1.json",
+   "gguf": "qwen2.5-1.5b-instruct-q8_0",
+   "adapter": null,
+   "n": 90,
+   "intent_correct": 60,
+   "decision_ms_median": 1250,
+   "decision_ms_p95": 2944,
+   "load_s": 13.4,
+   "first_decision_s": 19.81,
+   "peak_memory_mb": 2077.4
+  },
+  {
+   "platform": "Darwin arm64",
+   "machine": "Apple M1 (Virtual)",
+   "threads": 3,
+   "run": "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50768262065",
+   "measured_at": "2026-12-21T09:17:42Z",
+   "data": "data/holdout_blind_v1.json",
+   "gguf": "qwen2.5-7b-instruct-q4_k_m",
+   "adapter": null,
+   "n": 90,
+   "intent_correct": 77,
+   "decision_ms_median": 3928,
+   "decision_ms_p95": 9681,
+   "load_s": 9.23,
+   "first_decision_s": 76.91,
+   "peak_memory_mb": 4592.4
+  },
+  {
+   "platform": "Darwin arm64",
+   "machine": "Apple M1 (Virtual)",
+   "threads": 3,
    "run": "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50548780733",
    "measured_at": "2026-12-19T22:36:42Z",
    "data": "data/holdout_blind_v1.json",
@@ -586,40 +620,6 @@
    "load_s": 8.66,
    "first_decision_s": 54.07,
    "peak_memory_mb": 4626.3
-  },
-  {
-   "platform": "Darwin arm64",
-   "machine": "Apple M1 (Virtual)",
-   "threads": 3,
-   "run": "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50042489926",
-   "measured_at": "2026-12-17T11:29:32Z",
-   "data": "data/holdout_blind_v1.json",
-   "gguf": "qwen2.5-1.5b-instruct-q8_0",
-   "adapter": null,
-   "n": 90,
-   "intent_correct": 60,
-   "decision_ms_median": 1150,
-   "decision_ms_p95": 2006,
-   "load_s": 11.64,
-   "first_decision_s": 17.54,
-   "peak_memory_mb": 2098.6
-  },
-  {
-   "platform": "Darwin arm64",
-   "machine": "Apple M1 (Virtual)",
-   "threads": 3,
-   "run": "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50042489926",
-   "measured_at": "2026-12-17T11:29:32Z",
-   "data": "data/holdout_blind_v1.json",
-   "gguf": "qwen2.5-7b-instruct-q4_k_m",
-   "adapter": null,
-   "n": 90,
-   "intent_correct": 77,
-   "decision_ms_median": 3893,
-   "decision_ms_p95": 9519,
-   "load_s": 8.63,
-   "first_decision_s": 66.17,
-   "peak_memory_mb": 4579.1
   }
  ]
 }

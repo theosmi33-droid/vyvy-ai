@@ -121,7 +121,7 @@
   "rejected": "decided against",
   "planned": "listed only, never selectable"
  },
- "snapshot_fetched": "2026-12-19T22:45:48Z",
+ "snapshot_fetched": "2026-12-21T09:37:35Z",
  "base_measurements": {
   "Vyvy AI 4GB": [
    {
@@ -137,21 +137,21 @@
     "n_runs": 3,
     "basis": "median over the newest 3 runs",
     "runs": [
+     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50768262065",
      "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50548780733",
-     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50546622211",
-     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50042489926"
+     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50546622211"
     ],
     "measured_at": [
+     "2026-12-21T09:17:42Z",
      "2026-12-19T22:36:42Z",
-     "2026-12-19T22:15:21Z",
-     "2026-12-17T11:29:32Z"
+     "2026-12-19T22:15:21Z"
     ],
     "intent_correct": 60,
     "decision_ms_median": 957,
     "decision_ms_p95": 1858,
     "load_s": 11.08,
     "first_decision_s": 16.63,
-    "peak_memory_mb": 2098.6,
+    "peak_memory_mb": 2077.8,
     "spread": {
      "intent_correct": [
       60,
@@ -159,22 +159,22 @@
      ],
      "decision_ms_median": [
       704,
-      1150
+      1250
      ],
      "decision_ms_p95": [
       1666,
-      2006
+      2944
      ],
      "load_s": [
       9.01,
-      11.64
+      13.4
      ],
      "first_decision_s": [
       13.46,
-      17.54
+      19.81
      ],
      "peak_memory_mb": [
-      2077.8,
+      2077.4,
       2099.1
      ]
     },
@@ -252,19 +252,19 @@
     "n_runs": 3,
     "basis": "median over the newest 3 runs",
     "runs": [
+     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50768262065",
      "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50548780733",
-     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50546622211",
-     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50042489926"
+     "https://github.com/theosmi33-droid/vyvy-ai/actions/runs/50546622211"
     ],
     "measured_at": [
+     "2026-12-21T09:17:42Z",
      "2026-12-19T22:36:42Z",
-     "2026-12-19T22:15:21Z",
-     "2026-12-17T11:29:32Z"
+     "2026-12-19T22:15:21Z"
     ],
     "intent_correct": 77,
     "decision_ms_median": 3358,
     "decision_ms_p95": 6842,
-    "load_s": 8.63,
+    "load_s": 8.66,
     "first_decision_s": 54.07,
     "peak_memory_mb": 4626.3,
     "spread": {
@@ -274,22 +274,22 @@
      ],
      "decision_ms_median": [
       2543,
-      3893
+      3928
      ],
      "decision_ms_p95": [
       4477,
-      9519
+      9681
      ],
      "load_s": [
       7.31,
-      8.66
+      9.23
      ],
      "first_decision_s": [
       45.46,
-      66.17
+      76.91
      ],
      "peak_memory_mb": [
-      4579.1,
+      4592.4,
       4668.2
      ]
     },
