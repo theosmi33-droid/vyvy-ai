@@ -182,43 +182,17 @@ def _vorkommen(satz: str, betrag: Decimal) -> list[re.Match]:
     return [m for f in sorted(formen(betrag), key=len, reverse=True) for m in re.finditer(rf"(?<![\d.,]){re.escape(f)}(?![\d]|,\d)", satz)]
 
 
-def repariere(text: str, werte: dict[str, Wert]) -> tuple[str, list[str]]:
-    """Ein durch eine Korrektur ersetzter Betrag, der als aktueller Wert im Satz steht („der Gesamtbetrag beträgt 595,00“), wird vom Programm durch den geltenden Betrag derselben Bedeutung ersetzt
-    (vorher_gesamt_brutto → gesamt_brutto). Als früherer Wert gekennzeichnet („vorher“, „statt“, „ersetzt“) bleibt er stehen. Die frühere Mahnung an das Modell rettete in der Messung 0 von 4 Fällen."""
-    getauscht: list[str] = []
-    teile = re.split(r"((?<=[.!?])(?<!\d\.)\s+|\n+)", text)
-    for i in range(0, len(teile), 2):
-        satz = teile[i]
-        if _FRUEHER.search(satz):
-            continue
-        for w in werte.values():
-            aktuell = werte.get(w.schluessel.removeprefix("vorher_"))
-            if w.gilt or aktuell is None or not aktuell.gilt or aktuell.betrag == w.betrag:
-                continue
-            for m in sorted(_vorkommen(satz, w.betrag), key=lambda x: -x.start()):
-                satz = satz[:m.start()] + zeige(aktuell.betrag) + satz[m.end():]
-                getauscht.append(f"{zeige(w.betrag)} → {zeige(aktuell.betrag)}")
-        teile[i] = satz
-    return "".join(teile), getauscht
-
-
-_BETRAG_NENNEN = re.compile(r"(?i)\b(?:rechnungsbetrag|gesamtbetrag|endbetrag|gesamtsumme|betrag|summe)\b")
-_TEXT_SCHREIBEN = re.compile(r"(?i)\b(?:schreib\w*|verfass\w*|formulier\w*|entwirf|entwerf\w*)\b[^.?!]{0,60}\b(?:mail|e-mail|nachricht|brief|antwort|text)\b")
-
-
 def pruefen(text: str, werte: dict[str, Wert], lauf) -> list[str]:
-    """Der fertige Text gegen die Werte: Bedeutung im Satz, Währung; und: soll ein Text den Betrag nennen, steht ein geltender Betrag darin."""
+    """Der fertige Text gegen die Werte: ersetzter Betrag als aktueller, Bedeutung im Satz, Währung."""
     if not werte:
         return []
     probleme = []
-    anfrage = getattr(lauf, "anfrage", "") or ""
-    gelten = [w for w in werte.values() if w.gilt]
-    if gelten and _TEXT_SCHREIBEN.search(anfrage) and _BETRAG_NENNEN.search(anfrage) and not any(_vorkommen(satz, w.betrag) for satz in _saetze(text) for w in gelten):
-        wunsch = "gesamt_netto" if re.search(r"(?i)\bnetto\b", anfrage) and not re.search(r"(?i)\bbrutto\b", anfrage) else "gesamt_brutto"
-        probleme.append(f"Der Text nennt den geltenden Betrag nicht, den die Anfrage verlangt: schreibe {{{wunsch}}} hinein; das Programm setzt die Zahl ein")
+    aktuell = {zeige(w.betrag) for w in werte.values() if w.gilt}
     for satz in _saetze(text):
         for w in werte.values():
             for m in _vorkommen(satz, w.betrag):
+                if not w.gilt and zeige(w.betrag) not in aktuell and not _FRUEHER.search(satz):
+                    probleme.append(f"Der Betrag {zeige(w.betrag)} ist durch die Korrektur ersetzt: nenne ihn nur als früheren Wert („{satz[:60]}“)")
                 if w.gilt and w.bedeutung in _BEDEUTUNG_WORT:
                     gegenteil = "netto" if w.bedeutung == "brutto" else "brutto"
                     nah = nahe_bedeutung(satz, m)

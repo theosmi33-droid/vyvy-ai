@@ -80,32 +80,11 @@ def test_nach_einer_korrektur_gilt_der_neue_betrag_und_der_alte_ist_ersetzt():
     assert w["vorher_gesamt_brutto"].betrag == Decimal("595.00") and not w["vorher_gesamt_brutto"].gilt and w["vorher_gesamt_netto"].betrag == Decimal("500.00")
 
 
-def test_ein_ersetzter_betrag_wird_vom_programm_durch_den_geltenden_ersetzt_statt_das_modell_zu_mahnen():
-    """Der Haken „Betrag durch Korrektur ersetzt“ rettete in der Messung (Version 3 und 4) 0 von 4 Fällen und blockierte sie: das Modell setzte den Betrag auch nach der Mahnung nicht richtig. Jetzt setzt das Programm ein."""
+def test_ein_ersetzter_betrag_darf_nur_als_frueherer_wert_stehen():
     w = G.ableiten(_nach_korrektur())
-    text, ersetzt = G.repariere("Der Gesamtbetrag beträgt 595,00 Euro brutto. Netto sind es 500,00 Euro.", w)
-    assert text == "Der Gesamtbetrag beträgt 446,25 Euro brutto. Netto sind es 375,00 Euro." and len(ersetzt) == 2
-    assert G.pruefen(text, w, None) == [] and G.pruefen("Der Gesamtbetrag beträgt 595,00 Euro brutto.", w, None) == []  # die Mahnung gibt es nicht mehr
-    frueher = "Der Gesamtbetrag beträgt 446,25 Euro brutto (vorher 595,00 Euro)."
-    assert G.repariere(frueher, w) == (frueher, [])  # als früherer Wert gekennzeichnet bleibt er stehen
-
-
-def test_der_ersetzte_betrag_in_der_antwort_kostet_keine_korrekturrunde():
-    chat = skript({"aktion": "antwort", "text": "Sehr geehrter Herr Meier,\n\nder Gesamtbetrag brutto beträgt 518,88 Franken.\n\nMit freundlichen Grüßen\n[Name]"})
-    r = K.loese(chat, "Schreib Herrn Meier eine kurze Mail zum Angebot.", HEUTE, verlauf=_verlauf_chf())
-    assert r["status"] == "answered" and "432,40" in r["text"] and "518,88" not in r["text"] and len(chat.gesehen) == 1, r
-
-
-def test_eine_mail_die_den_rechnungsbetrag_nennen_soll_muss_einen_geltenden_betrag_tragen():
-    ohne = "Sehr geehrter Herr Meier,\n\nich melde mich zum Angebot.\n\nMit freundlichen Grüßen\n[Name]"
-    mit = "Sehr geehrter Herr Meier,\n\nder Gesamtbetrag brutto beträgt {gesamt_brutto} Franken.\n\nMit freundlichen Grüßen\n[Name]"
-    chat = skript({"aktion": "antwort", "text": ohne}, {"aktion": "antwort", "text": mit})
-    r = K.loese(chat, "Schreib Herrn Meier eine kurze Mail, die den Rechnungsbetrag nennt.", HEUTE, verlauf=_verlauf_chf())
-    assert r["status"] == "answered" and "432,40 Franken" in r["text"], r
-    assert any("{gesamt_brutto}" in m and "nennt den geltenden Betrag nicht" in m for m in chat.gesehen[1])
-    chat = skript(*[{"aktion": "antwort", "text": ohne}] * 4)  # eine Mail ohne Betragswunsch: dieser Haken schweigt (andere Haken dürfen sprechen)
-    K.loese(chat, "Schreib Herrn Meier eine kurze Mail zum Angebot.", HEUTE, verlauf=_verlauf_chf())
-    assert not any("nennt den geltenden Betrag nicht" in m for gesehen in chat.gesehen for m in gesehen)
+    schlecht = G.pruefen("Der Gesamtbetrag beträgt 595,00 Euro brutto.", w, None)
+    assert schlecht and "ersetzt" in schlecht[0]
+    assert G.pruefen("Der Gesamtbetrag beträgt 446,25 Euro brutto (vorher 595,00 Euro).", w, None) == []
 
 
 def test_die_bedeutung_haengt_am_betrag_nicht_am_ganzen_satz():
