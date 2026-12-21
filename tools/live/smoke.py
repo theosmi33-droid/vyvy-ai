@@ -17,11 +17,14 @@ import urllib.error
 import urllib.request
 
 
+FRIST_S = 300  # je Aufruf; auf einem Rechner ohne GPU braucht eine Antwort des 9B mehrere Minuten (--frist)
+
+
 def rufe(url: str, pfad: str, methode: str = "GET", doc: dict | None = None, sitzung: str = "", token: str = "") -> tuple[int, dict]:
     kopf = {"Content-Type": "application/json", **({"X-Vyvy-Sitzung": sitzung} if sitzung else {}), **({"Authorization": f"Bearer {token}"} if token else {})}
     req = urllib.request.Request(url.rstrip("/") + pfad, data=json.dumps(doc).encode() if doc is not None else None, method=methode, headers=kopf)
     try:
-        with urllib.request.urlopen(req, timeout=300) as r:
+        with urllib.request.urlopen(req, timeout=FRIST_S) as r:
             return r.status, json.loads(r.read() or b"{}")
     except urllib.error.HTTPError as e:
         raw = e.read()
@@ -32,10 +35,13 @@ def rufe(url: str, pfad: str, methode: str = "GET", doc: dict | None = None, sit
 
 
 def main(argv: list[str] | None = None) -> int:
+    global FRIST_S
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("url", nargs="?", default="http://127.0.0.1:8000")
     ap.add_argument("--token", default="")
+    ap.add_argument("--frist", type=int, default=FRIST_S, help="Sekunden je Aufruf (Standard 300; ohne GPU mit dem 9B eher 1800)")
     a = ap.parse_args(argv)
+    FRIST_S = a.frist
     hart: list[tuple[str, bool]] = []
     weich: list[tuple[str, bool]] = []
 

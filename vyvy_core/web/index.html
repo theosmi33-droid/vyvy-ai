@@ -129,7 +129,7 @@ document.getElementById("datei").addEventListener("change", async (ev) => {
     }
     status.textContent = angenommen === 0 ? "" : angenommen === 1 ? "Eine Datei ist im Gespräch." : angenommen + " Dateien sind im Gespräch.";
     await dateiliste();
-  } catch (e) { eintrag("fehler", String(e.message || e)); }
+  } catch (e) { eintrag("fehler", "Keine Verbindung zum Dienst. Bitte die Seite neu laden und die Dateien noch einmal hochladen."); }
   ev.target.value = "";
 });
 async function frageSenden(ev) {
@@ -142,8 +142,9 @@ async function frageSenden(ev) {
     if (!sitzung) await neueSitzung();
     let r = await fetch("/v1/antwort", { method: "POST", headers: kopf(), body: JSON.stringify({ frage, auswahl: document.getElementById("auswahl").value }) });
     if (r.status === 404) { await neueSitzung(); r = await fetch("/v1/antwort", { method: "POST", headers: kopf(), body: JSON.stringify({ frage, auswahl: document.getElementById("auswahl").value }) }); }
-    const d = await r.json();
-    if (!r.ok) { eintrag("fehler", d.fehler || "Der Dienst hat nicht geantwortet."); }
+    const d = await r.json().catch(() => null);
+    if (d === null) { eintrag("fehler", "Die Antwort ist nicht angekommen: die Verbindung wurde unterbrochen, bevor der Dienst fertig war. Ihre Dateien sind noch da. Bitte noch einmal senden, bei langen Aufgaben mit einer kürzeren Frage."); }
+    else if (!r.ok) { eintrag("fehler", d.fehler || "Der Dienst hat nicht geantwortet."); }
     else {
       const li = eintrag("antwort", d.text, d.sekunden + " s");
       for (const f of d.dateien || []) { const a = document.createElement("a"); a.className = "datei"; a.href = "#"; a.textContent = f.name; li.appendChild(document.createElement("br")); li.appendChild(a); datei(f.name, a); }
@@ -151,7 +152,7 @@ async function frageSenden(ev) {
       await dateiliste();
     }
     status.textContent = "";
-  } catch (e) { eintrag("fehler", String(e.message || e)); status.textContent = ""; }
+  } catch (e) { eintrag("fehler", "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); status.textContent = ""; }
   senden.disabled = false;
 }
 document.getElementById("formular").addEventListener("submit", frageSenden);

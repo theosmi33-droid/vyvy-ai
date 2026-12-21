@@ -151,6 +151,13 @@ def test_die_oberflaeche_nimmt_mehrere_dateien_und_zeigt_die_hinweise_der_texter
     assert "hinweise" in html, "die Oberfläche zeigt die Hinweise der Antwort auf das Hochladen"
 
 
+def test_die_oberflaeche_zeigt_bei_abgebrochener_verbindung_einen_satz_und_keinen_technischen_text():
+    """Browserlauf 21.12.2026 (Codespace, Port-Weiterleitung): eine Antwort nach 212 s kam leer an, die Seite zeigte „Failed to execute 'json' on 'Response': Unexpected end of JSON input“."""
+    html = (ROOT / "vyvy_core" / "web" / "index.html").read_text(encoding="utf-8")
+    assert "e.message" not in html, "technischer Fehlertext der Laufzeit darf nie bei der Person ankommen"
+    assert "await r.json().catch(() => null)" in html and "Die Antwort ist nicht angekommen" in html and "Keine Verbindung zum Dienst" in html
+
+
 def test_eine_mit_kennwort_verschluesselte_office_datei_wird_als_solche_erkannt(dienst):
     _, url, _ = dienst
     s = sitzung(url)
