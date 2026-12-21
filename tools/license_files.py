@@ -29,14 +29,12 @@ Modification: the adapter was trained by Vyvy AI with low-rank adaptation (LoRA)
 on synthetic German office questions. It contains no weights of the base model;
 it is applied on top of the unchanged base model at run time.
 
-The adapter itself is licensed under the PolyForm Noncommercial License 1.0.0
-<https://polyformproject.org/licenses/noncommercial/1.0.0>: free for noncommercial
-purposes; commercial use needs a separate written agreement with the copyright
-holder. The Apache License 2.0 allows other terms for modifications as long as the
+The adapter itself is licensed under the GNU Affero General Public License, version
+3 only (AGPL-3.0-only); its license text is included as LICENSE.txt. A separate
+commercial license is available from the copyright holder on request. The Apache License 2.0 allows other terms for modifications as long as the
 base model's license text and notices go with them (section 4), as they do here.
 
-Required Notice: Copyright (c) 2026 Vyvy AI (https://github.com/theosmi33-droid/vyvy-ai)
-Required Notice: Commercial use needs a separate written agreement with the copyright holder.
+Copyright (c) 2026 Vyvy AI (https://github.com/theosmi33-droid/vyvy-ai)
 """
 
 
@@ -57,11 +55,13 @@ def write(folder: Path, download=None) -> list[Path]:
     notice = folder / "NOTICE.txt"
     notice.write_text(NOTICE.format(name=manifest.get("adapter") or manifest["name"], base=base,
                                     revision=revision), encoding="utf-8")
-    return [lic, notice]
+    own = folder / "LICENSE.txt"
+    shutil.copyfile(ROOT / "LICENSE", own)
+    return [lic, notice, own]
 
 
 def main(argv: list[str] | None = None) -> int:
-    p = argparse.ArgumentParser(description="Write LICENSE-base-model.txt and NOTICE.txt for an adapter")
+    p = argparse.ArgumentParser(description="Write LICENSE-base-model.txt, NOTICE.txt and LICENSE.txt for an adapter")
     p.add_argument("folder", type=Path, help="folder with manifest.json")
     args = p.parse_args(argv)
     for f in write(args.folder):

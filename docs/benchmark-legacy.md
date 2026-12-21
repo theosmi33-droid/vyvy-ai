@@ -321,16 +321,15 @@ repository. Each model keeps its own license (see its Hugging Face page).
 
 ## License
 
-Vyvy AI is source-available, not open source in the sense of the Open Source
-Initiative. Under the PolyForm Noncommercial License 1.0.0 in LICENSE you may
-read, use, change and share the code, the data and the adapters free of charge
-for noncommercial purposes, as long as LICENSE and its `Required Notice:` lines
-go with every copy. Commercial use needs a separate written agreement with the
-copyright holder. The base models and packages keep their own licenses, and the
-copyright holder reserves text and data mining for machine learning; see NOTICE.
+Vyvy AI is free software under the GNU Affero General Public License, version 3
+only (AGPL-3.0-only, see LICENSE); until 21.12.2026 it was published under the
+PolyForm Noncommercial License 1.0.0. A separate commercial license for closed
+adaptations is available from the copyright holder on request. The base models
+and packages keep their own licenses, and the copyright holder reserves text and
+data mining for machine learning; see NOTICE.
 
 Adapters released up to and including `vyvy-1.5b-da8577af3` (11.11.2026), the
 current default `vyvy-1.5b-d1e100e8d` among them, were published under the Apache
 License 2.0, as their NOTICE.txt says; that grant stays valid for those files.
-Adapters released after it are licensed under the PolyForm Noncommercial License
-1.0.0, with the base model's Apache license text and notices included.
+Adapters released after it and before 21.12.2026 are licensed under the PolyForm
+Noncommercial License 1.0.0, later ones under AGPL-3.0-only, each with the base model's Apache license text and notices included.

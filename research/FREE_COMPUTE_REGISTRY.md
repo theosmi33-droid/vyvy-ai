@@ -2,7 +2,7 @@
 
 Stand der Verifizierung: 2026-12-09. Quelle der Daten: `research/free_compute_registry.json` (diese Datei wird daraus erzeugt: `python tools/free_compute/registry.py render`). Regeln und Grenzen: `research/ZERO_COST_POLICY.md`.
 
-Maschinenlesbare Quelle des Verzeichnisses kostenloser Rechenressourcen; research/FREE_COMPUTE_REGISTRY.md wird daraus erzeugt (python tools/free_compute/registry.py render). Ein Anbieter wird nur genutzt, wenn billing_required und credit_card_required beide false sind (nicht null), verified_on gesetzt ist und status 'verfuegbar' lautet (tools/free_compute/cost_guard.py). Belegstufe: O = offizielle Seite oder Dokumentation gelesen, S = nur Suchauszug oder Drittquelle, nichts anderes zählt als belegt. Die Seiten wurden über ein Zusammenfassungswerkzeug gelesen, Zahlen wörtlich übernommen; Einzelwerte, die Entscheidungen tragen, sind vor der Nutzung im Browser gegenzuprüfen. Eigene Lizenz des Repositorys: PolyForm Noncommercial 1.0.0 (keine OSI/FSF-freie Lizenz): Programme, die ein freies/Open-Source-Projekt verlangen, stehen dem Gesamtprojekt NICHT offen.
+Maschinenlesbare Quelle des Verzeichnisses kostenloser Rechenressourcen; research/FREE_COMPUTE_REGISTRY.md wird daraus erzeugt (python tools/free_compute/registry.py render). Ein Anbieter wird nur genutzt, wenn billing_required und credit_card_required beide false sind (nicht null), verified_on gesetzt ist und status 'verfuegbar' lautet (tools/free_compute/cost_guard.py). Belegstufe: O = offizielle Seite oder Dokumentation gelesen, S = nur Suchauszug oder Drittquelle, nichts anderes zählt als belegt. Die Seiten wurden über ein Zusammenfassungswerkzeug gelesen, Zahlen wörtlich übernommen; Einzelwerte, die Entscheidungen tragen, sind vor der Nutzung im Browser gegenzuprüfen. Eigene Lizenz des Repositorys: seit 21.12.2026 AGPL-3.0-only (von OSI und FSF anerkannt), vorher PolyForm Noncommercial 1.0.0. Ob ein Programm für freie/Open-Source-Projekte das Gesamtprojekt annimmt, ist seither nicht neu geprüft; keine Bewerbung ohne Entscheidung des Eigentümers.
 
 ## Übersicht
 
@@ -99,7 +99,7 @@ Maschinenlesbare Quelle des Verzeichnisses kostenloser Rechenressourcen; researc
 - Automatisierung (CLI/API): API und CLI
 - Persistenz: Caches, Artefakte
 - Netzwerkzugang: Internet
-- Nutzungsbeschränkungen: Auf dem Free Plan stoppen Jobs bei erschöpften Credits (Dokumentation), Open-Source-Builds laufen weiter. Konto und Projektverbindung legt der Eigentümer an. Die 400.000 Credits gelten für ein Open-Source-Projekt: dieses Repository steht unter PolyForm Noncommercial und ist keines.
+- Nutzungsbeschränkungen: Auf dem Free Plan stoppen Jobs bei erschöpften Credits (Dokumentation), Open-Source-Builds laufen weiter. Konto und Projektverbindung legt der Eigentümer an. Die 400.000 Credits gelten für ein Open-Source-Projekt: dieses Repository steht seit 21.12.2026 unter AGPL-3.0-only; die Berechtigung ist seither nicht neu geprüft.
 - Berechtigung unseres Projekts: Free Plan ja (nach Anmeldung); Open-Source-Credits nein, solange kein frei lizenziertes Teilprojekt veröffentlicht ist
 - Quellen: https://circleci.com/pricing/; https://circleci.com/docs/guides/plans-pricing/credits/; https://circleci.com/docs/reference/configuration-reference/
 
@@ -118,7 +118,7 @@ Maschinenlesbare Quelle des Verzeichnisses kostenloser Rechenressourcen; researc
 - Persistenz: Home-Verzeichnis
 - Netzwerkzugang: SSH
 - Nutzungsbeschränkungen: Geteilte Maschinen, Messwerte schwanken; ausgelastete Maschinen meiden; Wiki mit den Nutzungsregeln war nicht lesbar.
-- Berechtigung unseres Projekts: nein als Gesamtprojekt ('free software developers'; GPL, BSD, MIT): PolyForm Noncommercial ist keine freie Lizenz; ein Beitrag zu llama.cpp (MIT) über einen eigenen Antrag ist denkbar, Entscheidung des Eigentümers
+- Berechtigung unseres Projekts: nicht neu geprüft seit dem Wechsel auf AGPL-3.0-only am 21.12.2026 ('free software developers'; GPL, BSD, MIT); ein Beitrag zu llama.cpp (MIT) über einen eigenen Antrag ist denkbar, Entscheidung des Eigentümers
 - Quellen: https://portal.cfarm.net/; https://portal.cfarm.net/machines/list/
 
 ## <a id="github-codespaces"></a>GitHub Codespaces (Free-Plan)

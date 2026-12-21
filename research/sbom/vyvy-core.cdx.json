@@ -377,6 +377,13 @@
  "metadata": {
   "component": {
    "bom-ref": "vyvy-core",
+   "licenses": [
+    {
+     "license": {
+      "id": "AGPL-3.0-only"
+     }
+    }
+   ],
    "name": "vyvy-core",
    "type": "application"
   },
@@ -387,7 +394,7 @@
    }
   ]
  },
- "serialNumber": "urn:uuid:a8ff7d5f-9bd8-5c5a-a317-6e7cc1cee889",
+ "serialNumber": "urn:uuid:1d8d9d4e-688a-54c1-aab8-2613c821b96c",
  "specVersion": "1.5",
  "version": 1
 }

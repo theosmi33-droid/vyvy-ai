@@ -1,5 +1,6 @@
 """Lizenzfilter (LI-03): jede festgelegte Bibliothek hat eine erlaubte Lizenz (MIT, Apache-2.0, BSD, PSF-2.0 seit der Freigabe des Eigentümers vom 20.12.2026), keine (A/L)GPL, keine MPL, und NOTICE nennt jede mit Lizenz."""
 
+import hashlib
 import re
 import sys
 from pathlib import Path
@@ -38,9 +39,31 @@ def test_notice_nennt_die_regelbibliotheken_mit_ihrer_lizenz():
         assert lizenz.split(" ")[0] in m.group(1), (name, m.group(1))
 
 
-def test_die_eigene_lizenz_ist_noncommercial_und_nennt_den_weg_zur_kommerziellen_nutzung():
-    text = (ROOT / "LICENSE").read_text(encoding="utf-8")
-    assert "PolyForm Noncommercial License 1.0.0" in text and "Commercial use needs a separate written agreement" in text
+AGPL_SHA256 = "0d96a4ff68ad6d4b6f1f30f713b18d5184912ba8dd389f86aa7710db079abcb0"  # https://www.gnu.org/licenses/agpl-3.0.txt, abgerufen am 21.12.2026
+
+
+def test_die_eigene_lizenz_ist_der_unveraenderte_agpl_text():
+    """Eigentümer 21.12.2026: AGPL-3.0-only für die eigenen Dateien, kommerzielle Lizenz auf Anfrage, fremde Beiträge erst mit CLA. Der Filter oben gilt weiter nur für Drittpakete."""
+    assert hashlib.sha256((ROOT / "LICENSE").read_bytes()).hexdigest() == AGPL_SHA256
+    notice, readme, beitraege = ((ROOT / n).read_text(encoding="utf-8") for n in ("NOTICE", "README.md", "CONTRIBUTING.md"))
+    assert "SPDX-License-Identifier: AGPL-3.0-only" in notice and "version 3 only" in notice
+    assert "`AGPL-3.0-only`" in readme and "Kommerzielle Lizenz auf Anfrage" in readme and "(CLA)" in readme
+    assert "(CLA)" in beitraege and "AGPL-3.0-only" in beitraege
+    assert sbom.build()["metadata"]["component"]["licenses"] == [{"license": {"id": "AGPL-3.0-only"}}]
+
+
+def test_notice_nennt_jedes_festgelegte_paket_die_modelle_und_die_programme():
+    notice = " ".join((ROOT / "NOTICE").read_text(encoding="utf-8").split())
+    for name, version in sbom._requirements():
+        assert f"{name} {version}" in notice, f"{name} {version} fehlt in NOTICE"
+    for pflicht in ("Qwen3.5-9B and Qwen3.5-4B", "Copyright 2026 Alibaba Cloud, Apache License 2.0", "The ggml authors, MIT License", "The program tesseract (Apache-2.0)"):
+        assert pflicht in notice, pflicht
+
+
+def test_das_dienstabbild_traegt_die_lizenztexte():
+    docker = (ROOT / "tools" / "service" / "Dockerfile").read_text(encoding="utf-8")
+    dienst = docker.split(" AS dienst\n", 1)[1].split("\nFROM ", 1)[0]
+    assert "COPY LICENSE NOTICE /app/" in dienst and "COPY --from=bau /src/LICENSE /opt/llama/LICENSE" in dienst
 
 
 # Bestandteile, die ein festgelegtes Paket mitbringt und die selbst nicht in ERLAUBT stehen: Freigabe des Eigentümers, Namensnennung in NOTICE (Pflicht der Lizenz)

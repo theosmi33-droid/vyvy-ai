@@ -1,10 +1,32 @@
 Vyvy AI
-Copyright (c) 2026 Vyvy AI
+Copyright (c) 2026 Vyvy AI (https://github.com/theosmi33-droid/vyvy-ai)
 
-This repository is licensed under the license in LICENSE (PolyForm, see
-REQUIRED-NOTICE.txt). The following third-party works are used under their own
-licenses and are not relicensed by it:
+SPDX-License-Identifier: AGPL-3.0-only
 
+Vyvy AI is free software: you can redistribute it and/or modify it under the
+terms of the GNU Affero General Public License, version 3 only, as published by
+the Free Software Foundation (full text in LICENSE). It is distributed in the
+hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied
+warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. A separate
+commercial license for closed adaptations or proprietary embedding is available
+from the copyright holder on request.
+
+Until 21.12.2026 the repository was published under the PolyForm Noncommercial
+License 1.0.0. Adapter releases published before keep the license named in
+their own NOTICE.txt.
+
+The following third-party works are used under their own licenses and are not
+relicensed by it:
+
+- Qwen3.5-9B and Qwen3.5-4B (language models of the product), Copyright 2026
+  Alibaba Cloud, Apache License 2.0. The product uses quantised GGUF files made
+  from them; the weights are not part of this repository or of the service
+  image, they are downloaded separately and checked by size and SHA-256.
+- llama.cpp (ggml-org/llama.cpp, and the fork PrismML-Eng/llama.cpp for one
+  profile; commits in research/sbom/vyvy-core.cdx.json), Copyright (c) 2023-2026
+  The ggml authors, MIT License. The service image contains the built
+  llama-server together with its license text (/opt/llama/LICENSE).
+- cryptography 51.0.1 (Apache-2.0 or BSD-3-Clause), pinned in requirements.txt.
 - Qwen2.5-1.5B-Instruct and Qwen2.5-7B-Instruct (Qwen team, Alibaba Cloud),
   Apache License 2.0. Every adapter release carries the base model's license
   text (LICENSE-base-model.txt) and a NOTICE naming the base model and the
@@ -34,6 +56,17 @@ licenses and are not relicensed by it:
   holidays 0.111 (MIT), python-dateutil 2.9.0.post0 (Apache-2.0 or BSD-3-Clause, dual), pydantic 2.12.3 (MIT), drafthorse 2025.2.0 (Apache-2.0, writes and checks the
   electronic invoice, EN 16931), lxml 6.2.1 (BSD-3-Clause). They are installed,
   not distributed. Indirectly, through pydantic: typing-extensions (PSF-2.0, permitted by the owner on 20.12.2026).
+
+The service image (tools/service/Dockerfile) contains the pinned Python packages
+except llama-cpp-python and huggingface_hub, and the Ubuntu packages it
+installs. Their license texts stay in the image, in the package folders
+(*.dist-info) and under /usr/share/doc. "Installed, not distributed" above
+describes this repository; whoever passes on a built image distributes them too.
+
+Quoted third-party texts: titles and excerpts of public GitHub issues and
+releases in research/upstream/ belong to their authors. Articles of the German
+Wikipedia (CC BY-SA 4.0) are fetched for calibration and measurement by
+tools/fetch_german_texts.py and are not relicensed.
 
 Reservation of rights for text and data mining (Article 4(3) of Directive
 (EU) 2019/790): the copyright holder reserves the use of this repository's

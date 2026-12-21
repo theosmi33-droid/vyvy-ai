@@ -35,7 +35,7 @@
     "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
     "origin": {"const": "Vyvy AI"},
-    "licence": {"enum": ["Apache-2.0", "PolyForm-Noncommercial-1.0.0"]}
+    "licence": {"enum": ["Apache-2.0", "PolyForm-Noncommercial-1.0.0", "AGPL-3.0-only"]}
    }
   }
  }

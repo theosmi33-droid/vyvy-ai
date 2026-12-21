@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "research" / "sbom" / "vyvy-core.cdx.json"
 # licenses of the pinned packages as NOTICE states them (NOTICE is the source, this is no new claim)
 PACKAGE_LICENSES = {"llama-cpp-python": "MIT", "huggingface_hub": "Apache-2.0", "cryptography": "Apache-2.0 OR BSD-3-Clause", "Babel": "BSD-3-Clause", "Pint": "BSD-3-Clause", "python-docx": "MIT", "openpyxl": "MIT", "reportlab": "BSD-3-Clause", "pypdf": "BSD-3-Clause", "pillow": "MIT-CMU", "simpleeval": "MIT", "holidays": "MIT", "python-dateutil": "Apache-2.0 OR BSD-3-Clause", "pydantic": "MIT", "drafthorse": "Apache-2.0", "lxml": "BSD-3-Clause", "pypdfium2": "Apache-2.0 OR BSD-3-Clause", "pytesseract": "Apache-2.0"}
+OWN_LICENSE = "AGPL-3.0-only"  # our own files (owner 21.12.2026); the filter for third-party packages (LI-03) stays permissive
 RUNTIME_LICENSES = {"ggml-org/llama.cpp": "MIT", "PrismML-Eng/llama.cpp": "MIT"}
 
 
@@ -64,7 +65,7 @@ def build() -> dict:
             comp["licenses"] = [{"license": {"id": lic}}] if re.fullmatch(r"[A-Za-z0-9.-]+", lic) else [{"expression": lic}]
         comps.append(comp)
     bom = {"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
-           "metadata": {"component": {"type": "application", "name": "vyvy-core", "bom-ref": "vyvy-core"}, "properties": [{"name": "vyvy:scope", "value": "Kern, Laufzeiten und Modelldateien der Betriebsprofile; ohne Abhängigkeiten der Partneranwendung"}]},
+           "metadata": {"component": {"type": "application", "name": "vyvy-core", "bom-ref": "vyvy-core", "licenses": [{"license": {"id": OWN_LICENSE}}]}, "properties": [{"name": "vyvy:scope", "value": "Kern, Laufzeiten und Modelldateien der Betriebsprofile; ohne Abhängigkeiten der Partneranwendung"}]},
            "components": comps}
     bom["serialNumber"] = "urn:uuid:" + _uuid_from(json.dumps(bom, sort_keys=True, ensure_ascii=False))
     return bom

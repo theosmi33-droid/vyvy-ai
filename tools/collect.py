@@ -130,13 +130,13 @@ def publish(repo: str, out: Path, base: str, sha: str) -> str | None:
     notes = "\n".join([
         f"Candidate. LoRA adapter for {base} (base model: Apache License 2.0), trained on data/train/ "
         f"with the {manifest.get('prompt')} prompt. Apply it on top of the unchanged base model; see "
-        "training/README.md. The adapter is licensed under the PolyForm Noncommercial License 1.0.0 "
-        "(commercial use needs a separate written agreement, see NOTICE.txt); the base model's license "
+        "training/README.md. The adapter is licensed under the GNU Affero General Public License, "
+        "version 3 only (AGPL-3.0-only, see LICENSE.txt and NOTICE.txt); the base model's license "
         "and notices apply to its use. Accepted only if "
         "bench-lora finds no regression on the blind holdout and a higher accuracy than the current default.",
         "", f"Chosen: rank {manifest.get('rank')}, lr {manifest.get('chosen_lr')}, validation accuracy "
         f"{manifest.get('val_accuracy')}.", "", "Sweep:", *[f"- {line}" for line in lines]])
-    files = [out / f"{name}.gguf", out / "manifest.json", out / "LICENSE-base-model.txt", out / "NOTICE.txt"]
+    files = [out / f"{name}.gguf", out / "manifest.json", out / "LICENSE-base-model.txt", out / "NOTICE.txt", out / "LICENSE.txt"]
     if (out / "sweep.json").exists():
         files.append(out / "sweep.json")
     run("gh", "release", "create", name, *map(str, files), "--prerelease", "--repo", repo,

@@ -1,6 +1,6 @@
 # Entwürfe für Hardware- und Infrastrukturprogramme (nicht gesendet)
 
-Stand 09.12.2026. **Nichts davon ist beantragt.** Die Programme verlangen ein Open-Source- oder Freie-Software-Projekt. Dieses Repository steht unter der PolyForm Noncommercial License 1.0.0 und ist keines; ein Antrag für das Gesamtprojekt wäre unwahr. Voraussetzung jeder Bewerbung ist eine Entscheidung des Eigentümers, ein **eigenständiges Teilprojekt unter einer frei anerkannten Lizenz** (zum Beispiel MIT oder Apache-2.0) zu veröffentlichen. Kandidaten, die ohne vertrauliche Bestandteile auskommen:
+Stand 09.12.2026. **Nichts davon ist beantragt.** Die Programme verlangen ein Open-Source- oder Freie-Software-Projekt. Bis zum 21.12.2026 stand dieses Repository unter der PolyForm Noncommercial License 1.0.0 und war keines; seither gilt AGPL-3.0-only. Die Entwürfe unten stammen aus der Zeit davor, ob ein Antrag für das Gesamtprojekt möglich ist, ist nicht neu geprüft. Voraussetzung nach damaligem Stand jeder Bewerbung ist eine Entscheidung des Eigentümers, ein **eigenständiges Teilprojekt unter einer frei anerkannten Lizenz** (zum Beispiel MIT oder Apache-2.0) zu veröffentlichen. Kandidaten, die ohne vertrauliche Bestandteile auskommen:
 
 - `tools/benchmark/` (portable CPU-Messung, gemeinsames Ergebnisschema, Vergleich, Community-Paket),
 - Verbesserungen am Rechenkern von llama.cpp (dessen Lizenz MIT ist), die als Beitrag an das Projekt gehen und nicht an dieses Repository.

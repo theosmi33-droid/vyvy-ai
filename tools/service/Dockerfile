@@ -30,8 +30,11 @@ RUN python3 -m venv /opt/venv \
  && grep '==' /tmp/requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > /tmp/pins.txt \
  && /opt/venv/bin/pip install --no-cache-dir -r /tmp/pins.txt
 COPY --from=bau /src/build/bin/llama-server /opt/llama/llama-server
+# Lizenztexte reisen mit: MIT von llama.cpp neben dem Programm, die eigene Lizenz und NOTICE unter /app
+COPY --from=bau /src/LICENSE /opt/llama/LICENSE
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin vyvy && mkdir -p /run/vyvy /modelle && chown vyvy /run/vyvy
 WORKDIR /app
+COPY LICENSE NOTICE /app/
 COPY core /app/core
 COPY vyvy_core /app/vyvy_core
 COPY tools/live /app/tools/live

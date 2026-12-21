@@ -35,7 +35,7 @@ Die aktuelle Linie: modellunabhängiger Kern, eingefrorene Modellbasis bis zum i
 | `README.md` | aktuell | Überblick |
 | `CLAUDE.md` | aktuell | Arbeitsregeln für die Sitzungen |
 | `CONTRIBUTING.md` | aktuell | Beitragsregeln |
-| `LICENSE` | aktuell | Lizenz des Repositorys |
+| `LICENSE` | aktuell | Lizenz des Repositorys: AGPL-3.0-only, unveränderter Text der FSF |
 | `NOTICE` | aktuell | Fremde Bestandteile und ihre Lizenzen |
 | `.gitignore` | aktuell | Ausnahmen der Versionsverwaltung |
 

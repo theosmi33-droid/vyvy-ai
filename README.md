@@ -203,4 +203,13 @@ bringen es mit. Fehlt es, bleibt eine Scan-Seite leer, und der Hinweis sagt, war
 
 ## Lizenz und Bestandteile
 
+Vyvy AI ist freie Software unter der **GNU Affero General Public License, nur Version 3** (SPDX: `AGPL-3.0-only`, Volltext in [LICENSE](LICENSE)).
+
+- **Kostenlose Nutzung, privat und kommerziell.** Der Einsatz im eigenen Büro in Deutschland, Österreich und der Schweiz ist frei.
+- **Änderungen bleiben offen.** Wer Vyvy weitergibt, gibt den Quelltext unter derselben Lizenz mit. Wer eine geänderte Fassung über ein Netz anbietet (zum Beispiel als SaaS), muss den Nutzern den Quelltext dieser Fassung anbieten.
+- **Kommerzielle Lizenz auf Anfrage.** Für die Einbettung in proprietäre Produkte oder geschlossene Anpassungen ist eine separate Lizenz des Rechteinhabers möglich.
+- **Fremde Beiträge.** Externer Code wird erst nach einer künftigen Contributor-Vereinbarung (CLA) aufgenommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md).
+
+Maßgeblich ist der Lizenztext, nicht diese Zusammenfassung. Fremde Bestandteile behalten ihre eigenen Lizenzen; [NOTICE](NOTICE) nennt sie. Als Bibliotheken kommen nur Pakete unter MIT, Apache-2.0, BSD oder PSF-2.0 ins Produkt (FreeType unter der FTL ist einzeln freigegeben), keine fremden GPL- oder AGPL-Pakete.
+
 Qwen3.5 (Fallback und MAIN-Kandidaten) steht unter Apache-2.0; Gemma 4 (Basis der abgelösten eigenen Quantisierung) trägt einen Apache-Text, dessen Bindung zur Richtlinie zur untersagten Nutzung nicht geklärt ist, und gilt deshalb nicht als Produktkandidat, llama.cpp unter MIT; die Quellen und Prüfsummen stehen in `research/provenance/` und `research/sbom/vyvy-core.cdx.json`. Die Ausgangsgewichte gehören nicht Vyvy. Für Kalibrierung und Messung dienen Artikel der deutschsprachigen Wikipedia (CC BY-SA 4.0); die Fassungen stehen in den Messdateien. Forschungscode mit nichtkommerzieller Lizenz wird nicht in den Produktpfad übernommen.

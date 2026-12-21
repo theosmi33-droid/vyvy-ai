@@ -72,8 +72,9 @@ def test_origin_is_kept_apart():
         assert e["base"]["origin"] == "third-party work, used unchanged" and e["base"]["licence"] == "Apache-2.0"
         if e["adapter"]:
             assert e["adapter"]["origin"] == "Vyvy AI"
-            expected = "Apache-2.0" if e["adapter"]["released"] <= build_catalog.LICENCE_CHANGE else \
-                "PolyForm-Noncommercial-1.0.0"
+            released = e["adapter"]["released"]
+            expected = "Apache-2.0" if released <= build_catalog.LICENCE_CHANGE else \
+                "PolyForm-Noncommercial-1.0.0" if released < build_catalog.LICENCE_AGPL else "AGPL-3.0-only"
             assert e["adapter"]["licence"] == expected, e["id"]
 
 

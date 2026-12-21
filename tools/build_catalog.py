@@ -14,7 +14,7 @@ switches models itself; here is only the list and its rules:
   before it loads a file.
 - Origin is kept apart: the base model is a third-party work, unchanged, under its own
   licence; the adapter is Vyvy's, under the licence of its release (Apache-2.0 up to
-  vyvy-1.5b-da8577af3, PolyForm Noncommercial 1.0.0 after it, see README).
+  vyvy-1.5b-da8577af3, PolyForm Noncommercial 1.0.0 after it, AGPL-3.0-only from 21.12.2026, see README).
 - Measurements only where measured, each with the machine and the run; otherwise null
   with "not measured". The class names 4GB and 8GB are planning limits, not measurements.
 - 14B and 32B are listed as planned: no files, no adapter, no measurement, no schedule.
@@ -53,6 +53,7 @@ REPO = "theosmi33-droid/vyvy-ai"
 CONTRACT_VERSION = bench.CONTRACT_VERSION
 NOT_MEASURED = "not measured"
 LICENCE_CHANGE = "2026-11-11T12:49:56Z"  # vyvy-1.5b-da8577af3, the last adapter under Apache-2.0
+LICENCE_AGPL = "2026-12-21T22:00:00Z"  # owner decision 21.12.2026: own files under AGPL-3.0-only; releases before it keep their license
 
 CLASSES = [
     {"class": "Vyvy AI 4GB", "base": "Qwen/Qwen2.5-1.5B-Instruct", "gguf": "qwen2.5-1.5b-instruct-q8_0",
@@ -93,7 +94,9 @@ def entry_contract(r: dict, contracts: dict[int, dict]) -> dict:
 
 
 def adapter_licence(created: str) -> str:
-    return "Apache-2.0" if created <= LICENCE_CHANGE else "PolyForm-Noncommercial-1.0.0"
+    if created <= LICENCE_CHANGE:
+        return "Apache-2.0"
+    return "PolyForm-Noncommercial-1.0.0" if created < LICENCE_AGPL else "AGPL-3.0-only"
 
 
 def base_block(spec: dict, models: dict, snap: dict) -> dict:
