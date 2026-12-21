@@ -25,6 +25,7 @@ class Modell:
         self.n, self.lang_s, self.erased, self.anfragen, self.gesund = slots, lang_s, [], [], True
         self.antwort_text = "Das ist die Antwort des Ersatzmodells."
         self.getrennt = 0
+        self.skript, self.bodies = [], []  # Antworten (message) in der Reihenfolge der Aufrufe; die Anfragekörper zur Prüfung
         outer = self
 
         class H(BaseHTTPRequestHandler):
@@ -54,6 +55,9 @@ class Modell:
                     return self._send(200, {"n_erased": 1})
                 if self.path == "/v1/chat/completions":
                     prompt = "\n".join(str(x.get("content", "")) for x in body["messages"])
+                    outer.bodies.append(body)
+                    if outer.skript:
+                        return self._send(200, {"choices": [{"message": outer.skript.pop(0), "finish_reason": "stop"}], "usage": {"completion_tokens": 5, "prompt_tokens": len(prompt)}})
                     outer.anfragen.append({"slot": body.get("id_slot"), "cache": body.get("cache_prompt"), "tools": bool(body.get("tools"))})
                     if "LANG" in prompt:
                         ende = time.time() + outer.lang_s

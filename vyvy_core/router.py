@@ -27,6 +27,7 @@ from .data import PartnerData
 from .guard import ForeignDataBlocked, GuardedData, check_answer, identity_key
 from . import dateien as dateien_mod
 from . import mailtrim
+from . import nativ_verlauf
 from . import path_choice
 from . import quellenpflicht as QP
 from . import suche as suche_modul
@@ -1010,10 +1011,14 @@ class Assistant:
             return "\n".join(f"[{h['title'].split(':')[0]}, Seite {h['page']}] {h['sentence']}" for h in T.search_documents(who, self.data, docs, q)[:5])
 
         calls = {"tokens": 0}
+        parameter: dict[str, list[str]] = {}  # die Parameternamen der Werkzeuge, die der Kern zuletzt angeboten hat (in den letzten Schritten bietet er keine mehr an)
 
         def chat(msgs, schema, max_tokens, timeout=None, tools=None):
             max_tokens = 1 if nur_lesen else max_tokens  # warming: the server reads the instructions into its cache and writes nothing (measured: a warming answer of 114 tokens blocked a real question for 8 s)
             if tools is not None and nativ:  # the model's own function calling: its call becomes the same step format as the JSON way, so that one loop serves both
+                parameter.update(nativ_verlauf.parameter_der(tools))
+                if getattr(self, "nativ_verlauf", False):  # only the service: the earlier steps reach the model as its own function calls, not as JSON text (vyvy_core/nativ_verlauf.py)
+                    msgs = nativ_verlauf.nativ_nachrichten(msgs, parameter)
                 out = self._complete(msgs, tools=tools or None, max_tokens=max_tokens, timeout=timeout, role="kern") if tools else self._complete(msgs, max_tokens=max_tokens, timeout=timeout, role="kern")
                 calls["tokens"] += out.completion_tokens or 0
                 tc = list(getattr(out, "tool_calls", None) or [])

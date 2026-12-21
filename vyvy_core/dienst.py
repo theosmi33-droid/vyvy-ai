@@ -223,6 +223,7 @@ class Dienst:
             a.datei_sink = lambda art, name, inhalt: dateien.erzeuge(art, name, inhalt, ordner)
             a.buero_sink = (lambda auftrag: BW.werkzeug_aufruf(ordner, auftrag)) if BW.liste(ordner) else None  # the tool exists only when the person put office files into the conversation
             a.dienst_chat.abbruch = abbruch
+            a.nativ_verlauf = self.nativ  # im Weg N bekommt das Modell seine früheren Schritte als eigene Funktionsaufrufe zurück (vyvy_core/nativ_verlauf.py)
             try:
                 antwort = dialog.antworte(a, self.who, frage, self.katalog, web=False, verlauf=a.dienst_verlauf, frist=self.frist_s, auswahl=auswahl, nativ=self.nativ, abbruch=abbruch, melde=melde)
             finally:
