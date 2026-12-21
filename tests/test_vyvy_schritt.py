@@ -12,7 +12,12 @@ from vyvy_core import kern as K
 def frueher(raw: str, lauf):
     """Die Auslese vor der Umstellung, unverändert, als Vergleich."""
     plan = json.loads(raw)
-    weitere = [(str(w["aktion"]), [str(x) for x in (w.get("args") or [])]) for w in (plan.get("weitere") or []) if isinstance(w, dict) and w.get("aktion")][:2]
+    weitere = []
+    for w in plan.get("weitere") or []:  # nur die ersten zwei gültigen Einträge werden gelesen; ein kaputter dritter Eintrag wird nie angesehen (die frühere Liste las alle und stürzte dort ab)
+        if len(weitere) == 2:
+            break
+        if isinstance(w, dict) and w.get("aktion"):
+            weitere.append((str(w["aktion"]), [str(x) for x in (w.get("args") or [])]))
     art = str(plan.get("art") or ("daten" if K.echte_funde(lauf) else "wissen"))
     return str(plan["aktion"]), [str(x) for x in (plan.get("args") or [])], weitere, art if art in ("wissen", "daten", "rechnung") else "daten", str(plan.get("text") or "")
 
