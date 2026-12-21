@@ -120,6 +120,28 @@ def test_die_frist_einer_antwort_ist_fuer_die_cpu_ausgelegt_und_geht_an_den_dien
     assert dienst[dienst.index("--frist") + 1] == str(CFG["frist_s"])
 
 
+def test_der_start_schaltet_weg_n_ein_und_der_schalter_nativ_0_nimmt_ihn_zurueck(monkeypatch, tmp_path):
+    """Befund 21.12.2026: der Dienst lief auf dem JSON-Schritt, die Messung der Rolle MAIN (115/140) ist Weg N."""
+    gestartet = []
+
+    class P:
+        pid = 1
+
+    monkeypatch.setattr(live, "HOME", tmp_path)
+    monkeypatch.setattr(live, "warte", lambda *a, **k: True)
+    monkeypatch.setattr(live, "ocr_bereit", lambda: True)
+    monkeypatch.setattr(live.subprocess, "Popen", lambda argv, **k: gestartet.append(argv) or P())
+    monkeypatch.setenv("VYVY_EXTERN", "http://127.0.0.1:1")
+    monkeypatch.delenv("VYVY_NATIV", raising=False)
+    assert live.start() == 0
+    assert "--nativ" in next(a for a in gestartet if "vyvy_core.dienst" in a)
+    gestartet.clear()
+    (tmp_path / "dienst.pid").unlink(missing_ok=True)
+    monkeypatch.setenv("VYVY_NATIV", "0")
+    assert live.start() == 0
+    assert "--nativ" not in next(a for a in gestartet if "vyvy_core.dienst" in a)
+
+
 def _archiv(pfad, inhalt):
     """Ein kleines Archiv wie das Release: Wurzelordner mit llama-server; inhalt: {Name im Archiv: Bytes}."""
     import tarfile

@@ -121,7 +121,9 @@ document.getElementById("datei").addEventListener("change", async (ev) => {
     if (!sitzung) await neueSitzung();
     let angenommen = 0;
     for (const f of dateien) {
-      const r = await fetch("/v1/hochladen", { method: "POST", headers: kopf({ "Content-Type": "application/octet-stream", "X-Vyvy-Dateiname": encodeURIComponent(f.name) }), body: f });
+      const hoch = () => fetch("/v1/hochladen", { method: "POST", headers: kopf({ "Content-Type": "application/octet-stream", "X-Vyvy-Dateiname": encodeURIComponent(f.name) }), body: f });
+      let r = await hoch();
+      if (r.status === 404) { await neueSitzung(); r = await hoch(); }
       const d = await r.json().catch(() => ({}));
       if (!r.ok) { eintrag("fehler", "„" + f.name + "“: " + (d.fehler || "Die Datei wurde nicht angenommen.")); continue; }
       angenommen += 1;

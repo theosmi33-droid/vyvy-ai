@@ -98,8 +98,9 @@ class _MerkeUeberlast:
 
 class Dienst:
     def __init__(self, server: LlamaServer, daten: Path, *, mandant: str = "live", max_sitzungen: int = 50, warten_s: float = 8.0, frist_s: float = 120.0, rate_je_minute: float = 20.0,
-                 stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX) -> None:
+                 stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False) -> None:
         self.server, self.daten, self.mandant, self.frist_s, self.token = server, Path(daten), mandant, frist_s, token
+        self.nativ = nativ  # Weg N: das Modell ruft die Werkzeuge selbst auf (Messung Version 8); ohne gilt der JSON-Schritt (Weg S)
         self.speicher_max = speicher_max
         try:
             self.broker = SlotBroker(server, slots=slots, wait_s=warten_s)
@@ -171,7 +172,7 @@ class Dienst:
             a.dienst_chat.ueberlastet = False
             a.datei_sink = lambda art, name, inhalt: dateien.erzeuge(art, name, inhalt, ordner)
             a.buero_sink = (lambda auftrag: BW.werkzeug_aufruf(ordner, auftrag)) if BW.liste(ordner) else None  # the tool exists only when the person put office files into the conversation
-            antwort = dialog.antworte(a, self.who, frage, self.katalog, web=False, verlauf=a.dienst_verlauf, frist=self.frist_s, auswahl=auswahl)
+            antwort = dialog.antworte(a, self.who, frage, self.katalog, web=False, verlauf=a.dienst_verlauf, frist=self.frist_s, auswahl=auswahl, nativ=self.nativ)
             return antwort, a.dienst_chat.ueberlastet
 
         vorher = set(BW.liste(ordner))
@@ -385,6 +386,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--warten", type=float, default=8.0, help="Sekunden, die eine Anfrage auf einen freien Slot wartet, bevor „alle Plätze belegt“ kommt")
     ap.add_argument("--frist", type=float, default=120.0, help="Sekunden, die eine Antwort höchstens dauern darf (auf einer CPU mit kleinem Modell länger wählen)")
     ap.add_argument("--rate", type=float, default=20.0, help="Anfragen je Minute und Sitzung")
+    ap.add_argument("--nativ", action="store_true", default=os.environ.get("VYVY_NATIV") == "1", help="Weg N: das Modell ruft Werkzeuge mit seinem eigenen Funktionsaufruf auf (der Modellserver braucht --jinja); so wurden 115/140 gemessen")
     ap.add_argument("--ohne-token", action="store_true", help="auf einer Nicht-Loopback-Adresse ohne Token starten (nur hinter einem angemeldeten Zugang)")
     ap.add_argument("--server-befehl", default="", help="(nur Prüfung) die Zeile, mit der der Modellserver gestartet wurde; ohne die Pflicht-Flags startet der Dienst nicht")
     a = ap.parse_args(argv)
@@ -396,7 +398,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Der Modellserver läuft ohne die Pflicht-Flags der Isolation: {fehlt}", file=sys.stderr)
         return 2
     server = LlamaServer.for_pack(model_pack.load()[a.pack], a.server_url, timeout=300)
-    dienst = Dienst(server, a.daten, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token)
+    dienst = Dienst(server, a.daten, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ)
     httpd = baue(dienst, a.host, a.port)
 
     def ende(*_):

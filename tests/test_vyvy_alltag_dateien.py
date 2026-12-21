@@ -3,7 +3,6 @@ Sitzung (Word, Excel, PDF, Scan-PDF, E-Rechnung), der Hinweis zur Texterkennung 
 Nachweisstand: HTTP-Schicht und Dateien echt, Modell und Texterkennung Attrappe; die Oberfläche selbst ist nur statisch geprüft (kein Browserlauf)."""
 
 import io
-import json
 import urllib.parse
 from pathlib import Path
 
@@ -156,6 +155,13 @@ def test_die_oberflaeche_zeigt_bei_abgebrochener_verbindung_einen_satz_und_keine
     html = (ROOT / "vyvy_core" / "web" / "index.html").read_text(encoding="utf-8")
     assert "e.message" not in html, "technischer Fehlertext der Laufzeit darf nie bei der Person ankommen"
     assert "await r.json().catch(() => null)" in html and "Die Antwort ist nicht angekommen" in html and "Keine Verbindung zum Dienst" in html
+
+
+def test_eine_abgelaufene_sitzung_beim_hochladen_beginnt_eine_neue_statt_fuenf_fehler_zu_zeigen():
+    """Browserlauf 21.12.2026: nach dem Neustart des Dienstes kannte die Seite ihre Sitzung noch, jede der fünf Dateien kam mit „Diese Sitzung ist abgelaufen“ zurück; beim Fragen gab es die Wiederholung schon."""
+    html = (ROOT / "vyvy_core" / "web" / "index.html").read_text(encoding="utf-8")
+    block = html.split('addEventListener("change"', 1)[1].split("ev.target.value", 1)[0]
+    assert "r.status === 404" in block and "await neueSitzung()" in block
 
 
 def test_eine_mit_kennwort_verschluesselte_office_datei_wird_als_solche_erkannt(dienst):

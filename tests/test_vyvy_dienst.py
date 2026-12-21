@@ -50,7 +50,7 @@ class Modell:
                     return self._send(200, {"n_erased": 1})
                 if self.path == "/v1/chat/completions":
                     prompt = "\n".join(str(x.get("content", "")) for x in body["messages"])
-                    outer.anfragen.append({"slot": body.get("id_slot"), "cache": body.get("cache_prompt")})
+                    outer.anfragen.append({"slot": body.get("id_slot"), "cache": body.get("cache_prompt"), "tools": bool(body.get("tools"))})
                     if "LANG" in prompt:
                         time.sleep(outer.lang_s)
                     text = json.dumps({"aktion": "antwort", "args": [], "art": "wissen", "text": "Das ist die Antwort des Ersatzmodells."})
@@ -125,6 +125,28 @@ def test_eine_frage_wird_durch_dialog_antworte_beantwortet_und_gehoert_der_sitzu
     assert code == 200 and doc["text"] and doc["status"] in ("answered", "partial") and doc["modus"] in ("zentral", "ergaenzend", "aus"), doc
     assert modell.anfragen and all(a["slot"] in (0, 1) for a in modell.anfragen)  # immer im Slot der Sitzung
     assert rufe(url, "/v1/antwort", "POST", {"frage": "Hallo"}, {"X-Vyvy-Sitzung": "geraten"})[0] == 404
+
+
+def test_mit_nativ_ruft_das_modell_die_werkzeuge_selbst_auf_ohne_den_json_schritt(modell, tmp_path):
+    """Befund 21.12.2026 (Browserlauf im Codespace): der Dienst gab dialog.antworte nie nativ=True, die 115/140 der Version 8 gelten aber für Weg N; mit dem 9B las der JSON-Schritt hochgeladene Dateien nicht."""
+    for nativ in (True, False):
+        modell.anfragen.clear()
+        dienst, httpd, url = starte(modell, tmp_path / f"n{nativ}", nativ=nativ)
+        try:
+            s = sitzung(url)
+            assert rufe(url, "/v1/antwort", "POST", {"frage": "Wie heißt die Hauptstadt von Frankreich?"}, {"X-Vyvy-Sitzung": s})[0] == 200
+            assert any(a["tools"] for a in modell.anfragen) is nativ, (nativ, modell.anfragen)
+        finally:
+            httpd.shutdown()
+            httpd.server_close()
+
+
+def test_die_kommandozeile_nimmt_nativ_an_und_ohne_schalter_gilt_der_json_schritt():
+    import inspect
+
+    quelle = inspect.getsource(D.main)
+    assert '"--nativ"' in quelle and "nativ=a.nativ" in quelle
+    assert inspect.signature(D.Dienst).parameters["nativ"].default is False
 
 
 def test_schlechte_anfragen_werden_abgelehnt_ohne_den_dienst_zu_beschaedigen(dienst_url):

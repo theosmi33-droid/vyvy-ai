@@ -340,7 +340,7 @@ def start() -> int:
     if not lebt(HOME / "dienst.pid"):
         env = {**os.environ, "VYVY_SERVER_URL": modell_url, "VYVY_DATEN": str(HOME / "daten")}
         with open(HOME / "logs" / "dienst.log", "ab") as lf:
-            p = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", os.environ.get("VYVY_DIENST_HOST", "127.0.0.1"), "--port", str(CFG["ports"]["dienst"]), "--pack", modell_cfg()["paket"], "--mandant", "live", "--frist", str(CFG["frist_s"])],
+            p = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", os.environ.get("VYVY_DIENST_HOST", "127.0.0.1"), "--port", str(CFG["ports"]["dienst"]), "--pack", modell_cfg()["paket"], "--mandant", "live", "--frist", str(CFG["frist_s"]), *(["--nativ"] if os.environ.get("VYVY_NATIV", "1") != "0" else [])],
                                  stdout=lf, stderr=subprocess.STDOUT, cwd=ROOT, env=env, start_new_session=True)
         (HOME / "dienst.pid").write_text(str(p.pid))
     if not warte(f"http://127.0.0.1:{CFG['ports']['dienst']}/health", time.time() + 60):
