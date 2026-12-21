@@ -24,7 +24,7 @@
    "lizenz": "Apache-2.0",
    "ram_min_gb": 16,
    "quelle_der_pruefsumme": "research/provenance/qwen3.5-9b-gguf-unsloth.json",
-   "rolle": "MAIN für Alltag und Büro-Box: Weg N, Version 8 (0ef0081c) 115/140 auf den Entwicklungssätzen, kritisch 0, Halluzination 1, Kontrollsatz 18/25"
+   "rolle": "MAIN für Alltag und Büro-Box: Weg N mit Verlauf als Funktionsaufrufe, Version 9 (ed88c9b9) 114/140 auf den Entwicklungssätzen, kritisch 0, Halluzination 1, Kontrollsatz 20/25"
   }
  },
  "server": {

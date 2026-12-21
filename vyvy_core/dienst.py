@@ -542,7 +542,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--frist", type=float, default=120.0, help="Sekunden, die eine Antwort höchstens dauern darf (auf einer CPU mit kleinem Modell länger wählen)")
     ap.add_argument("--verwaist", type=float, default=45.0, help="Sekunden ohne Abfrage, nach denen ein laufender Auftrag als verwaist abgebrochen wird (die Oberfläche fragt alle 1,5 s)")
     ap.add_argument("--rate", type=float, default=20.0, help="Anfragen je Minute und Sitzung")
-    ap.add_argument("--nativ", action="store_true", default=os.environ.get("VYVY_NATIV") == "1", help="Weg N: das Modell ruft Werkzeuge mit seinem eigenen Funktionsaufruf auf (der Modellserver braucht --jinja); so wurden 115/140 gemessen")
+    ap.add_argument("--nativ", action="store_true", default=os.environ.get("VYVY_NATIV") == "1", help="Weg N: das Modell ruft Werkzeuge mit seinem eigenen Funktionsaufruf auf (der Modellserver braucht --jinja); so wurden 114/140 gemessen (Version 9)")
     ap.add_argument("--ohne-token", action="store_true", help="auf einer Nicht-Loopback-Adresse ohne Token starten (nur hinter einem angemeldeten Zugang)")
     ap.add_argument("--server-befehl", default="", help="(nur Prüfung) die Zeile, mit der der Modellserver gestartet wurde; ohne die Pflicht-Flags startet der Dienst nicht")
     a = ap.parse_args(argv)
