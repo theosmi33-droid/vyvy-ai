@@ -1409,6 +1409,15 @@ def brief_rahmen(text: str, lauf: Lauf) -> list[str]:
     return [f"Ein Brief braucht {' und '.join(fehlt)}"] if fehlt else []
 
 
+_LANGE_ANFRAGE = 14
+_UHRZEIT = re.compile(r"\b\d{1,2}[:.]\d{2}\s*Uhr\b|\b\d{1,2}:\d{2}\b|\b\d{1,2}\s*Uhr\b")
+
+
+def _uhrzeit_zahlen(text: str) -> set[Decimal]:
+    """The figures of clock times in a text ("16:30 Uhr"): a time of day is no result nobody calculated (a time CALCULATED in the head is held by the check "Uhrzeit")."""
+    return {x for m in _UHRZEIT.finditer(text) for x in T.numbers_in_text(m.group(0))}
+
+
 def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
     """Problems of a final text, found by the program (not by the model), by the kind of statement: general knowledge of the model is not held against the sources of the request (it is labelled instead), but current, personal
     and calculated statements need a source, a tool result or a calculation; form of address, placeholders and meaning are checked for every kind."""
@@ -1434,7 +1443,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
         frage = (lauf.kontext + "\n" + lauf.anfrage).strip()
         treffer = AKTUELL_PERSOENLICH.findall(lauf.anfrage) if fragt_nach(lauf.anfrage) else []  # "Hallo, ich bin heute ziemlich müde." tells, it asks for nothing current (suite g08-1)
         schreiben = schreibauftrag(lauf.anfrage)
-        if schreiben or arbeitsauftrag(lauf.anfrage, lauf.kontext):  # "in unserem Büro", "meinen Vormittag", "Und jetzt als Stichpunkte": the person's own context, the result claims nothing current (suite 49937235189 b03, g11-1, g14-2, g25-1)
+        if schreiben or arbeitsauftrag(lauf.anfrage, lauf.kontext) or len(lauf.anfrage.split()) > _LANGE_ANFRAGE:  # a long request carries its own particulars (a list of tasks, a report of the day): "heute", "meine" there is no question about current data (haken balance 20.12.2026: 0 saved, 2 blocked)  # "in unserem Büro", "meinen Vormittag", "Und jetzt als Stichpunkte": the person's own context, the result claims nothing current (suite 49937235189 b03, g11-1, g14-2, g25-1)
             treffer = [w for w in treffer if re.fullmatch(r"(?i)aktuell\w*|neueste\w*|nachrichten|wetter|kurs\w*|derzeit|momentan", w)]
         if treffer and not re.search(r"(?i)wei(?:ß|ss)\s+(?:ich\s+)?(?:es\s+)?nicht|kann\s+(?:ich\s+)?(?:das\s+)?nicht|keine\s+(?:quelle|daten|angaben|informationen)|nicht\s+(?:bekannt|verbunden|abrufbar)", text):
             probleme.append("Aktuelle oder persönliche Angaben brauchen ein Werkzeug oder eine Quelle; ohne Quelle sage, dass du es nicht weißt")
@@ -1443,7 +1452,7 @@ def pruefe(text: str, lauf: Lauf, art: str = "daten") -> list[str]:
             probleme.append(f"Der Text nennt Zahlen, die nicht in der Anfrage stehen ({', '.join(T.de_number(x) for x in sorted(neu))}): lass sie weg; erfinde keine Daten, Beträge oder Fristen")
         elif neu and (
                 ((T.arith_intent(lauf.anfrage) or (T.numbers_in_text(lauf.anfrage) and T._ARITH_WORDS.search(lauf.anfrage))) and any(x >= 10 or x != x.to_integral_value() for x in neu))
-                or ((T.numbers_in_text(frage) or lauf.mit_unterlagen) and any(x >= 10 for x in neu))):  # calculated in the head = a figure that is not in the request or the conversation; a table or text that only repeats the given figures calculates nothing (live 16.12.2026: a comparison table was refused and the model calculated a gross price nobody asked for)
+                or ((T.numbers_in_text(frage) or lauf.mit_unterlagen) and any(x >= 10 for x in neu - _uhrzeit_zahlen(text)))):  # calculated in the head = a figure that is not in the request or the conversation; a table or text that only repeats the given figures calculates nothing (live 16.12.2026: a comparison table was refused and the model calculated a gross price nobody asked for)
             probleme.append("Das ist eine Rechnung mit Zahlen der Anfrage: nutze prozent oder rechne, nicht dein Wissen")
     else:
         probleme += V.angaben_ohne_quelle(text, lauf)

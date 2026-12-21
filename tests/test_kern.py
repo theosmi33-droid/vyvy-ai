@@ -2249,3 +2249,28 @@ def test_der_ausgang_nach_zwei_erfolglosen_korrekturen_nennt_den_grund_statt_pau
     r = K.loese(chat, "Was kostet das Produkt Zeta?", HEUTE)
     assert r["status"] == "partial" and "4.711,35" not in r["text"]  # die nicht belegte Zahl wird nicht wiederholt
     assert "Nicht belegt" in r["text"] and "Angaben ohne Quelle" in r["text"], r["text"]
+
+
+LANG_PERSOENLICH = ("Ich muss heute drei Dinge erledigen: das Angebot für Kunde Weber (Abgabe morgen), die Reisekosten von letztem Monat (Frist Monatsende) und die Unterlagen "
+                    "für das Teammeeting in einer Woche. In welcher Reihenfolge gehe ich vor?")
+
+
+def test_eine_lange_anfrage_mit_eigenen_angaben_braucht_kein_werkzeug_nur_weil_heute_darin_steht():
+    """Der Haken „Aktuelle oder persönliche Angaben brauchen ein Werkzeug“ rettete 0 von 2 und blockierte 2 (Haken-Nettobilanz 20.12.2026). Trägt die Anfrage selbst die Angaben, auf die sich die Antwort stützt, genügen echte Aktualitätswörter."""
+    chat = skript({"aktion": "antwort", "art": "wissen", "text": "Zuerst das Angebot für Kunde Weber, dann die Reisekosten, zuletzt die Unterlagen für das Teammeeting."})
+    r = K.loese(chat, LANG_PERSOENLICH, HEUTE)
+    assert r["status"] == "answered" and len(chat.gesehen) == 1, r
+
+
+def test_eine_kurze_frage_nach_eigenen_daten_und_echte_aktualitaet_bleiben_gesperrt():
+    for frage in ("Welche Termine habe ich heute?", LANG_PERSOENLICH + " Und wie ist das aktuelle Wetter dafür?"):
+        chat = skript(*[{"aktion": "antwort", "art": "wissen", "text": "Das weiß ich aus dem Kopf: viel Sonne und drei Termine."}] * 4)
+        r = K.loese(chat, frage, HEUTE)
+        assert any("Aktuelle oder persönliche Angaben" in m for gesehen in chat.gesehen for m in gesehen), frage
+
+
+def test_eine_uhrzeit_im_text_ist_keine_rechnung_im_kopf():
+    verlauf = [{"role": "user", "content": "Was habe ich morgen?"}, {"role": "assistant", "content": "Morgen um 10:15 Uhr Zahnarzt."}]
+    chat = skript({"aktion": "antwort", "art": "wissen", "text": "Das Elterngespräch beginnt um 16:30 Uhr."})
+    K.loese(chat, "Und wann ist das Elterngespräch?", HEUTE, verlauf=verlauf)
+    assert not any("nutze prozent" in m for gesehen in chat.gesehen for m in gesehen)
