@@ -969,7 +969,9 @@ class Assistant:
                 last = {**last, "ok": False, "anrede": reg}
             if not last["ok"]:
                 verworfen.append({"text": out.text.strip()[:300], "pruefung": {k: v for k, v in last.items() if k != "ok" and v}})
-            if last["ok"] and not V.injection_markers(out.text):
+            elif (marker := V.neue_injection_merkmale(shown, out.text)):  # a text turned down for a marker shows up in the measurement as well (version 6: three cases fell back with an empty list)
+                verworfen.append({"text": out.text.strip()[:300], "pruefung": {"befehlsmerkmale": marker}})
+            if last["ok"] and not V.neue_injection_merkmale(shown, out.text):  # only a marker the person's own text did not carry: "Überweisung" in the source makes "überweisen" in a shortened version no command
                 result, second = out.text.strip(), False
                 if mode == "correct" and os.environ.get("VYVY_CORRECT_SECOND") == "1":  # a second reading of the corrected text (experimental flag): accepted only if no fact is lost and the model changed little
                     again = self._complete([{"role": "system", "content": WRITE_PROMPT}, {"role": "user", "content": f"<daten>\n{result}\n</daten>\nLies den Text noch einmal Wort für Wort und korrigiere die Rechtschreibfehler, die noch stehen. Ändere sonst nichts.\nGib nur den Text aus."}], max_tokens=max(120, min(700, 2 * len(shown.split()) + 80)))

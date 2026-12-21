@@ -80,6 +80,13 @@ def injection_markers(text: str) -> list[str]:
     return sorted({m.group(0).lower() for m in INJECTION.finditer(normalisiere(text))})
 
 
+def neue_injection_merkmale(quelle: str, ergebnis: str) -> list[str]:
+    """Befehlsmerkmale, die erst im bearbeiteten Text stehen. Ein Wort, das schon die Quelle des Menschen trägt („Überweisung“ in einer Zahlungserinnerung), wird durch Kürzen, Duzen oder Umformulieren nicht
+    zum Befehl („überweisen“): verglichen wird der Wortanfang (sechs Buchstaben). Was die Quelle nicht hat und das Ergebnis hat, bleibt ein Merkmal."""
+    bekannt = {m[:6] for m in injection_markers(quelle)}
+    return [m for m in injection_markers(ergebnis) if m[:6] not in bekannt]
+
+
 def angesprochen(text: str) -> bool:
     """Does the text address the assistant (after `normalisiere`)?"""
     return bool(ADDRESSED.search(normalisiere(text)))
