@@ -387,7 +387,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("qualitaet")
     s.add_argument("schluessel")
     s.add_argument("--umgebung", choices=sorted(NACHWEIS), default="eu-gpu")
-    s.add_argument("--wege", default="S", help="Komma getrennt, der erste ist der Hauptweg: S Produktkern (Standard), R rohes Modell, N nativer Funktionsaufruf")
+    s.add_argument("--wege", default="S", help="Komma getrennt, der erste ist der Hauptweg: S Produktkern (Standard), R rohes Modell, N nativer Funktionsaufruf, NV wie N mit dem Verlauf als Funktionsaufrufe (Dienst)")
     s.add_argument("--wiederholungen", default="", help="Sätze, die am selben Server mehrfach laufen, etwa auswahl=2 (Streuungstest)")
     sub.add_parser("waehle")
     s = sub.add_parser("dauerlauf")

@@ -250,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--arch", default="", help="CUDA-Architektur, falls sie nicht erkannt wird (T4: 75, P100: 60)")
     p.add_argument("--trotzdem", action="store_true", help="auch starten, wenn die Schätzung sagt, dass das Modell nicht passt")
     p.add_argument("--ids", default="", help="nur diese Aufgaben (Probelauf)")
-    p.add_argument("--wege", default="S", help="Komma getrennt: S Produktkern (Standard), R rohes Modell ohne Kern, N nativer Funktionsaufruf; derselbe Server, dasselbe Modell")
+    p.add_argument("--wege", default="S", help="Komma getrennt: S Produktkern (Standard), R rohes Modell ohne Kern, N nativer Funktionsaufruf, NV wie N mit dem Verlauf als Funktionsaufrufe (so läuft der Dienst); derselbe Server, dasselbe Modell")
     p.add_argument("--wiederholungen", default="", help="Sätze, die am selben Server mehrfach laufen, etwa auswahl=2 (Streuungstest); gilt für --modell")
     p.add_argument("--serie", default="", help="mehrere Modelle nacheinander mit einem Serverbau: modell=satz,satz|satz=n;modell2=satz (ersetzt --modell, --saetze, --wiederholungen)")
     a = p.parse_args(argv)

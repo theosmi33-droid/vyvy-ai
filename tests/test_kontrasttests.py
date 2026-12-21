@@ -90,7 +90,7 @@ def test_der_standardweg_bekommt_die_websuche_wie_der_kern():
     """Messfehler 18.12.2026 (Hauptsatz, Lauf 50296527581): der Laborweg S bekam bei Rechercheaufgaben keine Websuche, sieben Aufgaben waren dadurch rot. Jeder Weg, auf dem der Kern antwortet, bekommt sie."""
     import lab_suite as S
 
-    assert set(S.WEB_WEGE) == {"Z", "K", "N", "F", "S"} and not {"P", "R", "O"} & set(S.WEB_WEGE)
+    assert set(S.WEB_WEGE) == {"Z", "K", "N", "NV", "F", "S"} and not {"P", "R", "O"} & set(S.WEB_WEGE)
     assert S.WEGE["S"][1]["produktstandard"] is True
 
 

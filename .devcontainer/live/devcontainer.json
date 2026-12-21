@@ -21,6 +21,7 @@
       "onAutoForward": "openBrowser"
     }
   },
+  "onCreateCommand": "sudo apt-get update -qq ; sudo apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-deu || true",
   "postCreateCommand": "python3 tools/live/live.py einrichten",
   "postStartCommand": "bash tools/live/start.sh start"
 }

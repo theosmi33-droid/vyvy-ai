@@ -113,6 +113,7 @@ class Lab:
         self.gedaechtnis = Gedaechtnis(os.environ.get("VYVY_LAB_GEDAECHTNIS", ":memory:"))  # the personal lab keeps it in a file (survives a restart); tests use memory
         self.lernen = False  # the person's consent: without it nothing is stored or learned
         self.kern_nativ = False  # the general core asks the model for its own function calls instead of the JSON step (measured against each other)
+        self.nativ_verlauf = False  # with kern_nativ: earlier steps as function calls, as the service does it (suite way NV)
         self.rueckfall = False  # off like in the product: the router behind the core added no solved task and sometimes a confident wrong answer; the suite way Z switches it on for the comparison
         self.zentral = True  # the personal lab: the general core answers first (conversation, tools when needed); the product path is a tool of it. The self-test and the suite set it explicitly
         self.web_search = False  # the person's switch for the public web search (default off); enforced in the core, not by the model
@@ -411,6 +412,7 @@ class Lab:
                 if self.backend is not None and chat is not None:
                     self.assistant.chat = self.assistant.route_chat = chat
                 modus, rueckfall = self.antwortweg()
+                self.assistant.nativ_verlauf = self.kern_nativ and self.nativ_verlauf
                 a = dialog.antworte(self.assistant, WHO, question, self.catalog, modus=modus, web=self.web_search, gedaechtnis=self.gedaechtnis, lernen=self.lernen, nativ=self.kern_nativ, abbruch=self.cancelled,
                                     verlauf=self.sessions[self.current].setdefault("verlauf", []), melde=on_step, frist=self.kern_frist(),
                                     fehlende_quelle=self._unconnected, rueckfall=rueckfall, start=self.startkontext(), auswahl=auswahl)  # the same entry as the product (vyvy_core/dialog.py)
@@ -699,7 +701,7 @@ def main(argv: list[str] | None = None) -> int:
     su.add_argument("--extern", default="", help="URL of an already running model server on this machine (the GPU instance of the cloud operation); nothing is started, no process budget applies; ways O is not available")
     su.add_argument("--extern-meta", default="{}", help="JSON shown with every answer: model, SHA-256, server flags, GPU")
     su.add_argument("--models-dir", type=Path, default=Path.home() / "lab-models")
-    su.add_argument("--weg", choices=("O", "R", "P", "Z", "K", "N", "S"), required=True)  # K: the core alone, no router behind it; O: the official model file, loaded and checked against its pinned hash
+    su.add_argument("--weg", choices=("O", "R", "P", "Z", "K", "N", "NV", "S"), required=True)  # K: the core alone, no router behind it; O: the official model file, loaded and checked against its pinned hash
     su.add_argument("--out", type=Path, required=True)
     su.add_argument("--ids", nargs="*", default=None)
     su.add_argument("--teil", default="", help="deterministischer Anteil i/n des Satzes (ganze Gespräche bleiben zusammen); leer = alles; mit --ids der Schnitt beider")

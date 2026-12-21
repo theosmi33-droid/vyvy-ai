@@ -203,10 +203,10 @@ def ocr_einrichten() -> bool:
             return False
         befehle = [["brew", "install", "tesseract", "tesseract-lang"]]
     else:
-        befehle = [["apt-get", "install", "-y", "-qq", "--no-install-recommends", "tesseract-ocr", "tesseract-ocr-deu"]]
+        befehle = [["apt-get", "update", "-qq"], ["apt-get", "install", "-y", "-qq", "--no-install-recommends", "tesseract-ocr", "tesseract-ocr-deu"]]
     for befehl in befehle:
         try:
-            if subprocess.run(befehl if platform.system() == "Darwin" or os.geteuid() == 0 else ["sudo", "-n", *befehl], capture_output=True, text=True, timeout=900).returncode != 0:
+            if subprocess.run(befehl if platform.system() == "Darwin" or os.geteuid() == 0 else ["sudo", "-n", *befehl], capture_output=True, text=True, timeout=900).returncode != 0 and "update" not in befehl:  # frische Abbilder haben leere Paketlisten; eine gestörte Fremdquelle beim update entscheidet nicht, erst install
                 return False
         except (OSError, subprocess.SubprocessError):
             return False

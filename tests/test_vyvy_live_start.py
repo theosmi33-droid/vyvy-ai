@@ -57,6 +57,26 @@ def test_die_devcontainer_konfiguration_oeffnet_nur_den_privaten_port_und_starte
     assert "set -euo pipefail" in sh and "live.py" in sh and "0.0.0.0" not in sh + (ROOT / "tools" / "live" / "live.py").read_text(encoding="utf-8")
 
 
+def test_der_codespace_und_das_dienstabbild_bringen_tesseract_mit_deutsch_mit():
+    """Codespace 21.12.2026: die Einrichtung meldete „tesseract mit deu fehlt“, das Paket musste von Hand geholt werden (die Paketlisten des Grundabbilds sind leer, apt-get install ohne update findet nichts)."""
+    pakete = {"tesseract-ocr", "tesseract-ocr-deu"}
+    dc = json.loads((ROOT / ".devcontainer" / "live" / "devcontainer.json").read_text(encoding="utf-8"))
+    befehl = dc.get("onCreateCommand", "")
+    assert pakete <= set(befehl.split()) and befehl.index("apt-get update") < befehl.index("apt-get install"), befehl
+    stufen = [z.split() for z in (ROOT / "tools" / "service" / "Dockerfile").read_text(encoding="utf-8").splitlines() if z.startswith("RUN") and "tesseract-ocr" in z]
+    assert stufen and all(pakete <= set(z) for z in stufen), "das Abbild des Dienstes führt dieselben Pakete"
+
+
+def test_die_einrichtung_holt_vor_tesseract_die_paketlisten(monkeypatch):
+    befehle = []
+    monkeypatch.setattr(live, "ocr_bereit", lambda: False)
+    monkeypatch.setattr(live.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(live.subprocess, "run", lambda argv, **kw: befehle.append(argv) or type("R", (), {"returncode": 0})())
+    live.ocr_einrichten()
+    kurz = [" ".join(b) for b in befehle]
+    assert "apt-get update" in kurz[0] and "apt-get install" in kurz[1] and "tesseract-ocr-deu" in kurz[1], kurz
+
+
 @pytest.fixture()
 def laufender_dienst(tmp_path):
     m = Modell()

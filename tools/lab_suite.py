@@ -184,10 +184,12 @@ WEGE = {"O": ("C", {"experimental": False, "zentral": False, "kern_nativ": False
         "Z": ("A", {"experimental": True, "zentral": True, "kern_nativ": False, "rueckfall": True}),
         "K": ("A", {"experimental": True, "zentral": True, "kern_nativ": False, "rueckfall": False}),  # the core alone: no router behind it
         "N": ("A", {"experimental": True, "zentral": True, "kern_nativ": True}),
+        "NV": ("A", {"experimental": True, "zentral": True, "kern_nativ": True, "nativ_verlauf": True}),  # way N as the service runs it: earlier steps go back as function calls (vyvy_core/nativ_verlauf.py); N stays as measured in version 8
         "S": ("A", {"produktstandard": True, "kern_nativ": False})}  # the product's standard way as core/produktweg.json and VYVY_MODUS set it: what the product really runs
-WEB_WEGE = ("Z", "K", "N", "F", "S")  # the ways on which the core answers get the web search a research task asks for; the router alone (P) and the raw model (R, O) have none
+WEB_WEGE = ("Z", "K", "N", "NV", "F", "S")  # the ways on which the core answers get the web search a research task asks for; the router alone (P) and the raw model (R, O) have none
 for _w, (_m, _f) in WEGE.items():
     _f.setdefault("produktstandard", False)
+    _f.setdefault("nativ_verlauf", False)
 
 
 def alle() -> list[dict]:
