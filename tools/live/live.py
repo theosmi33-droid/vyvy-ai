@@ -23,6 +23,7 @@ import signal
 import subprocess
 import sys
 import tarfile
+import tempfile
 import time
 import urllib.request
 from pathlib import Path
@@ -33,6 +34,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 CFG = json.loads((ROOT / "core" / "live_start.json").read_text(encoding="utf-8"))
 HOME = Path(os.environ.get("VYVY_LIVE_DIR", str(Path.home() / "vyvy-live")))
+OCR_HILFE = "Ubuntu: apt-get install tesseract-ocr tesseract-ocr-deu; macOS: brew install tesseract tesseract-lang"
 NICHT_NOETIG = {"llama-cpp-python", "huggingface_hub"}  # die Laufzeit ist der Modellserver, geladen wird mit tools/hf_fetch_pinned.py
 
 
@@ -44,8 +46,29 @@ def sha256(pfad: Path) -> str:
     return h.hexdigest()
 
 
+def modell_cfg() -> dict:
+    """Das Modell dieses Starts: ohne Profil das Referenzmodell, mit VYVY_PROFIL (oder --profil) das Profil aus core/live_start.json (alltag = Qwen3.5-9B Q6_K)."""
+    name = os.environ.get("VYVY_PROFIL", "").strip()
+    if not name:
+        return CFG["modell"]
+    if name not in CFG.get("profile", {}):
+        raise SystemExit(f"Unbekanntes Profil „{name}“. Gültig: {', '.join(sorted(CFG.get('profile', {})))} (ohne Profil gilt das Referenzmodell).")
+    return CFG["profile"][name]
+
+
 def modell_pfad() -> Path:
-    return Path(os.environ.get("VYVY_MODELL_ORDNER", str(HOME / "modelle"))) / CFG["modell"]["datei"]
+    return Path(os.environ.get("VYVY_MODELL_ORDNER", str(HOME / "modelle"))) / modell_cfg()["datei"]
+
+
+def _hat_dev_shm() -> bool:
+    return os.path.isdir("/dev/shm") and os.access("/dev/shm", os.W_OK)
+
+
+def slot_ordner() -> Path:
+    """Linux: /dev/shm (Arbeitsspeicher). Ohne /dev/shm (macOS): ein privater Ordner im Temp-Verzeichnis dieses Benutzers; stop() löscht ihn, im Arbeitsspeicher liegt er dort nicht."""
+    if _hat_dev_shm():
+        return Path(CFG["slot_ordner"])
+    return Path(tempfile.gettempdir()) / f"vyvy-slots-{os.getuid()}"
 
 
 def binaer_pfad() -> Path:
@@ -65,9 +88,26 @@ def server_pfad() -> Path:
 
 
 def modell_ok(pfad: Path | None = None) -> bool:
-    """Die Datei ist da, hat die Größe und die SHA-256 des Plans: nur dann wird sie geladen und gestartet."""
+    """Die Datei ist da, hat die Größe und die SHA-256 des Plans: nur dann wird sie geladen und gestartet. Ein Vermerk neben der Datei (Größe, Änderungszeit, Prüfsumme) erspart bei den
+    nächsten Starts das erneute Lesen von mehreren GB; ändert sich Größe oder Zeit, gilt er nicht mehr. Ist der Ordner schreibgeschützt (Container), wird jedes Mal geprüft."""
     p = pfad or modell_pfad()
-    return p.is_file() and p.stat().st_size == CFG["modell"]["bytes"] and sha256(p) == CFG["modell"]["sha256"]
+    cfg = modell_cfg()
+    if not (p.is_file() and p.stat().st_size == cfg["bytes"]):
+        return False
+    vermerk = p.with_name(p.name + ".geprueft")
+    stand = {"bytes": p.stat().st_size, "mtime_ns": p.stat().st_mtime_ns, "sha256": cfg["sha256"]}
+    try:
+        if json.loads(vermerk.read_text(encoding="utf-8")) == stand:
+            return True
+    except (OSError, ValueError):
+        pass
+    if sha256(p) != cfg["sha256"]:
+        return False
+    try:
+        vermerk.write_text(json.dumps(stand), encoding="utf-8")
+    except OSError:
+        pass
+    return True
 
 
 def server_befehl(server_bin: str, modell: str, mit_reasoning_flag: bool, threads: int) -> list[str]:
@@ -76,7 +116,7 @@ def server_befehl(server_bin: str, modell: str, mit_reasoning_flag: bool, thread
 
     n, ctx = int(CFG["slots"]), int(CFG["kontext_je_slot"])
     argv = [server_bin, "-m", modell, "-c", str(n * ctx), "-np", str(n), "-t", str(threads), "--jinja", *(["--reasoning", "off"] if mit_reasoning_flag else []), "--host", "127.0.0.1",
-            "--port", str(CFG["ports"]["modell"]), "--slot-save-path", CFG["slot_ordner"], "--cache-ram", "0", "--no-cache-idle-slots"]
+            "--port", str(CFG["ports"]["modell"]), "--slot-save-path", str(slot_ordner()), "--cache-ram", "0", "--no-cache-idle-slots"]
     if (fehlt := flags_missing(argv)):
         raise SystemExit(f"Der Serverbefehl enthält die Pflicht-Flags nicht: {fehlt}")
     return argv
@@ -141,6 +181,10 @@ def server_bauen() -> int:
     return 0
 
 
+def ocr_bereit() -> bool:
+    return bool(shutil.which("tesseract")) and _hat_sprachdaten()
+
+
 def _hat_sprachdaten() -> bool:
     try:
         antwort = subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True, timeout=20)
@@ -152,15 +196,21 @@ def _hat_sprachdaten() -> bool:
 def ocr_einrichten() -> bool:
     """Das Programm tesseract mit den deutschen Sprachdaten (Systemvoraussetzung der Texterkennung für Scan-PDFs): holt es einmal beim Einrichten (apt, Apache-2.0), wenn es fehlt. Ein Fehlschlag
     bricht die Einrichtung nie ab; ohne Tesseract bleiben Scan-Seiten leer, mit Hinweis."""
-    if shutil.which("tesseract") and _hat_sprachdaten():
+    if ocr_bereit():
         return True
-    for befehl in (["apt-get", "install", "-y", "-qq", "--no-install-recommends", "tesseract-ocr", "tesseract-ocr-deu"],):
+    if platform.system() == "Darwin":
+        if not shutil.which("brew"):
+            return False
+        befehle = [["brew", "install", "tesseract", "tesseract-lang"]]
+    else:
+        befehle = [["apt-get", "install", "-y", "-qq", "--no-install-recommends", "tesseract-ocr", "tesseract-ocr-deu"]]
+    for befehl in befehle:
         try:
-            if subprocess.run(["sudo", "-n", *befehl] if os.geteuid() != 0 else befehl, capture_output=True, text=True, timeout=600).returncode != 0:
+            if subprocess.run(befehl if platform.system() == "Darwin" or os.geteuid() == 0 else ["sudo", "-n", *befehl], capture_output=True, text=True, timeout=900).returncode != 0:
                 return False
         except (OSError, subprocess.SubprocessError):
             return False
-    return bool(shutil.which("tesseract")) and _hat_sprachdaten()
+    return ocr_bereit()
 
 
 def einrichten(bauen: bool = False) -> int:
@@ -168,12 +218,12 @@ def einrichten(bauen: bool = False) -> int:
     pins = [z.strip() for z in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines() if "==" in z and z.split("==")[0].strip() not in NICHT_NOETIG]
     lauf([sys.executable, "-m", "pip", "install", "--quiet", *pins])
     if not ocr_einrichten():
-        print("Hinweis: tesseract mit deu fehlt; Scan-PDFs bleiben ungelesen (apt-get install tesseract-ocr tesseract-ocr-deu).", file=sys.stderr)
+        print(f"Hinweis: tesseract mit deu fehlt; Scan-PDFs bleiben ungelesen ({OCR_HILFE}).", file=sys.stderr)
     if (rc := server_bauen() if bauen else binaer_holen()) != 0:
         return rc
     if not modell_ok():
-        m = CFG["modell"]
-        ordner = HOME / "modelle"
+        m = modell_cfg()
+        ordner = Path(os.environ.get("VYVY_MODELL_ORDNER", str(HOME / "modelle")))
         ordner.mkdir(parents=True, exist_ok=True)
         lauf([sys.executable, str(ROOT / "tools" / "hf_fetch_pinned.py"), "--repo", m["repo"], "--revision", m["revision"], "--pattern", m["datei"], "--out", str(ordner),
               "--max-bytes", str(m["bytes"] + 1_000_000), "--verify-sha", "--workers", "1"])
@@ -210,12 +260,25 @@ def start() -> int:
     (HOME / "logs").mkdir(exist_ok=True)
     extern = os.environ.get("VYVY_EXTERN", "")
     modell_url = extern or f"http://127.0.0.1:{CFG['ports']['modell']}"
+    if not ocr_bereit():
+        text = f"tesseract mit den deutschen Sprachdaten (deu) fehlt: Scan-PDFs würden leer bleiben. Installieren: {OCR_HILFE}."
+        if os.environ.get("VYVY_OCR_PFLICHT") == "1":
+            print(f"Start abgebrochen: {text}", file=sys.stderr)
+            return 6
+        print(f"Hinweis: {text}", file=sys.stderr)
     if not extern and not lebt(HOME / "modell.pid"):
         bin_ = server_pfad()
-        if not bin_.is_file() or not modell_ok():
-            print("Noch nicht eingerichtet: python tools/live/live.py einrichten", file=sys.stderr)
+        pfad, cfg = modell_pfad(), modell_cfg()
+        if not bin_.is_file():
+            print(f"Der Modellserver (llama-server) fehlt: {bin_}. Einrichten: python tools/live/live.py einrichten (auf macOS und arm64 mit --bauen).", file=sys.stderr)
             return 2
-        Path(CFG["slot_ordner"]).mkdir(mode=0o700, parents=True, exist_ok=True)
+        if not pfad.is_file():
+            print(f"Die Modelldatei fehlt: {pfad} ({cfg['bytes'] / 1e9:.1f} GB, SHA-256 gepinnt). Einrichten lädt und prüft sie: python tools/live/live.py einrichten.", file=sys.stderr)
+            return 2
+        if not modell_ok():
+            print(f"Die Modelldatei {pfad} hat nicht die gepinnte Größe oder Prüfsumme und wird nicht gestartet. Löschen und neu einrichten.", file=sys.stderr)
+            return 2
+        slot_ordner().mkdir(mode=0o700, parents=True, exist_ok=True)
         hilfe = subprocess.run([str(bin_), "--help"], capture_output=True, text=True).stdout
         argv = server_befehl(str(bin_), str(modell_pfad()), "--reasoning" in hilfe, os.cpu_count() or 2)
         with open(HOME / "logs" / "modell.log", "ab") as lf:
@@ -228,7 +291,7 @@ def start() -> int:
     if not lebt(HOME / "dienst.pid"):
         env = {**os.environ, "VYVY_SERVER_URL": modell_url, "VYVY_DATEN": str(HOME / "daten")}
         with open(HOME / "logs" / "dienst.log", "ab") as lf:
-            p = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", os.environ.get("VYVY_DIENST_HOST", "127.0.0.1"), "--port", str(CFG["ports"]["dienst"]), "--pack", CFG["modell"]["paket"], "--mandant", "live", "--frist", str(CFG["frist_s"])],
+            p = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", os.environ.get("VYVY_DIENST_HOST", "127.0.0.1"), "--port", str(CFG["ports"]["dienst"]), "--pack", modell_cfg()["paket"], "--mandant", "live", "--frist", str(CFG["frist_s"])],
                                  stdout=lf, stderr=subprocess.STDOUT, cwd=ROOT, env=env, start_new_session=True)
         (HOME / "dienst.pid").write_text(str(p.pid))
     if not warte(f"http://127.0.0.1:{CFG['ports']['dienst']}/health", time.time() + 60):
@@ -255,7 +318,7 @@ def stoppe(name: str) -> None:
 def stop() -> int:
     stoppe("dienst")
     stoppe("modell")
-    shutil.rmtree(CFG["slot_ordner"], ignore_errors=True)
+    shutil.rmtree(slot_ordner(), ignore_errors=True)
     print("Beendet; Slots gelöscht.")
     return 0
 
@@ -273,8 +336,12 @@ def status() -> int:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("befehl", choices=["einrichten", "start", "status", "stop"])
+    ap.add_argument("--profil", default="", help="Modellprofil aus core/live_start.json (alltag = Qwen3.5-9B Q6_K); ohne Angabe das Referenzmodell. Gleichwertig: VYVY_PROFIL")
     ap.add_argument("--bauen", action="store_true", help="Modellserver aus dem Quelltext bauen (dauert im Codespace 30 bis 45 Minuten) statt das geprüfte Release zu laden")
     a = ap.parse_args(argv)
+    if a.profil:
+        os.environ["VYVY_PROFIL"] = a.profil
+    modell_cfg()  # ein unbekanntes Profil scheitert hier mit den gültigen Namen, nicht erst nach dem Einrichten
     if a.befehl == "einrichten":
         return einrichten(a.bauen)
     return {"start": start, "status": status, "stop": stop}[a.befehl]()

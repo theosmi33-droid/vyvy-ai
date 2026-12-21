@@ -37,7 +37,7 @@ COPY vyvy_core /app/vyvy_core
 COPY tools/live /app/tools/live
 COPY tools/service /app/tools/service
 COPY tools/hf_fetch_pinned.py /app/tools/hf_fetch_pinned.py
-ENV VYVY_LIVE_DIR=/run/vyvy VYVY_SERVER_BIN=/opt/llama/llama-server VYVY_MODELL_ORDNER=/modelle PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+ENV VYVY_LIVE_DIR=/run/vyvy VYVY_SERVER_BIN=/opt/llama/llama-server VYVY_MODELL_ORDNER=/modelle VYVY_OCR_PFLICHT=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 USER vyvy
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=600s --retries=3 \

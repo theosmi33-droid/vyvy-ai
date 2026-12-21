@@ -29,7 +29,8 @@ def test_modell_und_server_sind_dieselben_wie_in_den_plaenen():
     assert len(CFG["server"]["commit"]) == 40 and len(CFG["modell"]["revision"]) == 40
 
 
-def test_der_serverbefehl_hoert_nur_auf_loopback_traegt_die_pflicht_flags_und_legt_die_slots_in_den_arbeitsspeicher():
+def test_der_serverbefehl_hoert_nur_auf_loopback_traegt_die_pflicht_flags_und_legt_die_slots_in_den_arbeitsspeicher(monkeypatch):
+    monkeypatch.setattr(live, "_hat_dev_shm", lambda: True)  # Linux; ohne /dev/shm (macOS) gilt der private Ordner, siehe tests/test_vyvy_alltag.py
     argv = live.server_befehl("llama-server", "m.gguf", True, 4)
     w = " ".join(argv)
     assert "--host 127.0.0.1" in w and "--cache-ram 0" in w and "--no-cache-idle-slots" in w and "--slot-save-path /dev/shm/" in w and "--jinja" in w and "--reasoning off" in w
@@ -111,6 +112,7 @@ def test_die_frist_einer_antwort_ist_fuer_die_cpu_ausgelegt_und_geht_an_den_dien
 
     monkeypatch.setattr(live, "HOME", tmp_path)
     monkeypatch.setattr(live, "warte", lambda *a, **k: True)
+    monkeypatch.setattr(live, "ocr_bereit", lambda: True)  # die Prüfung ruft ein Unterprogramm auf; hier geht es nur um den Start des Dienstes
     monkeypatch.setattr(live.subprocess, "Popen", lambda argv, **k: gestartet.append(argv) or P())
     monkeypatch.setenv("VYVY_EXTERN", "http://127.0.0.1:1")
     assert live.start() == 0

@@ -93,8 +93,8 @@ Ein Wert wie 98 Prozent je Aufgabe klingt hoch, ergibt aber bei zehn Aufgaben hi
 
 | Rolle | Modell | Einsatz | Stand |
 |---|---|---|---|
-| FALLBACK | Qwen3.5-4B (Apache-2.0) | Routine, Schnellpfad, CI, Überlast, schwache Hardware; schon im Container und im Codespace aktiv (`core/live_start.json`) | gemessen in der Laborsuite |
-| MAIN | offen, Wahl nach Messdaten aus Apache-2.0-Kandidaten | Büroserver, starke lokale GPU, EU-GPU | Pilotlauf 1: Qwen3.5-9B Q6_K auf Kaggle T4 x2 (Nachweisstand „Echtes Modell, Kaggle synthetisch“), Pilotlauf 2 bei Bedarf Qwen3.5-35B-A3B Q4_K_M oder Mistral-Small-3.2-24B (nur nach geprüfter LICENSE-Datei) |
+| FALLBACK | Qwen3.5-4B (Apache-2.0) | Routine, Schnellpfad, CI, Überlast, schwache Hardware; schon im Container und im Codespace aktiv (`core/live_start.json`) | Version 8: 103 von 140, kritisch 0, aber Halluzination 2 auf den Entwicklungssätzen: bei Zahlen und Fakten ist die Antwort zu prüfen; Kontrollsatz 17 von 25 |
+| MAIN | Qwen3.5-9B Q6_K auf Weg N (Apache-2.0) | persönlicher Alltag, Büro-Box, EU-Server | Version 8 (Commit 0ef0081c, Kaggle T4 x2, Nachweisstand „Echtes Modell, Kaggle synthetisch“): 115 von 140 Entwicklungsfällen, kritisch 0, Halluzination 1, Kontrollsatz 18 von 25 (Unsicherheit etwa ±17 Prozentpunkte); Start: `--profil alltag`, siehe „Start im Alltag“ |
 
 Gemma 4 E2B bleibt nur als historische CPU-Regressionsbasis (112 von 140 in der Laborsuite) im Bestand, nicht als Produkt-Hauptmodell; kein Nachtraining und kein Adapter auf Gemma E2B oder E4B. Solange die Frage „Apache-2.0-Text neben einer Richtlinie zur untersagten Nutzung“ juristisch nicht geklärt ist, gilt „Unklares entfällt“ für alle kommerziellen Produktkandidaten der Gemma-4-Familie. Eine Modellwahl für MAIN trifft die Messung, nicht dieser Text.
 
@@ -167,6 +167,30 @@ Vollständige Karte mit Zustand je Ordner, Datei und Arbeitsablauf (aktuell, Mes
 | `docs/benchmark-legacy.md` | Altbestand: frühere Fassung mit Intent-Benchmark und Adaptern |
 
 Tests der Engine: `python -m pytest tests/test_vyvy_core.py tests/test_pass_k.py`. Vorabprüfung vor jedem teuren Lauf (Arbeitsabläufe lesbar, Slot-Verzeichnisse, qualifizierte Thread-Werte, PDF-Leser, Dateiadapter): `python tools/preflight.py`.
+
+## Start im Alltag (Qwen3.5-9B Q6_K, Weg N)
+
+Der Kern (`vyvy_core/kern.py`, `tools.py`) ist seit Version 8 eingefroren; geändert wird er nur für allgemeine, reproduzierbare Fehler aus dem echten Betrieb.
+
+**Mac (Apple Silicon, Metal) oder Linux, ein Befehl** (richtet beim ersten Mal ein: Python-Umgebung unter `~/vyvy-live/venv`, Modellserver aus dem gepinnten Quelltext bauen, Tesseract mit `deu` per Homebrew oder apt, Modell mit 7,5 GB laden und gegen die gepinnte SHA-256 prüfen; danach starten Server und Dienst in Sekunden):
+
+```bash
+bash tools/live/start.sh --profil alltag
+```
+
+Dann im Browser `http://127.0.0.1:8000/` öffnen; beenden mit `bash tools/live/start.sh stop` (löscht die Slots der Sitzungen). Fehlt das Modell, der Modellserver oder Tesseract, nennt der Start die Datei und den Befehl dazu und beginnt nicht. Auf dem Mac liegen die Slots in einem privaten Temp-Ordner statt im Arbeitsspeicher und werden beim Beenden gelöscht.
+
+**Büro-Box im LAN (Container, `linux/amd64` oder `linux/arm64`)**, Modell als schreibgeschütztes Volume, kein Zugriff aufs Internet, Wurzel schreibgeschützt, alles Flüchtige im Arbeitsspeicher. Zuerst bauen (`--platform` weglassen, wenn die Architektur des Rechners gilt) und die Modelldatei `Qwen3.5-9B-Q6_K.gguf` (Revision und SHA-256 in `core/live_start.json`, Profil `alltag`) in einen Ordner legen; sie wird vor dem Start geprüft:
+
+```bash
+docker build --platform linux/amd64 -f tools/service/Dockerfile -t vyvy-dienst .
+```
+
+```bash
+docker run -d --name vyvy --read-only --tmpfs /run/vyvy:uid=10001,mode=0700,size=256m --tmpfs /dev/shm/vyvy-slots:uid=10001,mode=0700,size=512m --tmpfs /tmp:size=64m -e VYVY_PROFIL=alltag -e VYVY_DIENST_HOST=0.0.0.0 -e VYVY_DIENST_TOKEN=HIER-EIN-LANGES-GEHEIMNIS -v /pfad/zum/modellordner:/modelle:ro -p 192.168.1.10:8000:8000 vyvy-dienst
+```
+
+Die Adresse vor `:8000:8000` ist die LAN-Adresse der Box. Der Dienst startet ohne `VYVY_DIENST_TOKEN` nicht, wenn er auf `0.0.0.0` hört. Der Container beendet sich mit einer klaren Meldung (`docker logs vyvy`), wenn Modelldatei, Prüfsumme oder Tesseract fehlen. Ohne `-p` und ohne `VYVY_DIENST_HOST` bleibt der Dienst im Container und ist von außen nicht erreichbar. Die Prüfung ohne Netz (`--network none`) läuft im Arbeitsablauf `service-check.yml`.
 
 ## Systemvoraussetzung am Arbeitsplatz: Texterkennung
 

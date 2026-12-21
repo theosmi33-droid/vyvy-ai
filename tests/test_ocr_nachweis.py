@@ -43,6 +43,7 @@ def test_der_nachweis_prueft_netzsperre_schreibschutz_und_rueckstandsfreiheit_un
 
 def test_die_einrichtung_im_codespace_holt_tesseract_nur_wenn_es_fehlt_und_scheitert_nie_laut(monkeypatch):
     aufrufe = []
+    monkeypatch.setattr(live.platform, "system", lambda: "Linux")  # der Weg über apt; unter macOS gilt Homebrew (tests/test_vyvy_alltag.py)
     monkeypatch.setattr(live.shutil, "which", lambda n: None)
     monkeypatch.setattr(live.subprocess, "run", lambda argv, **kw: aufrufe.append(argv) or type("R", (), {"returncode": 100})())
     assert live.ocr_einrichten() is False  # apt scheitert: kein Absturz, nur der Rückgabewert
