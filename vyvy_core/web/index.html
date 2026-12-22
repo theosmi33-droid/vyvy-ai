@@ -41,7 +41,42 @@
   fieldset { border: 0; margin: .75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
   fieldset[hidden] { display: none; }
   fieldset label { font-weight: 400; }
+  fieldset label.breit { flex: 1 1 100%; }
+  fieldset textarea { min-height: 10rem; }
+  .wahl { color: var(--leise); }
   fieldset input, fieldset select, #aktion { font: inherit; padding: .4rem .6rem; border: 1px solid var(--linie); border-radius: 4px; background: var(--flaeche); color: var(--text); max-width: 100%; }
+  legend { padding: 0; }
+  #abgleichdateien { display: flex; flex-direction: column; gap: .5rem; width: 100%; }
+  #abgleichdateien label { display: flex; gap: .5rem; align-items: center; margin: 0; overflow-wrap: anywhere; }
+  #abgleichdateien input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--marke); }
+  #abgleich p.hinweis { margin: .75rem 0 0; }
+  #abgleichstatus, .kopierzeile span { color: var(--leise); font-size: .9rem; }
+  #verlauf p { margin: .5rem 0 0; }
+  #verlauf p.neben { font-size: .85rem; color: var(--leise); }
+  .rahmen { overflow-x: auto; margin: .75rem 0 0; }
+  table.abgleich { border-collapse: collapse; width: 100%; white-space: normal; overflow-wrap: break-word; }
+  table.abgleich th, table.abgleich td { padding: .4rem .75rem .4rem .5rem; border-bottom: 1px solid var(--linie); text-align: left; vertical-align: top; font-weight: 400; min-width: 6.5rem; }
+  table.abgleich thead th { color: var(--leise); border-bottom-color: var(--leise); }
+  table.abgleich tbody th { border-left: 4px solid transparent; }
+  table.abgleich tr.abweichend th, table.abgleich tr.abweichend td { font-weight: 600; }
+  table.abgleich tr.abweichend th { border-left-color: var(--fehler); }
+  table.abgleich tr.abweichend .urteil { color: var(--fehler); }
+  table.abgleich .grund { display: block; font-size: .85rem; font-weight: 400; color: var(--leise); }
+  table.abgleich tr > :last-child { position: sticky; right: 0; min-width: 11rem; background: var(--flaeche); box-shadow: inset 1px 0 var(--linie); padding-left: .75rem; }  /* bei fünf Dateien bleibt das Ergebnis beim Blättern stehen */
+  table.abgleich .leer { font-weight: 400; color: var(--leise); }
+  .kopierzeile button { padding: .25rem .75rem; font-size: .9rem; }
+  .kopierzeile + textarea { margin-top: .5rem; }
+  .kopierfeld { position: fixed; top: 0; left: 0; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; }
+  @media (max-width: 40rem) {  /* je Angabe ein Block, der Dateiname steht vor seinem Wert */
+    table.abgleich, table.abgleich tbody, table.abgleich tr, table.abgleich tbody th { display: block; }
+    table.abgleich thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    table.abgleich tr { padding: .5rem 0; border-bottom: 1px solid var(--linie); }
+    table.abgleich tbody th, table.abgleich td { border-bottom: 0; padding: .1rem 0 .1rem .5rem; }
+    table.abgleich td, table.abgleich tr > :last-child { position: static; box-shadow: none; padding-left: calc(.5rem + 4px); }
+    table.abgleich tbody th { font-weight: 600; }
+    table.abgleich td { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: .75rem; }
+    table.abgleich td::before { content: attr(data-spalte); color: var(--leise); font-weight: 400; overflow-wrap: anywhere; }
+  }
   footer { max-width: 52rem; margin: 0 auto; padding: 1rem; border-top: 1px solid var(--linie); color: var(--leise); font-size: .85rem; }
   footer a { color: var(--marke); }
 </style>
@@ -64,7 +99,7 @@
       <label for="datei">Datei auswählen</label>
       <input type="file" id="datei" accept=".docx,.xlsx,.pdf,.xml" multiple>
       <ul id="dateiliste"></ul>
-      <p class="hinweis">Beschreiben Sie danach in Ihrer Frage, was mit der Datei geschehen soll. Das Ergebnis steht als neue Datei hier; das Original bleibt unverändert.</p>
+      <p class="hinweis">Beschreiben Sie danach in Ihrer Frage, was mit der Datei geschehen soll. Das Ergebnis steht als neue Datei hier; das Original bleibt unverändert. Ab zwei Dateien gibt es darunter „Belege abgleichen“.</p>
     </details>
     <div class="zeile">
       <button type="submit" id="senden">Senden</button>
@@ -73,16 +108,34 @@
       <span id="status" role="status"></span><span id="dauer"></span>
     </div>
   </form>
+  <details id="abgleich" hidden>
+    <summary>Belege abgleichen (ohne KI)</summary>
+    <form id="abgleichformular">
+      <fieldset>
+        <legend>Zwei bis fünf Dateien ankreuzen, zum Beispiel Angebot und Rechnung</legend>
+        <div id="abgleichdateien"></div>
+      </fieldset>
+      <div class="zeile"><button type="submit" class="zweit">Abgleichen</button><span id="abgleichstatus" role="status"></span></div>
+      <p class="hinweis">Verglichen werden Beträge, Steuersätze, Nummern, Daten, IBAN und USt-IdNr. Was sich nicht eindeutig lesen lässt, bleibt offen.</p>
+    </form>
+  </details>
   <details id="schnell">
-    <summary>Schnell rechnen und prüfen (ohne KI, sofort)</summary>
-    <form id="schnellformular">
+    <summary>Schnell rechnen, prüfen und schreiben (ohne KI, sofort)</summary>
+    <form id="schnellformular" autocomplete="off">
       <label for="aktion">Aufgabe</label>
       <select id="aktion">
-        <option value="steuer">Netto und Brutto</option>
-        <option value="prozent">Prozent, Aufschlag, Abzug</option>
-        <option value="frist">Frist berechnen</option>
-        <option value="abstand">Tage zwischen zwei Daten</option>
-        <option value="kennung">IBAN oder USt-IdNr. prüfen</option>
+        <optgroup label="Rechnen und prüfen">
+          <option value="steuer">Netto und Brutto</option>
+          <option value="prozent">Prozent, Aufschlag, Abzug</option>
+          <option value="skonto">Skonto mit Fristen</option>
+          <option value="frist">Frist berechnen</option>
+          <option value="abstand">Tage zwischen zwei Daten</option>
+          <option value="kennung">IBAN oder USt-IdNr. prüfen</option>
+        </optgroup>
+        <optgroup label="Schreiben">
+          <option value="zahlungserinnerung">Zahlungserinnerung</option>
+          <option value="rueckfrage">Rückfrage zu einer Rechnung</option>
+        </optgroup>
       </select>
       <fieldset data-aktion="steuer">
         <label>Betrag<br><input name="betrag" inputmode="decimal" size="12" required></label>
@@ -94,6 +147,28 @@
         <label>Prozent<br><input name="satz" inputmode="decimal" size="6" required></label>
         <label>von<br><input name="grundwert" inputmode="decimal" size="12" required></label>
         <label>Rechnung<br><select name="art"><option value="anteil">nur der Anteil</option><option value="aufschlag">Aufschlag</option><option value="abzug">Abzug (Rabatt, Skonto)</option></select></label>
+      </fieldset>
+      <fieldset data-aktion="skonto" hidden disabled>
+        <label>Rechnungsbetrag<br><input name="betrag" inputmode="decimal" size="12" required></label>
+        <label>Währung<br><select name="waehrung" required><option value="EUR">EUR</option><option value="CHF">CHF</option></select></label>
+        <label>Skonto in %<br><input name="satz" inputmode="decimal" size="6" required></label>
+        <label>Rechnungsdatum<br><input name="datum" type="date" required></label>
+        <label>Skontofrist in Tagen<br><input name="tage" type="number" min="1" max="365" required></label>
+        <label>Zahlungsziel in Tagen <span class="wahl">(optional)</span><br><input name="zieltage" type="number" min="1" max="365"></label>
+      </fieldset>
+      <fieldset data-aktion="zahlungserinnerung" hidden disabled>
+        <label>Rechnungsnummer<br><input name="nummer" size="20" maxlength="40" required></label>
+        <label>Rechnungsdatum<br><input name="datum" type="date" required></label>
+        <label>Rechnungsbetrag<br><input name="betrag" inputmode="decimal" size="12" required></label>
+        <label>Währung<br><select name="waehrung" required><option value="">bitte wählen</option><option value="EUR" selected>EUR</option><option value="CHF">CHF</option></select></label>
+        <label>Fällig am <span class="wahl">(optional)</span><br><input name="faellig" type="date"></label>
+        <label>Neue Frist bis<br><input name="frist" type="date" required></label>
+      </fieldset>
+      <fieldset data-aktion="rueckfrage" hidden disabled>
+        <label>Rechnungsnummer<br><input name="nummer" size="20" maxlength="40" required></label>
+        <label>Rechnungsdatum <span class="wahl">(optional)</span><br><input name="datum" type="date"></label>
+        <label>Land<br><select name="land" required><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
+        <label class="breit">Was ist aufgefallen? Ein Punkt je Zeile, höchstens zehn<br><textarea name="punkte" maxlength="3200" required></textarea></label>
       </fieldset>
       <fieldset data-aktion="frist" hidden disabled>
         <label>Anzahl<br><input name="anzahl" type="number" min="1" max="3660" required></label>
@@ -110,7 +185,7 @@
         <label>Nummer<br><input name="nummer" size="34" maxlength="44" autocomplete="off" required></label>
       </fieldset>
       <datalist id="saetze"><option value="19">Deutschland</option><option value="7">Deutschland, ermäßigt</option><option value="20">Österreich</option><option value="13">Österreich, ermäßigt</option><option value="10">Österreich, ermäßigt</option><option value="8,1">Schweiz</option><option value="2,6">Schweiz, ermäßigt</option><option value="3,8">Schweiz, Beherbergung</option></datalist>
-      <div class="zeile"><button type="submit" class="zweit">Berechnen</button></div>
+      <div class="zeile"><button type="submit" class="zweit" id="schnellknopf">Berechnen</button></div>
     </form>
   </details>
   <details id="anmeldung" hidden>
@@ -145,6 +220,29 @@ function eintrag(klasse, text, meta) {
   return li;
 }
 function satz(text) { return Object.assign(new Error("Satz"), { satz: text }); }  // Fehler mit fertigem Satz für die Person; alles andere zeigt „Keine Verbindung zum Dienst“
+async function kopiere(text) {
+  if (navigator.clipboard && window.isSecureContext) { try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* nicht erlaubt: weiter mit dem Textfeld */ } }
+  const feld = document.createElement("textarea");  // im Büro-Netz ohne Verschlüsselung gibt es navigator.clipboard nicht
+  feld.className = "kopierfeld"; feld.readOnly = true; feld.value = text;
+  document.body.appendChild(feld); feld.select(); feld.setSelectionRange(0, text.length);
+  let ok = false;
+  try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+  feld.remove();
+  return ok;
+}
+function kopierknopf(li, text) {  // gibt die Zeile zurück: die Faktenkarte hängt dort ihre Schreiben an
+  const zeile = document.createElement("div"), knopf = document.createElement("button"), meldung = document.createElement("span");
+  zeile.className = "zeile kopierzeile"; knopf.type = "button"; knopf.className = "zweit"; knopf.textContent = "Kopieren"; meldung.setAttribute("role", "status");
+  let feld = null;
+  knopf.addEventListener("click", async () => {
+    if (await kopiere(text)) { knopf.focus({ preventScroll: true }); meldung.textContent = "Kopiert."; setTimeout(() => { meldung.textContent = ""; }, 4000); return; }
+    if (feld === null) { feld = document.createElement("textarea"); feld.readOnly = true; feld.value = text; feld.setAttribute("aria-label", "Text zum Kopieren"); zeile.after(feld); }
+    feld.focus(); feld.select();
+    meldung.textContent = "Der Text ist markiert. Bitte mit Strg + C kopieren (Mac: Befehl + C).";
+  });
+  zeile.append(knopf, meldung); li.appendChild(zeile);
+  return zeile;
+}
 const pause = (ms) => new Promise((fertig) => setTimeout(fertig, ms));
 async function neueSitzung() {
   const r = await fetch("/v1/sitzung", { method: "POST", headers: kopf(), body: "{}" });
@@ -173,6 +271,25 @@ function karteZeigen(li, k) {
     li.appendChild(ul);
   }
   const m = document.createElement("span"); m.className = "meta"; m.textContent = ["Vom Programm gelesen, ohne KI", ...k.hinweise].join(" · "); li.appendChild(m);
+  schreibenAnbieten(kopierknopf(li, k.kurztext || k.felder.map((f) => f.bezeichnung + ": " + f.wert).join("\n")), k);
+}
+function schreibenVorbelegen(name, werte) {  // füllt nur das Formular; absenden kann es allein die Person
+  aktion.value = name; aktion.dispatchEvent(new Event("change"));
+  const feld = felder.find((f) => f.dataset.aktion === name), rahmen = document.getElementById("schnell");
+  for (const e of feld.querySelectorAll("input, textarea")) e.value = "";
+  for (const e of feld.querySelectorAll("input, select, textarea")) if (e.name in werte) e.value = werte[e.name];
+  rahmen.open = true; rahmen.scrollIntoView({ block: "start" });
+  (feld.querySelector(":invalid") || feld.querySelector("input")).focus({ preventScroll: true });
+}
+function schreibenAnbieten(zeile, k) {
+  const wert = (name) => (k.felder.find((f) => f.bezeichnung === name) || { wert: "" }).wert;
+  const tag = (name) => { const m = /^(\d{2})\.(\d{2})\.(\d{4})/.exec(wert(name)); return m ? m[3] + "-" + m[2] + "-" + m[1] : ""; };
+  const nummer = wert("Rechnungsnummer"), datum = tag("Rechnungsdatum"), offen = k.pruefungen.filter((p) => !p.ok).map((p) => p.text);
+  const betrag = (wert("Zahlbetrag") || wert("Brutto")).split(" ")[0], genannt = new Set(k.felder.flatMap((f) => f.wert.match(/\b(?:EUR|CHF)\b/g) || []));
+  const waehrung = genannt.size === 1 ? Array.from(genannt)[0] : "";  // nennt die Karte keine Währung, wählt die Person sie
+  const knopf = (text, name, werte) => { const b = document.createElement("button"); b.type = "button"; b.className = "zweit"; b.textContent = text; b.addEventListener("click", () => schreibenVorbelegen(name, werte)); zeile.lastChild.before(b); };
+  if (nummer && offen.length) knopf("Rückfrage schreiben", "rueckfrage", { nummer, datum, punkte: offen.join("\n") });
+  if (nummer && datum && betrag && !betrag.startsWith("-") && wert("Belegart") !== "Gutschrift") knopf("Zahlungserinnerung schreiben", "zahlungserinnerung", { nummer, datum, betrag, waehrung, faellig: tag("Fällig am") });
 }
 async function karte(name, erste) {  // die Karte kommt meist mit dem Hochladen; bei einem Scan wird nachgefragt, bis die Texterkennung fertig ist
   let d = erste, li = null;
@@ -189,14 +306,87 @@ async function dateiliste() {
   if (!sitzung) return;
   const r = await fetch("/v1/dateien", { headers: kopf() });
   if (!r.ok) return;
-  const ul = document.getElementById("dateiliste");
+  const ul = document.getElementById("dateiliste"), dateien = (await r.json()).dateien;
   ul.replaceChildren();
-  for (const f of (await r.json()).dateien) {
+  abgleichliste(dateien.map((f) => f.name));
+  for (const f of dateien) {
     const li = document.createElement("li"), a = document.createElement("a");
     a.className = "datei"; a.href = "#"; a.textContent = f.name; datei(f.name, a);
     li.appendChild(a); ul.appendChild(li);
   }
 }
+const ZEICHEN = { "gleich": "=", "abweichend": "≠", "nur in einer Datei gefunden": "–", "nicht eindeutig": "?" };
+function abgleichliste(namen) {
+  const ziel = document.getElementById("abgleichdateien"), vorher = new Set(Array.from(ziel.querySelectorAll("input:checked"), (x) => x.value));
+  const moeglich = namen.filter((n) => /\.(pdf|xml|docx|xlsx)$/i.test(n));
+  document.getElementById("abgleich").hidden = moeglich.length < 2;
+  ziel.replaceChildren(...moeglich.map((n) => {
+    const label = document.createElement("label"), wahl = document.createElement("input"), text = document.createElement("span");
+    wahl.type = "checkbox"; wahl.value = n; wahl.checked = vorher.has(n) || moeglich.length === 2; text.textContent = n;
+    label.append(wahl, text);
+    return label;
+  }));
+}
+function zelle(art, rolle, text) {  // die Rollen stehen ausdrücklich da: schmal gestapelt (display: block) verlöre die Tabelle sie sonst
+  const z = document.createElement(art);
+  z.setAttribute("role", rolle); z.textContent = text;
+  return z;
+}
+function abgleichTabelle(d) {
+  const t = document.createElement("table"), kopf = document.createElement("thead"), rumpf = document.createElement("tbody"), oben = document.createElement("tr");
+  t.className = "abgleich"; t.setAttribute("role", "table"); kopf.setAttribute("role", "rowgroup"); rumpf.setAttribute("role", "rowgroup"); oben.setAttribute("role", "row");
+  for (const text of ["Angabe", ...d.dateien.map((x) => x.name), "Ergebnis"]) { const h = zelle("th", "columnheader", text); h.scope = "col"; oben.appendChild(h); }
+  d.dateien.forEach((x, i) => { const art = document.createElement("span"); art.className = "grund"; art.textContent = x.art; oben.children[i + 1].appendChild(art); });
+  kopf.appendChild(oben);
+  for (const z of d.zeilen) {
+    const tr = document.createElement("tr"), name = zelle("th", "rowheader", z.angabe), urteil = zelle("td", "cell", ""), inhalt = document.createElement("div"), wort = document.createElement("span"), zeichen = document.createElement("span");
+    tr.setAttribute("role", "row"); name.scope = "row"; tr.appendChild(name);
+    if (z.urteil === "abweichend") tr.className = "abweichend";
+    z.werte.forEach((w, i) => { const td = zelle("td", "cell", ""), wert = document.createElement("span"); td.dataset.spalte = d.dateien[i].name; wert.textContent = w === null ? "nicht gefunden" : w.replace(/ (?=(?:[A-Z]{3}|%)(?:$|[ ,]))/g, "\u00a0"); if (w === null) wert.className = "leer"; td.appendChild(wert); tr.appendChild(td); });
+    zeichen.setAttribute("aria-hidden", "true"); zeichen.textContent = (ZEICHEN[z.urteil] || "") + " "; wort.className = "urteil"; wort.append(zeichen, z.urteil);
+    urteil.dataset.spalte = "Ergebnis"; inhalt.appendChild(wort);
+    if (z.hinweis) { const g = document.createElement("span"); g.className = "grund"; g.textContent = z.hinweis; inhalt.appendChild(g); }
+    urteil.appendChild(inhalt); tr.appendChild(urteil); rumpf.appendChild(tr);
+  }
+  t.append(kopf, rumpf);
+  return t;
+}
+function abgleichZeigen(d) {  // gibt den Rahmen der Tabelle zurück, damit die Tastatur dort weitermachen kann
+  const li = eintrag("antwort", "Abgleich von " + d.dateien.map((x) => "„" + x.name + "“").join(", "));
+  const absatz = (text, klasse) => { const p = document.createElement("p"); p.className = klasse; p.textContent = text; li.appendChild(p); };
+  absatz(d.zusammenfassung, "");
+  let rahmen = null;
+  if (d.zeilen.length) {
+    rahmen = document.createElement("div");
+    rahmen.className = "rahmen"; rahmen.tabIndex = 0; rahmen.setAttribute("role", "region"); rahmen.setAttribute("aria-label", "Tabelle zum Abgleich"); rahmen.setAttribute("aria-live", "off");
+    rahmen.appendChild(abgleichTabelle(d)); li.appendChild(rahmen);
+  }
+  for (const h of d.hinweise) absatz(h, "neben");
+  absatz("Vom Programm verglichen, ohne KI", "neben");
+  kopierknopf(li, d.kurztext);
+  li.scrollIntoView({ block: "start" });
+  return rahmen;
+}
+document.getElementById("abgleichformular").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const knopf = ev.target.querySelector("button"), meldung = document.getElementById("abgleichstatus"), meine = sitzung;
+  const dateien = Array.from(ev.target.querySelectorAll("input:checked"), (x) => x.value);
+  if (dateien.length < 2 || dateien.length > 5) { meldung.textContent = "Bitte zwei bis fünf Dateien ankreuzen."; return; }
+  let weiter = null;
+  const amKnopf = document.activeElement === knopf;
+  knopf.disabled = true; meldung.textContent = "Ich vergleiche …";
+  try {
+    const r = await fetch("/v1/abgleich", { method: "POST", headers: kopf(), body: JSON.stringify({ dateien }) });
+    const d = await r.json().catch(() => ({}));
+    if (sitzung !== meine) return;
+    if (!r.ok) throw satz(d.fehler || "Der Dienst hat nicht geantwortet.");
+    weiter = abgleichZeigen(d);
+  } catch (e) { if (sitzung === meine) eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal versuchen."); }
+  finally {
+    knopf.disabled = false; meldung.textContent = "";
+    if (amKnopf && [document.body, knopf].includes(document.activeElement)) (weiter || knopf).focus({ preventScroll: true });  // der gesperrte Knopf hat den Fokus verloren
+  }
+});
 document.getElementById("datei").addEventListener("change", async (ev) => {
   const dateien = Array.from(ev.target.files);
   if (!dateien.length) return;
@@ -213,8 +403,9 @@ document.getElementById("datei").addEventListener("change", async (ev) => {
       for (const h of d.hinweise || []) eintrag("hinweis", "„" + f.name + "“: " + h);
       karte(d.name, d.karte);
     }
-    status.textContent = angenommen === 0 ? "" : angenommen === 1 ? "Eine Datei ist im Gespräch." : angenommen + " Dateien sind im Gespräch.";
     await dateiliste();
+    const da = document.getElementById("dateiliste").children.length;
+    status.textContent = angenommen === 0 ? "" : da === 1 ? "Eine Datei ist im Gespräch." : da + " Dateien sind im Gespräch.";
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und die Dateien noch einmal hochladen."); }
   ev.target.value = "";
 });
@@ -260,6 +451,7 @@ async function verarbeiten(kennung) {
     else {
       const e = d.ergebnis, li = eintrag("antwort", e.text, e.weg_regel === "schnellweg" ? "Vom Programm gerechnet, ohne KI" : e.sekunden + " s");
       for (const f of e.dateien || []) { const a = document.createElement("a"); a.className = "datei"; a.href = "#"; a.textContent = f.name; li.appendChild(document.createElement("br")); li.appendChild(a); datei(f.name, a); }
+      kopierknopf(li, e.text);
       document.getElementById("frage").value = ""; document.getElementById("auswahl").value = "";
       await dateiliste();
     }
@@ -278,14 +470,17 @@ async function frageSenden(ev) {
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); status.textContent = ""; laeuft(false); }
 }
 document.getElementById("formular").addEventListener("submit", frageSenden);
-const aktion = document.getElementById("aktion"), felder = Array.from(document.querySelectorAll("#schnellformular fieldset"));
-aktion.addEventListener("change", () => { for (const f of felder) f.hidden = f.disabled = f.dataset.aktion !== aktion.value; });
+const aktion = document.getElementById("aktion"), felder = Array.from(document.querySelectorAll("#schnellformular fieldset")), SCHREIBEN = ["zahlungserinnerung", "rueckfrage"];
+aktion.addEventListener("change", () => {
+  for (const f of felder) f.hidden = f.disabled = f.dataset.aktion !== aktion.value;
+  document.getElementById("schnellknopf").textContent = SCHREIBEN.includes(aktion.value) ? "Text erstellen" : "Berechnen";
+});
 document.getElementById("schnellformular").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const doc = { aktion: aktion.value }, worte = [];
-  for (const e of felder.find((f) => f.dataset.aktion === aktion.value).querySelectorAll("input, select")) {
+  for (const e of felder.find((f) => f.dataset.aktion === aktion.value).querySelectorAll("input, select, textarea")) {
     doc[e.name] = e.value.trim();
-    worte.push(e.closest("label").firstChild.textContent + " " + (e.tagName === "SELECT" ? e.selectedOptions[0].textContent : e.type === "date" ? e.value.split("-").reverse().join(".") : e.value.trim()));
+    if (doc[e.name] && e.tagName !== "TEXTAREA") worte.push(e.closest("label").firstChild.textContent.trim() + " " + (e.tagName === "SELECT" ? e.selectedOptions[0].textContent : e.type === "date" ? e.value.split("-").reverse().join(".") : e.value.trim()));
   }
   try {
     if (!sitzung) await neueSitzung();
@@ -295,14 +490,16 @@ document.getElementById("schnellformular").addEventListener("submit", async (ev)
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw satz(d.fehler || "Der Dienst hat nicht geantwortet.");
     eintrag("frage", aktion.selectedOptions[0].textContent + ": " + worte.join(", "));
-    eintrag("antwort", d.text, "Vom Programm gerechnet, ohne KI");
+    const brief = SCHREIBEN.includes(doc.aktion);
+    kopierknopf(eintrag("antwort", d.text, brief ? "Vom Programm geschrieben, ohne KI. [Name] und [Ihr Name] bitte noch ersetzen." : "Vom Programm gerechnet, ohne KI"), d.text.split("Text zum Kopieren: ").pop());
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal versuchen."); }
 });
 document.getElementById("neu").addEventListener("click", async () => {
   epoche += 1; laeuft(false); sessionStorage.removeItem("vyvy_auftrag");
   if (sitzung) { await fetch("/v1/sitzung", { method: "DELETE", headers: kopf() }).catch(() => {}); }
-  sitzung = ""; sessionStorage.removeItem("vyvy_sitzung"); verlauf.replaceChildren(); document.getElementById("dateiliste").replaceChildren(); status.textContent = "Neues Gespräch.";
+  sitzung = ""; sessionStorage.removeItem("vyvy_sitzung"); verlauf.replaceChildren(); document.getElementById("dateiliste").replaceChildren(); abgleichliste([]); document.getElementById("schnellformular").reset(); aktion.dispatchEvent(new Event("change")); status.textContent = "Neues Gespräch.";
 });
+dateiliste().catch(() => {});  // nach dem Neuladen sind die Dateien des Gesprächs noch da
 if (sitzung && sessionStorage.getItem("vyvy_auftrag")) { verarbeiten(sessionStorage.getItem("vyvy_auftrag")); }  // die Seite wurde neu geladen, während ein Auftrag lief
 </script>
 </body>
