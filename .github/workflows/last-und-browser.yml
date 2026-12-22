@@ -19,17 +19,17 @@ on:
         default: "1,2,3,4"
         options: ["1,2,3,4", "1,2", "1,4"]
       umfang:
-        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann"
+        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt"
         type: choice
         default: "last-und-browser"
-        options: ["last-und-browser", "qualitaet"]
+        options: ["last-und-browser", "qualitaet", "vorspann-diagnose"]
 
 permissions:
   contents: read
 
 jobs:
   pruefen:
-    if: ${{ inputs.umfang != 'qualitaet' }}
+    if: ${{ inputs.umfang == 'last-und-browser' }}
     name: ${{ matrix.teil }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -89,7 +89,7 @@ jobs:
   container:
     # Der Start, den ein Büro benutzt (tools/service/compose.yaml): Der Dienst liegt in einem Netz ohne Ausgang, erreichbar ist nur 127.0.0.1:8000. „--network none“ geht hier nicht, dann käme auch der Browser nicht heran.
     # Das Modell wählt der Container selbst nach dem Arbeitsspeicher (alltag: 9B ab 16 GB); mit profil=referenz wird das 4B festgelegt.
-    if: ${{ inputs.umfang != 'qualitaet' }}
+    if: ${{ inputs.umfang == 'last-und-browser' }}
     name: container ohne Ausgang, ${{ matrix.teil }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -214,5 +214,47 @@ jobs:
         with:
           name: qualitaet-${{ strategy.job-index }}
           path: aus/
+          retention-days: 30
+          if-no-files-found: warn
+
+  vorspann-diagnose:
+    # tools/benchmark/vorspann_gleichheit.py: dieselbe Eingabe kalt, zweimal kalt, mit Vorspann aus der Datei, ohne Datei und nach einer anderen Frage; Token und Wahrscheinlichkeiten verglichen.
+    if: ${{ inputs.umfang == 'vorspann-diagnose' }}
+    name: vorspann-diagnose, Frage ${{ matrix.frage }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        frage: [0, 1, 2, 3]
+    env:
+      VYVY_PROFIL: ${{ inputs.profil == 'alltag' && 'alltag' || '' }}
+      VYVY_VORSPANN_ORDNER: ""
+      FRAGE: ${{ matrix.frage }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Einrichten wie im Büro
+        timeout-minutes: 20
+        run: python tools/live/live.py einrichten
+      - name: Nur der Modellserver, ohne den Dienst
+        run: |
+          set -euo pipefail
+          python tools/live/live.py start
+          kill "$(cat "$HOME/vyvy-live/dienst.pid")"
+          sleep 5
+          mkdir -p /dev/shm/vyvy-slots && find /dev/shm/vyvy-slots -type f -delete
+      - name: Fünf Wege vergleichen
+        run: |
+          set -euo pipefail
+          python tools/benchmark/vorspann_gleichheit.py --pack "$([ "$VYVY_PROFIL" = alltag ] && echo qwen3.5-9b || echo qwen3.5-4b)" --frage "$FRAGE" --out gleichheit.json
+          grep -ho 'Rechenkern: .*' "$HOME"/vyvy-live/logs/*.log | tail -n 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: vorspann-diagnose-${{ matrix.frage }}
+          path: gleichheit.json
           retention-days: 30
           if-no-files-found: warn
