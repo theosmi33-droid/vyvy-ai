@@ -63,8 +63,19 @@ def aufruf_aus_text(text: str, namen: list[str]) -> tuple[str, dict] | None:
     return (WERKZEUG, {"auftrag": json.dumps({"aktion": aktion.group(1), "datei": passend[0]}, ensure_ascii=False)}) if len(passend) == 1 else None
 
 
+_HOEFLICH = re.compile(r"(?i)^\W*(?:(?:vielen|besten|herzlichen)\s+dank|danke\w*|ok(?:ay)?|alles\s+klar|passt|super|prima|perfekt|tsch(?:ü|ue)ss)\b")
+_NOCH_ETWAS = re.compile(r"(?i)\?|\d|\b(?:und|aber|noch|bitte|jetzt|dann|was|w[ie]e?r?|wann|wo\w*|welch\w*|warum|wieviel|schreib\w*|fass\w*|lies|mach\w*|zeig\w*|nenn\w*|sag\w*|gib|erstell\w*|rechn\w*|vergleich\w*|prüf\w*)\b")
+
+
+def nur_hoeflich(frage: str) -> bool:
+    """Ein Dank oder eine Bestätigung ohne neue Bitte („Danke, das reicht mir so.“): Dafür wird keine Datei gelesen. Im Zweifel nein, denn ungelesen erfindet das Modell."""
+    return bool(_HOEFLICH.match(frage)) and len(frage.split()) <= 8 and not _NOCH_ETWAS.search(frage)
+
+
 def vorab(frage: str, namen: list[str]) -> list[tuple[str, dict]]:
     """Die Lese-Aufrufe, die das Programm dem Modell abnimmt: die in der Frage genannten Dateien, sonst alle des Gesprächs, wenn es höchstens drei sind."""
+    if nur_hoeflich(frage):
+        return []
     lesbar = {n: Path(n).suffix.lower() for n in anzeigenamen(namen) if Path(n).suffix.lower() in LESEN}
     echt, klein = anzeigenamen(namen), frage.casefold()
     genannt = [n for n in lesbar if echt[n].casefold() in klein or (len(Path(n).stem) > 4 and Path(echt[n]).stem.casefold() in klein)]

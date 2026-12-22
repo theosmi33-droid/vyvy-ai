@@ -252,6 +252,12 @@ def test_welche_dateien_vorab_gelesen_werden(text, namen, soll):
     assert [json.loads(a["auftrag"])["datei"] for _, a in GD.vorab(text, namen)] == soll
 
 
+@pytest.mark.parametrize("text, hoeflich", [("Danke, das reicht mir so.", True), ("Vielen Dank!", True), ("Ok, passt.", True), ("Danke. Und wann ist sie fällig?", False), ("Super, schreib ihnen das.", False),
+                                            ("Danke, bis wann müssen wir zahlen", False), ("Passt die Summe?", False), ("Stimmt das?", False), ("Danke, stimmen die 19 Prozent", False)])
+def test_nur_ein_dank_ohne_neue_bitte_liest_keine_datei(text, hoeflich):
+    assert GD.nur_hoeflich(text) is hoeflich and bool(GD.vorab(text, ["a.pdf"])) is not hoeflich
+
+
 def test_mehrere_lange_dateien_teilen_sich_den_platz_und_die_kuerzung_steht_unter_der_antwort(dienst):
     import docx
 
