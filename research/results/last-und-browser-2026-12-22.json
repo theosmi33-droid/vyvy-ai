@@ -1,0 +1,1622 @@
+{
+ "was": "Last- und Browsertest am echten Modell (tools/live/lasttest.py, .github/workflows/last-und-browser.yml), 22.12.2026",
+ "nachweisstand": "Echtes Modell, virtuelle Maschinen mit 4 Threads und 16 GB, synthetische Belege; kein Büro-PC",
+ "auftraege": [
+  {
+   "lauf": "51059930505",
+   "commit": "9b834c42",
+   "modell": "9b-q6_k",
+   "auftrag": "last",
+   "ergebnis": "success",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "rechenkern": "Rechenkern: CPU AMD EPYC 9V74 80-Core Processor, Befehlssatz AVX-512 mit VNNI, gewählt zen4 (automatisch), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": null,
+   "messungen": [
+    {
+     "art": "vorspann",
+     "fassungen": 8,
+     "gewartet_s": 574.3
+    },
+    {
+     "art": "last",
+     "zugleich": 1,
+     "sitzung": 1,
+     "karte_s": 0.74,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 34.1,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 2,
+     "sitzung": 1,
+     "karte_s": 0.4,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 60.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 2,
+     "sitzung": 2,
+     "karte_s": 0.37,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 60.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 3,
+     "karte_s": 0.72,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 60.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 2,
+     "karte_s": 0.37,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 60.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 1,
+     "karte_s": 0.39,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 93.3,
+     "gewartet_s": 59.2,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 2,
+     "karte_s": 0.4,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 60.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 4,
+     "karte_s": 0.76,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 60.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 3,
+     "karte_s": 0.76,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 119.4,
+     "gewartet_s": 59.2,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 1,
+     "karte_s": 0.39,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 119.4,
+     "gewartet_s": 59.2,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "abbruch",
+     "http": 200,
+     "lief": true,
+     "bestaetigt_s": 0.01,
+     "abbruch_s": 0.1
+    },
+    {
+     "art": "reste",
+     "sitzungsordner": 0,
+     "dateien": 0,
+     "fremde_slot_dateien": 0,
+     "vorspann": "8 Dateien geprüft, 0 beanstandet",
+     "vorspann_ok": true
+    }
+   ]
+  },
+  {
+   "lauf": "51059930505",
+   "commit": "9b834c42",
+   "modell": "9b-q6_k",
+   "auftrag": "container ohne Ausgang, last",
+   "ergebnis": "success",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "rechenkern": "Rechenkern: CPU Intel(R) Xeon(R) 6975P-C, Befehlssatz AVX-512 mit VNNI, gewählt sapphirerapids (automatisch), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": 12884901888,
+   "messungen": [
+    {
+     "art": "vorspann",
+     "fassungen": 8,
+     "gewartet_s": 581.3
+    },
+    {
+     "art": "last",
+     "zugleich": 1,
+     "sitzung": 1,
+     "karte_s": 0.84,
+     "karte": "richtig",
+     "schnell_s": 0.008,
+     "schnell": "richtig",
+     "dateifrage_s": 49.4,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 1,
+     "karte_s": 0.65,
+     "karte": "richtig",
+     "schnell_s": 0.002,
+     "schnell": "richtig",
+     "dateifrage_s": 84.7,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 2,
+     "karte_s": 0.36,
+     "karte": "richtig",
+     "schnell_s": 0.002,
+     "schnell": "richtig",
+     "dateifrage_s": 84.7,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 3,
+     "karte_s": 0.34,
+     "karte": "richtig",
+     "schnell_s": 0.003,
+     "schnell": "richtig",
+     "dateifrage_s": 132.1,
+     "gewartet_s": 83.7,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "abbruch",
+     "http": 200,
+     "lief": true,
+     "bestaetigt_s": 0.01,
+     "abbruch_s": 0.3
+    },
+    {
+     "art": "reste",
+     "sitzungsordner": 0,
+     "dateien": 0,
+     "fremde_slot_dateien": 0,
+     "vorspann": "8 Dateien geprüft, 0 beanstandet",
+     "vorspann_ok": true
+    }
+   ]
+  },
+  {
+   "lauf": "51059930505",
+   "commit": "9b834c42",
+   "modell": "9b-q6_k",
+   "auftrag": "browser",
+   "ergebnis": "success",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "rechenkern": "Rechenkern: CPU Intel(R) Xeon(R) 6975P-C, Befehlssatz AVX-512 mit VNNI, gewählt sapphirerapids (automatisch), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": null,
+   "messungen": [
+    {
+     "art": "browser",
+     "vorspann": {
+      "fassungen": 8,
+      "gewartet_s": 607.3
+     },
+     "karte_s": 1.41,
+     "scan_hinweis": true,
+     "abgelehnt": [
+      "„kaputt.pdf“: Die PDF ist beschädigt und lässt sich nicht öffnen. Bitte die Datei neu erzeugen und noch einmal hochladen.",
+      "„geschuetzt.pdf“: Die PDF ist durch ein Kennwort geschützt. Bitte eine Fassung ohne Kennwortschutz hochladen."
+     ],
+     "dateien_im_gespraech": 5,
+     "abgleich_s": 0.06,
+     "abgleich": "richtig",
+     "schnell": {
+      "steuer": "richtig",
+      "skonto": "richtig",
+      "zahlungserinnerung": "richtig"
+     },
+     "schnell_s": 0.06,
+     "dateifrage_s": 64.84,
+     "antwort": "richtig",
+     "sternchen": false,
+     "status_beim_rechnen": "Ich erfasse Ihre Anfrage",
+     "abbruch_s": 1.34,
+     "dateien_nach_neuem_gespraech": 0,
+     "breite_mobil": 375,
+     "konsolenfehler": [],
+     "fremde_adressen": [],
+     "reste": {
+      "sitzungsordner": 0,
+      "dateien": 0,
+      "fremde_slot_dateien": 0,
+      "vorspann": "9 Dateien geprüft, 0 beanstandet",
+      "vorspann_ok": true
+     }
+    }
+   ]
+  },
+  {
+   "lauf": "51059930505",
+   "commit": "9b834c42",
+   "modell": "9b-q6_k",
+   "auftrag": "container ohne Ausgang, browser",
+   "ergebnis": "success",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "rechenkern": "Rechenkern: CPU INTEL(R) XEON(R) PLATINUM 8573C, Befehlssatz AVX-512 mit VNNI, gewählt sapphirerapids (automatisch), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": 12884901888,
+   "messungen": [
+    {
+     "art": "browser",
+     "vorspann": {
+      "fassungen": 8,
+      "gewartet_s": 681.4
+     },
+     "karte_s": 1.4,
+     "scan_hinweis": true,
+     "abgelehnt": [
+      "„kaputt.pdf“: Die PDF ist beschädigt und lässt sich nicht öffnen. Bitte die Datei neu erzeugen und noch einmal hochladen.",
+      "„geschuetzt.pdf“: Die PDF ist durch ein Kennwort geschützt. Bitte eine Fassung ohne Kennwortschutz hochladen."
+     ],
+     "dateien_im_gespraech": 5,
+     "abgleich_s": 0.06,
+     "abgleich": "richtig",
+     "schnell": {
+      "steuer": "richtig",
+      "skonto": "richtig",
+      "zahlungserinnerung": "richtig"
+     },
+     "schnell_s": 0.11,
+     "dateifrage_s": 77.4,
+     "antwort": "richtig",
+     "sternchen": false,
+     "status_beim_rechnen": "Ich erfasse Ihre Anfrage",
+     "abbruch_s": 1.34,
+     "dateien_nach_neuem_gespraech": 0,
+     "breite_mobil": 375,
+     "konsolenfehler": [],
+     "fremde_adressen": [],
+     "reste": {
+      "sitzungsordner": 0,
+      "dateien": 0,
+      "fremde_slot_dateien": 0,
+      "vorspann": "8 Dateien geprüft, 0 beanstandet",
+      "vorspann_ok": true
+     }
+    }
+   ]
+  },
+  {
+   "lauf": "51059923417",
+   "commit": "9b834c42",
+   "modell": "4b-q4_k_m",
+   "auftrag": "browser",
+   "ergebnis": "success",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "rechenkern": "Rechenkern: CPU INTEL(R) XEON(R) PLATINUM 8573C, Befehlssatz AVX-512 mit VNNI, gewählt sapphirerapids (automatisch), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": null,
+   "messungen": [
+    {
+     "art": "browser",
+     "vorspann": {
+      "fassungen": 8,
+      "gewartet_s": 316.2
+     },
+     "karte_s": 1.4,
+     "scan_hinweis": true,
+     "abgelehnt": [
+      "„kaputt.pdf“: Die PDF ist beschädigt und lässt sich nicht öffnen. Bitte die Datei neu erzeugen und noch einmal hochladen.",
+      "„geschuetzt.pdf“: Die PDF ist durch ein Kennwort geschützt. Bitte eine Fassung ohne Kennwortschutz hochladen."
+     ],
+     "dateien_im_gespraech": 5,
+     "abgleich_s": 0.11,
+     "abgleich": "richtig",
+     "schnell": {
+      "steuer": "richtig",
+      "skonto": "richtig",
+      "zahlungserinnerung": "richtig"
+     },
+     "schnell_s": 0.08,
+     "dateifrage_s": 38.19,
+     "antwort": "richtig",
+     "sternchen": false,
+     "status_beim_rechnen": "Ich erfasse Ihre Anfrage",
+     "abbruch_s": 1.34,
+     "dateien_nach_neuem_gespraech": 0,
+     "breite_mobil": 375,
+     "konsolenfehler": [],
+     "fremde_adressen": [],
+     "reste": {
+      "sitzungsordner": 0,
+      "dateien": 0,
+      "fremde_slot_dateien": 0,
+      "vorspann": "8 Dateien geprüft, 0 beanstandet",
+      "vorspann_ok": true
+     }
+    }
+   ]
+  },
+  {
+   "lauf": "51059923417",
+   "commit": "9b834c42",
+   "modell": "4b-q4_k_m",
+   "auftrag": "container ohne Ausgang, last",
+   "ergebnis": "success",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "rechenkern": "Rechenkern: CPU AMD EPYC 9V74 80-Core Processor, Befehlssatz AVX2, gewählt haswell (automatisch), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": 5720707072,
+   "messungen": [
+    {
+     "art": "vorspann",
+     "fassungen": 8,
+     "gewartet_s": 712.4
+    },
+    {
+     "art": "last",
+     "zugleich": 1,
+     "sitzung": 1,
+     "karte_s": 0.56,
+     "karte": "richtig",
+     "schnell_s": 0.003,
+     "schnell": "richtig",
+     "dateifrage_s": 31.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 1,
+     "karte_s": 1.03,
+     "karte": "richtig",
+     "schnell_s": 0.003,
+     "schnell": "richtig",
+     "dateifrage_s": 62.6,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 2,
+     "karte_s": 0.5,
+     "karte": "richtig",
+     "schnell_s": 0.003,
+     "schnell": "richtig",
+     "dateifrage_s": 62.6,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 3,
+     "karte_s": 0.49,
+     "karte": "richtig",
+     "schnell_s": 0.003,
+     "schnell": "richtig",
+     "dateifrage_s": 93.9,
+     "gewartet_s": 61.6,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "abbruch",
+     "http": 200,
+     "lief": true,
+     "bestaetigt_s": 0.01,
+     "abbruch_s": 0.2
+    },
+    {
+     "art": "reste",
+     "sitzungsordner": 0,
+     "dateien": 0,
+     "fremde_slot_dateien": 0,
+     "vorspann": "8 Dateien geprüft, 0 beanstandet",
+     "vorspann_ok": true
+    }
+   ]
+  },
+  {
+   "lauf": "51059923417",
+   "commit": "9b834c42",
+   "modell": "4b-q4_k_m",
+   "auftrag": "last",
+   "ergebnis": "success",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "rechenkern": "Rechenkern: CPU AMD EPYC 9V74 80-Core Processor, Befehlssatz AVX-512 mit VNNI, gewählt zen4 (automatisch), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": null,
+   "messungen": [
+    {
+     "art": "vorspann",
+     "fassungen": 8,
+     "gewartet_s": 418.2
+    },
+    {
+     "art": "last",
+     "zugleich": 1,
+     "sitzung": 1,
+     "karte_s": 0.79,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 22.1,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 2,
+     "sitzung": 1,
+     "karte_s": 0.37,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 41.1,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 2,
+     "sitzung": 2,
+     "karte_s": 0.37,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 41.1,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 2,
+     "karte_s": 0.38,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 41.1,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 3,
+     "karte_s": 0.38,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 41.1,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 1,
+     "karte_s": 0.73,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 63.2,
+     "gewartet_s": 40.1,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 1,
+     "karte_s": 0.75,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 41.1,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 3,
+     "karte_s": 0.76,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 41.1,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 4,
+     "karte_s": 0.38,
+     "karte": "richtig",
+     "schnell_s": 0.004,
+     "schnell": "richtig",
+     "dateifrage_s": 82.3,
+     "gewartet_s": 40.1,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 2,
+     "karte_s": 0.39,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 82.3,
+     "gewartet_s": 40.1,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "abbruch",
+     "http": 200,
+     "lief": true,
+     "bestaetigt_s": 0.0,
+     "abbruch_s": 0.2
+    },
+    {
+     "art": "reste",
+     "sitzungsordner": 0,
+     "dateien": 0,
+     "fremde_slot_dateien": 0,
+     "vorspann": "8 Dateien geprüft, 0 beanstandet",
+     "vorspann_ok": true
+    }
+   ]
+  },
+  {
+   "lauf": "51059923417",
+   "commit": "9b834c42",
+   "modell": "4b-q4_k_m",
+   "auftrag": "container ohne Ausgang, browser",
+   "ergebnis": "success",
+   "prozessor": "Intel(R) Xeon(R) 6973P-C",
+   "rechenkern": "Rechenkern: CPU Intel(R) Xeon(R) 6973P-C, Befehlssatz AVX-512 mit VNNI, gewählt sapphirerapids (automatisch), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": 7396667392,
+   "messungen": [
+    {
+     "art": "browser",
+     "vorspann": {
+      "fassungen": 8,
+      "gewartet_s": 288.2
+     },
+     "karte_s": 1.39,
+     "scan_hinweis": true,
+     "abgelehnt": [
+      "„kaputt.pdf“: Die PDF ist beschädigt und lässt sich nicht öffnen. Bitte die Datei neu erzeugen und noch einmal hochladen.",
+      "„geschuetzt.pdf“: Die PDF ist durch ein Kennwort geschützt. Bitte eine Fassung ohne Kennwortschutz hochladen."
+     ],
+     "dateien_im_gespraech": 5,
+     "abgleich_s": 0.06,
+     "abgleich": "richtig",
+     "schnell": {
+      "steuer": "richtig",
+      "skonto": "richtig",
+      "zahlungserinnerung": "richtig"
+     },
+     "schnell_s": 0.07,
+     "dateifrage_s": 36.65,
+     "antwort": "richtig",
+     "sternchen": false,
+     "status_beim_rechnen": "Ich erfasse Ihre Anfrage",
+     "abbruch_s": 1.33,
+     "dateien_nach_neuem_gespraech": 0,
+     "breite_mobil": 375,
+     "konsolenfehler": [],
+     "fremde_adressen": [],
+     "reste": {
+      "sitzungsordner": 0,
+      "dateien": 0,
+      "fremde_slot_dateien": 0,
+      "vorspann": "10 Dateien geprüft, 0 beanstandet",
+      "vorspann_ok": true
+     }
+    }
+   ]
+  },
+  {
+   "lauf": "51066877658",
+   "commit": "c965df60",
+   "modell": "9b-q6_k",
+   "auftrag": "last",
+   "ergebnis": "success",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "rechenkern": "Rechenkern: CPU AMD EPYC 9V74 80-Core Processor, Befehlssatz AVX-512 mit VNNI, gewählt zen4 (automatisch), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": null,
+   "messungen": [
+    {
+     "art": "vorspann",
+     "fassungen": 8,
+     "gewartet_s": 568.3
+    },
+    {
+     "art": "last",
+     "zugleich": 1,
+     "sitzung": 1,
+     "karte_s": 0.88,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 33.1,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 2,
+     "sitzung": 1,
+     "karte_s": 0.37,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 58.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 2,
+     "sitzung": 2,
+     "karte_s": 0.37,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 58.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 2,
+     "karte_s": 0.73,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 57.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 3,
+     "karte_s": 0.4,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 58.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 1,
+     "karte_s": 0.39,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 90.3,
+     "gewartet_s": 56.2,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 1,
+     "karte_s": 0.39,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 58.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 2,
+     "karte_s": 0.75,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 58.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 4,
+     "karte_s": 0.77,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 116.3,
+     "gewartet_s": 57.2,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 3,
+     "karte_s": 0.41,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 117.3,
+     "gewartet_s": 57.2,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "abbruch",
+     "http": 200,
+     "lief": true,
+     "bestaetigt_s": 0.0,
+     "abbruch_s": 0.2
+    },
+    {
+     "art": "reste",
+     "sitzungsordner": 0,
+     "dateien": 0,
+     "fremde_slot_dateien": 0,
+     "inhalt_gefunden": [],
+     "vorspann": "9 Dateien geprüft, 0 beanstandet",
+     "vorspann_ok": true
+    }
+   ]
+  },
+  {
+   "lauf": "51066877658",
+   "commit": "c965df60",
+   "modell": "9b-q6_k",
+   "auftrag": "browser",
+   "ergebnis": "success",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "rechenkern": "Rechenkern: CPU AMD EPYC 9V45 96-Core Processor, Befehlssatz AVX-512 mit VNNI, gewählt zen4 (automatisch), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": null,
+   "messungen": [
+    {
+     "art": "browser",
+     "vorspann": {
+      "fassungen": 8,
+      "gewartet_s": 404.2
+     },
+     "karte_s": 1.46,
+     "scan_hinweis": true,
+     "abgelehnt": [
+      "„kaputt.pdf“: Die PDF ist beschädigt und lässt sich nicht öffnen. Bitte die Datei neu erzeugen und noch einmal hochladen.",
+      "„geschuetzt.pdf“: Die PDF ist durch ein Kennwort geschützt. Bitte eine Fassung ohne Kennwortschutz hochladen."
+     ],
+     "dateien_im_gespraech": 5,
+     "abgleich_s": 0.06,
+     "abgleich": "richtig",
+     "schnell": {
+      "steuer": "richtig",
+      "skonto": "richtig",
+      "zahlungserinnerung": "richtig"
+     },
+     "schnell_s": 0.19,
+     "dateifrage_s": 42.71,
+     "antwort": "richtig",
+     "sternchen": false,
+     "status_beim_rechnen": "Ich erfasse Ihre Anfrage",
+     "abbruch_s": 1.35,
+     "dateien_nach_neuem_gespraech": 0,
+     "breite_mobil": 375,
+     "konsolenfehler": [],
+     "fremde_adressen": [],
+     "reste": {
+      "sitzungsordner": 0,
+      "dateien": 0,
+      "fremde_slot_dateien": 0,
+      "inhalt_gefunden": [],
+      "vorspann": "10 Dateien geprüft, 0 beanstandet",
+      "vorspann_ok": true
+     }
+    }
+   ]
+  },
+  {
+   "lauf": "51066877658",
+   "commit": "c965df60",
+   "modell": "9b-q6_k",
+   "auftrag": "container ohne Ausgang, last",
+   "ergebnis": "success",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "rechenkern": "Rechenkern: CPU AMD EPYC 7763 64-Core Processor, Befehlssatz AVX2, gewählt haswell (automatisch), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": 9089318912,
+   "messungen": [
+    {
+     "art": "vorspann",
+     "fassungen": 8,
+     "gewartet_s": 1179.7
+    },
+    {
+     "art": "last",
+     "zugleich": 1,
+     "sitzung": 1,
+     "karte_s": 1.22,
+     "karte": "richtig",
+     "schnell_s": 0.007,
+     "schnell": "richtig",
+     "dateifrage_s": 62.5,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 2,
+     "karte_s": 1.03,
+     "karte": "richtig",
+     "schnell_s": 0.002,
+     "schnell": "richtig",
+     "dateifrage_s": 107.0,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 1,
+     "karte_s": 0.56,
+     "karte": "richtig",
+     "schnell_s": 0.003,
+     "schnell": "richtig",
+     "dateifrage_s": 107.0,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 3,
+     "karte_s": 0.54,
+     "karte": "richtig",
+     "schnell_s": 0.005,
+     "schnell": "richtig",
+     "dateifrage_s": 161.4,
+     "gewartet_s": 105.9,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "abbruch",
+     "http": 200,
+     "lief": true,
+     "bestaetigt_s": 0.01,
+     "abbruch_s": 0.3
+    },
+    {
+     "art": "reste",
+     "sitzungsordner": 0,
+     "dateien": 0,
+     "fremde_slot_dateien": 0,
+     "inhalt_gefunden": [],
+     "vorspann": "8 Dateien geprüft, 0 beanstandet",
+     "vorspann_ok": true
+    }
+   ]
+  },
+  {
+   "lauf": "51066877658",
+   "commit": "c965df60",
+   "modell": "9b-q6_k",
+   "auftrag": "container ohne Ausgang, browser",
+   "ergebnis": "success",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "rechenkern": "Rechenkern: CPU AMD EPYC 9V74 80-Core Processor, Befehlssatz AVX-512 mit VNNI, gewählt zen4 (automatisch), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": 9383559168,
+   "messungen": [
+    {
+     "art": "browser",
+     "vorspann": {
+      "fassungen": 8,
+      "gewartet_s": 681.4
+     },
+     "karte_s": 1.27,
+     "scan_hinweis": true,
+     "abgelehnt": [
+      "„kaputt.pdf“: Die PDF ist beschädigt und lässt sich nicht öffnen. Bitte die Datei neu erzeugen und noch einmal hochladen.",
+      "„geschuetzt.pdf“: Die PDF ist durch ein Kennwort geschützt. Bitte eine Fassung ohne Kennwortschutz hochladen."
+     ],
+     "dateien_im_gespraech": 5,
+     "abgleich_s": 0.17,
+     "abgleich": "richtig",
+     "schnell": {
+      "steuer": "richtig",
+      "skonto": "richtig",
+      "zahlungserinnerung": "richtig"
+     },
+     "schnell_s": 0.23,
+     "dateifrage_s": 64.01,
+     "antwort": "richtig",
+     "sternchen": false,
+     "status_beim_rechnen": "Ich erfasse Ihre Anfrage",
+     "abbruch_s": 1.36,
+     "dateien_nach_neuem_gespraech": 0,
+     "breite_mobil": 375,
+     "konsolenfehler": [],
+     "fremde_adressen": [],
+     "reste": {
+      "sitzungsordner": 0,
+      "dateien": 0,
+      "fremde_slot_dateien": 0,
+      "inhalt_gefunden": [],
+      "vorspann": "10 Dateien geprüft, 0 beanstandet",
+      "vorspann_ok": true
+     }
+    }
+   ]
+  },
+  {
+   "lauf": "51066889358",
+   "commit": "c965df60",
+   "modell": "4b-q4_k_m",
+   "auftrag": "container ohne Ausgang, browser",
+   "ergebnis": "success",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "rechenkern": "Rechenkern: CPU AMD EPYC 9V74 80-Core Processor, Befehlssatz AVX-512 mit VNNI, gewählt zen4 (automatisch), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": 6788546560,
+   "messungen": [
+    {
+     "art": "browser",
+     "vorspann": {
+      "fassungen": 8,
+      "gewartet_s": 411.2
+     },
+     "karte_s": 0.92,
+     "scan_hinweis": true,
+     "abgelehnt": [
+      "„kaputt.pdf“: Die PDF ist beschädigt und lässt sich nicht öffnen. Bitte die Datei neu erzeugen und noch einmal hochladen.",
+      "„geschuetzt.pdf“: Die PDF ist durch ein Kennwort geschützt. Bitte eine Fassung ohne Kennwortschutz hochladen."
+     ],
+     "dateien_im_gespraech": 5,
+     "abgleich_s": 0.06,
+     "abgleich": "richtig",
+     "schnell": {
+      "steuer": "richtig",
+      "skonto": "richtig",
+      "zahlungserinnerung": "richtig"
+     },
+     "schnell_s": 0.32,
+     "dateifrage_s": 36.63,
+     "antwort": "richtig",
+     "sternchen": false,
+     "status_beim_rechnen": "Ich erfasse Ihre Anfrage",
+     "abbruch_s": 1.35,
+     "dateien_nach_neuem_gespraech": 0,
+     "breite_mobil": 375,
+     "konsolenfehler": [],
+     "fremde_adressen": [],
+     "reste": {
+      "sitzungsordner": 0,
+      "dateien": 0,
+      "fremde_slot_dateien": 0,
+      "inhalt_gefunden": [],
+      "vorspann": "11 Dateien geprüft, 0 beanstandet",
+      "vorspann_ok": true
+     }
+    }
+   ]
+  },
+  {
+   "lauf": "51066889358",
+   "commit": "c965df60",
+   "modell": "4b-q4_k_m",
+   "auftrag": "browser",
+   "ergebnis": "success",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "rechenkern": "Rechenkern: CPU AMD EPYC 9V45 96-Core Processor, Befehlssatz AVX-512 mit VNNI, gewählt zen4 (automatisch), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": null,
+   "messungen": [
+    {
+     "art": "browser",
+     "vorspann": {
+      "fassungen": 8,
+      "gewartet_s": 233.1
+     },
+     "karte_s": 0.85,
+     "scan_hinweis": true,
+     "abgelehnt": [
+      "„kaputt.pdf“: Die PDF ist beschädigt und lässt sich nicht öffnen. Bitte die Datei neu erzeugen und noch einmal hochladen.",
+      "„geschuetzt.pdf“: Die PDF ist durch ein Kennwort geschützt. Bitte eine Fassung ohne Kennwortschutz hochladen."
+     ],
+     "dateien_im_gespraech": 5,
+     "abgleich_s": 0.09,
+     "abgleich": "richtig",
+     "schnell": {
+      "steuer": "richtig",
+      "skonto": "richtig",
+      "zahlungserinnerung": "richtig"
+     },
+     "schnell_s": 0.13,
+     "dateifrage_s": 23.01,
+     "antwort": "richtig",
+     "sternchen": false,
+     "status_beim_rechnen": "Ich erfasse Ihre Anfrage",
+     "abbruch_s": 1.33,
+     "dateien_nach_neuem_gespraech": 0,
+     "breite_mobil": 375,
+     "konsolenfehler": [],
+     "fremde_adressen": [],
+     "reste": {
+      "sitzungsordner": 0,
+      "dateien": 0,
+      "fremde_slot_dateien": 0,
+      "inhalt_gefunden": [],
+      "vorspann": "10 Dateien geprüft, 0 beanstandet",
+      "vorspann_ok": true
+     }
+    }
+   ]
+  },
+  {
+   "lauf": "51066889358",
+   "commit": "c965df60",
+   "modell": "4b-q4_k_m",
+   "auftrag": "last",
+   "ergebnis": "success",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "rechenkern": "Rechenkern: CPU Intel(R) Xeon(R) 6975P-C, Befehlssatz AVX-512 mit VNNI, gewählt zen4 (automatisch, ohne AMX), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": null,
+   "messungen": [
+    {
+     "art": "vorspann",
+     "fassungen": 8,
+     "gewartet_s": 386.2
+    },
+    {
+     "art": "last",
+     "zugleich": 1,
+     "sitzung": 1,
+     "karte_s": 1.39,
+     "karte": "richtig",
+     "schnell_s": 0.003,
+     "schnell": "richtig",
+     "dateifrage_s": 26.1,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 2,
+     "sitzung": 1,
+     "karte_s": 0.33,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 48.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 2,
+     "sitzung": 2,
+     "karte_s": 0.33,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 49.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 3,
+     "karte_s": 0.64,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 48.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 2,
+     "karte_s": 0.33,
+     "karte": "richtig",
+     "schnell_s": 0.002,
+     "schnell": "richtig",
+     "dateifrage_s": 48.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 1,
+     "karte_s": 0.33,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 73.2,
+     "gewartet_s": 47.2,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 1,
+     "karte_s": 0.66,
+     "karte": "richtig",
+     "schnell_s": 0.003,
+     "schnell": "richtig",
+     "dateifrage_s": 50.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 4,
+     "karte_s": 0.66,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 50.2,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 3,
+     "karte_s": 0.34,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 99.3,
+     "gewartet_s": 49.2,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 4,
+     "sitzung": 2,
+     "karte_s": 0.34,
+     "karte": "richtig",
+     "schnell_s": 0.001,
+     "schnell": "richtig",
+     "dateifrage_s": 99.3,
+     "gewartet_s": 49.2,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "abbruch",
+     "http": 200,
+     "lief": true,
+     "bestaetigt_s": 0.0,
+     "abbruch_s": 0.2
+    },
+    {
+     "art": "reste",
+     "sitzungsordner": 0,
+     "dateien": 0,
+     "fremde_slot_dateien": 0,
+     "inhalt_gefunden": [],
+     "vorspann": "10 Dateien geprüft, 0 beanstandet",
+     "vorspann_ok": true
+    }
+   ]
+  },
+  {
+   "lauf": "51066889358",
+   "commit": "c965df60",
+   "modell": "4b-q4_k_m",
+   "auftrag": "container ohne Ausgang, last",
+   "ergebnis": "success",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "rechenkern": "Rechenkern: CPU AMD EPYC 7763 64-Core Processor, Befehlssatz AVX2, gewählt haswell (automatisch), Umpacken der Gewichte an.",
+   "speicherspitze_bytes": 5922783232,
+   "messungen": [
+    {
+     "art": "vorspann",
+     "fassungen": 8,
+     "gewartet_s": 687.3
+    },
+    {
+     "art": "last",
+     "zugleich": 1,
+     "sitzung": 1,
+     "karte_s": 0.55,
+     "karte": "richtig",
+     "schnell_s": 0.003,
+     "schnell": "richtig",
+     "dateifrage_s": 32.3,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 1,
+     "karte_s": 1.03,
+     "karte": "richtig",
+     "schnell_s": 0.002,
+     "schnell": "richtig",
+     "dateifrage_s": 61.6,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 2,
+     "karte_s": 0.53,
+     "karte": "richtig",
+     "schnell_s": 0.003,
+     "schnell": "richtig",
+     "dateifrage_s": 62.6,
+     "gewartet_s": 0.0,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "last",
+     "zugleich": 3,
+     "sitzung": 3,
+     "karte_s": 0.52,
+     "karte": "richtig",
+     "schnell_s": 0.006,
+     "schnell": "richtig",
+     "dateifrage_s": 92.8,
+     "gewartet_s": 60.6,
+     "http": [
+      200,
+      202
+     ],
+     "status": "fertig",
+     "antwort": "richtig"
+    },
+    {
+     "art": "abbruch",
+     "http": 200,
+     "lief": true,
+     "bestaetigt_s": 0.01,
+     "abbruch_s": 0.2
+    },
+    {
+     "art": "reste",
+     "sitzungsordner": 0,
+     "dateien": 0,
+     "fremde_slot_dateien": 0,
+     "inhalt_gefunden": [],
+     "vorspann": "9 Dateien geprüft, 0 beanstandet",
+     "vorspann_ok": true
+    }
+   ]
+  }
+ ]
+}

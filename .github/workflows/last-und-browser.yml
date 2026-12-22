@@ -18,12 +18,18 @@ on:
         type: choice
         default: "1,2,3,4"
         options: ["1,2,3,4", "1,2", "1,4"]
+      umfang:
+        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann"
+        type: choice
+        default: "last-und-browser"
+        options: ["last-und-browser", "qualitaet"]
 
 permissions:
   contents: read
 
 jobs:
   pruefen:
+    if: ${{ inputs.umfang != 'qualitaet' }}
     name: ${{ matrix.teil }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
@@ -83,6 +89,7 @@ jobs:
   container:
     # Der Start, den ein Büro benutzt (tools/service/compose.yaml): Der Dienst liegt in einem Netz ohne Ausgang, erreichbar ist nur 127.0.0.1:8000. „--network none“ geht hier nicht, dann käme auch der Browser nicht heran.
     # Das Modell wählt der Container selbst nach dem Arbeitsspeicher (alltag: 9B ab 16 GB); mit profil=referenz wird das 4B festgelegt.
+    if: ${{ inputs.umfang != 'qualitaet' }}
     name: container ohne Ausgang, ${{ matrix.teil }}
     runs-on: ubuntu-latest
     timeout-minutes: 120
@@ -146,5 +153,66 @@ jobs:
           path: |
             ergebnis.txt
             ${{ runner.temp }}/bilder/*.png
+          retention-days: 30
+          if-no-files-found: warn
+
+  qualitaet:
+    # Kaggle rechnet auf einer Grafikkarte mit großem Stapel und 8192 Token je Platz. Hier läuft dieselbe Suite mit dem Modellserver des Büro-PCs (tools/live/live.py: CPU, 2 Plätze zu 4096, Stapel 128, Frist 600 s),
+    # je Aufgabe ohne (NV) und mit Vorspann (NVP) auf derselben Maschine. Frage: ändert der Vorspann auf der CPU die Antworten, und hält das Produkt das Tor für v1.0 (core/release_readiness_cloud_v1.json, tor_v1)?
+    if: ${{ inputs.umfang == 'qualitaet' }}
+    name: qualitaet ${{ matrix.teil }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: ["paare 1/3", "paare 2/3", "paare 3/3", "gespraech 1/3", "gespraech 2/3", "gespraech 3/3", "kontrast 1/3", "kontrast 2/3", "kontrast 3/3", "auswahl 1/2", "auswahl 2/2",
+               "varianten 1/3", "varianten 2/3", "varianten 3/3", "varianten2 1/3", "varianten2 2/3", "varianten2 3/3", "kontrolle 1/2", "kontrolle 2/2"]
+    env:
+      VYVY_PROFIL: ${{ inputs.profil == 'alltag' && 'alltag' || '' }}
+      VYVY_LAB_HEUTE: "2026-12-19"
+      VYVY_KERN_FRIST: "600"
+      VYVY_SLOT_ORDNER: /dev/shm/vyvy-slots
+      VYVY_VORSPANN_ORDNER: ""
+      TEIL: ${{ matrix.teil }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Einrichten wie im Büro
+        timeout-minutes: 20
+        run: python tools/live/live.py einrichten
+      - name: Nur der Modellserver, ohne den Dienst (der rechnete sonst nebenher vor)
+        run: |
+          set -euo pipefail
+          python tools/live/live.py start
+          kill "$(cat "$HOME/vyvy-live/dienst.pid")"
+          sleep 5
+          mkdir -p /dev/shm/vyvy-slots && find /dev/shm/vyvy-slots -type f -delete
+          curl -fsS http://127.0.0.1:8080/health
+      - name: Suite ohne und mit Vorspann
+        timeout-minutes: 150
+        run: |
+          set -euo pipefail
+          read -r SATZ ANTEIL <<< "$TEIL"
+          mkdir -p aus
+          for weg in NV NVP; do
+            python tools/cloud_lab.py suite --extern http://127.0.0.1:8080 --extern-meta '{"umgebung": "CPU, Start des Produkts"}' --class professional --weg "$weg" --satz "$SATZ" --teil "$ANTEIL" --out "aus/$weg.json" | tail -n 1
+          done
+          { grep -m1 'model name' /proc/cpuinfo; grep -ho 'Rechenkern: .*' "$HOME"/vyvy-live/logs/*.log | tail -n 1; } | tee aus/rechner.txt
+      - name: Vergleich, nur Kennungen und Zahlen
+        run: |
+          python - <<'EOF' | tee -a "$GITHUB_STEP_SUMMARY"
+          import json, pathlib, sys
+          sys.path[:0] = [".", "tools"]
+          from gpu_messtag import antworten_vergleich
+          print(json.dumps(antworten_vergleich(pathlib.Path("aus/NV.json"), pathlib.Path("aus/NVP.json")), ensure_ascii=False))
+          EOF
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: qualitaet-${{ strategy.job-index }}
+          path: aus/
           retention-days: 30
           if-no-files-found: warn
