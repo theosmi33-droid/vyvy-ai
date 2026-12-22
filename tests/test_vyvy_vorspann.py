@@ -271,6 +271,27 @@ def test_ohne_slot_ordner_bleibt_alles_wie_es_war(tmp_path):
         s.ende()
 
 
+@pytest.mark.parametrize("mit_platte", [False, True])
+def test_wer_mehr_platz_einstellt_behaelt_mehr_fassungen(tmp_path, monkeypatch, mit_platte):
+    """Die Messsuite (tools/lab_vorspann.py) hebt `platz` auf 24, weil dort viele Fassungen vorkommen."""
+    monkeypatch.setattr(D.vorspann, "RESERVE", 0)
+    ordner = tmp_path / "slots"
+    ordner.mkdir()
+    s = Server(ordner)
+    werkzeuge = [{"type": "function", "function": {"name": f"w{i}"}} for i in range(9)]
+    try:
+        v = D.vorspann.Vorspann(LlamaServer(s.url, timeout=20), ordner, lambda tag=None: (("System", werkzeuge),), platte=tmp_path / "platte" if mit_platte else None, stand=STAND)
+        v.platz = 24
+        for runde in range(2):
+            for w in werkzeuge:
+                assert v.bereite(0, True, lambda slot: True, [{"role": "system", "content": "System"}], [w])
+            v.pflege()
+        assert len(gerechnet(s)) == 9, "die zweite Runde lädt nur"
+        assert not v.voll() and len(list(ordner.glob("vorspann-*"))) == 9
+    finally:
+        s.ende()
+
+
 # ---- Kopien auf der Platte ----
 def warte(bedingung, frist_s=20.0):
     ende = time.monotonic() + frist_s

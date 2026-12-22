@@ -132,7 +132,13 @@ class Vorspann:
 
     def voll(self) -> bool:
         with self._lock:
-            return len(self._reihe) >= MAX_DATEIEN or len(self._im_speicher()) >= self.platz
+            return self.aus or bool(self._zu_viele())
+
+    def _zu_viele(self) -> set[str]:
+        """Was für eine weitere Datei weichen muss (die am längsten nicht benutzten): `platz` begrenzt die Dateien im Arbeitsspeicher, zusammen mit den Links bleiben es MAX_DATEIEN (oder ein höher
+        eingestelltes `platz`)."""
+        ram, hoechstens = self._im_speicher(), max(self.platz, MAX_DATEIEN)
+        return {*self._reihe[: max(0, len(self._reihe) - hoechstens + 1)], *ram[: max(0, len(ram) - self.platz + 1)]}
 
     def geleert(self, slot: int) -> None:
         with self._lock:
@@ -213,10 +219,8 @@ class Vorspann:
         self._loesche_alte()
 
     def _schaffe_platz(self) -> None:
-        """Erst Platz schaffen, dann ablegen: die am längsten nicht benutzte geht."""
         with self._lock:
-            ram = self._im_speicher()
-            for n in {*self._reihe[: max(0, len(self._reihe) - MAX_DATEIEN + 1)], *ram[: max(0, len(ram) - self.platz + 1)]}:
+            for n in self._zu_viele():
                 self._loesche(n)
 
     def _heutige(self) -> set[str]:
