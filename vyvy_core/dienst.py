@@ -18,6 +18,7 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   POST /v1/hochladen          eine Bürodatei (.docx .xlsx .pdf .xml) als Rohinhalt, Name im Kopf X-Vyvy-Dateiname (prozentkodiert), höchstens 10 MB, 20 Dateien und 30 MB je Sitzung (Uploads und Ergebnisse zusammen), 120 MB insgesamt (sonst 507)
   POST /v1/buero              ein Auftrag nach vyvy_core/bueroweg.py (Word, Excel, PDF, E-Rechnung lesen oder in einer NEUEN Datei ändern), ohne Modell; Antwort {"text", "dateien", "werte"}
   POST /v1/schnell            eine Schnellaktion nach vyvy_core/schnellweg.py (Umsatzsteuer, Prozent, Frist, Abstand, Prüfziffer): benannte Felder, ohne Modell, sofort; Antwort wie /v1/antwort
+  POST /v1/abgleich           {"dateien": ["a.pdf", "b.xml"]}: zwei bis fünf Dateien der Sitzung Angabe für Angabe nebeneinander (vyvy_core/belegabgleich.py), ohne Modell; Antwort {"dateien", "zeilen", "zusammenfassung", "hinweise", "kurztext"}
   DELETE /v1/sitzung          beendet die Sitzung und löscht ihren Slot
 
 Mandant und Sitzung kommen NIE aus den Worten oder Parametern der Person: der Mandant steht in der Einrichtung, die Sitzung vergibt der Dienst selbst (unratbar) und die Person nennt sie nur im Kopf.
@@ -50,7 +51,7 @@ from . import bueroweg as BW
 from . import quellenpflicht as QP
 from . import kern as K
 from . import schnellweg as SW
-from . import buerodatei, dateien, dialog, faktenkarte, model_pack, vorspann
+from . import belegabgleich, buerodatei, dateien, dialog, faktenkarte, model_pack, vorspann
 from .auth import Identity, Ledger, Policy
 from .cloud_sessions import SessionRegistry
 from .data import NichtVerbundeneDaten
@@ -567,6 +568,26 @@ class Dienst:
             return 422, {"fehler": str(e)}
         return 200, {"text": erg.text, "dateien": [{"name": n} for n in erg.dateien], "werte": [{"schluessel": w.schluessel, "betrag": format(w.betrag, "f"), "waehrung": w.waehrung, "bedeutung": w.bedeutung} for w in erg.werte]}
 
+    def abgleich(self, sitzung: str, doc: dict) -> tuple[int, dict]:
+        """Dateien des Gesprächs nebeneinander, ohne Modell; das Ergebnis wird nur ausgeliefert, nie gespeichert."""
+        if not self.kenne(sitzung):
+            return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
+        if (warten := self.begrenzer_buero.pruefe(sitzung)) > 0:
+            return 429, {"fehler": "Zu viele Anfragen in kurzer Zeit. Bitte einen Moment warten.", "wiederholen_in_s": max(1, round(warten))}
+        namen = doc.get("dateien")
+        if not isinstance(namen, list) or not all(isinstance(n, str) and DATEINAME.fullmatch(n) for n in namen):
+            return 400, {"fehler": "Bitte zwei bis fünf Dateien dieses Gesprächs auswählen."}
+        pfade = [self.datei(sitzung, n) for n in namen]
+        if None in pfade:
+            return 404, {"fehler": "Eine der Dateien gibt es in diesem Gespräch nicht (mehr)."}
+        try:
+            with self._leser:  # ein Scan, den die Faktenkarte schon gelesen hat, kostet hier nichts mehr
+                return 200, belegabgleich.vergleiche(pfade)
+        except ValueError as e:
+            return 422, {"fehler": str(e)}
+        except Exception:  # noqa: BLE001 - nie ein Fehlertext mit Inhalten im Protokoll
+            return 500, {"fehler": "Beim Abgleich ist ein Fehler aufgetreten. Bitte noch einmal versuchen."}
+
     def gesundheit(self) -> tuple[int, dict]:
         modell = bool(self.server.slot_ids())  # der Dienst öffnet selbst keine Verbindung: der Modellserver wird über den Client des Modells (llm.py, nur Loopback) gefragt
         z = {"modell": modell, "sitzungen": self.registry.count(), **self.broker.status()}
@@ -681,6 +702,9 @@ def handler(dienst: Dienst):
                 return self._senden(400, {"fehler": "Die Anfrage ist kein gültiges JSON-Objekt oder zu groß."}, t0)
             if pfad == "/v1/schnell":
                 code, antwort = dienst.schnell(self.headers.get(SITZUNG_KOPF, ""), doc)
+                return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
+            if pfad == "/v1/abgleich":
+                code, antwort = dienst.abgleich(self.headers.get(SITZUNG_KOPF, ""), doc)
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
             if pfad == "/v1/buero":
                 code, antwort = dienst.buero(self.headers.get(SITZUNG_KOPF, ""), doc)

@@ -309,3 +309,29 @@ def test_eine_verdraengte_sitzung_verliert_ihre_hochgeladenen_dateien(modell, tm
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+def test_der_abgleich_vergleicht_dateien_der_eigenen_sitzung_ohne_modell(modell, tmp_path, capfd):
+    from tests.test_vyvy_belegabgleich import ANGEBOT, pdf, rechnung
+
+    dienst, httpd, url = starte(modell, tmp_path, rate_je_minute=1, stoss=3)  # der Eimer für Dateien fasst viermal so viele: 12
+    try:
+        a, b = ({"X-Vyvy-Sitzung": sitzung(url)} for _ in range(2))
+        for name, inhalt in (("angebot.pdf", pdf(*ANGEBOT)), ("KANARI.pdf", pdf(*rechnung(netto="1.100,00", steuer="209,00", brutto="1.309,00")))):
+            assert rufe(url, "/v1/hochladen", "POST", kopf={**a, "X-Vyvy-Dateiname": name}, roh=inhalt)[0] == 200
+        beide = {"dateien": ["angebot.pdf", "KANARI.pdf"]}
+        code, doc, _ = rufe(url, "/v1/abgleich", "POST", beide, a)
+        brutto = next(z for z in doc["zeilen"] if z["angabe"] == "Brutto")
+        assert code == 200 and brutto["urteil"] == "abweichend" and brutto["werte"] == ["1.190,00 EUR", "1.309,00 EUR"] and modell.anfragen == []
+        assert rufe(url, "/v1/abgleich", "POST", beide, b)[0] == 404 and rufe(url, "/v1/abgleich", "POST", beide)[0] == 404, "fremde und fehlende Sitzung"
+        assert rufe(url, "/v1/abgleich", "POST", {"dateien": ["angebot.pdf"]}, a)[0] == 422
+        for schlecht in ({}, {"dateien": "angebot.pdf"}, {"dateien": ["angebot.pdf", "../KANARI.pdf"]}, {"dateien": ["angebot.pdf", 1]}):
+            code, doc, _ = rufe(url, "/v1/abgleich", "POST", schlecht, a)
+            assert code == 400 and doc["fehler"].endswith("."), schlecht
+        codes = [rufe(url, "/v1/abgleich", "POST", {"dateien": []}, a)[0] for _ in range(12)]
+        assert codes[0] == 422 and codes[-1] == 429
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    protokoll = capfd.readouterr().err
+    assert "POST /v1/abgleich 200" in protokoll and "KANARI" not in protokoll and "1.309" not in protokoll

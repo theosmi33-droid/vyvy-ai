@@ -9,12 +9,13 @@ from __future__ import annotations
 
 import re
 import xml.etree.ElementTree as ET
+from dataclasses import replace
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from . import buerodatei as B
-from . import bueroweg, dach_ids, einvoice, excelpruefung, invoice_fields, qrrechnung, steuersaetze
+from . import belegabgleich, bueroweg, dach_ids, einvoice, excelpruefung, invoice_fields, qrrechnung, steuersaetze
 from . import geschuetzt as G
 from . import rechnungsdetails as RD
 
@@ -144,6 +145,15 @@ def _steuer_im_text(text: str, r: invoice_fields.InvoiceReading) -> list[dict]:
     return aus
 
 
+def _betraege_wie_im_abgleich(text: str, r: invoice_fields.InvoiceReading, scan: bool) -> invoice_fields.InvoiceReading:
+    """Karte und Belegabgleich stehen nebeneinander und lesen die Beträge darum gleich: Vorzeichen, ganze Beträge („1.000 €“), „exkl. MWST“ und mehrere Steuersätze kennt invoice_fields nicht. Wo der Abgleich
+    offen bleibt, gilt die bisherige Lesung mit ihrer Rechenprobe; was er gar nicht als Betrag liest („Nettogewicht 12,00 kg“), fehlt."""
+    f = belegabgleich.betraege(text, scan)
+    alt = (r.net, r.vat, r.gross)
+    neu = tuple(None if a not in f else float(f[a].wert[0]) if f[a].wert else x for a, x in zip(("Netto", "Umsatzsteuer", "Brutto"), alt))
+    return replace(r, net=neu[0], vat=neu[1], gross=neu[2], amounts_ok=all(a in f and f[a].wert for a in ("Netto", "Umsatzsteuer", "Brutto")) or (r.amounts_ok and neu == alt))
+
+
 def _aus_pdf(pfad: Path) -> dict:
     d = B.lies_pdf(pfad)
     text = "\n".join(d["seiten"])
@@ -158,6 +168,7 @@ def _aus_pdf(pfad: Path) -> dict:
     getrennt = zahlteil is not None and _IST_RECHNUNG.search(zahlteil.uebriger_text) is not None
     rechnungstext = zahlteil.uebriger_text if getrennt else text  # der Zahlteil wiederholt Betrag und Referenz: gelesen wird die Rechnung davor; steht er im Text der PDF vorn, bleibt nur der ganze Text
     r = invoice_fields.read_invoice(rechnungstext) if _IST_RECHNUNG.search(rechnungstext) else None
+    r = _betraege_wie_im_abgleich(rechnungstext, r, bool(d["ocr_seiten"])) if r is not None else None
     nummer = _nummer(rechnungstext, r.number) if r is not None else None
     if r is not None and (nummer or r.gross is not None):
         werte = (("Rechnungsnummer", nummer), ("Rechnungsdatum", _tag(r.date) if r.date else None), ("Netto", r.net), ("Umsatzsteuer", r.vat), ("Brutto", r.gross))
