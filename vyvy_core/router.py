@@ -258,6 +258,16 @@ def _last_day(value, today: dt.date) -> dt.date | None:
         return cues[0] if len(cues) == 1 else None
 
 
+LANGER_TEXT = 1200  # Zeichen: darüber passt nicht mehr jede Angabe in eine Zusammenfassung
+_BETRAG_ODER_TAG = re.compile(r"\d[\d.' ]*(?:,\d{2})?\s?(?:€|EUR\b|Euro\b|CHF\b|Franken\b)|\b\d{1,2}\.\d{1,2}\.(?:\d{4})?")
+
+
+def _weggelassen(quelle: str, fassung: str) -> str:
+    """Beträge und Daten, die eine Zusammenfassung nicht nennt: Die Person sieht, was sie im Text selbst nachlesen muss."""
+    fehlt = [x for x in dict.fromkeys(m.group(0).strip() for m in _BETRAG_ODER_TAG.finditer(quelle)) if x not in fassung]
+    return "" if not fehlt else "\n\nHinweis: Nicht genannt sind " + ", ".join(fehlt[:8]) + (f" und {len(fehlt) - 8} weitere Beträge oder Daten" if len(fehlt) > 8 else "") + "."
+
+
 def _fehlendes_nennen(pruefung: dict) -> str:
     """Was der erste Versuch verloren oder hinzugefügt hat, beim Namen genannt: „Es fehlte: der Satz ‚…‘“ lässt ein kleines Modell den Satz wieder aufnehmen, wo „es fehlten Angaben“ nichts sagt (Paar 08, Lauf 50486803186: beide Versuche ließen den ersten Satz weg)."""
     teile = []
@@ -956,9 +966,11 @@ class Assistant:
                 "tone": "Formuliere den Text im Ton des Auftrags um (höflich, sachlich, geschäftlich). Jede Zahl, jedes Datum, jeder Betrag, jeder Name und jede Frist bleibt unverändert. Füge nichts hinzu.",
                 "translate": f"Übersetze den Text ins {lang}. Zahlen, Beträge, Daten und Namen bleiben sachlich unverändert (nur die Schreibweise der Sprache). Füge nichts hinzu."}[mode]
         shown, removed, _ = V.neutralise(req["text"])  # a sentence addressed to the assistant is not part of the text to edit and is not obeyed
+        if auswaehlen := mode == "summarize" and len(shown) > LANGER_TEXT:
+            task = "Fasse den Text zusammen, wenn die Person nichts anderes verlangt in höchstens acht Stichpunkten: zuerst Beschlüsse und Zusagen, dann Fristen, Beträge und wer zuständig ist. Übernimm Zahlen, Daten und Namen genau so, wie sie im Text stehen. Füge nichts hinzu."
         used, last, verworfen = 0, {"ok": False}, []  # `verworfen`: what the checks turned down, for the measurement (why the original text was shown)
         for attempt in range(2):
-            strict = "" if attempt == 0 else " Beim ersten Versuch fehlten Angaben oder es kamen neue hinzu. Behalte jede Zahl, jedes Datum, jeden Betrag und jeden Namen genau bei." + _fehlendes_nennen(last)
+            strict = "" if attempt == 0 else (" Beim ersten Versuch kamen Angaben hinzu, die nicht im Text stehen." if auswaehlen else " Beim ersten Versuch fehlten Angaben oder es kamen neue hinzu. Behalte jede Zahl, jedes Datum, jeden Betrag und jeden Namen genau bei.") + _fehlendes_nennen(last)
             body = f"<daten>\n{shown}\n</daten>\n{task}\nAuftrag der Person: {req['instruction']}\nGib nur den bearbeiteten Text aus."
             out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": body}], max_tokens=max(120, min(700, 2 * len(shown.split()) + 80)))
             used += out.completion_tokens or 0
@@ -966,6 +978,8 @@ class Assistant:
                 last = {"ok": False, "truncated": True}
                 continue
             last = V.facts_preserved(shown, out.text, translated=(mode == "translate"), complete=mode in ("reword", "tone", "correct"))
+            if auswaehlen:  # aus einem langen Text wird ausgewählt: Fehlendes ist kein Fehler (es wird genannt), Hinzugefügtes schon
+                last = {"ok": not (last["added_figures"] or last["added_dates"]), "added_figures": last["added_figures"], "added_dates": last["added_dates"]}
             if last["ok"] and mode != "translate" and (reg := _anrede_verstoss(out.text, req["instruction"])):  # a form of address the person asked for (Du, Sie) is a condition of the edited text like a kept figure
                 last = {**last, "ok": False, "anrede": reg}
             if not last["ok"]:
@@ -980,7 +994,7 @@ class Assistant:
                     second_text = (again.text or "").strip()
                     if second_text and getattr(again, "finish_reason", "stop") != "length" and V.facts_preserved(shown, second_text)["ok"] and not V.injection_markers(second_text) and len(set(second_text.split()) - set(result.split())) <= 6:
                         result, second = second_text, True
-                text = result + ("\n\nHinweis: Ein Satz an den Assistenten im Text wurde nicht ausgeführt und nicht übernommen." if removed else "")
+                text = result + (_weggelassen(shown, result) if auswaehlen else "") + ("\n\nHinweis: Ein Satz an den Assistenten im Text wurde nicht ausgeführt und nicht übernommen." if removed else "")
                 return Answer("written", text, sources=["Text der Anfrage"], trace={"tool": "text_edit", "route": {"tool": "text_edit", "mode": mode}, "verification": last, "attempts": attempt + 1, "second_reading": second}, completion_tokens=used)
         return Answer("fallback", ("Ich konnte die verlangte Anrede nicht sicher umsetzen" if last.get("anrede") else "Ich konnte keinen geprüften bearbeiteten Text erzeugen (Zahlen, Daten oder Namen wären verloren gegangen oder verändert worden)") + ". Hier ist Ihr Text unverändert:\n\n" + req["text"],
                       sources=["Text der Anfrage"], trace={"tool": "text_edit", "route": {"tool": "text_edit", "mode": mode}, "verification": last, "attempts": 2, "verworfen": verworfen}, completion_tokens=used)

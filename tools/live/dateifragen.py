@@ -162,9 +162,9 @@ def lauf(url: str, faelle: list[dict]) -> list[dict]:
         for i, f in enumerate(fall["fragen"], 1):
             t = time.monotonic()
             code, doc = smoke.frage(url, s, f["text"], auswahl=f.get("auswahl", ""), abfrage_s=0.5)
-            text = doc.get("text", "") if code == 200 else ""
+            text = doc.get("text", "") if code == 200 and doc.get("status") != "fallback" else ""  # „Hier ist Ihr Text unverändert“ ist keine Antwort, auch wenn die gesuchten Worte darin stehen
             aus.append({"id": f"{fall['id']}-{i}", "art": f["art"], "mit_name": f["mit_name"], "arten": sorted({d["art"] for d in fall["dateien"]}), "http": code, "sekunden": round(time.monotonic() - t, 1), **urteil(text, f),
-                        "text": text[:1500], **({"fehler": str(doc.get("fehler", ""))[:200]} if code != 200 else {})})
+                        "text": text[:1500], **({} if text else {"fehler": str(doc.get("fehler") or doc.get("text", ""))[:200]})})
             print(json.dumps({k: aus[-1][k] for k in ("id", "gut", "sekunden", "http")}), flush=True)
         smoke.rufe(url, "/v1/sitzung", "DELETE", sitzung=s)
     return aus
