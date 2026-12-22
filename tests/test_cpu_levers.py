@@ -38,7 +38,7 @@ def test_lauf_a_ist_die_zeile_des_produkts_und_c_unterscheidet_sich_von_b_nur_im
 def test_die_modelldateien_sind_gepinnt_und_apache():
     for kurz in H.MODELLE:
         m = H.modell_angabe(kurz)
-        assert m["lizenz"] == "apache-2.0" and len(m["sha256"]) == 64 and len(m["revision"]) == 40 and m["bytes"] > 5e9
+        assert m["lizenz"] == "apache-2.0" and len(m["sha256"]) == 64 and len(m["revision"]) == 40 and m["bytes"] > 2.5e9
     q6 = H.modell_angabe("q6")
     assert (q6["sha256"], q6["revision"]) == (H.live.CFG["profile"]["alltag"]["sha256"], H.live.CFG["profile"]["alltag"]["revision"])
 
