@@ -192,3 +192,21 @@ def test_die_stufen_fuer_den_vergleich(tmp_path, stufe, name_da, karte_da):
         m.schliessen()
     with pytest.raises(ValueError, match="Dateihilfe"):
         D.Dienst(None, tmp_path, dateihilfe="viel")
+
+
+@pytest.mark.parametrize("stufe, laender", [("karte", False), ("namen", True)])
+def test_steht_der_steuersatz_auf_der_karte_verlangt_der_kern_nicht_mehr_alle_laender(tmp_path, stufe, laender):
+    """Live-Vergleich 22.12.2026: „… Netto und Brutto?“ zu einer Rechnung mit 19 % kostete eine Korrekturrunde und endete mit „Da das Land nicht angegeben ist, kann der Steuersatz nicht bestimmt werden“."""
+    m = Modell()
+    _, httpd, url = starte(m, tmp_path, nativ=True, dateihilfe=stufe)
+    try:
+        s = sitzung(url)
+        hoch(url, s, "rechnung-51.pdf", RECHNUNG)
+        m.skript = [lesen("rechnung-51.pdf"), *[{"content": "Netto sind es 300,00 Euro, brutto 357,00 Euro."}] * 4]
+        code, doc = frage(url, s, "Lies die Rechnung: Netto und Brutto?")
+        assert ("Gesetzlicher Steuersatz" in m.bodies[0]["messages"][-1]["content"]) is laender
+        assert code == 200 and len(m.bodies) == (2 if not laender else len(m.bodies)) and "357,00" in doc["text"], (len(m.bodies), doc)
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        m.schliessen()
