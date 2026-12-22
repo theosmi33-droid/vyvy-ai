@@ -24,15 +24,20 @@ on:
         default: "last-und-browser"
         options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen"]
       dateisatz:
-        description: "Nur für dateifragen: entwicklung (Antworten im Artefakt) oder kontrolle (nur zählen)"
+        description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte)"
         type: choice
         default: "entwicklung"
-        options: ["entwicklung", "kontrolle"]
+        options: ["entwicklung", "kontrolle", "lang"]
       dateihilfe:
         description: "Nur für dateifragen: was das Modell über die Dateien erfährt, nacheinander auf derselben Maschine"
         type: choice
         default: "aus namen karte"
         options: ["aus namen karte", "aus karte", "karte"]
+      kontext:
+        description: "Nur für dateifragen: Token je Modellplatz (Produkt: 4096)"
+        type: choice
+        default: "4096"
+        options: ["4096", "6144", "8192"]
 
 permissions:
   contents: read
@@ -236,12 +241,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        teil: ["1/6", "2/6", "3/6", "4/6", "5/6", "6/6"]
+        teil: ${{ fromJSON(inputs.dateisatz == 'lang' && '["1/2", "2/2"]' || '["1/6", "2/6", "3/6", "4/6", "5/6", "6/6"]') }}
     env:
       VYVY_PROFIL: ${{ inputs.profil == 'alltag' && 'alltag' || '' }}
       TEIL: ${{ matrix.teil }}
       SATZ: ${{ inputs.dateisatz }}
       STUFEN: ${{ inputs.dateihilfe }}
+      KONTEXT: ${{ inputs.kontext }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -254,6 +260,7 @@ jobs:
         timeout-minutes: 45
         run: |
           set -euo pipefail
+          python -c "import json,sys; p='core/live_start.json'; d=json.load(open(p)); d['kontext_je_slot']=int(sys.argv[1]); json.dump(d, open(p,'w'), ensure_ascii=False, indent=1)" "$KONTEXT"
           python tools/live/live.py start
           python tools/live/lasttest.py bereit
       - name: Fragen je Stufe
@@ -265,9 +272,10 @@ jobs:
             sleep 5
             VYVY_DATEIHILFE="$stufe" python tools/live/live.py start
             python tools/live/lasttest.py bereit
-            python tools/live/dateifragen.py lauf --satz "research/acceptance/dateifragen/$SATZ.json" --teil "$TEIL" --out "aus/$SATZ-$stufe.json"
+            python tools/live/dateifragen.py lauf --satz "research/acceptance/dateifragen/$SATZ.json" --teil "$TEIL" --out "aus/$SATZ-$stufe-$KONTEXT.json"
           done
-          { grep -m1 'model name' /proc/cpuinfo; grep -ho 'Rechenkern: .*' "$HOME"/vyvy-live/logs/*.log | tail -n 1; } | tee aus/rechner.txt
+          { grep -m1 'model name' /proc/cpuinfo; grep -ho 'Rechenkern: .*' "$HOME"/vyvy-live/logs/*.log | tail -n 1
+            echo "Kontext $KONTEXT je Platz"; grep -E 'VmHWM|RssAnon|RssFile|VmSwap' "/proc/$(cat "$HOME/vyvy-live/modell.pid")/status"; grep -hiE 'buffer size|n_ctx' "$HOME/vyvy-live/logs/modell.log" | head -n 20 || true; free -m; } | tee aus/rechner.txt
       - name: Zahlen
         if: always()
         run: python tools/live/dateifragen.py bericht aus/*.json | tee -a "$GITHUB_STEP_SUMMARY"

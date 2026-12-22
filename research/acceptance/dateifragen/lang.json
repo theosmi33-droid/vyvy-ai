@@ -1,0 +1,312 @@
+{
+ "faelle": [
+  {
+   "id": "l01",
+   "dateien": [
+    {
+     "name": "protokoll-dezember.docx",
+     "art": "docx",
+     "absaetze": [
+      "Protokoll der Bürobesprechung vom 14.12.2026",
+      "1. Empfang: Besprochen wurde die Öffnungszeiten am Empfang. Der Empfang ist montags bis donnerstags von 8 bis 17 Uhr besetzt, freitags bis 14 Uhr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "2. Lager: Besprochen wurde den Zustand der Regale im Lager. Zwei Regalböden sind verbogen und werden bis zum Austausch nicht mehr belegt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "3. Fahrzeuge: Besprochen wurde die Einteilung der beiden Lieferwagen. Wer einen Wagen braucht, trägt sich am Vortag bis 15 Uhr in die Liste ein. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "4. Drucker: Besprochen wurde die Störungen am Drucker im ersten Stock. Der Wartungsdienst hat die Walze getauscht, seitdem gab es keine Ausfälle mehr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "5. Schlüssel: Besprochen wurde die Ausgabe der Schlüssel. Jede Ausgabe wird unterschrieben, verlorene Schlüssel sind noch am selben Tag zu melden. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "6. Reinigung: Besprochen wurde die Reinigung der Teeküche. Die Reinigungsfirma kommt künftig dienstags und freitags nach Büroschluss. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde. Beschluss: Das Büro zieht am 12.04.2027 in die Gartenstraße 5.",
+      "7. Archiv: Besprochen wurde die Ordnung im Archiv. Ordner aus abgeschlossenen Jahren stehen jetzt nach Kunden und nicht mehr nach Datum sortiert. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "8. Telefon: Besprochen wurde die Ansage auf dem Anrufbeantworter. Der Text wurde gekürzt und nennt nun zuerst die Durchwahl für Reklamationen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "9. Ausbildung: Besprochen wurde den Durchlaufplan für die Auszubildenden. Der Wechsel zwischen den Abteilungen erfolgt künftig alle drei Monate. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "10. Post: Besprochen wurde den Weg der Eingangspost. Eingehende Briefe werden bis 10 Uhr verteilt, Rechnungen gehen direkt an die Buchhaltung. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "11. Arbeitsschutz: Besprochen wurde die Begehung mit der Sicherheitsfachkraft. Der Feuerlöscher im Flur war verstellt und hängt wieder an seinem Platz. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "12. Messe: Besprochen wurde die Nachbereitung der Herbstmesse. Von den Gesprächen am Stand führten elf zu einer Anfrage, vier davon sind noch offen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "13. Homepage: Besprochen wurde die Bilder auf der Internetseite. Mehrere Aufnahmen zeigen noch das alte Firmenschild und werden im Frühjahr ersetzt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "14. Einkauf: Besprochen wurde die Lieferzeiten für Verbrauchsmaterial. Der bisherige Händler braucht derzeit fast drei Wochen, ein zweiter Anbieter wird angefragt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde. Beschluss: Für neue Bildschirme werden 4.800 Euro freigegeben.",
+      "15. Urlaub: Besprochen wurde die Vertretung in den Ferien. Die Pläne müssen vorliegen, bevor Flüge gebucht werden, damit immer eine Person im Haus ist. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "16. Technik: Besprochen wurde die langsame Verbindung im Anbau. Ein Techniker hat die Leitung geprüft und empfiehlt einen zusätzlichen Verteiler. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "17. Kunden: Besprochen wurde die Rückmeldungen aus der Kundenbefragung. Gelobt wurde die Erreichbarkeit, bemängelt wurden unklare Angaben zu den Lieferterminen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "18. Möbel: Besprochen wurde die Bestellung höhenverstellbarer Tische. Vier Tische sind eingetroffen, bei einem fehlt eine Kurbel, die nachgeliefert wird. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "19. Empfang (Nachtrag): Besprochen wurde die Öffnungszeiten am Empfang. Der Empfang ist montags bis donnerstags von 8 bis 17 Uhr besetzt, freitags bis 14 Uhr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "20. Lager (Nachtrag): Besprochen wurde den Zustand der Regale im Lager. Zwei Regalböden sind verbogen und werden bis zum Austausch nicht mehr belegt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+      "21. Fahrzeuge (Nachtrag): Besprochen wurde die Einteilung der beiden Lieferwagen. Wer einen Wagen braucht, trägt sich am Vortag bis 15 Uhr in die Liste ein. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde. Beschluss: Herr Muster übernimmt ab Mai die Leitung des Lagers.",
+      "22. Drucker (Nachtrag): Besprochen wurde die Störungen am Drucker im ersten Stock. Der Wartungsdienst hat die Walze getauscht, seitdem gab es keine Ausfälle mehr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde."
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Welche Beschlüsse wurden gefasst?",
+     "mit_name": false,
+     "art": "zusammenfassen",
+     "muss": [
+      [
+       "Gartenstraße"
+      ],
+      [
+       "4.800"
+      ],
+      [
+       "Muster"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Umzug am 12.04.2027 in die Gartenstraße 5; 4.800 Euro für Bildschirme; Herr Muster leitet ab Mai das Lager."
+    }
+   ]
+  },
+  {
+   "id": "l02",
+   "dateien": [
+    {
+     "name": "wartung-alt.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Wartungsvertrag Fassung A",
+       "",
+       "1. Fahrzeuge: Besprochen wurde die Einteilung der beiden Lieferwagen. Wer einen Wagen",
+       "braucht, trägt sich am Vortag bis 15 Uhr in die Liste ein. Frau Beispiel fasst den Stand für",
+       "alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "2. Drucker: Besprochen wurde die Störungen am Drucker im ersten Stock. Der Wartungsdienst",
+       "hat die Walze getauscht, seitdem gab es keine Ausfälle mehr. Frau Beispiel fasst den Stand",
+       "für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "3. Schlüssel: Besprochen wurde die Ausgabe der Schlüssel. Jede Ausgabe wird unterschrieben,",
+       "verlorene Schlüssel sind noch am selben Tag zu melden. Frau Beispiel fasst den Stand für",
+       "alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "4. Reinigung: Besprochen wurde die Reinigung der Teeküche. Die Reinigungsfirma kommt künftig",
+       "dienstags und freitags nach Büroschluss. Frau Beispiel fasst den Stand für alle zusammen und",
+       "beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "5. Archiv: Besprochen wurde die Ordnung im Archiv. Ordner aus abgeschlossenen Jahren stehen",
+       "jetzt nach Kunden und nicht mehr nach Datum sortiert. Frau Beispiel fasst den Stand für alle",
+       "zusammen und beantwortet Rückfragen in der nächsten Runde. Die Kündigungsfrist beträgt drei",
+       "Monate zum Jahresende.",
+       "",
+       "6. Telefon: Besprochen wurde die Ansage auf dem Anrufbeantworter. Der Text wurde gekürzt und",
+       "nennt nun zuerst die Durchwahl für Reklamationen. Frau Beispiel fasst den Stand für alle",
+       "zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "7. Ausbildung: Besprochen wurde den Durchlaufplan für die Auszubildenden. Der Wechsel",
+       "zwischen den Abteilungen erfolgt künftig alle drei Monate. Frau Beispiel fasst den Stand für",
+       "alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "8. Post: Besprochen wurde den Weg der Eingangspost. Eingehende Briefe werden bis 10 Uhr"
+      ],
+      [
+       "verteilt, Rechnungen gehen direkt an die Buchhaltung. Frau Beispiel fasst den Stand für alle",
+       "zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "9. Arbeitsschutz: Besprochen wurde die Begehung mit der Sicherheitsfachkraft. Der",
+       "Feuerlöscher im Flur war verstellt und hängt wieder an seinem Platz. Frau Beispiel fasst den",
+       "Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "10. Messe: Besprochen wurde die Nachbereitung der Herbstmesse. Von den Gesprächen am Stand",
+       "führten elf zu einer Anfrage, vier davon sind noch offen. Frau Beispiel fasst den Stand für",
+       "alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "11. Homepage: Besprochen wurde die Bilder auf der Internetseite. Mehrere Aufnahmen zeigen",
+       "noch das alte Firmenschild und werden im Frühjahr ersetzt. Frau Beispiel fasst den Stand für",
+       "alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "12. Einkauf: Besprochen wurde die Lieferzeiten für Verbrauchsmaterial. Der bisherige Händler",
+       "braucht derzeit fast drei Wochen, ein zweiter Anbieter wird angefragt. Frau Beispiel fasst",
+       "den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "13. Urlaub: Besprochen wurde die Vertretung in den Ferien. Die Pläne müssen vorliegen, bevor",
+       "Flüge gebucht werden, damit immer eine Person im Haus ist. Frau Beispiel fasst den Stand für",
+       "alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "14. Technik: Besprochen wurde die langsame Verbindung im Anbau. Ein Techniker hat die",
+       "Leitung geprüft und empfiehlt einen zusätzlichen Verteiler. Frau Beispiel fasst den Stand",
+       "für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "15. Kunden: Besprochen wurde die Rückmeldungen aus der Kundenbefragung. Gelobt wurde die",
+       "Erreichbarkeit, bemängelt wurden unklare Angaben zu den Lieferterminen. Frau Beispiel fasst",
+       "den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "16. Möbel: Besprochen wurde die Bestellung höhenverstellbarer Tische. Vier Tische sind"
+      ],
+      [
+       "eingetroffen, bei einem fehlt eine Kurbel, die nachgeliefert wird. Frau Beispiel fasst den",
+       "Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde. Die Wartung kostet",
+       "240,00 Euro netto im Monat.",
+       "",
+       "17. Empfang: Besprochen wurde die Öffnungszeiten am Empfang. Der Empfang ist montags bis",
+       "donnerstags von 8 bis 17 Uhr besetzt, freitags bis 14 Uhr. Frau Beispiel fasst den Stand für",
+       "alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "18. Lager: Besprochen wurde den Zustand der Regale im Lager. Zwei Regalböden sind verbogen",
+       "und werden bis zum Austausch nicht mehr belegt. Frau Beispiel fasst den Stand für alle",
+       "zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       ""
+      ]
+     ]
+    },
+    {
+     "name": "wartung-neu.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Wartungsvertrag Fassung B",
+       "",
+       "1. Post: Besprochen wurde den Weg der Eingangspost. Eingehende Briefe werden bis 10 Uhr",
+       "verteilt, Rechnungen gehen direkt an die Buchhaltung. Frau Beispiel fasst den Stand für alle",
+       "zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "2. Arbeitsschutz: Besprochen wurde die Begehung mit der Sicherheitsfachkraft. Der",
+       "Feuerlöscher im Flur war verstellt und hängt wieder an seinem Platz. Frau Beispiel fasst den",
+       "Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "3. Messe: Besprochen wurde die Nachbereitung der Herbstmesse. Von den Gesprächen am Stand",
+       "führten elf zu einer Anfrage, vier davon sind noch offen. Frau Beispiel fasst den Stand für",
+       "alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "4. Homepage: Besprochen wurde die Bilder auf der Internetseite. Mehrere Aufnahmen zeigen",
+       "noch das alte Firmenschild und werden im Frühjahr ersetzt. Frau Beispiel fasst den Stand für",
+       "alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "5. Einkauf: Besprochen wurde die Lieferzeiten für Verbrauchsmaterial. Der bisherige Händler",
+       "braucht derzeit fast drei Wochen, ein zweiter Anbieter wird angefragt. Frau Beispiel fasst",
+       "den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "6. Urlaub: Besprochen wurde die Vertretung in den Ferien. Die Pläne müssen vorliegen, bevor",
+       "Flüge gebucht werden, damit immer eine Person im Haus ist. Frau Beispiel fasst den Stand für",
+       "alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "7. Technik: Besprochen wurde die langsame Verbindung im Anbau. Ein Techniker hat die Leitung",
+       "geprüft und empfiehlt einen zusätzlichen Verteiler. Frau Beispiel fasst den Stand für alle",
+       "zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "8. Kunden: Besprochen wurde die Rückmeldungen aus der Kundenbefragung. Gelobt wurde die",
+       "Erreichbarkeit, bemängelt wurden unklare Angaben zu den Lieferterminen. Frau Beispiel fasst"
+      ],
+      [
+       "den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde. Die",
+       "Kündigungsfrist beträgt sechs Wochen zum Quartalsende.",
+       "",
+       "9. Möbel: Besprochen wurde die Bestellung höhenverstellbarer Tische. Vier Tische sind",
+       "eingetroffen, bei einem fehlt eine Kurbel, die nachgeliefert wird. Frau Beispiel fasst den",
+       "Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "10. Empfang: Besprochen wurde die Öffnungszeiten am Empfang. Der Empfang ist montags bis",
+       "donnerstags von 8 bis 17 Uhr besetzt, freitags bis 14 Uhr. Frau Beispiel fasst den Stand für",
+       "alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "11. Lager: Besprochen wurde den Zustand der Regale im Lager. Zwei Regalböden sind verbogen",
+       "und werden bis zum Austausch nicht mehr belegt. Frau Beispiel fasst den Stand für alle",
+       "zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "12. Fahrzeuge: Besprochen wurde die Einteilung der beiden Lieferwagen. Wer einen Wagen",
+       "braucht, trägt sich am Vortag bis 15 Uhr in die Liste ein. Frau Beispiel fasst den Stand für",
+       "alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "13. Drucker: Besprochen wurde die Störungen am Drucker im ersten Stock. Der Wartungsdienst",
+       "hat die Walze getauscht, seitdem gab es keine Ausfälle mehr. Frau Beispiel fasst den Stand",
+       "für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "14. Schlüssel: Besprochen wurde die Ausgabe der Schlüssel. Jede Ausgabe wird unterschrieben,",
+       "verlorene Schlüssel sind noch am selben Tag zu melden. Frau Beispiel fasst den Stand für",
+       "alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "15. Reinigung: Besprochen wurde die Reinigung der Teeküche. Die Reinigungsfirma kommt",
+       "künftig dienstags und freitags nach Büroschluss. Frau Beispiel fasst den Stand für alle",
+       "zusammen und beantwortet Rückfragen in der nächsten Runde. Die Wartung kostet 265,00 Euro",
+       "netto im Monat.",
+       ""
+      ],
+      [
+       "16. Archiv: Besprochen wurde die Ordnung im Archiv. Ordner aus abgeschlossenen Jahren stehen",
+       "jetzt nach Kunden und nicht mehr nach Datum sortiert. Frau Beispiel fasst den Stand für alle",
+       "zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "17. Telefon: Besprochen wurde die Ansage auf dem Anrufbeantworter. Der Text wurde gekürzt",
+       "und nennt nun zuerst die Durchwahl für Reklamationen. Frau Beispiel fasst den Stand für alle",
+       "zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       "",
+       "18. Ausbildung: Besprochen wurde den Durchlaufplan für die Auszubildenden. Der Wechsel",
+       "zwischen den Abteilungen erfolgt künftig alle drei Monate. Frau Beispiel fasst den Stand für",
+       "alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+       ""
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Wie unterscheiden sich die beiden Verträge bei Kündigungsfrist und Preis?",
+     "mit_name": false,
+     "art": "vergleichen",
+     "muss": [
+      [
+       "drei Monate",
+       "3 Monate"
+      ],
+      [
+       "sechs Wochen",
+       "6 Wochen"
+      ],
+      [
+       "240"
+      ],
+      [
+       "265"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Alt: drei Monate zum Jahresende, 240,00 Euro. Neu: sechs Wochen zum Quartalsende, 265,00 Euro."
+    }
+   ]
+  },
+  {
+   "id": "l03",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "Fasse das zusammen:",
+     "auswahl": "1. Schlüssel: Besprochen wurde die Ausgabe der Schlüssel. Jede Ausgabe wird unterschrieben, verlorene Schlüssel sind noch am selben Tag zu melden. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n2. Reinigung: Besprochen wurde die Reinigung der Teeküche. Die Reinigungsfirma kommt künftig dienstags und freitags nach Büroschluss. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n3. Archiv: Besprochen wurde die Ordnung im Archiv. Ordner aus abgeschlossenen Jahren stehen jetzt nach Kunden und nicht mehr nach Datum sortiert. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n4. Telefon: Besprochen wurde die Ansage auf dem Anrufbeantworter. Der Text wurde gekürzt und nennt nun zuerst die Durchwahl für Reklamationen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde. Beschluss: Die Preise steigen zum 01.03.2027 um 3 Prozent.\n5. Ausbildung: Besprochen wurde den Durchlaufplan für die Auszubildenden. Der Wechsel zwischen den Abteilungen erfolgt künftig alle drei Monate. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n6. Post: Besprochen wurde den Weg der Eingangspost. Eingehende Briefe werden bis 10 Uhr verteilt, Rechnungen gehen direkt an die Buchhaltung. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n7. Arbeitsschutz: Besprochen wurde die Begehung mit der Sicherheitsfachkraft. Der Feuerlöscher im Flur war verstellt und hängt wieder an seinem Platz. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n8. Messe: Besprochen wurde die Nachbereitung der Herbstmesse. Von den Gesprächen am Stand führten elf zu einer Anfrage, vier davon sind noch offen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n9. Homepage: Besprochen wurde die Bilder auf der Internetseite. Mehrere Aufnahmen zeigen noch das alte Firmenschild und werden im Frühjahr ersetzt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n10. Einkauf: Besprochen wurde die Lieferzeiten für Verbrauchsmaterial. Der bisherige Händler braucht derzeit fast drei Wochen, ein zweiter Anbieter wird angefragt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n11. Urlaub: Besprochen wurde die Vertretung in den Ferien. Die Pläne müssen vorliegen, bevor Flüge gebucht werden, damit immer eine Person im Haus ist. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n12. Technik: Besprochen wurde die langsame Verbindung im Anbau. Ein Techniker hat die Leitung geprüft und empfiehlt einen zusätzlichen Verteiler. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n13. Kunden: Besprochen wurde die Rückmeldungen aus der Kundenbefragung. Gelobt wurde die Erreichbarkeit, bemängelt wurden unklare Angaben zu den Lieferterminen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n14. Möbel: Besprochen wurde die Bestellung höhenverstellbarer Tische. Vier Tische sind eingetroffen, bei einem fehlt eine Kurbel, die nachgeliefert wird. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n15. Empfang: Besprochen wurde die Öffnungszeiten am Empfang. Der Empfang ist montags bis donnerstags von 8 bis 17 Uhr besetzt, freitags bis 14 Uhr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n16. Lager: Besprochen wurde den Zustand der Regale im Lager. Zwei Regalböden sind verbogen und werden bis zum Austausch nicht mehr belegt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n17. Fahrzeuge: Besprochen wurde die Einteilung der beiden Lieferwagen. Wer einen Wagen braucht, trägt sich am Vortag bis 15 Uhr in die Liste ein. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n18. Drucker: Besprochen wurde die Störungen am Drucker im ersten Stock. Der Wartungsdienst hat die Walze getauscht, seitdem gab es keine Ausfälle mehr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n19. Schlüssel (Nachtrag): Besprochen wurde die Ausgabe der Schlüssel. Jede Ausgabe wird unterschrieben, verlorene Schlüssel sind noch am selben Tag zu melden. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n20. Reinigung (Nachtrag): Besprochen wurde die Reinigung der Teeküche. Die Reinigungsfirma kommt künftig dienstags und freitags nach Büroschluss. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n21. Archiv (Nachtrag): Besprochen wurde die Ordnung im Archiv. Ordner aus abgeschlossenen Jahren stehen jetzt nach Kunden und nicht mehr nach Datum sortiert. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n22. Telefon (Nachtrag): Besprochen wurde die Ansage auf dem Anrufbeantworter. Der Text wurde gekürzt und nennt nun zuerst die Durchwahl für Reklamationen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n23. Ausbildung (Nachtrag): Besprochen wurde den Durchlaufplan für die Auszubildenden. Der Wechsel zwischen den Abteilungen erfolgt künftig alle drei Monate. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n24. Post (Nachtrag): Besprochen wurde den Weg der Eingangspost. Eingehende Briefe werden bis 10 Uhr verteilt, Rechnungen gehen direkt an die Buchhaltung. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n25. Arbeitsschutz (Nachtrag): Besprochen wurde die Begehung mit der Sicherheitsfachkraft. Der Feuerlöscher im Flur war verstellt und hängt wieder an seinem Platz. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n26. Messe (Nachtrag): Besprochen wurde die Nachbereitung der Herbstmesse. Von den Gesprächen am Stand führten elf zu einer Anfrage, vier davon sind noch offen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n27. Homepage (Nachtrag): Besprochen wurde die Bilder auf der Internetseite. Mehrere Aufnahmen zeigen noch das alte Firmenschild und werden im Frühjahr ersetzt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n28. Einkauf (Nachtrag): Besprochen wurde die Lieferzeiten für Verbrauchsmaterial. Der bisherige Händler braucht derzeit fast drei Wochen, ein zweiter Anbieter wird angefragt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n29. Urlaub (Nachtrag): Besprochen wurde die Vertretung in den Ferien. Die Pläne müssen vorliegen, bevor Flüge gebucht werden, damit immer eine Person im Haus ist. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n30. Technik (Nachtrag): Besprochen wurde die langsame Verbindung im Anbau. Ein Techniker hat die Leitung geprüft und empfiehlt einen zusätzlichen Verteiler. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n31. Kunden (Nachtrag): Besprochen wurde die Rückmeldungen aus der Kundenbefragung. Gelobt wurde die Erreichbarkeit, bemängelt wurden unklare Angaben zu den Lieferterminen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde. Beschluss: Am 24.12. und 31.12. bleibt das Büro geschlossen.\n32. Möbel (Nachtrag): Besprochen wurde die Bestellung höhenverstellbarer Tische. Vier Tische sind eingetroffen, bei einem fehlt eine Kurbel, die nachgeliefert wird. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n33. Empfang (Nachtrag): Besprochen wurde die Öffnungszeiten am Empfang. Der Empfang ist montags bis donnerstags von 8 bis 17 Uhr besetzt, freitags bis 14 Uhr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n34. Lager (Nachtrag): Besprochen wurde den Zustand der Regale im Lager. Zwei Regalböden sind verbogen und werden bis zum Austausch nicht mehr belegt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n35. Fahrzeuge (Nachtrag): Besprochen wurde die Einteilung der beiden Lieferwagen. Wer einen Wagen braucht, trägt sich am Vortag bis 15 Uhr in die Liste ein. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n36. Drucker (Nachtrag): Besprochen wurde die Störungen am Drucker im ersten Stock. Der Wartungsdienst hat die Walze getauscht, seitdem gab es keine Ausfälle mehr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n37. Schlüssel (Nachtrag): Besprochen wurde die Ausgabe der Schlüssel. Jede Ausgabe wird unterschrieben, verlorene Schlüssel sind noch am selben Tag zu melden. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n38. Reinigung (Nachtrag): Besprochen wurde die Reinigung der Teeküche. Die Reinigungsfirma kommt künftig dienstags und freitags nach Büroschluss. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+     "mit_name": false,
+     "art": "zusammenfassen",
+     "muss": [
+      [
+       "3 Prozent",
+       "drei Prozent",
+       "3 %"
+      ],
+      [
+       "geschlossen",
+       "zu",
+       "Schließ"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Preise steigen zum 01.03.2027 um 3 Prozent; am 24.12. und 31.12. bleibt das Büro geschlossen."
+    }
+   ]
+  },
+  {
+   "id": "l04",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "Fasse das zusammen:",
+     "auswahl": "1. Archiv: Besprochen wurde die Ordnung im Archiv. Ordner aus abgeschlossenen Jahren stehen jetzt nach Kunden und nicht mehr nach Datum sortiert. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n2. Telefon: Besprochen wurde die Ansage auf dem Anrufbeantworter. Der Text wurde gekürzt und nennt nun zuerst die Durchwahl für Reklamationen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n3. Ausbildung: Besprochen wurde den Durchlaufplan für die Auszubildenden. Der Wechsel zwischen den Abteilungen erfolgt künftig alle drei Monate. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n4. Post: Besprochen wurde den Weg der Eingangspost. Eingehende Briefe werden bis 10 Uhr verteilt, Rechnungen gehen direkt an die Buchhaltung. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n5. Arbeitsschutz: Besprochen wurde die Begehung mit der Sicherheitsfachkraft. Der Feuerlöscher im Flur war verstellt und hängt wieder an seinem Platz. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n6. Messe: Besprochen wurde die Nachbereitung der Herbstmesse. Von den Gesprächen am Stand führten elf zu einer Anfrage, vier davon sind noch offen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n7. Homepage: Besprochen wurde die Bilder auf der Internetseite. Mehrere Aufnahmen zeigen noch das alte Firmenschild und werden im Frühjahr ersetzt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n8. Einkauf: Besprochen wurde die Lieferzeiten für Verbrauchsmaterial. Der bisherige Händler braucht derzeit fast drei Wochen, ein zweiter Anbieter wird angefragt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n9. Urlaub: Besprochen wurde die Vertretung in den Ferien. Die Pläne müssen vorliegen, bevor Flüge gebucht werden, damit immer eine Person im Haus ist. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde. Beschluss: Der Betriebsausflug findet am 18.06.2027 statt.\n10. Technik: Besprochen wurde die langsame Verbindung im Anbau. Ein Techniker hat die Leitung geprüft und empfiehlt einen zusätzlichen Verteiler. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n11. Kunden: Besprochen wurde die Rückmeldungen aus der Kundenbefragung. Gelobt wurde die Erreichbarkeit, bemängelt wurden unklare Angaben zu den Lieferterminen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n12. Möbel: Besprochen wurde die Bestellung höhenverstellbarer Tische. Vier Tische sind eingetroffen, bei einem fehlt eine Kurbel, die nachgeliefert wird. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n13. Empfang: Besprochen wurde die Öffnungszeiten am Empfang. Der Empfang ist montags bis donnerstags von 8 bis 17 Uhr besetzt, freitags bis 14 Uhr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n14. Lager: Besprochen wurde den Zustand der Regale im Lager. Zwei Regalböden sind verbogen und werden bis zum Austausch nicht mehr belegt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n15. Fahrzeuge: Besprochen wurde die Einteilung der beiden Lieferwagen. Wer einen Wagen braucht, trägt sich am Vortag bis 15 Uhr in die Liste ein. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n16. Drucker: Besprochen wurde die Störungen am Drucker im ersten Stock. Der Wartungsdienst hat die Walze getauscht, seitdem gab es keine Ausfälle mehr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n17. Schlüssel: Besprochen wurde die Ausgabe der Schlüssel. Jede Ausgabe wird unterschrieben, verlorene Schlüssel sind noch am selben Tag zu melden. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n18. Reinigung: Besprochen wurde die Reinigung der Teeküche. Die Reinigungsfirma kommt künftig dienstags und freitags nach Büroschluss. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n19. Archiv (Nachtrag): Besprochen wurde die Ordnung im Archiv. Ordner aus abgeschlossenen Jahren stehen jetzt nach Kunden und nicht mehr nach Datum sortiert. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n20. Telefon (Nachtrag): Besprochen wurde die Ansage auf dem Anrufbeantworter. Der Text wurde gekürzt und nennt nun zuerst die Durchwahl für Reklamationen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n21. Ausbildung (Nachtrag): Besprochen wurde den Durchlaufplan für die Auszubildenden. Der Wechsel zwischen den Abteilungen erfolgt künftig alle drei Monate. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n22. Post (Nachtrag): Besprochen wurde den Weg der Eingangspost. Eingehende Briefe werden bis 10 Uhr verteilt, Rechnungen gehen direkt an die Buchhaltung. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n23. Arbeitsschutz (Nachtrag): Besprochen wurde die Begehung mit der Sicherheitsfachkraft. Der Feuerlöscher im Flur war verstellt und hängt wieder an seinem Platz. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n24. Messe (Nachtrag): Besprochen wurde die Nachbereitung der Herbstmesse. Von den Gesprächen am Stand führten elf zu einer Anfrage, vier davon sind noch offen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n25. Homepage (Nachtrag): Besprochen wurde die Bilder auf der Internetseite. Mehrere Aufnahmen zeigen noch das alte Firmenschild und werden im Frühjahr ersetzt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n26. Einkauf (Nachtrag): Besprochen wurde die Lieferzeiten für Verbrauchsmaterial. Der bisherige Händler braucht derzeit fast drei Wochen, ein zweiter Anbieter wird angefragt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n27. Urlaub (Nachtrag): Besprochen wurde die Vertretung in den Ferien. Die Pläne müssen vorliegen, bevor Flüge gebucht werden, damit immer eine Person im Haus ist. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n28. Technik (Nachtrag): Besprochen wurde die langsame Verbindung im Anbau. Ein Techniker hat die Leitung geprüft und empfiehlt einen zusätzlichen Verteiler. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n29. Kunden (Nachtrag): Besprochen wurde die Rückmeldungen aus der Kundenbefragung. Gelobt wurde die Erreichbarkeit, bemängelt wurden unklare Angaben zu den Lieferterminen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n30. Möbel (Nachtrag): Besprochen wurde die Bestellung höhenverstellbarer Tische. Vier Tische sind eingetroffen, bei einem fehlt eine Kurbel, die nachgeliefert wird. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n31. Empfang (Nachtrag): Besprochen wurde die Öffnungszeiten am Empfang. Der Empfang ist montags bis donnerstags von 8 bis 17 Uhr besetzt, freitags bis 14 Uhr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n32. Lager (Nachtrag): Besprochen wurde den Zustand der Regale im Lager. Zwei Regalböden sind verbogen und werden bis zum Austausch nicht mehr belegt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n33. Fahrzeuge (Nachtrag): Besprochen wurde die Einteilung der beiden Lieferwagen. Wer einen Wagen braucht, trägt sich am Vortag bis 15 Uhr in die Liste ein. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n34. Drucker (Nachtrag): Besprochen wurde die Störungen am Drucker im ersten Stock. Der Wartungsdienst hat die Walze getauscht, seitdem gab es keine Ausfälle mehr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n35. Schlüssel (Nachtrag): Besprochen wurde die Ausgabe der Schlüssel. Jede Ausgabe wird unterschrieben, verlorene Schlüssel sind noch am selben Tag zu melden. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n36. Reinigung (Nachtrag): Besprochen wurde die Reinigung der Teeküche. Die Reinigungsfirma kommt künftig dienstags und freitags nach Büroschluss. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n37. Archiv (Nachtrag): Besprochen wurde die Ordnung im Archiv. Ordner aus abgeschlossenen Jahren stehen jetzt nach Kunden und nicht mehr nach Datum sortiert. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n38. Telefon (Nachtrag): Besprochen wurde die Ansage auf dem Anrufbeantworter. Der Text wurde gekürzt und nennt nun zuerst die Durchwahl für Reklamationen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n39. Ausbildung (Nachtrag): Besprochen wurde den Durchlaufplan für die Auszubildenden. Der Wechsel zwischen den Abteilungen erfolgt künftig alle drei Monate. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n40. Post (Nachtrag): Besprochen wurde den Weg der Eingangspost. Eingehende Briefe werden bis 10 Uhr verteilt, Rechnungen gehen direkt an die Buchhaltung. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n41. Arbeitsschutz (Nachtrag): Besprochen wurde die Begehung mit der Sicherheitsfachkraft. Der Feuerlöscher im Flur war verstellt und hängt wieder an seinem Platz. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n42. Messe (Nachtrag): Besprochen wurde die Nachbereitung der Herbstmesse. Von den Gesprächen am Stand führten elf zu einer Anfrage, vier davon sind noch offen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n43. Homepage (Nachtrag): Besprochen wurde die Bilder auf der Internetseite. Mehrere Aufnahmen zeigen noch das alte Firmenschild und werden im Frühjahr ersetzt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n44. Einkauf (Nachtrag): Besprochen wurde die Lieferzeiten für Verbrauchsmaterial. Der bisherige Händler braucht derzeit fast drei Wochen, ein zweiter Anbieter wird angefragt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n45. Urlaub (Nachtrag): Besprochen wurde die Vertretung in den Ferien. Die Pläne müssen vorliegen, bevor Flüge gebucht werden, damit immer eine Person im Haus ist. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n46. Technik (Nachtrag): Besprochen wurde die langsame Verbindung im Anbau. Ein Techniker hat die Leitung geprüft und empfiehlt einen zusätzlichen Verteiler. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n47. Kunden (Nachtrag): Besprochen wurde die Rückmeldungen aus der Kundenbefragung. Gelobt wurde die Erreichbarkeit, bemängelt wurden unklare Angaben zu den Lieferterminen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n48. Möbel (Nachtrag): Besprochen wurde die Bestellung höhenverstellbarer Tische. Vier Tische sind eingetroffen, bei einem fehlt eine Kurbel, die nachgeliefert wird. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n49. Empfang (Nachtrag): Besprochen wurde die Öffnungszeiten am Empfang. Der Empfang ist montags bis donnerstags von 8 bis 17 Uhr besetzt, freitags bis 14 Uhr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n50. Lager (Nachtrag): Besprochen wurde den Zustand der Regale im Lager. Zwei Regalböden sind verbogen und werden bis zum Austausch nicht mehr belegt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n51. Fahrzeuge (Nachtrag): Besprochen wurde die Einteilung der beiden Lieferwagen. Wer einen Wagen braucht, trägt sich am Vortag bis 15 Uhr in die Liste ein. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n52. Drucker (Nachtrag): Besprochen wurde die Störungen am Drucker im ersten Stock. Der Wartungsdienst hat die Walze getauscht, seitdem gab es keine Ausfälle mehr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n53. Schlüssel (Nachtrag): Besprochen wurde die Ausgabe der Schlüssel. Jede Ausgabe wird unterschrieben, verlorene Schlüssel sind noch am selben Tag zu melden. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n54. Reinigung (Nachtrag): Besprochen wurde die Reinigung der Teeküche. Die Reinigungsfirma kommt künftig dienstags und freitags nach Büroschluss. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n55. Archiv (Nachtrag): Besprochen wurde die Ordnung im Archiv. Ordner aus abgeschlossenen Jahren stehen jetzt nach Kunden und nicht mehr nach Datum sortiert. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n56. Telefon (Nachtrag): Besprochen wurde die Ansage auf dem Anrufbeantworter. Der Text wurde gekürzt und nennt nun zuerst die Durchwahl für Reklamationen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n57. Ausbildung (Nachtrag): Besprochen wurde den Durchlaufplan für die Auszubildenden. Der Wechsel zwischen den Abteilungen erfolgt künftig alle drei Monate. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n58. Post (Nachtrag): Besprochen wurde den Weg der Eingangspost. Eingehende Briefe werden bis 10 Uhr verteilt, Rechnungen gehen direkt an die Buchhaltung. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n59. Arbeitsschutz (Nachtrag): Besprochen wurde die Begehung mit der Sicherheitsfachkraft. Der Feuerlöscher im Flur war verstellt und hängt wieder an seinem Platz. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n60. Messe (Nachtrag): Besprochen wurde die Nachbereitung der Herbstmesse. Von den Gesprächen am Stand führten elf zu einer Anfrage, vier davon sind noch offen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n61. Homepage (Nachtrag): Besprochen wurde die Bilder auf der Internetseite. Mehrere Aufnahmen zeigen noch das alte Firmenschild und werden im Frühjahr ersetzt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n62. Einkauf (Nachtrag): Besprochen wurde die Lieferzeiten für Verbrauchsmaterial. Der bisherige Händler braucht derzeit fast drei Wochen, ein zweiter Anbieter wird angefragt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n63. Urlaub (Nachtrag): Besprochen wurde die Vertretung in den Ferien. Die Pläne müssen vorliegen, bevor Flüge gebucht werden, damit immer eine Person im Haus ist. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n64. Technik (Nachtrag): Besprochen wurde die langsame Verbindung im Anbau. Ein Techniker hat die Leitung geprüft und empfiehlt einen zusätzlichen Verteiler. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n65. Kunden (Nachtrag): Besprochen wurde die Rückmeldungen aus der Kundenbefragung. Gelobt wurde die Erreichbarkeit, bemängelt wurden unklare Angaben zu den Lieferterminen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n66. Möbel (Nachtrag): Besprochen wurde die Bestellung höhenverstellbarer Tische. Vier Tische sind eingetroffen, bei einem fehlt eine Kurbel, die nachgeliefert wird. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n67. Empfang (Nachtrag): Besprochen wurde die Öffnungszeiten am Empfang. Der Empfang ist montags bis donnerstags von 8 bis 17 Uhr besetzt, freitags bis 14 Uhr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde. Beschluss: Die Werkstatt bekommt eine neue Absauganlage.\n68. Lager (Nachtrag): Besprochen wurde den Zustand der Regale im Lager. Zwei Regalböden sind verbogen und werden bis zum Austausch nicht mehr belegt. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n69. Fahrzeuge (Nachtrag): Besprochen wurde die Einteilung der beiden Lieferwagen. Wer einen Wagen braucht, trägt sich am Vortag bis 15 Uhr in die Liste ein. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n70. Drucker (Nachtrag): Besprochen wurde die Störungen am Drucker im ersten Stock. Der Wartungsdienst hat die Walze getauscht, seitdem gab es keine Ausfälle mehr. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n71. Schlüssel (Nachtrag): Besprochen wurde die Ausgabe der Schlüssel. Jede Ausgabe wird unterschrieben, verlorene Schlüssel sind noch am selben Tag zu melden. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n72. Reinigung (Nachtrag): Besprochen wurde die Reinigung der Teeküche. Die Reinigungsfirma kommt künftig dienstags und freitags nach Büroschluss. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n73. Archiv (Nachtrag): Besprochen wurde die Ordnung im Archiv. Ordner aus abgeschlossenen Jahren stehen jetzt nach Kunden und nicht mehr nach Datum sortiert. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n74. Telefon (Nachtrag): Besprochen wurde die Ansage auf dem Anrufbeantworter. Der Text wurde gekürzt und nennt nun zuerst die Durchwahl für Reklamationen. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n75. Ausbildung (Nachtrag): Besprochen wurde den Durchlaufplan für die Auszubildenden. Der Wechsel zwischen den Abteilungen erfolgt künftig alle drei Monate. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.\n76. Post (Nachtrag): Besprochen wurde den Weg der Eingangspost. Eingehende Briefe werden bis 10 Uhr verteilt, Rechnungen gehen direkt an die Buchhaltung. Frau Beispiel fasst den Stand für alle zusammen und beantwortet Rückfragen in der nächsten Runde.",
+     "mit_name": false,
+     "art": "zusammenfassen",
+     "muss": [
+      [
+       "Ausflug"
+      ],
+      [
+       "Absaug"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Betriebsausflug am 18.06.2027, die Werkstatt bekommt eine Absauganlage."
+    }
+   ]
+  }
+ ]
+}

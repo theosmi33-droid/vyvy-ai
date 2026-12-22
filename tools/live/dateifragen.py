@@ -161,7 +161,7 @@ def lauf(url: str, faelle: list[dict]) -> list[dict]:
             _hoch(url, s, d["name"], baue(d))
         for i, f in enumerate(fall["fragen"], 1):
             t = time.monotonic()
-            code, doc = smoke.frage(url, s, f["text"], abfrage_s=0.5)
+            code, doc = smoke.frage(url, s, f["text"], auswahl=f.get("auswahl", ""), abfrage_s=0.5)
             text = doc.get("text", "") if code == 200 else ""
             aus.append({"id": f"{fall['id']}-{i}", "art": f["art"], "mit_name": f["mit_name"], "arten": sorted({d["art"] for d in fall["dateien"]}), "http": code, "sekunden": round(time.monotonic() - t, 1), **urteil(text, f),
                         "text": text[:1500], **({"fehler": str(doc.get("fehler", ""))[:200]} if code != 200 else {})})
@@ -178,8 +178,9 @@ def bericht(name: str, erg: list[dict]) -> str:
     p90 = z[min(len(z) - 1, round(0.9 * (len(z) - 1)))]
     arten = sorted({r["art"] for r in erg})
     dateien = sorted({a for r in erg for a in r["arten"]})
+    zu_lang = sum("zu lang" in r.get("fehler", "") for r in erg)
     return "\n".join([f"### {name}: {quote(erg)} bestanden", f"- ohne Dateinamen {quote([r for r in erg if not r['mit_name']])}, mit {quote([r for r in erg if r['mit_name']])}",
-                      f"- Datei nicht gefunden: {sum(r['nicht_gefunden'] for r in erg)}, roher Aufruf: {sum(r['roh'] for r in erg)}, falsche Angabe: {sum(bool(r['falsch']) for r in erg)}, HTTP-Fehler: {sum(r['http'] != 200 for r in erg)}",
+                      f"- Datei nicht gefunden: {sum(r['nicht_gefunden'] for r in erg)}, roher Aufruf: {sum(r['roh'] for r in erg)}, falsche Angabe: {sum(bool(r['falsch']) for r in erg)}, zu lang: {zu_lang}, andere HTTP-Fehler: {sum(r['http'] != 200 for r in erg) - zu_lang}",
                       f"- Zeit: Median {statistics.median(z):.0f} s, 90 % unter {p90:.0f} s, längste {z[-1]:.0f} s",
                       "- je Aufgabe: " + ", ".join(f"{a} {quote([r for r in erg if r['art'] == a])}" for a in arten), "- je Dateiart: " + ", ".join(f"{a} {quote([r for r in erg if a in r['arten']])}" for a in dateien),
                       "- rot: " + (", ".join(r["id"] for r in erg if not r["gut"]) or "keine")])
