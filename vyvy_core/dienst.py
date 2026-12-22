@@ -502,7 +502,7 @@ class Dienst:
         if fehler is not None:
             return fehler
         rq, abgeschnitten = ans.trace.get("rechtsquellen") or [], bool(ans.trace.get("abgeschnitten"))
-        return 200, {"text": ans.text + (("\n\n" + QP.fusszeile(rq)) if rq and (ans.status in ("answered", "written") or abgeschnitten) else ""), "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
+        return 200, {"text": ans.text + (("\n\n" + QP.fusszeile(rq)) if rq and ans.trace.get("tool") != "text_edit" and (ans.status in ("answered", "written") or abgeschnitten) else ""), "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
 
     def _warte_auf_karten(self, sitzung: str, abbruch: threading.Event | None, melde, hoechstens: float = 60.0) -> None:

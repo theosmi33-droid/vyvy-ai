@@ -205,3 +205,29 @@ def test_die_pdf_bibliothek_ist_auf_einem_gepflegten_stand():
 
     stand = re.search(r"^pypdf==(\d+)\.(\d+)", (D.LIZENZ.parent / "requirements.txt").read_text(encoding="utf-8"), re.M)
     assert tuple(map(int, stand.groups())) >= (6, 14)
+
+
+# ---------------------------------------------------------------- Excel für das Modell
+def test_eine_tabelle_kommt_mit_ergebnissen_und_in_deutscher_schreibweise_an(tmp_path):
+    """Lauf 51180907907: Aus „E2==MAX(C2-B2,0)“ und „B2=7.9“ in einer einzigen Zeile las das 9B eine falsche Bestellliste und einen falschen Preisvergleich."""
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Bestand"
+    for z in (["Artikel", "Bestand", "Preis", "Satz", "Geprüft am", "Wert"], ["Schrauben | lang", 14, 7.9, 0.19, dt.datetime(2026, 12, 1), "=B2*C2"], ["Dübel", 5, 1.045, 0.07, None, "=B3*C3"]):
+        ws.append(z)
+    ws["D2"].number_format = ws["D3"].number_format = "0%"
+    wb.save(tmp_path / "b.xlsx")
+    text = BW.fuehre_aus_dict({"aktion": "xlsx_lesen", "datei": "b.xlsx"}, tmp_path).text
+    assert "| 2 | Schrauben / lang | 14 | 7,90 | 19 % | 01.12.2026 | 110,60 |" in text and "| 3 | Dübel | 5 | 1,045 | 7 % |  | 5,225 |" in text
+    assert text.endswith("Formeln: F2 =B2*C2; F3 =B3*C3")
+
+
+def test_eine_nicht_rechenbare_formel_bleibt_als_formel_stehen(tmp_path):
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    wb.active.append(["a", '=WENNFEHLER(A1,"x")'])
+    wb.save(tmp_path / "b.xlsx")
+    assert '=WENNFEHLER(A1,"x")' in BW.fuehre_aus_dict({"aktion": "xlsx_lesen", "datei": "b.xlsx"}, tmp_path).text

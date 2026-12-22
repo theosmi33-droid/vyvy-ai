@@ -184,7 +184,7 @@ def test_eine_spalte_summe_wird_je_zeile_nachgerechnet_wenn_das_muster_stimmt(tm
 def test_eine_sum_formel_die_die_letzte_datenzeile_auslaesst_wird_genannt(tmp_path):
     zeilen = [KOPF, *WARE, ["Summe", None, None, "=SUM(D2:D4)"]]
     k = karte(tmp_path, {"Lager": zeilen}, {"D6": 559})
-    assert offen(k) == ["Blatt „Lager“: Die Summe in D6 rechnet D2 bis D4 und lässt D5 (21,00) aus"] and gut(k) == []
+    assert offen(k) == ["Blatt „Lager“: Die Summe in D6 rechnet D2 bis D4 und lässt D5 (21,00) aus; D2 bis D5 ergeben 580,00"] and gut(k) == []
     assert offen(karte(tmp_path, {"Lager": zeilen})) == offen(k), "auch ohne gespeichertes Ergebnis"
 
 

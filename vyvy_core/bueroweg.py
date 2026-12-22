@@ -7,12 +7,11 @@ Quelle bleibt unverändert. Beträge rechnet vyvy_core/buerodatei.py in Decimal 
 
 from __future__ import annotations
 
-import itertools
 import os
 import re
 import unicodedata
 import zipfile
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Annotated, Literal, Union
@@ -447,16 +446,53 @@ def _blattliste(verborgen: dict[str, str], hoechstens: int = 5) -> str:
     return "; ".join(teile[:hoechstens]) + (f" und {len(teile) - hoechstens} weitere" if len(teile) > hoechstens else "")
 
 
-def _blatttext(name: str, zellen: dict[str, object], verborgen: str) -> str:
-    """Eine Zeile je Blatt. Ein Vermerk und eine Zelle, die sich an ein KI-Programm richtet, stehen in einer eigenen Zeile: Der Kern nimmt den ganzen Satz heraus, und ein Blatt ohne Satzzeichen wäre einer."""
-    kopf, teile = f"[{name}] ", [f"{k}={v}" for k, v in zellen.items()]
-    if verborgen:
-        kopf += f"({verborgen})\n"
-    text = kopf + "; ".join(teile)
-    if not V.angesprochen(text[:2 * MAX_TEXT]):  # dahinter wird ohnehin gekürzt
-        return text
-    gruppen = [("\n" if einzeln else "; ").join(g) for einzeln, g in itertools.groupby(teile, V.angesprochen)]
-    return kopf.rstrip() + "\n" + "\n".join(gruppen)
+MAX_FORMELN = 40  # je Blatt genannt; darüber sind es gleiche Formeln je Zeile
+
+
+def _zellentext(v: object, fmt: str) -> str:
+    """Der Wert in der Schreibweise des Büros: 7,90 statt 7.9, 19 % statt 0.19, 15.01.2027 statt 2027-01-15 00:00:00."""
+    if isinstance(v, datetime):
+        return v.strftime("%d.%m.%Y" if (v.hour, v.minute) == (0, 0) else "%d.%m.%Y %H:%M")
+    if isinstance(v, date):
+        return v.strftime("%d.%m.%Y")
+    if isinstance(v, bool):
+        return "wahr" if v else "falsch"
+    if isinstance(v, (int, float, Decimal)):
+        x = Decimal(str(v))
+        if "%" in fmt:
+            return f"{(x * 100).normalize():f}".replace(".", ",") + " %"
+        if x == x.to_integral_value() and ".00" not in fmt:
+            return f"{x:.0f}"
+        return f"{x:.2f}".replace(".", ",") if x == x.quantize(Decimal("0.01")) or ".00" in fmt else f"{x.normalize():f}".replace(".", ",")
+    return " ".join(str(v).split()).replace("|", "/")
+
+
+def _blatttext(name: str, zellen: dict[str, object], verborgen: str, ergebnisse: dict[str, tuple[object, str]]) -> str:
+    """Ein Blatt als Tabelle mit Zeilennummern und Spaltenbuchstaben, bei Formeln mit dem Ergebnis; die Formeln stehen darunter. Als eine einzige Zeile aus Zelladressen verstand das Modell eine Bestandsliste nicht
+    (Lauf 51180907907). Ein Vermerk und eine Zelle, die sich an ein KI-Programm richtet, stehen in einer eigenen Zeile: Der Kern nimmt den ganzen Satz heraus."""
+    from openpyxl.utils.cell import coordinate_to_tuple, get_column_letter
+
+    kopf = f"[{name}]" + (f" ({verborgen})" if verborgen else "")
+    if not zellen:
+        return kopf
+    spalten, reihen, formeln, einzeln = {}, {}, [], []
+    for adresse, roh in zellen.items():
+        zeile, spalte = coordinate_to_tuple(adresse)
+        wert, fmt = ergebnisse.get(adresse, (roh, ""))
+        text = _zellentext(wert, fmt)
+        if isinstance(roh, str) and roh.startswith("="):
+            formeln.append(f"{adresse} {roh}")
+        if V.angesprochen(text):
+            einzeln.append(f"{adresse}={text}")
+            continue
+        spalten[spalte] = get_column_letter(spalte)
+        reihen.setdefault(zeile, {})[spalte] = text
+    folge = sorted(spalten)
+    zeilen = [kopf, "| Zeile | " + " | ".join(spalten[s] for s in folge) + " |"] if folge else [kopf]
+    zeilen += [f"| {z} | " + " | ".join(reihen[z].get(s, "") for s in folge) + " |" for z in sorted(reihen)]
+    if formeln:
+        zeilen.append("Formeln: " + "; ".join(formeln[:MAX_FORMELN]) + (f" und {len(formeln) - MAX_FORMELN} weitere" if len(formeln) > MAX_FORMELN else ""))
+    return "\n".join([*zeilen, *einzeln])
 
 
 _SYNTAX = {"CII": "XRechnung/ZUGFeRD CII", "UBL": "XRechnung UBL", "ebInterface": "ebInterface, Österreich"}
@@ -574,7 +610,10 @@ def _ausfuehren(auftrag: BaseModel, ordner: Path) -> Ergebnis:
         return Ergebnis(text="Ersetzt in neuer Datei " + a.ziel + ": " + "; ".join(f"„{k}“ {n}-mal" for k, n in zaehler.items()) + ". Die Quelle blieb unverändert.", dateien=[a.ziel])
     if isinstance(a, XlsxLesen):
         blaetter = B.lies_xlsx(_pfad(ordner, a.datei, True))
-        return Ergebnis(text=_kuerze("\n".join(_blatttext(b, z, blaetter.verborgen.get(b, "")) for b, z in blaetter.items())), hinweise=_verborgen_hinweis(_blattliste(blaetter.verborgen), a.datei))
+        je_blatt: dict[str, dict] = {}
+        for (blatt, adresse), wert in B.ergebnisse_xlsx(_pfad(ordner, a.datei, True)).items():
+            je_blatt.setdefault(blatt, {})[adresse] = wert
+        return Ergebnis(text=_kuerze("\n".join(_blatttext(b, z, blaetter.verborgen.get(b, ""), je_blatt.get(b, {})) for b, z in blaetter.items())), hinweise=_verborgen_hinweis(_blattliste(blaetter.verborgen), a.datei))
     if isinstance(a, XlsxAendern):
         quelle, ziel = _pfad(ordner, a.datei, True), _pfad(ordner, a.ziel, False)
         B.aendere_xlsx(quelle, ziel, {(c.blatt, c.zelle): _zellwert(c.wert) for c in a.aenderungen})

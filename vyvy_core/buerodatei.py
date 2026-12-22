@@ -421,6 +421,20 @@ def lies_xlsx(pfad: Path) -> Mappe:
     return m
 
 
+def ergebnisse_xlsx(pfad: Path) -> dict[tuple[str, str], tuple[object, str]]:
+    """(Blatt, Adresse) → (Wert, Zahlenformat) wie Excel ihn zeigt: bei einer Formel das gespeicherte Ergebnis, sonst das vom Programm gerechnete; fehlt beides, fehlt die Zelle."""
+    from openpyxl import load_workbook
+
+    wb = load_workbook(str(pfad), data_only=True)
+    aus = {(ws.title, c.coordinate): (c.value, c.number_format or "") for ws in wb.worksheets for z in ws.iter_rows() for c in z if c.value is not None}
+    try:
+        for ort, wert in berechne_xlsx(pfad).items():
+            aus.setdefault(ort, (wert, ""))
+    except Exception:  # noqa: BLE001 – eine Formel, die das Programm nicht rechnet: dann steht dort die Formel
+        pass
+    return aus
+
+
 _VERBORGENE_ZEILE = re.compile(rb"""<(?:\w+:)?(row|col)\s([^<>]*\bhidden\s*=\s*["'](?:1|true)["'][^<>]*)""")
 _GRENZE = re.compile(rb"""(?<!\S)(r|min|max)\s*=\s*["'](\d{1,7})["']""")
 BLATT_WEG = "ausgeblendetes Blatt"

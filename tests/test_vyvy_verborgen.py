@@ -68,7 +68,7 @@ def test_ein_gewoehnliches_word_dokument_ergibt_genau_denselben_text_wie_vorher(
     assert k["hinweise"] == [] and "Hinweis" not in k["kurztext"]
 
 
-def test_eine_gewoehnliche_excel_datei_ergibt_genau_denselben_text_wie_vorher(tmp_path):
+def test_eine_gewoehnliche_excel_datei_ergibt_eine_tabelle_mit_ergebnissen_und_den_formeln_darunter(tmp_path):
     wb = Workbook()
     wb.active.title = "Liste"
     wb.active.append(["Position", "Betrag"])
@@ -78,7 +78,7 @@ def test_eine_gewoehnliche_excel_datei_ergibt_genau_denselben_text_wie_vorher(tm
     wb.active.column_dimensions["F"].hidden = True
     wb.create_sheet("Leer")
     wb.save(tmp_path / "a.xlsx")
-    assert frage(tmp_path, "a.xlsx") == "[Liste] A1=Position; B1=Betrag; A2=Fliesen; B2=510; B3==SUM(B2:B2)\n[Leer] "
+    assert frage(tmp_path, "a.xlsx") == "[Liste]\n| Zeile | A | B |\n| 1 | Position | Betrag |\n| 2 | Fliesen | 510 |\n| 3 |  | 510 |\nFormeln: B3 =SUM(B2:B2)\n[Leer]"
     assert B.lies_xlsx(tmp_path / "a.xlsx").verborgen == {} and BW.hinweise_der_frage(tmp_path) == [] and F.karte(tmp_path / "a.xlsx")["hinweise"] == []
 
 
@@ -212,8 +212,8 @@ def test_ausgeblendete_blaetter_zeilen_und_spalten_sind_im_text_gekennzeichnet_u
     m = B.lies_xlsx(tmp_path / name)
     assert m.verborgen == {"Liste": "ausgeblendet: Zeilen 3, 5 bis 7, Spalten C bis E", "Kalkulation": "ausgeblendetes Blatt", "Tief": "ausgeblendetes Blatt"}
     t = lies(tmp_path, name)
-    assert "[Liste] (ausgeblendet: Zeilen 3, 5 bis 7, Spalten C bis E)\nA1=Ware 1; " in t and "C3=30" in t
-    assert "\n[Kalkulation] (ausgeblendetes Blatt)\nA1=Marge; B1=32\n[Tief] (ausgeblendetes Blatt)\nA1=Einkauf; B1=300\n[Offen] A1=Summe; B1=1" in t
+    assert "[Liste] (ausgeblendet: Zeilen 3, 5 bis 7, Spalten C bis E)\n| Zeile | A | " in t and "| 30 |" in t
+    assert "\n[Kalkulation] (ausgeblendetes Blatt)\n| Zeile | A | B |\n| 1 | Marge | 32 |\n[Tief] (ausgeblendetes Blatt)\n| Zeile | A | B |\n| 1 | Einkauf | 300 |\n[Offen]\n| Zeile | A | B |\n| 1 | Summe | 1 |" in t
 
 
 def test_die_karte_einer_excel_datei_nennt_alles_ausgeblendete_in_einer_zeile(tmp_path):
@@ -305,7 +305,7 @@ def test_gewoehnliche_dateien_haben_keinen_solchen_hinweis(tmp_path):
 def test_ein_solcher_satz_in_einer_zelle_kostet_nicht_mehr_das_ganze_blatt(tmp_path):
     lege(tmp_path, "r.xlsx", mit_satz("xlsx"))
     rest = V.neutralise(frage(tmp_path, "r.xlsx"))[0]
-    assert "[Rechnung]" in rest and "A2=Fliesen" in rest and "D3=Lager Nord" in rest and "B4==SUM(B2:B3)" in rest
+    assert "[Rechnung]" in rest and "| 2 | Fliesen | 510 |" in rest and "Lager Nord" in rest and "B4 =SUM(B2:B3)" in rest
 
 
 def test_ein_unsichtbares_zeichen_im_wort_verhindert_den_hinweis_nicht(tmp_path):

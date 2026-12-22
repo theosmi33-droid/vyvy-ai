@@ -120,7 +120,7 @@ def test_jeder_weg_liest_aendert_in_eine_neue_datei_und_liest_zurueck_und_die_qu
     neu = BW.fuehre_aus_dict({"aktion": "docx_lesen", "datei": "b.docx"}, tmp_path).text
     assert "Herrn Huber" in neu and "700,00" in neu and "630,50" not in neu and "Frau Meier" not in neu
 
-    assert "B4=" in BW.fuehre_aus_dict({"aktion": "xlsx_lesen", "datei": "t.xlsx"}, tmp_path).text
+    assert "B4 =SUM(B2:B3)" in BW.fuehre_aus_dict({"aktion": "xlsx_lesen", "datei": "t.xlsx"}, tmp_path).text
     assert "Rechnung!B4 = 630,50" in BW.fuehre_aus_dict({"aktion": "xlsx_berechnen", "datei": "t.xlsx"}, tmp_path).text
     BW.fuehre_aus_dict({"aktion": "xlsx_aendern", "datei": "t.xlsx", "aenderungen": [{"blatt": "Rechnung", "zelle": "b3", "wert": 200}], "ziel": "t2.xlsx"}, tmp_path)
     assert "Rechnung!B4 = 710,00" in BW.fuehre_aus_dict({"aktion": "xlsx_berechnen", "datei": "t2.xlsx"}, tmp_path).text

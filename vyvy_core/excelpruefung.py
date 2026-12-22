@@ -288,7 +288,9 @@ def _spaltensummen(b: _Blatt) -> tuple[list[str], list[str]]:
                 continue
             if fehlt := _ausgelassen(b, ort, bis[0], bereiche):
                 was = f"{_ort((fehlt[0], c))} ({G.zeige(_zahl(b.zellen[(fehlt[0], c)]))})" if len(fehlt) == 1 else f"{_ort((fehlt[0], c))} bis {_ort((fehlt[-1], c))}"
-                offen.append(f"Die Summe in {_ort(ort)} rechnet {_ort(von)} bis {_ort(bis)} und lässt {was} aus")
+                alle = [_zahl(b.zellen.get((z, c))) for z in range(von[0], fehlt[-1] + 1)]
+                richtig = "" if None in alle else f"; {_ort(von)} bis {_ort((fehlt[-1], c))} ergeben {G.zeige(sum(alle, Decimal(0)))}"
+                offen.append(f"Die Summe in {_ort(ort)} rechnet {_ort(von)} bis {_ort(bis)} und lässt {was} aus{richtig}")
                 continue
             if r not in summenzeilen or genannt is None or bis[0] - von[0] > MAX_ZELLEN:
                 continue
