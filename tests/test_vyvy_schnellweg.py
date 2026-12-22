@@ -2,6 +2,8 @@
 Nachweisstand: Rechnung und Dienst echt, Modellserver als Attrappe, die mitzählt."""
 
 import json
+import re
+from html.parser import HTMLParser
 from pathlib import Path
 
 import pytest
@@ -12,6 +14,7 @@ from vyvy_core import dienst as D
 from vyvy_core import schnellweg as S
 
 ROOT = Path(__file__).resolve().parent.parent
+SEITE = ROOT / "vyvy_core" / "web" / "index.html"
 
 
 def f(aktion: str, **felder) -> str:
@@ -232,7 +235,67 @@ def test_die_oberflaeche_bietet_die_aktionen_mit_eigenen_feldern_an_und_fragt_sc
     assert "fieldset[hidden] { display: none; }" in html, "display: flex überschreibt sonst das Attribut hidden: alle Felder standen gleichzeitig da (im Browser gesehen)"
 
 
-@pytest.mark.parametrize("aktion", ["zahlungserinnerung", "rueckfrage", "skonto"])
-@pytest.mark.xfail(reason="Die Felder für diese Aktionen baut die Oberfläche (Strang 4a); danach diese Zeile löschen", strict=False)
-def test_die_oberflaeche_bietet_auch_die_neuen_aktionen_an(aktion):
-    assert f'value="{aktion}"' in (ROOT / "vyvy_core" / "web" / "index.html").read_text(encoding="utf-8")
+class Formular(HTMLParser):
+    """Die Felder je Schnellaktion, wie sie in der Seite stehen: Name -> (Element, type, Pflicht)."""
+
+    def __init__(self, seite: str) -> None:
+        super().__init__()
+        self.felder: dict[str, dict[str, tuple[str, str, bool]]] = {}
+        self.optionen: dict[str, list[str]] = {}
+        self._aktion = self._wahl = ""
+        self.feed(seite)
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "fieldset":
+            self._aktion = a.get("data-aktion", "")
+        elif self._aktion and tag in ("input", "select", "textarea"):
+            self.felder.setdefault(self._aktion, {})[a["name"]] = (tag, a.get("type", "text"), "required" in a)
+            self._wahl = f"{self._aktion}.{a['name']}" if tag == "select" else ""
+        elif self._wahl and tag == "option":
+            self.optionen.setdefault(self._wahl, []).append(a.get("value"))
+
+    def handle_endtag(self, tag):
+        if tag == "fieldset":
+            self._aktion = ""
+        elif tag == "select":
+            self._wahl = ""
+
+
+WERTE = {"betrag": "1.190,00", "satz": "2", "waehrung": "CHF", "datum": "2026-12-05", "tage": "10", "zieltage": "30", "nummer": "RE-7", "faellig": "2026-12-19", "frist": "2027-01-15", "land": "AT", "punkte": "Die Summe geht nicht auf\nDas Datum fehlt"}
+
+
+@pytest.mark.parametrize("aktion,pflicht,wahlweise", [
+    ("skonto", {"betrag", "satz", "waehrung", "datum", "tage"}, {"zieltage"}),
+    ("zahlungserinnerung", {"nummer", "datum", "betrag", "waehrung", "frist"}, {"faellig"}),
+    ("rueckfrage", {"nummer", "punkte", "land"}, {"datum"}),
+])
+def test_die_felder_der_seite_passen_zu_skonto_und_schreiben(aktion, pflicht, wahlweise):
+    seite = SEITE.read_text(encoding="utf-8")
+    felder = Formular(seite).felder[aktion]
+    assert f'<option value="{aktion}">' in seite and {n for n, f in felder.items() if f[2]} == pflicht and set(felder) == pflicht | wahlweise
+    assert all(f[1] == "date" for n, f in felder.items() if n in ("datum", "faellig", "frist")) and ("punkte" not in felder or felder["punkte"][0] == "textarea")
+    for namen in (pflicht, pflicht | wahlweise):  # was die Seite ohne Einwand abschickt, nimmt das Programm an
+        assert f(aktion, **{n: WERTE[n] if n in namen else "" for n in felder})
+    block = seite[seite.index(f'data-aktion="{aktion}"'):].split("</fieldset>")[0]
+    assert block.count("(optional)") == len(wahlweise)
+
+
+def test_die_waehrung_der_erinnerung_laesst_sich_offen_vorbelegen():
+    """Eine PDF-Karte nennt oft keine Währung; dann darf nicht still EUR im Schreiben stehen."""
+    assert Formular(SEITE.read_text(encoding="utf-8")).optionen["zahlungserinnerung.waehrung"] == ["", "EUR", "CHF"]
+
+
+def test_die_karte_bietet_schreiben_an_und_schickt_nichts_selbst_ab():
+    seite = SEITE.read_text(encoding="utf-8")
+    assert "Rückfrage schreiben" in seite and "Zahlungserinnerung schreiben" in seite
+    vorbelegen = seite[seite.index("function schreibenVorbelegen("):].split("\n}\n")[0]
+    assert not re.search(r"fetch|submit|\.click\(", vorbelegen)
+
+
+def test_kopiert_wird_beim_skonto_der_satz_fuer_die_rechnung_und_beim_schreiben_der_ganze_brief():
+    """Die Seite trennt an diesen Worten; ändert sie das Programm, kopierte der Knopf still die Rechnung mit."""
+    marke = "Text zum Kopieren: "
+    assert f'd.text.split("{marke}").pop()' in SEITE.read_text(encoding="utf-8")
+    texte = {a: f(a, **WERTE) for a in ("skonto", "zahlungserinnerung", "rueckfrage")}
+    assert texte["skonto"].split(marke)[-1].startswith("Bei Zahlung bis zum ") and all(marke not in texte[a] and texte[a].startswith("Betreff: ") for a in ("zahlungserinnerung", "rueckfrage"))
