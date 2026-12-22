@@ -146,7 +146,7 @@ def test_vulkan_ist_ein_eigenes_ziel_und_der_standard_bleibt_ohne_grafik():
     for name in ("quelle", "bau", "dienst"):
         assert not re.search(r"vulkan|mesa", stufen[name][1].split("# Nur für")[0], re.I), name
     bau, dienst = stufen["bau_vulkan"][1], stufen["dienst_vulkan"][1]
-    assert "-DGGML_VULKAN=ON" in bau and "-DGGML_BACKEND_DL=ON" in bau and "-DGGML_CPU_ALL_VARIANTS=ON" in bau
+    assert stufen["bau_vulkan"][0] == "bau" and "-DGGML_VULKAN=ON" in bau and "libggml-vulkan.so /opt/llama/" in dienst, "derselbe Server, nur eine Bibliothek mehr"
     anweisungen = "\n".join(z for z in dienst.splitlines() if not z.startswith("#"))
     assert "mesa-vulkan-drivers" not in anweisungen and not re.search(r"libelf\d|libllvm", anweisungen), "LI-03: nur der Intel-Treiber, ohne libelf (LGPL) und LLVM"
     assert "grep -E 'not found|libelf|LLVM'" in dienst and dienst.rstrip().split("USER ")[-1].startswith("vyvy")

@@ -82,6 +82,12 @@ jobs:
           done
           if [ "$s" != healthy ]; then docker logs vyvy 2>&1 | tail -n 40; exit 1; fi
           echo "Gesundheitsprüfung des Abbilds: gesund" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Der Server hat den Rechenkern dieses Prozessors gewählt
+        run: |
+          set -euo pipefail
+          docker exec vyvy sh -c 'ls /opt/llama | grep libggml-cpu- | tr "\n" " "; echo; grep -ohE "libggml-cpu-[a-z0-9_.]*so" /proc/[0-9]*/maps 2>/dev/null | sort -u' | tee kern.txt
+          test "$(tail -n 1 kern.txt | grep -c 'libggml-cpu-')" = 1
+          { echo "Prozessor: $(grep -m1 'model name' /proc/cpuinfo | cut -d: -f2)"; echo "Rechenkerne im Abbild und gewählter Kern:"; cat kern.txt; } >> "$GITHUB_STEP_SUMMARY"
       - name: Im Container gibt es kein Netz außer der Loopback-Schnittstelle
         run: |
           set -euo pipefail
