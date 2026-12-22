@@ -20,6 +20,7 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.request
@@ -118,14 +119,19 @@ class Innen:
     def __init__(self, compose: Path | None = None) -> None:
         self.compose = compose
 
-    def __call__(self, befehl: str) -> dict:
+    def __call__(self, befehl: str, *worte: str) -> dict:
         if self.compose is None:
-            return INNEN[befehl]()
-        p = subprocess.run(["docker", "compose", "-f", str(self.compose), "exec", "-T", "dienst", "/opt/venv/bin/python", "tools/live/lasttest.py", befehl], capture_output=True, text=True)
+            return INNEN[befehl](*worte)
+        compose = ["docker", "compose", "-f", str(self.compose)]
+        p = subprocess.run([*compose, "exec", "-T", "dienst", "/opt/venv/bin/python", "tools/live/lasttest.py", befehl, *worte], capture_output=True, text=True)
         try:
-            return json.loads(p.stdout.strip().splitlines()[-1])
+            r = json.loads(p.stdout.strip().splitlines()[-1])
         except (IndexError, ValueError):
             raise RuntimeError(f"{befehl} im Container: Exit {p.returncode}, {p.stderr[-300:]}") from None
+        if worte:
+            protokoll = subprocess.run([*compose, "logs"], capture_output=True, text=True, check=True)
+            r["inhalt_gefunden"] += ["docker compose logs"] if any(w in protokoll.stdout + protokoll.stderr for w in worte) else []
+        return r
 
 
 def abbruch(url: str, innen: Innen) -> dict:
@@ -145,11 +151,33 @@ def abbruch(url: str, innen: Innen) -> dict:
     return {"http": code, "lief": aus["lief"] and aus["um"] > t, "bestaetigt_s": round(bestaetigt, 2), "abbruch_s": round(aus["um"] - t, 1)}
 
 
-def reste() -> dict:
-    """Was nach dem Ende aller Gespräche noch da ist: Dateien, Sitzungsordner, fremde Dateien bei den Modellzuständen; dazu die Prüfung des Vorspanns auf der Platte."""
+def kennworte(belege: list[dict]) -> list[str]:
+    """Was nur in den hochgeladenen Belegen steht: erkannter Text des Scans, Betrag, Dateiname."""
+    return [w for b in belege for w in (f"Rechnungsnummer: {b['nummer']}", b["brutto"], b["name"])]
+
+
+def inhalt_gefunden(worte: list[str]) -> list[str]:
+    """Dateien in Protokollen, Daten, Slots, Vorspann-Ordner und temporärem Ordner, in denen eines der Kennworte steht. Den Vorspann selbst (Zahlen, kein Text) prüft vorspann_pruefen.py.
+    Der temporäre Ordner gehört außerhalb des Containers allen Programmen: dort zählen nur Dateien, die seit dem Start des Modellservers geändert wurden."""
+    start, temp = live.HOME / "modell.pid", Path(tempfile.gettempdir())
+    seit = start.stat().st_mtime if start.is_file() else time.time()
+    orte = (live.HOME / "logs", live.HOME / "daten", live.slot_ordner(), Path(os.environ.get("VYVY_VORSPANN_ORDNER") or live.HOME / "vorspann"), temp)
+    aus = []
+    for p, ort in {Path(o) / n: ort for ort in orte for o, _, namen in os.walk(ort) for n in namen}.items():
+        try:
+            inhalt = b"" if ERLAUBT.fullmatch(p.name) or not p.is_file() or ort == temp and p.stat().st_mtime < seit else p.read_bytes()
+        except OSError:  # gehört einem anderen Benutzer, kann also nicht vom Dienst stammen
+            continue
+        if any(w.encode() in inhalt for w in worte):
+            aus.append(str(p))
+    return sorted(aus)
+
+
+def reste(*worte: str) -> dict:
+    """Was nach dem Ende aller Gespräche noch da ist: Dateien, Sitzungsordner, fremde Dateien bei den Modellzuständen, Inhalt der Belege; dazu die Prüfung des Vorspanns auf der Platte."""
     dateien = live.HOME / "daten" / "dateien"
     r = {"sitzungsordner": len(list(dateien.iterdir())) if dateien.is_dir() else 0, "dateien": sum(1 for p in dateien.rglob("*") if p.is_file()) if dateien.is_dir() else 0,
-         "fremde_slot_dateien": sum(1 for p in live.slot_ordner().iterdir() if not ERLAUBT.fullmatch(p.name)) if live.slot_ordner().is_dir() else 0}
+         "fremde_slot_dateien": sum(1 for p in live.slot_ordner().iterdir() if not ERLAUBT.fullmatch(p.name)) if live.slot_ordner().is_dir() else 0, "inhalt_gefunden": inhalt_gefunden(list(worte))}
     platte = Path(os.environ.get("VYVY_VORSPANN_ORDNER") or live.HOME / "vorspann")
     if platte.is_dir() and any(platte.iterdir()):
         p = subprocess.run([sys.executable, str(ROOT / "tools" / "service" / "vorspann_pruefen.py"), str(platte), "--pack", _paket()], capture_output=True, text=True)
@@ -178,7 +206,7 @@ def maengel(laeufe: dict[int, list[dict]], ab: dict, rest: dict) -> list[str]:
            if r.get("fehler") or r.get("antwort") != "richtig" or r.get("schnell") != "richtig" or set(r.get("http", [])) - {200, 202}]
     if ab.get("http") != 200 or not ab.get("lief"):
         aus.append(f"Abbruch: {ab}")
-    return aus + ([f"Reste: {rest}"] if rest["sitzungsordner"] or rest["dateien"] or rest["fremde_slot_dateien"] or rest.get("vorspann_ok") is False else [])
+    return aus + ([f"Reste: {rest}"] if rest["sitzungsordner"] or rest["dateien"] or rest["fremde_slot_dateien"] or rest.get("inhalt_gefunden") or rest.get("vorspann_ok") is False else [])
 
 
 def warte_auf_vorspann(frist: float = 2400) -> dict:
@@ -199,7 +227,7 @@ def _paket() -> str:
         return alle[0]["paket"]
 
 
-INNEN = {"reste": lambda: reste(), "bereit": lambda: warte_auf_vorspann(), "frei": lambda: modell_frei()}
+INNEN = {"reste": lambda *worte: reste(*worte), "bereit": lambda: warte_auf_vorspann(), "frei": lambda: modell_frei()}
 
 
 def last(url: str, stufen: list[int], innen: Innen) -> int:
@@ -222,7 +250,7 @@ def last(url: str, stufen: list[int], innen: Innen) -> int:
             print(json.dumps({"art": "last", "zugleich": n, **r}, ensure_ascii=False), flush=True)
     ab = abbruch(url, innen)
     time.sleep(3)
-    rest = innen("reste")
+    rest = innen("reste", *kennworte(alle))
     print(json.dumps({"art": "abbruch", **ab}), json.dumps({"art": "reste", **rest}, ensure_ascii=False), sep="\n")
     print(tabelle(laeufe, ab, rest, smoke.rufe(url, "/health")[1]["slots"]))
     for m in (schlecht := maengel(laeufe, ab, rest)):
@@ -367,7 +395,7 @@ def browser(url: str, bilder: Path, innen: Innen) -> int:
         bild("4-mobil")
         chrom.close()
     time.sleep(3)
-    r.update(konsolenfehler=fehler, fremde_adressen=sorted(set(fremd)), reste=innen("reste"))
+    r.update(konsolenfehler=fehler, fremde_adressen=sorted(set(fremd)), reste=innen("reste", *kennworte([b]), "AN-2026-12", "bericht.docx"))
     print(json.dumps({"art": "browser", **r}, ensure_ascii=False))
     schlecht = browser_maengel(r)
     print("### Browser (Chrome)" + (", Container ohne Netz nach außen" if innen.compose else "") + "\n\n" + "\n".join(f"- {k}: {ziel(k, r[k])}" for k in ZIELE) + f"\n- Abgleich {r['abgleich_s']} s, {r['abgleich']}; Schnellaktionen {', '.join(f'{k} {v}' for k, v in r['schnell'].items())}"
@@ -388,12 +416,13 @@ def browser_maengel(r: dict) -> list[str]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("befehl", choices=["last", "browser", *INNEN])
+    ap.add_argument("worte", nargs="*", help="nur für „reste“: Kennworte aus den Belegen, die nirgends mehr stehen dürfen")
     ap.add_argument("--sitzungen", default="1,2,3,4")
     ap.add_argument("--bilder", type=Path, default=live.HOME / "bilder")
     ap.add_argument("--compose", type=Path, default=None, help="der Dienst läuft im Container dieser Compose-Datei")
     a = ap.parse_args(argv)
     if a.befehl in INNEN:
-        print(json.dumps(INNEN[a.befehl](), ensure_ascii=False))
+        print(json.dumps(INNEN[a.befehl](*a.worte), ensure_ascii=False))
         return 0
     url, innen = f"http://127.0.0.1:{live.CFG['ports']['dienst']}", Innen(a.compose)
     return last(url, [int(x) for x in a.sitzungen.split(",")], innen) if a.befehl == "last" else browser(url, a.bilder, innen)

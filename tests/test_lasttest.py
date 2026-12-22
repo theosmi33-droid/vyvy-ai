@@ -92,6 +92,9 @@ def test_der_ganze_lauf_gegen_den_echten_dienst(tmp_path, monkeypatch, capsys, v
     monkeypatch.setattr(L.live, "HOME", tmp_path)
     monkeypatch.setattr(L.live, "slot_ordner", lambda: tmp_path / "slots")
     monkeypatch.setitem(L.INNEN, "bereit", lambda: {"fassungen": 8, "gewartet_s": 0.0})
+    (tmp_path / "temp").mkdir()
+    (tmp_path / "modell.pid").write_text("0")
+    monkeypatch.setattr(L.tempfile, "gettempdir", lambda: str(tmp_path / "temp"))  # hierhin schreibt auch die Texterkennung
     monkeypatch.setitem(L.live.CFG["ports"], "modell", int(m.url.rsplit(":", 1)[1]))
     try:
         rc, aus = L.last(url, [1, 3], L.Innen()), capsys.readouterr().out
@@ -120,6 +123,45 @@ def test_im_container_betrieb_fragt_der_test_den_container_und_meldet_einen_fehl
     assert innen("reste") == {"dateien": 0} and aufrufe[0][:2] == ["docker", "compose"] and aufrufe[0][-2:] == ["tools/live/lasttest.py", "reste"]
     with pytest.raises(RuntimeError, match="kein Container"):
         innen("frei")
+
+
+def test_inhalt_aus_hochgeladenen_dateien_wird_in_protokollen_daten_slots_und_temp_gefunden(monkeypatch, tmp_path):
+    """Zero-Retention mit Dateien: gesucht wird nach dem, was im Scan steht, nicht nur nach der Zahl der Dateien."""
+    orte = {n: tmp_path / n for n in ("logs", "daten", "slots", "temp", "cache")}
+    for o in orte.values():
+        o.mkdir()
+    monkeypatch.setattr(L.live, "HOME", tmp_path)
+    monkeypatch.setattr(L.live, "slot_ordner", lambda: orte["slots"])
+    monkeypatch.setattr(L.tempfile, "gettempdir", lambda: str(orte["temp"]))
+    monkeypatch.setenv("VYVY_VORSPANN_ORDNER", str(orte["cache"]))
+    worte = L.kennworte([L.beleg(3)])
+    assert worte == ["Rechnungsnummer: 4837", "1.547,00", "beleg-3.pdf"]
+    (orte["logs"] / "dienst.log").write_text("GET /v1/auftrag/… 200 0,1 s\n")
+    (tmp_path / "lasttest").mkdir()
+    (tmp_path / "lasttest" / "beleg-3.pdf").write_text("beleg-3.pdf")  # die Vorlagen des Prüfers liegen außerhalb der gesuchten Orte
+    (tmp_path / "modell.pid").write_text("4711")
+    fremd = orte["temp"] / "anderes-programm.txt"
+    fremd.write_text("1.547,00")
+    L.os.utime(fremd, (1, 1))  # lag schon vor dem Start da
+    assert L.inhalt_gefunden(worte) == []
+    for name, o in orte.items():
+        rest = o / "unter" / "rest.txt"
+        rest.parent.mkdir()
+        rest.write_bytes(b"x" * 100 + "Gesamtbetrag 1.547,00 Euro".encode())
+        assert L.inhalt_gefunden(worte) == [str(rest)], name
+        assert L.maengel({}, {"http": 200, "lief": True}, {"sitzungsordner": 0, "dateien": 0, "fremde_slot_dateien": 0, "inhalt_gefunden": [str(rest)]})
+        rest.unlink()
+
+
+def test_im_container_wird_auch_das_protokoll_von_docker_durchsucht(monkeypatch):
+    def run(argv, **kw):
+        if "logs" in argv:
+            return L.subprocess.CompletedProcess(argv, 0, "dienst-1 | gelesen: 1.547,00\n", "")
+        assert argv[-2:] == ["1.547,00", "beleg-3.pdf"]
+        return L.subprocess.CompletedProcess(argv, 0, '{"dateien": 0, "inhalt_gefunden": []}\n', "")
+
+    monkeypatch.setattr(L.subprocess, "run", run)
+    assert L.Innen(Path("compose.yaml"))("reste", "1.547,00", "beleg-3.pdf")["inhalt_gefunden"] == ["docker compose logs"]
 
 
 def test_die_testdateien_sind_lesbar_und_die_kaputten_werden_abgelehnt(tmp_path):
