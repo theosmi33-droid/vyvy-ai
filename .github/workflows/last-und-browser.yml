@@ -268,8 +268,9 @@ jobs:
         run: |
           set -euo pipefail
           for stufe in $STUFEN; do
-            kill "$(cat "$HOME/vyvy-live/dienst.pid")"
-            sleep 5
+            alt="$(cat "$HOME/vyvy-live/dienst.pid")"
+            kill "$alt"
+            for _ in $(seq 60); do kill -0 "$alt" 2>/dev/null || break; sleep 1; done  # solange er noch endet, hält er den Anschluss, und der neue Dienst bricht ab
             VYVY_DATEIHILFE="$stufe" python tools/live/live.py start
             python tools/live/lasttest.py bereit
             python tools/live/dateifragen.py lauf --satz "research/acceptance/dateifragen/$SATZ.json" --teil "$TEIL" --out "aus/$SATZ-$stufe-$KONTEXT.json"
