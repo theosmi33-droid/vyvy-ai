@@ -12,7 +12,8 @@ Der Dienst hört nur auf 127.0.0.1; erreichbar wird er im Codespace über die pr
 
 Schalter in der Umgebung, die am Modellserver etwas ändern (ohne Angabe bleibt alles, wie es ist):
     VYVY_VORSPANN_ORDNER=<Ordner>  wo die Kopien des Vorspanns liegen, die einen Neustart überstehen (sonst <VYVY_LIVE_DIR>/vorspann); leer: keine Kopien (vyvy_core/vorspann.py)
-    VYVY_KERN=avx2|avx512          Rechenkern der CPU; sonst wählt der Modellserver selbst. Gemessen auf einem Xeon: AVX-512 liest 40 % schneller und erzeugt 30 % langsamer als AVX2
+    VYVY_KERN=avx2|avx512|amx      Rechenkern der CPU; sonst wählt der Modellserver selbst, nur AMX (Intel-Server) nimmt der Start aus. Gemessen am 9B Q6_K: AVX-512 liest auf AMD 1,7- bis 2-mal so schnell wie AVX2 und
+                                   erzeugt gleich schnell; AMX erzeugt langsamer und braucht 13,3 statt 7,9 GB
     VYVY_REPACK=aus                Gewichte beim Laden nicht umpacken. Einzelmessung auf AVX2: Q4_K_M las so 15,7 statt 13,7 Token/s
 """
 
@@ -43,9 +44,10 @@ HOME = Path(os.environ.get("VYVY_LIVE_DIR", str(Path.home() / "vyvy-live")))
 OCR_HILFE = "Ubuntu: apt-get install tesseract-ocr tesseract-ocr-deu; macOS: brew install tesseract tesseract-lang"
 NICHT_NOETIG = {"llama-cpp-python", "huggingface_hub"}  # die Laufzeit ist der Modellserver, geladen wird mit tools/hf_fetch_pinned.py
 #: Wahl -> Bibliotheken libggml-cpu-<Name>.so und was die CPU dafür können muss (llama.cpp, ggml/src/CMakeLists.txt und cpu-feats.cpp)
-KERNE = {"avx2": ("haswell",), "avx512": ("skylakex", "cannonlake", "cascadelake", "cooperlake", "icelake", "zen4", "sapphirerapids")}
+KERNE = {"avx2": ("haswell",), "avx512": ("skylakex", "cannonlake", "cascadelake", "cooperlake", "icelake", "zen4"), "amx": ("sapphirerapids",)}
 AVX2 = {"avx2", "fma", "f16c", "bmi2"}
-BEFEHLE = {"avx2": AVX2, "avx512": AVX2 | {"avx512f", "avx512cd", "avx512vl", "avx512dq", "avx512bw"}}
+_AVX512 = AVX2 | {"avx512f", "avx512cd", "avx512vl", "avx512dq", "avx512bw"}
+BEFEHLE = {"avx2": AVX2, "avx512": _AVX512, "amx": _AVX512 | {"amx_int8"}}
 LADER = Path("/lib64/ld-linux-x86-64.so.2")
 
 
@@ -162,7 +164,7 @@ def kern_aufruf(server_bin: Path, kern: str, befehle: set[str]) -> tuple[list[st
     quelle = server_bin.resolve().parent
     kerne = [p for k in KERNE[kern] if (p := quelle / f"libggml-cpu-{k}.so").is_file()]
     if not BEFEHLE[kern] <= befehle:
-        grund = f"diese CPU kann {'AVX-512' if kern == 'avx512' else 'AVX2'} nicht"
+        grund = f"diese CPU kann {dict(avx2='AVX2', avx512='AVX-512', amx='AMX')[kern]} nicht"
     elif not kerne or not LADER.is_file():
         grund = "dieser Modellserver bringt keine wählbaren Rechenkerne mit"
     else:
@@ -189,7 +191,7 @@ def kern_zeile(cpu: str, befehle: set[str], pid: int, kern: str, umpacken: bool)
         geladen = None
     satz = next((t for t, noetig in (("AVX-512 mit VNNI", BEFEHLE["avx512"] | {"avx512_vnni"}), ("AVX-512", BEFEHLE["avx512"]), ("AVX2 mit VNNI", AVX2 | {"avx_vnni"}), ("AVX2", AVX2)) if noetig <= befehle),
                 "ohne AVX2" if befehle else "nicht ermittelt")
-    return (f"Rechenkern: CPU {cpu}, Befehlssatz {satz}, gewählt {geladen[1] if geladen else 'fest eingebaut'} ({'automatisch' if kern == 'auto' else 'VYVY_KERN=' + kern}), "
+    return (f"Rechenkern: CPU {cpu}, Befehlssatz {satz}, gewählt {geladen[1] if geladen else 'fest eingebaut'} ({kern if kern.startswith('automatisch') else 'VYVY_KERN=' + kern}), "
             f"Umpacken der Gewichte {'an' if umpacken else 'aus'}.")
 
 
@@ -440,7 +442,8 @@ def start() -> int:
         slot_ordner().mkdir(mode=0o700, parents=True, exist_ok=True)
         cpu, befehle = prozessor()
         kern = wahl("VYVY_KERN", *KERNE)
-        aufruf, arbeitsordner = kern_aufruf(bin_, kern, befehle)
+        ohne_amx = kern == "auto" and "amx_int8" in befehle  # der Modellserver nähme sonst den Kern mit AMX: 13,3 statt 7,9 GB beim 9B, auf 16 GB lagert der Rechner dann aus
+        aufruf, arbeitsordner = kern_aufruf(bin_, "avx512" if ohne_amx else kern, befehle)
         hilfe = subprocess.run([str(bin_), "--help"], capture_output=True, text=True).stdout
         version = subprocess.run([str(bin_), "--version"], capture_output=True, text=True)
         argv = server_befehl(str(bin_), os.path.abspath(pfad), "--reasoning" in hilfe, threads())
@@ -455,7 +458,7 @@ def start() -> int:
               f"mit „python tools/live/live.py status“ nachsehen und danach erneut „start“ aufrufen, oder die Frist mit VYVY_START_FRIST_S verlängern. Protokoll: {HOME / 'logs' / 'modell.log'}", file=sys.stderr)
         return 1
     if gestartet:
-        zeile = kern_zeile(cpu, befehle, gestartet, "auto" if arbeitsordner is None else kern, "--no-repack" not in argv)
+        zeile = kern_zeile(cpu, befehle, gestartet, "automatisch" if arbeitsordner is None else "automatisch, ohne AMX" if ohne_amx else kern, "--no-repack" not in argv)
         print(zeile, flush=True)
         with open(HOME / "logs" / "modell.log", "a", encoding="utf-8") as lf:
             print(zeile, file=lf)

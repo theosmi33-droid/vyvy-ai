@@ -397,7 +397,7 @@ def mit_kernen(rechner, tmp_path, monkeypatch):
     rechner.programm.parent.chmod(0o700)
 
 
-@pytest.mark.parametrize("kern, mehr, erwartet", [("avx2", "", {"haswell"}), ("avx2", AVX512, {"haswell"}), ("avx512", AVX512, {"skylakex", "sapphirerapids"})])
+@pytest.mark.parametrize("kern, mehr, erwartet", [("avx2", "", {"haswell"}), ("avx2", AVX512, {"haswell"}), ("avx512", AVX512, {"skylakex"}), ("amx", AVX512 + " amx_int8", {"sapphirerapids"})])
 def test_der_gewuenschte_rechenkern_steht_allein_zur_wahl_auch_bei_schreibgeschuetztem_programmordner(mit_kernen, monkeypatch, capsys, kern, mehr, erwartet):
     mit_kernen.cpu(mehr)
     monkeypatch.setenv("VYVY_KERN", kern)
@@ -410,6 +410,20 @@ def test_der_gewuenschte_rechenkern_steht_allein_zur_wahl_auch_bei_schreibgeschu
     assert all(p.is_symlink() and p.resolve().parent == mit_kernen.programm.parent.resolve() for p in kw["cwd"].iterdir())
     out = capsys.readouterr().out
     assert f"VYVY_KERN={kern}" in out and "CPU Muster CPU, Befehlssatz " + ("AVX-512 mit VNNI" if mehr else "AVX2") in out
+
+
+def test_auf_einer_cpu_mit_amx_waehlt_der_start_von_selbst_avx512_ohne_amx(mit_kernen, monkeypatch, capsys):
+    """Lauf 51051881242: Der Kern mit AMX brauchte beim 9B 13,3 statt 7,9 GB, lagerte auf 16-GB-Rechnern aus und erzeugte langsamer (2,7 statt 3,8 Token/s). Im Container mit 12 GB wäre das ein Abbruch."""
+    mit_kernen.cpu(AVX512 + " amx_int8 amx_tile")
+    monkeypatch.delenv("VYVY_KERN", raising=False)
+    assert live.start() == 0
+    argv, kw = mit_kernen.zeile("--slot-save-path")
+    assert argv[0] == str(live.LADER) and {p.name for p in kw["cwd"].glob("libggml-cpu-*")} == {"libggml-cpu-skylakex.so"}
+    assert "automatisch, ohne AMX" in capsys.readouterr().out
+    mit_kernen.cpu(AVX512)  # ohne AMX bleibt die Wahl beim Modellserver
+    assert live.start() == 0
+    argv, kw = mit_kernen.zeile("--slot-save-path")
+    assert argv[0] == str(mit_kernen.programm) and kw["cwd"] is None and "(automatisch)" in capsys.readouterr().out
 
 
 def test_avx512_ohne_avx512_ist_eine_meldung_und_der_standard(mit_kernen, monkeypatch, capsys):
@@ -454,7 +468,7 @@ def test_das_protokoll_nennt_den_wirklich_geladenen_rechenkern(tmp_path):
     p = tmp_path / "libggml-cpu-haswell.so.0.9.4"
     p.write_bytes(b"x" * 4096)
     with p.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ):
-        assert "gewählt haswell (automatisch)" in live.kern_zeile("Muster CPU", live.AVX2, os.getpid(), "auto", True)
+        assert "gewählt haswell (automatisch)" in live.kern_zeile("Muster CPU", live.AVX2, os.getpid(), "automatisch", True)
 
 
 # ---- Zugewiesene Kerne und Speichergrenzen ----
