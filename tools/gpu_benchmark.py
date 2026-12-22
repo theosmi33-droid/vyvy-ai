@@ -154,7 +154,7 @@ def dauerlauf(url: str, minuten: float, streams: int, max_tokens: int) -> dict:
     return {"minuten": minuten, "sitzungen": streams, "anfragen": zaehler["anfragen"], "fehler": len(fehler), "fehlerbeispiele": fehler[:3], "fremde_codewoerter": len(fremd), "vram": v, "vram_anstieg_mb": anstieg}
 
 
-WEGE_EXTERN = ("S", "R", "N", "NV")  # S: Produktkern mit allen Haken, R: rohes Modell ohne Kern, N: Kern mit dem nativen Funktionsaufruf des Modells, NV: wie N mit dem Verlauf als Funktionsaufrufe (so läuft der Dienst); O gibt es am externen Server nicht
+WEGE_EXTERN = ("S", "R", "N", "NV", "NVP")  # S: Produktkern mit allen Haken, R: rohes Modell ohne Kern, N: Kern mit dem nativen Funktionsaufruf des Modells, NV: wie N mit dem Verlauf als Funktionsaufrufe (so läuft der Dienst); O gibt es am externen Server nicht
 
 
 def qualitaet(url: str, saetze: list[str], klasse: str, meta: str, out_dir: Path, ids: list[str] | None = None, weg: str = "S", wiederholung: int = 1) -> dict:

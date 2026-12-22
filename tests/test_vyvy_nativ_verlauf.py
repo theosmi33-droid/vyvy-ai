@@ -108,7 +108,7 @@ def test_der_messweg_nv_ist_weg_n_mit_diesem_verlauf_und_weg_n_bleibt_wie_in_ver
 
     n, nv = lab_suite.WEGE["N"], lab_suite.WEGE["NV"]
     assert nv[0] == n[0] and {k for k in nv[1] if nv[1][k] != n[1].get(k)} == {"nativ_verlauf"}
-    assert nv[1]["nativ_verlauf"] is True and all(f["nativ_verlauf"] is False for w, (_, f) in lab_suite.WEGE.items() if w != "NV")
+    assert nv[1]["nativ_verlauf"] is True and all(f["nativ_verlauf"] is False for w, (_, f) in lab_suite.WEGE.items() if w not in ("NV", "NVP"))
     assert "NV" in gpu_benchmark.WEGE_EXTERN and "NV" in lab_suite.WEB_WEGE
 
 
