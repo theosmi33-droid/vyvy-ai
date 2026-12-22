@@ -122,3 +122,37 @@ def test_ein_gegenlauf_ohne_den_weg_nv_wird_nicht_gestartet():
     with pytest.raises(SystemExit, match="kontrast"):
         gm.gegenlauf_pruefen("kontrast", ["NV"], ["auswahl"])
     assert gm.gegenlauf_pruefen("", ["S"], ["auswahl"]) == [] and gm.gegenlauf_pruefen("auswahl", ["NV"], ["auswahl"]) == ["auswahl"]
+
+
+def test_nvp_als_eigener_weg_kennt_den_slot_ordner_und_steht_mit_seinen_roten_faellen_in_der_auswertung(tmp_path, monkeypatch):
+    """Kaggle Version 11: beide Modelle auf beiden Wegen, der Vollbeleg mit Vorspann neben der Basis ohne."""
+    import argparse
+    import os
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("VYVY_SLOT_ORDNER", raising=False)
+    gesehen = []
+
+    def qualitaet(url, saetze, klasse, meta, out, ids=None, weg="S", wiederholung=1):
+        gesehen.append((weg, os.environ.get("VYVY_SLOT_ORDNER")))
+        for s in saetze:
+            (out / f"qualitaet-{s}-{weg}.json").write_text(json.dumps({"ergebnisse": [{"id": "z1", "bestanden": weg == "NV", "klasse": "halluzination"}], "zusammenfassung": {"klassen": {"halluzination": int(weg != "NV"), "n": 1}},
+                                                                       **({"vorspann": {"geladen": 5, "gerechnet": 2}} if weg == "NVP" else {})}), encoding="utf-8")
+        return {s: {"bestanden": int(weg == "NV"), "von": 1} for s in saetze}
+
+    monkeypatch.setattr(gpu_benchmark, "qualitaet", qualitaet)
+    monkeypatch.setattr(gm, "mit_server", lambda plan, m, a, tun: tun("u") or {})
+    (tmp_path / "qwen35-9b-q5").mkdir()
+    a = argparse.Namespace(schluessel="qwen35-9b-q5", ergebnis=tmp_path, gpu="T4", umgebung="kaggle", wege="NV,NVP", wiederholungen="", gegenlauf="", saetze="auswahl", ids="")
+    assert gm.cmd_qualitaet(a, PLAN) == 0
+    assert gesehen == [("NV", str(tmp_path / "slots")), ("NVP", str(tmp_path / "slots"))]
+    text = mq.auswertung(tmp_path / "qwen35-9b-q5", json.loads((tmp_path / "qwen35-9b-q5" / "qualitaet.json").read_text(encoding="utf-8")))
+    assert "Weg NV: 1 von 1" in text and "Weg NVP: 0 von 1" in text and text.count("z1 (halluzination)") == 1 and '"geladen": 5' in text
+
+
+@pytest.mark.parametrize("key, datei", [("qwen35-9b-q4", "Qwen3.5-9B-Q4_K_M.gguf"), ("qwen35-9b-q5", "Qwen3.5-9B-Q5_K_M.gguf")])
+def test_die_messkandidaten_stammen_aus_derselben_festgelegten_quelle_wie_q6_k(key, datei):
+    m, q6 = mq.modell(PLAN, key), mq.modell(PLAN, "qwen35-9b")
+    prov = json.loads((ROOT / "research" / "provenance" / "qwen3.5-9b-gguf-unsloth.json").read_text(encoding="utf-8"))
+    d = next(f for f in prov["files"] if f["path"] == datei)
+    assert (m["repo"], m["revision"]) == (q6["repo"], q6["revision"]) == (prov["repo"], prov["revision"]) and (m["datei"], m["bytes"], m["sha256"]) == (datei, d["bytes"], d["sha256"]) and prov["license"] == "apache-2.0"

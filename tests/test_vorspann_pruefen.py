@@ -120,7 +120,7 @@ def test_fremde_namen_medien_falscher_kopf_und_ein_falscher_beleg_werden_beansta
 def test_die_fassungen_kommender_tage_und_links_im_slot_ordner_gelten(server, tmp_path, capsys):
     montag = D.heute() + dt.timedelta(days=3)
     system, verzeichnis = P.anfang(server, "qwen3.5-9b", True, tmp_path)(montag)[1]
-    tools = [t for t in verzeichnis if t["function"]["name"] in V.HAEUFIG[2][1]]
+    tools = [t for t in verzeichnis if t["function"]["name"] in ("daten", "buerodatei")]
     kopie = lege(tmp_path / "c", system, tools, slot_datei(vorlage([{"content": system}, V.NEUTRALE_FRAGE], tools)))
     slots = tmp_path / "slots"
     slots.mkdir()

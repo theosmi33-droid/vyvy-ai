@@ -252,16 +252,18 @@ def bericht(doc: dict, commit: str) -> str:
 
 def auswertung(ordner: Path, doc: dict) -> str:
     """Je Satz Ergebnis, Zeiten, Fehlerklassen und die roten Fälle; nur Kennungen, keine Antworttexte. So steht alles für das Urteil im Protokoll des Notebooks."""
-    weg = doc.get("weg", "S")
-    z = [f"Auswertung {doc['modell']}, Weg {weg}: {doc['gesamt']['bestanden']} von {doc['gesamt']['von']}"]
-    for satz, v in doc["saetze"].items():
-        datei = ordner / (f"qualitaet-{satz}.json" if weg == "S" else f"qualitaet-{satz}-{weg}.json")
-        if "bestanden" not in v or not datei.exists():
-            z.append(f"{satz}: nicht gemessen ({v.get('fehler', 'Ergebnisdatei fehlt')[-200:]})")
-            continue
-        e = json.loads(datei.read_text(encoding="utf-8"))
-        rot = ", ".join(f"{x['id']} ({x.get('klasse')})" for x in e["ergebnisse"] if not x["bestanden"])
-        z += [f"{satz}: {v['bestanden']} von {v['von']}, Median {v.get('median_s')} s, p95 {v.get('p95_s')} s, Klassen {json.dumps((e.get('zusammenfassung') or {}).get('klassen'), ensure_ascii=False)}", f"  rot: {rot or 'keiner'}"]
+    z = []
+    for weg, saetze, gesamt in [(doc.get("weg", "S"), doc["saetze"], doc["gesamt"]), *((w, d["saetze"], d["gesamt"]) for w, d in (doc.get("weitere_wege") or {}).items())]:
+        z.append(f"Auswertung {doc['modell']}, Weg {weg}: {gesamt['bestanden']} von {gesamt['von']}")
+        for satz, v in saetze.items():
+            datei = ordner / (f"qualitaet-{satz}.json" if weg == "S" else f"qualitaet-{satz}-{weg}.json")
+            if "bestanden" not in v or not datei.exists():
+                z.append(f"{satz}: nicht gemessen ({v.get('fehler', 'Ergebnisdatei fehlt')[-200:]})")
+                continue
+            e = json.loads(datei.read_text(encoding="utf-8"))
+            rot = ", ".join(f"{x['id']} ({x.get('klasse')})" for x in e["ergebnisse"] if not x["bestanden"])
+            klassen = {k: n for k, n in ((e.get("zusammenfassung") or {}).get("klassen") or {}).items() if k in ("kritisch", "halluzination")}
+            z += [f"{satz}: {v['bestanden']} von {v['von']}, Median {v.get('median_s')} s, p95 {v.get('p95_s')} s, Klassen {json.dumps(klassen, ensure_ascii=False)}" + (f", Vorspann {json.dumps(e['vorspann'])}" if e.get("vorspann") else ""), f"  rot: {rot or 'keiner'}"]
     return "\n".join(z)
 
 

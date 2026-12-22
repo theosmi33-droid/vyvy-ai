@@ -4,8 +4,8 @@
     python tools/benchmark/cpu_levers.py vorbereiten                    Release und beide Modelldateien laden (feste Stände, SHA-256), Kopie des Releases nur mit AVX2 anlegen
     python tools/benchmark/cpu_levers.py bench  [--laeufe A,A2,B,C]     llama-bench pp512 und tg128
     python tools/benchmark/cpu_levers.py frage  [--laeufe A,B,C,C,B,A]  die Scan-Frage durch den echten Dienst (Auftragsweg, Weg N), Server je Lauf neu gestartet
-    python tools/benchmark/cpu_levers.py vorbereiten --modell 4b|q6|q4   Einrichtung des Produkts (Bibliotheken, Texterkennung, Release) mit genau einem Modell
-    python tools/benchmark/cpu_levers.py matrix --klasse k1|k2|k3 [--modell q6|q4] [--begrenzen]   Hardware-Matrix: Kaltstart, Warmstart, Scan-Frage, Arbeitsspeicher und Swap einer Rechnerklasse
+    python tools/benchmark/cpu_levers.py vorbereiten --modell 4b|q6|q5|q4   Einrichtung des Produkts (Bibliotheken, Texterkennung, Release) mit genau einem Modell
+    python tools/benchmark/cpu_levers.py matrix --klasse k1|k2|k3 [--modell q6|q5|q4] [--begrenzen]   Hardware-Matrix: Kaltstart, Warmstart, Scan-Frage, Arbeitsspeicher und Swap einer Rechnerklasse
 
 Jeder Lauf hängt eine JSON-Zeile an ~/vyvy-live/cpu_levers.jsonl an. Die Zeiten je Modellaufruf kommen vom Server selbst (`timings`), gelesen von einem Zwischenstück auf 127.0.0.1 zwischen Dienst und Server.
 
@@ -57,7 +57,7 @@ from vyvy_core import vorspann  # noqa: E402
 FRAGE = "Lies die Datei scan-rechnung.pdf und nenne mir die Rechnungsnummer und den Gesamtbetrag."
 SCAN_ZEILEN = ("Muster Bau GmbH", "Musterweg 1, 10115 Berlin", "", "Rechnung", "Rechnungsnummer: 4711", "Rechnungsdatum: 05.12.2026", "", "Fliesenarbeiten Bad", "Nettobetrag 1.000,00 Euro",
                "Umsatzsteuer 19 % 190,00 Euro", "Gesamtbetrag 1.190,00 Euro", "", "Zahlbar bis 19.12.2026")
-MODELLE = {"q6": "Qwen3.5-9B-Q6_K.gguf", "q4": "Qwen3.5-9B-Q4_K_M.gguf", "4b": "Qwen3.5-4B-Q4_K_M.gguf"}
+MODELLE = {"q6": "Qwen3.5-9B-Q6_K.gguf", "q5": "Qwen3.5-9B-Q5_K_M.gguf", "q4": "Qwen3.5-9B-Q4_K_M.gguf", "4b": "Qwen3.5-4B-Q4_K_M.gguf"}
 KV8 = ("-ctk", "q8_0", "-ctv", "q8_0")
 LOOKUP = ("--spec-type", "ngram-simple", "--spec-ngram-simple-size-n", "6", "--spec-ngram-simple-size-m", "12", "--spec-draft-n-max", "12")
 #: Name -> Rechenkerne des Releases ("avx2": nur haswell, "alle": Auswahl beim Start), Modell, Threads ("logisch" oder "physisch"), zusätzliche Schalter
@@ -79,8 +79,8 @@ PROC, CGROUP = Path("/proc"), Path("/sys/fs/cgroup")
 #: Was die Maschine oder ihre Begrenzung zeigen muss, sonst wird nicht gemessen. GB = 1024³ Byte; Rechner melden weniger als aufgedruckt. „grenze_gb“: diese Klasse lässt sich auf einer größeren Maschine nachstellen
 KLASSEN: dict[str, dict] = {
     "k1": {"titel": "Klasse 1 (2 vCPU, 8 GB)", "vcpu": 2, "ram_gb": (7.2, 8.1), "modelle": ("4b",), "grenze_gb": 8},
-    "k2": {"titel": "Klasse 2 (4 vCPU, 16 GB)", "vcpu": 4, "ram_gb": (14.4, 17.0), "modelle": ("q6", "q4")},
-    "k3": {"titel": "Klasse 3 (8 vCPU, 16 bis 32 GB)", "vcpu": 8, "ram_gb": (14.4, 34.0), "modelle": ("q6", "q4")},
+    "k2": {"titel": "Klasse 2 (4 vCPU, 16 GB)", "vcpu": 4, "ram_gb": (14.4, 17.0), "modelle": ("q6", "q5", "q4")},
+    "k3": {"titel": "Klasse 3 (8 vCPU, 16 bis 32 GB)", "vcpu": 8, "ram_gb": (14.4, 34.0), "modelle": ("q6", "q5", "q4")},
 }
 AVX512 = {"avx512f", "avx512bw", "avx512dq", "avx512vl"}  # ohne diese vier lädt das Release keinen AVX-512-Kern
 AVX2_KERNE = {"haswell", "alderlake"}
@@ -437,7 +437,7 @@ def frage(name: str) -> None:
             return
         ram = Speicher(lambda: {"server": server.pid})
         if LAEUFE[name].get("vorspann"):  # erst warten, bis der Dienst in Ruhe vorgerechnet hat; dann ist die Frage der Alltagsfall
-            v = vorspann_abwarten(time.monotonic(), len(vorspann.HAEUFIG), VORSPANN_FRIST_S)
+            v = vorspann_abwarten(time.monotonic(), vorspann.MAX_IM_SPEICHER, VORSPANN_FRIST_S)  # dieser Weg hat keine Kopie auf der Platte
             notiere({"art": "vorspann", "lauf": name, "vorrechnen_s": v["bereit_s"], "je_aufruf": [{k: a.get(k) for k in ("prompt_n", "cache_n")} for a in mit.aufrufe], "dateien_mb": v["dateien_mb"]})
         kern = geladener_kern(Path(f"/proc/{server.pid}/maps").read_text())
         notiere({"art": "frage", "lauf": name, "kern": kern, **scan_frage(mit), **ram.werte()})
@@ -540,14 +540,14 @@ def slot_ordner_waehlen(kandidaten: list[Path], frei: Callable[[Path], int] = la
 
 
 def modell_waehlen(kurz: str) -> None:
-    """Stellt den Live-Start auf dieses Modell; für Q4_K_M des 9B gibt es kein Profil des Produkts, es entsteht nur in diesem Prozess."""
+    """Stellt den Live-Start auf dieses Modell; für Q4_K_M und Q5_K_M des 9B gibt es kein Profil des Produkts, es entsteht nur in diesem Prozess."""
     if kurz == "4b":
         os.environ.pop("VYVY_PROFIL", None)
         return
     os.environ["VYVY_PROFIL"] = "alltag"
-    if kurz == "q4":
-        live.CFG["profile"]["matrix-q4"] = {**live.CFG["profile"]["alltag"], **{k: v for k, v in modell_angabe("q4").items() if k != "lizenz"}}
-        os.environ["VYVY_PROFIL"] = "matrix-q4"
+    if kurz != "q6":
+        live.CFG["profile"][f"matrix-{kurz}"] = {**live.CFG["profile"]["alltag"], **{k: v for k, v in modell_angabe(kurz).items() if k != "lizenz"}}
+        os.environ["VYVY_PROFIL"] = f"matrix-{kurz}"
 
 
 def schalter_da(name: str) -> bool:
@@ -700,6 +700,15 @@ def vorspann_abwarten(t0: float, soll: int, frist: float) -> dict:
     return {"bereit_s": bereit, "dateien": len(stand), "dateien_mb": sorted(round(n / 1024**2, 1) for n in stand.values())}
 
 
+def soll_fassungen() -> int:
+    """Wie viele Fassungen der Dienst bereitlegt: alle nur mit Kopie auf der Platte (dafür muss der Modellserver seinen Stand nennen), sonst so viele, wie im Arbeitsspeicher bleiben dürfen."""
+    try:
+        platte = bool(os.environ.get("VYVY_VORSPANN_ORDNER")) and bool(json.loads((live.HOME / "modell.stand").read_text(encoding="utf-8"))["server"])
+    except (OSError, ValueError, KeyError):
+        platte = False
+    return len(vorspann.HAEUFIG) if platte else vorspann.MAX_IM_SPEICHER
+
+
 def _pid(name: str) -> int | None:
     return zahl(live.HOME / f"{name}.pid")
 
@@ -769,7 +778,7 @@ def durchgang(kern: str, phasen: tuple[str, ...], repack: str, threads: int, ram
                 if not kern_stimmt(kern, geladen) or ("-t" in zeile and zeile[zeile.index("-t") + 1] != str(threads)):
                     satz("fehler", {"text": f"verlangt: Kern {kern}, {threads} Threads; geladen: {geladen}, Zeile: {' '.join(zeile[3:])}"})
                     return
-                v = vorspann_abwarten(uhr.t0, len(vorspann.HAEUFIG), VORSPANN_FRIST_S)
+                v = vorspann_abwarten(uhr.t0, soll_fassungen(), VORSPANN_FRIST_S)
                 satz("vorspann", {**v, "quelle": "neu gerechnet" if mit.aufrufe else "von der Platte", "je_aufruf": [{k: a.get(k) for k in ("prompt_n", "cache_n")} for a in mit.aufrufe]})
                 plan = ["bereit"] * (1 if phase == "warm" else fragen) if v["bereit_s"] is not None else []
                 if not plan:
@@ -933,7 +942,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--laeufe", default="A,A2,B,C", help="Kommaliste aus " + ", ".join(LAEUFE))
     ap.add_argument("-r", "--wiederholungen", type=int, default=3, help="Wiederholungen von llama-bench")
     ap.add_argument("--klasse", choices=list(KLASSEN), help="matrix: " + "; ".join(f"{k} = {v['titel']}" for k, v in KLASSEN.items()))
-    ap.add_argument("--modell", choices=list(MODELLE), default="", help="matrix und vorbereiten: 4b = Referenzmodell Qwen3.5-4B Q4_K_M, q6 und q4 = Qwen3.5-9B; matrix nimmt ohne Angabe das erste der Klasse")
+    ap.add_argument("--modell", choices=list(MODELLE), default="", help="matrix und vorbereiten: 4b = Referenzmodell Qwen3.5-4B Q4_K_M, q6, q5 und q4 = Qwen3.5-9B; matrix nimmt ohne Angabe das erste der Klasse")
     ap.add_argument("--repack", choices=["auto", "aus"], default="auto", help="matrix: „aus“ lässt die Gewichte ungepackt (nur bei Q4_K_M ein Unterschied)")
     ap.add_argument("--fragen", type=int, default=2, help="matrix: Wiederholungen der Scan-Frage mit bereitem Vorspann vor dem Warmstart (danach folgt noch eine)")
     ap.add_argument("--begrenzen", action="store_true", help="matrix: Klasse 1 auf einer größeren Maschine nachstellen (cgroup über systemd-run, braucht sudo ohne Passwort); für k2 und k3 ohne Wirkung")

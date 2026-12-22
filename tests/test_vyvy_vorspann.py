@@ -203,6 +203,7 @@ def test_passen_nur_zwei_dateien_bleiben_die_zuletzt_benutzten_und_nichts_rechne
 
 def test_die_zahl_der_dateien_ist_begrenzt_und_beim_ende_sind_sie_weg(aufbau, monkeypatch):
     monkeypatch.setattr(D.vorspann, "MAX_DATEIEN", 1)
+    monkeypatch.setattr(D.vorspann, "MAX_IM_SPEICHER", 1)
     s, d, url, ordner = aufbau()
     frage(url, sitzung(url), "Was ist die Hauptstadt von Australien?")
     frage(url, sitzung(url), "Berechne 12 Prozent von 80 Euro und sag mir das Datum in 14 Tagen.")
@@ -225,9 +226,9 @@ def test_ein_neuer_tag_rechnet_neu_und_loescht_den_alten_vorspann(aufbau, monkey
 def test_der_dienst_rechnet_in_ruhe_vor_und_weicht_einer_echten_frage(aufbau):
     s, d, url, ordner = aufbau(vorrechnen=True)
     ende = time.monotonic() + 15
-    while len(list(ordner.iterdir())) < len(D.vorspann.HAEUFIG) and time.monotonic() < ende:
+    while len(list(ordner.iterdir())) < D.vorspann.MAX_IM_SPEICHER and time.monotonic() < ende:
         time.sleep(0.05)
-    assert len(list(ordner.iterdir())) == len(D.vorspann.HAEUFIG) and {f[2] for f in s.fragen()} == {"Hallo"}
+    assert len(list(ordner.iterdir())) == D.vorspann.MAX_IM_SPEICHER and {f[2] for f in s.fragen()} == {"Hallo"}
     n = len(s.ablauf)
     frage(url, sitzung(url), "Was ist die Hauptstadt von Australien?")
     assert [a[0] for a in s.ablauf[n:]] == ["erase", "restore", "frage"], "schon die erste Frage ist warm"
@@ -241,9 +242,9 @@ def test_eine_echte_frage_wartet_nicht_auf_das_vorrechnen_und_es_geht_danach_wei
     frage(url, sitzung(url), "Schreib mir einen freundlichen Gruß.")
     assert time.monotonic() - t0 < 2.5, "Vorspann und Frage, nicht die ganze Liste"
     ende = time.monotonic() + 25
-    while len(list(ordner.iterdir())) < len(D.vorspann.HAEUFIG) and time.monotonic() < ende:
+    while len(list(ordner.iterdir())) < D.vorspann.MAX_IM_SPEICHER and time.monotonic() < ende:
         time.sleep(0.1)
-    assert len(list(ordner.iterdir())) >= len(D.vorspann.HAEUFIG)
+    assert len(list(ordner.iterdir())) >= D.vorspann.MAX_IM_SPEICHER
 
 
 def test_das_vorrechnen_nimmt_keinem_ruhenden_gespraech_den_slot(aufbau, monkeypatch):
@@ -319,17 +320,17 @@ def platte(tmp_path, monkeypatch):
 
 
 def test_nach_einem_neustart_laeuft_keine_rechnung_mehr(aufbau, platte, monkeypatch):
-    monkeypatch.undo()  # alle vier Fassungen
+    monkeypatch.undo()  # alle Fassungen
     monkeypatch.setattr(D, "heute", lambda: DIENSTAG)
     monkeypatch.setattr(D.vorspann, "RESERVE", 0)
     s, d, _, ordner = aufbau(vorrechnen=True, platte=platte)
-    warte(lambda: len(kopien(platte)) == 8)  # heute und morgen
-    warte(lambda: len(list(ordner.glob("*.platte"))) == 4 and not list(ordner.glob("*.bin")))  # im Arbeitsspeicher liegt keine Kopie mehr
+    warte(lambda: len(kopien(platte)) == 2 * len(D.vorspann.HAEUFIG))  # heute und morgen
+    warte(lambda: len(list(ordner.glob("*.platte"))) == len(D.vorspann.HAEUFIG) and not list(ordner.glob("*.bin")))  # im Arbeitsspeicher liegt keine Kopie mehr
     d.beenden()
-    assert list(ordner.iterdir()) == [] and len(kopien(platte)) == 8
+    assert list(ordner.iterdir()) == [] and len(kopien(platte)) == 2 * len(D.vorspann.HAEUFIG)
 
     neu, d2, url, _ = aufbau(vorrechnen=True, platte=platte)
-    warte(lambda: len(list(ordner.glob("*.platte"))) == 4)
+    warte(lambda: len(list(ordner.glob("*.platte"))) == len(D.vorspann.HAEUFIG))
     frage(url, sitzung(url), "Was ist die Hauptstadt von Australien?")
     time.sleep(2.5)
     assert gerechnet(neu) == [] and [f[3] for f in neu.fragen()] == [True], "keine Rechnung, und schon die erste Frage ist warm"
@@ -547,6 +548,7 @@ def test_aufgeraeumt_wird_nur_was_nachweislich_vom_vorspann_stammt(aufbau, platt
 
 def test_auch_auf_der_platte_bleiben_je_tag_hoechstens_so_viele_wie_im_dienst(aufbau, platte, monkeypatch):
     monkeypatch.setattr(D.vorspann, "MAX_DATEIEN", 1)
+    monkeypatch.setattr(D.vorspann, "MAX_IM_SPEICHER", 1)
     _, d, url, ordner = aufbau(vorrechnen=True, platte=platte)
     warte(lambda: len(kopien(platte)) == 2)
     frage(url, sitzung(url), "Berechne 12 Prozent von 80 Euro und sag mir das Datum in 14 Tagen.")  # eine seltenere Fassung verdrängt die häufige, auch auf der Platte
@@ -608,3 +610,40 @@ def test_im_systemtext_haengt_nur_das_datum_am_tag(aufbau):
         for (a, wa), (b, wb) in zip(d._neutraler_anfang(DIENSTAG), d._neutraler_anfang(tag)):
             assert a.endswith("Heute ist Dienstag, 15.12.2026.") and b.endswith(tag.strftime("%d.%m.%Y.")) and wa == wb
             assert a.rpartition("Heute ist ")[0] == b.rpartition("Heute ist ")[0]
+
+
+@pytest.mark.parametrize("mit_dateien", [False, True])
+def test_die_vorgerechneten_fassungen_decken_fast_alle_entwicklungsfragen_ab(mit_dateien):
+    """Lauf 51044797366: Eine Dateifrage dauerte 140 s, weil ihre Werkzeugliste (Rechnen, Datum, Zeit und Dateien) nicht vorgerechnet war; mit Dateien deckten vier Fassungen nur 60 % der Fragen ab."""
+    import sys
+    from pathlib import Path
+
+    from vyvy_core import kern as K
+
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+    import lab_suite
+
+    alle = K.registry(False, False, True, mit_dateien)
+    da = [set(namen) for mit, namen in D.vorspann.HAEUFIG if mit is mit_dateien]
+    fragen = [a["frage"] for s in ("paare", "gespraech", "kontrast", "auswahl", "varianten", "varianten2") for a in lab_suite.aufgaben_satz(s)]
+    treffer = sum({w.name for w in K.werkzeuge_fuer(alle, f)} in da for f in fragen)
+    assert len(fragen) == 140 and treffer >= 0.9 * len(fragen), f"{treffer} von {len(fragen)}"
+
+
+def test_ohne_platte_bleiben_hoechstens_vier_im_arbeitsspeicher_mit_platte_liegen_alle_bereit(tmp_path):
+    """Eine Fassung hat beim 9B rund 250 MB: ohne Platten-Kopie wären acht gut 2 GB Arbeitsspeicher."""
+    for platte, soll in ((None, 4), (tmp_path / "platte", len(D.vorspann.HAEUFIG))):
+        ordner = tmp_path / ("slots-mit" if platte else "slots-ohne")
+        ordner.mkdir()
+        s = Server(ordner)
+        d = D.Dienst(LlamaServer(s.url, timeout=20), tmp_path / f"daten-{soll}", nativ=True, slot_ordner=ordner, vorspann_ordner=platte, vorspann_stand={"modell": "m", "server": "s", "kontext": 4096, "kv": "f16"} if platte else None)
+        try:
+            ende = time.monotonic() + 60
+            while (len(list(ordner.iterdir())) < soll or (platte and any(p.suffix == ".bin" for p in ordner.iterdir()))) and time.monotonic() < ende:
+                time.sleep(0.1)
+            time.sleep(1.5)
+            da = list(ordner.iterdir())
+            assert len(da) == soll and all(p.is_symlink() for p in da) is bool(platte), sorted(p.name for p in da)
+        finally:
+            d.beenden()
+            s.ende()

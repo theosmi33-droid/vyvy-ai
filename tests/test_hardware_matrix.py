@@ -54,7 +54,7 @@ def test_die_klasse_lehnt_eine_maschine_ab_die_nicht_zu_ihr_passt():
 
 
 def test_klasse_1_nimmt_das_referenzmodell_und_klasse_2_beide_fassungen_des_9b():
-    assert H.KLASSEN["k1"]["modelle"] == ("4b",) and set(H.KLASSEN["k2"]["modelle"]) == {"q6", "q4"}
+    assert H.KLASSEN["k1"]["modelle"] == ("4b",) and set(H.KLASSEN["k2"]["modelle"]) == {"q6", "q5", "q4"}
     m, r = H.modell_angabe("4b"), H.live.CFG["modell"]
     assert (m["repo"], m["revision"], m["datei"], m["bytes"], m["sha256"]) == (r["repo"], r["revision"], r["datei"], r["bytes"], r["sha256"])
 
@@ -307,6 +307,9 @@ ERSATZ = '''#!{python}
 import json, os, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 a = sys.argv
+if "--version" in a:
+    print("version: 1 (ersatz)")  # ohne Stand gäbe es keine Kopie auf der Platte
+    raise SystemExit(0)
 if "--help" in a:
     print("--reasoning")
     raise SystemExit
@@ -425,7 +428,7 @@ def test_der_ablauf_nutzt_dieselben_festen_aktionen_wie_die_anderen():
 
 def test_der_ablauf_deckt_klasse_1_und_2_ab_und_laedt_keine_gewichte_hoch():
     t = WF.read_text(encoding="utf-8")
-    for auftrag in ("k1-4b", "k2-q6", "k2-q4"):
+    for auftrag in ("k1-4b", "k2-q6", "k2-q5", "k2-q4"):
         klasse, modell = auftrag.split("-")
         assert auftrag in t and modell in H.KLASSEN[klasse]["modelle"]
     assert "laufnummer" in t and "fail-fast: false" in t and "--begrenzen" in t and "if: always()" in t

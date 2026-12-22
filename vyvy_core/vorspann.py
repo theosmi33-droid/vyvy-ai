@@ -32,9 +32,12 @@ from pathlib import Path
 from typing import Callable
 
 NEUTRALE_FRAGE = {"role": "user", "content": "Hallo"}
-MAX_DATEIEN = 4  # je Tag; eine Datei hat beim 9B rund 250 MB (gemessen 22.12.2026: 1.551 Token, drei Zwischenstände zu 50 MB): vier sind gut 1 GB
-#: Was der Dienst in Ruhe vorrechnet: (mit Dateien im Gespräch, Werkzeuge). Die Listen bestimmt der Kern je Frage (kern.werkzeuge_fuer); auf den Entwicklungssätzen decken die ersten zwei 65 von 89 Fragen ab
-HAEUFIG = ((False, ("daten",)), (False, ("rechne", "datum", "prozent", "zeit", "daten")), (True, ("rechne", "prozent", "daten", "buerodatei")), (True, ("daten", "buerodatei")))
+MAX_DATEIEN = 8  # je Tag; eine Datei hat beim 9B rund 250 MB (gemessen 22.12.2026: 1.551 Token, drei Zwischenstände zu 50 MB)
+MAX_IM_SPEICHER = 4  # so viele davon ohne Kopie auf der Platte: gut 1 GB; mit Kopie liegt im Slot-Ordner nur ein Link
+_RECHNEN, _ZEIT = ("rechne", "prozent"), ("datum", "zeit")
+#: Was der Dienst in Ruhe vorrechnet, das Häufigste zuerst: (mit Dateien im Gespräch, Werkzeuge). Die Listen bestimmt der Kern je Frage (kern.werkzeuge_fuer); auf den Entwicklungssätzen decken sie mit und ohne
+#: Dateien je 95 % der Fragen ab (Test), die ersten vier drei Viertel
+HAEUFIG = tuple((mit, (*w, "daten", *(("buerodatei",) if mit else ()))) for w in ((), (*_RECHNEN, *_ZEIT), _ZEIT, _RECHNEN) for mit in (False, True))
 STAND = ("modell", "server", "kontext", "kv")  # was außer dem Text übereinstimmen muss, damit ein gespeicherter Zustand gilt
 RESERVE = 1024**3  # so viel bleibt auf der Platte frei: auf ihr liegen oft auch Protokolle und die Dateien der Gespräche
 _KOPIE = re.compile(r"(vorspann-([0-9a-f]{16})-[0-9a-f]{16})-([0-9a-f]{16})\.(?:bin|json)(\.teil)?")
@@ -92,7 +95,7 @@ class Vorspann:
         self._lock = threading.RLock()  # Reihe und Dateien im Slot-Ordner; auch während eines Ladens gehalten, weil der Modellserver die Datei dabei mehrmals öffnet
         self._am_slot: dict[int, str] = {}  # welcher Vorspann in welchem Slot steht
         self._reihe: list[str] = []  # Dateinamen, der zuletzt benutzte am Ende
-        self.platz = MAX_DATEIEN  # so viele Dateien passen in den Slot-Ordner; sinkt, wenn er früher voll ist
+        self.platz = MAX_IM_SPEICHER  # so viele Dateien kommen in den Slot-Ordner; sinkt, wenn er früher voll ist
         self.platte = _platte_oeffnen(Path(platte), self.ordner, stand) if platte else None
         self.schreibt = self.platte is not None
         self._stand = {**{k: str(stand[k]) for k in STAND}, "verzeichnis": _hash([w for _, w in neutral()])} if self.platte else {}  # ein neues Werkzeugverzeichnis macht auch die Kopien ungültig, deren Systemtext gleich blieb

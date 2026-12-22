@@ -82,7 +82,7 @@ def gegenlauf(url: str, saetze: list[str], meta: str, out: Path, ids: list[str] 
     """Je Satz zwei weitere Läufe am selben Server: noch einmal ohne Vorspann (so stark schwankt der Server von selbst) und einmal mit Vorspann. Verglichen wird mit dem gezählten Lauf NV."""
     import gpu_benchmark
 
-    os.environ["VYVY_SLOT_ORDNER"] = str(Path("slots").resolve())  # --slot-save-path ./slots des Plans, bezogen auf den Arbeitsordner des Servers
+    os.environ["VYVY_SLOT_ORDNER"] = str(Path("slots").resolve())
     erg = {}
     for satz in saetze:
         gpu_benchmark.qualitaet(url, [satz], "professional", meta, out, ids, "NV", 2)
@@ -294,6 +294,7 @@ def cmd_qualitaet(a, plan: dict) -> int:
     wiederholt: dict = {}
 
     def tun(url: str) -> None:  # ein Server, alle Wege nacheinander: das Modell wird nur einmal geladen
+        os.environ["VYVY_SLOT_ORDNER"] = str(Path("slots").resolve())  # --slot-save-path ./slots des Plans, bezogen auf den Arbeitsordner des Servers (Weg NVP)
         for i, weg in enumerate(wege):
             r = gpu_benchmark.qualitaet(url, a.saetze.split(","), "professional", meta, out, a.ids.split() or None, weg)
             if i == 0:

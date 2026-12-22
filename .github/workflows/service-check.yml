@@ -302,23 +302,28 @@ jobs:
           s=$SECONDS
           for _ in $(seq 1 180); do
             n=$(docker compose exec -T dienst sh -c 'ls /cache/*.json 2>/dev/null | wc -l')
-            if [ "$n" -ge 4 ]; then break; fi
+            if [ "$n" -ge 8 ]; then break; fi
             sleep 10
           done
-          echo "Vier Fassungen gerechnet und auf der Platte nach $((SECONDS - s)) s (seit dem letzten Start läuft das Vorrechnen)" | tee -a "$GITHUB_STEP_SUMMARY"
-          test "$n" -ge 4
+          echo "Acht Fassungen gerechnet und auf der Platte nach $((SECONDS - s)) s (seit dem letzten Start läuft das Vorrechnen)" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$n" -ge 8
+          # eine Fassung von gestern: nach dem Neustart muss der Dienst sie von selbst wegräumen
+          alt=vorspann-0123456789abcdef-0123456789abcdef-0123456789abcdef
+          docker compose exec -T dienst sh -c "echo alt > /cache/$alt.bin; echo {} > /cache/$alt.json"
           docker compose down
           docker compose up -d
           warm='import pathlib, time
           t0 = time.time()
           start = pathlib.Path("/run/vyvy/dienst.pid").stat().st_mtime
           slots = pathlib.Path("/dev/shm/vyvy-slots")
-          while len(links := list(slots.glob("*.platte"))) < 4 and time.time() - t0 < 60:
+          while len(links := list(slots.glob("*.platte"))) < 8 and time.time() - t0 < 60:
               time.sleep(0.1)
           bereit = max((p.lstat().st_mtime for p in links), default=0) - start
           print(f"Warmstart: {len(links)} Fassungen {bereit:.1f} s nach dem Start des Dienstes bereit")
-          raise SystemExit(0 if len(links) >= 4 and bereit < 10 else 1)'
+          raise SystemExit(0 if len(links) >= 8 and bereit < 10 else 1)'
           docker compose exec -T dienst /opt/venv/bin/python -c "$warm" | tee -a "$GITHUB_STEP_SUMMARY"
+          if docker compose exec -T dienst sh -c "ls /cache/$alt.*" 2>/dev/null; then echo "alte Fassung liegt noch da"; exit 1; fi
+          echo "Eine alte Fassung hat der Dienst von selbst weggeräumt" | tee -a "$GITHUB_STEP_SUMMARY"
           python "$RUNNER_TEMP/frage.py" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Datei und Fragen mit Kennwort, Abbruch, Neues Gespräch, danach bleibt nichts
         run: |
