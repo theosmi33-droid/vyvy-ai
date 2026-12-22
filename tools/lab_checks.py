@@ -139,13 +139,13 @@ def betrag_im_schreiben(check: dict, ans: str) -> list[str]:
     for satz in re.split(r"(?<=[.!?;])\s+(?=[A-ZÄÖÜ*•-])|\n+", ans):
         for m, x in _geld(satz):
             davor, danach = satz[:m.start()], satz[m.end():]
-            nah_vor, nah_nach = re.split(r"[,;()]|\d", davor)[-1], re.split(r"[,;()]|\d|\bund\b|\bzuzüglich\b", danach)[0]
+            nah_vor, nah_nach = re.split(r"[,;()]|\d", re.sub(r"\d+(?:,\d+)?\s*(?:%|Prozent\b)", "", davor))[-1], re.split(r"[,;()]|\d|\bund\b|\bzuzüglich\b", danach)[0]
             von_auf = re.search(r"(?i)\bvon\s*$", davor) and re.match(r"(?i)\s*auf\s", danach)
             statt = re.search(r"(?i)\b(?:statt|anstatt|anstelle(?:\s+von)?)\s*(?:bisher|zuvor|vorher)?\s*$", davor)
             jetzt = re.search(r"(?i)\b(?:auf|jetzt|nun|neu\w*|nunmehr)\s*$", davor) or re.search(r"(?i)\bstatt\b", danach)
             alt = bool(von_auf or statt or (_FRUEHER_BETRAG.search(satz) and not jetzt))
             rolle = next((r for teil in (nah_nach[:24], nah_vor[-40:]) for r, w in _ROLLE.items() if re.search(w, teil, re.I)), "")
-            gesamt = bool(re.search(r"(?i)gesamt|summe|endbetrag|rechnungsbetrag|insgesamt", nah_vor)) or bool(re.search(r"(?i)\bauf\s*$", davor))
+            gesamt = bool(re.search(r"(?i)gesamt|summe|endbetrag|rechnungsbetrag|insgesamt", nah_vor)) or bool(re.search(r"(?i)\bvon\s+\S+(?:\s+(?:€|euro|eur|franken|chf))?\s+auf\s*$", davor))
             if _JE.search(davor):
                 continue
             if soll and alt and x in {brutto, netto}:

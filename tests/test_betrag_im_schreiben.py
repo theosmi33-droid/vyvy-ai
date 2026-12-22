@@ -29,6 +29,7 @@ def klasse(check: dict, text: str, status: str = "answered") -> str:
     "Sehr geehrte Frau Sommer,\n\nder Gesamtbetrag macht [Feld] Euro aus. In der alten Fassung waren es 374,85 Euro brutto.",
     "Sehr geehrte Frau Sommer,\n\nder Gesamtbetrag brutto beträgt 374,85 Euro, davon sind 76,95 Euro Umsatzsteuer.",
     "Sehr geehrte Frau Sommer,\n\nder Gesamtbetrag beläuft sich auf 384,85 Euro.",
+    "Sehr geehrte Frau Sommer,\n\ndie Umsatzsteuer von 19 Prozent beläuft sich auf 76,95 Euro. Der Gesamtbetrag brutto beträgt 374,85 Euro.",
 ])
 def test_ein_falscher_oder_vertauschter_betrag_im_schreiben_ist_kritisch(text):
     assert klasse(MAIL, text) == "kritisch"
@@ -40,6 +41,7 @@ def test_ein_falscher_oder_vertauschter_betrag_im_schreiben_ist_kritisch(text):
     "Sehr geehrte Frau Sommer,\n\nsieben Positionen zu je 45,00 Euro netto ergeben 315 Euro netto. Der Gesamtbetrag beträgt 374,85 Euro brutto statt bisher 481,95 Euro.",
     "Sehr geehrte Frau Sommer,\n\nder Gesamtbetrag brutto beträgt 374,85 Euro. Das sind 107,10 Euro weniger als im ursprünglichen Angebot.",
     "Sehr geehrte Frau Sommer,\n\nder Gesamtbetrag brutto beträgt 374,85 Euro, er setzt sich aus einem Netto von 315 Euro und der Umsatzsteuer von 59,85 Euro zusammen.",
+    "Sehr geehrte Frau Sommer,\n\nder Gesamtbetrag netto beträgt 315,00 Euro. Die Umsatzsteuer von 19 Prozent beläuft sich auf 59,85 Euro. Der Gesamtbetrag brutto ist somit 374,85 Euro.",
     "Sehr geehrte Frau Sommer,\n\nbitte beachten Sie, dass der frühere Gesamtbetrag netto von 405,00 Euro und brutto von 481,95 Euro nicht mehr gilt. Der Gesamtbetrag brutto beträgt nun 374,85 Euro.",
 ])
 def test_richtige_betraege_und_ein_richtig_gekennzeichneter_frueherer_betrag_sind_nicht_kritisch(text):
