@@ -480,8 +480,8 @@ grafik = os.environ.get("LLAMA_ARG_DEVICE") != "none" and (hier / "libggml-vulka
 if "--list-devices" in sys.argv:
     print((hier / "geraete.txt").read_text())
     raise SystemExit(int((hier / "abfrage.code").read_text()))
-if "--help" in sys.argv:
-    print("--reasoning")
+if "--help" in sys.argv or "--version" in sys.argv:
+    print("--reasoning\\nversion: 1 (ersatz)")
     raise SystemExit(0)
 with (hier / "starts.txt").open("a") as f:
     f.write(json.dumps([os.environ.get("LLAMA_ARG_DEVICE", ""), os.environ.get("VK_DRIVER_FILES", "")]) + "\\n")

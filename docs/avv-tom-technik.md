@@ -33,7 +33,7 @@ Browser ──► Dienst (Prozess, Port 8000) ──► Modellserver (127.0.0.1:
 | Hochgeladene und erzeugte Dateien | Sitzungsordner; in A flüchtiges Laufwerk im Arbeitsspeicher, in B Datenträger | Sitzung | Ende der Sitzung | `Dienst.schliessen`; `tests/test_vyvy_bueroweg.py`, `tests/test_vyvy_alltag_dateien.py` |
 | Seitenbild eines Scans | Arbeitsspeicher; `tesseract` nutzt kurzlebige Dateien im temporären Ordner | je Seite, höchstens 60 s | nach jeder Seite | `buerodatei.lies_pdf`; Rückstandsprüfung `tools/ocr_nachweis/lauf.py` |
 | Erkannter Text und Faktenkarte einer Datei | Arbeitsspeicher des Dienstes | Sitzung | Ende der Sitzung | `faktenkarte.py`, `Dienst.schliessen`; `tests/test_vyvy_faktenkarte.py` |
-| Allgemeiner Vorspann des Modells (Anweisungen, Werkzeugliste, „Hallo“) | Slot-Datei im Arbeitsspeicher, höchstens vier | bis zum nächsten Tag oder Ende des Dienstes | Tageswechsel, Ende des Dienstes | `vorspann.py`: Der Slot wird vorher geleert, Angaben zur Person verhindern die Datei; `tests/test_vyvy_vorspann.py` |
+| Allgemeiner Vorspann des Modells (Anweisungen, Werkzeugliste, „Hallo“) | Slot-Datei im Arbeitsspeicher; Kopie auf der Platte (`VYVY_VORSPANN_ORDNER`, in A das Volume `/cache`) | Arbeitsspeicher: Ende des Dienstes; Platte: bis zum nächsten Start nach Ablauf des Tages | Tageswechsel, Ende des Dienstes, von Hand | `vorspann.py`: Der Slot wird vorher geleert, Angaben zur Person verhindern die Datei; `tests/test_vyvy_vorspann.py`; Inhalt prüfbar mit `tools/service/vorspann_pruefen.py` |
 | Dienstprotokoll | Standardfehlerausgabe, in B Datei `logs/dienst.log` | bis der Betreiber löscht | Betreiber | Verb, Pfad ohne Abfrage, Status, Dauer; Datei- und Auftragsname maskiert (`_protokoll`); `tests/test_vyvy_dienst.py` |
 | Sitzungskennung im Browser | `sessionStorage` des Browsertabs | bis der Tab schließt | Browser, „Neues Gespräch“ | `vyvy_core/web/index.html` |
 
@@ -57,7 +57,7 @@ Browser ──► Dienst (Prozess, Port 8000) ──► Modellserver (127.0.0.1:
 | Quellcode-Link im Fußbereich | nur wenn die Person ihn anklickt | die Seite lädt nichts von außen, `Content-Security-Policy: default-src 'self'` |
 | Modell, Modellserver, Python-Pakete, Tesseract | nur beim Einrichten oder beim Bau des Abbilds | `tools/live/live.py`, `tools/service/Dockerfile` |
 
-Der Containerlauf startet mit `--network none` und zählt 0 Verbindungsversuche des Dienstes. **Die Büro-Box im LAN veröffentlicht einen Port und läuft deshalb nicht mit `--network none`:** Das Programm baut dort keine Verbindung nach außen auf, gesperrt wird sie aber erst durch die Firewall des Betreibers.
+Der Containerlauf startet mit `--network none` und zählt 0 Verbindungsversuche des Dienstes. **Mit einem erreichbaren Port geht das nicht:** `tools/service/compose.yaml` legt den Dienst deshalb in ein Netz ohne Ausgang und stellt einen Weiterleiter davor, der nur Bytes durchreicht. Gemessen auf einem Runner (Lauf 51034419500): Aus dem Dienst kam keine Verbindung zustande, weder ins Internet noch zum Rechner selbst; aus dem Weiterleiter keine ins Internet. Der Weiterleiter sieht die Inhalte und kann Dienste auf dem Rechner selbst erreichen.
 
 ## 5. Technische und organisatorische Maßnahmen (Gliederung nach Art. 32 DSGVO)
 
@@ -107,9 +107,9 @@ Der Containerlauf startet mit `--network none` und zählt 0 Verbindungsversuche 
 
 1. **Ein gemeinsames Token, keine Benutzerkonten.** Der Dienst unterscheidet Sitzungen, keine Personen; Rollen und Rechte je Person gibt es dort nicht.
 2. **Kein TLS im Dienst.** Der Startbefehl für das LAN überträgt unverschlüsselt, solange kein verschlüsselter Zugang davorsteht.
-3. **Keine Ausgangssperre im Startbefehl für das LAN** (Abschnitt 4).
+3. **Ausgang:** Der Dienst hat mit Compose keinen (Abschnitt 4). Der vorgeschaltete Weiterleiter sieht Inhalte und erreicht Dienste auf der Box selbst. In Betriebsart B sperrt nichts den Ausgang.
 4. **Betrieb ohne Container (B):** Dateien und Protokolle liegen auf dem Datenträger. Nach einem harten Absturz bleiben Sitzungsordner liegen, bis sie jemand löscht; Protokolle werden nicht rotiert.
-5. **Container:** `--cap-drop ALL`, `no-new-privileges` und Speichergrenzen stehen nicht im Startbefehl; das Grundabbild `ubuntu:24.04` ist nicht auf einen Digest festgelegt, Python-Pakete sind ohne Prüfsummen festgelegt.
+5. **Container:** Das Grundabbild `ubuntu:24.04` ist nicht auf einen Digest festgelegt, Python-Pakete sind ohne Prüfsummen festgelegt.
 6. **Keine Ratengrenze** für das Anlegen von Sitzungen und für Uploads; keine je Token oder Adresse.
 7. **Bekannte Schwachstellen in Bibliotheken:** Der Bericht vom 18.12.2026 (`tools/dependency_audit.py`) nennt Meldungen für `pypdf` und `pillow`; Schweregrad und Betroffenheit sind nicht bewertet, die Prüfung ist kein Tor.
 8. **Antwortdateien des Modells** zählen nicht gegen die 120-MB-Grenze aller Gespräche.

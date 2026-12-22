@@ -27,6 +27,8 @@ x-einstellungen: &einstellungen
   VYVY_DIENST_TOKEN: "${VYVY_ADRESSE:+${VYVY_DIENST_TOKEN:?Mit VYVY_ADRESSE ist Vyvy im Netz erreichbar, dafür braucht es einen Schlüssel (Token) mit mindestens 16 Zeichen in der Datei .env}}"
   VYVY_PROFIL: "${VYVY_PROFIL:-}"
   VYVY_RAM_PRUEFUNG: "${VYVY_RAM_PRUEFUNG:-}"
+  VYVY_KERN: "${VYVY_KERN:-}"
+  VYVY_REPACK: "${VYVY_REPACK:-}"
 
 services:
   # sagt vor dem Start in einem Satz, was fehlt (docker compose logs pruefen), statt den Dienst in Neustarts hängen zu lassen
