@@ -188,7 +188,6 @@ def test_nach_dem_abbruch_ist_der_slot_frei_und_die_sitzung_nimmt_den_naechsten_
     time.sleep(0.6)
     rufe(url, f"/v1/auftrag/{doc['auftrag']}", "DELETE", kopf={KOPF: s})
     abfragen(url, s, doc["auftrag"])
-    m.lang_s = 0.0  # die frühere Frage steht im Verlauf der Sitzung und enthält das Stichwort der Attrappe
     t0 = time.time()
     code, neu, _ = auftrag(url, s, "Wie heißt die Hauptstadt von Frankreich?")
     assert code == 202
