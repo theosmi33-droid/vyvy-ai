@@ -65,6 +65,48 @@ def test_kennungen_nur_die_pruefziffer_und_fremde_laender_ohne_urteil():
             f("kennung", nummer=fremd)
 
 
+def test_zahlungserinnerung_aus_den_angaben_der_person():
+    t = f("zahlungserinnerung", nummer="RE-7", datum="2026-12-05", betrag="1.190", waehrung="EUR", faellig="2027-01-04", frist="2027-01-18")
+    assert t == ("Betreff: Zahlungserinnerung zur Rechnung RE-7 vom 05.12.2026\n\nGuten Tag [Name],\n\nfür unsere Rechnung RE-7 vom 05.12.2026 über 1.190,00 EUR, fällig am 04.01.2027, haben wir noch keinen Zahlungseingang gefunden.\n\n"
+                 "Bitte überweisen Sie den Betrag bis zum 18.01.2027. Falls Sie inzwischen bezahlt haben, ist diese Nachricht erledigt.\n\nFreundliche Grüße\n[Ihr Name]")
+    ohne = f("zahlungserinnerung", nummer="4711", datum="2026-12-05", betrag="50", waehrung="CHF", frist="2027-01-18")
+    assert "50,00 CHF" in ohne and "fällig" not in ohne and "Freundliche Grüsse" in ohne and "ß" not in ohne
+    assert not any(w in (t + ohne).lower() for w in ("mahn", "verzug", "zinsen", "inkasso", "gericht"))
+
+
+@pytest.mark.parametrize("felder", [{"nummer": ""}, {"frist": "2026-12-01"}, {"faellig": "2026-11-01"}, {"faellig": "2027-02-01"}, {"betrag": "0"}, {"betrag": "viel"}, {"nummer": "RE 7\nBcc: x"}, {"frist": ""}])
+def test_zahlungserinnerung_mit_unstimmigen_angaben_wird_abgelehnt(felder):
+    with pytest.raises(ValueError):
+        f("zahlungserinnerung", **{"nummer": "RE-7", "datum": "2026-12-05", "betrag": "1.190", "waehrung": "EUR", "frist": "2027-01-18", **felder})
+
+
+def test_rueckfrage_zu_einer_unstimmigen_rechnung_aus_den_pruefungen_der_karte():
+    t = f("rueckfrage", nummer="U-1", datum="2026-12-05", punkte="Steuer zu 19 %: angegeben sind 16,00 EUR\n\n  – IBAN: Prüfziffer stimmt nicht  \nSteuer zu 19 %: angegeben sind 16,00 EUR")
+    assert t == ("Betreff: Rückfrage zur Rechnung U-1 vom 05.12.2026\n\nGuten Tag [Name],\n\nbeim Prüfen Ihrer Rechnung U-1 vom 05.12.2026 sind uns diese Punkte aufgefallen:\n\n– Steuer zu 19 %: angegeben sind 16,00 EUR\n– IBAN: Prüfziffer stimmt nicht\n\n"
+                 "Bitte sehen Sie sich die Angaben an und schicken Sie uns, falls nötig, eine berichtigte Rechnung.\n\nFreundliche Grüße\n[Ihr Name]")
+    assert "ist uns dieser Punkt aufgefallen" in f("rueckfrage", nummer="U-1", datum="", punkte="Brutto fehlt") and "vom" not in f("rueckfrage", nummer="U-1", punkte="Brutto fehlt").splitlines()[0]
+    assert f("rueckfrage", nummer="U-1", punkte="Brutto fehlt", land="CH").endswith("Freundliche Grüsse\n[Ihr Name]")
+    for punkte in ("", " \n ", "x" * 301, "\n".join(f"Punkt {i}" for i in range(11))):
+        with pytest.raises(ValueError):
+            f("rueckfrage", nummer="U-1", datum="2026-12-05", punkte=punkte)
+
+
+def test_skonto_nennt_betrag_abzug_und_beide_fristen():
+    t = f("skonto", betrag="1.190", satz="2", datum="2026-12-05", tage="14", zieltage="30", waehrung="EUR")
+    assert t.splitlines()[:3] == ["Mit 2 % Skonto (23,80 EUR): 1.166,20 EUR bis Samstag, 19.12.2026 (KW 51/2026)", "Ohne Skonto: 1.190,00 EUR bis Montag, 04.01.2027 (KW 1/2027)", "Gerechnet ab dem 05.12.2026; dieser Tag zählt nicht mit."]
+    assert "Wochenende" in t and "Text zum Kopieren: Bei Zahlung bis zum 19.12.2026 gewähren wir 2 % Skonto (23,80 EUR), der Zahlbetrag ist dann 1.166,20 EUR. Ohne Abzug sind 1.190,00 EUR bis zum 04.01.2027 zu zahlen." in t
+    ohne = f("skonto", betrag="100", satz="3", datum="2026-12-01", tage="8", waehrung="CHF")
+    assert "97,00 CHF bis Mittwoch, 09.12.2026" in ohne and "Ohne Skonto: 100,00 CHF" in ohne and "Wochenende" not in ohne
+    for falsch in ({"tage": "0"}, {"tage": "14", "zieltage": "7"}, {"satz": "0"}, {"satz": "100"}, {"betrag": "0"}, {"tage": "x"}):
+        with pytest.raises(ValueError):
+            f("skonto", **{"betrag": "100", "satz": "2", "datum": "2026-12-01", "tage": "8", **falsch})
+
+
+def test_jede_aktion_hat_worte_fuer_den_verlauf():
+    for aktion in S.AKTIONEN:
+        assert S.als_frage({"aktion": aktion, "betrag": "1"}).endswith("(betrag: 1)")
+
+
 @pytest.mark.parametrize("doc", [{"aktion": "steuer", "betrag": "viel", "satz": "19", "richtung": "netto"}, {"aktion": "steuer", "betrag": "-5", "satz": "19", "richtung": "netto"}, {"aktion": "steuer", "betrag": "5", "satz": "190", "richtung": "netto"},
                                  {"aktion": "steuer", "betrag": "5", "satz": "19", "richtung": "links"}, {"aktion": "frist", "datum": "31.02.2026", "anzahl": "1", "einheit": "tage"}, {"aktion": "frist", "datum": "2026-12-22", "anzahl": "1,5", "einheit": "tage"},
                                  {"aktion": "frist", "datum": "2026-12-22", "anzahl": "99999", "einheit": "jahre"}, {"aktion": "loeschen"}, {}, {"aktion": ["steuer"]}, {"aktion": "steuer", "betrag": {"x": 1}, "satz": "19", "richtung": "netto"}])
@@ -184,7 +226,13 @@ def test_weichen_kopfsummen_einer_e_rechnung_von_den_positionen_ab_steht_beides_
 def test_die_oberflaeche_bietet_die_aktionen_mit_eigenen_feldern_an_und_fragt_schnell_nach():
     html = (ROOT / "vyvy_core" / "web" / "index.html").read_text(encoding="utf-8")
     assert "/v1/schnell" in html and "ohne KI" in html and 'type="date"' in html
-    for aktion in S.AKTIONEN:
+    for aktion in ("steuer", "prozent", "frist", "abstand", "kennung"):
         assert f'value="{aktion}"' in html, aktion
     assert "await pause(1500)" not in html
     assert "fieldset[hidden] { display: none; }" in html, "display: flex überschreibt sonst das Attribut hidden: alle Felder standen gleichzeitig da (im Browser gesehen)"
+
+
+@pytest.mark.parametrize("aktion", ["zahlungserinnerung", "rueckfrage", "skonto"])
+@pytest.mark.xfail(reason="Die Felder für diese Aktionen baut die Oberfläche (Strang 4a); danach diese Zeile löschen", strict=False)
+def test_die_oberflaeche_bietet_auch_die_neuen_aktionen_an(aktion):
+    assert f'value="{aktion}"' in (ROOT / "vyvy_core" / "web" / "index.html").read_text(encoding="utf-8")
