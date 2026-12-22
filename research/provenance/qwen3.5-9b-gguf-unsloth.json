@@ -2,7 +2,7 @@
  "schema": 1,
  "repo": "unsloth/Qwen3.5-9B-GGUF",
  "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
- "role": "official-quantised",
+ "role": "third-party-quantised",
  "license": "apache-2.0",
  "license_name": null,
  "base_model": [
@@ -224,6 +224,6 @@
  ],
  "last_modified": "2026-03-02T14:08:36.000Z",
  "recorded_on": "2026-12-08",
- "note": "GGUF-Dateien Dritter (unsloth) von Qwen3.5-9B; Herausforderer der Klasse Professional auf Grund der deutschen EuroEval-Bewertung (1,97 gegen 2,31)",
+ "note": "Community-GGUF-Quantisierung (Umwandler: unsloth) auf Basis des offiziellen Modells Qwen/Qwen3.5-9B (Apache-2.0); nicht vom Hersteller herausgegeben, signiert oder geprüft",
  "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
 }

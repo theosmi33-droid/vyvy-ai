@@ -19,9 +19,12 @@ The following third-party works are used under their own licenses and are not
 relicensed by it:
 
 - Qwen3.5-9B and Qwen3.5-4B (language models of the product), Copyright 2026
-  Alibaba Cloud, Apache License 2.0. The product uses quantised GGUF files made
-  from them; the weights are not part of this repository or of the service
-  image, they are downloaded separately and checked by size and SHA-256.
+  Alibaba Cloud, Apache License 2.0. The product uses community GGUF
+  quantisations of these official models, made by unsloth
+  (huggingface.co/unsloth, Apache License 2.0), not published, signed or
+  checked by the maker of the models. The weights are not part of this
+  repository or of the service image, they are downloaded separately at a fixed
+  revision and checked by size and SHA-256.
 - llama.cpp (ggml-org/llama.cpp, and the fork PrismML-Eng/llama.cpp for one
   profile; commits in research/sbom/vyvy-core.cdx.json), Copyright (c) 2023-2026
   The ggml authors, MIT License. The service image contains the built
