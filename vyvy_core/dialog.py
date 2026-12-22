@@ -147,7 +147,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
         assistant.user_turns = (assistant.user_turns + [utterance])[-6:]
     rechenlog = (a.trace.get("kern") or {}).get("rechenlog") if a.trace.get("tool") == "kern" else None  # the calculations of this answer: a correction of one figure repeats them (kern.rechenkorrektur)
     rechenlog = geltende_zuletzt(utterance, verlauf, rechenlog)
-    verlauf.extend([{"role": "user", "content": utterance}, {"role": "assistant", "content": a.text[:800], **({"rechenlog": rechenlog} if rechenlog else {})}])
+    verlauf.extend([{"role": "user", "content": utterance}, {"role": "assistant", "content": a.text, **({"rechenlog": rechenlog} if rechenlog else {})}])  # the whole answer: "Mach daraus eine Word-Datei" writes it; the solver itself gives the model only the first 800 characters
     a.trace["kern_versucht"] = versucht
     a.trace["modus"] = modus
     a.trace["weg_regel"] = regel

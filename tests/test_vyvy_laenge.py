@@ -143,8 +143,8 @@ def test_aus_einer_abgeschnittenen_antwort_entsteht_keine_datei(dienst, modell):
     assert code == 200 and doc["status"] == "answered" and doc["hinweise"] == [] and [x["name"] for x in doc["dateien"]] == dateien(d, s) != [], doc
 
 
-def test_eine_nur_zum_teil_gemerkte_antwort_wird_nicht_als_ganze_in_eine_datei_geschrieben(dienst, modell):
-    """Das Gespräch merkt sich je Antwort nur den Anfang; die Umwandlung schrieb ihn ohne ein Wort als ganzen Brief in die Datei."""
+def test_ein_langer_brief_kommt_auch_nachtraeglich_ganz_in_die_word_datei(dienst, modell):
+    """Das Gespräch merkte sich je Antwort nur 800 Zeichen; die Umwandlung schrieb diesen Anfang ohne ein Wort als ganzen Brief in die Datei. Das Modell liest von einer früheren Antwort weiter nur 800 Zeichen."""
     d, url = dienst
     s = sitzung(url)
     lang = GANZ.replace("\n\nMit", "".join(f"\n\nJeder Ordner trägt außen ein Schild, das den Inhalt nennt, und innen ein Blatt mit dem Stand {w}." for w in ("der Rechnungen", "der Verträge", "der Briefe", "der Angebote", "der Lieferscheine", "der Mahnungen", "der Belege", "der Quittungen")) + "\n\nMit")
@@ -152,8 +152,14 @@ def test_eine_nur_zum_teil_gemerkte_antwort_wird_nicht_als_ganze_in_eine_datei_g
     code, doc = frage(url, s, "antwort", BRIEF)
     assert code == 200 and doc["status"] == "answered" and "Mit freundlichen Grüßen" in doc["text"] and len(doc["text"]) > 800, doc
     code, doc = frage(url, s, "antwort", "Mach daraus bitte eine Word-Datei.")
-    unvollstaendig(code, doc)
-    assert doc["dateien"] == [] and dateien(d, s) == []
+    assert code == 200 and doc["status"] == "answered" and not doc["abgeschnitten"] and len(doc["dateien"]) == 1, doc
+    import docx
+
+    geschrieben = "\n".join(p.text for p in docx.Document(str(next(p for p in (d.daten / "dateien").rglob("*.docx")))).paragraphs)
+    assert "Stand der Mahnungen" in geschrieben and "Mit freundlichen Grüßen" in geschrieben, geschrieben[-200:]
+    modell.skript = [ganz("Gern, das geht auch am Freitag.")] * 3
+    frage(url, s, "antwort", "Passt der Termin auch am Freitag?")
+    assert max(len(m["content"]) for m in modell.bodies[-1]["messages"] if m["role"] == "assistant") <= 800
 
 
 # ---- Die Eingabe passt nicht in das Fenster des Modells ----
