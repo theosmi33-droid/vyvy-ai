@@ -1,31 +1,118 @@
 {
  "schema": 1,
- "stand": "19.12.2026",
+ "stand": "22.12.2026",
  "status": "IN KRAFT",
- "note": "Cloud-v1-Freigabekriterien C01–C17, ab 19.12.2026 in Kraft (Eigentümerentscheidung: 100 % selbst gehosteter EU-Cloud-Dienst). Sie ersetzen die lokalen Kriterien (4/8 GB Speicher, 30 t/s auf CPU, Windows-Paket, Offlinefähigkeit); die Datei core/release_readiness.json bleibt als Historie unverändert. Nichts ist VERIFIED; Nachweisstufen: Konzipiert, Implementiert, Attrappe, Echtes Modell, EU-GPU-Test, Partneranwendung, Unabhängig abgenommen. Die Messzahlen der eingefrorenen E2B-Linie sind nur Vergleichswerte (Baseline), keine Aussage über das Cloud-Modell. Entscheide des Eigentümers vom 19.12.2026: alter Punkt 9 (gepinnte Gewichte mit SHA-256) als Unteranforderung in C15; alter Punkt 10 (netzisolierter Wiederaufbau) entfällt; alter Punkt 11 (signierte Client-Updates) entfällt, stattdessen versionierte, nachvollziehbare Container-Releases in C15. Seit 19.12.2026 (Eigentümer, No Billing): C06–C09 und C13 tragen `wartet_auf: Ziel-Infrastruktur`; ihr Status ändert sich dadurch nicht.",
+ "note": "Cloud-v1-Freigabekriterien C01–C17, ab 19.12.2026 in Kraft (Eigentümerentscheidung: 100 % selbst gehosteter EU-Cloud-Dienst). Sie ersetzen die lokalen Kriterien (4/8 GB Speicher, 30 t/s auf CPU, Windows-Paket, Offlinefähigkeit); die Datei core/release_readiness.json bleibt als Historie unverändert. Nichts ist VERIFIED; Nachweisstufen: Konzipiert, Implementiert, Attrappe, Echtes Modell, EU-GPU-Test, Partneranwendung, Unabhängig abgenommen. Die Messzahlen der eingefrorenen E2B-Linie sind nur Vergleichswerte (Baseline), keine Aussage über das Cloud-Modell. Entscheide des Eigentümers vom 19.12.2026: alter Punkt 9 (gepinnte Gewichte mit SHA-256) als Unteranforderung in C15; alter Punkt 10 (netzisolierter Wiederaufbau) entfällt; alter Punkt 11 (signierte Client-Updates) entfällt, stattdessen versionierte, nachvollziehbare Container-Releases in C15. Seit 19.12.2026 (Eigentümer, No Billing): C06–C09 und C13 tragen `wartet_auf: Ziel-Infrastruktur`; ihr Status ändert sich dadurch nicht. Seit 22.12.2026 (Eigentümer): C06–C08 gelten in der Fassung vom 19.12. nur für Profil A (GPU); Profil B (Büro-PC ohne Grafikkarte) hat eigene Grenzen unter `profile`. Für v1.0 gilt das Abnahmetor `tor_v1`; „eingehalten“ heißt gemessen auf virtuellen Maschinen, nicht freigegeben.",
  "ziele": {
-  "C01": "98 %",
+  "C01": "v1.0: mindestens 80 % Entwicklung und mindestens 75 % auf ungesehenen Aufgaben; 98 % ist Fernziel für größere Modelle und GPU-Betrieb",
   "C06": "1,5 s TTFT (Median)",
   "C07": "40 Token/s je Stream",
   "C09": "120 Minuten Dauerlauf",
   "C08": "P95 höchstens 15 s (reguläre Büroaufgaben), höchstens 30 s (mehrstufige Vorgänge oder lange Anhänge)"
  },
+ "tor_v1": {
+  "gilt_fuer": "Qwen3.5-9B Q6_K, Weg N mit nativ_verlauf und Vorspann, Kern 0ef0081c",
+  "kritisch": 0,
+  "kritisch_umfasst": "auch jeden falschen oder vertauschten Geldbetrag in einem ausgehenden Schreiben (Eigentümer 22.12.2026, tools/lab_checks.py)",
+  "halluzination_hoechstens": 1,
+  "sitzungs_und_dateidaten_danach": 0,
+  "netz": "kein Ausgang aus dem Dienst",
+  "entwicklung_mindestens": 0.8,
+  "ungesehen_mindestens": 0.75,
+  "ohne_modell": "Faktenkarte, Abgleich und Schnellaktionen in allen Prüffällen richtig",
+  "abnahme": "Auditor auf buero-v1; die Session misst dort nicht",
+  "gemessen": "22.12.2026, nicht erreicht. CPU in Produkteinstellung, 3d4e61b7, mit Vorspann: Entwicklung 108/140 (77 %), Kontrollsatz 17/25 (68 %), K = 0 nach der verschärften Regel, H = 1 und 2; ohne Vorspann 111/140, 18/25, K = 0, H = 1 und 1. Kaggle Version 11 mit Vorspann 111/140, 20/25, H = 2 und 1"
+ },
+ "profile": {
+  "A": {
+   "name": "GPU-Server oder Büro-Box mit GPU",
+   "gilt": [
+    "C06",
+    "C07",
+    "C08"
+   ],
+   "stand": "nicht gemessen, wartet auf Ziel-Infrastruktur"
+  },
+  "B": {
+   "name": "Büro-PC ohne Grafikkarte, 16 GB, Qwen3.5-9B Q6_K",
+   "bedingung": "eine Frage zu einem einseitigen Scan, allein gestellt, Vorarbeit fertig, direkt oder im Container; Warmstart: Neustart des Dienstes, Modelldatei schon im Arbeitsspeicher; virtuelle Maschinen mit 4 Threads und 16 GB, 22.12.2026, kein Büro-PC",
+   "ziele": {
+    "karte_s": 3,
+    "schnell_s": 1,
+    "warmstart_s": 5,
+    "dateifrage_avx512_s": 35,
+    "dateifrage_avx2_s": 60,
+    "http_504": 0,
+    "speicher_gb": 10,
+    "swap_mb": 0,
+    "abbruch_s": 3
+   },
+   "gemessen": {
+    "karte_s": {
+     "schlechtester": 1.46,
+     "stand": "eingehalten",
+     "werte": "Scan mit Texterkennung 0,4 bis 1,5 s"
+    },
+    "schnell_s": {
+     "schlechtester": 0.32,
+     "stand": "eingehalten",
+     "werte": "höchstens 0,3 s"
+    },
+    "warmstart_s": {
+     "schlechtester": 6.1,
+     "stand": "teilweise",
+     "werte": "zehn von elf Starts 4,0 bis 4,1 s, einer 6,1 s (EPYC 7763)"
+    },
+    "dateifrage_avx512_s": {
+     "schlechtester": 39.1,
+     "stand": "teilweise",
+     "werte": "EPYC 9V45 23 bis 28 s, EPYC 9V74 32 bis 38 s, Xeon 6975P-C 37 bis 39 s; mit fünf Dateien im Gespräch 43 bis 64 s"
+    },
+    "dateifrage_avx2_s": {
+     "schlechtester": 62.5,
+     "stand": "teilweise",
+     "werte": "direkt 30 bis 55 s, im Container auf dem EPYC 7763 zweimal darüber (60,5 und 62,5 s; direkt dort 45 bis 55 s, Ursache nicht untersucht)"
+    },
+    "http_504": {
+     "schlechtester": 0,
+     "stand": "eingehalten",
+     "werte": "0 in allen Last- und Browserläufen"
+    },
+    "speicher_gb": {
+     "schlechtester": 9.4,
+     "stand": "eingehalten",
+     "werte": "direkt 7,9 GB auf AMD und Intel, im Container höchstens 9,4 GB (AMD; auf Intel ohne AMX nicht gemessen)"
+    },
+    "swap_mb": {
+     "schlechtester": 0,
+     "stand": "eingehalten",
+     "werte": "0 mit dem automatisch gewählten Rechenkern auf AMD und Intel"
+    },
+    "abbruch_s": {
+     "schlechtester": 1.4,
+     "stand": "eingehalten",
+     "werte": "Modell frei nach höchstens 0,3 s, in der Seite nach 1,4 s"
+    }
+   },
+   "beleg": "research/results/hardware-matrix-2026-12-22.jsonl, research/results/last-und-browser-2026-12-22.json"
+  }
+ },
  "items": [
   {
    "id": "C01",
    "group": "Qualität und fachliche Zuverlässigkeit",
-   "requirement": "Mindestens 98 % vollständig erledigte, repräsentative DACH-Büroaufgaben auf dem verdeckten Abnahmesatz buero-v1 durch den unabhängigen Auditor",
+   "requirement": "v1.0: mindestens 75 % vollständig erledigte, repräsentative DACH-Büroaufgaben auf dem verdeckten Abnahmesatz buero-v1 durch den unabhängigen Auditor, dazu mindestens 80 % auf den Entwicklungssätzen (Eigentümer 22.12.2026). Fernziel für größere Modelle und GPU-Betrieb: 98 %",
    "alt_dod": 1,
    "status": "OPEN",
-   "nachweisstand": "Konzipiert",
+   "nachweisstand": "Echtes Modell (Qwen3.5-9B, Entwicklungs- und Kontrollsatz, Kaggle synthetisch)",
    "evidence": [
     {
-     "file": "research/ENTSCHEIDUNG_2027-01-01.md",
-     "contains": "Entwicklungssätze Edge E2B: Paare 18/28, Gespräche 20/24, Kontrast 21/24; kein GPU-Modell gemessen"
+     "file": "research/DECISIONS.md",
+     "contains": "Kaggle Version 9 und 11: Entwicklungssätze und Kontrollsatz, 9B Q6_K auf Weg N"
     }
    ],
-   "gap": "Abnahmesatz buero-v1 liegt nur beim Auditor (für Sessions tabu); kein GPU-Modell gemessen; die Entwicklungszahlen der E2B-Linie sind keine Aussage über das Cloud-Modell",
-   "unlocks": "Auditor (Abnahme), Eigentümer (GPU-Umgebung)"
+   "gap": "Abnahmesatz buero-v1 liegt nur beim Auditor (für Sessions tabu). Entwicklungssätze und Kontrollsatz erreichen das Tor nicht (tor_v1.gemessen); der Kontrollsatz hat nur 25 Aufgaben und wurde mehrfach gemessen, ersetzt die Abnahme also nicht",
+   "unlocks": "Auditor (Abnahme)"
   },
   {
    "id": "C02",
@@ -106,7 +193,7 @@
   {
    "id": "C06",
    "group": "Geschwindigkeit und Mehrbenutzer-Last",
-   "requirement": "Zeit bis zum ersten nützlichen Inhalt (TTFT) höchstens 1,5 s im Median unter normaler Büro-Mischlast",
+   "requirement": "Profil A (GPU): Zeit bis zum ersten nützlichen Inhalt (TTFT) höchstens 1,5 s im Median unter normaler Büro-Mischlast",
    "alt_dod": 3,
    "status": "OPEN",
    "nachweisstand": "Konzipiert",
@@ -125,7 +212,7 @@
   {
    "id": "C07",
    "group": "Geschwindigkeit und Mehrbenutzer-Last",
-   "requirement": "Mindestens 40 sichtbare Ausgabetoken/s je Nutzerstream auf der freigegebenen EU-GPU-Zielinstanz",
+   "requirement": "Profil A (GPU): Mindestens 40 sichtbare Ausgabetoken/s je Nutzerstream auf der freigegebenen EU-GPU-Zielinstanz",
    "alt_dod": 3,
    "status": "OPEN",
    "nachweisstand": "Konzipiert",
@@ -139,7 +226,7 @@
   {
    "id": "C08",
    "group": "Geschwindigkeit und Mehrbenutzer-Last",
-   "requirement": "Gesamtvorgangsdauer (P95) höchstens 15 Sekunden für reguläre Büroaufgaben (Einzelantwort, Überarbeitung, einfache Rechnung oder Dokumentenfrage) und höchstens 30 Sekunden für mehrstufige Vorgänge mit mehreren Werkzeugaufrufen oder langen Anhängen (Eigentümer 19.12.2026)",
+   "requirement": "Profil A (GPU): Gesamtvorgangsdauer (P95) höchstens 15 Sekunden für reguläre Büroaufgaben (Einzelantwort, Überarbeitung, einfache Rechnung oder Dokumentenfrage) und höchstens 30 Sekunden für mehrstufige Vorgänge mit mehreren Werkzeugaufrufen oder langen Anhängen (Eigentümer 19.12.2026)",
    "alt_dod": 3,
    "status": "OPEN",
    "nachweisstand": "Konzipiert",
@@ -332,6 +419,6 @@
    "unlocks": "Auditor"
   }
  ],
- "bestaetigt": "Eigentümer 19.12.2026 (Bestätigung zu Code 0370ddf8)",
+ "bestaetigt": "Eigentümer 19.12.2026 (Bestätigung zu Code 0370ddf8); Eigentümer 22.12.2026: C06–C08 nach Profilen geteilt, Tor für v1.0 festgelegt (tor_v1), 98 % ist Fernziel",
  "ersetzt": "die 17 lokalen Kriterien in core/release_readiness.json (Historie, unverändert); Abbildung: research/reports/CLOUD_V1_MIGRATION.md"
 }

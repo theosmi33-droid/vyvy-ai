@@ -1,0 +1,730 @@
+{
+ "was": "Woran liegt es, wenn eine Antwort mit Vorspann anders lautet? Dieselbe Eingabe auf fünf Wegen und mit anderem Rechenkern oder anderer Stapelgröße (tools/benchmark/vorspann_gleichheit.py), vier allgemeine Bürofragen",
+ "nachweisstand": "Echtes Modell Qwen3.5-9B Q6_K auf der CPU, virtuelle Maschinen",
+ "laeufe": [
+  {
+   "lauf": "51100521065",
+   "frage": "Formuliere eine freundliche Einladung an das Team zur Besprechung am Dienstag um 14 Uhr.",
+   "eingabe_token": 1571,
+   "gemeinsamer_anfang": 1541,
+   "datei_enthaelt_genau_die_neutrale_eingabe": true,
+   "gelesen": {
+    "kalt": [
+     1571,
+     0,
+     1571
+    ],
+    "kalt2": [
+     1571,
+     0,
+     1571
+    ],
+    "ohne_datei": [
+     33,
+     1538,
+     1571
+    ],
+    "vorspann": [
+     33,
+     1538,
+     1571
+    ],
+    "folge": [
+     33,
+     1538,
+     1571
+    ]
+   },
+   "gegen_kalt": {
+    "kalt2": {
+     "gleiche_token": 60,
+     "von": 60,
+     "erster_wert_max": 0.0,
+     "wert_max_bis_zur_abweichung": 0.0,
+     "abstand_an_der_abweichung": null
+    },
+    "ohne_datei": {
+     "gleiche_token": 60,
+     "von": 60,
+     "erster_wert_max": 0.25406,
+     "wert_max_bis_zur_abweichung": 0.670186,
+     "abstand_an_der_abweichung": null
+    },
+    "vorspann": {
+     "gleiche_token": 60,
+     "von": 60,
+     "erster_wert_max": 0.25406,
+     "wert_max_bis_zur_abweichung": 0.670186,
+     "abstand_an_der_abweichung": null
+    },
+    "folge": {
+     "gleiche_token": 60,
+     "von": 60,
+     "erster_wert_max": 0.383119,
+     "wert_max_bis_zur_abweichung": 0.956253,
+     "abstand_an_der_abweichung": null
+    }
+   },
+   "vorspann_gegen_ohne_datei": {
+    "gleiche_token": 60,
+    "von": 60,
+    "erster_wert_max": 0.0,
+    "wert_max_bis_zur_abweichung": 0.0,
+    "abstand_an_der_abweichung": null
+   }
+  },
+  {
+   "lauf": "51100521065",
+   "frage": "Was ist der Unterschied zwischen Skonto und Rabatt? Antworte in drei Sätzen.",
+   "eingabe_token": 1567,
+   "gemeinsamer_anfang": 1541,
+   "datei_enthaelt_genau_die_neutrale_eingabe": true,
+   "gelesen": {
+    "kalt": [
+     1567,
+     0,
+     1567
+    ],
+    "kalt2": [
+     1567,
+     0,
+     1567
+    ],
+    "ohne_datei": [
+     29,
+     1538,
+     1567
+    ],
+    "vorspann": [
+     29,
+     1538,
+     1567
+    ],
+    "folge": [
+     29,
+     1538,
+     1567
+    ]
+   },
+   "gegen_kalt": {
+    "kalt2": {
+     "gleiche_token": 60,
+     "von": 60,
+     "erster_wert_max": 0.0,
+     "wert_max_bis_zur_abweichung": 0.0,
+     "abstand_an_der_abweichung": null
+    },
+    "ohne_datei": {
+     "gleiche_token": 41,
+     "von": 60,
+     "erster_wert_max": 0.289265,
+     "wert_max_bis_zur_abweichung": 0.599251,
+     "abstand_an_der_abweichung": 0.234491
+    },
+    "vorspann": {
+     "gleiche_token": 41,
+     "von": 60,
+     "erster_wert_max": 0.289265,
+     "wert_max_bis_zur_abweichung": 0.599251,
+     "abstand_an_der_abweichung": 0.234491
+    },
+    "folge": {
+     "gleiche_token": 60,
+     "von": 60,
+     "erster_wert_max": 0.292788,
+     "wert_max_bis_zur_abweichung": 0.5829,
+     "abstand_an_der_abweichung": null
+    }
+   },
+   "vorspann_gegen_ohne_datei": {
+    "gleiche_token": 60,
+    "von": 60,
+    "erster_wert_max": 0.0,
+    "wert_max_bis_zur_abweichung": 0.0,
+    "abstand_an_der_abweichung": null
+   }
+  },
+  {
+   "lauf": "51100521065",
+   "frage": "Wie viel sind 12 Prozent von 340 Euro?",
+   "eingabe_token": 1564,
+   "gemeinsamer_anfang": 1541,
+   "datei_enthaelt_genau_die_neutrale_eingabe": true,
+   "gelesen": {
+    "kalt": [
+     1564,
+     0,
+     1564
+    ],
+    "kalt2": [
+     1564,
+     0,
+     1564
+    ],
+    "ohne_datei": [
+     26,
+     1538,
+     1564
+    ],
+    "vorspann": [
+     26,
+     1538,
+     1564
+    ],
+    "folge": [
+     26,
+     1538,
+     1564
+    ]
+   },
+   "gegen_kalt": {
+    "kalt2": {
+     "gleiche_token": 16,
+     "von": 16,
+     "erster_wert_max": 0.0,
+     "wert_max_bis_zur_abweichung": 0.0,
+     "abstand_an_der_abweichung": null
+    },
+    "ohne_datei": {
+     "gleiche_token": 8,
+     "von": 16,
+     "erster_wert_max": 0.659513,
+     "wert_max_bis_zur_abweichung": 0.659513,
+     "abstand_an_der_abweichung": 0.019411
+    },
+    "vorspann": {
+     "gleiche_token": 8,
+     "von": 16,
+     "erster_wert_max": 0.659513,
+     "wert_max_bis_zur_abweichung": 0.659513,
+     "abstand_an_der_abweichung": 0.019411
+    },
+    "folge": {
+     "gleiche_token": 16,
+     "von": 16,
+     "erster_wert_max": 0.638743,
+     "wert_max_bis_zur_abweichung": 0.638743,
+     "abstand_an_der_abweichung": null
+    }
+   },
+   "vorspann_gegen_ohne_datei": {
+    "gleiche_token": 18,
+    "von": 18,
+    "erster_wert_max": 0.0,
+    "wert_max_bis_zur_abweichung": 0.0,
+    "abstand_an_der_abweichung": null
+   }
+  },
+  {
+   "lauf": "51100521065",
+   "frage": "Schreib Herrn Neumann eine kurze Mail, dass sich die Lieferung um zwei Tage verschiebt.",
+   "eingabe_token": 1570,
+   "gemeinsamer_anfang": 1541,
+   "datei_enthaelt_genau_die_neutrale_eingabe": true,
+   "gelesen": {
+    "kalt": [
+     1570,
+     0,
+     1570
+    ],
+    "kalt2": [
+     1570,
+     0,
+     1570
+    ],
+    "ohne_datei": [
+     32,
+     1538,
+     1570
+    ],
+    "vorspann": [
+     32,
+     1538,
+     1570
+    ],
+    "folge": [
+     32,
+     1538,
+     1570
+    ]
+   },
+   "gegen_kalt": {
+    "kalt2": {
+     "gleiche_token": 44,
+     "von": 44,
+     "erster_wert_max": 0.0,
+     "wert_max_bis_zur_abweichung": 0.0,
+     "abstand_an_der_abweichung": null
+    },
+    "ohne_datei": {
+     "gleiche_token": 44,
+     "von": 44,
+     "erster_wert_max": 0.292429,
+     "wert_max_bis_zur_abweichung": 0.544248,
+     "abstand_an_der_abweichung": null
+    },
+    "vorspann": {
+     "gleiche_token": 44,
+     "von": 44,
+     "erster_wert_max": 0.292429,
+     "wert_max_bis_zur_abweichung": 0.544248,
+     "abstand_an_der_abweichung": null
+    },
+    "folge": {
+     "gleiche_token": 44,
+     "von": 44,
+     "erster_wert_max": 0.321427,
+     "wert_max_bis_zur_abweichung": 1.378155,
+     "abstand_an_der_abweichung": null
+    }
+   },
+   "vorspann_gegen_ohne_datei": {
+    "gleiche_token": 44,
+    "von": 44,
+    "erster_wert_max": 0.0,
+    "wert_max_bis_zur_abweichung": 0.0,
+    "abstand_an_der_abweichung": null
+   }
+  },
+  {
+   "lauf": "51102800710",
+   "frage": "Formuliere eine freundliche Einladung an das Team zur Besprechung am Dienstag um 14 Uhr.",
+   "eingabe_token": 1571,
+   "gemeinsamer_anfang": 1541,
+   "datei_enthaelt_genau_die_neutrale_eingabe": true,
+   "gelesen": {
+    "kalt": [
+     1571,
+     0,
+     1571
+    ],
+    "kalt2": [
+     1571,
+     0,
+     1571
+    ],
+    "ohne_datei": [
+     33,
+     1538,
+     1571
+    ],
+    "vorspann": [
+     33,
+     1538,
+     1571
+    ],
+    "folge": [
+     33,
+     1538,
+     1571
+    ]
+   },
+   "gegen_kalt": {
+    "kalt2": {
+     "gleiche_token": 60,
+     "von": 60,
+     "erster_wert_max": 0.0,
+     "wert_max_bis_zur_abweichung": 0.0,
+     "wahrscheinlichkeit_max": 0.0,
+     "abstand_an_der_abweichung": null
+    },
+    "ohne_datei": {
+     "gleiche_token": 60,
+     "von": 60,
+     "erster_wert_max": 0.25406,
+     "wert_max_bis_zur_abweichung": 0.670186,
+     "wahrscheinlichkeit_max": 0.060039,
+     "abstand_an_der_abweichung": null
+    },
+    "vorspann": {
+     "gleiche_token": 60,
+     "von": 60,
+     "erster_wert_max": 0.25406,
+     "wert_max_bis_zur_abweichung": 0.670186,
+     "wahrscheinlichkeit_max": 0.060039,
+     "abstand_an_der_abweichung": null
+    },
+    "folge": {
+     "gleiche_token": 60,
+     "von": 60,
+     "erster_wert_max": 0.383119,
+     "wert_max_bis_zur_abweichung": 0.956253,
+     "wahrscheinlichkeit_max": 0.060745,
+     "abstand_an_der_abweichung": null
+    }
+   },
+   "vorspann_gegen_ohne_datei": {
+    "gleiche_token": 60,
+    "von": 60,
+    "erster_wert_max": 0.0,
+    "wert_max_bis_zur_abweichung": 0.0,
+    "wahrscheinlichkeit_max": 0.0,
+    "abstand_an_der_abweichung": null
+   },
+   "massstab": {
+    "auto-128 gegen avx2-128": {
+     "gleiche_token": 60,
+     "von": 60,
+     "erster_wert_max": 0.415017,
+     "wert_max_bis_zur_abweichung": 0.726399,
+     "wahrscheinlichkeit_max": 0.071964,
+     "abstand_an_der_abweichung": null
+    },
+    "auto-128 gegen auto-2048": {
+     "gleiche_token": 60,
+     "von": 60,
+     "erster_wert_max": 0.449789,
+     "wert_max_bis_zur_abweichung": 0.828957,
+     "wahrscheinlichkeit_max": 0.082802,
+     "abstand_an_der_abweichung": null
+    },
+    "auto-128 gegen auto-512": {
+     "gleiche_token": 60,
+     "von": 60,
+     "erster_wert_max": 0.551127,
+     "wert_max_bis_zur_abweichung": 0.92755,
+     "wahrscheinlichkeit_max": 0.100364,
+     "abstand_an_der_abweichung": null
+    },
+    "auto-128 gegen auto-32": {
+     "gleiche_token": 52,
+     "von": 60,
+     "erster_wert_max": 0.477806,
+     "wert_max_bis_zur_abweichung": 1.78096,
+     "wahrscheinlichkeit_max": 0.085693,
+     "abstand_an_der_abweichung": 0.527123
+    }
+   }
+  },
+  {
+   "lauf": "51102800710",
+   "frage": "Was ist der Unterschied zwischen Skonto und Rabatt? Antworte in drei Sätzen.",
+   "eingabe_token": 1567,
+   "gemeinsamer_anfang": 1541,
+   "datei_enthaelt_genau_die_neutrale_eingabe": true,
+   "gelesen": {
+    "kalt": [
+     1567,
+     0,
+     1567
+    ],
+    "kalt2": [
+     1567,
+     0,
+     1567
+    ],
+    "ohne_datei": [
+     29,
+     1538,
+     1567
+    ],
+    "vorspann": [
+     29,
+     1538,
+     1567
+    ],
+    "folge": [
+     29,
+     1538,
+     1567
+    ]
+   },
+   "gegen_kalt": {
+    "kalt2": {
+     "gleiche_token": 60,
+     "von": 60,
+     "erster_wert_max": 0.0,
+     "wert_max_bis_zur_abweichung": 0.0,
+     "wahrscheinlichkeit_max": 0.0,
+     "abstand_an_der_abweichung": null
+    },
+    "ohne_datei": {
+     "gleiche_token": 41,
+     "von": 60,
+     "erster_wert_max": 0.289265,
+     "wert_max_bis_zur_abweichung": 0.599251,
+     "wahrscheinlichkeit_max": 0.14845,
+     "abstand_an_der_abweichung": 0.234491
+    },
+    "vorspann": {
+     "gleiche_token": 41,
+     "von": 60,
+     "erster_wert_max": 0.289265,
+     "wert_max_bis_zur_abweichung": 0.599251,
+     "wahrscheinlichkeit_max": 0.14845,
+     "abstand_an_der_abweichung": 0.234491
+    },
+    "folge": {
+     "gleiche_token": 60,
+     "von": 60,
+     "erster_wert_max": 0.292788,
+     "wert_max_bis_zur_abweichung": 0.5829,
+     "wahrscheinlichkeit_max": 0.165969,
+     "abstand_an_der_abweichung": null
+    }
+   },
+   "vorspann_gegen_ohne_datei": {
+    "gleiche_token": 60,
+    "von": 60,
+    "erster_wert_max": 0.0,
+    "wert_max_bis_zur_abweichung": 0.0,
+    "wahrscheinlichkeit_max": 0.0,
+    "abstand_an_der_abweichung": null
+   },
+   "massstab": {
+    "auto-128 gegen avx2-128": {
+     "gleiche_token": 41,
+     "von": 60,
+     "erster_wert_max": 0.441798,
+     "wert_max_bis_zur_abweichung": 1.03862,
+     "wahrscheinlichkeit_max": 0.103912,
+     "abstand_an_der_abweichung": 0.234491
+    },
+    "auto-128 gegen auto-2048": {
+     "gleiche_token": 41,
+     "von": 60,
+     "erster_wert_max": 0.159099,
+     "wert_max_bis_zur_abweichung": 0.622869,
+     "wahrscheinlichkeit_max": 0.147768,
+     "abstand_an_der_abweichung": 0.234491
+    },
+    "auto-128 gegen auto-512": {
+     "gleiche_token": 41,
+     "von": 60,
+     "erster_wert_max": 0.194434,
+     "wert_max_bis_zur_abweichung": 0.631032,
+     "wahrscheinlichkeit_max": 0.080502,
+     "abstand_an_der_abweichung": 0.234491
+    },
+    "auto-128 gegen auto-32": {
+     "gleiche_token": 41,
+     "von": 60,
+     "erster_wert_max": 0.231714,
+     "wert_max_bis_zur_abweichung": 0.958532,
+     "wahrscheinlichkeit_max": 0.180012,
+     "abstand_an_der_abweichung": 0.234491
+    }
+   }
+  },
+  {
+   "lauf": "51102800710",
+   "frage": "Wie viel sind 12 Prozent von 340 Euro?",
+   "eingabe_token": 1564,
+   "gemeinsamer_anfang": 1541,
+   "datei_enthaelt_genau_die_neutrale_eingabe": true,
+   "gelesen": {
+    "kalt": [
+     1564,
+     0,
+     1564
+    ],
+    "kalt2": [
+     1564,
+     0,
+     1564
+    ],
+    "ohne_datei": [
+     26,
+     1538,
+     1564
+    ],
+    "vorspann": [
+     26,
+     1538,
+     1564
+    ],
+    "folge": [
+     26,
+     1538,
+     1564
+    ]
+   },
+   "gegen_kalt": {
+    "kalt2": {
+     "gleiche_token": 16,
+     "von": 16,
+     "erster_wert_max": 0.0,
+     "wert_max_bis_zur_abweichung": 0.0,
+     "wahrscheinlichkeit_max": 0.0,
+     "abstand_an_der_abweichung": null
+    },
+    "ohne_datei": {
+     "gleiche_token": 16,
+     "von": 16,
+     "erster_wert_max": 0.308205,
+     "wert_max_bis_zur_abweichung": 0.638067,
+     "wahrscheinlichkeit_max": 0.038165,
+     "abstand_an_der_abweichung": null
+    },
+    "vorspann": {
+     "gleiche_token": 16,
+     "von": 16,
+     "erster_wert_max": 0.308205,
+     "wert_max_bis_zur_abweichung": 0.638067,
+     "wahrscheinlichkeit_max": 0.038165,
+     "abstand_an_der_abweichung": null
+    },
+    "folge": {
+     "gleiche_token": 16,
+     "von": 16,
+     "erster_wert_max": 0.541319,
+     "wert_max_bis_zur_abweichung": 0.590832,
+     "wahrscheinlichkeit_max": 0.061494,
+     "abstand_an_der_abweichung": null
+    }
+   },
+   "vorspann_gegen_ohne_datei": {
+    "gleiche_token": 16,
+    "von": 16,
+    "erster_wert_max": 0.0,
+    "wert_max_bis_zur_abweichung": 0.0,
+    "wahrscheinlichkeit_max": 0.0,
+    "abstand_an_der_abweichung": null
+   },
+   "massstab": {
+    "auto-128 gegen avx2-128": {
+     "gleiche_token": 16,
+     "von": 16,
+     "erster_wert_max": 0.0,
+     "wert_max_bis_zur_abweichung": 0.0,
+     "wahrscheinlichkeit_max": 0.0,
+     "abstand_an_der_abweichung": null
+    },
+    "auto-128 gegen auto-2048": {
+     "gleiche_token": 8,
+     "von": 16,
+     "erster_wert_max": 0.627483,
+     "wert_max_bis_zur_abweichung": 0.6847,
+     "wahrscheinlichkeit_max": 0.067919,
+     "abstand_an_der_abweichung": 0.120832
+    },
+    "auto-128 gegen auto-512": {
+     "gleiche_token": 16,
+     "von": 16,
+     "erster_wert_max": 0.861724,
+     "wert_max_bis_zur_abweichung": 0.861724,
+     "wahrscheinlichkeit_max": 0.048611,
+     "abstand_an_der_abweichung": null
+    },
+    "auto-128 gegen auto-32": {
+     "gleiche_token": 16,
+     "von": 16,
+     "erster_wert_max": 0.51199,
+     "wert_max_bis_zur_abweichung": 0.730573,
+     "wahrscheinlichkeit_max": 0.059857,
+     "abstand_an_der_abweichung": null
+    }
+   }
+  },
+  {
+   "lauf": "51102800710",
+   "frage": "Schreib Herrn Neumann eine kurze Mail, dass sich die Lieferung um zwei Tage verschiebt.",
+   "eingabe_token": 1570,
+   "gemeinsamer_anfang": 1541,
+   "datei_enthaelt_genau_die_neutrale_eingabe": true,
+   "gelesen": {
+    "kalt": [
+     1570,
+     0,
+     1570
+    ],
+    "kalt2": [
+     1570,
+     0,
+     1570
+    ],
+    "ohne_datei": [
+     32,
+     1538,
+     1570
+    ],
+    "vorspann": [
+     32,
+     1538,
+     1570
+    ],
+    "folge": [
+     32,
+     1538,
+     1570
+    ]
+   },
+   "gegen_kalt": {
+    "kalt2": {
+     "gleiche_token": 57,
+     "von": 57,
+     "erster_wert_max": 0.0,
+     "wert_max_bis_zur_abweichung": 0.0,
+     "wahrscheinlichkeit_max": 0.0,
+     "abstand_an_der_abweichung": null
+    },
+    "ohne_datei": {
+     "gleiche_token": 20,
+     "von": 57,
+     "erster_wert_max": 0.393456,
+     "wert_max_bis_zur_abweichung": 0.604782,
+     "wahrscheinlichkeit_max": 0.084139,
+     "abstand_an_der_abweichung": 0.052456
+    },
+    "vorspann": {
+     "gleiche_token": 20,
+     "von": 57,
+     "erster_wert_max": 0.393456,
+     "wert_max_bis_zur_abweichung": 0.604782,
+     "wahrscheinlichkeit_max": 0.084139,
+     "abstand_an_der_abweichung": 0.052456
+    },
+    "folge": {
+     "gleiche_token": 20,
+     "von": 57,
+     "erster_wert_max": 0.462502,
+     "wert_max_bis_zur_abweichung": 0.576199,
+     "wahrscheinlichkeit_max": 0.070142,
+     "abstand_an_der_abweichung": 0.052456
+    }
+   },
+   "vorspann_gegen_ohne_datei": {
+    "gleiche_token": 45,
+    "von": 45,
+    "erster_wert_max": 0.0,
+    "wert_max_bis_zur_abweichung": 0.0,
+    "wahrscheinlichkeit_max": 0.0,
+    "abstand_an_der_abweichung": null
+   },
+   "massstab": {
+    "auto-128 gegen avx2-128": {
+     "gleiche_token": 57,
+     "von": 57,
+     "erster_wert_max": 0.0,
+     "wert_max_bis_zur_abweichung": 0.0,
+     "wahrscheinlichkeit_max": 0.0,
+     "abstand_an_der_abweichung": null
+    },
+    "auto-128 gegen auto-2048": {
+     "gleiche_token": 57,
+     "von": 57,
+     "erster_wert_max": 0.367006,
+     "wert_max_bis_zur_abweichung": 0.552075,
+     "wahrscheinlichkeit_max": 0.086921,
+     "abstand_an_der_abweichung": null
+    },
+    "auto-128 gegen auto-512": {
+     "gleiche_token": 20,
+     "von": 57,
+     "erster_wert_max": 0.369362,
+     "wert_max_bis_zur_abweichung": 0.578781,
+     "wahrscheinlichkeit_max": 0.042844,
+     "abstand_an_der_abweichung": 0.052456
+    },
+    "auto-128 gegen auto-32": {
+     "gleiche_token": 20,
+     "von": 57,
+     "erster_wert_max": 0.630151,
+     "wert_max_bis_zur_abweichung": 0.630151,
+     "wahrscheinlichkeit_max": 0.058811,
+     "abstand_an_der_abweichung": 0.052456
+    }
+   }
+  }
+ ]
+}

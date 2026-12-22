@@ -35,13 +35,13 @@ Deutschland, Österreich und Schweiz getrennt; nationale Unterschiede werden wed
 | Validierung gegen die Prüfwerkzeuge der KoSIT (Schema, Schematron) mit gültigen und ungültigen Dokumenten der Testsuite | offen | nicht begonnen; Testsuite und Prüfer (Apache-2.0) sind erreichbar, nichts wird automatisch installiert |
 | Angebote, Rechnungen, Mahnungen und Lieferscheine erzeugen | offen | kein Erzeugungsweg |
 
-### Österreich: 2 implementiert und getestet, 2 offen
+### Österreich: 2 implementiert und getestet, 1 teilweise, 1 offen
 
 | Punkt | Zustand | Beleg |
 |---|---|---|
 | Monatsnamen Jänner und Feber | implementiert und getestet | vyvy_core/tools.py (_MONTH), vyvy_core/cases_dach.py (D02), tests/test_vyvy_dach.py |
 | UID (ATU) formal prüfen | implementiert und getestet | vyvy_core/dach_ids.py, tests/test_dach_ids.py |
-| ebInterface lesen und validieren | offen | nicht begonnen; die Quelle austriapro/ebinterface-standards trägt keine erkennbare Lizenz (UNBELEGT): vor einer Übernahme von Daten zu klären |
+| ebInterface lesen und validieren | teilweise | Lesen: vyvy_core/einvoice.py, tests/test_vyvy_bueroweg_erechnung.py, tests/test_vyvy_rechnungsdetails.py (Fassungen 5.0 bis 6.1, für Faktenkarte und Abgleich auch 4.0 bis 4.3); keine Validierung gegen das Schema: die Quelle austriapro/ebinterface-standards trägt keine erkennbare Lizenz (UNBELEGT) |
 | Österreichische Rechnungs- und Verwaltungsanforderungen (e-Rechnung an den Bund) | offen | nicht begonnen |
 
 ### Schweiz: 2 teilweise, 2 implementiert und getestet, 2 offen

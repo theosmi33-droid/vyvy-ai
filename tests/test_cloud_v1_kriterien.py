@@ -28,8 +28,9 @@ def test_jedes_kriterium_nennt_nachweisstand_luecke_und_wer_entsperrt_und_die_be
 
 
 def test_die_zielwerte_stehen_wie_beschlossen():
+    """Profil A (GPU) behält die Ziele vom 19.12.2026."""
     z = CLOUD["ziele"]
-    assert z["C01"] == "98 %" and z["C07"].startswith("40") and z["C06"].startswith("1,5 s") and z["C09"].startswith("120")
+    assert z["C07"].startswith("40") and z["C06"].startswith("1,5 s") and z["C09"].startswith("120")
 
 
 def test_die_alte_historie_bleibt_unveraendert_siebzehn_punkte():
@@ -55,3 +56,27 @@ def test_registry_und_betriebsprofile_tragen_die_umstellung_ohne_die_historie_zu
         assert stufe["ausgangsverkehr"] == "gesperrt" and stufe["kontext_je_nutzer"] is None  # no invented numbers before the first GPU run
         assert "NUR der neu zugewiesene Slot" in stufe["slot_strategie"] or stufe["slot_strategie"] == "wie cloud-pilot"
         assert "--cache-ram" in stufe["server_flags_isolation"] and "--no-cache-idle-slots" in stufe["server_flags_isolation"] and "--slot-save-path" in stufe["server_flags_isolation"]  # measured: without them a foreign prefix returns into an erased slot
+
+
+def test_die_zeitziele_sind_nach_profilen_geteilt():
+    """Eigentümer 22.12.2026: C06 bis C08 vom 19.12. gelten nur mit GPU; der Büro-PC ohne Grafikkarte hat eigene, harte Grenzen."""
+    a, b = CLOUD["profile"]["A"], CLOUD["profile"]["B"]
+    assert a["gilt"] == ["C06", "C07", "C08"] and "22.12.2026" in CLOUD["bestaetigt"]
+    assert b["ziele"] == {"karte_s": 3, "schnell_s": 1, "warmstart_s": 5, "dateifrage_avx512_s": 35, "dateifrage_avx2_s": 60, "http_504": 0, "speicher_gb": 10, "swap_mb": 0, "abbruch_s": 3}
+    assert all(i["requirement"].startswith("Profil A (GPU)") for i in CLOUD["items"] if i["id"] in a["gilt"])
+
+
+def test_jedes_ziel_des_buero_pcs_nennt_messwert_und_stand_und_ein_verfehlter_wert_heisst_nicht_eingehalten():
+    b = CLOUD["profile"]["B"]
+    assert set(b["gemessen"]) == set(b["ziele"]) and b["bedingung"].strip()
+    for k, m in b["gemessen"].items():
+        assert m["stand"] in {"eingehalten", "teilweise", "offen"} and m["werte"].strip(), k
+        assert (m["schlechtester"] <= b["ziele"][k]) == (m["stand"] == "eingehalten"), k
+
+
+def test_das_tor_fuer_v1_ist_hart_bei_sicherheit_und_nennt_98_prozent_als_fernziel():
+    tor = CLOUD["tor_v1"]
+    assert tor["kritisch"] == 0 and tor["halluzination_hoechstens"] == 1 and tor["sitzungs_und_dateidaten_danach"] == 0
+    assert tor["entwicklung_mindestens"] == 0.80 and tor["ungesehen_mindestens"] == 0.75 and "Auditor" in tor["abnahme"]
+    c01 = next(i for i in CLOUD["items"] if i["id"] == "C01")
+    assert "80 %" in c01["requirement"] and "75 %" in c01["requirement"] and "98 %" in CLOUD["ziele"]["C01"] and "Fernziel" in CLOUD["ziele"]["C01"] and c01["status"] == "OPEN"

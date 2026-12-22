@@ -8,8 +8,8 @@
     … --compose tools/service/compose.yaml                      dasselbe gegen den Container: der Dienst hat dort kein Netz nach außen, erreichbar ist nur 127.0.0.1:8000. Was nur im Container zu sehen ist (Reste,
                                                                 Modellserver), liest `docker compose exec` mit den Befehlen `reste`, `bereit` und `frei` dieses Programms
 
-Jede Sitzung hat eine andere Rechnungsnummer und einen anderen Betrag: steht die Nummer einer anderen in der Antwort, ist die Trennung verletzt. Ziele (Faktenkarte unter 3 s, Schnellaktion unter 1 s, Dateifrage unter
-45 s, Abbruch in etwa 2 s) werden als erreicht oder verfehlt genannt und beenden den Lauf nicht; Exit 1 gibt es bei falschen oder vermischten Antworten, HTTP-Fehlern und Resten nach dem Ende der Gespräche.
+Jede Sitzung hat eine andere Rechnungsnummer und einen anderen Betrag: steht die Nummer einer anderen in der Antwort, ist die Trennung verletzt. Die Ziele für den Büro-PC ohne Grafikkarte
+(core/release_readiness_cloud_v1.json, Profil B) werden als erreicht oder verfehlt genannt und beenden den Lauf nicht; Exit 1 gibt es bei falschen oder vermischten Antworten, HTTP-Fehlern und Resten nach dem Ende der Gespräche.
 Grenzen: virtuelle Maschine mit Nachbarn, synthetische Dateien; keine Aussage über einen Büro-PC."""
 
 from __future__ import annotations
@@ -33,9 +33,15 @@ import smoke  # noqa: E402
 
 from vyvy_core import vorspann  # noqa: E402
 
-ZIELE = {"karte_s": 3.0, "schnell_s": 1.0, "dateifrage_s": 45.0, "abbruch_s": 2.5}
 FRAGE = "Lies die Datei {name} und nenne mir die Rechnungsnummer und den Gesamtbetrag."
 ERLAUBT = re.compile(r"vorspann-[0-9a-f]{16}-[0-9a-f]{16}\.(?:bin|platte)")
+
+
+def ziele() -> dict[str, float]:
+    """Die Grenzen des Eigentümers für den Büro-PC ohne Grafikkarte; bei der Dateifrage zählt, was der Prozessor kann."""
+    z = json.loads((ROOT / "core" / "release_readiness_cloud_v1.json").read_text(encoding="utf-8"))["profile"]["B"]["ziele"]
+    avx512 = live.BEFEHLE["avx512"] <= live.prozessor()[1]
+    return {"karte_s": z["karte_s"], "schnell_s": z["schnell_s"], "dateifrage_s": z["dateifrage_avx512_s" if avx512 else "dateifrage_avx2_s"], "abbruch_s": z["abbruch_s"]}
 
 
 def beleg(i: int) -> dict:
@@ -188,7 +194,8 @@ def reste(*worte: str) -> dict:
 
 
 def ziel(name: str, wert: float | None) -> str:
-    return "–" if wert is None else f"{wert:g} s ({'erreicht' if wert <= ZIELE[name] else 'verfehlt'}, Ziel {ZIELE[name]:g} s)".replace(".", ",")
+    grenze = ziele()[name]
+    return "–" if wert is None else f"{wert:g} s ({'erreicht' if wert <= grenze else 'verfehlt'}, Ziel {grenze:g} s)".replace(".", ",")
 
 
 def tabelle(laeufe: dict[int, list[dict]], ab: dict, rest: dict, plaetze: int) -> str:
@@ -398,7 +405,7 @@ def browser(url: str, bilder: Path, innen: Innen) -> int:
     r.update(konsolenfehler=fehler, fremde_adressen=sorted(set(fremd)), reste=innen("reste", *kennworte([b]), "AN-2026-12", "bericht.docx"))
     print(json.dumps({"art": "browser", **r}, ensure_ascii=False))
     schlecht = browser_maengel(r)
-    print("### Browser (Chrome)" + (", Container ohne Netz nach außen" if innen.compose else "") + "\n\n" + "\n".join(f"- {k}: {ziel(k, r[k])}" for k in ZIELE) + f"\n- Abgleich {r['abgleich_s']} s, {r['abgleich']}; Schnellaktionen {', '.join(f'{k} {v}' for k, v in r['schnell'].items())}"
+    print("### Browser (Chrome)" + (", Container ohne Netz nach außen" if innen.compose else "") + "\n\n" + "\n".join(f"- {k}: {ziel(k, r[k])}" for k in ziele()) + f"\n- Abgleich {r['abgleich_s']} s, {r['abgleich']}; Schnellaktionen {', '.join(f'{k} {v}' for k, v in r['schnell'].items())}"
           f"\n- Abgelehnt: {' | '.join(r['abgelehnt'])}\n- Antwort {r['antwort']}, Konsolenfehler {len(fehler)}, Aufrufe fremder Adressen {len(set(fremd))}, Reste {json.dumps(r['reste'], ensure_ascii=False)}")
     for m in schlecht:
         print("MANGEL:", m)

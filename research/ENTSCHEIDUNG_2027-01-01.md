@@ -14,7 +14,7 @@ Welches der zwei Profile ist für den eigenen Windows-Gebrauch und für das Bür
 - Harte Modellgrenze: auch mit richtiger Absicht, Quelle und Fakten (D0) scheitern 13A, 14B, 05B, c8c **[G]**; Antworten bleiben in diesen Aufgaben vom Modell abhängig.
 - Speicher 3816 von 4000 MB, Reserve 184 MB **[G]** (Lauf 49672025267); Decode 13,9 t/s im Median auf der 2-Kern-VM **[G]**; Obergrenze nach Speicherbandbreite 29,5 t/s (100 %), 20,7 t/s (70 %) bei 41,6 GB/s **[R]**. Die 30 t/s sind auf einem i5-8500 damit knapp bis nicht erreichbar **[E]**.
 
-## 3. Professional (Büro, Ersatz für Schatten-KI) – Kandidaten auf derselben Suite
+## 3. Professional (Büro, Ersatz für private KI-Dienste) – Kandidaten auf derselben Suite
 | | E2B (Basis) | E4B (Professional-Hauptweg) | Qwen3.5-4B (Rückfall) |
 |---|---|---|---|
 | Datei | 2,43 GB **[G]** | 4,05 GB **[G]** | 3,53 GB (Q6_K) **[G]** |

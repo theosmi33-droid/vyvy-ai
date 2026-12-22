@@ -1,4 +1,4 @@
-"""Aufgabensatz „alltag“: zusammenhängende Aufträge einer Person über mehrere Runden, mit Unterlagen, Dateien und Folgefragen (Anlass: Auftrag des Nutzers vom 17.12.2026, Shadow-AI-Ersatzquote).
+"""Aufgabensatz „alltag“: zusammenhängende Aufträge einer Person über mehrere Runden, mit Unterlagen, Dateien und Folgefragen (Anlass: Auftrag des Nutzers vom 17.12.2026, Ersatzquote gegenüber fremden KI-Diensten).
 
 Gemessen wird nicht, ob eine einzelne Antwort richtig ist, sondern ob die Person den Auftrag fertig in der Hand hat, ohne eine andere KI zur Korrektur oder Fertigstellung zu brauchen: je Szenario müssen alle
 Runden bestehen (Inhalt, Zahlen, Datei, Form, keine Ablehnung, keine erfundene Zahl) und jede Runde in höchstens 60 Sekunden antworten. Die automatische Prüfung ist die untere Schranke; die Antworten werden

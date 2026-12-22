@@ -24,15 +24,22 @@ def test_jede_sitzung_hat_andere_werte_und_fremde_fallen_auf():
     assert L.urteil(gut + f" (nicht {alle[0]['nummer']})", alle[1], alle[:1]) == "vermischt"
 
 
-def test_reste_falsche_antworten_und_http_fehler_sind_maengel_langsamkeit_nicht():
+def test_reste_falsche_antworten_und_http_fehler_sind_maengel_langsamkeit_nicht(monkeypatch):
     r = {"sitzung": 1, "antwort": "richtig", "schnell": "richtig", "http": [200, 202], "dateifrage_s": 400.0, "karte_s": 9.0, "schnell_s": 0.1, "gewartet_s": 0.0}
     ab, rest = {"http": 200, "lief": True, "abbruch_s": 9.9}, {"sitzungsordner": 0, "dateien": 0, "fremde_slot_dateien": 0}
     assert L.maengel({1: [r]}, ab, rest) == []
+    monkeypatch.setattr(L.live, "prozessor", lambda: ("AMD", set()))
     t = L.tabelle({1: [r]}, ab, rest, 2)
-    assert "400 s (verfehlt, Ziel 45 s)" in t and "0,1 s (erreicht, Ziel 1 s)" in t and "9,9 s (verfehlt" in t
+    assert "400 s (verfehlt, Ziel 60 s)" in t and "0,1 s (erreicht, Ziel 1 s)" in t and "9,9 s (verfehlt" in t
     for stoerung in ({"antwort": "vermischt"}, {"http": [200, 202, 504]}, {"fehler": "TimeoutError"}, {"schnell": "falsch"}):
         assert L.maengel({1: [{**r, **stoerung}]}, ab, rest), stoerung
     assert L.maengel({1: [r]}, ab, {**rest, "dateien": 1}) and L.maengel({1: [r]}, ab, {**rest, "vorspann_ok": False}) and L.maengel({1: [r]}, {**ab, "http": 404}, rest)
+
+
+def test_die_ziele_kommen_aus_den_kriterien_und_die_dateifrage_richtet_sich_nach_dem_prozessor(monkeypatch):
+    for befehle, soll in ((set(), 60), (L.live.BEFEHLE["avx2"], 60), (L.live.BEFEHLE["avx512"], 35), (L.live.BEFEHLE["amx"], 35)):
+        monkeypatch.setattr(L.live, "prozessor", lambda b=befehle: ("CPU", b))
+        assert L.ziele() == {"karte_s": 3, "schnell_s": 1, "dateifrage_s": soll, "abbruch_s": 3}
 
 
 class Modell:

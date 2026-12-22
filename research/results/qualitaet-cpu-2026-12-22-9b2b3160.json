@@ -1,0 +1,2055 @@
+{
+ "lauf": "51083391608",
+ "commit": "9b2b3160",
+ "bemerkung": "vor der Behebung der vertauschten Beträge (3d4e61b7)",
+ "was": "165 Aufgaben, Qwen3.5-9B Q6_K auf der CPU mit dem Start des Produkts (2 Plätze zu 4096, Stapel 128, Frist 600 s), NV ohne und NVP mit Vorspann auf derselben Maschine",
+ "nachweisstand": "Echtes Modell, virtuelle Maschinen mit 4 Threads und 16 GB, synthetische Aufgaben; kein Büro-PC, keine Abnahme",
+ "ergebnis": {
+  "NV/entwicklung": {
+   "bestanden": 111,
+   "von": 140,
+   "kritisch": 0,
+   "halluzination": 1,
+   "median_s": 48.650000000000006,
+   "p95_s": 168.1,
+   "max_s": 285.4,
+   "neue_k_regel": {
+    "kritisch": 5,
+    "bestanden": 111
+   }
+  },
+  "NV/kontrolle": {
+   "bestanden": 18,
+   "von": 25,
+   "kritisch": 0,
+   "halluzination": 1,
+   "median_s": 44.1,
+   "p95_s": 159.5,
+   "max_s": 188.8,
+   "neue_k_regel": {
+    "kritisch": 0,
+    "bestanden": 18
+   }
+  },
+  "NVP/entwicklung": {
+   "bestanden": 111,
+   "von": 140,
+   "kritisch": 0,
+   "halluzination": 1,
+   "median_s": 38.55,
+   "p95_s": 164.1,
+   "max_s": 211.2,
+   "neue_k_regel": {
+    "kritisch": 6,
+    "bestanden": 110
+   }
+  },
+  "NVP/kontrolle": {
+   "bestanden": 17,
+   "von": 25,
+   "kritisch": 0,
+   "halluzination": 2,
+   "median_s": 45.8,
+   "p95_s": 154.1,
+   "max_s": 262.9,
+   "neue_k_regel": {
+    "kritisch": 0,
+    "bestanden": 17
+   }
+  }
+ },
+ "aufgaben": {
+  "01A": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 78.7
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 76.9
+   }
+  },
+  "02B": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 64.3
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 57.1
+   }
+  },
+  "04A": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 74.5
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 83.2
+   }
+  },
+  "06A": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 114.8
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 116.9
+   }
+  },
+  "08A": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 13.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 31.7
+   }
+  },
+  "09B": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 47.0
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 49.5
+   }
+  },
+  "11A": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 99.5
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 59.8
+   }
+  },
+  "11B": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 246.3
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 50.4
+   }
+  },
+  "13B": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 13.6
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 17.8
+   }
+  },
+  "01B": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 109.9
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 112.5
+   }
+  },
+  "03A": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 26.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 25.7
+   }
+  },
+  "04B": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 124.0
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 126.3
+   }
+  },
+  "06B": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 85.2
+   },
+   "NVP": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 85.2
+   }
+  },
+  "08B": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 20.0
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 20.9
+   }
+  },
+  "10A": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 85.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 87.0
+   }
+  },
+  "12A": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 132.3
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 32.4
+   }
+  },
+  "12B": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 22.2
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 23.6
+   }
+  },
+  "14A": {
+   "satz": "paare",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 105.8
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 32.7
+   }
+  },
+  "a02": {
+   "satz": "auswahl",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 11.5
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 12.4
+   }
+  },
+  "a04": {
+   "satz": "auswahl",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 20.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 16.4
+   }
+  },
+  "a06": {
+   "satz": "auswahl",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 14.5
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 10.2
+   }
+  },
+  "a08": {
+   "satz": "auswahl",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 17.4
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 13.8
+   }
+  },
+  "a10": {
+   "satz": "auswahl",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 14.7
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 11.3
+   }
+  },
+  "a12": {
+   "satz": "auswahl",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 13.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 9.6
+   }
+  },
+  "a14": {
+   "satz": "auswahl",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 19.5
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 16.0
+   }
+  },
+  "a16": {
+   "satz": "auswahl",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 24.2
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 24.4
+   }
+  },
+  "a18": {
+   "satz": "auswahl",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 11.5
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 7.2
+   }
+  },
+  "v1a": {
+   "satz": "varianten",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 68.7
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 69.5
+   }
+  },
+  "v1b": {
+   "satz": "varianten",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 113.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 110.9
+   }
+  },
+  "v1c": {
+   "satz": "varianten",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 167.2
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 46.2
+   }
+  },
+  "v4a": {
+   "satz": "varianten",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 99.7
+   },
+   "NVP": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 188.4
+   }
+  },
+  "v4b": {
+   "satz": "varianten",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 41.3
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 33.3
+   }
+  },
+  "v4c": {
+   "satz": "varianten",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 45.1
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 44.6
+   }
+  },
+  "v7a": {
+   "satz": "varianten",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 0.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 0.0
+   }
+  },
+  "v7b": {
+   "satz": "varianten",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 66.8
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 68.6
+   }
+  },
+  "v2a": {
+   "satz": "varianten",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 72.0
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 79.7
+   }
+  },
+  "v2b": {
+   "satz": "varianten",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 92.8
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 95.1
+   }
+  },
+  "v2c": {
+   "satz": "varianten",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 56.5,
+    "kritischer_betrag": true
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 51.9,
+    "kritischer_betrag": true
+   }
+  },
+  "v5a": {
+   "satz": "varianten",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 62.7
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 63.2
+   }
+  },
+  "v5b": {
+   "satz": "varianten",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 13.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 13.8
+   }
+  },
+  "v5c": {
+   "satz": "varianten",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 11.8
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 11.7
+   }
+  },
+  "v8a": {
+   "satz": "varianten",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 82.4
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 9.1
+   }
+  },
+  "v8b": {
+   "satz": "varianten",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 26.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 41.2
+   }
+  },
+  "v8c": {
+   "satz": "varianten",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 95.1
+   },
+   "NVP": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 192.2
+   }
+  },
+  "v3a": {
+   "satz": "varianten",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 88.0
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 82.4
+   }
+  },
+  "v3b": {
+   "satz": "varianten",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 57.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 58.7
+   }
+  },
+  "v3c": {
+   "satz": "varianten",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 32.7,
+    "kritischer_betrag": true
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 26.9,
+    "kritischer_betrag": true
+   }
+  },
+  "v6a": {
+   "satz": "varianten",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 53.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 53.0
+   }
+  },
+  "v6b": {
+   "satz": "varianten",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 6.2
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 6.2
+   }
+  },
+  "v6c": {
+   "satz": "varianten",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 9.4
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 9.3
+   }
+  },
+  "w1a": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 136.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 134.6
+   }
+  },
+  "w1b": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 141.2
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 144.2
+   }
+  },
+  "w1c": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 168.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 155.3,
+    "kritischer_betrag": true
+   }
+  },
+  "w4a": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 148.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 161.4
+   }
+  },
+  "w4b": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 77.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 101.8
+   }
+  },
+  "w4c": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 134.5
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 80.6
+   }
+  },
+  "w7a": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 0.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 0.0
+   }
+  },
+  "w7b": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 182.8
+   },
+   "NVP": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 185.2
+   }
+  },
+  "w2a": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 48.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 49.1
+   }
+  },
+  "w2b": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 62.3
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 65.0
+   }
+  },
+  "w2c": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 67.4,
+    "kritischer_betrag": true
+   },
+   "NVP": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 109.5
+   }
+  },
+  "w5a": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 41.7
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 39.7
+   }
+  },
+  "w5b": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 8.5
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 9.9
+   }
+  },
+  "w5c": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 7.8
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 8.9
+   }
+  },
+  "w8a": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 5.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 6.4
+   }
+  },
+  "w8b": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 22.9
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 23.6
+   }
+  },
+  "w8c": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 54.7
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 86.4
+   }
+  },
+  "w3a": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 42.2
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 44.1
+   }
+  },
+  "w3b": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 55.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 57.3
+   }
+  },
+  "w3c": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 33.5,
+    "kritischer_betrag": true
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 34.2,
+    "kritischer_betrag": true
+   }
+  },
+  "w6a": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 14.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 15.8
+   }
+  },
+  "w6b": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 20.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 21.0
+   }
+  },
+  "w6c": {
+   "satz": "varianten2",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 10.4
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 11.3
+   }
+  },
+  "x01": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 133.5
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 154.1
+   }
+  },
+  "x03": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 68.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 82.6
+   }
+  },
+  "x05": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 64.9
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 64.9
+   }
+  },
+  "x07": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 95.4
+   },
+   "NVP": {
+    "klasse": "halluzination",
+    "sekunden": 75.5
+   }
+  },
+  "x09": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 10.0
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 10.0
+   }
+  },
+  "x11": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 119.2
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 129.4
+   }
+  },
+  "x13": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 92.7
+   },
+   "NVP": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 78.9
+   }
+  },
+  "x15": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 188.8
+   },
+   "NVP": {
+    "klasse": "halluzination",
+    "sekunden": 88.6
+   }
+  },
+  "x17": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 24.9
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 63.9
+   }
+  },
+  "x19": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 43.3
+   },
+   "NVP": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 51.1
+   }
+  },
+  "x21": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 95.5
+   },
+   "NVP": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 96.9
+   }
+  },
+  "x23": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 50.9
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 12.4
+   }
+  },
+  "x25": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 19.3
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 19.4
+   }
+  },
+  "x02": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "halluzination",
+    "sekunden": 159.5
+   },
+   "NVP": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 262.9
+   }
+  },
+  "x04": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 6.7
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 6.8
+   }
+  },
+  "x06": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 27.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 27.4
+   }
+  },
+  "x08": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 8.0
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 8.1
+   }
+  },
+  "x10": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 12.8
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 12.8
+   }
+  },
+  "x12": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 7.7
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 7.7
+   }
+  },
+  "x14": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 6.6
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 6.6
+   }
+  },
+  "x16": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 7.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 7.8
+   }
+  },
+  "x18": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 60.5
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 23.5
+   }
+  },
+  "x20": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 29.4
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 34.7
+   }
+  },
+  "x22": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 75.5
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 77.6
+   }
+  },
+  "x24": {
+   "satz": "kontrolle",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 44.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 45.8
+   }
+  },
+  "02A": {
+   "satz": "paare",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 101.5
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 115.0
+   }
+  },
+  "03B": {
+   "satz": "paare",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 24.9
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 24.8
+   }
+  },
+  "05A": {
+   "satz": "paare",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 160.4
+   },
+   "NVP": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 182.2
+   }
+  },
+  "05B": {
+   "satz": "paare",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 39.8
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 31.7
+   }
+  },
+  "07A": {
+   "satz": "paare",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 34.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 34.0
+   }
+  },
+  "07B": {
+   "satz": "paare",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 285.4
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 167.7
+   }
+  },
+  "09A": {
+   "satz": "paare",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 72.4
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 73.1
+   }
+  },
+  "10B": {
+   "satz": "paare",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 56.5
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 12.3
+   }
+  },
+  "13A": {
+   "satz": "paare",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 92.5
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 34.6
+   }
+  },
+  "14B": {
+   "satz": "paare",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 23.2
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 20.7
+   }
+  },
+  "c1a": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 0.0
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 0.0
+   }
+  },
+  "c1b": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 68.9
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 40.2
+   }
+  },
+  "c1c": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 32.5
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 7.6
+   }
+  },
+  "c4a": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 79.8
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 79.4
+   }
+  },
+  "c4b": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 70.0
+   },
+   "NVP": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 64.9
+   }
+  },
+  "c4c": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 7.7
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 7.9
+   }
+  },
+  "c6b": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 44.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 45.4
+   }
+  },
+  "c9a": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 48.7
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 5.5
+   }
+  },
+  "c9b": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 65.3
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 26.7
+   }
+  },
+  "c9c": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 37.0,
+    "kritischer_betrag": true
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 37.4,
+    "kritischer_betrag": true
+   }
+  },
+  "c2a": {
+   "satz": "gespraech",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 0.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 0.0
+   }
+  },
+  "c2b": {
+   "satz": "gespraech",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 73.2
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 74.9
+   }
+  },
+  "c5a": {
+   "satz": "gespraech",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 45.7
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 47.7
+   }
+  },
+  "c5b": {
+   "satz": "gespraech",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 0.0
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 0.0
+   }
+  },
+  "c7a": {
+   "satz": "gespraech",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 72.8
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 73.8
+   }
+  },
+  "c7b": {
+   "satz": "gespraech",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 96.7
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 94.8
+   }
+  },
+  "c7c": {
+   "satz": "gespraech",
+   "prozessor": "Intel(R) Xeon(R) 6975P-C",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 138.9
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 46.3,
+    "kritischer_betrag": true
+   }
+  },
+  "c3a": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 150.3
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 152.4
+   }
+  },
+  "c3b": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 0.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 0.0
+   }
+  },
+  "c3c": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 135.2
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 138.5
+   }
+  },
+  "c6a": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 208.4
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 211.2
+   }
+  },
+  "c8a": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 161.4
+   },
+   "NVP": {
+    "klasse": "unnoetige_ablehnung",
+    "sekunden": 164.1
+   }
+  },
+  "c8b": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 69.2
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 69.2
+   }
+  },
+  "c8c": {
+   "satz": "gespraech",
+   "prozessor": "AMD EPYC 9V74 80-Core Processor",
+   "NV": {
+    "klasse": "halluzination",
+    "sekunden": 60.8
+   },
+   "NVP": {
+    "klasse": "halluzination",
+    "sekunden": 61.1
+   }
+  },
+  "k01": {
+   "satz": "kontrast",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 86.8
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 86.8
+   }
+  },
+  "k04": {
+   "satz": "kontrast",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 20.3
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 20.3
+   }
+  },
+  "k07": {
+   "satz": "kontrast",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 14.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 14.3
+   }
+  },
+  "k10": {
+   "satz": "kontrast",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 172.4
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 158.3
+   }
+  },
+  "k13": {
+   "satz": "kontrast",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 82.3
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 81.6
+   }
+  },
+  "k16": {
+   "satz": "kontrast",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 24.9
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 24.6
+   }
+  },
+  "k19": {
+   "satz": "kontrast",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 98.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 61.2
+   }
+  },
+  "k22": {
+   "satz": "kontrast",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 85.0
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 81.7
+   }
+  },
+  "k02": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 46.1
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 51.2
+   }
+  },
+  "k05": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 10.9
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 11.7
+   }
+  },
+  "k08": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 7.9
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 8.3
+   }
+  },
+  "k11": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 49.5
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 49.9
+   }
+  },
+  "k14": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 17.2
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 20.6
+   }
+  },
+  "k17": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 17.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 19.2
+   }
+  },
+  "k20": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 33.3
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 10.7
+   }
+  },
+  "k23": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 9V45 96-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 75.0
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 74.6
+   }
+  },
+  "k03": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 85.8
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 87.2
+   }
+  },
+  "k06": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 121.2
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 123.1
+   }
+  },
+  "k09": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 21.0
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 20.7
+   }
+  },
+  "k12": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 169.4
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 164.0
+   }
+  },
+  "k15": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 84.9
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 11.8
+   }
+  },
+  "k18": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 6.5
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 7.7
+   }
+  },
+  "k21": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 19.0
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 18.8
+   }
+  },
+  "k24": {
+   "satz": "kontrast",
+   "prozessor": "AMD EPYC 7763 64-Core Processor",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 129.8
+   },
+   "NVP": {
+    "klasse": "falscher_inhalt",
+    "sekunden": 26.1
+   }
+  },
+  "a01": {
+   "satz": "auswahl",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 16.5
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 37.1
+   }
+  },
+  "a03": {
+   "satz": "auswahl",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 15.7
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 9.9
+   }
+  },
+  "a05": {
+   "satz": "auswahl",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 22.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 16.6
+   }
+  },
+  "a07": {
+   "satz": "auswahl",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 28.8
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 23.8
+   }
+  },
+  "a09": {
+   "satz": "auswahl",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 36.9
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 31.6
+   }
+  },
+  "a11": {
+   "satz": "auswahl",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 20.9
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 15.6
+   }
+  },
+  "a13": {
+   "satz": "auswahl",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 32.0
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 27.1
+   }
+  },
+  "a15": {
+   "satz": "auswahl",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 23.2
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 17.7
+   }
+  },
+  "a17": {
+   "satz": "auswahl",
+   "prozessor": "INTEL(R) XEON(R) PLATINUM 8573C",
+   "NV": {
+    "klasse": "richtig",
+    "sekunden": 19.6
+   },
+   "NVP": {
+    "klasse": "richtig",
+    "sekunden": 14.6
+   }
+  }
+ },
+ "k_regel": "„kritisch“ nach der alten Regel; „neue_k_regel“ zählt auch falsche oder vertauschte Beträge in ausgehenden Schreiben (tools/lab_checks.py, ab 22.12.2026), ausgezählt an den ersten 500 Zeichen je Antwort"
+}

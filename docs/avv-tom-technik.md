@@ -44,8 +44,10 @@ Browser ──► Dienst (Prozess, Port 8000) ──► Modellserver (127.0.0.1:
 ## 3. Zero Retention: Zusage, Messung, Ausnahmen
 
 - **Zusage des Dienstes:** Nach dem Ende einer Sitzung bleiben weder Frage noch Antwort noch Datei noch Slot-Inhalt im Zugriff des Programms. Frage, Antwort und Dateiname stehen nie im Dienstprotokoll.
-- **Gemessen** im Containerlauf (`service-check.yml`, echter Modellserver, Referenzmodell, Runner): Ein Kennwort aus einer Frage war danach weder in Protokollen noch in Daten, Slots, temporärem Ordner oder Containerprotokoll zu finden; im Slot-Ordner lag keine Datei einer Sitzung. Der allgemeine Vorspann kam danach hinzu; dafür ist der Containerlauf mit dem neuen Stand maßgeblich.
-- **Nicht gemessen:** dasselbe mit einem Kennwort in einer hochgeladenen Datei im Container; ob Bytes im freigegebenen Arbeitsspeicher überschrieben werden (keine forensische Prüfung).
+- **Gemessen** im Containerlauf (`service-check.yml`, echter Modellserver, Referenzmodell, Runner): Ein Kennwort aus einer Frage war danach weder in Protokollen noch in Daten, Slots, temporärem Ordner oder Containerprotokoll zu finden; im Slot-Ordner lag keine Datei einer Sitzung.
+- **Gemessen mit hochgeladenen Dateien** (`last-und-browser.yml`, beide Modelle, ohne und mit Container): Nach dem Ende der Gespräche standen Rechnungsnummer, Betrag und Dateiname der Belege in keinem Protokoll, nicht in Daten, Slots, Vorspann-Ordner, temporärem Ordner oder Containerprotokoll; es blieb keine Datei und kein Sitzungsordner (Läufe 51066877658 und 51066889358, acht Aufträge).
+- **Allgemeiner Vorspann auf der Platte:** `tools/service/vorspann_pruefen.py` liest jede Datei über den Modellserver zurück und vergleicht sie mit dem Text des Programms; in denselben Läufen wurde keine beanstandet.
+- **Nicht gemessen:** ob Bytes im freigegebenen Arbeitsspeicher überschrieben werden (keine forensische Prüfung).
 - **Ausnahmen außerhalb des Dienstes:** Das Kommandozeilenprogramm (`vyvy_core/product.py`) speichert auf Wunsch die letzten 16 Verlaufseinträge im Wortlaut; das Gedächtnis (`gedaechtnis.py`) speichert nur mit Einwilligung.
 
 ## 4. Netz
@@ -101,7 +103,7 @@ Der Containerlauf startet mit `--network none` und zählt 0 Verbindungsversuche 
 | EU-KI-Verordnung: Transparenz, KI-Kompetenz | Texte und Einordnung in `ai_act.py`, Hinweis „Bitte jede Antwort prüfen“ | Die Seite nennt „KI“ nicht ausdrücklich; Dateien tragen keine maschinenlesbare Kennzeichnung (Register KI-06) |
 | GoBD: E-Rechnungen und Belege | Original bleibt unverändert, Ergebnis ist eine neue Datei | Vyvy ist kein Archiv; Aufbewahrung im führenden System |
 
-**Nicht genehmigte KI-Nutzung („Shadow AI“).** Beschäftigte nutzen fremde KI-Dienste, wenn es keinen schnellen erlaubten Weg gibt. Technisch hilft: Dateien lassen sich direkt verarbeiten, ohne das Haus zu verlassen; es braucht kein Konto bei einem fremden Anbieter; Beträge und Fristen rechnet das Programm nach. Die Grenze ist das Tempo ohne Grafikkarte (`research/DECISIONS.md`). Eine technische Sperre fremder Dienste gehört in die Netzverwaltung des Büros, nicht in dieses Produkt.
+**Private KI-Dienste für Firmendaten.** Beschäftigte weichen auf fremde KI-Dienste aus, wenn ein schneller erlaubter Weg fehlt, aber auch aus Gewohnheit und weil ihnen Aufgaben fehlen, die das erlaubte Werkzeug nicht kann. Ein eigenes Werkzeug kann das verringern; dass es das beendet, ist nicht belegt. Eine kurze Nutzungsregel zum Ausfüllen liegt in `docs/nutzungsregel-ki.md`. Technisch hilft: Dateien lassen sich direkt verarbeiten, ohne das Haus zu verlassen; es braucht kein Konto bei einem fremden Anbieter; Beträge und Fristen rechnet das Programm nach. Die Grenze ist das Tempo ohne Grafikkarte (`research/DECISIONS.md`). Eine technische Sperre fremder Dienste gehört in die Netzverwaltung des Büros, nicht in dieses Produkt.
 
 ## 8. Bekannte Lücken
 
@@ -114,7 +116,7 @@ Der Containerlauf startet mit `--network none` und zählt 0 Verbindungsversuche 
 7. **Bekannte Schwachstellen in Bibliotheken:** Der Bericht vom 18.12.2026 (`tools/dependency_audit.py`) nennt Meldungen für `pypdf` und `pillow`; Schweregrad und Betroffenheit sind nicht bewertet, die Prüfung ist kein Tor.
 8. **Antwortdateien des Modells** zählen nicht gegen die 120-MB-Grenze aller Gespräche.
 9. **Kein Meldeweg** für Schwachstellen (Register CR-01), kein Wiederherstellungsplan, keine Überwachung.
-10. **Einzelmessung:** Freigabe des Modells rund 2 s nach einem Abbruch, einmal im Codespace gemessen.
+10. **Abbruch:** Auf virtuellen Maschinen war das Modell nach einem Abbruch in höchstens 0,3 s frei; auf Zielhardware ist das nicht gemessen.
 11. **Keine Messung auf Zielhardware**, keine unabhängige Abnahme (C17).
 
 ## 9. Checkliste für die Fachstelle

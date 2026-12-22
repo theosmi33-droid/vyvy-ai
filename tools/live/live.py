@@ -12,8 +12,8 @@ Der Dienst hört nur auf 127.0.0.1; erreichbar wird er im Codespace über die pr
 
 Schalter in der Umgebung, die am Modellserver etwas ändern (ohne Angabe bleibt alles, wie es ist):
     VYVY_VORSPANN_ORDNER=<Ordner>  wo die Kopien des Vorspanns liegen, die einen Neustart überstehen (sonst <VYVY_LIVE_DIR>/vorspann); leer: keine Kopien (vyvy_core/vorspann.py)
-    VYVY_KERN=avx2|avx512|amx      Rechenkern der CPU; sonst wählt der Modellserver selbst, nur AMX (Intel-Server) nimmt der Start aus. Gemessen am 9B Q6_K: AVX-512 liest auf AMD 1,7- bis 2-mal so schnell wie AVX2 und
-                                   erzeugt gleich schnell; AMX erzeugt langsamer und braucht 13,3 statt 7,9 GB
+    VYVY_KERN=avx2|avx512|amx      Rechenkern der CPU; sonst wählt der Modellserver selbst, nur AMX (Intel-Server) nimmt der Start aus. Gemessen am 9B Q6_K: AVX-512 liest 1,5- bis 2-mal so schnell wie AVX2;
+                                   beim Erzeugen ist es auf AMD gleich schnell, auf Intel Xeon langsamer (2,8 statt 3,8 Token/s). AMX ist nicht schneller als AVX-512 und braucht 13,3 statt 7,9 GB
     VYVY_REPACK=aus                Gewichte beim Laden nicht umpacken. Einzelmessung auf AVX2: Q4_K_M las so 15,7 statt 13,7 Token/s
 """
 

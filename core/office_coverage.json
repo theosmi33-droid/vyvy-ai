@@ -274,8 +274,8 @@
    },
    {
     "item": "ebInterface lesen und validieren",
-    "state": "offen",
-    "evidence": "nicht begonnen; die Quelle austriapro/ebinterface-standards trägt keine erkennbare Lizenz (UNBELEGT): vor einer Übernahme von Daten zu klären"
+    "state": "teilweise",
+    "evidence": "Lesen: vyvy_core/einvoice.py, tests/test_vyvy_bueroweg_erechnung.py, tests/test_vyvy_rechnungsdetails.py (Fassungen 5.0 bis 6.1, für Faktenkarte und Abgleich auch 4.0 bis 4.3); keine Validierung gegen das Schema: die Quelle austriapro/ebinterface-standards trägt keine erkennbare Lizenz (UNBELEGT)"
    },
    {
     "item": "Österreichische Rechnungs- und Verwaltungsanforderungen (e-Rechnung an den Bund)",

@@ -4,7 +4,7 @@ Kurzfassung vom 15.12.2026; sie ersetzt die frühere, längere Übergabe (unver�
 
 ## 0. Übergeordneter Auftrag (Eigentümer 18.12.2026)
 
-Bester lokaler DACH-Büroassistent und Shadow-AI-Ersatz. Erfolg = Büroaufgaben, die ohne externe KI fertig werden. Maßstab: Antwort eines großen Assistenten; Fachaussagen an amtlichen Quellen geprüft. Entwicklungssatz `data/vyvy_kontrasttests.jsonl` (Satz `kontrast`). Allgemeine Fähigkeiten statt Sonderfälle; das Programm rechnet, das Modell formuliert frei; jede Verbesserung an echten Antworten gemessen. Freeze, Tore und Prompt-Optimierung gelten (Abschnitt 3).
+Bester lokaler DACH-Büroassistent, Ersatz für fremde KI-Dienste. Erfolg = Büroaufgaben, die ohne externe KI fertig werden. Maßstab: Antwort eines großen Assistenten; Fachaussagen an amtlichen Quellen geprüft. Entwicklungssatz `data/vyvy_kontrasttests.jsonl` (Satz `kontrast`). Allgemeine Fähigkeiten statt Sonderfälle; das Programm rechnet, das Modell formuliert frei; jede Verbesserung an echten Antworten gemessen. Freeze, Tore und Prompt-Optimierung gelten (Abschnitt 3).
 
 ## 1. Wozu es Vyvy gibt
 
