@@ -4,6 +4,7 @@ Er verbindet, was es schon gibt, und fügt keine Regel hinzu: EIN Modellserver a
 eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests). Neu sind nur die Haut aus HTTP, Zeitgrenzen, Mengenbegrenzung und die ehrliche Antwort „alle Plätze belegt“.
 
   GET  /                      die Seite (vyvy_core/web/index.html, keine Schriften und Skripte von außen)
+  GET  /lizenz                die Lizenz dieses Programms (Datei LICENSE), ohne Anmeldung; die Seite verlinkt sie und den Quellcode dauerhaft im Fußbereich (AGPL-3.0, Abschnitt 13)
   GET  /health                200 mit Zahlen, 503 solange das Sprachmodell nicht antwortet (nie Inhalte, nie Sitzungsnamen)
   POST /v1/sitzung            neue Sitzung; Antwort {"sitzung": "<zufällig>"}; sie trägt Slot und Verlauf
   POST /v1/antwort            {"frage": "...", "auswahl": "..."} mit Kopf X-Vyvy-Sitzung; Antwort {"text", "status", ...} (synchron: nur für kurze Aufgaben und Programme ohne Zeitgrenze davor)
@@ -28,6 +29,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import hmac
+import html
 import json
 import os
 import re
@@ -53,6 +55,8 @@ from .router import Assistant
 from .slot_broker import Overloaded, SlotBroker, flags_missing
 
 SEITE = Path(__file__).resolve().parent / "web" / "index.html"
+LIZENZ = Path(__file__).resolve().parent.parent / "LICENSE"
+QUELLE = "https://github.com/theosmi33-droid/vyvy-ai"  # wer eine geänderte Fassung betreibt, nennt mit VYVY_QUELLE_URL den Quellcode SEINER Fassung (AGPL-3.0, Abschnitt 13)
 MAX_BODY = 64 * 1024
 MAX_FRAGE = 4000
 SPEICHER_MAX = 120 * 1024 * 1024  # all office files of all conversations together: the volatile memory of the container (/run/vyvy, 256 MB in service-check.yml) also holds logs and data
@@ -61,6 +65,15 @@ MAX_AUSWAHL = 20000
 DATEINAME = re.compile(r"[\w][\w .()-]{0,78}")
 SITZUNG_KOPF = "X-Vyvy-Sitzung"
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
+
+
+def quelle_url() -> str:
+    """Die Adresse des Quellcodes für den Fußbereich: VYVY_QUELLE_URL oder das öffentliche Repository. Nur https; eine ungültige Angabe verhindert den Start, statt den Pflichtlink still zu verlieren."""
+    url = os.environ.get("VYVY_QUELLE_URL", "").strip() or QUELLE
+    teile = urllib.parse.urlsplit(url)
+    if teile.scheme != "https" or not teile.hostname or re.search(r"[\s\x00-\x1f]", url):
+        raise SystemExit(f"VYVY_QUELLE_URL muss eine vollständige https-Adresse sein, nicht „{url}“.")
+    return url
 
 
 class Begrenzer:
@@ -394,7 +407,8 @@ class Dienst:
 
 
 def handler(dienst: Dienst):
-    seite = SEITE.read_bytes() if SEITE.is_file() else b"<!doctype html><title>Vyvy</title>"
+    seite = SEITE.read_text(encoding="utf-8").replace("{{QUELLE}}", html.escape(quelle_url())).encode()  # fehlt die Seite oder die Lizenz, startet der Dienst nicht
+    lizenz = LIZENZ.read_bytes()
 
     class H(BaseHTTPRequestHandler):
         timeout = 30
@@ -446,6 +460,8 @@ def handler(dienst: Dienst):
             pfad = self.path.split("?", 1)[0]
             if pfad == "/":
                 return self._senden(200, seite, t0, "text/html")
+            if pfad == "/lizenz":
+                return self._senden(200, lizenz, t0, "text/plain")
             if pfad == "/health":
                 code, z = dienst.gesundheit()
                 return self._senden(code, z, t0)

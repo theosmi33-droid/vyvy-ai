@@ -206,7 +206,7 @@ bringen es mit. Fehlt es, bleibt eine Scan-Seite leer, und der Hinweis sagt, war
 Vyvy AI ist freie Software unter der **GNU Affero General Public License, nur Version 3** (SPDX: `AGPL-3.0-only`, Volltext in [LICENSE](LICENSE)).
 
 - **Kostenlose Nutzung, privat und kommerziell.** Der Einsatz im eigenen Büro in Deutschland, Österreich und der Schweiz ist frei.
-- **Änderungen bleiben offen.** Wer Vyvy weitergibt, gibt den Quelltext unter derselben Lizenz mit. Wer eine geänderte Fassung über ein Netz anbietet (zum Beispiel als SaaS), muss den Nutzern den Quelltext dieser Fassung anbieten.
+- **Änderungen bleiben offen.** Wer Vyvy weitergibt, gibt den Quelltext unter derselben Lizenz mit. Wer eine geänderte Fassung über ein Netz anbietet (zum Beispiel als SaaS), muss den Nutzern den Quelltext dieser Fassung anbieten. Die Weboberfläche verlinkt Lizenz und Quellcode dauerhaft im Fußbereich; wer eine eigene Fassung betreibt, setzt `VYVY_QUELLE_URL` auf die https-Adresse seines Quelltexts.
 - **Kommerzielle Lizenz auf Anfrage.** Für die Einbettung in proprietäre Produkte oder geschlossene Anpassungen ist eine separate Lizenz des Rechteinhabers möglich.
 - **Fremde Beiträge.** Externer Code wird erst nach einer künftigen Contributor-Vereinbarung (CLA) aufgenommen, siehe [CONTRIBUTING.md](CONTRIBUTING.md).
 

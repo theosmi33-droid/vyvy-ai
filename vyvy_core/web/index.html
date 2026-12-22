@@ -32,6 +32,8 @@
   a.datei { color: var(--marke); }
   input[type=file] { display: block; margin: .25rem 0 .5rem; font: inherit; }
   #dateiliste { margin: .25rem 0; padding-left: 1.25rem; }
+  footer { max-width: 52rem; margin: 0 auto; padding: 1rem; border-top: 1px solid var(--linie); color: var(--leise); font-size: .85rem; }
+  footer a { color: var(--marke); }
 </style>
 </head>
 <body>
@@ -67,6 +69,10 @@
     <input type="password" id="token" autocomplete="off">
   </details>
 </main>
+<footer>
+  Vyvy AI, © 2026 Vyvy AI. Freie Software unter der GNU Affero General Public License, Version 3, ohne jede Gewährleistung.
+  <a href="/lizenz" target="_blank" rel="noopener">Lizenz</a> · <a href="{{QUELLE}}" target="_blank" rel="noopener noreferrer">Quellcode</a>
+</footer>
 <script>
 "use strict";
 const verlauf = document.getElementById("verlauf"), status = document.getElementById("status"), senden = document.getElementById("senden");

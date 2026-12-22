@@ -119,8 +119,31 @@ def test_die_seite_ist_deutsch_ohne_fremde_adressen_und_ohne_pillenknoepfe(diens
     _, url = dienst_url
     code, html, kopf = rufe(url, "/")
     text = html.decode()
-    assert code == 200 and 'lang="de"' in text and not re.search(r"https?://", text) and "999px" not in text and "rounded-full" not in text and "linear-gradient" not in text
+    assert code == 200 and 'lang="de"' in text and re.findall(r"https?://[^\s\"<]+", text) == [D.QUELLE], "die einzige fremde Adresse ist der Quellcode-Link, geladen wird nichts von außen"
+    assert not re.search(r"<(?:script|link|img|iframe)[^>]+(?:src|href)=", text) and "999px" not in text and "rounded-full" not in text and "linear-gradient" not in text
     assert "default-src 'self'" in kopf["Content-Security-Policy"] and kopf["Cache-Control"] == "no-store"
+
+
+def test_der_fussbereich_verlinkt_lizenz_und_quellcode_dauerhaft_und_ohne_anmeldung(modell, tmp_path, monkeypatch):
+    """AGPL-3.0, Abschnitt 13: wer den Dienst über ein Netz benutzt, bekommt den Quellcode der laufenden Fassung angeboten; ein Betreiber mit eigener Fassung nennt seine Adresse."""
+    fuss = re.compile(r"<footer>.*?</footer>", re.S)
+    _, httpd, url = starte(modell, tmp_path, token="geheim-genug-1234")
+    try:
+        code, seite, _ = rufe(url, "/")
+        text = fuss.search(seite.decode()).group(0)
+        assert code == 200 and f'href="{D.QUELLE}"' in text and ">Quellcode</a>" in text and 'href="/lizenz"' in text and "hidden" not in text and "{{" not in seite.decode()
+        assert seite.decode().index("<footer>") > seite.decode().index("</main>"), "außerhalb des Gesprächs: „Neues Gespräch“ entfernt ihn nicht"
+        code, lizenz, kopf = rufe(url, "/lizenz")
+        assert code == 200 and lizenz == D.LIZENZ.read_bytes() and b"GNU AFFERO GENERAL PUBLIC LICENSE" in lizenz and kopf["Content-Type"].startswith("text/plain")
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    monkeypatch.setenv("VYVY_QUELLE_URL", "https://git.beispiel.test/eigene-fassung?a=1&b=2")
+    assert D.quelle_url().endswith("a=1&b=2")
+    for falsch in ("http://git.beispiel.test/x", "javascript:alert(1)", "https://", "https://a.test/x y"):
+        monkeypatch.setenv("VYVY_QUELLE_URL", falsch)
+        with pytest.raises(SystemExit):
+            D.quelle_url()
 
 
 def test_health_meldet_das_modell_und_ist_503_wenn_es_fehlt(modell, dienst_url):
