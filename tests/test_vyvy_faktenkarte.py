@@ -154,10 +154,10 @@ def test_die_karte_gehoert_der_sitzung_und_endet_mit_ihr(dienst):
     d, url, _ = dienst
     s1, s2 = sitzung(url), sitzung(url)
     hoch(url, s1, "r.pdf", pdf(*RECHNUNG))
-    assert karte_abwarten(url, s1, "r.pdf")[0] == 200
+    assert karte_abwarten(url, s1, "r.pdf")[0] == 200 and B.gemerkt(d.daten / "dateien" / s1) == 1
     assert rufe(url, "/v1/karte/r.pdf", kopf={D.SITZUNG_KOPF: s2})[0] == 404 and rufe(url, "/v1/karte/r.pdf")[0] == 404
     assert rufe(url, "/v1/sitzung", "DELETE", kopf={D.SITZUNG_KOPF: s1})[0] == 200
-    assert rufe(url, "/v1/karte/r.pdf", kopf={D.SITZUNG_KOPF: s1})[0] == 404 and d._karten == {} and B.gemerkt() == 0
+    assert rufe(url, "/v1/karte/r.pdf", kopf={D.SITZUNG_KOPF: s1})[0] == 404 and d._karten == {} and B.gemerkt(d.daten / "dateien" / s1) == 0
 
 
 def test_der_erkannte_text_wird_fuer_die_frage_wiederverwendet_und_mit_dem_ordner_vergessen(tmp_path, monkeypatch):
@@ -167,17 +167,17 @@ def test_der_erkannte_text_wird_fuer_die_frage_wiederverwendet_und_mit_dem_ordne
     monkeypatch.setattr(B, "_erkenne_text", lambda bild: laeufe.append(1) or "Rechnungsnummer: 4711 per Bild gelesen")
     p = lege(tmp_path, "scan.pdf", pdf(" "))
     B.lies_pdf(p), B.lies_pdf(p)
-    assert len(laeufe) == 2 and B.gemerkt() == 0, "ohne Anmeldung des Ordners wird nichts gemerkt"
+    assert len(laeufe) == 2 and B.gemerkt(tmp_path) == 0, "ohne Anmeldung des Ordners wird nichts gemerkt"
     B.merke_ordner(tmp_path)
     try:
         a, b = B.lies_pdf(p), B.lies_pdf(p)
-        assert len(laeufe) == 3 and a == b and a is not b and B.gemerkt() == 1
+        assert len(laeufe) == 3 and a == b and a is not b and B.gemerkt(tmp_path) == 1
         p.write_bytes(pdf(" ", " "))
         B.lies_pdf(p)
         assert len(laeufe) == 4, "eine geänderte Datei wird neu gelesen"
     finally:
         B.vergiss_ordner(tmp_path)
-    assert B.gemerkt() == 0
+    assert B.gemerkt(tmp_path) == 0
 
 
 def test_eine_untaetige_sitzung_endet_nach_der_frist_mit_dateien_und_slot(tmp_path):

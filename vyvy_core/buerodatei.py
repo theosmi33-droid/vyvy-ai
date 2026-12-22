@@ -407,10 +407,10 @@ def vergiss_ordner(ordner: Path) -> None:
         _GEMERKT.pop(str(ordner), None)
 
 
-def gemerkt() -> int:
-    """Wie viele gelesene Dateien gerade behalten werden (Prüfung der Löschung)."""
+def gemerkt(ordner: Path) -> int:
+    """Wie viele gelesene Dateien dieses Ordners gerade behalten werden (Prüfung der Löschung)."""
     with _GEMERKT_LOCK:
-        return sum(len(v) for v in _GEMERKT.values())
+        return len(_GEMERKT.get(str(ordner), {}))
 
 
 def lies_pdf(pfad: Path, ocr: bool = True) -> dict:
