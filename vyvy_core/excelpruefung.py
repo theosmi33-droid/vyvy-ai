@@ -1,4 +1,4 @@
-"""Excel-Check für die Faktenkarte: Umfang je Blatt und was beim Durchsehen auffällt – Fehlerwerte, Formeln auf leere Zellen oder Text, Lücken, Zahlen als Text, Summen, ausgeblendete Blätter.
+"""Excel-Check für die Faktenkarte: Umfang je Blatt und was beim Durchsehen auffällt – Fehlerwerte, Formeln auf leere Zellen oder Text, Lücken, Zahlen als Text, Summen, ausgeblendete Blätter, Zeilen und Spalten.
 
 Grundsatz: Ein falscher Alarm ist schlimmer als ein fehlender Befund. Gemeldet wird nur die Ausnahme in einem sonst klaren Muster (eine leere Zelle in einer gefüllten Spalte, eine Summe mit eindeutigem Bereich);
 eine vorbereitete Leerzeile, eine Spalte für Bemerkungen oder „Gesamt“ unter Netto und Steuer ist kein Befund. Nichts wird berichtigt. Gelesen wird fortlaufend und nur bis MAX_ZELLEN, damit eine große Datei
@@ -18,7 +18,7 @@ from statistics import median
 from . import buerodatei as B
 from . import geschuetzt as G
 from . import tools as T
-from .bueroweg import MAX_ENTPACKT
+from .bueroweg import MAX_ENTPACKT, ki_hinweis
 
 MAX_ZELLEN = 200_000  # je Datei
 MAX_BEFUNDE = 10  # je Blatt gezeigt, danach die Zahl der übrigen
@@ -396,7 +396,11 @@ def pruefe(pfad: Path) -> dict:
         pruefungen += [{"ok": True, "text": vorn + t} for t in gut] + [{"ok": False, "text": vorn + t} for t in offen[:MAX_BEFUNDE]]
         if len(offen) > MAX_BEFUNDE:
             pruefungen.append({"ok": False, "text": f"{vorn}und {len(offen) - MAX_BEFUNDE} weitere"})
-    hinweise = [f"Ausgeblendete{'s Blatt' if len(versteckt) == 1 else ' Blätter'}: " + ", ".join(f"„{n}“" for n in versteckt)] if versteckt else []
+    verborgen = [f"Ausgeblendete{'s Blatt' if len(versteckt) == 1 else ' Blätter'}: " + ", ".join(f"„{n}“" for n in versteckt)] if versteckt else []
+    verborgen += [was.replace("ausgeblendet", f"ausgeblendet im Blatt „{n}“", 1) for n, was in B.verborgen_xlsx(pfad, {b.name: b.zellen for b in blaetter}).items() if was != B.BLATT_WEG]
+    zeile = "; ".join(verborgen)
+    hinweise = [zeile[0].upper() + zeile[1:]] if zeile else []
+    hinweise += ki_hinweis("\n".join({v for b in blaetter for v in b.zellen.values() if isinstance(v, str)}))
     if any(not b.gelesen or not b.vollstaendig for b in blaetter):
         hinweise.append(f"Sehr große Datei: gelesen und geprüft wurden die ersten {f'{MAX_ZELLEN:,}'.replace(',', '.')} Zellen")
     return {"felder": [{"bezeichnung": f"Blatt „{b.name}“", "wert": _umfang(b)} for b in blaetter], "pruefungen": pruefungen, "hinweise": hinweise}

@@ -7,8 +7,10 @@ Quelle bleibt unverändert. Beträge rechnet vyvy_core/buerodatei.py in Decimal 
 
 from __future__ import annotations
 
+import itertools
 import os
 import re
+import unicodedata
 import zipfile
 from datetime import date
 from decimal import Decimal, InvalidOperation
@@ -22,6 +24,7 @@ from . import dach_ids as D
 from . import einvoice as E
 from . import geschuetzt as G
 from . import tools as T
+from . import verify as V
 
 DATEINAME = re.compile(r"[\w][\w .()-]{0,78}")
 ENDUNGEN = {"docx": ".docx", "xlsx": ".xlsx", "pdf": ".pdf", "xml": ".xml"}
@@ -257,6 +260,7 @@ class Ergebnis(BaseModel):
     text: str
     dateien: list[str] = []
     werte: list[G.Wert] = []
+    hinweise: list[str] = []  # für die Person, nicht für das Modell: Verborgenes und Sätze an ein KI-Programm in der gelesenen Datei
 
 
 # ---------------------------------------------------------------- Dateien einer Sitzung
@@ -400,6 +404,46 @@ def _qr_hinweise(seiten: list[str]) -> list[str]:
     return list(dict.fromkeys(hinweise))
 
 
+def ki_hinweis(text: str, datei: str = "") -> list[str]:
+    """Höchstens eine Zeile: Im Text steht ein Satz, der sich an ein KI-Programm richtet und den das Modell nicht zu sehen bekommt (verify.neutralise); der Satz selbst wird nicht wiederholt. Mit `datei` zur
+    beantworteten Frage, ohne für die Faktenkarte."""
+    glatt = unicodedata.normalize("NFKC", text)
+    if "".join(glatt.split()).isprintable() and not V.ADDRESSED.search(glatt):  # ohne unsichtbare Zeichen ist das schon das Ergebnis von neutralise, an einem langen Dokument in einem Bruchteil der Zeit
+        return []
+    if not (n := len(set(V.neutralise(text)[1]))):
+        return []
+    wo = f"In der Datei „{datei}“" if datei and not V.angesprochen(datei) else "In der Datei"
+    was = f"{wo} {'ist ein Satz' if n == 1 else 'sind Sätze'} an ein KI-Programm gerichtet; {'er' if n == 1 else 'sie'}"
+    if datei:
+        return [f"{was} {'wurde' if n == 1 else 'wurden'} nicht befolgt und {'fehlt' if n == 1 else 'fehlen'} in der Auswertung, bitte bei Bedarf in der Datei nachlesen."]
+    return [f"{was} {'wird' if n == 1 else 'werden'} nicht befolgt und {'fehlt' if n == 1 else 'fehlen'} in den Antworten"]
+
+
+def _verborgen_hinweis(was: str, datei: str) -> list[str]:
+    if not was:
+        return []
+    satz = "Die Datei{} enthält Inhalte, die beim Öffnen nicht zu sehen sind{}; sie können in die Antwort eingeflossen sein, bitte in der Datei prüfen."
+    zeile = satz.format(f" „{datei}“", f" ({was})")
+    return [satz.format("", "") if V.angesprochen(zeile) else zeile]  # Datei- und Blattnamen sind fremder Text
+
+
+def _blattliste(verborgen: dict[str, str], hoechstens: int = 5) -> str:
+    teile = [f"{was} „{b}“" if was == B.BLATT_WEG else f"im Blatt „{b}“ {was}" for b, was in verborgen.items()]
+    return "; ".join(teile[:hoechstens]) + (f" und {len(teile) - hoechstens} weitere" if len(teile) > hoechstens else "")
+
+
+def _blatttext(name: str, zellen: dict[str, object], verborgen: str) -> str:
+    """Eine Zeile je Blatt. Ein Vermerk und eine Zelle, die sich an ein KI-Programm richtet, stehen in einer eigenen Zeile: Der Kern nimmt den ganzen Satz heraus, und ein Blatt ohne Satzzeichen wäre einer."""
+    kopf, teile = f"[{name}] ", [f"{k}={v}" for k, v in zellen.items()]
+    if verborgen:
+        kopf += f"({verborgen})\n"
+    text = kopf + "; ".join(teile)
+    if not V.angesprochen(text[:2 * MAX_TEXT]):  # dahinter wird ohnehin gekürzt
+        return text
+    gruppen = [("\n" if einzeln else "; ").join(g) for einzeln, g in itertools.groupby(teile, V.angesprochen)]
+    return kopf.rstrip() + "\n" + "\n".join(gruppen)
+
+
 _SYNTAX = {"CII": "XRechnung/ZUGFeRD CII", "UBL": "XRechnung UBL", "ebInterface": "ebInterface, Österreich"}
 
 
@@ -478,6 +522,8 @@ def fuehre_aus(auftrag: BaseModel, ordner: Path) -> Ergebnis:
         if getattr(auftrag, "ziel", None):  # an order that writes a new file: room first, then a check that the result did not push the folder over the limit
             pruefe_platz(ordner, _pfad(ordner, quelle, True).stat().st_size if quelle else 0)
         erg = _ausfuehren(auftrag, ordner)
+        if type(auftrag).__name__.endswith("Lesen"):
+            erg.hinweise += ki_hinweis(erg.text, quelle)
         if erg.dateien and belegt(ordner) > MAX_GESAMT:
             for n in erg.dateien:
                 _pfad(ordner, n, True).unlink(missing_ok=True)
@@ -498,7 +544,7 @@ def fuehre_aus(auftrag: BaseModel, ordner: Path) -> Ergebnis:
 def _ausfuehren(auftrag: BaseModel, ordner: Path) -> Ergebnis:
     a = auftrag
     if isinstance(a, DocxLesen):
-        d = B.lies_docx(_pfad(ordner, a.datei, True))
+        d = B.lies_docx(_pfad(ordner, a.datei, True), kennzeichnen=True)
         tab = "\n".join(" | ".join(z) for t in d["tabellen"] for z in t)
         text = _kuerze("\n".join(x for x in d["absaetze"] if x.strip()) + (("\nTabellen:\n" + tab) if tab else ""))
         for titel, zeilen in (("Kopfzeile", d["kopfzeilen"]), ("Fußzeile", d["fusszeilen"]), ("Fußnoten", d["fussnoten"]), ("Kommentare", d["kommentare"])):
@@ -506,23 +552,30 @@ def _ausfuehren(auftrag: BaseModel, ordner: Path) -> Ergebnis:
                 text += f"\n{titel}: " + " | ".join(zeilen)
         if d["aenderungen"]:
             text += f"\nHinweis: Die Datei enthält {d['aenderungen']} nachverfolgte Änderung(en); eingefügter Text steht oben, gelöschter nicht."
-        return Ergebnis(text=text)
+        return Ergebnis(text=text, hinweise=_verborgen_hinweis(", ".join(dict.fromkeys(f["art"] for f in d["verborgen"])), a.datei))
     if isinstance(a, DocxErsetzen):
         quelle, ziel = _pfad(ordner, a.datei, True), _pfad(ordner, a.ziel, False)
         zaehler = B.aendere_docx(quelle, ziel, a.ersetzungen)
         return Ergebnis(text="Ersetzt in neuer Datei " + a.ziel + ": " + "; ".join(f"„{k}“ {n}-mal" for k, n in zaehler.items()) + ". Die Quelle blieb unverändert.", dateien=[a.ziel])
     if isinstance(a, XlsxLesen):
         blaetter = B.lies_xlsx(_pfad(ordner, a.datei, True))
-        return Ergebnis(text=_kuerze("\n".join(f"[{b}] " + "; ".join(f"{k}={v}" for k, v in z.items()) for b, z in blaetter.items())))
+        return Ergebnis(text=_kuerze("\n".join(_blatttext(b, z, blaetter.verborgen.get(b, "")) for b, z in blaetter.items())), hinweise=_verborgen_hinweis(_blattliste(blaetter.verborgen), a.datei))
     if isinstance(a, XlsxAendern):
         quelle, ziel = _pfad(ordner, a.datei, True), _pfad(ordner, a.ziel, False)
         B.aendere_xlsx(quelle, ziel, {(c.blatt, c.zelle): _zellwert(c.wert) for c in a.aenderungen})
         return Ergebnis(text=f"{len(a.aenderungen)} Zelle(n) geändert in neuer Datei {a.ziel}; Formeln und Formate der übrigen Zellen bleiben. Die Quelle blieb unverändert.", dateien=[a.ziel])
     if isinstance(a, XlsxBerechnen):
+        from openpyxl.utils.cell import coordinate_to_tuple
+
         werte = B.berechne_xlsx(_pfad(ordner, a.datei, True))
         if not werte:
             return Ergebnis(text="Die Datei enthält keine Formeln.")
-        return Ergebnis(text="Berechnete Formelzellen: " + "; ".join(f"{b}!{z} = {G.zeige(v)}" for (b, z), v in sorted(werte.items())))
+        belegt: dict[str, list[tuple[int, int]]] = {}
+        for b, z in werte:
+            belegt.setdefault(b, []).append(coordinate_to_tuple(z))
+        verborgen = _blattliste(B.verborgen_xlsx(_pfad(ordner, a.datei, True), belegt))
+        text = "Berechnete Formelzellen: " + "; ".join(f"{b}!{z} = {G.zeige(v)}" for (b, z), v in sorted(werte.items())) + (f"\nDavon beim Öffnen nicht sichtbar: {verborgen}" if verborgen else "")
+        return Ergebnis(text=text, hinweise=_verborgen_hinweis(verborgen, a.datei))
     if isinstance(a, PdfLesen):
         d = B.lies_pdf(_pfad(ordner, a.datei, True))
         felder = "\nFormularfelder: " + "; ".join(f"{k}={v}" for k, v in d["felder"].items()) if d["felder"] else ""
@@ -592,8 +645,16 @@ def werkzeug_aufruf(ordner: Path, json_text: str) -> str:
     if not isinstance(doc, dict):
         raise ValueError("Das Argument ist kein JSON-Objekt")
     try:
-        return fuehre_aus(pruefe(doc), ordner).text
+        erg = fuehre_aus(pruefe(doc), ordner)
+        if erg.hinweise:
+            B.merke_hinweise(ordner, erg.hinweise)
+        return erg.text
     except ValidationError as e:
         raise ValueError(fehlertext(e)) from None
     except LookupError as e:
         raise ValueError(str(e.args[0]) if e.args else "nicht gefunden") from None
+
+
+def hinweise_der_frage(ordner: Path) -> list[str]:
+    """Was die Person zu den Dateien wissen soll, die `werkzeug_aufruf` für die laufende Frage in diesem Ordner (ein Gespräch) gelesen hat: fertige Sätze ohne Doppelte. Danach ist die Liste leer."""
+    return B.nimm_hinweise(ordner)

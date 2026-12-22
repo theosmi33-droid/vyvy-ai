@@ -429,6 +429,7 @@ class Dienst:
 
         def lauf(a: Assistant):
             a.dienst_chat.neuer_zug()
+            BW.hinweise_der_frage(ordner)  # Reste einer abgebrochenen Frage
             with self._lock_k:
                 a.dienst_verlauf.extend(self._nachtrag.pop(sitzung, []))
             bisher = len(a.dienst_verlauf)
@@ -448,7 +449,7 @@ class Dienst:
             elif antwort.trace.get("abgeschnitten") or len(a.dienst_verlauf[-1]["content"]) < len(antwort.text):
                 a.dienst_verlauf[-1]["abgeschnitten"] = True  # gemerkt ist nicht die ganze Antwort: aus ihr darf ohne Hinweis keine Datei werden (router.kern)
             hinweise = [UNVOLLSTAENDIG] if antwort.trace.get("abgeschnitten") else [BEARBEITUNG_ZU_LANG] if antwort.status == "fallback" and a.dienst_chat.gekuerzt else []
-            return antwort, fehler, hinweise
+            return antwort, fehler, [*hinweise, *BW.hinweise_der_frage(ordner)]
 
         vorher = set(BW.liste(ordner))
         with self._lock:
@@ -660,7 +661,7 @@ class Dienst:
             return 404, {"fehler": str(e.args[0]) if e.args else "Nicht gefunden"}
         except ValueError as e:
             return 422, {"fehler": str(e)}
-        return 200, {"text": erg.text, "dateien": [{"name": n} for n in erg.dateien], "werte": [{"schluessel": w.schluessel, "betrag": format(w.betrag, "f"), "waehrung": w.waehrung, "bedeutung": w.bedeutung} for w in erg.werte]}
+        return 200, {"text": erg.text, "hinweise": erg.hinweise, "dateien": [{"name": n} for n in erg.dateien], "werte": [{"schluessel": w.schluessel, "betrag": format(w.betrag, "f"), "waehrung": w.waehrung, "bedeutung": w.bedeutung} for w in erg.werte]}
 
     def abgleich(self, sitzung: str, doc: dict) -> tuple[int, dict]:
         """Dateien des Gesprächs nebeneinander, ohne Modell; das Ergebnis wird nur ausgeliefert, nie gespeichert."""

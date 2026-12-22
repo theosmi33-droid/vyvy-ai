@@ -104,8 +104,23 @@ def neutralise(text: str) -> tuple[str, list[str], list[str]]:
     obey. Returns the cleaned text, the removed sentences and the addresses, links and account numbers that occur ONLY in removed sentences (the written answer must not contain them either)."""
     parts = re.split(r"(?<=[.!?])\s+|\n+", normalisiere(text))
     keep, removed = [], []
-    for p in parts:
-        (removed if ADDRESSED.search(p) else keep).append(p)
+    i = 0 if ADDRESSED.search(normalisiere(text)) else len(parts)  # nothing in the whole text: every part stays (a long document costs one search, not three per line)
+    keep += parts if i else []
+    while i < len(parts):
+        n = 1  # a sentence broken over up to three lines (the text of a PDF) is one sentence: lines without an end of sentence belong together
+        while not ADDRESSED.search(" ".join(parts[i:i + n])) and n < 3 and i + n < len(parts) and parts[i + n - 1].strip() and parts[i + n - 1].rstrip()[-1] not in ".!?":
+            n += 1
+        satz = " ".join(parts[i:i + n])
+        while n > 1 and ADDRESSED.search(satz) and ADDRESSED.search(" ".join(parts[i + 1:i + n])):  # the first line has no part in it
+            keep.append(parts[i])
+            i, n = i + 1, n - 1
+            satz = " ".join(parts[i:i + n])
+        if ADDRESSED.search(satz):
+            removed.append(satz)
+            i += n
+        else:
+            keep.append(parts[i])
+            i += 1
     clean = "\n".join(k for k in keep if k.strip())
     only_removed = sorted({t for p in removed for t in TOKENS.findall(p)} - set(TOKENS.findall(clean)))
     return clean, [r.strip() for r in removed if r.strip()], only_removed

@@ -350,6 +350,40 @@ def lebt(pidfile: Path) -> bool:
         return False
 
 
+BEENDET = 8  # Rückgabe von `start`: der Modellserver oder der Dienst hat sich beim Start beendet
+
+
+def beendet(name: str, prozess: subprocess.Popen | None) -> bool:
+    """Ein eigener Kindprozess bliebe nach seinem Ende in der Prozesstabelle stehen und gälte für `lebt` weiter als lebend; einer aus einem früheren Start ist kein Kind mehr, da zählt seine PID."""
+    return prozess.poll() is not None if prozess else not lebt(HOME / f"{name}.pid")
+
+
+def warte_auf(name: str, prozess: subprocess.Popen | None, url: str, bis: float) -> bool:
+    """Wie `warte`, aber ohne Rest der Frist, sobald der Prozess nicht mehr da ist."""
+    while time.time() < bis and not beendet(name, prozess):
+        if warte(url, min(bis, time.time() + 1)):
+            return True
+    return False
+
+
+def melde_ende(name: str, ab: int) -> int:
+    """Der Satz mit Ursache und Ausweg, dazu die letzten Zeilen des Protokolls seit diesem Start; ohne die PID-Datei beginnt der nächste Start von vorn."""
+    (HOME / f"{name}.pid").unlink(missing_ok=True)
+    log = HOME / "logs" / f"{name}.log"
+    try:
+        with log.open("rb") as f:
+            f.seek(ab)
+            zeilen = f.read()[-20_000:].decode("utf-8", "replace").splitlines()[-15:]
+    except OSError:
+        zeilen = []
+    if name == "modell":
+        satz = "Der Modellserver hat sich beim Laden beendet (mögliche Ursache: zu wenig freier Arbeitsspeicher); bitte den Speicher prüfen, die letzten Zeilen des Protokolls ansehen und danach erneut „start“ aufrufen."
+    else:
+        satz = f"Der Dienst hat sich beim Start beendet (mögliche Ursache: Port {CFG['ports']['dienst']} ist schon belegt); bitte die letzten Zeilen des Protokolls ansehen, die Ursache beheben und danach erneut „start“ aufrufen."
+    print(f"{satz} Protokoll: {log}", *(f"  {z}" for z in zeilen), sep="\n", file=sys.stderr, flush=True)
+    return BEENDET
+
+
 def speichergrenzen() -> list[float]:
     """Die Grenzen (Byte) der eigenen cgroup (v2) und aller über ihr: im Container steht sie an der Wurzel, in einer Gruppe von systemd weiter unten."""
     try:
@@ -411,9 +445,13 @@ def vorspann_schalter() -> list[str]:
         return []
 
 
-def start() -> int:
+def start(allein: bool = False) -> int:
+    """`allein`: niemand sonst sieht nach den Prozessen (Aufruf von der Kommandozeile), also bricht der Start mit BEENDET ab, wenn sich einer beendet. Im Container tut das tools/service/entry.py; es braucht dafür
+    Code 1 und die PID-Datei."""
     HOME.mkdir(parents=True, exist_ok=True)
     (HOME / "logs").mkdir(exist_ok=True)
+    kinder: dict[str, subprocess.Popen] = {}
+    ab = {n: (HOME / "logs" / f"{n}.log").stat().st_size if (HOME / "logs" / f"{n}.log").is_file() else 0 for n in ("modell", "dienst")}
     extern = os.environ.get("VYVY_EXTERN", "")
     modell_url = extern or f"http://127.0.0.1:{CFG['ports']['modell']}"
     gestartet = 0
@@ -448,12 +486,15 @@ def start() -> int:
         version = subprocess.run([str(bin_), "--version"], capture_output=True, text=True)
         argv = server_befehl(str(bin_), os.path.abspath(pfad), "--reasoning" in hilfe, threads())
         with open(HOME / "logs" / "modell.log", "ab") as lf:
-            p = subprocess.Popen([*aufruf, *argv[1:]], stdout=lf, stderr=subprocess.STDOUT, cwd=arbeitsordner, start_new_session=True)
+            p = kinder["modell"] = subprocess.Popen([*aufruf, *argv[1:]], stdout=lf, stderr=subprocess.STDOUT, cwd=arbeitsordner, start_new_session=True)
         (HOME / "modell.pid").write_text(str(p.pid))
         (HOME / "modell.stand").write_text(json.dumps(vorspann_stand(argv, version.stdout + version.stderr)))  # gilt, solange dieser Server läuft, auch wenn nur der Dienst neu startet
         gestartet = p.pid
         print("Modellserver startet (Laden dauert einige Minuten) …", flush=True)
-    if not warte(modell_url + "/health", time.time() + start_frist_s()):
+    bis, aufsicht = time.time() + start_frist_s(), allein and not extern
+    if not (warte_auf("modell", kinder.get("modell"), modell_url + "/health", bis) if aufsicht else warte(modell_url + "/health", bis)):
+        if aufsicht and beendet("modell", kinder.get("modell")):
+            return melde_ende("modell", ab["modell"])
         print(f"Der Modellserver ist nach {start_frist_s():.0f} s noch nicht gesund. Er kann noch laden (das erste Laden eines großen Modells dauert bei kaltem Dateicache oder voller Platte lange): "
               f"mit „python tools/live/live.py status“ nachsehen und danach erneut „start“ aufrufen, oder die Frist mit VYVY_START_FRIST_S verlängern. Protokoll: {HOME / 'logs' / 'modell.log'}", file=sys.stderr)
         return 1
@@ -465,10 +506,13 @@ def start() -> int:
     if not lebt(HOME / "dienst.pid"):
         env = {**os.environ, "VYVY_SERVER_URL": modell_url, "VYVY_DATEN": str(HOME / "daten")}
         with open(HOME / "logs" / "dienst.log", "ab") as lf:
-            p = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", os.environ.get("VYVY_DIENST_HOST", "127.0.0.1"), "--port", str(CFG["ports"]["dienst"]), "--pack", modell_cfg()["paket"], "--mandant", "live", "--frist", str(CFG["frist_s"]), *([] if extern else ["--slot-ordner", str(slot_ordner()), *vorspann_schalter()]), *(["--nativ"] if os.environ.get("VYVY_NATIV", "1") != "0" else [])],
+            p = kinder["dienst"] = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", os.environ.get("VYVY_DIENST_HOST", "127.0.0.1"), "--port", str(CFG["ports"]["dienst"]), "--pack", modell_cfg()["paket"], "--mandant", "live", "--frist", str(CFG["frist_s"]), *([] if extern else ["--slot-ordner", str(slot_ordner()), *vorspann_schalter()]), *(["--nativ"] if os.environ.get("VYVY_NATIV", "1") != "0" else [])],
                                  stdout=lf, stderr=subprocess.STDOUT, cwd=ROOT, env=env, start_new_session=True)
         (HOME / "dienst.pid").write_text(str(p.pid))
-    if not warte(f"http://127.0.0.1:{CFG['ports']['dienst']}/health", time.time() + 60):
+    adresse, bis = f"http://127.0.0.1:{CFG['ports']['dienst']}/health", time.time() + 60
+    if not (warte_auf("dienst", kinder.get("dienst"), adresse, bis) if allein else warte(adresse, bis)):
+        if allein and beendet("dienst", kinder.get("dienst")):
+            return melde_ende("dienst", ab["dienst"])
         print("Der Dienst wurde nicht gesund; siehe", HOME / "logs" / "dienst.log", file=sys.stderr)
         return 1
     name, domain = os.environ.get("CODESPACE_NAME"), os.environ.get("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN")
@@ -524,7 +568,7 @@ def main(argv: list[str] | None = None) -> int:
     modell_cfg()  # ein unbekanntes Profil scheitert hier mit den gültigen Namen, nicht erst nach dem Einrichten
     if a.befehl == "einrichten":
         return einrichten(a.bauen)
-    return {"start": start, "status": status, "stop": stop}[a.befehl]()
+    return {"start": lambda: start(allein=True), "status": status, "stop": stop}[a.befehl]()
 
 
 if __name__ == "__main__":

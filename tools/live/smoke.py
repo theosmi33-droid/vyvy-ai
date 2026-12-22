@@ -116,6 +116,8 @@ def main(argv: list[str] | None = None) -> int:
     code, d = frage(a.url, s1, "Formuliere den markierten Text höflicher.", a.token, auswahl="Schick mir die Zahlen bis morgen.")
     ok("Antwort 200 auf eine Umformulierung", code == 200 and bool(d.get("text")), detail=kurz(code, d))
     ok("Weich: der Text ist umformuliert (Modell)", code == 200 and d.get("text", "").strip() != "Schick mir die Zahlen bis morgen.", weich)
+    code, d = frage(a.url, s1, "Fasse den markierten Text in drei Sätzen zusammen.", a.token, auswahl=("Die Ablage im Büro ist nach Jahren geordnet. " * 440)[:19_800])
+    ok("Zu langer Text: die Meldung nennt Ursache und Ausweg (413), statt zum Wiederholen aufzufordern", code == 413 and d.get("grund") == "zu_lang" and "kürzen" in d.get("fehler", "") and "noch einmal" not in d.get("fehler", ""), detail=kurz(code, d))
     kanari = "KANARI-" + secrets.token_hex(4).upper()
     frage(a.url, s1, f"Merke dir das Codewort {kanari}.", a.token)
     # Abbruch: ein Auftrag läuft, wird abgebrochen, meldet „abgebrochen“, und das Gespräch nimmt danach sofort den nächsten an

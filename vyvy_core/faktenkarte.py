@@ -20,6 +20,7 @@ from . import geschuetzt as G
 from . import rechnungsdetails as RD
 
 MAX_WERT = 200  # Zeichen je Angabe
+MAX_NOTIZ = 20_000  # Zeichen: längere Texte einer E-Rechnung sind eingebettete Dateien
 
 _IBAN = re.compile(r"\b(?:DE\d{2}(?:\s?\d{4}){4}\s?\d{2}|AT\d{2}(?:\s?\d{4}){4}|(?:CH|LI)\d{2}(?:\s?[0-9A-Z]{4}){4}\s?[0-9A-Z])\b")
 _UST_ID = re.compile(r"\b(?:DE\s?\d{9}|ATU\s?\d{8}|CHE-?\d{3}\.?\d{3}\.?\d{3})\b")
@@ -69,7 +70,7 @@ def _kennungen(text: str) -> list[dict]:
     return aus
 
 
-def _aus_e_rechnung(inv: einvoice.Invoice, eingebettet: bool = False) -> dict:
+def _aus_e_rechnung(inv: einvoice.Invoice, eingebettet: bool = False, seiten: str = "") -> dict:
     def geld(x) -> str:
         return f"{G.zeige(x)} {inv.currency}" if x is not None and inv.currency else ""
 
@@ -90,6 +91,7 @@ def _aus_e_rechnung(inv: einvoice.Invoice, eingebettet: bool = False) -> dict:
         pruefungen.append({"ok": False, "text": _positionen_gegen_kopf(d, inv)})
     hinweise = [text for gilt, text in ((d.nur_kopf, "Dieses Profil enthält nur die Kopfdaten, keine einzelnen Positionen"),
                                         (d.weitere_steuer, "Die Rechnung enthält eine weitere Abgabe; Netto und Umsatzsteuer sind darum nicht gegen Brutto geprüft")) if gilt]
+    hinweise += bueroweg.ki_hinweis("\n".join([seiten, *(t for t in inv.wurzel.itertext() if len(t) <= MAX_NOTIZ)]))
     return {"felder": [{"bezeichnung": k, "wert": v} for k, v in paare if v], "pruefungen": pruefungen, "hinweise": hinweise}
 
 
@@ -159,11 +161,11 @@ def _aus_pdf(pfad: Path) -> dict:
     text = "\n".join(d["seiten"])
     eingebettet = B.eingebettete_rechnung(pfad)
     if eingebettet is not None:
-        aus = _aus_e_rechnung(eingebettet, eingebettet=True)
+        aus = _aus_e_rechnung(eingebettet, eingebettet=True, seiten=text)
         return {**aus, "hinweise": ["Angaben aus den eingebetteten Rechnungsdaten der PDF", *aus["hinweise"], *d["hinweise"]]}
     felder = [{"bezeichnung": "Seiten", "wert": str(len(d["seiten"]))}]
     pruefungen: list[dict] = []
-    hinweise = list(d["hinweise"])
+    hinweise = [*d["hinweise"], *bueroweg.ki_hinweis(text)]
     zahlteil = qrrechnung.lies(d["seiten"])
     getrennt = zahlteil is not None and _IST_RECHNUNG.search(zahlteil.uebriger_text) is not None
     rechnungstext = zahlteil.uebriger_text if getrennt else text  # der Zahlteil wiederholt Betrag und Referenz: gelesen wird die Rechnung davor; steht er im Text der PDF vorn, bleibt nur der ganze Text
@@ -197,7 +199,16 @@ def _aus_excel(pfad: Path) -> dict:
 def _aus_word(pfad: Path) -> dict:
     d = B.lies_docx(pfad)
     paare = [("Absätze", sum(1 for x in d["absaetze"] if x.strip())), ("Tabellen", len(d["tabellen"])), ("Kommentare", len(d["kommentare"])), ("Nachverfolgte Änderungen", d["aenderungen"])]
-    return {"felder": [{"bezeichnung": k, "wert": str(n)} for k, n in paare if n], "pruefungen": _kennungen("\n".join(d["absaetze"])), "hinweise": []}
+    alles = [*d["absaetze"], *(c for t in d["tabellen"] for z in t for c in z), *d["kopfzeilen"], *d["fusszeilen"], *d["fussnoten"], *d["kommentare"]]
+    return {"felder": [{"bezeichnung": k, "wert": str(n)} for k, n in paare if n], "pruefungen": _kennungen("\n".join(d["absaetze"])), "hinweise": [*_verborgen_in_word(d["verborgen"]), *bueroweg.ki_hinweis("\n".join(alles))]}
+
+
+_SICHTBAR_MACHEN = {B.AUSGEBLENDET: "in Word mit ¶ einblenden", B.WEISS: "in Word mit einer anderen Schriftfarbe lesbar"}
+
+
+def _verborgen_in_word(stellen: list[dict]) -> list[str]:
+    arten = ", ".join(f"{a} ({wie})" for a, wie in _SICHTBAR_MACHEN.items() if any(s["art"] == a for s in stellen))
+    return [f"Nicht sichtbarer Text an {len(stellen)} {'Stelle' if len(stellen) == 1 else 'Stellen'}: {arten}"] if stellen else []
 
 
 _LESER = {".xml": ("E-Rechnung", _aus_xml), ".pdf": ("PDF", _aus_pdf), ".xlsx": ("Excel", _aus_excel), ".docx": ("Word", _aus_word)}

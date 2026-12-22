@@ -62,6 +62,8 @@ class Modell:
                         if "error" in nachricht:
                             return self._send(nachricht["error"]["code"], nachricht)
                         return self._send(200, {"choices": [{"finish_reason": nachricht.pop("finish_reason", "stop"), "message": nachricht}], "usage": {"completion_tokens": 5, "prompt_tokens": len(prompt)}})
+                    if len(prompt) > 24_000:  # wie llama-server: was nicht in das Fenster passt, lehnt er ab und kürzt nicht selbst
+                        return self._send(400, {"error": {"code": 400, "message": "request exceeds the available context size", "type": "exceed_context_size_error"}})
                     outer.anfragen.append({"slot": body.get("id_slot"), "cache": body.get("cache_prompt"), "tools": bool(body.get("tools"))})
                     if "LANG" in prompt:
                         ende = time.time() + outer.lang_s

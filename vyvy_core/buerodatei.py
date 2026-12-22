@@ -15,8 +15,11 @@ from __future__ import annotations
 
 import copy
 import io
+import posixpath
 import re
 import threading
+import zipfile
+from collections.abc import Iterable
 from dataclasses import dataclass, field, replace
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
@@ -24,6 +27,7 @@ from pathlib import Path
 
 from . import geschuetzt as G
 from . import tools as T
+from . import verify as V
 
 CENT = Decimal("0.01")
 
@@ -77,42 +81,182 @@ def _laufende_elemente(e):
         yield from _laufende_elemente(c)
 
 
-def _absatztext(p) -> str:
+def _absatztext(p, sicht: _Sicht | None = None) -> str:
     """The text of a paragraph as the person sees it in Word with all changes accepted: text inserted by a tracked change is in (python-docx leaves it out), deleted text is not; tab and line break as in
     python-docx; the text of a text box that sits in the paragraph is part of it."""
     teile = []
     for e in _laufende_elemente(p._p):
         if e.tag == _W + "t":
-            teile.append(e.text or "")
+            teile.append((e.text or "", e))
         elif e.tag == _W + "tab":
-            teile.append("\t")
+            teile.append(("\t", e))
         elif e.tag in (_W + "br", _W + "cr"):
-            teile.append("\n")
-    return "".join(teile)
+            teile.append(("\n", e))
+    return sicht.text(p._p, teile) if sicht else "".join(t for t, _ in teile)
 
 
-def _zeilen(absaetze) -> list[str]:
-    return [t for t in (_absatztext(p).strip() for p in absaetze) if t]
+# Was Word beim Öffnen nicht zeigt: ausgeblendete Schrift und weiße Schrift ohne Farbe dahinter, am Textlauf selbst oder über Absatz- und Zeichenvorlage.
+AUSGEBLENDET, WEISS = "ausgeblendete Schrift", "weiße Schrift"
+_WEISSER_WERT = re.compile(r"(?i)(?:F[A-F]){3}")
+_EIGENSCHAFTEN = {_W + "p": "pPr", _W + "tc": "tcPr", _W + "tbl": "tblPr"}
+_ANKER = "{http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing}anchor"
+_SATZ = re.compile(r"\S.*?(?:(?<=[.!?])(?=\s)|$)", re.M)  # dieselben Grenzen wie in verify.neutralise
 
 
-def lies_docx(pfad: Path) -> dict:
-    """Absätze und Tabellen wie bisher; dazu Kopf- und Fußzeilen, Fußnoten (stehen oft Preis, Datum oder Vertragsnummer), Kommentare und die Zahl der nachverfolgten Änderungen, die im Text stecken."""
+def _erstes(knoten, *pfad: str):
+    for name in pfad:
+        if knoten is not None:
+            knoten = knoten.find(_W + name)
+    return knoten
+
+
+def _ausgeblendet(rpr) -> bool | None:
+    schalter = _erstes(rpr, "vanish")
+    return None if schalter is None else schalter.get(_W + "val") not in ("0", "false", "off")
+
+
+def _weiss(rpr) -> bool | None:
+    farbe = _erstes(rpr, "color")
+    return None if farbe is None else _WEISSER_WERT.fullmatch(farbe.get(_W + "val") or "") is not None
+
+
+def _schattiert(knoten, *pfad: str) -> bool:
+    """Eine Schattierung (w:shd), vor der weiße Schrift zu lesen ist."""
+    if (shd := _erstes(knoten, *pfad, "shd")) is None:
+        return False
+    fuellung = shd.get(_W + "fill") or "auto"
+    return shd.get(_W + "val") not in (None, "clear", "nil") or not (fuellung == "auto" or _WEISSER_WERT.fullmatch(fuellung))
+
+
+class _Sicht:
+    """Findet den Text eines Word-Dokuments, der nicht zu sehen ist. `fuer` prüft je Teil (Text, Kopfzeile, …) zuerst, ob es dort überhaupt etwas geben kann; das trifft auf fast keine Datei zu, und nur dann wird
+    jeder Lauf angesehen."""
+
+    def __init__(self, vorlagen, kennzeichnen: bool):
+        self.kennzeichnen = kennzeichnen
+        self.funde: dict = {}  # Absatz (das Element selbst: verbundene Zellen liefern ihn mehrfach) -> seine Stellen
+        self.bunt: dict = {}  # Wurzel eines Teils -> dort liegt hinter allem Text eine Farbe oder ein Bild
+        self.vorlagen = {v.get(_W + "styleId"): v for v in vorlagen.iterchildren(_W + "style")}
+        self.gelesen: dict = {}
+        self.standard = {v.get(_W + "type"): k for k, v in self.vorlagen.items() if v.get(_W + "default") in ("1", "true", "on")}
+        self.grund = _erstes(vorlagen, "docDefaults", "rPrDefault", "rPr")
+        eigene = any((v := next(e.iterancestors(_W + "style"), None)) is not None and v.get(_W + "type") != "table" for e in self._stellen(vorlagen))
+        self.auffaellig = {k for k in self.vorlagen if any(self._vorlage(k)[:2])} if eigene else set()
+        self.immer = bool(_ausgeblendet(self.grund) or _weiss(self.grund) or self.auffaellig & {self.standard.get("paragraph"), self.standard.get("character")})
+
+    @staticmethod
+    def _stellen(wurzel):
+        return (e for e in wurzel.iter(_W + "vanish", _W + "color") if e.tag == _W + "vanish" or _WEISSER_WERT.fullmatch(e.get(_W + "val") or ""))
+
+    def _kette(self, name: str | None) -> list:
+        """Die Vorlage und die, auf denen sie beruht."""
+        kette: list = []
+        while (v := self.vorlagen.get(name)) is not None and v not in kette:
+            kette.append(v)
+            basis = _erstes(v, "basedOn")
+            name = basis.get(_W + "val") if basis is not None else None
+        return kette
+
+    def _vorlage(self, name: str | None) -> tuple[bool | None, bool | None, bool]:
+        """Ausgeblendet, weiß (None: die Vorlage sagt dazu nichts), mit Farbe dahinter."""
+        if name not in self.gelesen:
+            kette = self._kette(name)
+            schrift = [_erstes(v, "rPr") for v in kette]
+            self.gelesen[name] = (*(next((w for r in schrift if (w := lies(r)) is not None), None) for lies in (_ausgeblendet, _weiss)), any(_schattiert(r) for r in schrift) or any(_schattiert(v, "pPr") for v in kette))
+        return self.gelesen[name]
+
+    def fuer(self, wurzel) -> _Sicht | None:
+        ja = self.immer or next(self._stellen(wurzel), None) is not None or (self.auffaellig and any(e.get(_W + "val") in self.auffaellig for e in wurzel.iter(_W + "pStyle", _W + "rStyle")))
+        return self if ja else None
+
+    def _warum(self, lauf) -> str:
+        """Warum dieser Lauf nicht zu sehen ist; leer, wenn er es ist."""
+        rpr, ppr = _erstes(lauf, "rPr"), _erstes(next(lauf.iterancestors(_W + "p"), None), "pPr")
+        zeichen, absatz = (self._vorlage(e.get(_W + "val") if (e := _erstes(k, name)) is not None else self.standard.get(art)) for k, name, art in ((rpr, "rStyle", "character"), (ppr, "pStyle", "paragraph")))
+        aus = _ausgeblendet(rpr)
+        if aus is None:  # setzen Absatz- und Zeichenvorlage den Schalter beide, hebt er sich auf (ISO/IEC 29500-1, 17.7.3)
+            aus = _ausgeblendet(self.grund) or bool(zeichen[0]) != bool(absatz[0])
+        if aus:
+            return AUSGEBLENDET
+        if not next((w for w in (_weiss(rpr), zeichen[1], absatz[1], _weiss(self.grund)) if w is not None), False):
+            return ""
+        marker = _erstes(rpr, "highlight")
+        davor = zeichen[2] or absatz[2] or _schattiert(rpr) or (marker is not None and marker.get(_W + "val") not in ("none", "white")) or self._farbe_dahinter(lauf)
+        return "" if davor else WEISS
+
+    def _farbe_dahinter(self, lauf) -> bool:
+        """Absatz, Zelle oder Tabelle mit Farbe, ein Textfeld (seine Füllung steht in der Zeichnung), ein Bild hinter dem Text oder eine Seitenfarbe. Im Zweifel ist die Schrift zu sehen: eine weiße Überschrift auf
+        dunklem Grund ist üblich, und ein falscher Hinweis ist schlimmer als ein fehlender."""
+        for e in lauf.iterancestors():
+            if e.tag == _W + "txbxContent" or (e.tag in _EIGENSCHAFTEN and _schattiert(e, _EIGENSCHAFTEN[e.tag])):
+                return True
+            if e.tag == _W + "tbl" and (vorlage := _erstes(e, "tblPr", "tblStyle")) is not None and any(_schattiert(s.getparent()) for v in self._kette(vorlage.get(_W + "val")) for s in v.iter(_W + "shd")):
+                return True
+        wurzel = lauf.getroottree().getroot()
+        if wurzel not in self.bunt:
+            seite = _erstes(wurzel, "background")
+            self.bunt[wurzel] = (seite is not None and not _WEISSER_WERT.fullmatch(seite.get(_W + "color") or "FFFFFF")) or any(a.get("behindDoc") in ("1", "true") for a in wurzel.iter(_ANKER))
+        return self.bunt[wurzel]
+
+    def text(self, absatz, teile: list[tuple[str, object]]) -> str:
+        """Der Text aus `teile` (Text und sein Element); mit `kennzeichnen` ist jede Stelle markiert, die nicht zu sehen ist."""
+        roh = "".join(t for t, _ in teile)
+        stellen: list[list] = []  # [Anfang, Ende, Grund]
+        pos, warum, letzter = 0, "", None
+        for t, e in teile:
+            if t.strip() and (lauf := e.getparent()) is not letzter:  # Leerraum gehört zu dem, was davor steht: er trennt keine Stelle in zwei
+                letzter, warum = lauf, self._warum(lauf)
+            if warum and stellen and stellen[-1][1:] == [pos, warum]:
+                stellen[-1][1] += len(t)
+            elif warum:
+                stellen.append([pos, pos + len(t), warum])
+            pos += len(t)
+        if not stellen:
+            return roh
+        for s in stellen:
+            s[:2] = s[0] + len(roh[s[0]:s[1]]) - len(roh[s[0]:s[1]].lstrip()), s[0] + len(roh[s[0]:s[1]].rstrip())
+        self.funde[absatz] = [{"art": warum, "text": roh[a:b]} for a, b, warum in stellen]
+        if not self.kennzeichnen:
+            return roh
+        marken = []  # (Anfang, Ende, davor, dahinter)
+        if V.angesprochen(roh):  # der Kern nimmt Sätze an ein KI-Programm heraus (verify.neutralise); die Marke steht deshalb vor dem ganzen Satz und ändert seinen Wortlaut nicht
+            for satz in _SATZ.finditer(roh):
+                n = sum(len(roh[max(a, satz.start()):min(b, satz.end())]) for a, b, _ in stellen)
+                if n:
+                    marken.append((satz.start(), satz.end(), "[nicht sichtbar] " if n >= len(satz.group().rstrip()) else "[teilweise nicht sichtbar] ", ""))
+        else:
+            marken = [(a, b, "[nicht sichtbar: ", "]") for a, b, _ in stellen]
+        for a, b, davor, dahinter in reversed(marken):
+            roh = roh[:a] + davor + roh[a:b] + dahinter + roh[b:]
+        return roh
+
+
+def _zeilen(absaetze, sicht: _Sicht | None = None) -> list[str]:
+    return [t for t in (_absatztext(p, sicht).strip() for p in absaetze) if t]
+
+
+def lies_docx(pfad: Path, kennzeichnen: bool = False) -> dict:
+    """Absätze und Tabellen wie bisher; dazu Kopf- und Fußzeilen, Fußnoten (stehen oft Preis, Datum oder Vertragsnummer), Kommentare und die Zahl der nachverfolgten Änderungen, die im Text stecken. `verborgen`
+    nennt die Stellen, die Word beim Öffnen nicht zeigt; mit `kennzeichnen` steht das auch im Text an der Stelle."""
     from docx import Document
 
     d = Document(str(pfad))
+    sicht = _Sicht(d.styles.element, kennzeichnen)
     kopf, fuss = [], []
     for s in d.sections:
-        kopf += [z for z in _zeilen(s.header.paragraphs) if z not in kopf]
-        fuss += [z for z in _zeilen(s.footer.paragraphs) if z not in fuss]
+        kopf += [z for z in _zeilen(s.header.paragraphs, sicht.fuer(s.header._element)) if z not in kopf]
+        fuss += [z for z in _zeilen(s.footer.paragraphs, sicht.fuer(s.footer._element)) if z not in fuss]
     fussnoten = []
     for teil in d.part.package.iter_parts():
         if str(teil.partname).endswith("/footnotes.xml"):
             from lxml import etree
 
             wurzel = etree.fromstring(teil.blob, parser=etree.XMLParser(resolve_entities=False, no_network=True))
+            in_noten = sicht.fuer(wurzel)
             for fn in wurzel.iter(_W + "footnote"):
                 if fn.get(_W + "type") in (None, "normal"):
-                    t = "".join(x.text or "" for x in fn.iter(_W + "t")).strip()
+                    teile = [(x.text or "", x) for x in fn.iter(_W + "t")]
+                    t = (in_noten.text(fn, teile) if in_noten else "".join(x for x, _ in teile)).strip()
                     if t:
                         fussnoten.append(t)
     kommentare = []
@@ -127,8 +271,9 @@ def lies_docx(pfad: Path) -> dict:
                     kommentare.append(f"{c.get(_W + 'author') or 'unbekannt'}: {t}")
     koerper = d.element.body
     aenderungen = sum(1 for _ in koerper.iter(_W + "ins", _W + "del"))
-    return {"absaetze": [_absatztext(p) for p in d.paragraphs], "tabellen": [[["\n".join(_absatztext(p) for p in c.paragraphs) for c in z.cells] for z in t.rows] for t in d.tables],
-            "kopfzeilen": kopf, "fusszeilen": fuss, "fussnoten": fussnoten, "kommentare": kommentare, "aenderungen": aenderungen}
+    im_text = sicht.fuer(koerper)
+    return {"absaetze": [_absatztext(p, im_text) for p in d.paragraphs], "tabellen": [[["\n".join(_absatztext(p, im_text) for p in c.paragraphs) for c in z.cells] for z in t.rows] for t in d.tables],
+            "kopfzeilen": kopf, "fusszeilen": fuss, "fussnoten": fussnoten, "kommentare": kommentare, "aenderungen": aenderungen, "verborgen": [f for stelle in sicht.funde.values() for f in stelle]}
 
 
 def _ersetze_absatz(absatz, ersetzungen: dict[str, str]) -> dict[str, int]:
@@ -196,12 +341,82 @@ _REF = re.compile(r"\b([A-Z]{1,3})(\d{1,7})\b")
 _BEREICH = re.compile(r"\b([A-Z]{1,3})(\d{1,7}):([A-Z]{1,3})(\d{1,7})\b")
 
 
-def lies_xlsx(pfad: Path) -> dict[str, dict[str, object]]:
+class Mappe(dict):
+    """Je Blatt die belegten Zellen; `verborgen` nennt je Blatt, was Excel davon nicht zeigt (nur Blätter, bei denen es etwas zu nennen gibt)."""
+
+    verborgen: dict[str, str] = {}
+
+
+def lies_xlsx(pfad: Path) -> Mappe:
     """Je Blatt die belegten Zellen: der Wert, bei einer Formel der Text der Formel (mit =)."""
     from openpyxl import load_workbook
 
     wb = load_workbook(str(pfad))
-    return {ws.title: {c.coordinate: c.value for z in ws.iter_rows() for c in z if c.value is not None} for ws in wb.worksheets}
+    m, belegt = Mappe(), {}
+    for ws in wb.worksheets:
+        zellen = [c for z in ws.iter_rows() for c in z if c.value is not None]
+        m[ws.title], belegt[ws.title] = {c.coordinate: c.value for c in zellen}, [(c.row, c.column) for c in zellen]
+    m.verborgen = verborgen_xlsx(pfad, belegt)
+    return m
+
+
+_VERBORGENE_ZEILE = re.compile(rb"""<(?:\w+:)?(row|col)\s([^<>]*\bhidden\s*=\s*["'](?:1|true)["'][^<>]*)""")
+_GRENZE = re.compile(rb"""(?<!\S)(r|min|max)\s*=\s*["'](\d{1,7})["']""")
+BLATT_WEG = "ausgeblendetes Blatt"
+MAX_SPANNEN = 5
+
+
+def _spannen(nummern: set[int], einzahl: str, mehrzahl: str, name=str) -> str:
+    """„Zeile 5“, „Zeilen 3, 5 bis 7“; bei vielen einzelnen Stücken (ein Filter) nur die Zahl."""
+    n = sorted(nummern)
+    anfaenge = [x for x in n if x - 1 not in nummern]
+    if len(anfaenge) > MAX_SPANNEN:
+        return f"{len(n)} {mehrzahl} ab {einzahl} {name(n[0])}"
+    enden = [x for x in n if x + 1 not in nummern]
+    return f"{einzahl if len(n) == 1 else mehrzahl} " + ", ".join(name(a) if a == b else f"{name(a)} bis {name(b)}" for a, b in zip(anfaenge, enden))
+
+
+def verborgen_xlsx(pfad: Path, belegt: dict[str, Iterable[tuple[int, int]]]) -> dict[str, str]:
+    """Je Blatt, was von den belegten Zellen (Zeile, Spalte) nicht zu sehen ist: das ganze Blatt oder einzelne Zeilen und Spalten. Gelesen wird das XML selbst, Block für Block: openpyxl nennt Zeilen und Spalten nur
+    beim vollständigen Laden der Mappe, und das kostet bei der Faktenkarte ein Vielfaches."""
+    from lxml import etree
+    from openpyxl.utils import get_column_letter
+
+    aus: dict[str, str] = {}
+    sicher = etree.XMLParser(resolve_entities=False, no_network=True)
+    with zipfile.ZipFile(pfad) as z:
+        teile = set(z.namelist())
+        if not {"xl/workbook.xml", "xl/_rels/workbook.xml.rels"} <= teile:
+            return aus
+        ziele = {e.get("Id"): posixpath.normpath(posixpath.join("/xl", e.get("Target", ""))).lstrip("/") for e in etree.fromstring(z.read("xl/_rels/workbook.xml.rels"), sicher)}
+        for blatt in etree.fromstring(z.read("xl/workbook.xml"), sicher).iter("{*}sheet"):
+            name, zellen = blatt.get("name"), belegt.get(blatt.get("name"))
+            if not zellen:
+                continue
+            if blatt.get("state", "visible") != "visible":
+                aus[name] = BLATT_WEG
+                continue
+            if (teil := next((ziele.get(v) for k, v in blatt.attrib.items() if k.endswith("}id")), None)) not in teile:
+                continue
+            zeilen, spalten, rest = set(), [], b""
+            with z.open(teil) as f:
+                while block := f.read(1 << 20):
+                    block = rest + block
+                    schnitt = max(block.rfind(b"<"), 0)  # ein Element, das über das Ende reicht, gehört zum nächsten Block
+                    rest = block[schnitt:]
+                    for art, angaben in _VERBORGENE_ZEILE.findall(block, 0, schnitt) if b"hidden" in block else ():
+                        g = {k: int(v) for k, v in _GRENZE.findall(angaben)}
+                        if art == b"row" and b"r" in g:
+                            zeilen.add(g[b"r"])
+                        elif art == b"col" and b"min" in g:
+                            spalten.append((g[b"min"], g.get(b"max", g[b"min"])))
+            if not zeilen and not spalten:
+                continue
+            zeilen &= {r for r, _ in zellen}
+            weg = {c for c in {c for _, c in zellen} if any(a <= c <= b for a, b in spalten)}
+            if zeilen or weg:
+                aus[name] = "ausgeblendet: " + ", ".join([*([_spannen(zeilen, "Zeile", "Zeilen")] if zeilen else []), *([_spannen(weg, "Spalte", "Spalten", get_column_letter)] if weg else [])])
+    return aus
 
 
 def aendere_xlsx(quelle: Path, ziel: Path, aenderungen: dict[tuple[str, str], object]) -> None:
@@ -405,6 +620,21 @@ def merke_ordner(ordner: Path) -> None:
 def vergiss_ordner(ordner: Path) -> None:
     with _GEMERKT_LOCK:
         _GEMERKT.pop(str(ordner), None)
+        _HINWEISE.pop(str(ordner), None)
+
+
+_HINWEISE: dict[str, list[str]] = {}  # je Ordner die Hinweise zu den Dateien, die für die laufende Frage gelesen wurden (vyvy_core/bueroweg.hinweise_der_frage)
+
+
+def merke_hinweise(ordner: Path, zeilen: list[str]) -> None:
+    with _GEMERKT_LOCK:
+        da = _HINWEISE.setdefault(str(ordner), [])
+        da += [z for z in dict.fromkeys(zeilen) if z not in da]
+
+
+def nimm_hinweise(ordner: Path) -> list[str]:
+    with _GEMERKT_LOCK:
+        return _HINWEISE.pop(str(ordner), [])
 
 
 def gemerkt(ordner: Path) -> int:

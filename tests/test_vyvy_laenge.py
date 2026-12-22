@@ -254,3 +254,25 @@ def test_die_seite_zeigt_jeden_hinweis_unter_der_antwort_und_den_fehlertext_wie_
     assert 'eintrag("fehler", d.fehler' in antwort[0], "die Meldung steht dort, wo andere Fehler stehen"
     assert "for (const h of e.hinweise || [])" in antwort[1] and '"Hinweis: " + h' in antwort[1], "das Wort steht davor, nicht nur eine Farbe"
     assert re.search(r"#verlauf p\.beachten \{[^}]*var\(--", seite)
+
+
+# ---- Hinweise zu den Dateien, die für die Frage gelesen wurden ----
+def test_was_in_einer_gelesenen_datei_verborgen_ist_steht_als_hinweis_unter_der_antwort(dienst, modell):
+    from docx import Document
+
+    d, url = dienst
+    s = sitzung(url)
+    ordner = d.daten / "dateien" / s
+    ordner.mkdir(parents=True)
+    doc = Document()
+    doc.add_paragraph("Die Lieferung kommt am Freitag.")
+    doc.add_paragraph().add_run("Interne Marge 12 Prozent.").font.hidden = True
+    doc.save(ordner / "lieferung.docx")
+    lesen = ruft("buerodatei", {"auftrag": json.dumps({"aktion": "docx_lesen", "datei": "lieferung.docx"})})
+    modell.skript = [lesen, ganz("Die Lieferung kommt laut Datei am Freitag.")]
+    code, doc = frage(url, s, "antwort", "Was steht in der Datei lieferung.docx zur Lieferung?")
+    assert code == 200 and len(doc["hinweise"]) == 1 and "lieferung.docx" in doc["hinweise"][0] and "nicht zu sehen" in doc["hinweise"][0] and "Marge" not in doc["hinweise"][0], doc
+    modell.skript = [ganz("Gern.")] * 3
+    assert frage(url, s, "antwort", "Danke, das reicht mir so.")[1]["hinweise"] == [], "der Hinweis gehört zu der Frage, für die gelesen wurde"
+    code, erg, _ = rufe(url, "/v1/buero", "POST", {"aktion": "docx_lesen", "datei": "lieferung.docx"}, {KOPF: s})
+    assert code == 200 and len(erg["hinweise"]) == 1, erg

@@ -90,7 +90,7 @@ def laufender_dienst(tmp_path):
 def test_der_rauchtest_besteht_gegen_den_laufenden_dienst_und_trennt_dienst_von_modell(laufender_dienst, capsys):
     assert smoke.main([laufender_dienst]) == 0
     out = capsys.readouterr().out
-    assert ("Hart: 17/17" in out or "Hart: 18/18" in out) and "Weich (Modell)" in out and "Isolation" in out  # die 18. Prüfung läuft nur, wenn der Abbruch den Auftrag noch antrifft (Zeitfrage bei der Attrappe)
+    assert ("Hart: 18/18" in out or "Hart: 19/19" in out) and "Weich (Modell)" in out and "Isolation" in out  # die 19. Prüfung läuft nur, wenn der Abbruch den Auftrag noch antrifft (Zeitfrage bei der Attrappe)
 
 
 def test_der_rauchtest_schlaegt_an_wenn_der_dienst_nicht_da_ist():
