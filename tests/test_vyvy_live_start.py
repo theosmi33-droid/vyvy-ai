@@ -257,3 +257,236 @@ def test_vulkan_ist_wahlweise_gepinnt_und_liegt_neben_dem_standard(monkeypatch, 
     monkeypatch.setattr(live, "status", lambda: 0)
     assert live.main(["status", "--vulkan"]) == 0 and live.os.environ["VYVY_VULKAN"] == "1"
     assert "--vulkan) export VYVY_VULKAN=1" in (ROOT / "tools" / "live" / "start.sh").read_text(encoding="utf-8")
+
+
+# ---- Vorspann auf der Platte und Rechenkern ----
+@pytest.fixture()
+def rechner(tmp_path, monkeypatch):
+    """Ein Rechner mit einem Ersatz für das Programm llama-server (nur --help und --version) und dem Modell; gibt alle gestarteten Zeilen zurück."""
+    programm = tmp_path / "opt" / "llama-server"
+    programm.parent.mkdir()
+    programm.write_text('#!/bin/sh\ncase "$1" in\n--help) echo "--reasoning" ;;\n--version) echo "lade Bibliotheken" >&2; echo "version: 1.0 (build 13065, commit abc1234)" >&2 ;;\nesac\n')
+    programm.chmod(0o755)
+    modell = tmp_path / "m" / CFG["modell"]["datei"]
+    modell.parent.mkdir()
+    modell.write_bytes(b"modell")
+    monkeypatch.setitem(live.CFG["modell"], "bytes", modell.stat().st_size)
+    monkeypatch.setitem(live.CFG["modell"], "sha256", live.sha256(modell))
+    for name in ("VYVY_EXTERN", "VYVY_PROFIL", "VYVY_VORSPANN_ORDNER", "VYVY_KERN", "VYVY_REPACK", "VYVY_VULKAN", "LLAMA_ARG_CACHE_TYPE_K", "LLAMA_ARG_CACHE_TYPE_V"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("VYVY_SERVER_BIN", str(programm))
+    monkeypatch.setenv("VYVY_MODELL_ORDNER", str(modell.parent))
+    monkeypatch.setattr(live, "HOME", tmp_path / "live")
+    monkeypatch.setattr(live, "ram_gb", lambda: 64.0)
+    monkeypatch.setattr(live, "slot_ordner", lambda: tmp_path / "slots")
+    monkeypatch.setattr(live, "ocr_bereit", lambda: True)
+    monkeypatch.setattr(live, "warte", lambda *a, **k: True)
+    laufend: set[str] = set()
+    monkeypatch.setattr(live, "lebt", lambda p: p.name in laufend)
+    zeilen = []
+
+    class P:
+        pid = 2**22 + 1  # keinen solchen Prozess gibt es
+
+    echt = live.subprocess.Popen  # subprocess.run (--help, --version) benutzt es auch und soll wirklich laufen
+    monkeypatch.setattr(live.subprocess, "Popen", lambda argv, **k: (zeilen.append((argv, k)) or P()) if k.get("start_new_session") else echt(argv, **k))
+    zeilen_von = lambda was: next(((a, k) for a, k in reversed(zeilen) if was in " ".join(a)), (None, None))  # noqa: E731
+    return type("R", (), {"programm": programm, "laufend": laufend, "zeile": staticmethod(zeilen_von), "zeilen": zeilen})
+
+
+def _wert(argv, schalter):
+    return argv[argv.index(schalter) + 1] if schalter in argv else None
+
+
+def test_der_start_nennt_dem_dienst_ordner_und_stand_der_vorspann_kopien(rechner, tmp_path, monkeypatch):
+    assert live.start() == 0
+    dienst, _ = rechner.zeile("vyvy_core.dienst")
+    assert _wert(dienst, "--vorspann-ordner") == str(tmp_path / "live" / "vorspann") and _wert(dienst, "--slot-ordner") == str(tmp_path / "slots")
+    stand = json.loads(_wert(dienst, "--vorspann-stand"))
+    assert stand == {"modell": CFG["modell"]["sha256"], "server": "version: 1.0 (build 13065, commit abc1234)", "kontext": CFG["kontext_je_slot"], "kv": "f16/f16"}
+    monkeypatch.setenv("VYVY_VORSPANN_ORDNER", str(tmp_path / "cache"))
+    monkeypatch.setenv("LLAMA_ARG_CACHE_TYPE_K", "q8_0")
+    assert live.start() == 0
+    dienst, _ = rechner.zeile("vyvy_core.dienst")
+    assert _wert(dienst, "--vorspann-ordner") == str(tmp_path / "cache") and json.loads(_wert(dienst, "--vorspann-stand"))["kv"] == "q8_0/f16"
+
+
+def test_leerer_ordner_oder_ein_fremder_modellserver_schalten_die_kopien_ab(rechner, monkeypatch):
+    monkeypatch.setenv("VYVY_VORSPANN_ORDNER", "")
+    assert live.start() == 0
+    assert "--vorspann-ordner" not in rechner.zeile("vyvy_core.dienst")[0]
+    monkeypatch.delenv("VYVY_VORSPANN_ORDNER")
+    monkeypatch.setenv("VYVY_EXTERN", "http://127.0.0.1:1")  # der Stand vom vorigen Start liegt noch da, gilt für diesen Server aber nicht
+    assert live.start() == 0
+    assert "--vorspann-ordner" not in rechner.zeile("vyvy_core.dienst")[0]
+
+
+def test_startet_nur_der_dienst_neu_gilt_der_stand_des_laufenden_modellservers(rechner, monkeypatch):
+    assert live.start() == 0
+    rechner.laufend.add("modell.pid")
+    monkeypatch.setenv("VYVY_PROFIL", "alltag")
+    assert live.start() == 0
+    stand = json.loads(_wert(rechner.zeile("vyvy_core.dienst")[0], "--vorspann-stand"))
+    assert stand["modell"] == CFG["modell"]["sha256"] and stand["modell"] != CFG["profile"]["alltag"]["sha256"]
+
+
+def test_nennt_der_modellserver_keinen_stand_lehnt_der_dienst_die_kopie_ab(rechner, tmp_path, capsys):
+    from vyvy_core import vorspann
+
+    rechner.programm.write_text('#!/bin/sh\necho "version: 1.0 (build 0, commit unknown)" >&2\n')
+    assert live.start() == 0
+    stand = json.loads(_wert(rechner.zeile("vyvy_core.dienst")[0], "--vorspann-stand"))
+    assert stand["server"] == "" and vorspann._platte_oeffnen(tmp_path / "platte", tmp_path / "slots", stand) is None
+    assert "fehlen" in capsys.readouterr().err
+
+
+def test_stop_loescht_die_slots_und_laesst_die_kopien_stehen(tmp_path, monkeypatch):
+    monkeypatch.setattr(live, "HOME", tmp_path / "live")
+    monkeypatch.setattr(live, "slot_ordner", lambda: tmp_path / "slots")
+    (tmp_path / "live" / "vorspann").mkdir(parents=True)
+    (tmp_path / "slots").mkdir()
+    kopie = tmp_path / "live" / "vorspann" / "kopie.bin"
+    kopie.write_bytes(b"zustand")
+    (tmp_path / "slots" / "vorspann-x.platte").symlink_to(kopie)
+    assert live.stop() == 0 and not (tmp_path / "slots").exists() and kopie.read_bytes() == b"zustand"
+
+
+def test_ohne_schalter_bleiben_aufruf_und_umpacken_wie_sie_waren(rechner, capsys):
+    assert live.start() == 0
+    argv, kw = rechner.zeile("--slot-save-path")
+    assert argv[0] == str(rechner.programm) and argv[1] == "-m" and "--no-repack" not in argv and kw["cwd"] is None
+    out = capsys.readouterr().out
+    assert "Rechenkern: CPU " in out and "(automatisch), Umpacken der Gewichte an." in out
+    assert "Umpacken der Gewichte an." in (live.HOME / "logs" / "modell.log").read_text(encoding="utf-8")
+
+
+def test_repack_aus_und_ein_unbekannter_wert(rechner, monkeypatch, capsys):
+    monkeypatch.setenv("VYVY_REPACK", "aus")
+    assert live.start() == 0
+    assert "--no-repack" in rechner.zeile("--slot-save-path")[0] and "Umpacken der Gewichte aus." in capsys.readouterr().out
+    monkeypatch.setenv("VYVY_REPACK", "nein")
+    monkeypatch.setenv("VYVY_KERN", "avx1024")
+    assert live.start() == 0
+    err = capsys.readouterr().err
+    assert "--no-repack" not in rechner.zeile("--slot-save-path")[0] and "VYVY_REPACK=nein ist unbekannt" in err and "VYVY_KERN=avx1024 ist unbekannt" in err
+
+
+CPUINFO = "processor\t: 0\nmodel name\t: Muster CPU\nflags\t\t: fpu sse4_2 avx f16c fma avx2 bmi2{mehr}\n"
+AVX512 = " avx512f avx512dq avx512cd avx512bw avx512vl avx512_vnni"
+
+
+@pytest.fixture()
+def mit_kernen(rechner, tmp_path, monkeypatch):
+    """Der Programmordner eines Release, schreibgeschützt wie /opt/llama, und eine CPU mit AVX2 (`cpu(mehr)` ändert sie)."""
+    for n in ("base", "vulkan", "cpu-x64", "cpu-haswell", "cpu-alderlake", "cpu-skylakex", "cpu-sapphirerapids"):
+        (rechner.programm.parent / f"libggml-{n}.so").write_bytes(b"")
+    rechner.programm.parent.chmod(0o500)
+    lader = tmp_path / "ld.so"
+    lader.write_text('#!/bin/sh\nexec "$@"\n')
+    lader.chmod(0o755)
+    monkeypatch.setattr(live, "LADER", lader)
+    echt = live.prozessor
+
+    def cpu(mehr):
+        (tmp_path / "cpuinfo").write_text(CPUINFO.format(mehr=mehr))
+        monkeypatch.setattr(live, "prozessor", lambda: echt(tmp_path / "cpuinfo"))
+
+    cpu("")
+    rechner.cpu = cpu
+    yield rechner
+    rechner.programm.parent.chmod(0o700)
+
+
+@pytest.mark.parametrize("kern, mehr, erwartet", [("avx2", "", {"haswell"}), ("avx2", AVX512, {"haswell"}), ("avx512", AVX512, {"skylakex", "sapphirerapids"})])
+def test_der_gewuenschte_rechenkern_steht_allein_zur_wahl_auch_bei_schreibgeschuetztem_programmordner(mit_kernen, monkeypatch, capsys, kern, mehr, erwartet):
+    mit_kernen.cpu(mehr)
+    monkeypatch.setenv("VYVY_KERN", kern)
+    for _ in range(2):  # der zweite Start findet die Links des ersten vor
+        assert live.start() == 0
+    argv, kw = mit_kernen.zeile("--slot-save-path")
+    assert argv[:3] == [str(live.LADER), str(mit_kernen.programm.resolve()), "-m"], "der Lader des Systems startet das unveränderte Programm"
+    links = {p.name for p in kw["cwd"].iterdir()}
+    assert links == {f"libggml-cpu-{k}.so" for k in erwartet} | {"libggml-base.so", "libggml-vulkan.so"}
+    assert all(p.is_symlink() and p.resolve().parent == mit_kernen.programm.parent.resolve() for p in kw["cwd"].iterdir())
+    out = capsys.readouterr().out
+    assert f"VYVY_KERN={kern}" in out and "CPU Muster CPU, Befehlssatz " + ("AVX-512 mit VNNI" if mehr else "AVX2") in out
+
+
+def test_avx512_ohne_avx512_ist_eine_meldung_und_der_standard(mit_kernen, monkeypatch, capsys):
+    monkeypatch.setenv("VYVY_KERN", "avx512")
+    assert live.start() == 0
+    argv, kw = mit_kernen.zeile("--slot-save-path")
+    aus = capsys.readouterr()
+    assert argv[0] == str(mit_kernen.programm) and kw["cwd"] is None
+    assert "VYVY_KERN=avx512 geht hier nicht, diese CPU kann AVX-512 nicht" in aus.err and "(automatisch)" in aus.out
+
+
+@pytest.mark.parametrize("fehler, meldung", [("lader", "keine wählbaren"), ("kerne", "keine wählbaren"), ("start", "startet so nicht")])
+def test_geht_die_wahl_nicht_startet_der_gewoehnliche_server(mit_kernen, tmp_path, monkeypatch, capsys, fehler, meldung):
+    monkeypatch.setenv("VYVY_KERN", "avx2")
+    if fehler == "lader":
+        monkeypatch.setattr(live, "LADER", tmp_path / "gibt-es-nicht")
+    elif fehler == "kerne":
+        monkeypatch.setitem(live.KERNE, "avx2", ("gibt-es-nicht",))
+    else:
+        live.LADER.write_text("#!/bin/sh\nexit 127\n")
+    assert live.start() == 0
+    assert mit_kernen.zeile("--slot-save-path")[0][0] == str(mit_kernen.programm) and meldung in capsys.readouterr().err
+
+
+@pytest.mark.skipif(not live.LADER.is_file(), reason="nur Linux x86_64 mit glibc")
+def test_startet_der_lader_ein_programm_zeigt_proc_self_exe_auf_den_lader(tmp_path):
+    """Darauf beruht die Wahl des Rechenkerns: llama-server sucht seine Bibliotheken neben /proc/self/exe und im Arbeitsordner (ggml-backend-reg.cpp)."""
+    import subprocess
+
+    programm = Path("/usr/bin/readlink").resolve()
+    exe = subprocess.run([str(live.LADER), str(programm), "/proc/self/exe"], capture_output=True, text=True, cwd=tmp_path).stdout.strip()
+    assert Path(exe) == live.LADER.resolve() and Path(exe).parent != programm.parent and not list(Path(exe).parent.glob("libggml-cpu-*"))
+
+
+@pytest.mark.skipif(not Path("/proc/self/maps").is_file(), reason="nur Linux")
+def test_das_protokoll_nennt_den_wirklich_geladenen_rechenkern(tmp_path):
+    import mmap
+    import os
+
+    p = tmp_path / "libggml-cpu-haswell.so.0.9.4"
+    p.write_bytes(b"x" * 4096)
+    with p.open("rb") as f, mmap.mmap(f.fileno(), 0, access=mmap.ACCESS_READ):
+        assert "gewählt haswell (automatisch)" in live.kern_zeile("Muster CPU", live.AVX2, os.getpid(), "auto", True)
+
+
+# ---- Zugewiesene Kerne und Speichergrenzen ----
+def test_die_threads_richten_sich_nach_den_zugewiesenen_kernen(rechner, monkeypatch):
+    monkeypatch.setattr(live.os, "cpu_count", lambda: 16)
+    monkeypatch.setattr(live.os, "sched_getaffinity", lambda pid: {0, 1, 5}, raising=False)
+    assert live.start() == 0
+    assert _wert(rechner.zeile("--slot-save-path")[0], "-t") == "3"
+    monkeypatch.delattr(live.os, "sched_getaffinity")  # macOS kennt keine Zuweisung
+    assert live.start() == 0
+    assert _wert(rechner.zeile("--slot-save-path")[0], "-t") == "16"
+
+
+GB = 1024**3
+
+
+@pytest.mark.parametrize("eigene, grenzen, erwartet", [
+    ("0::/\n", {"": 3 * GB}, 3),  # Container: die eigene Gruppe ist die Wurzel
+    ("0::/system.slice/vyvy.service\n", {"system.slice/vyvy.service": 2 * GB}, 2),
+    ("0::/system.slice/vyvy.service\n", {"system.slice": GB, "system.slice/vyvy.service": 2 * GB}, 1),  # die engste zählt, auch eine darüber
+    ("0::/system.slice/vyvy.service\n", {"system.slice": "max", "system.slice/vyvy.service": "max"}, None),
+    ("12:memory:/alt\n0::/user.slice\n", {"user.slice": 2 * GB}, 2),
+    ("0::/../fremd\n", {"../fremd": GB}, None),
+    (None, {"": 3 * GB}, 3),
+])
+def test_der_arbeitsspeicher_ist_die_engste_grenze_der_eigenen_gruppe(monkeypatch, eigene, grenzen, erwartet):
+    dateien = {"/proc/self/cgroup": eigene, **{f"/sys/fs/cgroup/{g}/memory.max".replace("//", "/"): f"{w}\n" for g, w in grenzen.items()}}
+
+    def lies(self, *a, **k):
+        if (text := dateien.get(str(self))) is None:
+            raise FileNotFoundError(str(self))
+        return text
+
+    monkeypatch.setattr(live.platform, "system", lambda: "Linux")
+    monkeypatch.setattr(live.os, "sysconf", lambda name: {"SC_PAGE_SIZE": 4096, "SC_PHYS_PAGES": 16 * GB // 4096}[name])
+    monkeypatch.setattr(live.Path, "read_text", lies)
+    assert live.ram_gb() == (erwartet or 16)

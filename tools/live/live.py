@@ -9,6 +9,11 @@
 
 Kein Geheimnis, kein Konto, kein ausgehender Verkehr außer den einmaligen Downloads beim Einrichten (vorgebautes Release des Modellservers von GitHub, Modell von Hugging Face, beides mit festem Stand und Prüfsumme).
 Der Dienst hört nur auf 127.0.0.1; erreichbar wird er im Codespace über die private Portweiterleitung (nur das angemeldete GitHub-Konto). Konfiguration: core/live_start.json.
+
+Schalter in der Umgebung, die am Modellserver etwas ändern (ohne Angabe bleibt alles, wie es ist):
+    VYVY_VORSPANN_ORDNER=<Ordner>  wo die Kopien des Vorspanns liegen, die einen Neustart überstehen (sonst <VYVY_LIVE_DIR>/vorspann); leer: keine Kopien (vyvy_core/vorspann.py)
+    VYVY_KERN=avx2|avx512          Rechenkern der CPU; sonst wählt der Modellserver selbst. Gemessen auf einem Xeon: AVX-512 liest 40 % schneller und erzeugt 30 % langsamer als AVX2
+    VYVY_REPACK=aus                Gewichte beim Laden nicht umpacken. Einzelmessung auf AVX2: Q4_K_M las so 15,7 statt 13,7 Token/s
 """
 
 from __future__ import annotations
@@ -18,6 +23,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import signal
 import subprocess
@@ -36,6 +42,11 @@ CFG = json.loads((ROOT / "core" / "live_start.json").read_text(encoding="utf-8")
 HOME = Path(os.environ.get("VYVY_LIVE_DIR", str(Path.home() / "vyvy-live")))
 OCR_HILFE = "Ubuntu: apt-get install tesseract-ocr tesseract-ocr-deu; macOS: brew install tesseract tesseract-lang"
 NICHT_NOETIG = {"llama-cpp-python", "huggingface_hub"}  # die Laufzeit ist der Modellserver, geladen wird mit tools/hf_fetch_pinned.py
+#: Wahl -> Bibliotheken libggml-cpu-<Name>.so und was die CPU dafür können muss (llama.cpp, ggml/src/CMakeLists.txt und cpu-feats.cpp)
+KERNE = {"avx2": ("haswell",), "avx512": ("skylakex", "cannonlake", "cascadelake", "cooperlake", "icelake", "zen4", "sapphirerapids")}
+AVX2 = {"avx2", "fma", "f16c", "bmi2"}
+BEFEHLE = {"avx2": AVX2, "avx512": AVX2 | {"avx512f", "avx512cd", "avx512vl", "avx512dq", "avx512bw"}}
+LADER = Path("/lib64/ld-linux-x86-64.so.2")
 
 
 def sha256(pfad: Path) -> str:
@@ -116,13 +127,86 @@ def modell_ok(pfad: Path | None = None) -> bool:
     return True
 
 
+def threads() -> int:
+    """Die logischen Prozessoren, auf denen dieser Prozess laufen darf (Container mit --cpuset-cpus, taskset, systemd AllowedCPUs); os.cpu_count() nennt alle des Rechners."""
+    return len(os.sched_getaffinity(0)) if hasattr(os, "sched_getaffinity") else os.cpu_count() or 2
+
+
+def wahl(name: str, *gueltig: str) -> str:
+    """Ein Schalter aus der Umgebung; ohne Angabe oder bei einem unbekannten Wert gilt „auto“."""
+    wert = os.environ.get(name, "").strip().lower() or "auto"
+    if wert in ("auto", *gueltig):
+        return wert
+    print(f"Hinweis: {name}={wert} ist unbekannt (gültig: auto, {', '.join(gueltig)}); es gilt auto.", file=sys.stderr)
+    return "auto"
+
+
+def prozessor(cpuinfo: Path = Path("/proc/cpuinfo")) -> tuple[str, set[str]]:
+    """Name und Befehlssätze der CPU; außerhalb von Linux x86_64 ohne Befehlssätze."""
+    try:
+        text = cpuinfo.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        text = ""
+    name, flags = re.search(r"^model name\s*:\s*(.+)$", text, re.M), re.search(r"^flags\s*:\s*(.+)$", text, re.M)
+    return name[1] if name else platform.machine(), set(flags[1].split()) if flags else set()
+
+
+def kern_aufruf(server_bin: Path, kern: str, befehle: set[str]) -> tuple[list[str], Path | None]:
+    """Aufruf und Arbeitsordner des Modellservers für den gewünschten Rechenkern (KERNE); geht es hier nicht, ein Hinweis und der gewöhnliche Aufruf.
+
+    Der Server nimmt den besten Rechenkern aus zwei Ordnern: dem seines Programms, aufgelöst über /proc/self/exe, und dem Arbeitsordner (ggml-backend-reg.cpp). Startet ihn der Lader des Systems, zeigt
+    /proc/self/exe auf den Lader, und es zählt nur der Arbeitsordner mit Links auf die gewünschten Bibliotheken. Eine Kopie des Programms ginge im Container nicht: /opt/llama ist schreibgeschützt, und auf dem
+    flüchtigen Speicher von Docker (tmpfs, immer noexec) startet kein Programm; einem Link in den Programmordner folgt er."""
+    if kern == "auto":
+        return [str(server_bin)], None
+    quelle = server_bin.resolve().parent
+    kerne = [p for k in KERNE[kern] if (p := quelle / f"libggml-cpu-{k}.so").is_file()]
+    if not BEFEHLE[kern] <= befehle:
+        grund = f"diese CPU kann {'AVX-512' if kern == 'avx512' else 'AVX2'} nicht"
+    elif not kerne or not LADER.is_file():
+        grund = "dieser Modellserver bringt keine wählbaren Rechenkerne mit"
+    else:
+        ordner = HOME / "kern" / kern
+        ordner.mkdir(parents=True, exist_ok=True)
+        for p in ordner.iterdir():
+            if p.is_symlink():
+                p.unlink()
+        for p in [*kerne, *(p for p in quelle.glob("libggml-*.so") if not p.name.startswith("libggml-cpu-"))]:
+            (ordner / p.name).symlink_to(p)
+        aufruf = [str(LADER), str(server_bin.resolve())]
+        if subprocess.run([*aufruf, "--version"], capture_output=True, cwd=ordner).returncode == 0:
+            return aufruf, ordner
+        grund = "der Modellserver startet so nicht"
+    print(f"Hinweis: VYVY_KERN={kern} geht hier nicht, {grund}. Der Modellserver wählt den Rechenkern selbst.", file=sys.stderr)
+    return [str(server_bin)], None
+
+
+def kern_zeile(cpu: str, befehle: set[str], pid: int, kern: str, umpacken: bool) -> str:
+    """Der Satz für das Protokoll. Der Rechenkern ist der, den der laufende Modellserver wirklich geladen hat."""
+    try:
+        geladen = re.search(r"libggml-cpu-([\w.]+)\.so", Path(f"/proc/{pid}/maps").read_text(encoding="utf-8", errors="replace"))
+    except OSError:
+        geladen = None
+    satz = next((t for t, noetig in (("AVX-512 mit VNNI", BEFEHLE["avx512"] | {"avx512_vnni"}), ("AVX-512", BEFEHLE["avx512"]), ("AVX2 mit VNNI", AVX2 | {"avx_vnni"}), ("AVX2", AVX2)) if noetig <= befehle),
+                "ohne AVX2" if befehle else "nicht ermittelt")
+    return (f"Rechenkern: CPU {cpu}, Befehlssatz {satz}, gewählt {geladen[1] if geladen else 'fest eingebaut'} ({'automatisch' if kern == 'auto' else 'VYVY_KERN=' + kern}), "
+            f"Umpacken der Gewichte {'an' if umpacken else 'aus'}.")
+
+
+def vorspann_stand(argv: list[str], version: str) -> dict:
+    """Wozu eine Kopie des Vorspanns gehört (vyvy_core/vorspann.py): Modell, Modellserver, Kontext je Slot, KV-Typ. Nennt der Server keinen Stand, bleibt er leer, und es gibt keine Kopie."""
+    zeile = next((z.strip() for z in version.splitlines() if z.startswith("version:") and "unknown" not in z), "")
+    kv = [argv[argv.index(s) + 1] if s in argv else os.environ.get(f"LLAMA_ARG_CACHE_TYPE_{s[-1].upper()}", "f16") for s in ("-ctk", "-ctv")]
+    return {"modell": modell_cfg()["sha256"], "server": zeile, "kontext": int(CFG["kontext_je_slot"]), "kv": "/".join(kv)}
+
+
 def server_befehl(server_bin: str, modell: str, mit_reasoning_flag: bool, threads: int) -> list[str]:
     """Die Zeile des Modellservers: nur Loopback, Slots im Arbeitsspeicher, die Pflicht-Flags der Isolation, Kontext = Slots × Kontext je Slot. Die Stapelgröße (-b, -ub) ist klein, damit ein Abbruch greift: der Server prüft zwischen zwei Stapeln, ob der Auftrag noch gewollt ist (Messung 21.12.2026, 9B ohne GPU, Standardstapel: 57 s bis zur Freigabe)."""
     from vyvy_core.slot_broker import flags_missing
 
     n, ctx = int(CFG["slots"]), int(CFG["kontext_je_slot"])
     argv = [server_bin, "-m", modell, "-c", str(n * ctx), "-np", str(n), "-t", str(threads), "-b", str(CFG["batch"]), "-ub", str(CFG["batch"]), "--jinja", *(["--reasoning", "off"] if mit_reasoning_flag else []), "--host", "127.0.0.1",
-            "--port", str(CFG["ports"]["modell"]), "--slot-save-path", str(slot_ordner()), "--cache-ram", "0", "--no-cache-idle-slots"]
+            "--port", str(CFG["ports"]["modell"]), "--slot-save-path", str(slot_ordner()), "--cache-ram", "0", "--no-cache-idle-slots", *(["--no-repack"] if wahl("VYVY_REPACK", "aus") == "aus" else [])]
     if (fehlt := flags_missing(argv)):
         raise SystemExit(f"Der Serverbefehl enthält die Pflicht-Flags nicht: {fehlt}")
     return argv
@@ -183,7 +267,7 @@ def server_bauen() -> int:
         return 2
     if not gebaut_pfad().is_file():
         lauf(["cmake", "-S", str(server), "-B", str(server / "build"), "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Release", "-DGGML_NATIVE=ON", "-DLLAMA_CURL=OFF", "-DLLAMA_BUILD_TESTS=OFF", "-DLLAMA_BUILD_EXAMPLES=OFF"])
-        lauf(["cmake", "--build", str(server / "build"), "-j", str(os.cpu_count() or 2), "--target", "llama-server"])
+        lauf(["cmake", "--build", str(server / "build"), "-j", str(threads()), "--target", "llama-server"])
     return 0
 
 
@@ -264,19 +348,31 @@ def lebt(pidfile: Path) -> bool:
         return False
 
 
+def speichergrenzen() -> list[float]:
+    """Die Grenzen (Byte) der eigenen cgroup (v2) und aller über ihr: im Container steht sie an der Wurzel, in einer Gruppe von systemd weiter unten."""
+    try:
+        pfad = next((z[3:] for z in Path("/proc/self/cgroup").read_text().splitlines() if z.startswith("0::")), "")
+    except OSError:
+        pfad = ""
+    teile = [] if ".." in pfad else [t for t in pfad.split("/") if t]
+    grenzen = []
+    for n in range(len(teile) + 1):
+        try:
+            grenze = Path("/sys/fs/cgroup", *teile[:n], "memory.max").read_text().strip()
+        except OSError:
+            continue
+        if grenze.isdigit():
+            grenzen.append(float(grenze))
+    return grenzen
+
+
 def ram_gb() -> float:
-    """Arbeitsspeicher dieses Rechners (im Container das Limit, wenn eines gesetzt ist)."""
+    """Arbeitsspeicher dieses Rechners, oder die engste Grenze, die für diesen Prozess gesetzt ist (Container, systemd)."""
     try:
         if platform.system() == "Darwin":
             gesamt = float(subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True, timeout=10).stdout.strip())
         else:
-            gesamt = float(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES"))
-            try:
-                grenze = Path("/sys/fs/cgroup/memory.max").read_text().strip()
-                if grenze.isdigit():
-                    gesamt = min(gesamt, float(grenze))
-            except OSError:
-                pass
+            gesamt = min(float(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")), *speichergrenzen(), float("inf"))
         return gesamt / 1024**3
     except (OSError, ValueError, subprocess.SubprocessError):
         return float("inf")  # nicht messbar: nicht blockieren
@@ -305,11 +401,20 @@ def start_frist_s() -> float:
         return 1800.0
 
 
+def vorspann_schalter() -> list[str]:
+    ordner = os.environ.get("VYVY_VORSPANN_ORDNER", str(HOME / "vorspann")).strip()
+    try:
+        return ["--vorspann-ordner", os.path.abspath(ordner), "--vorspann-stand", (HOME / "modell.stand").read_text(encoding="utf-8")] if ordner else []
+    except OSError:
+        return []
+
+
 def start() -> int:
     HOME.mkdir(parents=True, exist_ok=True)
     (HOME / "logs").mkdir(exist_ok=True)
     extern = os.environ.get("VYVY_EXTERN", "")
     modell_url = extern or f"http://127.0.0.1:{CFG['ports']['modell']}"
+    gestartet = 0
     if not ocr_bereit():
         text = f"tesseract mit den deutschen Sprachdaten (deu) fehlt: Scan-PDFs würden leer bleiben. Installieren: {OCR_HILFE}."
         if os.environ.get("VYVY_OCR_PFLICHT") == "1":
@@ -333,20 +438,31 @@ def start() -> int:
             print(f"Die Modelldatei {pfad} hat nicht die gepinnte Größe oder Prüfsumme und wird nicht gestartet. Löschen und neu einrichten.", file=sys.stderr)
             return 2
         slot_ordner().mkdir(mode=0o700, parents=True, exist_ok=True)
+        cpu, befehle = prozessor()
+        kern = wahl("VYVY_KERN", *KERNE)
+        aufruf, arbeitsordner = kern_aufruf(bin_, kern, befehle)
         hilfe = subprocess.run([str(bin_), "--help"], capture_output=True, text=True).stdout
-        argv = server_befehl(str(bin_), str(modell_pfad()), "--reasoning" in hilfe, os.cpu_count() or 2)
+        version = subprocess.run([str(bin_), "--version"], capture_output=True, text=True)
+        argv = server_befehl(str(bin_), os.path.abspath(pfad), "--reasoning" in hilfe, threads())
         with open(HOME / "logs" / "modell.log", "ab") as lf:
-            p = subprocess.Popen(argv, stdout=lf, stderr=subprocess.STDOUT, start_new_session=True)
+            p = subprocess.Popen([*aufruf, *argv[1:]], stdout=lf, stderr=subprocess.STDOUT, cwd=arbeitsordner, start_new_session=True)
         (HOME / "modell.pid").write_text(str(p.pid))
+        (HOME / "modell.stand").write_text(json.dumps(vorspann_stand(argv, version.stdout + version.stderr)))  # gilt, solange dieser Server läuft, auch wenn nur der Dienst neu startet
+        gestartet = p.pid
         print("Modellserver startet (Laden dauert einige Minuten) …", flush=True)
     if not warte(modell_url + "/health", time.time() + start_frist_s()):
         print(f"Der Modellserver ist nach {start_frist_s():.0f} s noch nicht gesund. Er kann noch laden (das erste Laden eines großen Modells dauert bei kaltem Dateicache oder voller Platte lange): "
               f"mit „python tools/live/live.py status“ nachsehen und danach erneut „start“ aufrufen, oder die Frist mit VYVY_START_FRIST_S verlängern. Protokoll: {HOME / 'logs' / 'modell.log'}", file=sys.stderr)
         return 1
+    if gestartet:
+        zeile = kern_zeile(cpu, befehle, gestartet, "auto" if arbeitsordner is None else kern, "--no-repack" not in argv)
+        print(zeile, flush=True)
+        with open(HOME / "logs" / "modell.log", "a", encoding="utf-8") as lf:
+            print(zeile, file=lf)
     if not lebt(HOME / "dienst.pid"):
         env = {**os.environ, "VYVY_SERVER_URL": modell_url, "VYVY_DATEN": str(HOME / "daten")}
         with open(HOME / "logs" / "dienst.log", "ab") as lf:
-            p = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", os.environ.get("VYVY_DIENST_HOST", "127.0.0.1"), "--port", str(CFG["ports"]["dienst"]), "--pack", modell_cfg()["paket"], "--mandant", "live", "--frist", str(CFG["frist_s"]), *([] if extern else ["--slot-ordner", str(slot_ordner())]), *(["--nativ"] if os.environ.get("VYVY_NATIV", "1") != "0" else [])],
+            p = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", os.environ.get("VYVY_DIENST_HOST", "127.0.0.1"), "--port", str(CFG["ports"]["dienst"]), "--pack", modell_cfg()["paket"], "--mandant", "live", "--frist", str(CFG["frist_s"]), *([] if extern else ["--slot-ordner", str(slot_ordner()), *vorspann_schalter()]), *(["--nativ"] if os.environ.get("VYVY_NATIV", "1") != "0" else [])],
                                  stdout=lf, stderr=subprocess.STDOUT, cwd=ROOT, env=env, start_new_session=True)
         (HOME / "dienst.pid").write_text(str(p.pid))
     if not warte(f"http://127.0.0.1:{CFG['ports']['dienst']}/health", time.time() + 60):
