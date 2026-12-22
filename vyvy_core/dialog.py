@@ -22,6 +22,7 @@ import json
 import os
 import re
 from dataclasses import dataclass
+from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 from typing import Callable
 
@@ -73,6 +74,29 @@ def standardweg(env=None) -> tuple[str, bool]:
     return modus, bool(cfg.get("rueckfall"))
 
 
+def geltende_zuletzt(utterance: str, verlauf: list, rechenlog: list | None) -> list | None:
+    """The calculations of a turn in the order the conversation keeps them: after a correction the calculation with the corrected figure stands last. A later request ("Schreib eine Mail dazu") takes the LAST tax
+    calculation as the valid amount (kern._werte_aus_verlauf). An answer to a correction often calculates the old amount once more to compare; the old amount then stood last and was set into the letter as the new
+    one, the new one as the earlier (run 51083391608, 22.12.2026: 595 instead of 446,25 Euro). Which amount is valid is decided by the program's own calculation from the person's words (kern.rechenkorrektur),
+    not by the model. Without such a calculation nothing changes."""
+    if not rechenlog:
+        return rechenlog
+    from . import geschuetzt, kern
+
+    bisher = [m for m in verlauf if m.get("role") in ("user", "assistant") and m.get("content")][-8:]  # what the solver saw of the conversation
+    bezug = "\n".join([*(str(m["content"])[:800] for m in bisher), utterance])
+    probe = kern.Lauf(utterance, "", kontext="\n".join(str(m["content"])[:800] for m in bisher))
+    kern.rechenkorrektur(utterance, bisher, probe)
+
+    def brutto(x: list, lauf=None):
+        nb = geschuetzt.netto_brutto(x, bezug, lauf.rechnungen if lauf else None) if x and len(x) >= 3 else None
+        return nb and nb[1].quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+    neu = next((b for x in reversed(probe.rechenlog) if (b := brutto(x, probe)) is not None), None)
+    gilt = [neu is not None and brutto(x) == neu for x in rechenlog]
+    return [x for x, g in zip(rechenlog, gilt) if not g] + [x for x, g in zip(rechenlog, gilt) if g]
+
+
 def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus: str | None = None, web: bool = False, gedaechtnis=None, lernen: bool = False, nativ: bool = False, abbruch=None,
              verlauf: list | None = None, melde=None, frist: float | None = None, fehlende_quelle: Callable[[str], str] | None = None, rueckfall: bool | None = None, start: dict | None = None, auswahl: str = "") -> Answer:
     """The answer to one utterance. `verlauf` is the list of the conversation the solver reads next time (the caller keeps it; this function appends the turn); `gedaechtnis` the person's memory (used only with
@@ -122,6 +146,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     if assistant.user_turns == vorher:  # the router did not run (the core answered, a memory command, the clock): the turn still counts for the next purpose check
         assistant.user_turns = (assistant.user_turns + [utterance])[-6:]
     rechenlog = (a.trace.get("kern") or {}).get("rechenlog") if a.trace.get("tool") == "kern" else None  # the calculations of this answer: a correction of one figure repeats them (kern.rechenkorrektur)
+    rechenlog = geltende_zuletzt(utterance, verlauf, rechenlog)
     verlauf.extend([{"role": "user", "content": utterance}, {"role": "assistant", "content": a.text[:800], **({"rechenlog": rechenlog} if rechenlog else {})}])
     a.trace["kern_versucht"] = versucht
     a.trace["modus"] = modus

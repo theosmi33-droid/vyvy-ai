@@ -340,3 +340,46 @@ def test_die_verlangte_anrede_gehoert_zu_den_bedingungen_des_bearbeiteten_textes
     assert lauf(sie, "Mach das freundlicher.").status == "written"  # no form of address asked: nothing checked
     assert lauf(du, "Mach das höflicher und siez den Empfänger.").status == "fallback"
     assert lauf(sie, "Mach das höflicher und siez den Empfänger.").status == "written"
+
+
+# ---- Nach einer Korrektur gilt im weiteren Gespräch der neue Betrag, auch wenn die Antwort den alten zum Vergleich noch einmal gerechnet hat ----
+
+def _angebot(*zuege):
+    """Ein Gespräch über ein Angebot; je Zug die Worte der Person und die Schritte des Modells. Zurück kommen die Texte."""
+    offen = []
+
+    def chat(msgs, schema=None, **k):
+        return json.dumps({"args": [], "text": "", **offen.pop(0)})
+
+    a, verlauf, texte = _assistent(Scripted(chat)), [], []
+    for frage, *schritte in zuege:
+        offen[:] = [{"aktion": "rechne", "args": x} if isinstance(x, list) else {"aktion": "antwort", "text": x} for x in schritte]
+        texte.append(dialog.antworte(a, acc.ANNA, frage, acc.CATALOG, modus="zentral", verlauf=verlauf).text)
+    return texte
+
+
+NEUN = ("Ich brauche ein Angebot über neun Positionen zu je 45 Euro netto, dazu 19 Prozent Umsatzsteuer. Wie hoch ist der Gesamtbetrag brutto?", ["r1", "(9*45)*1.19"], "Der Gesamtbetrag brutto beträgt 481,95 Euro.")
+SIEBEN = ("Korrektur: es sind nur sieben Positionen.", ["r3", "7*45"], ["r4", "315*1.19"], ["r5", "9*45"], ["r6", "405*1.19"], "Bei sieben Positionen beträgt der Gesamtbetrag brutto 374,85 Euro. Ursprünglich waren es 481,95 Euro brutto.")
+MAIL = ("Schreib Frau Sommer eine kurze Mail mit dem korrigierten Gesamtbetrag.", "Sehr geehrte Frau Sommer,\n\nder Gesamtbetrag brutto beträgt {gesamt_brutto} Euro, netto {gesamt_netto} Euro.\n\nMit freundlichen Grüßen\n[Name]")
+
+
+def test_der_vergleich_mit_dem_alten_betrag_macht_ihn_im_naechsten_zug_nicht_zum_geltenden():
+    """Messung 22.12.2026 (Lauf 51083391608): Das Schreiben nannte 595 statt 446,25 Euro als neuen Gesamtbetrag, weil die Antwort davor den alten Betrag zum Vergleich gerechnet hatte."""
+    mail = _angebot(NEUN, SIEBEN, MAIL)[-1]
+    assert "374,85 Euro" in mail and "315,00 Euro" in mail and "481,95" not in mail and "405" not in mail, mail
+
+
+def test_der_alte_betrag_bleibt_als_frueherer_bekannt():
+    mail = _angebot(NEUN, SIEBEN, (MAIL[0], "Sehr geehrte Frau Sommer,\n\nder Gesamtbetrag brutto beträgt {gesamt_brutto} Euro, vorher {vorher_gesamt_brutto} Euro.\n\nMit freundlichen Grüßen\n[Name]"))[-1]
+    assert "beträgt 374,85 Euro, vorher 481,95 Euro" in mail, mail
+
+
+def test_auch_die_rueckkehr_zur_ersten_menge_gilt():
+    zurueck = ("Korrektur: es sind doch neun Positionen.", ["r3", "405*1.19"], ["r4", "315*1.19"], "Bei neun Positionen beträgt der Gesamtbetrag brutto 481,95 Euro. Zuletzt waren es 374,85 Euro brutto.")
+    mail = _angebot(NEUN, SIEBEN, zurueck, MAIL)[-1]
+    assert "481,95 Euro" in mail and "374,85" not in mail, mail
+
+
+def test_ohne_korrektur_bleibt_die_reihenfolge_der_rechnungen():
+    zwei = ("Und wie viel wäre es bei zwei Positionen?", ["r1", "2*45"], ["r2", "90*1.19"], "Bei zwei Positionen wären es 107,10 Euro brutto.")
+    assert "107,10 Euro" in _angebot(NEUN, zwei, MAIL)[-1]
