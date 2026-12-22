@@ -49,7 +49,7 @@ LAEUFE: dict[str, dict] = {
     "C": {"kern": "alle", "modell": "q4", "threads": "physisch", "extra": KV8},
     "C4": {"kern": "alle", "modell": "q4", "threads": "logisch", "extra": KV8},
     "CA": {"kern": "avx2", "modell": "q4", "threads": "logisch", "extra": ()},  # nur das Modell getauscht, Befehlssatz und Schalter des Dienstabbilds
-    "D": {"kern": "alle", "modell": "q4", "threads": "logisch", "extra": (*KV8, *LOOKUP)},
+    "D": {"kern": "avx2", "modell": "q6", "threads": "logisch", "extra": LOOKUP},  # wie A, dazu Prompt-Lookup
     "V": {"kern": "avx2", "modell": "q6", "threads": "logisch", "extra": (), "vorspann": True},  # wie A, dazu der vorgerechnete Vorspann (vyvy_core/vorspann.py)
     "VC": {"kern": "alle", "modell": "q4", "threads": "logisch", "extra": KV8, "vorspann": True},
 }

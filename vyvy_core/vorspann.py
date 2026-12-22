@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import sys
 import threading
 from pathlib import Path
 from typing import Callable
@@ -34,6 +35,7 @@ class Vorspann:
         self._lock = threading.Lock()
         self._am_slot: dict[int, str] = {}  # welcher Vorspann in welchem Slot steht
         self._reihe: list[str] = []  # Dateinamen, der zuletzt benutzte am Ende
+        self._fehlschlaege = 0  # so oft hintereinander ließ sich nichts ablegen
 
     def schluessel(self, messages: list[dict], tools: list | None) -> str:
         """Der Dateiname für diesen Anfang; leer, wenn er nicht nachweislich nur vom Programm stammt."""
@@ -43,6 +45,11 @@ class Vorspann:
             if messages[0].get("content") == system and all(t in werkzeuge for t in tools or []):
                 return f"vorspann-{_hash(system)}-{_hash(tools or [])}.bin"
         return ""
+
+    @property
+    def aus(self) -> bool:
+        """Zweimal ließ sich nichts ablegen (kein Platz im Slot-Ordner, etwa 64 MB /dev/shm in einem Container ohne eigenes tmpfs): dann bringt der Vorspann nichts und würde nur Rechenzeit kosten."""
+        return self._fehlschlaege >= 2
 
     def geleert(self, slot: int) -> None:
         with self._lock:
@@ -58,7 +65,7 @@ class Vorspann:
         name = self.schluessel(messages, tools)
         with self._lock:
             schon, da = self._am_slot.get(slot) == name, name in self._reihe
-        if not name or schon:
+        if not name or schon or (self.aus and not da):
             return True
         if da:
             if self.server.restore_slot(slot, name):
@@ -70,9 +77,13 @@ class Vorspann:
             return False
         self.server.complete([messages[0], NEUTRALE_FRAGE], tools=tools or None, max_tokens=1, slot=slot, cache=True, **kw)
         if self.server.save_slot(slot, name):
+            self._fehlschlaege = 0
             self._merke(slot, name)
         else:  # kein Platz im Arbeitsspeicher oder Speichern abgeschaltet: der Slot ist trotzdem warm, eine halbe Datei bleibt nicht liegen
             self._loesche(name)
+            self._fehlschlaege += 1
+            if self.aus:
+                print(f"Vorspann abgeschaltet: der Slot-Ordner {self.ordner} nimmt keine Datei an (Platz prüfen). Der Dienst läuft weiter, die erste Antwort je Gespräch dauert länger.", file=sys.stderr, flush=True)
         return True
 
     def _merke(self, slot: int, name: str) -> None:

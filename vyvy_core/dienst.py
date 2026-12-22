@@ -233,7 +233,7 @@ class Dienst:
     def _rechne_vor(self) -> None:
         """In Ruhe die häufigsten Vorspanne rechnen, damit schon die erste Frage warm ist. Eine echte Frage geht immer vor: sie bricht die Rechnung ab, die danach weitergeht, wo sie stand."""
         chat, fehler = SlotChat(self.broker, owner_key("vyvy-dienst", "vorspann")), 0
-        while not self.beendet.is_set() and fehler < 5:
+        while not self.beendet.is_set() and fehler < 5 and not self.broker.vorspann.aus:
             offen: list = []
             try:
                 anfang = self._neutraler_anfang()
@@ -254,6 +254,7 @@ class Dienst:
             except Exception:  # noqa: BLE001 - Vorrechnen ist eine Beschleunigung: misslingt es, rechnet die erste Frage selbst
                 fehler += 1
             self.beendet.wait(5.0 if not offen else 1.0)
+        chat.reset_cache()
 
     # ---- Sitzungen ----
     def neue_sitzung(self) -> str:
