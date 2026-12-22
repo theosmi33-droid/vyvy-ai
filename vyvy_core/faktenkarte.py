@@ -164,7 +164,7 @@ def _aus_pdf(pfad: Path) -> dict:
         felder += [{"bezeichnung": k, "wert": v if isinstance(v, str) else _geld(v)} for k, v in werte if v is not None]
         if r.amounts_ok and r.net is not None and r.vat:
             pruefungen.append({"ok": True, "text": "Netto und Umsatzsteuer ergeben Brutto"})
-        elif not r.amounts_ok:
+        elif not r.amounts_ok and sum(x is not None for x in (r.net, r.vat, r.gross)) > 1:  # ein einzelner Betrag lässt sich gegen nichts prüfen
             pruefungen.append({"ok": False, "text": "Netto, Umsatzsteuer und Brutto ließen sich nicht gegeneinander bestätigen"})
         pruefungen += _steuer_im_text(rechnungstext, r)
     elif zahlteil is None:

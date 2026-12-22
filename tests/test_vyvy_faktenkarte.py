@@ -252,3 +252,14 @@ def test_eine_untaetige_sitzung_endet_nach_der_frist_mit_dateien_und_slot(tmp_pa
         httpd.shutdown()
         httpd.server_close()
         m.schliessen()
+
+
+@pytest.mark.parametrize("zeilen, offen", [
+    (("Rechnung Nr. 4711", "Umsatzsteuer nach § 12 UStG enthalten"), False),  # kein Betrag gelesen: nichts, was sich vergleichen ließe
+    (("Rechnung Nr. 4711", "Gesamtbetrag 1.190,00 EUR inkl. Umsatzsteuer"), False),  # nur der Endbetrag
+    (("Rechnung Nr. 4711", "Nettobetrag 1.000,00 EUR", "Umsatzsteuer 19 % 190,00 EUR", "Gesamtbetrag 1.200,00 EUR"), True),  # drei Beträge, die nicht aufgehen
+])
+def test_die_offene_rechenprobe_steht_nur_da_wenn_mindestens_zwei_betraege_gelesen_wurden(tmp_path, zeilen, offen):
+    (tmp_path / "r.pdf").write_bytes(pdf(*zeilen))
+    k = F.karte(tmp_path / "r.pdf")
+    assert any("gegeneinander bestätigen" in p["text"] for p in k["pruefungen"]) is offen, k
