@@ -362,7 +362,7 @@ KLEIN, GROSS = live.CFG["modell"], live.CFG["profile"]["alltag"]
 
 def _einstieg(monkeypatch, tmp_path, rechner: float = 15.6, grenze: float | None = None, **umgebung):
     """Eine Umgebung wie im Container, mit nachgestelltem Arbeitsspeicher."""
-    for k in ("VYVY_PROFIL", "VYVY_EXTERN", "VYVY_RAM_PRUEFUNG", "VYVY_ADRESSE", "VYVY_DIENST_TOKEN", "VYVY_DIENST_HOST", "VYVY_SERVER_BIN", "LLAMA_ARG_DEVICE", "VK_DRIVER_FILES", "VYVY_START_FRIST_S"):
+    for k in ("VYVY_PROFIL", "VYVY_EXTERN", "VYVY_RAM_PRUEFUNG", "VYVY_ADRESSE", "VYVY_DIENST_TOKEN", "VYVY_DIENST_HOST", "VYVY_SERVER_BIN", "LLAMA_ARG_DEVICE", "VK_DRIVER_FILES", "VYVY_START_FRIST_S", "VYVY_PROFIL_GEWAEHLT"):
         monkeypatch.setenv(k, "")  # merkt sich den Stand, auch wenn der Einstieg den Wert später setzt oder löscht
         monkeypatch.delenv(k)
     monkeypatch.setenv("VYVY_MODELL_ORDNER", str(tmp_path))
@@ -386,6 +386,29 @@ def test_die_modellwahl_folgt_dem_rechner_nicht_der_grenze_des_containers_und_ei
     _einstieg(monkeypatch, tmp_path, rechner, grenze, VYVY_PROFIL=wunsch)
     entry.waehle_profil()
     assert live.modell_cfg() == datei
+
+
+@pytest.mark.parametrize("rechner, wunsch, datei, haelt_an", [(7.7, "", KLEIN, True), (9.7, "", KLEIN, True), (11.7, "", GROSS, False), (15.6, "", GROSS, False), (7.7, "referenz", KLEIN, False), (11.7, "alltag", GROSS, False), (7.7, "alltag", GROSS, True)])
+def test_unter_windows_startet_nie_still_das_kleinere_modell(monkeypatch, tmp_path, rechner, wunsch, datei, haelt_an):
+    """Ein PC mit 16 GB zeigt in WSL2 ab Werk 7,7 GB, mit memory=12GB 11,7 GB. Bis zum 22.12.2026 lief dort in beiden Fällen ohne ein Wort das 4B."""
+    _einstieg(monkeypatch, tmp_path, rechner, 12, VYVY_PROFIL=wunsch)
+    monkeypatch.setattr(entry.platform, "release", lambda: "6.6.87.2-microsoft-standard-WSL2")
+    _lege_modell(tmp_path, datei)
+    entry.waehle_profil()
+    satz = entry.vorpruefung()
+    assert live.modell_cfg() == datei
+    if haelt_an:
+        assert all(w in satz for w in (".wslconfig", "memory=12GB", "wsl --shutdown", "VYVY_PROFIL=referenz", f"{rechner:.1f}".replace(".", ",")))
+    else:
+        assert satz == ""
+
+
+def test_unter_linux_gilt_die_bisherige_schwelle(monkeypatch, tmp_path):
+    _einstieg(monkeypatch, tmp_path, 11.7)
+    monkeypatch.setattr(entry.platform, "release", lambda: "6.8.0-generic")
+    _lege_modell(tmp_path, KLEIN)
+    entry.waehle_profil()
+    assert live.modell_cfg() == KLEIN and entry.vorpruefung() == "" and "memory=12GB" in (ROOT / "README.md").read_text(encoding="utf-8")
 
 
 def test_fehlt_die_modelldatei_nennt_ein_satz_den_befehl_der_sie_laedt(monkeypatch, tmp_path):

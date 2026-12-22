@@ -13,6 +13,7 @@ from __future__ import annotations
 import ipaddress
 import math
 import os
+import platform
 import re
 import signal
 import socket
@@ -34,6 +35,7 @@ KLEIN = "referenz"  # nur hier ein Name: live.py kennt das Referenzmodell als �
 LADEN = "„docker compose run --rm einrichten“ (im Ordner tools/service)"
 RESERVE_GB = 2.5  # neben den Gewichten: Slots im Arbeitsspeicher (bis 1,25 GB), Kontext, Dienst, Texterkennung. Gemessen 21.12.2026 beim 9B ohne Vorspann: höchstens 8,0 GB zusammen, davon 7,5 GB Gewichte
 TOKEN_MIN = 16
+GEWAEHLT = "VYVY_PROFIL_GEWAEHLT"  # merkt sich über den Einstieg hinaus, dass das kleinere Modell eine Entscheidung war
 GRAFIK_KNOTEN = Path("/dev/dri")
 GERAET = re.compile(r"^\s+(Vulkan\d+): (.+) \(\d+ MiB, \d+ MiB free\)\s*$", re.M)
 NACHBILDUNG = re.compile(r"llvmpipe|lavapipe|softpipe|swiftshader", re.I)
@@ -50,12 +52,31 @@ def rechner_gb() -> float:
     return os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") / 1024**3
 
 
+def unter_windows() -> bool:
+    """Docker Desktop mit WSL2: Der Container sieht den Kern der virtuellen Maschine („…-microsoft-standard-WSL2“)."""
+    return "microsoft" in platform.release().lower()
+
+
+def bedarf_gb(cfg: dict) -> float:
+    return float(cfg.get("ram_min_vm_gb") if unter_windows() and cfg.get("ram_min_vm_gb") else cfg["ram_min_gb"])
+
+
 def waehle_profil() -> None:
     wunsch = os.environ.get("VYVY_PROFIL", "").strip()
     if wunsch == KLEIN:
         del os.environ["VYVY_PROFIL"]
-    elif not wunsch and rechner_gb() >= live.CFG["profile"][GROSS]["ram_min_gb"] * live.RAM_TOLERANZ:
+        os.environ[GEWAEHLT] = KLEIN
+    elif not wunsch and rechner_gb() >= bedarf_gb(live.CFG["profile"][GROSS]) * live.RAM_TOLERANZ:
         os.environ["VYVY_PROFIL"] = GROSS
+
+
+def windows_mangel() -> str:
+    """Windows gibt WSL2 ab Werk nur die Hälfte des Arbeitsspeichers. Auf einem PC mit 16 GB liefe deshalb still das kleinere Modell, das in der Abnahme schlechter abschneidet: Das entscheidet die Person."""
+    gross = live.CFG["profile"][GROSS]
+    if not unter_windows() or os.environ.get(GEWAEHLT) or os.environ.get("VYVY_RAM_PRUEFUNG") == "aus" or rechner_gb() >= bedarf_gb(gross) * live.RAM_TOLERANZ:
+        return ""
+    return (f"Windows gibt Docker nur {_zahl(rechner_gb())} GB Arbeitsspeicher, das größere Modell braucht {bedarf_gb(gross):.0f} GB. Hat der PC mindestens 16 GB: in der Datei %UserProfile%\\.wslconfig die Zeilen "
+            f"[wsl2] und memory={bedarf_gb(gross):.0f}GB eintragen, dann wsl --shutdown ausführen und Docker Desktop neu starten. Soll bewusst das kleinere, schwächere Modell laufen: VYVY_PROFIL={KLEIN} in die Datei .env schreiben.")
 
 
 def einzelplatz() -> bool:
@@ -83,7 +104,9 @@ def adresse_mangel() -> str:
 
 def rechner_mangel() -> str:
     cfg, rechner = live.modell_cfg(), rechner_gb()
-    if os.environ.get("VYVY_RAM_PRUEFUNG") == "aus" or rechner >= cfg["ram_min_gb"] * live.RAM_TOLERANZ:
+    if (windows := windows_mangel()):
+        return windows
+    if os.environ.get("VYVY_RAM_PRUEFUNG") == "aus" or rechner >= bedarf_gb(cfg) * live.RAM_TOLERANZ:
         return ""
     ausweg = " Ohne VYVY_PROFIL wählt Vyvy das kleinere Modell." if os.environ.get("VYVY_PROFIL") == GROSS else ""
     return f"{cfg['datei']} braucht einen Rechner mit mindestens {cfg['ram_min_gb']} GB Arbeitsspeicher, hier sind es {_zahl(rechner)} GB.{ausweg}"
