@@ -265,15 +265,19 @@
    "group": "Cloud-Sicherheit, Mandantentrennung und DSGVO",
    "requirement": "Technische AVV- und DSGVO-Nachweisunterlagen (Datenfluss, Speicherorte, Löschfristen, Unterauftragsverarbeiter) bereit für EU- und Schweizer Rechtsprüfung",
    "alt_dod": 15,
-   "status": "OPEN",
+   "status": "PARTIAL",
    "nachweisstand": "Konzipiert",
    "evidence": [
     {
-     "file": "research/reports/COMPLIANCE.md",
-     "contains": "Bestand des Compliance-Registers"
+     "file": "docs/avv-tom-technik.md",
+     "contains": "Technische Unterlage für Auftragsverarbeitung und Datenschutz (Entwurf zu C14)"
+    },
+    {
+     "file": "docs/data-retention-concept.md",
+     "contains": "## Datenfluss des Dienstes"
     }
    ],
-   "gap": "Unterlagen für den Cloud-Betrieb (Datenfluss, Unterauftragsverarbeiter der GPU-Miete) sind nicht geschrieben; die Rechtsbewertung selbst liegt beim Eigentümer",
+   "gap": "Technischer Entwurf geschrieben (Datenflüsse, Fristen, Maßnahmen, Unterauftragsverarbeiter, Prüffragen DE/AT/CH, Lücken); nicht rechtlich geprüft. Offen: Unterauftragsverarbeiter der GPU-Miete (noch niemand ausgewählt), Vorlagen für Verarbeitungsverzeichnis und Folgenabschätzung, die im Entwurf genannten Lücken; die Rechtsbewertung liegt beim Eigentümer",
    "unlocks": "Session (technische Unterlagen), Eigentümer und Fachpersonal (Rechtsprüfung)"
   },
   {

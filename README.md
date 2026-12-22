@@ -182,7 +182,7 @@ bash tools/live/start.sh --profil alltag
 
 Der Dienst läuft auf Weg N (das Modell ruft die Werkzeuge mit seinem eigenen Funktionsaufruf auf, so wurden die 114 von 140 der Version 9 gemessen); `VYVY_NATIV=0` vor dem Start schaltet auf den JSON-Schritt zurück. Dann im Browser `http://127.0.0.1:8000/` öffnen; beenden mit `bash tools/live/start.sh stop` (löscht die Slots der Sitzungen). Fehlt das Modell, der Modellserver oder Tesseract, nennt der Start die Datei und den Befehl dazu und beginnt nicht. Auf dem Mac liegen die Slots in einem privaten Temp-Ordner statt im Arbeitsspeicher und werden beim Beenden gelöscht.
 
-**Büro-Box im LAN (Container, `linux/amd64` oder `linux/arm64`)**, Modell als schreibgeschütztes Volume, kein Zugriff aufs Internet, Wurzel schreibgeschützt, alles Flüchtige im Arbeitsspeicher. Zuerst bauen (`--platform` weglassen, wenn die Architektur des Rechners gilt) und die Modelldatei `Qwen3.5-9B-Q6_K.gguf` (Revision und SHA-256 in `core/live_start.json`, Profil `alltag`) in einen Ordner legen; sie wird vor dem Start geprüft:
+**Büro-Box im LAN (Container, `linux/amd64` oder `linux/arm64`)**, Modell als schreibgeschütztes Volume, der Dienst baut zur Laufzeit keine Verbindung ins Internet auf (eine Sperre setzt die Firewall des Büros), Wurzel schreibgeschützt, alles Flüchtige im Arbeitsspeicher. Zuerst bauen (`--platform` weglassen, wenn die Architektur des Rechners gilt) und die Modelldatei `Qwen3.5-9B-Q6_K.gguf` (Revision und SHA-256 in `core/live_start.json`, Profil `alltag`) in einen Ordner legen; sie wird vor dem Start geprüft:
 
 ```bash
 docker build --platform linux/amd64 -f tools/service/Dockerfile -t vyvy-dienst .
