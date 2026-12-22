@@ -32,6 +32,8 @@ sys.path.insert(0, str(ROOT / "tools" / "live"))
 import live  # noqa: E402
 import smoke  # noqa: E402
 
+from vyvy_core import vorspann  # noqa: E402
+
 FRAGE = "Lies die Datei scan-rechnung.pdf und nenne mir die Rechnungsnummer und den Gesamtbetrag."
 SCAN_ZEILEN = ("Muster Bau GmbH", "Musterweg 1, 10115 Berlin", "", "Rechnung", "Rechnungsnummer: 4711", "Rechnungsdatum: 05.12.2026", "", "Fliesenarbeiten Bad", "Nettobetrag 1.000,00 Euro",
                "Umsatzsteuer 19 % 190,00 Euro", "Gesamtbetrag 1.190,00 Euro", "", "Zahlbar bis 19.12.2026")
@@ -48,6 +50,8 @@ LAEUFE: dict[str, dict] = {
     "C4": {"kern": "alle", "modell": "q4", "threads": "logisch", "extra": KV8},
     "CA": {"kern": "avx2", "modell": "q4", "threads": "logisch", "extra": ()},  # nur das Modell getauscht, Befehlssatz und Schalter des Dienstabbilds
     "D": {"kern": "alle", "modell": "q4", "threads": "logisch", "extra": (*KV8, *LOOKUP)},
+    "V": {"kern": "avx2", "modell": "q6", "threads": "logisch", "extra": (), "vorspann": True},  # wie A, dazu der vorgerechnete Vorspann (vyvy_core/vorspann.py)
+    "VC": {"kern": "alle", "modell": "q4", "threads": "logisch", "extra": KV8, "vorspann": True},
 }
 PORT_SERVER, PORT_MITSCHRIFT = live.CFG["ports"]["modell"], 8090
 
@@ -249,7 +253,7 @@ def frage(name: str) -> None:
     with open(logdatei, "wb") as lf:
         server = subprocess.Popen(argv, stdout=lf, stderr=subprocess.STDOUT)
     mit = Mitschrift()
-    os.environ.update(VYVY_EXTERN=f"http://127.0.0.1:{PORT_MITSCHRIFT}", VYVY_PROFIL="alltag")
+    os.environ.update(VYVY_EXTERN=f"http://127.0.0.1:{PORT_MITSCHRIFT}", VYVY_PROFIL="alltag", VYVY_SLOT_ORDNER=str(live.slot_ordner()) if LAEUFE[name].get("vorspann") else "")
     try:
         if live.start() != 0:
             notiere({"art": "frage", "lauf": name, "fehler": logdatei.read_text(errors="replace")[-600:]})
@@ -257,6 +261,13 @@ def frage(name: str) -> None:
         ram = Speicher(server.pid)
         url = f"http://127.0.0.1:{live.CFG['ports']['dienst']}"
         smoke.FRIST_S = 1500
+        if LAEUFE[name].get("vorspann"):  # erst warten, bis der Dienst in Ruhe vorgerechnet hat; dann ist die Frage der Alltagsfall
+            t0 = time.monotonic()
+            while len(list(live.slot_ordner().glob("vorspann-*"))) < len(vorspann.HAEUFIG) and time.monotonic() - t0 < 1500:
+                time.sleep(1)
+            time.sleep(3)
+            notiere({"art": "vorspann", "lauf": name, "vorrechnen_s": round(time.monotonic() - t0 - 3, 1), "je_aufruf": [{k: a.get(k) for k in ("prompt_n", "cache_n")} for a in mit.aufrufe],
+                     "dateien_mb": sorted(round(p.stat().st_size / 1024**2, 1) for p in live.slot_ordner().glob("vorspann-*"))})
         sitzung = smoke.rufe(url, "/v1/sitzung", "POST", {})[1]["sitzung"]
         pdf = live.HOME / "scan-rechnung.pdf"
         scan_pdf(pdf)

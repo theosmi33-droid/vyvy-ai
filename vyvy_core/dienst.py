@@ -48,14 +48,15 @@ from pathlib import Path
 from . import acceptance as acc
 from . import bueroweg as BW
 from . import quellenpflicht as QP
+from . import kern as K
 from . import schnellweg as SW
-from . import buerodatei, dateien, dialog, faktenkarte, model_pack
+from . import buerodatei, dateien, dialog, faktenkarte, model_pack, vorspann
 from .auth import Identity, Ledger, Policy
 from .cloud_sessions import SessionRegistry
 from .data import NichtVerbundeneDaten
-from .llm import LlamaServer
+from .llm import Abgebrochen, LlamaServer
 from .router import Assistant
-from .slot_broker import Overloaded, SlotBroker, flags_missing
+from .slot_broker import Overloaded, SlotBroker, SlotChat, flags_missing, owner_key
 
 SEITE = Path(__file__).resolve().parent / "web" / "index.html"
 LIZENZ = Path(__file__).resolve().parent.parent / "LICENSE"
@@ -70,6 +71,26 @@ SITZUNG_KOPF = "X-Vyvy-Sitzung"
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
 LEERLAUF_S = 1800.0  # ohne jeden Aufruf so lange: das Gespräch endet ganz (Verlauf, Slot, Dateien, Faktenkarten), nicht erst bei der Verdrängung
 KARTE_WARTEN_S = 0.8  # so lange wartet das Hochladen auf die Faktenkarte; dauert sie länger (Texterkennung), fragt die Seite nach
+
+
+def heute() -> dt.date:
+    return dt.datetime.now().astimezone().date()
+
+
+class _Mitschrift:
+    """Ein Chat ohne Modell: hält fest, was der Kern als Erstes senden würde, und endet dann."""
+
+    reset_error = ""
+
+    def __init__(self) -> None:
+        self.system, self.tools = "", []
+
+    def reset_cache(self) -> bool:
+        return True
+
+    def complete(self, messages, tools=None, **_):
+        self.system, self.tools = messages[0]["content"], list(tools or [])
+        raise Abgebrochen("nur mitgeschrieben")
 
 
 def quelle_url() -> str:
@@ -153,7 +174,8 @@ def _status_aus(m: dict) -> tuple[str, str] | None:
 
 class Dienst:
     def __init__(self, server: LlamaServer, daten: Path, *, mandant: str = "live", max_sitzungen: int = 50, warten_s: float = 8.0, frist_s: float = 120.0, rate_je_minute: float = 20.0,
-                 stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False, verwaist_s: float = 45.0) -> None:
+                 stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False, verwaist_s: float = 45.0,
+                 slot_ordner: Path | None = None, vorrechnen: bool = True) -> None:
         self.server, self.daten, self.mandant, self.frist_s, self.token = server, Path(daten), mandant, frist_s, token
         self.nativ = nativ  # Weg N: das Modell ruft die Werkzeuge selbst auf (Messung Version 8); ohne gilt der JSON-Schritt (Weg S)
         self.speicher_max = speicher_max
@@ -177,14 +199,61 @@ class Dienst:
         self._lock_k = threading.Lock()
         self._nachtrag: dict[str, list[dict]] = {}  # was ohne Modell beantwortet wurde und noch in den Verlauf der Sitzung gehört (die Sitzung kann gerade mit einer Frage beschäftigt sein)
         self._leser = threading.Semaphore(2)  # höchstens zwei Dateien zugleich lesen: die Texterkennung teilt sich die CPU mit dem Modell
+        self._neutral: tuple[dt.date, tuple] | None = None
+        self._modell_seit, self._modell_n, self._vor_abbruch = 0.0, 0, threading.Event()  # wie viele Fragen gerade das Modell brauchen und wann die letzte endete
+        if slot_ordner is not None:  # der Ordner, in den der Modellserver Slot-Zustände schreibt (--slot-save-path): nur damit lässt sich der Vorspann aufheben
+            self.broker.vorspann = vorspann.Vorspann(server, slot_ordner, self._neutraler_anfang)
+            if vorrechnen:
+                threading.Thread(target=self._rechne_vor, daemon=True).start()
         threading.Thread(target=self._wache, daemon=True).start()
 
     def _baue(self, chat) -> Assistant:
         d = NichtVerbundeneDaten()
         chat = _MerkeUeberlast(chat)
-        a = Assistant(chat, d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: dt.datetime.now().astimezone().date())
+        a = Assistant(chat, d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: heute())
         a.dienst_verlauf, a.dienst_chat = [], chat
         return a
+
+    # ---- Vorspann ----
+    def _neutraler_anfang(self) -> tuple:
+        """Systemtext und volles Werkzeugverzeichnis, wie der Kern sie heute ohne jede Angabe zur Person sendet: einmal ohne, einmal mit Dateien im Gespräch. Vom Kern selbst mitgeschrieben, nicht nachgebaut."""
+        tag = heute()
+        if self._neutral is None or self._neutral[0] != tag:
+            aus = []
+            for mit_dateien in (False, True):
+                m = _Mitschrift()
+                a = self._baue(m)
+                a.buero_sink = (lambda auftrag: "") if mit_dateien else None
+                a.nativ_verlauf = self.nativ
+                dialog.antworte(a, self.who, "Hallo", self.katalog, web=False, verlauf=[], frist=60.0, nativ=self.nativ)
+                aus.append((m.system, K.native_tools(K.registry(False, False, True, mit_dateien))))
+            self._neutral = (tag, tuple(aus))
+        return self._neutral[1]
+
+    def _rechne_vor(self) -> None:
+        """In Ruhe die häufigsten Vorspanne rechnen, damit schon die erste Frage warm ist. Eine echte Frage geht immer vor: sie bricht die Rechnung ab, die danach weitergeht, wo sie stand."""
+        chat, fehler = SlotChat(self.broker, owner_key("vyvy-dienst", "vorspann")), 0
+        while not self.beendet.is_set() and fehler < 5:
+            offen: list = []
+            try:
+                anfang = self._neutraler_anfang()
+                offen = [(system, tools) for mit_dateien, namen in vorspann.HAEUFIG for system, werkzeuge in [anfang[int(mit_dateien)]]
+                         for tools in [[t for t in werkzeuge if t["function"]["name"] in namen] if self.nativ else []]
+                         if not self.broker.vorspann.vorhanden(self.broker.vorspann.schluessel([{"role": "system", "content": system}], tools))]
+                st = self.broker.status()
+                platz = st["owned"] < st["slots"] or self.broker.slot_of(chat.owner) is not None  # nie den Slot eines ruhenden Gesprächs nehmen
+                if offen and platz and self._modell_n == 0 and self._uhr() - self._modell_seit > 1.0:
+                    self._vor_abbruch = threading.Event()
+                    if self._modell_n == 0:
+                        chat.bereite_vor(*offen[0], self._vor_abbruch)
+                    continue
+                if not offen:
+                    chat.reset_cache()  # fertig: der Slot ist wieder für alle da
+            except Abgebrochen:
+                pass
+            except Exception:  # noqa: BLE001 - Vorrechnen ist eine Beschleunigung: misslingt es, rechnet die erste Frage selbst
+                fehler += 1
+            self.beendet.wait(5.0 if not offen else 1.0)
 
     # ---- Sitzungen ----
     def neue_sitzung(self) -> str:
@@ -234,6 +303,9 @@ class Dienst:
         for s in ids:
             self.schliessen(s)
         self.beendet.set()
+        self._vor_abbruch.set()
+        if self.broker.vorspann is not None:
+            self.broker.vorspann.aufraeumen()
 
     # ---- Antworten ----
     def antworten(self, sitzung: str, frage: str, auswahl: str = "") -> tuple[int, dict]:
@@ -265,12 +337,18 @@ class Dienst:
 
         vorher = set(BW.liste(ordner))
         belegt = {"fehler": "Alle Plätze sind gerade belegt. Bitte in einigen Sekunden noch einmal senden.", "wiederholen_in_s": 5}
+        with self._lock:
+            self._modell_n += 1
+        self._vor_abbruch.set()
         try:
             ans, ueberlastet = self.registry.mit_sitzung(self.mandant, sitzung, self.who, lauf)
         except Overloaded:
             return 503, belegt
         except (OSError, TimeoutError):
             return 503, {"fehler": "Das Sprachmodell antwortet gerade nicht. Es wurde nichts ausgeführt."}
+        finally:
+            with self._lock:
+                self._modell_n, self._modell_seit = self._modell_n - 1, self._uhr()
         if ans.status == "unavailable" and ueberlastet:
             return 503, belegt
         if ans.status == "unavailable":
@@ -637,6 +715,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--nativ", action="store_true", default=os.environ.get("VYVY_NATIV") == "1", help="Weg N: das Modell ruft Werkzeuge mit seinem eigenen Funktionsaufruf auf (der Modellserver braucht --jinja); so wurden 114/140 gemessen (Version 9)")
     ap.add_argument("--ohne-token", action="store_true", help="auf einer Nicht-Loopback-Adresse ohne Token starten (nur hinter einem angemeldeten Zugang)")
     ap.add_argument("--server-befehl", default="", help="(nur Prüfung) die Zeile, mit der der Modellserver gestartet wurde; ohne die Pflicht-Flags startet der Dienst nicht")
+    ap.add_argument("--slot-ordner", type=Path, default=os.environ.get("VYVY_SLOT_ORDNER") or None, help="der Ordner von --slot-save-path des Modellservers: damit wird der immer gleiche Vorspann einmal gerechnet und jeder Sitzung mitgegeben (vyvy_core/vorspann.py)")
     a = ap.parse_args(argv)
     token = os.environ.get("VYVY_DIENST_TOKEN", "")
     if a.host not in LOOPBACK and not token and not a.ohne_token:
@@ -646,7 +725,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Der Modellserver läuft ohne die Pflicht-Flags der Isolation: {fehlt}", file=sys.stderr)
         return 2
     server = LlamaServer.for_pack(model_pack.load()[a.pack], a.server_url, timeout=300)
-    dienst = Dienst(server, a.daten, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist)
+    dienst = Dienst(server, a.daten, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist, slot_ordner=a.slot_ordner)
     httpd = baue(dienst, a.host, a.port)
 
     def ende(*_):

@@ -43,6 +43,7 @@ class Overloaded(OSError):
 class Lease:
     slot: int
     cache: bool  # False: the slot could not be proven empty, so the request must not reuse any prompt state
+    empty: bool = False  # True: erased just now for this owner, nothing of anybody is in it
 
 
 def owner_key(tenant: str, session: str) -> str:
@@ -66,10 +67,13 @@ class SlotBroker:
         self._busy: set[int] = set()
         self._used: dict[int, float] = {i: 0.0 for i in ids}
         self._dirty: set[int] = set(ids)  # content unknown until the first successful erase
+        self.vorspann = None  # vyvy_core/vorspann.py: the program's own instructions, computed once and loaded into a slot before its first request; None: every session reads them itself
         self.erased: list[int] = []  # every erase that was sent, in order (observable by tests and the health check)
 
     def _erase(self, slot: int) -> bool:
         ok = bool(self.server.erase_slot(slot))
+        if self.vorspann is not None:
+            self.vorspann.geleert(slot)
         with self._cv:
             self.erased.append(slot)
             (self._dirty.discard if ok else self._dirty.add)(slot)
@@ -104,7 +108,7 @@ class SlotBroker:
             if resume and pick not in self._dirty:
                 return Lease(pick, True)
             ok = self._erase(pick)  # a new owner, or an earlier erase had failed: erase THIS slot only
-            return Lease(pick, ok)
+            return Lease(pick, ok, ok)
         except BaseException:
             with self._cv:
                 self._busy.discard(pick)
@@ -171,4 +175,13 @@ class SlotChat:
 
     def complete(self, messages, **kw):
         with self.broker.lease(self.owner) as lease:
-            return self.broker.server.complete(messages, slot=lease.slot, cache=lease.cache, **kw)
+            cache = lease.cache
+            if cache and self.broker.vorspann is not None:
+                cache = self.broker.vorspann.bereite(lease.slot, lease.empty, self.broker._erase, messages, kw.get("tools"), **{k: kw[k] for k in ("timeout", "abbruch") if k in kw})
+            return self.broker.server.complete(messages, slot=lease.slot, cache=cache, **kw)
+
+    def bereite_vor(self, system: str, tools: list, abbruch: threading.Event) -> None:
+        """Compute one preamble without a question (the service, when nobody waits). This owner never sends a person's words, so a computation that was interrupted continues where it stopped."""
+        with self.broker.lease(self.owner) as lease:
+            if lease.cache:
+                self.broker.vorspann.bereite(lease.slot, True, self.broker._erase, [{"role": "system", "content": system}], tools, abbruch=abbruch)

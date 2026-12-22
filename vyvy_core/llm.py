@@ -123,6 +123,22 @@ class LlamaServer:
         self.reset_error = ""
         return True
 
+    def _slot_datei(self, slot: int, was: str, name: str, feld: str) -> bool:
+        try:
+            req = urllib.request.Request(f"{self.url}/slots/{int(slot)}?action={was}", data=json.dumps({"filename": name}).encode(), headers={"Content-Type": "application/json"}, method="POST")
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return int(json.loads(r.read()).get(feld) or 0) > 0
+        except (OSError, ValueError, TypeError, AttributeError):
+            return False
+
+    def save_slot(self, slot: int, name: str) -> bool:
+        """Write the state of ONE slot to a file in the server's `--slot-save-path`. Only vyvy_core/vorspann.py calls it, for a slot that holds nothing but the program's own instructions."""
+        return self._slot_datei(slot, "save", name, "n_saved")
+
+    def restore_slot(self, slot: int, name: str) -> bool:
+        """Replace the state of ONE slot by a file written by `save_slot`; False when the server refused it (the slot is then empty)."""
+        return self._slot_datei(slot, "restore", name, "n_restored")
+
     def reset_cache(self) -> bool:
         """Erase the prompt cache of every slot (`POST /slots/<id>?action=erase`, pinned runtime). The runtime keeps prompt states across requests and may restore one into another conversation (llama.cpp #27148): when
         the person or the set of rights changes, nothing of the earlier conversation may stay in it. False when the slots cannot be listed or one of them cannot be erased: the caller must treat that as `not isolated`.
