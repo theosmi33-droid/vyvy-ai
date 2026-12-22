@@ -60,7 +60,7 @@ def test_tage_zwischen_zwei_daten():
 
 
 def test_kennungen_nur_die_pruefziffer_und_fremde_laender_ohne_urteil():
-    assert "Prüfziffer stimmt" in f("kennung", nummer="DE89 3704 0044 0532 0130 00") and "stimmt nicht" in f("kennung", nummer="DE89 3704 0044 0532 0130 01")
+    assert "Prüfziffer stimmen" in f("kennung", nummer="DE89 3704 0044 0532 0130 00") and "stimmt nicht" in f("kennung", nummer="DE89 3704 0044 0532 0130 01")
     assert "stimmt nicht" in f("kennung", nummer="DE123456780") and "USt-IdNr" in f("kennung", nummer="DE136695976") and "stimmt nicht" not in f("kennung", nummer="DE136695976")
     assert "ob es das Konto gibt" in f("kennung", nummer="DE89370400440532013000")
     for fremd in ("FR40303265045", "12345", "Rechnung 4711"):

@@ -247,3 +247,10 @@ def test_eine_mappe_mit_fuenfzigtausend_zellen_in_unter_drei_sekunden(tmp_path):
     k = F.karte(p)
     dauer = time.process_time() - t0
     assert offen(k) == [] and "10002 Zeilen" in felder(k)["Blatt „Lager“"] and dauer < 3, dauer
+
+
+def test_eine_division_durch_null_faellt_auch_ohne_gespeichertes_ergebnis_auf(tmp_path):
+    """Eine Mappe, die ein Programm geschrieben und noch niemand in Excel geöffnet hat, trägt keinen Fehlerwert."""
+    zeilen = [["Monat", "Umsatz", "Aufträge", "Je Auftrag"], ["Okt", 400, 4, "=B2/C2"], ["Nov", 900, 0, "=B3/C3"], ["Dez", 0, 5, "=B4/C4"]]
+    assert [t for t in offen(karte(tmp_path, {"Umsatz": zeilen})) if "null" in t] == ["Blatt „Umsatz“: Die Formel in D3 teilt durch null (C3 ist 0)"]
+    assert not any("teilt durch null" in t for t in offen(karte(tmp_path, {"Umsatz": zeilen}, {"D2": 100, "D3": "#DIV/0!", "D4": 0}))), "der gespeicherte Fehlerwert steht schon da"

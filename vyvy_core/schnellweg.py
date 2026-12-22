@@ -142,7 +142,7 @@ def _kennung(doc: dict) -> str:
         raise ValueError("Bitte eine IBAN oder Umsatzsteuer-Nummer aus Deutschland, Österreich, der Schweiz oder (IBAN) Liechtenstein eingeben.")
     gut = dach_ids.iban_valid(nummer) if art == "iban" else bool(dach_ids.vat_id_valid(nummer))
     name, offen = ("IBAN", "ob es das Konto gibt und wem es gehört") if art == "iban" else ("USt-IdNr./UID", "ob die Nummer vergeben ist und wem sie gehört")
-    return f"{name} {re.sub(r'\s+', ' ', nummer)}: " + (f"Länge und Prüfziffer stimmt.\nNicht geprüft: {offen}." if gut else "Länge oder Prüfziffer stimmt nicht. Bitte die Schreibweise prüfen.")
+    return f"{name} {re.sub(r'\s+', ' ', nummer)}: " + (f"Länge und Prüfziffer stimmen.\nNicht geprüft: {offen}." if gut else "Länge oder Prüfziffer stimmt nicht. Bitte die Schreibweise prüfen.")
 
 
 def _rechnung(doc: dict) -> str:

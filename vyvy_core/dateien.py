@@ -64,7 +64,7 @@ def umwandlung(anfrage: str, verlauf: list) -> str | None:
     nur_format = re.fullmatch(r"(?i)\W*(?:(?:bitte|und|jetzt|nun|noch|das|es|auch)\s+)*als\s+(?:word|excel|pdf|csv|docx|xlsx)(?:-?(?:datei|dokument|tabelle))?(?:\s+(?:bitte|speichern|ausgeben))?\W*", anfrage.strip())
     if not dateiart(anfrage) or len(anfrage.split()) > 9 or not (nur_format or (_RUECKBEZUG.search(anfrage) and not _AENDERUNG.search(anfrage))):  # "Als PDF bitte.": the format alone names no earlier text, but there is nothing else it can mean
         return None
-    if not verlauf or verlauf[-1].get("role") != "assistant":
+    if not verlauf or verlauf[-1].get("role") != "assistant" or verlauf[-1].get("karte"):  # what the program read from an uploaded file is no answer: "daraus" means the file itself
         return None
     text = re.sub(r"(?s)\n\n_[^_\n].*_\s*$", "", str(verlauf[-1].get("content") or "").strip()).strip()  # without the note line of the product ("_Allgemeinwissen, ohne Quellenprüfung._")
     return text if len(text) >= 20 and not _KEIN_TEXT.search(text) else None

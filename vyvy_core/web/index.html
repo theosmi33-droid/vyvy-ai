@@ -455,7 +455,7 @@ async function verarbeiten(kennung) {
     if (d.status === "abgebrochen") { eintrag("hinweis", "Der Auftrag wurde abgebrochen. Ihre Dateien und Ihre Frage sind noch da."); }
     else if (d.status === "fehler") { eintrag("fehler", d.fehler || "Der Dienst hat nicht geantwortet."); await dateiliste().catch(() => {}); }  // vor dem Fehler kann schon eine Datei entstanden sein
     else {
-      const e = d.ergebnis, li = eintrag("antwort", e.text, e.weg_regel === "schnellweg" ? "Vom Programm gerechnet, ohne KI" : e.sekunden + " s");
+      const e = d.ergebnis, li = eintrag("antwort", e.text, e.weg_regel === "schnellweg" ? "Vom Programm gerechnet, ohne KI" : Math.max(1, Math.round(e.sekunden)) + " s");
       for (const h of e.hinweise || []) { const p = document.createElement("p"); p.className = "beachten"; p.textContent = "Hinweis: " + h; li.lastChild.before(p); }
       for (const f of e.dateien || []) { const a = document.createElement("a"); a.className = "datei"; a.href = "#"; a.textContent = f.name; li.appendChild(document.createElement("br")); li.appendChild(a); datei(f.name, a); }
       hervorheben(li, e.text);
@@ -471,10 +471,11 @@ async function frageSenden(ev) {
   const frage = document.getElementById("frage").value.trim();
   if (!frage) return;
   laeuft(true); status.textContent = "Ich schicke die Aufgabe ab …";
-  eintrag("frage", frage);
+  const auswahl = document.getElementById("auswahl").value, kurz = auswahl.trim().replace(/\s+/g, " ");
+  eintrag("frage", frage + (kurz ? "\n„" + (kurz.length > 200 ? kurz.slice(0, 200) + " …" : kurz) + "“" : ""));
   try {
     if (!sitzung) await neueSitzung();
-    await verarbeiten(await auftragStarten(frage, document.getElementById("auswahl").value));
+    await verarbeiten(await auftragStarten(frage, auswahl));
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); status.textContent = ""; laeuft(false); }
 }
 document.getElementById("formular").addEventListener("submit", frageSenden);
@@ -505,7 +506,7 @@ document.getElementById("schnellformular").addEventListener("submit", async (ev)
 document.getElementById("neu").addEventListener("click", async () => {
   epoche += 1; laeuft(false); sessionStorage.removeItem("vyvy_auftrag");
   if (sitzung) { await fetch("/v1/sitzung", { method: "DELETE", headers: kopf() }).catch(() => {}); }
-  sitzung = ""; sessionStorage.removeItem("vyvy_sitzung"); verlauf.replaceChildren(); document.getElementById("dateiliste").replaceChildren(); abgleichliste([]); document.getElementById("schnellformular").reset(); aktion.dispatchEvent(new Event("change")); status.textContent = "Neues Gespräch.";
+  sitzung = ""; sessionStorage.removeItem("vyvy_sitzung"); verlauf.replaceChildren(); document.getElementById("dateiliste").replaceChildren(); abgleichliste([]); document.getElementById("formular").reset(); document.getElementById("schnellformular").reset(); aktion.dispatchEvent(new Event("change")); status.textContent = "Neues Gespräch.";
 });
 dateiliste().catch(() => {});  // nach dem Neuladen sind die Dateien des Gesprächs noch da
 if (sitzung && sessionStorage.getItem("vyvy_auftrag")) { verarbeiten(sessionStorage.getItem("vyvy_auftrag")); }  // die Seite wurde neu geladen, während ein Auftrag lief

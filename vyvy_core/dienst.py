@@ -45,6 +45,7 @@ import time
 import urllib.parse
 from collections import OrderedDict, deque
 from contextlib import contextmanager
+from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -54,6 +55,7 @@ from . import quellenpflicht as QP
 from . import kern as K
 from . import schnellweg as SW
 from . import belegabgleich, buerodatei, dateien, dialog, faktenkarte, model_pack, vorspann
+from . import gespraechsdateien as GD
 from .auth import Identity, Ledger, Policy
 from .cloud_sessions import SessionRegistry
 from .data import NichtVerbundeneDaten
@@ -176,15 +178,20 @@ class _MerkeUeberlast:
         self._chat, self.abbruch = chat, None
         self.neuer_zug()
 
-    def neuer_zug(self) -> None:
+    def neuer_zug(self, dateien: list[str] | None = None) -> None:
         self.ueberlastet = self.zu_lang = self.gekuerzt = False
+        self.dateien, self._zeile, self._stelle = dateien or [], GD.namenszeile(dateien or []), None
 
-    def complete(self, *a, **k):
+    def complete(self, nachrichten, *a, **k):
         if self.abbruch is not None:  # ein Auftrag läuft: seine Anfrage an das Modell lässt sich abbrechen
             k["abbruch"] = self.abbruch
         self.gekuerzt = False
+        if self._zeile and GD.WERKZEUG in str(nachrichten[0].get("content")):  # der Kern mit dem Dateiwerkzeug, nicht die Bearbeitung eines markierten Textes
+            if self._stelle is None:  # im ersten Schritt des Zuges steht die Frage der Person am Ende; danach kommen nur Schritte dazu
+                self._stelle = max(i for i, m in enumerate(nachrichten) if m.get("role") == "user")
+            nachrichten = GD.mit_namen(nachrichten, self._stelle, self._zeile)
         try:
-            out = self._chat.complete(*a, **k)
+            out = self._chat.complete(nachrichten, *a, **k)
         except Overloaded:
             self.ueberlastet = True
             raise
@@ -192,6 +199,8 @@ class _MerkeUeberlast:
             self.zu_lang = True
             raise
         self.gekuerzt = getattr(out, "finish_reason", "stop") == "length"
+        if k.get("tools") and not getattr(out, "tool_calls", None) and (aufruf := GD.aufruf_aus_text(out.text, self.dateien)):
+            return replace(out, text="", tool_calls=[aufruf], finish_reason="stop")
         return out
 
     def __getattr__(self, name):
@@ -210,7 +219,7 @@ def _fehler_des_zuges(ans: Answer, chat: _MerkeUeberlast, groesstes: str) -> tup
         return 503, BELEGT
     if ans.status == "unavailable":
         return 503, {"fehler": "Das Sprachmodell antwortet gerade nicht. Es wurde nichts ausgeführt. Bitte noch einmal versuchen."}
-    if _WERKZEUGTEXT.match(ans.text or ""):  # das Modell hat seinen Werkzeugaufruf als Text ausgegeben (Weg N, Messung 21.12.2026): nie als Antwort zeigen
+    if _WERKZEUGTEXT.match(ans.text or "") or GD.ist_aufruf(ans.text):  # das Modell hat seinen Werkzeugaufruf als Text ausgegeben (Weg N, Messung 21.12.2026): nie als Antwort zeigen
         return 502, {"fehler": "Das Sprachmodell hat die Aufgabe nicht sauber abgeschlossen; es wurde nichts angezeigt. Bitte die Frage noch einmal stellen, bei langen Aufgaben mit weniger Dateien oder einer kürzeren Frage."}
     return None
 
@@ -250,7 +259,10 @@ def _status_aus(m: dict) -> tuple[str, str] | None:
 class Dienst:
     def __init__(self, server: LlamaServer, daten: Path, *, mandant: str = "live", max_sitzungen: int = 50, warten_s: float = 8.0, frist_s: float = 120.0, rate_je_minute: float = 20.0,
                  stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False, verwaist_s: float = 45.0,
-                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0) -> None:
+                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0, dateihilfe: str = "karte") -> None:
+        if dateihilfe not in GD.STUFEN:
+            raise ValueError(f"Dateihilfe: {', '.join(GD.STUFEN)}")
+        self.dateihilfe = dateihilfe
         self.server, self.daten, self.mandant, self.frist_s, self.token = server, Path(daten), mandant, frist_s, token
         self.nativ = nativ  # Weg N: das Modell ruft die Werkzeuge selbst auf (Messung Version 8); ohne gilt der JSON-Schritt (Weg S)
         self.speicher_max = speicher_max
@@ -290,7 +302,7 @@ class Dienst:
         d = NichtVerbundeneDaten()
         chat = _MerkeUeberlast(chat)
         a = Assistant(chat, d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: heute())
-        a.dienst_verlauf, a.dienst_chat = [], chat
+        a.dienst_verlauf, a.dienst_chat, a.dienst_karten = [], chat, set()
         return a
 
     # ---- Vorspann ----
@@ -420,21 +432,25 @@ class Dienst:
             return self._schnell(sitzung, doc, frage, t0)
         ordner = self.daten / "dateien" / sitzung
 
+        vorhanden: list[str] = []  # die Dateien des Gesprächs, wenn der Zug beginnt
         gelesen = []  # wie viele Zeichen das Modell in diesem Zug aus Dateien bekam
 
         def buero(auftrag: str) -> str:
-            text = BW.werkzeug_aufruf(ordner, auftrag)
+            text = BW.werkzeug_aufruf(ordner, GD.auftrag_mit_dateinamen(auftrag, vorhanden))
             gelesen.append(len(text))
             return text
 
         def lauf(a: Assistant):
-            a.dienst_chat.neuer_zug()
+            vorhanden[:] = BW.liste(ordner)
+            a.dienst_chat.neuer_zug(vorhanden if self.dateihilfe != "aus" else None)
             BW.hinweise_der_frage(ordner)  # Reste einer abgebrochenen Frage
             with self._lock_k:
-                a.dienst_verlauf.extend(self._nachtrag.pop(sitzung, []))
+                karten = [(n, d["karte"]) for (s, n), d in self._karten.items() if s == sitzung and d["status"] == "fertig" and n in vorhanden and n not in a.dienst_karten] if self.dateihilfe == "karte" else []
+                a.dienst_karten.update(n for n, _ in karten)
+                a.dienst_verlauf.extend([*GD.verlaufseintrag(karten, vorhanden), *self._nachtrag.pop(sitzung, [])])
             bisher = len(a.dienst_verlauf)
             a.datei_sink = lambda art, name, inhalt: dateien.erzeuge(art, name, inhalt, ordner)
-            a.buero_sink = buero if BW.liste(ordner) else None  # the tool exists only when the person put office files into the conversation
+            a.buero_sink = buero if vorhanden else None  # the tool exists only when the person put office files into the conversation
             a.dienst_chat.abbruch = abbruch
             a.nativ_verlauf = self.nativ  # im Weg N bekommt das Modell seine früheren Schritte als eigene Funktionsaufrufe zurück (vyvy_core/nativ_verlauf.py)
             try:
@@ -855,6 +871,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--verwaist", type=float, default=45.0, help="Sekunden ohne Abfrage, nach denen ein laufender Auftrag als verwaist abgebrochen wird (die Oberfläche fragt alle 1,5 s)")
     ap.add_argument("--rate", type=float, default=20.0, help="Anfragen je Minute und Sitzung")
     ap.add_argument("--nativ", action="store_true", default=os.environ.get("VYVY_NATIV") == "1", help="Weg N: das Modell ruft Werkzeuge mit seinem eigenen Funktionsaufruf auf (der Modellserver braucht --jinja); so wurden 114/140 gemessen (Version 9)")
+    ap.add_argument("--dateihilfe", choices=GD.STUFEN, default=os.environ.get("VYVY_DATEIHILFE") or "karte", help="was das Modell ohne Werkzeug über die Dateien des Gesprächs erfährt (vyvy_core/gespraechsdateien.py); aus: nur zum Vergleich")
     ap.add_argument("--ohne-token", action="store_true", help="auf einer Nicht-Loopback-Adresse ohne Token starten (nur hinter einem angemeldeten Zugang)")
     ap.add_argument("--server-befehl", default="", help="(nur Prüfung) die Zeile, mit der der Modellserver gestartet wurde; ohne die Pflicht-Flags startet der Dienst nicht")
     ap.add_argument("--slot-ordner", type=Path, default=os.environ.get("VYVY_SLOT_ORDNER") or None, help="der Ordner von --slot-save-path des Modellservers: damit wird der immer gleiche Vorspann einmal gerechnet und jeder Sitzung mitgegeben (vyvy_core/vorspann.py)")
@@ -870,7 +887,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     server = LlamaServer.for_pack(model_pack.load()[a.pack], a.server_url, timeout=300)
     dienst = Dienst(server, a.daten, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist, slot_ordner=a.slot_ordner,
-                    vorspann_ordner=a.vorspann_ordner, vorspann_stand=a.vorspann_stand, warten_auftrag_s=a.warten_auftrag)
+                    vorspann_ordner=a.vorspann_ordner, vorspann_stand=a.vorspann_stand, warten_auftrag_s=a.warten_auftrag, dateihilfe=a.dateihilfe)
     httpd = baue(dienst, a.host, a.port)
 
     def ende(*_):

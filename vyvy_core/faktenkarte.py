@@ -156,6 +156,17 @@ def _betraege_wie_im_abgleich(text: str, r: invoice_fields.InvoiceReading, scan:
     return replace(r, net=neu[0], vat=neu[1], gross=neu[2], amounts_ok=all(a in f and f[a].wert for a in ("Netto", "Umsatzsteuer", "Brutto")) or (r.amounts_ok and neu == alt))
 
 
+def _anderer_beleg(text: str, scan: bool) -> tuple[list[dict], list[dict]]:
+    """Angebot, Auftragsbestätigung, Lieferschein und andere Belege: was der Belegabgleich eindeutig liest, steht auch auf der Karte. Ohne erkannte Belegart oder ohne eindeutige Angabe nichts."""
+    funde, sorte, _ = belegabgleich.aus_text(text, scan)
+    klar = {a: f for a, f in funde.items() if f.wert is not None}
+    if not sorte or not klar:
+        return [], []
+    n, u, b = (klar[a].wert[0] if a in klar else None for a in ("Netto", "Umsatzsteuer", "Brutto"))
+    stimmt = n is not None and u and b is not None and n + u == b
+    return [{"bezeichnung": "Belegart", "wert": sorte}, *({"bezeichnung": a, "wert": f.zeige} for a, f in klar.items())], [{"ok": True, "text": "Netto und Umsatzsteuer ergeben Brutto"}] if stimmt else []
+
+
 def _aus_pdf(pfad: Path) -> dict:
     d = B.lies_pdf(pfad)
     text = "\n".join(d["seiten"])
@@ -175,13 +186,18 @@ def _aus_pdf(pfad: Path) -> dict:
     if r is not None and (nummer or r.gross is not None):
         werte = (("Rechnungsnummer", nummer), ("Rechnungsdatum", _tag(r.date) if r.date else None), ("Netto", r.net), ("Umsatzsteuer", r.vat), ("Brutto", r.gross))
         felder += [{"bezeichnung": k, "wert": v if isinstance(v, str) else _geld(v)} for k, v in werte if v is not None]
+        faellig = belegabgleich.aus_text(rechnungstext, bool(d["ocr_seiten"]))[0].get("Fällig am")
+        if faellig is not None and faellig.wert is not None:
+            felder.append({"bezeichnung": "Fällig am", "wert": faellig.zeige})
         if r.amounts_ok and r.net is not None and r.vat:
             pruefungen.append({"ok": True, "text": "Netto und Umsatzsteuer ergeben Brutto"})
         elif not r.amounts_ok and sum(x is not None for x in (r.net, r.vat, r.gross)) > 1:  # ein einzelner Betrag lässt sich gegen nichts prüfen
             pruefungen.append({"ok": False, "text": "Netto, Umsatzsteuer und Brutto ließen sich nicht gegeneinander bestätigen"})
         pruefungen += _steuer_im_text(rechnungstext, r)
     elif zahlteil is None:
-        felder.append({"bezeichnung": "Wörter", "wert": str(len(re.findall(r"\w+", text)))})
+        beleg, probe = _anderer_beleg(text, bool(d["ocr_seiten"]))
+        felder += beleg or [{"bezeichnung": "Wörter", "wert": str(len(re.findall(r"\w+", text)))}]
+        pruefungen += probe
     if zahlteil:
         felder += [{"bezeichnung": k, "wert": v} for k, v in qrrechnung.felder(zahlteil)]
         gesichert = Decimal(str(r.gross)) if getrennt and r is not None and r.amounts_ok and r.gross is not None else None
@@ -200,7 +216,8 @@ def _aus_word(pfad: Path) -> dict:
     d = B.lies_docx(pfad)
     paare = [("Absätze", sum(1 for x in d["absaetze"] if x.strip())), ("Tabellen", len(d["tabellen"])), ("Kommentare", len(d["kommentare"])), ("Nachverfolgte Änderungen", d["aenderungen"])]
     alles = [*d["absaetze"], *(c for t in d["tabellen"] for z in t for c in z), *d["kopfzeilen"], *d["fusszeilen"], *d["fussnoten"], *d["kommentare"]]
-    return {"felder": [{"bezeichnung": k, "wert": str(n)} for k, n in paare if n], "pruefungen": _kennungen("\n".join(d["absaetze"])), "hinweise": [*_verborgen_in_word(d["verborgen"]), *bueroweg.ki_hinweis("\n".join(alles))]}
+    beleg, probe = _anderer_beleg("\n".join([*d["absaetze"], *(" ".join(z) for t in d["tabellen"] for z in t)]), False) if not d["verborgen"] else ([], [])  # Verborgenes stünde sonst wie Sichtbares auf der Karte
+    return {"felder": [*({"bezeichnung": k, "wert": str(n)} for k, n in paare if n), *beleg], "pruefungen": [*probe, *_kennungen("\n".join(d["absaetze"]))], "hinweise": [*_verborgen_in_word(d["verborgen"]), *bueroweg.ki_hinweis("\n".join(alles))]}
 
 
 _SICHTBAR_MACHEN = {B.AUSGEBLENDET: "in Word mit ¶ einblenden", B.WEISS: "in Word mit einer anderen Schriftfarbe lesbar"}

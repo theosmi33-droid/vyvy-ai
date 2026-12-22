@@ -190,10 +190,10 @@ def test_die_testdateien_sind_lesbar_und_die_kaputten_werden_abgelehnt(tmp_path)
 
 
 def test_maengel_der_seite_werden_benannt():
-    gut = {"antwort": "richtig", "abgleich": "richtig", "scan_hinweis": True, "sternchen": False, "konsolenfehler": [], "fremde_adressen": [], "dateien_nach_neuem_gespraech": 0, "dateien_im_gespraech": 5, "schnell": {"steuer": "richtig"}, "breite_mobil": 375,
+    gut = {"antwort": "richtig", "abgleich": "richtig", "scan_hinweis": True, "sternchen": False, "konsolenfehler": [], "fremde_adressen": [], "dateien_nach_neuem_gespraech": 0, "alter_text_nach_neuem_gespraech": 0, "dateien_im_gespraech": 5, "schnell": {"steuer": "richtig"}, "breite_mobil": 375,
            "reste": {"sitzungsordner": 0, "dateien": 0, "fremde_slot_dateien": 0}}
     assert L.browser_maengel(gut) == []
-    for stoerung in ({"antwort": "falsch"}, {"fremde_adressen": ["https://example.org"]}, {"schnell": {"steuer": "x"}}, {"breite_mobil": 420}, {"dateien_im_gespraech": 6}, {"reste": {**gut["reste"], "dateien": 1}}):
+    for stoerung in ({"antwort": "falsch"}, {"fremde_adressen": ["https://example.org"]}, {"schnell": {"steuer": "x"}}, {"breite_mobil": 420}, {"dateien_im_gespraech": 6}, {"alter_text_nach_neuem_gespraech": 32}, {"reste": {**gut["reste"], "dateien": 1}}):
         assert L.browser_maengel({**gut, **stoerung}), stoerung
 
 

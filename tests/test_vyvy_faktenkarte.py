@@ -52,6 +52,39 @@ def test_eine_pdf_rechnung_ergibt_nummer_datum_betraege_und_die_rechenprobe(tmp_
     assert {"ok": True, "text": "Netto und Umsatzsteuer ergeben Brutto"} in k["pruefungen"] and any(p["ok"] and "IBAN" in p["text"] for p in k["pruefungen"])
 
 
+def test_ein_angebot_zeigt_nummer_datum_und_betraege_statt_der_zahl_der_woerter(tmp_path):
+    """Live-Vergleich 22.12.2026: Die Karte eines Angebots nannte nur „Seiten 1, Wörter 42“."""
+    zeilen = ("Malerbetrieb Muster", "Angebot", "Angebotsnummer: AN-9", "Angebotsdatum: 20.11.2026", "Nettobetrag 1.100,00 Euro", "Umsatzsteuer 19 % 209,00 Euro", "Gesamtbetrag 1.309,00 Euro")
+    k = F.karte(lege(tmp_path, "a.pdf", pdf(*zeilen)))
+    f = felder(k)
+    assert (f["Belegart"], f["Angebotsnummer"], f["Angebotsdatum"], f["Brutto"]) == ("Angebot", "AN-9", "20.11.2026", "1.309,00 EUR") and "Wörter" not in f
+    assert {"ok": True, "text": "Netto und Umsatzsteuer ergeben Brutto"} in k["pruefungen"]
+    k = F.karte(lege(tmp_path, "b.pdf", pdf(*zeilen[:-1], "Gesamtbetrag 1.390,00 Euro")))
+    assert not any("ergeben Brutto" in p["text"] for p in k["pruefungen"])
+    assert "Wörter" in felder(F.karte(lege(tmp_path, "c.pdf", pdf("Guten Tag,", "unser Angebot vom Herbst gilt weiter."))))
+
+
+def test_die_faelligkeit_steht_auf_der_karte_einer_pdf_rechnung_aber_keine_skontofrist(tmp_path):
+    assert felder(F.karte(lege(tmp_path, "r.pdf", pdf(*RECHNUNG, "Zahlbar bis 19.12.2026 ohne Abzug"))))["Fällig am"] == "19.12.2026"
+    assert "Fällig am" not in felder(F.karte(lege(tmp_path, "s.pdf", pdf(*RECHNUNG, "Zahlbar bis 12.12.2026 mit 2 % Skonto"))))
+
+
+def test_ein_word_angebot_zeigt_seine_angaben_und_mit_verborgenem_text_nur_den_umfang(tmp_path):
+    import docx
+
+    def wort(verborgen: bool) -> bytes:
+        d, b = docx.Document(), io.BytesIO()
+        for z in ("Angebot", "Angebotsnummer: AN-9", "Angebotsdatum: 20.11.2026", "Gesamtbetrag 1.309,00 Euro"):
+            d.add_paragraph(z)
+        if verborgen:
+            d.add_paragraph().add_run("Gesamtbetrag 999,00 Euro").font.hidden = True
+        d.save(b)
+        return b.getvalue()
+
+    assert felder(F.karte(lege(tmp_path, "a.docx", wort(False))))["Angebotsnummer"] == "AN-9"
+    assert "Brutto" not in felder(F.karte(lege(tmp_path, "b.docx", wort(True))))
+
+
 def test_zwei_verschiedene_nummern_ergeben_keine():
     assert F._nummer("Rechnung Nr. 4711", None) == "4711" and F._nummer("Rechnungsnummer 12", None) == "12"
     assert F._nummer("Rechnung Nr. 4711, Storno zu Rechnung Nr. 4700", None) is None and F._nummer("Rechnungsnummer: 47 11", None) is None

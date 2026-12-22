@@ -171,6 +171,7 @@ def _formelbefunde(b: _Blatt, alle: dict[str, _Blatt]) -> tuple[dict[tuple[int, 
     feste = {r for (r, c) in b.zellen if (r, c) not in b.formeln}
     mit_text: dict[tuple[int, int], str] = {}
     leer: dict[tuple[int, str], list[tuple[tuple[int, int], str]]] = defaultdict(list)
+    durch_null: list[str] = []
     anzahl: Counter = Counter()
     for ort, formel in b.formeln.items():
         g = _gestalt(formel)
@@ -180,7 +181,8 @@ def _formelbefunde(b: _Blatt, alle: dict[str, _Blatt]) -> tuple[dict[tuple[int, 
         rechnet = re.search(r"[+\-*/^]", muster) is not None
         anzahl[(ort[1], muster)] += 1
         belegt, leere = 0, []
-        for m, faktor in zip(treffer, _faktoren(muster)):
+        teiler = [muster[: x.start()].rstrip().endswith("/") for x in re.finditer("§", muster)]
+        for m, faktor, teilt in zip(treffer, _faktoren(muster), teiler):
             name = (m.group(1) or m.group(2) or "").replace("''", "'")
             ziel = alle.get(name) if name else b
             if ziel is None or not ziel.gelesen or not ziel.vollstaendig:
@@ -194,6 +196,8 @@ def _formelbefunde(b: _Blatt, alle: dict[str, _Blatt]) -> tuple[dict[tuple[int, 
                 continue
             belegt += 1
             v = ziel.zellen[z]
+            if teilt and b.zellen[ort] is None and _zahl(v) == 0:  # ohne gespeichertes Ergebnis (nie in Excel geöffnet) steht der Fehlerwert nicht in der Datei
+                durch_null.append(f"Die Formel in {_ort(ort)} teilt durch null ({wo} ist 0)")
             if rechnet and _zahl(b.zellen[ort]) is None and isinstance(v, str) and v.strip() and v.strip() not in _FEHLER and T.parse_amount(v) is None and not _ZEITTEXT.fullmatch(v.strip()) and ort not in mit_text:
                 kurz = v.strip() if len(v.strip()) <= 30 else v.strip()[:30] + " …"
                 mit_text[ort] = f"Die Formel in {_ort(ort)} rechnet mit dem Text „{kurz}“ in {wo}"
@@ -203,7 +207,7 @@ def _formelbefunde(b: _Blatt, alle: dict[str, _Blatt]) -> tuple[dict[tuple[int, 
     for schluessel, funde in leer.items():
         if len(funde) == 1 or 4 * len(funde) <= anzahl[schluessel]:  # viele gleiche Formeln auf leere Zellen sind eine Vorlage, keine Ausnahme
             aus += [f"Die Formel in {_ort(ort)} rechnet mit der leeren Zelle {wo}" for ort, wo in funde]
-    return mit_text, aus
+    return mit_text, [*durch_null[:MAX_BEFUNDE], *aus]
 
 
 # ---------------------------------------------------------------- Spalten

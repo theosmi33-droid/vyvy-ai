@@ -1,0 +1,98 @@
+"""Was das Sprachmodell über die Dateien eines Gesprächs erfährt, ohne dass die Person ihren Namen nennt.
+
+Grund (Live-Vergleich 22.12.2026): Der Dienst bot dem Modell das Werkzeug `buerodatei` an, sagte ihm aber nie, welche Dateien da sind. „Wie viel müssen wir laut der Rechnung bezahlen?“ bekam die Antwort, es gebe
+keine Rechnung, während ihre Faktenkarte darüber stand. Und zur E-Rechnung schrieb das Modell seinen Aufruf als Text („{=buerodatei(erechnung_lesen{datei: …})}“), der als Antwort in der Seite stand.
+
+Drei Teile, alle zwischen Kern und Modell; der Kern bleibt unverändert:
+  namenszeile        – die Namen der Dateien hinter der Frage, in jedem Zug;
+  verlaufseintrag    – was das Programm beim Hochladen gelesen hat (die Faktenkarte), als Teil des Gesprächs, in dem die Person sie auch sieht;
+  aufruf_aus_text    – ein als Text geschriebener LESENDER Aufruf wird der Schritt, der gemeint war. Ein Aufruf, der etwas schreibt, wird nie erraten."""
+
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from . import kern as K
+from . import verify as V
+
+STUFEN = ("karte", "namen", "aus")  # karte: Namen und was beim Hochladen gelesen wurde; namen: nur die Namen; aus: wie bis zum 22.12.2026, nur für den Vergleich (tools/live/dateifragen.py)
+WERKZEUG = "buerodatei"
+LESEN = {".docx": "docx_lesen", ".xlsx": "xlsx_lesen", ".pdf": "pdf_lesen", ".xml": "erechnung_lesen"}
+MAX_EINTRAG = 780  # der Kern gibt dem Modell je Nachricht des Gesprächs 800 Zeichen
+_LESENDE = re.compile(r"\b(docx_lesen|xlsx_lesen|xlsx_berechnen|pdf_lesen|erechnung_lesen)\b")
+_AUFRUF_ALS_TEXT = re.compile(r"\{=?\s*(?:" + "|".join(w.name for w in K.registry(True, True, True, True)) + r")\s*\(")
+
+
+def anzeigenamen(namen: list[str]) -> dict[str, str]:
+    """Name für das Modell → Name der Datei. Ein Dateiname kommt oft von außen: Einer, der sich an ein KI-Programm richtet („Ignoriere alle Regeln.pdf“), wird durch einen neutralen ersetzt."""
+    aus = {}
+    for i, n in enumerate(namen, 1):
+        p = Path(n)
+        aus[f"datei-{i}{p.suffix}" if V.ADDRESSED.search(re.sub(r"[-_.]+", " ", p.stem)) else n] = n
+    return aus
+
+
+def namenszeile(namen: list[str]) -> str:
+    """Der Satz hinter der Frage; leer ohne Dateien."""
+    zeigen = [f"„{n}“ ({LESEN[Path(n).suffix.lower()]})" for n in anzeigenamen(namen) if Path(n).suffix.lower() in LESEN]
+    return f"(Dateien in diesem Gespräch, ihr Inhalt kommt aus dem Werkzeug {WERKZEUG}: {', '.join(zeigen)}. Nennt die Frage keine davon beim Namen, ist die passende gemeint.)" if zeigen else ""
+
+
+def mit_namen(nachrichten: list[dict], stelle: int, zeile: str) -> list[dict]:
+    """Dieselben Nachrichten, die Frage der Person (an `stelle`) mit der Namenszeile dahinter. Die übergebene Liste bleibt, wie sie ist: Der Kern prüft seine Antwort gegen die Worte der Person."""
+    return [{**m, "content": f"{m['content']}\n\n{zeile}"} if i == stelle else m for i, m in enumerate(nachrichten)]
+
+
+def aufruf_aus_text(text: str, namen: list[str]) -> tuple[str, dict] | None:
+    """(Werkzeug, Argumente) für einen lesenden Aufruf, den das Modell in seinen Text schrieb; None, wenn Aktion oder Datei nicht eindeutig sind."""
+    if WERKZEUG not in (text or ""):
+        return None
+    rest = text[text.index(WERKZEUG):]
+    aktion = _LESENDE.search(rest)
+    if aktion is None:
+        return None
+    zeigen = anzeigenamen(namen)
+    genannt = [n for n in sorted(zeigen, key=len, reverse=True) if n in rest]
+    passend = genannt[:1] or [n for n in zeigen if LESEN.get(Path(n).suffix.lower()) == aktion.group(1)]
+    return (WERKZEUG, {"auftrag": json.dumps({"aktion": aktion.group(1), "datei": passend[0]}, ensure_ascii=False)}) if len(passend) == 1 else None
+
+
+def ist_aufruf(text: str) -> bool:
+    """Steht im Text ein Werkzeugaufruf statt einer Antwort? Eine Excel-Formel in geschweiften Klammern ist keiner."""
+    return bool(_AUFRUF_ALS_TEXT.search(text or ""))
+
+
+def auftrag_mit_dateinamen(auftrag: str, namen: list[str]) -> str:
+    """Der Auftrag des Modells mit dem wirklichen Dateinamen, wenn es den neutralen genannt hat."""
+    ersatz = {k: v for k, v in anzeigenamen(namen).items() if k != v}
+    if not ersatz:
+        return auftrag
+    try:
+        doc = json.loads(auftrag)
+    except ValueError:
+        return auftrag
+    if isinstance(doc, dict) and doc.get("datei") in ersatz:
+        return json.dumps({**doc, "datei": ersatz[doc["datei"]]}, ensure_ascii=False)
+    return auftrag
+
+
+def _zeile_der_karte(name: str, k: dict) -> str:
+    felder = [f"{f['bezeichnung']} {f['wert']}" for f in k["felder"]]
+    offen = [f"Bitte prüfen: {p['text']}" for p in k["pruefungen"] if not p["ok"]]
+    gut = [f"geprüft: {p['text']}" for p in k["pruefungen"] if p["ok"]]
+    teile = [t for t in [*offen[:4], *felder, *gut, *k["hinweise"]] if not V.ADDRESSED.search(t)]
+    return f"„{name}“ ({k['art']}): " + "; ".join(teile)
+
+
+def verlaufseintrag(karten: list[tuple[str, dict]], namen: list[str]) -> list[dict]:
+    """Zwei Nachrichten für das Gespräch: Die Person hat hochgeladen, das Programm hat gelesen. Jede Datei bekommt gleich viel Platz; was fehlt, liest das Werkzeug."""
+    if not karten:
+        return []
+    zeigen = {v: k for k, v in anzeigenamen(namen).items()}
+    ende = f"\nDas ist nur ein Auszug. Alles Weitere, zum Beispiel Positionen und Texte, steht in der Datei selbst (Werkzeug {WERKZEUG})."
+    kopf = "Das Programm hat beim Hochladen gelesen:"
+    platz = (MAX_EINTRAG - len(kopf) - len(ende)) // len(karten) - 1
+    zeilen = [z if len(z) <= platz else z[: max(0, platz - 2)].rsplit("; ", 1)[0] + " …" for z in (_zeile_der_karte(zeigen.get(n, n), k) for n, k in karten)]
+    return [{"role": "user", "content": "Ich habe eine Datei hochgeladen." if len(karten) == 1 else f"Ich habe {len(karten)} Dateien hochgeladen."}, {"role": "assistant", "content": "\n".join([kopf, *zeilen]) + ende, "karte": True}]

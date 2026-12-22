@@ -394,8 +394,12 @@ def browser(url: str, bilder: Path, innen: Innen) -> int:
         seite.click("#abbrechen")
         expect(seite.locator("#abbrechen")).to_be_hidden(timeout=30_000)
         zeit("abbruch_s", t)
+        r["frage_nach_abbruch"] = len(seite.locator("#frage").input_value())
+        oeffne("#formular > details:first-of-type")
+        seite.fill("#auswahl", "Ein Satz aus dem alten Gespräch.")
         seite.click("#neu")
         expect(verlauf).to_have_count(0)
+        r["alter_text_nach_neuem_gespraech"] = len(seite.locator("#frage").input_value() + seite.locator("#auswahl").input_value())
         r["dateien_nach_neuem_gespraech"] = seite.locator("#dateiliste li").count()
         seite.set_viewport_size({"width": 375, "height": 800})
         r["breite_mobil"] = seite.evaluate("document.documentElement.scrollWidth")
@@ -413,7 +417,7 @@ def browser(url: str, bilder: Path, innen: Innen) -> int:
 
 
 def browser_maengel(r: dict) -> list[str]:
-    soll = {"antwort": "richtig", "abgleich": "richtig", "scan_hinweis": True, "sternchen": False, "konsolenfehler": [], "fremde_adressen": [], "dateien_nach_neuem_gespraech": 0, "dateien_im_gespraech": 5}
+    soll = {"antwort": "richtig", "abgleich": "richtig", "scan_hinweis": True, "sternchen": False, "konsolenfehler": [], "fremde_adressen": [], "dateien_nach_neuem_gespraech": 0, "alter_text_nach_neuem_gespraech": 0, "dateien_im_gespraech": 5}
     aus = [f"{k}: {r.get(k)!r}, erwartet {v!r}" for k, v in soll.items() if r.get(k) != v]
     aus += [f"Schnellaktion {k}: {v}" for k, v in r["schnell"].items() if v != "richtig"]
     aus += [f"Seite auf 375 Punkten Breite: {r['breite_mobil']} Punkte breit"] if r["breite_mobil"] > 375 else []
