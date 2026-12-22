@@ -62,7 +62,8 @@ def test_ein_bau_ohne_target_liefert_den_dienst_und_nicht_die_pruef_oder_nachwei
 
 def test_der_serverbau_ist_fuer_intel_und_amd_gesetzt_ohne_rechnerspezifische_flags():
     bau = _stufe("bau")
-    assert "-DGGML_NATIVE=OFF" in bau and "-DGGML_AVX2=ON" in bau and "-DGGML_FMA=ON" in bau and "-march=native" not in bau
+    assert "-DGGML_NATIVE=OFF" in bau and "-DGGML_BACKEND_DL=ON" in bau and "-DGGML_CPU_ALL_VARIANTS=ON" in bau and "-march=native" not in bau, "der Server wählt den Rechenkern beim Start"
+    assert re.search(r"^COPY --from=bau /src/build/bin/ /opt/llama/$", DOCKERFILE, re.M), "die Rechenkerne müssen neben dem Server liegen, sonst findet er keinen"
     assert "--platform linux/amd64" in DOCKERFILE  # der Weg für Büro-Mini-PCs steht im Dockerfile
 
 

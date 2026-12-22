@@ -20,8 +20,11 @@ RUN git init -q . && git remote add origin https://github.com/ggml-org/llama.cpp
 FROM quelle AS bau
 # Auf einem fremden Rechner (arm64-Mac, der amd64 nachbildet) stürzt der Compiler bei voller Parallelität ab (Messung 21.12.2026: „internal compiler error: Segmentation fault“ in cc1plus bei -j8): dort --build-arg BAU_JOBS=2
 ARG BAU_JOBS
-RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=OFF -DGGML_AVX2=ON -DGGML_FMA=ON -DGGML_F16C=ON \
-    -DBUILD_SHARED_LIBS=OFF -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
+# Die Rechenkerne aller CPU-Generationen (x86: SSE4.2 bis AVX-512, AVX-VNNI, AMX; arm64: ab Armv8) liegen als eigene Bibliotheken im Abbild, der Server wählt beim Start den passenden. gcc-14: der Rechenkern
+# für Armv9.2 braucht ihn (wie im Release von llama.cpp)
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends gcc-14 g++-14 && apt-get clean
+RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc-14 -DCMAKE_CXX_COMPILER=g++-14 -DGGML_NATIVE=OFF -DBUILD_SHARED_LIBS=ON -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON \
+    -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DCMAKE_INSTALL_RPATH='$ORIGIN' -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
  && cmake --build build -j"${BAU_JOBS:-$(nproc)}" --target llama-server
 
 FROM ubuntu:24.04 AS dienst
@@ -31,7 +34,8 @@ COPY requirements.txt /tmp/requirements.txt
 RUN python3 -m venv /opt/venv \
  && grep '==' /tmp/requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > /tmp/pins.txt \
  && /opt/venv/bin/pip install --no-cache-dir -r /tmp/pins.txt
-COPY --from=bau /src/build/bin/llama-server /opt/llama/llama-server
+# der Server und seine Bibliotheken (Rechenkerne je CPU-Generation) liegen zusammen: er sucht sie neben sich
+COPY --from=bau /src/build/bin/ /opt/llama/
 # Lizenztexte reisen mit: MIT von llama.cpp neben dem Programm, die eigene Lizenz und NOTICE unter /app
 COPY --from=bau /src/LICENSE /opt/llama/LICENSE
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin vyvy && mkdir -p /run/vyvy /modelle && chown vyvy /run/vyvy
@@ -75,17 +79,14 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 USER vyvy
 ENTRYPOINT ["/opt/venv/bin/python", "tools/ocr_nachweis/lauf.py"]
 
-# Wahlweise (Eigentümerauftrag 22.12.2026, kein Standard): Vulkan für integrierte Intel-Grafik, dazu die Rechenkerne aller CPU-Generationen mit Auswahl beim Start. Ohne nutzbares Gerät rechnet derselbe Server auf der CPU.
+# Wahlweise (Eigentümerauftrag 22.12.2026, kein Standard): Vulkan für integrierte Intel-Grafik als eine zusätzliche Bibliothek neben dem Server. Ohne nutzbares Gerät rechnet derselbe Server auf der CPU.
 #   docker build -f tools/service/Dockerfile --target dienst_vulkan -t vyvy-dienst-vulkan .
 #   docker run ... --device /dev/dri --group-add <Gruppennummer von /dev/dri/renderD128> vyvy-dienst-vulkan
 # Nachweisstand: gebaut, Start ohne Vulkan-Gerät geprüft; am echten Büro-PC ungemessen (Tempo, Speicher, Antwortqualität).
-FROM quelle AS bau_vulkan
-ARG BAU_JOBS
-# gcc-14: der Rechenkern für armv9.2 braucht ihn (wie im Release von llama.cpp). glslc, libvulkan-dev, spirv-headers sind nur Bauwerkzeug und kommen nicht ins Dienstabbild
-RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends gcc-14 g++-14 glslc libvulkan-dev spirv-headers && apt-get clean
-RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=gcc-14 -DCMAKE_CXX_COMPILER=g++-14 -DGGML_NATIVE=OFF -DBUILD_SHARED_LIBS=ON -DGGML_BACKEND_DL=ON -DGGML_CPU_ALL_VARIANTS=ON -DGGML_VULKAN=ON \
-    -DCMAKE_BUILD_WITH_INSTALL_RPATH=ON -DCMAKE_INSTALL_RPATH='$ORIGIN' -DLLAMA_CURL=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF \
- && cmake --build build -j"${BAU_JOBS:-$(nproc)}" --target llama-server
+FROM bau AS bau_vulkan
+# glslc, libvulkan-dev, spirv-headers sind nur Bauwerkzeug und kommen nicht ins Dienstabbild
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends glslc libvulkan-dev spirv-headers && apt-get clean
+RUN cmake -S . -B build -DGGML_VULKAN=ON && cmake --build build -j"${BAU_JOBS:-$(nproc)}" --target ggml-vulkan
 # Aus dem Mesa-Paket kommt nur der Intel-Treiber (MIT). Der AMD-Treiber hängt an libelf (LGPL-3+ oder GPL-2+) und LLVM; LI-03 lässt das ohne Freigabe des Eigentümers nicht zu
 RUN mkdir /treiber && cd /tmp && apt-get update -qq && apt-get download mesa-vulkan-drivers && dpkg-deb -x mesa-vulkan-drivers_*.deb /tmp/mesa \
  && mkdir -p /treiber/usr/lib /treiber/usr/share/vulkan/icd.d /treiber/usr/share/doc/mesa-vulkan-drivers \
@@ -96,11 +97,11 @@ FROM dienst AS dienst_vulkan
 USER root
 RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libvulkan1 libdrm2 libexpat1 libwayland-client0 libx11-xcb1 libxcb1 libxcb-dri3-0 libxcb-present0 libxcb-randr0 libxcb-shm0 libxcb-sync1 libxcb-xfixes0 libxshmfence1 libzstd1 zlib1g && apt-get clean
 COPY --from=bau_vulkan /treiber/ /
-COPY --from=bau_vulkan /src/build/bin/ /opt/llama/
+COPY --from=bau_vulkan /src/build/bin/libggml-vulkan.so /opt/llama/
 # Bricht den Bau ab, wenn dem Treiber eine Bibliothek fehlt oder eine ausgeschlossene dazukommt
 RUN t="$(find /usr/lib -name libvulkan_intel.so)" && ldd "$t" > /tmp/ldd.txt && ! grep -E 'not found|libelf|LLVM' /tmp/ldd.txt && rm /tmp/ldd.txt && /opt/llama/llama-server --list-devices
 USER vyvy
 
 # Die letzte Stufe ist die Auslieferung: ein Bau ohne --target (docker build -f tools/service/Dockerfile -t vyvy-dienst .) liefert den Dienst, nicht die Prüf- oder Nachweisstufe.
-# Für Büro-Mini-PCs und KMU-Server (Intel/AMD): --platform linux/amd64; die Flags des Servers (AVX2, FMA, F16C, ohne -march=native) sind für diese Architektur gesetzt, das Abbild ist auf arm64 ebenso baubar.
+# Für Büro-Mini-PCs und KMU-Server (Intel/AMD): --platform linux/amd64; der Server wählt den Rechenkern beim Start (AVX2, AVX-VNNI, AVX-512, ohne -march=native), das Abbild ist auf arm64 ebenso baubar.
 FROM dienst AS auslieferung
