@@ -187,3 +187,4 @@ def test_die_oberflaeche_bietet_die_aktionen_mit_eigenen_feldern_an_und_fragt_sc
     for aktion in S.AKTIONEN:
         assert f'value="{aktion}"' in html, aktion
     assert "await pause(1500)" not in html
+    assert "fieldset[hidden] { display: none; }" in html, "display: flex überschreibt sonst das Attribut hidden: alle Felder standen gleichzeitig da (im Browser gesehen)"

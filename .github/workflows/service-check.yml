@@ -104,8 +104,10 @@ jobs:
           docker logs vyvy > containerprotokoll.txt 2>&1
           if grep -q "$KANARI" containerprotokoll.txt; then echo "Kanari im Containerprotokoll"; exit 1; fi
           if docker exec vyvy grep -rl "$KANARI" /run/vyvy /dev/shm /tmp; then echo "Kanari im flüchtigen Speicher des Containers"; exit 1; fi
-          n=$(docker exec vyvy find /dev/shm/vyvy-slots -type f | wc -l)
-          echo "Dateien im Slot-Ordner nach den Sitzungen: $n" | tee -a "$GITHUB_STEP_SUMMARY"
+          # erlaubt ist nur der allgemeine Vorspann des Programms (vyvy_core/vorspann.py: Anweisungen, Werkzeugliste, „Hallo“); er entsteht nie aus einer Sitzung
+          n=$(docker exec vyvy find /dev/shm/vyvy-slots -type f | grep -cvE '/vorspann-[0-9a-f]{16}-[0-9a-f]{16}[.]bin$' || true)
+          echo "Dateien von Sitzungen im Slot-Ordner: $n" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker exec vyvy sh -c 'ls -l /dev/shm/vyvy-slots; df -h /dev/shm/vyvy-slots | tail -n 1' | tee -a "$GITHUB_STEP_SUMMARY"
           test "$n" = 0
           echo "Zero-Retention: Kanari weder im Protokoll noch in Daten, Slots oder Containerprotokoll" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Ende auf SIGTERM, Slots leer, Exit 0
