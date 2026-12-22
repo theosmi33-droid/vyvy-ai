@@ -75,6 +75,53 @@ def test_the_counts_of_a_junit_file_name_skipped_tests_with_their_reasons(tmp_pa
     assert (r["tests"], r["failures"], r["skipped"], r["passed"]) == (4, 1, 2, 1) and r["skip_reasons"] == {"needs model": 2} and r["sha"] == "abc"
 
 
+def test_the_counts_of_several_parts_are_one_result_with_the_skip_reasons_merged(tmp_path):
+    def teil(name, tests, gruende, rot=0):
+        faelle = "".join(f'<testcase classname="tests.test_host_contract" name="s{i}"><skipped message="{g}"/></testcase>' for i, g in enumerate(gruende))
+        (tmp_path / name).write_text(f'<testsuites><testsuite tests="{tests}" failures="{rot}" errors="0" skipped="{len(gruende)}">{faelle}</testsuite></testsuites>', encoding="utf-8")
+        return str(tmp_path / name)
+
+    # six reasons in two parts: the five most frequent of ALL parts count, not the five of each part
+    a = teil("a.xml", 10, ["g1", "g2", "g3", "g4", "g5", "g6"])
+    b = teil("b.xml", 7, ["g6", "g6"], rot=1)
+    r = G.summarize([a, b], "abc")
+    assert (r["tests"], r["failures"], r["skipped"], r["passed"], r["sha"]) == (17, 1, 8, 8, "abc")
+    assert list(r["skip_reasons"].items())[0] == ("g6", 3) and len(r["skip_reasons"]) == 5
+    assert r["skipped_by_class"] == {"host_blocked": 8} and set(r) == set(G.summarize(a, "abc"))
+
+
+FLUSS = (ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8")
+
+
+def _auftrag(name: str) -> str:
+    return FLUSS.split(f"\n  {name}:\n", 1)[1].split("\n  tests:\n", 1)[0]
+
+
+def test_the_final_job_tests_is_green_only_when_every_part_is_green():
+    import re
+    import subprocess
+
+    kopf, schluss = FLUSS.split("\n  tests:\n", 1)
+    assert not re.search(r"(?m)^  \S", schluss), "the final job is the last one"
+    auftraege = re.findall(r"(?m)^  (\w+):$", kopf.split("\njobs:\n", 1)[1])
+    assert re.search(r"(?m)^    needs: \[(.*)\]$", schluss).group(1).split(", ") == auftraege and len(auftraege) == 2
+    assert re.search(r"(?m)^    if: always\(\)$", schluss), "without it a failed part would SKIP this job, and a skipped job is not red"
+    assert "ERGEBNISSE: ${{ join(needs.*.result, ' ') }}" in schluss
+    pruefung = re.search(r"(?m)^        run: (test .*ERGEBNISSE.*)$", schluss).group(1)
+    for ergebnisse, gruen in (("success success", True), ("failure success", False), ("success cancelled", False), ("skipped success", False), ("success", False), ("", False)):
+        assert (subprocess.run(["bash", "-c", pruefung], env={"ERGEBNISSE": ergebnisse}).returncode == 0) is gruen, ergebnisse
+
+
+def test_the_parts_run_independently_and_the_result_keeps_its_name_and_its_commit():
+    teil, schluss = _auftrag("teil"), FLUSS.split("\n  tests:\n", 1)[1]
+    assert "fail-fast: false" in teil and "TEILE: ${{ strategy.job-total }}" in teil  # the number of parts stands in one place, the matrix
+    assert 'python tools/testteile.py "$TEIL" "$TEILE" > dateien.txt' in teil and '"${dateien[@]}"' in teil
+    assert "name: tests-teil-${{ matrix.teil }}" in teil and "name: tests-teil-lizenz" in _auftrag("lizenz") and "pattern: tests-teil-*" in schluss
+    assert "summarize teile/*/junit.xml --sha \"$GITHUB_SHA\"" in schluss
+    assert "name: tests-result\n          path: tests-result.json\n" in schluss
+    assert "cancel-in-progress: false" in FLUSS and "group: tests-${{ github.ref }}-${{ github.sha }}" in FLUSS and "permissions:\n  contents: read\n" in FLUSS
+
+
 def test_every_module_that_can_skip_a_test_is_classified_and_the_classes_are_known():
     # a skip must not disappear into a green run: the module of every skip marker stands in tests/skip_classes.json
     import json

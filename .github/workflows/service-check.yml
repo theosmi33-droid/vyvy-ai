@@ -7,6 +7,12 @@ name: Dienst im Container prüfen (echter Modellserver, Referenzmodell auf der C
 # Zweiter Auftrag `compose` (22.12.2026): der Start, den ein Büro benutzt (tools/service/compose.yaml), als Einzelplatz mit dem Referenzmodell: einmal laden, starten, eine Frage vom Runner aus; unter keiner anderen
 # Adresse erreichbar; aus dem Dienst heraus keine Verbindung (echte Versuche, mit Gegenprobe); Neustart nach einem Absturz; Volumes überstehen Beenden und Starten; am Ende keine Reste.
 # Dritter Auftrag `vulkan` (Eigentümer 22.12.2026): das wahlweise Ziel dienst_vulkan baut auf x86_64 und antwortet auf einem Rechner OHNE Grafikgerät über die CPU. Beschleunigung durch eine iGPU misst er nicht.
+# Vierter Auftrag `arm64` (22.12.2026): dasselbe Dockerfile auf einem echten arm64-Runner, bauen, ohne Netz starten, Rauchtest mit dem Referenzmodell.
+# Übergabe für die Abnahme: `dienst` (amd64) und `arm64` hängen das geprüfte Abbild 90 Tage als Artefakt an (vyvy-dienst-amd64, vyvy-dienst-arm64: Archiv und abbild.json mit Kennung, SHA-256, Commit), und nur,
+# wenn alle Prüfungen ihres Auftrags grün sind. Wichtig: ein Neubau ergibt eine andere Kennung, auch aus demselben Commit; abzunehmen ist deshalb genau dieses Archiv (tools/abbild_archiv.py laden). Das Abbild
+# aus `compose` ist ein solcher Neubau: der Auftrag prüft den Weg, auf dem ein Büro selbst baut. Nichts geht in eine Registry.
+# Warum `dienst` und `compose` getrennt bauen: sie laufen gleichzeitig. Ein gemeinsamer Bau vorab spart Rechenzeit, aber keine Wartezeit; Sichern, Hochladen, Laden und ein weiterer Auftragsstart kämen dazu
+# (geschätzt 40 bis 60 s, Grundlage: Schrittdauern der Läufe 51044797366 und 51051764496).
 # Nachweisstand: Messung auf einem Runner (CPU, kein Zielrechner); Tempo und Qualität des Referenzmodells sind hier kein Ziel. Kostenloser Runner, kein Geheimnis, keine Kundendaten.
 on:
   workflow_dispatch:
@@ -45,7 +51,8 @@ jobs:
       - name: Abbild bauen (Prüfstufe und Auslieferungsstufe)
         run: |
           set -euo pipefail
-          docker build -f tools/service/Dockerfile --target pruefung --build-arg "LLAMA_COMMIT=$LLAMA_COMMIT" -t vyvy-dienst-pruefung . 2>&1 | tail -n 15
+          docker build -f tools/service/Dockerfile --target pruefung --build-arg "LLAMA_COMMIT=$LLAMA_COMMIT" -t vyvy-dienst-pruefung . > "$RUNNER_TEMP/bau.txt" 2>&1 || { tail -n 60 "$RUNNER_TEMP/bau.txt"; exit 1; }
+          tail -n 15 "$RUNNER_TEMP/bau.txt"
           docker build -f tools/service/Dockerfile --build-arg "LLAMA_COMMIT=$LLAMA_COMMIT" -t vyvy-dienst . 2>&1 | tail -n 3
           docker image inspect vyvy-dienst --format 'Größe {{.Size}} Bytes' | tee -a "$GITHUB_STEP_SUMMARY"
           docker run --rm --entrypoint /opt/venv/bin/python vyvy-dienst -c "import pathlib; assert not list(pathlib.Path('/').rglob('*.gguf')), 'Gewichte im Abbild'; print('keine Gewichte im Abbild')"
@@ -68,6 +75,14 @@ jobs:
           docker run --rm --network none --read-only --tmpfs /tmp:uid=10001,mode=0700,size=64m --cap-drop ALL vyvy-ocr-nachweis | tee ocr.json
           grep -q '"ok": true' ocr.json
           { echo "Texterkennung im Container (ohne Netz, schreibgeschützt):"; cat ocr.json; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Archiv für die Abnahme sichern und daraus laden
+        run: |
+          set -euo pipefail
+          python tools/abbild_archiv.py sichern vyvy-dienst "$RUNNER_TEMP/abbild" --bauprotokoll "$RUNNER_TEMP/bau.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker image rm vyvy-dienst
+          python tools/abbild_archiv.py laden "$RUNNER_TEMP/abbild" | tee -a "$GITHUB_STEP_SUMMARY"
+          # die Prüfstufe liegt auf genau den Schichten des Archivs, dazu kommen nur pytest und die Tests
+          docker image inspect vyvy-dienst vyvy-dienst-pruefung | jq -e '.[0].RootFS.Layers as $a | ($a | length) > 0 and .[1].RootFS.Layers[:($a | length)] == $a'
       - name: Start ohne Netz, Wurzel schreibgeschützt, Flüchtiges nur im Arbeitsspeicher
         run: |
           set -euo pipefail
@@ -128,6 +143,14 @@ jobs:
           echo "Exit-Code nach SIGTERM: $code, nach $dauer s" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$code" = 0
           test "$dauer" -lt 45
+      - name: Geprüftes Archiv übergeben
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vyvy-dienst-amd64
+          path: ${{ runner.temp }}/abbild
+          compression-level: 1
+          retention-days: 90
+          if-no-files-found: error
       - name: Protokolle bei Fehlern
         if: failure()
         run: |
@@ -414,7 +437,7 @@ jobs:
           docker run -d --name vyvy --network none --read-only \
             --tmpfs /run/vyvy:uid=10001,mode=0700,size=256m --tmpfs /dev/shm/vyvy-slots:uid=10001,mode=0700,size=1280m --tmpfs /tmp:size=64m \
             -e VYVY_PROFIL=referenz -v "$PWD/modell:/modelle:ro" vyvy-dienst-vulkan
-          for i in $(seq 1 60); do
+          for _ in $(seq 1 60); do
             s=$(docker inspect -f '{{.State.Health.Status}}' vyvy)
             if [ "$s" = healthy ] || [ "$(docker inspect -f '{{.State.Running}}' vyvy)" != true ]; then break; fi
             sleep 15
@@ -444,3 +467,80 @@ jobs:
         run: |
           docker logs vyvy 2>&1 | tail -n 40 || true
           docker exec vyvy tail -n 60 /run/vyvy/logs/modell.log || true
+  arm64:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Referenzmodell laden (SHA-256 geprüft)
+        run: |
+          set -euo pipefail
+          mkdir modell
+          python - <<'EOF'
+          import json, subprocess, sys
+          m = json.load(open("core/live_start.json", encoding="utf-8"))["modell"]
+          subprocess.run([sys.executable, "tools/hf_fetch_pinned.py", "--repo", m["repo"], "--revision", m["revision"], "--pattern", m["datei"], "--out", "modell", "--max-bytes", str(m["bytes"] + 1_000_000), "--verify-sha", "--workers", "1"], check=True, stdout=subprocess.DEVNULL)
+          EOF
+      - name: Auslieferungsstufe für arm64 bauen
+        run: |
+          set -euo pipefail
+          s=$SECONDS
+          docker build -f tools/service/Dockerfile -t vyvy-dienst . > "$RUNNER_TEMP/bau.txt" 2>&1 || { tail -n 60 "$RUNNER_TEMP/bau.txt"; exit 1; }
+          echo "Bau: $((SECONDS - s)) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker image inspect vyvy-dienst --format 'Größe {{.Size}} Bytes' | tee -a "$GITHUB_STEP_SUMMARY"
+          docker run --rm --entrypoint /opt/venv/bin/python vyvy-dienst -c "import pathlib; assert not list(pathlib.Path('/').rglob('*.gguf')), 'Gewichte im Abbild'; print('keine Gewichte im Abbild')"
+      - name: Runner, Abbild und Modellserver sind arm64, Tesseract kann Deutsch
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = aarch64
+          docker run --rm --entrypoint uname vyvy-dienst -m | tee arch.txt
+          grep -qx aarch64 arch.txt
+          docker run --rm --entrypoint /opt/llama/llama-server vyvy-dienst --version 2>&1 | tee server.txt
+          grep -q "aarch64" server.txt
+          docker run --rm --entrypoint tesseract vyvy-dienst --list-langs 2>&1 | tee sprachen.txt
+          grep -qx deu sprachen.txt
+          { echo "Abbild: aarch64, Tesseract mit deu, Modellserver:"; cat server.txt; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Archiv für die Abnahme sichern und daraus laden
+        run: |
+          set -euo pipefail
+          python tools/abbild_archiv.py sichern vyvy-dienst "$RUNNER_TEMP/abbild" --bauprotokoll "$RUNNER_TEMP/bau.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker image rm vyvy-dienst
+          python tools/abbild_archiv.py laden "$RUNNER_TEMP/abbild" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Start aus dem Archiv, ohne Netz, bis zur Gesundheit
+        run: |
+          set -euo pipefail
+          docker run -d --name vyvy --network none --read-only \
+            --tmpfs /run/vyvy:uid=10001,mode=0700,size=256m --tmpfs /dev/shm/vyvy-slots:uid=10001,mode=0700,size=1280m --tmpfs /tmp:size=64m \
+            -e VYVY_PROFIL=referenz -v "$PWD/modell:/modelle:ro" vyvy-dienst
+          for _ in $(seq 1 120); do
+            s=$(docker inspect -f '{{.State.Health.Status}}' vyvy)
+            if [ "$s" = healthy ] || [ "$(docker inspect -f '{{.State.Running}}' vyvy)" != true ]; then break; fi
+            sleep 15
+          done
+          echo "Gesundheit: $s" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$s" = healthy
+          docker exec vyvy sh -c 'grep -ohE "libggml-cpu-[a-z0-9_.-]*so" /proc/[0-9]*/maps 2>/dev/null | sort -u' | tee kern.txt
+          test "$(wc -l < kern.txt)" = 1
+          sed 's/^/Gewählter Rechenkern: /' kern.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Rauchtest
+        run: |
+          set -euo pipefail
+          docker exec -w /app vyvy /opt/venv/bin/python tools/live/smoke.py http://127.0.0.1:8000 2>&1 | tee smoke.txt
+          cat smoke.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Geprüftes Archiv übergeben
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: vyvy-dienst-arm64
+          path: ${{ runner.temp }}/abbild
+          compression-level: 1
+          retention-days: 90
+          if-no-files-found: error
+      - name: Protokolle bei Fehlern
+        if: failure()
+        run: |
+          docker logs vyvy 2>&1 | tail -n 40 || true
+          docker exec vyvy tail -n 60 /run/vyvy/logs/dienst.log || true
+          docker exec vyvy tail -n 40 /run/vyvy/logs/modell.log || true

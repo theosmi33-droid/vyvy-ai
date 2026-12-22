@@ -4522,15 +4522,35 @@
    "used_by_queue": [],
    "references": {
     "tests": [
+     "tests/skip_classes.json",
+     "tests/test_abbild_archiv.py",
+     "tests/test_ocr_nachweis.py",
+     "tests/test_vorspann_pruefen.py",
      "tests/test_vyvy_container.py",
      "tests/test_vyvy_live_start.py"
     ],
+    "tools": [
+     "tools/abbild_archiv.py",
+     "tools/service/entry.py",
+     "vyvy_core/dienst.py"
+    ],
+    "data": [
+     "core/compliance_register.json"
+    ],
     "docs": [
-     "docs/REPO_MAP.md"
+     "README.md",
+     "docs/REPO_MAP.md",
+     "docs/avv-tom-technik.md",
+     "docs/data-retention-concept.md",
+     "research/DECISIONS.md",
+     "research/workflow_inventory.json"
     ]
    },
    "artifacts": {
-    "produced": [],
+    "produced": [
+     "vyvy-dienst-amd64",
+     "vyvy-dienst-arm64"
+    ],
     "consumed": []
    },
    "secrets": [],
@@ -4763,13 +4783,18 @@
    "references": {
     "tests": [
      "tests/test_ci_gate.py",
+     "tests/test_testteile.py",
+     "tests/test_umgebungsparitaet.py",
      "tests/test_workflow_inventory.py"
     ],
     "tools": [
-     "tools/ci_gate.py"
+     "tools/ci_gate.py",
+     "tools/regression_matrix.py",
+     "tools/testteile.py"
     ],
     "docs": [
      "docs/REPO_MAP.md",
+     "research/DECISIONS.md",
      "research/reports/DEPENDENCY_AUDIT.json",
      "research/reports/DEPENDENCY_AUDIT.md",
      "research/workflow_inventory.json"
@@ -4777,7 +4802,9 @@
    },
    "artifacts": {
     "produced": [
-     "tests-result"
+     "tests-result",
+     "tests-teil-${{ matrix.teil }}",
+     "tests-teil-lizenz"
     ],
     "consumed": []
    },

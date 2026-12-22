@@ -15,7 +15,7 @@ exactly when no file between the run's commit and the head matches the filter. A
 The verdict is the worst of the required workflows: RED > PENDING > UNKNOWN > GREEN. Exit code 0 only for GREEN. Nothing is rewritten, no protection rule is changed.
 
     python3 tools/ci_gate.py check [--ref origin/main] [--base-only]   # the gate; --base-only: the state before the next landing (a red base must be repaired first)
-    python3 tools/ci_gate.py summarize JUNIT.xml [--sha SHA]           # counts of one pytest run as JSON (used by tests.yml, uploaded as artifact tests-result)
+    python3 tools/ci_gate.py summarize JUNIT.xml [...] [--sha SHA]     # counts of one test run as JSON, the parts of tests.yml added up (uploaded there as artifact tests-result)
 
 Where it belongs in the landing process: `python3 tools/ci_gate.py check --base-only` BEFORE every push to main (the push step is not part of this repository and is not changed here; a red or unknown base is repaired first), and
 `.github/workflows/main-red-alert.yml` on the provider side opens an issue as soon as a required run of main fails.
@@ -83,10 +83,12 @@ def combine(parts: dict[str, dict]) -> str:
     return max((p["state"] for p in parts.values()), key=lambda s: ORDER[s], default="UNKNOWN")
 
 
-def summarize(junit_path: str, sha: str = "") -> dict:
-    """Counts of a pytest junit file: passed, failed, errors, skipped (with the reasons that are named most often)."""
-    root = ET.parse(junit_path).getroot()
-    suites = [root] if root.tag == "testsuite" else list(root)
+def summarize(junit_paths: str | list[str], sha: str = "") -> dict:
+    """Counts of one pytest junit file, or of the files of all parts together: passed, failed, errors, skipped (with the reasons that are named most often)."""
+    suites = []
+    for path in [junit_paths] if isinstance(junit_paths, str) else junit_paths:
+        root = ET.parse(path).getroot()
+        suites += [root] if root.tag == "testsuite" else list(root)
     total = {"tests": 0, "failures": 0, "errors": 0, "skipped": 0}
     reasons: dict[str, int] = {}
     skipped: list[dict] = []
@@ -172,7 +174,7 @@ def main(argv: list[str]) -> int:
     c.add_argument("--ref", default="origin/main")
     c.add_argument("--base-only", action="store_true", help="state before the next landing: PENDING passes with a warning, RED and UNKNOWN stop")
     s = sub.add_parser("summarize")
-    s.add_argument("junit")
+    s.add_argument("junit", nargs="+")
     s.add_argument("--sha", default="")
     a = ap.parse_args(argv)
     if a.cmd == "summarize":
