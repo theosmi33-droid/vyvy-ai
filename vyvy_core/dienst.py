@@ -13,6 +13,7 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
                               ein Endergebnis wird einmal ausgeliefert und danach vergessen. Wer länger als --verwaist Sekunden nicht abfragt (Tab geschlossen), dessen Auftrag bricht der Dienst ab
   DELETE /v1/auftrag/<id>     bricht den Auftrag ab: die Verbindung zum Modellserver wird geschlossen, der Slot ist sofort frei; Aufträge leben nur im Arbeitsspeicher und enden mit dem Gespräch
   GET  /v1/datei/<name>       eine Datei der Sitzung (hochgeladen oder erzeugt; nur diese Sitzung)
+  GET  /v1/karte/<name>       die Faktenkarte einer hochgeladenen Datei (vyvy_core/faktenkarte.py, ohne Modell): {"status": liest|fertig|keine, "karte"}; sie entsteht beim Hochladen und endet mit der Sitzung
   GET  /v1/dateien            die Dateien der Sitzung: {"dateien": [{"name", "groesse"}]}
   POST /v1/hochladen          eine Bürodatei (.docx .xlsx .pdf .xml) als Rohinhalt, Name im Kopf X-Vyvy-Dateiname (prozentkodiert), höchstens 10 MB, 20 Dateien und 30 MB je Sitzung (Uploads und Ergebnisse zusammen), 120 MB insgesamt (sonst 507)
   POST /v1/buero              ein Auftrag nach vyvy_core/bueroweg.py (Word, Excel, PDF, E-Rechnung lesen oder in einer NEUEN Datei ändern), ohne Modell; Antwort {"text", "dateien", "werte"}
@@ -46,7 +47,7 @@ from pathlib import Path
 from . import acceptance as acc
 from . import bueroweg as BW
 from . import quellenpflicht as QP
-from . import dateien, dialog, model_pack
+from . import buerodatei, dateien, dialog, faktenkarte, model_pack
 from .auth import Identity, Ledger, Policy
 from .cloud_sessions import SessionRegistry
 from .data import NichtVerbundeneDaten
@@ -65,6 +66,8 @@ MAX_AUSWAHL = 20000
 DATEINAME = re.compile(r"[\w][\w .()-]{0,78}")
 SITZUNG_KOPF = "X-Vyvy-Sitzung"
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
+LEERLAUF_S = 1800.0  # ohne jeden Aufruf so lange: das Gespräch endet ganz (Verlauf, Slot, Dateien, Faktenkarten), nicht erst bei der Verdrängung
+KARTE_WARTEN_S = 0.8  # so lange wartet das Hochladen auf die Faktenkarte; dauert sie länger (Texterkennung), fragt die Seite nach
 
 
 def quelle_url() -> str:
@@ -159,7 +162,7 @@ class Dienst:
         self.registry = SessionRegistry(self.broker, self._baue, max_sessions=max_sitzungen)
         self.begrenzer = Begrenzer(rate_je_minute, stoss, uhr)
         self.begrenzer_buero = Begrenzer(rate_je_minute * 3, stoss * 4, uhr)  # a file order needs no model: its own, wider bucket, so a few orders do not use up the questions
-        self._ids: OrderedDict[str, None] = OrderedDict()  # vom Dienst vergebene Sitzungen; was nicht hier steht, kennt der Dienst nicht
+        self._ids: OrderedDict[str, float] = OrderedDict()  # vom Dienst vergebene Sitzungen und ihr letzter Aufruf; was nicht hier steht, kennt der Dienst nicht
         self._max_ids = max_sitzungen * 4
         self._lock = threading.Lock()
         self.who = Identity("person", mandant, frozenset({"buero"}))
@@ -168,6 +171,9 @@ class Dienst:
         self._uhr, self.verwaist_s = uhr, verwaist_s
         self._auftraege: dict[str, _Auftrag] = {}  # je Sitzung höchstens einer; nur im Arbeitsspeicher
         self._lock_a = threading.Lock()
+        self._karten: dict[tuple[str, str], dict] = {}  # (Sitzung, Dateiname) -> Faktenkarte; nur im Arbeitsspeicher, endet mit der Sitzung
+        self._lock_k = threading.Lock()
+        self._leser = threading.Semaphore(2)  # höchstens zwei Dateien zugleich lesen: die Texterkennung teilt sich die CPU mit dem Modell
         threading.Thread(target=self._wache, daemon=True).start()
 
     def _baue(self, chat) -> Assistant:
@@ -182,7 +188,7 @@ class Dienst:
         verdraengt = []
         with self._lock:
             sitzung = secrets.token_urlsafe(16)
-            self._ids[sitzung] = None
+            self._ids[sitzung] = self._uhr()
             while len(self._ids) > self._max_ids:
                 verdraengt.append(self._ids.popitem(last=False)[0])
         for alte in verdraengt:  # a session pushed out is closed for real: its slot is erased and its uploaded files are gone (retention, DS-05)
@@ -191,7 +197,10 @@ class Dienst:
 
     def kenne(self, sitzung: str) -> bool:
         with self._lock:
-            return sitzung in self._ids
+            if sitzung not in self._ids:
+                return False
+            self._ids[sitzung] = self._uhr()
+            return True
 
     def schliessen(self, sitzung: str) -> bool:
         with self._lock:
@@ -204,6 +213,10 @@ class Dienst:
                 a.faden.join(5.0)
         ok = self.registry.close(self.mandant, sitzung)
         ordner = self.daten / "dateien" / sitzung
+        buerodatei.vergiss_ordner(ordner)
+        with self._lock_k:
+            for k in [k for k in self._karten if k[0] == sitzung]:
+                del self._karten[k]
         if ordner.is_dir():
             for f in ordner.iterdir():
                 f.unlink(missing_ok=True)
@@ -347,6 +360,11 @@ class Dienst:
                     a.status, a.text, a.fertig_um = "abgebrochen", "Abgebrochen.", jetzt
                 elif a.status not in AKTIV and a.fertig_um is not None and jetzt - a.fertig_um > ERGEBNIS_S:
                     self._auftraege.pop(sitzung, None)
+            laufend = {s for s, a in self._auftraege.items() if a.status in AKTIV}
+        with self._lock:
+            untaetig = [s for s, zuletzt in self._ids.items() if jetzt - zuletzt > LEERLAUF_S and s not in laufend]
+        for s in untaetig:
+            self.schliessen(s)
 
     def datei(self, sitzung: str, name: str) -> Path | None:
         if not self.kenne(sitzung) or not DATEINAME.fullmatch(name):
@@ -375,7 +393,32 @@ class Dienst:
             return 422, {"fehler": str(e)}
         except OSError:  # the volatile memory of the service is full: one sentence, no path
             return 507, {"fehler": SPEICHER_VOLL}
-        return 200, {"name": gespeichert, "groesse": len(inhalt), "hinweise": hinweise}
+        return 200, {"name": gespeichert, "groesse": len(inhalt), "hinweise": hinweise, "karte": self._karte_beginnen(sitzung, gespeichert)}
+
+    def _karte_beginnen(self, sitzung: str, name: str) -> dict:
+        """Die Vorarbeit beim Hochladen: lesen, erkennen, prüfen im Hintergrund, ohne Sprachmodell. Eine kleine Datei ist fertig, bevor das Hochladen antwortet."""
+        ordner = self.daten / "dateien" / sitzung
+        buerodatei.merke_ordner(ordner)
+        with self._lock_k:
+            self._karten[(sitzung, name)] = {"status": "liest"}
+        faden = threading.Thread(target=self._karte_lesen, args=(sitzung, name, ordner / name), daemon=True)
+        faden.start()
+        faden.join(KARTE_WARTEN_S)
+        return self.karte(sitzung, name) or {"status": "keine"}
+
+    def _karte_lesen(self, sitzung: str, name: str, pfad: Path) -> None:
+        try:
+            with self._leser:
+                doc = {"status": "fertig", "karte": faktenkarte.karte(pfad)}
+        except Exception:  # noqa: BLE001 - die Karte ist eine Zugabe: was sich nicht lesen lässt, kostet nur sie, nie das Hochladen
+            doc = {"status": "keine"}
+        with self._lock_k:
+            if (sitzung, name) in self._karten:  # das Gespräch kann inzwischen beendet sein: dann entsteht keine Karte mehr
+                self._karten[(sitzung, name)] = doc
+
+    def karte(self, sitzung: str, name: str) -> dict | None:
+        with self._lock_k:
+            return self._karten.get((sitzung, name))
 
     def buero(self, sitzung: str, doc: dict) -> tuple[int, dict]:
         if not self.kenne(sitzung):
@@ -418,7 +461,7 @@ def handler(dienst: Dienst):
 
         def _protokoll(self, status: int, t0: float) -> None:
             pfad = self.path.split("?", 1)[0]
-            pfad = re.sub(r"^(/v1/(?:datei|auftrag)/).*$", r"\1<name>", pfad)
+            pfad = re.sub(r"^(/v1/(?:datei|auftrag|karte)/).*$", r"\1<name>", pfad)
             print(f"{self.command} {pfad} {status} {time.monotonic() - t0:.2f}s", file=sys.stderr, flush=True)
 
         def _senden(self, status: int, doc, t0: float, typ: str = "application/json", extra: dict | None = None) -> None:
@@ -477,6 +520,12 @@ def handler(dienst: Dienst):
                     return self._senden(401, {"fehler": "Anmeldung nötig"}, t0, extra={"WWW-Authenticate": "Bearer"})
                 code, antwort = dienst.auftrag_abfragen(self.headers.get(SITZUNG_KOPF, ""), pfad[len("/v1/auftrag/"):])
                 return self._senden(code, antwort, t0)
+            if pfad.startswith("/v1/karte/"):
+                if not self._erlaubt():
+                    return self._senden(401, {"fehler": "Anmeldung nötig"}, t0, extra={"WWW-Authenticate": "Bearer"})
+                sitzung = self.headers.get(SITZUNG_KOPF, "")
+                k = dienst.karte(sitzung, urllib.parse.unquote(pfad[len("/v1/karte/"):])) if dienst.kenne(sitzung) else None
+                return self._senden(200 if k else 404, k or {"fehler": "Zu dieser Datei gibt es keine Faktenkarte."}, t0)
             if pfad.startswith("/v1/datei/"):
                 if not self._erlaubt():
                     return self._senden(401, {"fehler": "Anmeldung nötig"}, t0, extra={"WWW-Authenticate": "Bearer"})

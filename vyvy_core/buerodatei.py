@@ -13,8 +13,10 @@ stempelt Text (kein Umschreiben von Fließtext); E-Rechnung: Profil EN 16931 (CI
 
 from __future__ import annotations
 
+import copy
 import io
 import re
+import threading
 from dataclasses import dataclass, field, replace
 from datetime import date
 from decimal import ROUND_HALF_UP, Decimal
@@ -390,7 +392,48 @@ def _erkenne_text(bild) -> str:
     return pytesseract.image_to_string(bild, lang=OCR_SPRACHE, config="--psm 3", timeout=OCR_ZEIT_S)
 
 
+_GEMERKT: dict[str, dict[tuple, dict]] = {}  # je angemeldetem Ordner (eine Sitzung des Dienstes) das Gelesene, nur im Arbeitsspeicher
+_GEMERKT_LOCK = threading.Lock()
+
+
+def merke_ordner(ordner: Path) -> None:
+    """Ab jetzt wird, was aus PDF-Dateien dieses Ordners gelesen wurde, bis `vergiss_ordner` im Arbeitsspeicher behalten: die Texterkennung läuft einmal beim Hochladen, nicht noch einmal bei jeder Frage."""
+    with _GEMERKT_LOCK:
+        _GEMERKT.setdefault(str(ordner), {})
+
+
+def vergiss_ordner(ordner: Path) -> None:
+    with _GEMERKT_LOCK:
+        _GEMERKT.pop(str(ordner), None)
+
+
+def gemerkt() -> int:
+    """Wie viele gelesene Dateien gerade behalten werden (Prüfung der Löschung)."""
+    with _GEMERKT_LOCK:
+        return sum(len(v) for v in _GEMERKT.values())
+
+
 def lies_pdf(pfad: Path, ocr: bool = True) -> dict:
+    """`_lies_pdf`, für Dateien eines angemeldeten Ordners nur einmal je Stand der Datei (Größe und Änderungszeit)."""
+    pfad = Path(pfad)
+    ordner = str(pfad.parent)
+    with _GEMERKT_LOCK:
+        angemeldet = ordner in _GEMERKT
+    if not angemeldet:
+        return _lies_pdf(pfad, ocr)
+    st = pfad.stat()
+    stand = (pfad.name, st.st_size, st.st_mtime_ns, ocr)
+    with _GEMERKT_LOCK:
+        da = _GEMERKT.get(ordner, {}).get(stand)
+    if da is None:
+        da = _lies_pdf(pfad, ocr)
+        with _GEMERKT_LOCK:
+            if ordner in _GEMERKT:  # das Gespräch kann inzwischen beendet sein: dann bleibt nichts
+                _GEMERKT[ordner][stand] = da
+    return copy.deepcopy(da)
+
+
+def _lies_pdf(pfad: Path, ocr: bool = True) -> dict:
     """Text and form fields of a PDF. A page without a text layer (a scan) is read by OCR when it is set up: only such pages, at most OCR_MAX_SEITEN per file, each with the note that it was read by OCR.
     `seiten` holds one text per page (empty where nothing could be read), `ocr_seiten` the pages (from 1) read by OCR, `hinweise` the notes for the person."""
     from pypdf import PdfReader
