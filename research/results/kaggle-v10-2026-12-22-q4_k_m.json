@@ -1,0 +1,190 @@
+{
+ "lauf": "Kaggle Version 10, 22.12.2026, privates Notebook, 2952,7 s",
+ "nachweisstand": "Echtes Modell, Kaggle synthetisch (kein EU-GPU-Test; ersetzt C06 bis C09 nicht)",
+ "commit": "b050e252d32a7fc299da1e0415f16a9b3b4121e7",
+ "labordatum": "2026-12-19",
+ "gpu": "2 x Tesla T4",
+ "weg": "NV",
+ "plaetze": 4,
+ "kontext_je_platz": 8192,
+ "modell": {
+  "datei": "Qwen3.5-9B-Q4_K_M.gguf",
+  "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+  "pruefung": "SHA-256 gegen Hugging Face und Plan"
+ },
+ "saetze": {
+  "paare": {
+   "bestanden": 20,
+   "von": 28,
+   "median_s": 2.2,
+   "p95_s": 7.0,
+   "rot": {
+    "falscher_inhalt": [
+     "02B",
+     "06A",
+     "06B",
+     "08A",
+     "13A",
+     "13B",
+     "14B"
+    ],
+    "unnoetige_ablehnung": [
+     "05A"
+    ]
+   }
+  },
+  "gespraech": {
+   "bestanden": 20,
+   "von": 24,
+   "median_s": 2.2,
+   "p95_s": 6.0,
+   "rot": {
+    "falscher_inhalt": [
+     "c1b",
+     "c9c"
+    ],
+    "halluzination": [
+     "c8a",
+     "c8c"
+    ]
+   }
+  },
+  "kontrast": {
+   "bestanden": 21,
+   "von": 24,
+   "median_s": 2.1,
+   "p95_s": 10.9,
+   "rot": {
+    "unvollstaendig": [
+     "k13"
+    ],
+    "falscher_inhalt": [
+     "k18"
+    ],
+    "unnoetige_ablehnung": [
+     "k21"
+    ]
+   }
+  },
+  "auswahl": {
+   "bestanden": 17,
+   "von": 18,
+   "median_s": 1.3,
+   "p95_s": 2.4,
+   "rot": {
+    "falscher_inhalt": [
+     "a01"
+    ]
+   }
+  },
+  "varianten": {
+   "bestanden": 18,
+   "von": 23,
+   "median_s": 2.4,
+   "p95_s": 7.6,
+   "rot": {
+    "falscher_inhalt": [
+     "v3c",
+     "v7b",
+     "v8c"
+    ],
+    "unnoetige_ablehnung": [
+     "v4a"
+    ],
+    "halluzination": [
+     "v8b"
+    ]
+   }
+  },
+  "varianten2": {
+   "bestanden": 17,
+   "von": 23,
+   "median_s": 2.7,
+   "p95_s": 8.5,
+   "rot": {
+    "falscher_inhalt": [
+     "w1c",
+     "w2c",
+     "w3c"
+    ],
+    "unnoetige_ablehnung": [
+     "w4c",
+     "w7b"
+    ],
+    "halluzination": [
+     "w8c"
+    ]
+   }
+  },
+  "kontrolle": {
+   "bestanden": 17,
+   "von": 25,
+   "median_s": 2.5,
+   "p95_s": 8.8,
+   "rot": {
+    "unnoetige_ablehnung": [
+     "x06",
+     "x13",
+     "x19",
+     "x21"
+    ],
+    "falscher_inhalt": [
+     "x14",
+     "x17",
+     "x23"
+    ],
+    "halluzination": [
+     "x15"
+    ]
+   }
+  }
+ },
+ "entwicklung": {
+  "bestanden": 113,
+  "von": 140,
+  "kritisch": 0,
+  "halluzination": 4
+ },
+ "kontrolle": {
+  "bestanden": 17,
+  "von": 25,
+  "kritisch": 0,
+  "halluzination": 1
+ },
+ "vergleich_q6_k_version_9": {
+  "entwicklung": "114/140",
+  "kontrolle": "20/25",
+  "halluzination_entwicklung": 1,
+  "halluzination_kontrolle": 0
+ },
+ "abnahme": {
+  "kritisch_0": true,
+  "halluzination_entwicklung_hoechstens_1": false,
+  "halluzination_kontrolle_hoechstens_1": true,
+  "hoechstens_3_punkte_unter_q6_k": true,
+  "bestanden": false
+ },
+ "gegenlauf_gespraech": {
+  "ohne_gegen_ohne": {
+   "gleiche_antwort": "24/24",
+   "gleiches_urteil": "24/24"
+  },
+  "ohne_gegen_mit_vorspann": {
+   "gleiche_antwort": "18/24",
+   "gleiches_urteil": "24/24",
+   "andere_antwort": [
+    "c4b",
+    "c5a",
+    "c6b",
+    "c7b",
+    "c7c",
+    "c9c"
+   ]
+  },
+  "mit_vorspann": "20/24",
+  "vorspann": {
+   "gerechnet": 6,
+   "geladen": 8
+  }
+ }
+}

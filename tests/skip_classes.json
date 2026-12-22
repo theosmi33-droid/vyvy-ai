@@ -57,6 +57,7 @@
   "test_vyvy_vertrag.py": "real_service",
   "test_vyvy_bueroweg_haertung.py": "platform",
   "test_vyvy_live_start.py": "platform",
-  "test_vyvy_vorspann.py": "environment"
+  "test_vyvy_vorspann.py": "environment",
+  "test_lasttest.py": "environment"
  }
 }

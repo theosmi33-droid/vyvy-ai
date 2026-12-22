@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 106,
+ "count": 107,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -5685,6 +5685,53 @@
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "Messung der Rechnerklassen vor und nach dem Vorspann auf der Platte; neu 22.12.2026",
+   "way_back": "-"
+  },
+  {
+   "file": "last-und-browser.yml",
+   "name": "Last und Browser (mehrere Sitzungen am echten 9B, Seite in Chromium, Reste nach dem Gespräch)",
+   "purpose": "Eigentümer 22.12.2026, Strang 6: tools/live/lasttest.py lässt 1 bis 4 Sitzungen zugleich eine Dateifrage stellen, bricht ab, prüft die Reste und bedient die Seite in einem echten Browser.",
+   "repo_map_state": "Messlauf",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": false,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "tests": [
+     "tests/test_lasttest.py",
+     "tests/test_vyvy_warteschlange.py"
+    ],
+    "tools": [
+     "tools/live/lasttest.py"
+    ],
+    "docs": [
+     "docs/REPO_MAP.md",
+     "research/workflow_inventory.json"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "last-und-browser-<Teil>"
+    ],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [
+    "huggingface"
+   ],
+   "github": {
+    "last_run": null,
+    "active_now": 0
+   },
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "Nachweis für Mehrplatzbetrieb, Abbruch und Zero-Retention am echten Modell; neu 22.12.2026",
    "way_back": "-"
   }
  ]
