@@ -4,6 +4,7 @@ name: Dienst im Container prüfen (echter Modellserver, Referenzmodell auf der C
 # Referenzmodell (festgelegter Stand, SHA-256 geprüft, Volume, nicht im Abbild) OHNE Netz gestartet (--network none, Wurzel schreibgeschützt, Slots, Protokolle und Daten nur im Arbeitsspeicher) und geprüft:
 # Gesundheitsprüfung des Abbilds, Rauchtest, die Vertragstests tests/test_vyvy_vertrag.py gegen den echten Dienst, Zero-Retention-Kanari (Protokolle, Daten, Slots, Containerprotokoll),
 # null Verbindungsversuche nach außen (Python-Prüfhaken tools/service/netz/sitecustomize.py plus: im Container gibt es nur lo), Ende auf SIGTERM mit leeren Slots.
+# Zweiter Auftrag `vulkan` (Eigentümer 22.12.2026): das wahlweise Ziel dienst_vulkan baut auf x86_64 und antwortet auf einem Rechner OHNE Grafikgerät über die CPU. Beschleunigung durch eine iGPU misst er nicht.
 # Nachweisstand: Messung auf einem Runner (CPU, kein Zielrechner); Tempo und Qualität des Referenzmodells sind hier kein Ziel. Kostenloser Runner, kein Geheimnis, keine Kundendaten.
 on:
   workflow_dispatch:
@@ -120,3 +121,60 @@ jobs:
           docker logs vyvy 2>&1 | tail -n 40 || true
           docker exec vyvy tail -n 60 /run/vyvy/logs/dienst.log || true
           docker exec vyvy tail -n 40 /run/vyvy/logs/modell.log || true
+  vulkan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Referenzmodell laden (SHA-256 geprüft)
+        run: |
+          set -euo pipefail
+          mkdir modell
+          python - <<'EOF'
+          import json, subprocess, sys
+          m = json.load(open("core/live_start.json", encoding="utf-8"))["modell"]
+          subprocess.run([sys.executable, "tools/hf_fetch_pinned.py", "--repo", m["repo"], "--revision", m["revision"], "--pattern", m["datei"], "--out", "modell", "--max-bytes", str(m["bytes"] + 1_000_000), "--verify-sha", "--workers", "1"], check=True, stdout=subprocess.DEVNULL)
+          EOF
+      - name: Ziel dienst_vulkan bauen (der Bau prüft die Bibliotheken des Intel-Treibers)
+        run: |
+          set -euo pipefail
+          docker build -f tools/service/Dockerfile --target dienst_vulkan -t vyvy-dienst-vulkan . > bau.txt 2>&1 || { tail -n 60 bau.txt; exit 1; }
+          docker image inspect vyvy-dienst-vulkan --format 'Größe mit Vulkan {{.Size}} Bytes' | tee -a "$GITHUB_STEP_SUMMARY"
+          docker run --rm --entrypoint sh vyvy-dienst-vulkan -c 'ls /opt/llama; ls /usr/share/vulkan/icd.d; if find / -xdev \( -name "libelf*" -o -name "libLLVM*" -o -name "libvulkan_radeon*" \) 2>/dev/null | grep .; then echo "ausgeschlossene Bibliothek im Abbild"; exit 1; fi'
+          docker run --rm --entrypoint /opt/llama/llama-server vyvy-dienst-vulkan --list-devices 2>&1 | tee geraete.txt
+          { echo "Geräte ohne /dev/dri:"; cat geraete.txt; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Start ohne Grafikgerät und ohne Netz, eine Antwort über die CPU
+        run: |
+          set -euo pipefail
+          test ! -e /dev/dri/renderD128 || echo "Hinweis: der Runner hat ein Grafikgerät, der Container bekommt es nicht"
+          docker run -d --name vyvy --network none --read-only \
+            --tmpfs /run/vyvy:uid=10001,mode=0700,size=256m --tmpfs /dev/shm/vyvy-slots:uid=10001,mode=0700,size=512m --tmpfs /tmp:size=64m \
+            -v "$PWD/modell:/modelle:ro" vyvy-dienst-vulkan
+          for i in $(seq 1 60); do
+            s=$(docker inspect -f '{{.State.Health.Status}}' vyvy)
+            if [ "$s" = healthy ] || [ "$(docker inspect -f '{{.State.Running}}' vyvy)" != true ]; then break; fi
+            sleep 15
+          done
+          echo "Gesundheit: $s"
+          test "$s" = healthy
+          docker exec vyvy sh -c 'grep -ohE "libggml-(cpu|vulkan)[a-z0-9_-]*[.]so" /proc/[0-9]*/maps 2>/dev/null | sort -u' | tee kern.txt
+          grep -q "libggml-cpu-" kern.txt
+          docker exec -w /app vyvy /opt/venv/bin/python -c "
+          import sys
+          sys.path.insert(0, 'tools/live')
+          import smoke
+          smoke.FRIST_S = 1200
+          u = 'http://127.0.0.1:8000'
+          s = smoke.rufe(u, '/v1/sitzung', 'POST', {})[1]['sitzung']
+          code, d = smoke.frage(u, s, 'Was sind 19 Prozent Umsatzsteuer auf 250 Euro netto, und was kostet das brutto?')
+          print(code, d.get('sekunden'), 's', d.get('text', d))
+          raise SystemExit(0 if code == 200 and d.get('text') else 1)" | tee antwort.txt
+          { echo "Geladene Rechenkerne:"; cat kern.txt; echo "Antwort ohne Grafikgerät:"; cat antwort.txt; } >> "$GITHUB_STEP_SUMMARY"
+      - name: Protokolle bei Fehlern
+        if: failure()
+        run: |
+          docker logs vyvy 2>&1 | tail -n 40 || true
+          docker exec vyvy tail -n 60 /run/vyvy/logs/modell.log || true

@@ -40,6 +40,17 @@
    "plattform": "linux x86_64",
    "wurzel": "llama-b13065",
    "stand": "Im Codespace gilt das vorgebaute Release statt des Baus aus dem Quelltext (der Bau dauert dort 30 bis 45 Minuten); gebaut wird nur mit dem Schalter --bauen. Für genau den gepinnten commit gibt es kein Release. b13065 ist zwei Commits neuer (610149b6 Weboberfläche des Servers, 5bc3f57a Modellcode für command-r und cohere2); beides berührt Qwen3.5 nicht. Am 20.12.2026 über die Vergleichsschnittstelle von GitHub gelesen: ahead 2, behind 0. Prüfsumme: SHA-256 des Archivs, selbst berechnet und gleich der Angabe von GitHub. Container-Lauf und Kaggle-Lauf bleiben auf dem Quelltext-commit oben."
+  },
+  "binaer_vulkan": {
+   "release": "b13065",
+   "ordner": "b13065-vulkan",
+   "datei": "llama-b13065-bin-ubuntu-vulkan-x64.tar.gz",
+   "url": "https://github.com/ggml-org/llama.cpp/releases/download/b13065/llama-b13065-bin-ubuntu-vulkan-x64.tar.gz",
+   "bytes": 36641377,
+   "sha256": "a7b84b708b5585fbf5942b7ddfcce3e854a6df13d3aa118e5ceff0cf21d22895",
+   "plattform": "linux x86_64",
+   "wurzel": "llama-b13065",
+   "stand": "Wahlweise mit --vulkan oder VYVY_VULKAN=1, kein Standard. Dasselbe Release wie oben, zusätzlich mit Vulkan. Gebaut und ohne Gerät auf der CPU geprüft; am echten Büro-PC mit integrierter Grafik ungemessen."
   }
  },
  "slots": 2,

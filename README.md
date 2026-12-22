@@ -194,6 +194,8 @@ docker run -d --name vyvy --read-only --tmpfs /run/vyvy:uid=10001,mode=0700,size
 
 Die Adresse vor `:8000:8000` ist die LAN-Adresse der Box. Der Dienst startet ohne `VYVY_DIENST_TOKEN` nicht, wenn er auf `0.0.0.0` hört. Der Container beendet sich mit einer klaren Meldung (`docker logs vyvy`), wenn Modelldatei, Prüfsumme oder Tesseract fehlen. Ohne `-p` und ohne `VYVY_DIENST_HOST` bleibt der Dienst im Container und ist von außen nicht erreichbar. Die Prüfung ohne Netz (`--network none`) läuft im Arbeitsablauf `service-check.yml`.
 
+**Wahlweise mit integrierter Grafik (Vulkan, kein Standard, am echten Büro-PC ungemessen):** ohne Container `bash tools/live/start.sh --profil alltag --vulkan` (Linux x86_64, Grafiktreiber und `libvulkan1` bringt das Betriebssystem mit); als Abbild das Ziel `dienst_vulkan` (`docker build --target dienst_vulkan …`, beim Start zusätzlich `--device /dev/dri --group-add <Gruppe von /dev/dri/renderD128>`). Das Abbild enthält nur den Intel-Treiber. Ohne nutzbares Grafikgerät rechnet derselbe Server auf der CPU.
+
 ## Systemvoraussetzung am Arbeitsplatz: Texterkennung
 
 PDF-Seiten ohne Textschicht (Scans) liest `vyvy_core/buerodatei.py` per Texterkennung, vollständig lokal und ohne Netz. Dafür muss das Programm `tesseract` mit den deutschen Sprachdaten auf dem Rechner sein

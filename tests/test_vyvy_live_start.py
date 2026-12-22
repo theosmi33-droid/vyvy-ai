@@ -241,3 +241,19 @@ def test_einrichten_baut_nur_mit_dem_schalter_und_der_startbefehl_installiert_nu
     assert "--bauen" in sh and sh.index("apt-get") > sh.index('-n "$bauen"')
     dc = json.loads((ROOT / ".devcontainer" / "live" / "devcontainer.json").read_text(encoding="utf-8"))
     assert "apt-get" not in dc["postCreateCommand"] and "cmake" not in dc["postCreateCommand"]
+
+
+def test_vulkan_ist_wahlweise_gepinnt_und_liegt_neben_dem_standard(monkeypatch, tmp_path):
+    """Eigentümerauftrag 22.12.2026: integrierte Grafik als Wahl, nie als stiller Standard; das zweite Release überschreibt das erste nicht."""
+    monkeypatch.setattr(live, "HOME", tmp_path)
+    monkeypatch.delenv("VYVY_VULKAN", raising=False)
+    standard = live.binaer_pfad()
+    assert live.binaer_cfg() is CFG["server"]["binaer"] and "vulkan" not in str(standard.relative_to(tmp_path))
+    monkeypatch.setenv("VYVY_VULKAN", "1")
+    v = live.binaer_cfg()
+    assert v["release"] == CFG["server"]["binaer"]["release"] and len(v["sha256"]) == 64 and v["bytes"] > 10**7 and v["release"] in v["url"] and v["url"].endswith(v["datei"])
+    assert live.binaer_pfad() != standard and "ungemessen" in v["stand"]
+    monkeypatch.delenv("VYVY_VULKAN")
+    monkeypatch.setattr(live, "status", lambda: 0)
+    assert live.main(["status", "--vulkan"]) == 0 and live.os.environ["VYVY_VULKAN"] == "1"
+    assert "--vulkan) export VYVY_VULKAN=1" in (ROOT / "tools" / "live" / "start.sh").read_text(encoding="utf-8")

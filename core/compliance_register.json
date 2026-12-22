@@ -745,10 +745,18 @@
     {
      "file": "CONTRIBUTING.md",
      "contains": "contributor license agreement (CLA)"
+    },
+    {
+     "file": "tests/test_vyvy_dienst.py",
+     "contains": "def test_der_fussbereich_verlinkt_lizenz_und_quellcode_dauerhaft_und_ohne_anmeldung"
+    },
+    {
+     "file": "tests/test_vyvy_container.py",
+     "contains": "def test_vulkan_ist_ein_eigenes_ziel_und_der_standard_bleibt_ohne_grafik"
     }
    ],
    "legal_review": "offen",
-   "gap": "Die Lizenzen der festgelegten Bibliotheken sind geprüft (Stand 19.12.2026, aus den Paketangaben). typing-extensions (PSF-2.0, über pydantic) ist mit der Freigabe des Eigentümers vom 20.12.2026 erlaubt. Offen: (1) Mittelbare Abhängigkeiten werden nur einmalig von Hand gelesen, nicht je Lauf geprüft. (2) Das Verbot der kommerziellen Nutzung ist mit dem Wechsel auf AGPL-3.0-only entfallen (Eigentümer 21.12.2026). (3) Rechtliche Prüfung steht aus, darunter: der Vorbehalt für Text und Data Mining in NOTICE neben den Rechten der AGPL, der Text der kommerziellen Lizenz und der Contributor-Vereinbarung (beide noch nicht geschrieben), und der Quelltext-Hinweis in der Oberfläche für Betreiber geänderter Fassungen (AGPL Abschnitt 13).",
+   "gap": "Die Lizenzen der festgelegten Bibliotheken sind geprüft (Stand 19.12.2026, aus den Paketangaben). typing-extensions (PSF-2.0, über pydantic) ist mit der Freigabe des Eigentümers vom 20.12.2026 erlaubt. Offen: (1) Mittelbare Abhängigkeiten werden nur einmalig von Hand gelesen, nicht je Lauf geprüft. (2) Das Verbot der kommerziellen Nutzung ist mit dem Wechsel auf AGPL-3.0-only entfallen (Eigentümer 21.12.2026). (3) Rechtliche Prüfung steht aus, darunter: der Vorbehalt für Text und Data Mining in NOTICE neben den Rechten der AGPL und der Text der kommerziellen Lizenz und der Contributor-Vereinbarung (beide noch nicht geschrieben). Der Quelltext-Hinweis nach AGPL Abschnitt 13 steht seit dem 22.12.2026 im Fußbereich der Oberfläche; ob er rechtlich genügt, ist Teil dieser Prüfung. (4) Das wahlweise Abbild mit Vulkan (dienst_vulkan, kein Standard) enthält aus Mesa nur den Intel-Treiber (MIT); der AMD-Treiber hängt an libelf (LGPL-3+ oder GPL-2+) und bleibt ohne Freigabe des Eigentümers draußen.",
    "legal_sources": [
     {
      "instrument": "GNU Affero General Public License v3.0 (AGPL-3.0-only)",

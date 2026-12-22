@@ -138,3 +138,15 @@ def test_die_repository_karte_nennt_den_neuen_arbeitsablauf_und_den_ordner():
 @pytest.mark.parametrize("datei", ["Dockerfile", "entry.py", "netz/sitecustomize.py"])
 def test_die_dateien_des_dienstabbilds_sind_da(datei):
     assert (ROOT / "tools" / "service" / datei).is_file()
+
+
+def test_vulkan_ist_ein_eigenes_ziel_und_der_standard_bleibt_ohne_grafik():
+    stufen = {m.group(2): (m.group(1), t) for t in re.split(r"(?m)^(?=FROM )", DOCKERFILE)[1:] if (m := re.match(r"FROM (\S+) AS (\S+)", t))}
+    assert list(stufen)[-1] == "auslieferung" and stufen["auslieferung"][0] == "dienst", "ein Bau ohne --target liefert den Dienst"
+    for name in ("quelle", "bau", "dienst"):
+        assert not re.search(r"vulkan|mesa", stufen[name][1].split("# Nur für")[0], re.I), name
+    bau, dienst = stufen["bau_vulkan"][1], stufen["dienst_vulkan"][1]
+    assert "-DGGML_VULKAN=ON" in bau and "-DGGML_BACKEND_DL=ON" in bau and "-DGGML_CPU_ALL_VARIANTS=ON" in bau
+    anweisungen = "\n".join(z for z in dienst.splitlines() if not z.startswith("#"))
+    assert "mesa-vulkan-drivers" not in anweisungen and not re.search(r"libelf\d|libllvm", anweisungen), "LI-03: nur der Intel-Treiber, ohne libelf (LGPL) und LLVM"
+    assert "grep -E 'not found|libelf|LLVM'" in dienst and dienst.rstrip().split("USER ")[-1].startswith("vyvy")

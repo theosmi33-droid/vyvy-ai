@@ -71,9 +71,15 @@ def slot_ordner() -> Path:
     return Path(tempfile.gettempdir()) / f"vyvy-slots-{os.getuid()}"
 
 
+def binaer_cfg() -> dict:
+    """Das vorgebaute Release: ohne Angabe die CPU-Fassung; mit VYVY_VULKAN=1 (oder --vulkan) die Fassung für integrierte Grafik. Beide wählen den Rechenkern der CPU beim Start, und ohne nutzbares
+    Vulkan-Gerät rechnet auch die zweite auf der CPU. Die Grafiktreiber (libvulkan1, Mesa) bringt der Rechner mit, sie werden nicht installiert. Tempo mit echter iGPU: ungemessen."""
+    return CFG["server"]["binaer_vulkan" if os.environ.get("VYVY_VULKAN") == "1" else "binaer"]
+
+
 def binaer_pfad() -> Path:
-    b = CFG["server"]["binaer"]
-    return HOME / "llama-bin" / b["release"] / b["wurzel"] / "llama-server"
+    b = binaer_cfg()
+    return HOME / "llama-bin" / b.get("ordner", b["release"]) / b["wurzel"] / "llama-server"
 
 
 def gebaut_pfad() -> Path:
@@ -128,19 +134,19 @@ def lauf(argv: list[str], **kw) -> None:
 
 
 def archiv_ok(pfad: Path) -> bool:
-    b = CFG["server"]["binaer"]
+    b = binaer_cfg()
     return pfad.is_file() and pfad.stat().st_size == b["bytes"] and sha256(pfad) == b["sha256"]
 
 
 def binaer_holen(quelle: str | None = None) -> int:
     """Das vorgebaute Release laden (feste Größe und SHA-256), erst nach der Prüfung entpacken; Pfade aus dem Archiv dürfen den Zielordner nicht verlassen."""
-    b = CFG["server"]["binaer"]
+    b = binaer_cfg()
     if binaer_pfad().is_file():
         return 0
     if quelle is None and (platform.system(), platform.machine()) != ("Linux", "x86_64"):
         print(f"Das vorgebaute Release gilt für {b['plattform']}; hier mit --bauen aus dem Quelltext einrichten.", file=sys.stderr)
         return 5
-    ziel = HOME / "llama-bin" / b["release"]
+    ziel = HOME / "llama-bin" / b.get("ordner", b["release"])
     ziel.mkdir(parents=True, exist_ok=True)
     archiv = ziel / b["datei"]
     if not archiv_ok(archiv):
@@ -389,8 +395,11 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("befehl", choices=["einrichten", "start", "status", "stop"])
     ap.add_argument("--profil", default="", help="Modellprofil aus core/live_start.json (alltag = Qwen3.5-9B Q6_K); ohne Angabe das Referenzmodell. Gleichwertig: VYVY_PROFIL")
+    ap.add_argument("--vulkan", action="store_true", help="vorgebautes Release mit Vulkan für integrierte Grafik (Linux x86_64), ohne Gerät läuft es auf der CPU; am echten Büro-PC ungemessen. Gleichwertig: VYVY_VULKAN=1")
     ap.add_argument("--bauen", action="store_true", help="Modellserver aus dem Quelltext bauen (dauert im Codespace 30 bis 45 Minuten) statt das geprüfte Release zu laden")
     a = ap.parse_args(argv)
+    if a.vulkan:
+        os.environ["VYVY_VULKAN"] = "1"
     if a.profil:
         os.environ["VYVY_PROFIL"] = a.profil
     modell_cfg()  # ein unbekanntes Profil scheitert hier mit den gültigen Namen, nicht erst nach dem Einrichten

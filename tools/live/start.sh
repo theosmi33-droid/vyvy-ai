@@ -2,6 +2,7 @@
 # Der eine Befehl für den Start (Codespace, Linux-Rechner oder Mac): richtet beim ersten Mal ein (Programme, Modellserver, Modell laden und prüfen) und startet dann Modellserver und Dienst.
 #   bash tools/live/start.sh                    Referenzmodell (Qwen3.5-4B Q4_K_M, 2,7 GB), vorgebauter Modellserver auf Linux x86_64
 #   bash tools/live/start.sh --profil alltag    Qwen3.5-9B Q6_K (7,5 GB), das Modell für Alltag und Büro-Box
+#   bash tools/live/start.sh --vulkan           integrierte Grafik über Vulkan (Linux x86_64, wahlweise, am echten Büro-PC ungemessen); ohne Gerät läuft es auf der CPU
 #   bash tools/live/start.sh --bauen            Modellserver aus dem Quelltext bauen (Ausweichweg; auf dem Mac und auf arm64 immer, mit Metal beziehungsweise nativ)
 #   bash tools/live/start.sh stop               beenden, Slots löschen
 #   bash tools/live/start.sh status
@@ -13,6 +14,7 @@ bauen=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --bauen) bauen="--bauen" ;;
+    --vulkan) export VYVY_VULKAN=1 ;;
     --profil) shift; export VYVY_PROFIL="${1:?--profil braucht einen Namen, zum Beispiel alltag}" ;;
     *) befehl="$1" ;;
   esac

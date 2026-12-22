@@ -26,6 +26,10 @@ relicensed by it:
   profile; commits in research/sbom/vyvy-core.cdx.json), Copyright (c) 2023-2026
   The ggml authors, MIT License. The service image contains the built
   llama-server together with its license text (/opt/llama/LICENSE).
+- Only in the optional image target dienst_vulkan (not the default image): the
+  Vulkan loader (Apache-2.0) and the Intel driver of Mesa (MIT; copyright file in
+  /usr/share/doc/mesa-vulkan-drivers) from the Ubuntu packages. The AMD driver is
+  left out because it needs libelf (LGPL-3+ or GPL-2+).
 - cryptography 51.0.1 (Apache-2.0 or BSD-3-Clause), pinned in requirements.txt.
 - Qwen2.5-1.5B-Instruct and Qwen2.5-7B-Instruct (Qwen team, Alibaba Cloud),
   Apache License 2.0. Every adapter release carries the base model's license
