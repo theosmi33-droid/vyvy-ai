@@ -91,9 +91,10 @@ def test_der_ganze_lauf_gegen_den_echten_dienst(tmp_path, monkeypatch, capsys, v
     d, httpd, url = starte(m, tmp_path, nativ=True)
     monkeypatch.setattr(L.live, "HOME", tmp_path)
     monkeypatch.setattr(L.live, "slot_ordner", lambda: tmp_path / "slots")
-    monkeypatch.setattr(L, "warte_auf_vorspann", lambda *a: 0.0)
+    monkeypatch.setitem(L.INNEN, "bereit", lambda: {"fassungen": 8, "gewartet_s": 0.0})
+    monkeypatch.setitem(L.live.CFG["ports"], "modell", int(m.url.rsplit(":", 1)[1]))
     try:
-        rc, aus = L.last(url, m.url, [1, 3]), capsys.readouterr().out
+        rc, aus = L.last(url, [1, 3], L.Innen()), capsys.readouterr().out
         assert rc == 0, aus
         zeilen = [json.loads(z) for z in aus.splitlines() if z.startswith('{"art": "last"')]
         assert len(zeilen) == 4 and all(z["http"] == [200, 202] and z["schnell"] == "richtig" for z in zeilen), aus
@@ -105,3 +106,43 @@ def test_der_ganze_lauf_gegen_den_echten_dienst(tmp_path, monkeypatch, capsys, v
         httpd.shutdown()
         httpd.server_close()
         m.httpd.shutdown()
+
+
+def test_im_container_betrieb_fragt_der_test_den_container_und_meldet_einen_fehler_im_klartext(monkeypatch):
+    aufrufe = []
+
+    def run(argv, **kw):
+        aufrufe.append(argv)
+        return L.subprocess.CompletedProcess(argv, 0 if argv[-1] == "reste" else 1, 'Hinweis\n{"dateien": 0}\n' if argv[-1] == "reste" else "", "kein Container")
+
+    monkeypatch.setattr(L.subprocess, "run", run)
+    innen = L.Innen(Path("tools/service/compose.yaml"))
+    assert innen("reste") == {"dateien": 0} and aufrufe[0][:2] == ["docker", "compose"] and aufrufe[0][-2:] == ["tools/live/lasttest.py", "reste"]
+    with pytest.raises(RuntimeError, match="kein Container"):
+        innen("frei")
+
+
+def test_die_testdateien_sind_lesbar_und_die_kaputten_werden_abgelehnt(tmp_path):
+    from vyvy_core import bueroweg as BW
+    from vyvy_core import belegabgleich as A
+    from vyvy_core import faktenkarte as F
+
+    b = L.beleg(7)
+    d = L.schreibe_dateien(tmp_path, b)
+    assert b["brutto"] in json.dumps(F.karte(d["erechnung-7.xml"]), ensure_ascii=False) and "Blatt „Sheet“" in json.dumps(F.karte(d["zahlen.xlsx"]), ensure_ascii=False)
+    brutto = next(z for z in A.vergleiche([d["angebot-12.pdf"], d["erechnung-7.xml"]])["zeilen"] if z["angabe"] == "Brutto")
+    assert brutto["urteil"] == "abweichend" and "1.785,00" in brutto["werte"][0] and b["brutto"] in brutto["werte"][1]
+    for name, p in d.items():
+        if name in ("kaputt.pdf", "geschuetzt.pdf"):
+            with pytest.raises(ValueError):
+                BW.untersuche(name, p.read_bytes())
+        else:
+            BW.untersuche(name, p.read_bytes())
+
+
+def test_maengel_der_seite_werden_benannt():
+    gut = {"antwort": "richtig", "abgleich": "richtig", "scan_hinweis": True, "konsolenfehler": [], "fremde_adressen": [], "dateien_nach_neuem_gespraech": 0, "dateien_im_gespraech": 5, "schnell": {"steuer": "richtig"}, "breite_mobil": 375,
+           "reste": {"sitzungsordner": 0, "dateien": 0, "fremde_slot_dateien": 0}}
+    assert L.browser_maengel(gut) == []
+    for stoerung in ({"antwort": "falsch"}, {"fremde_adressen": ["https://example.org"]}, {"schnell": {"steuer": "x"}}, {"breite_mobil": 420}, {"dateien_im_gespraech": 6}, {"reste": {**gut["reste"], "dateien": 1}}):
+        assert L.browser_maengel({**gut, **stoerung}), stoerung
