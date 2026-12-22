@@ -29,7 +29,7 @@ RUN cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=g
 
 FROM ubuntu:24.04 AS dienst
 # tesseract-ocr und tesseract-ocr-deu (Apache-2.0): lokale Systemvoraussetzung der Texterkennung für PDF-Seiten ohne Textschicht (vyvy_core/buerodatei.py), ohne Netz zur Laufzeit
-RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 python3-venv libgomp1 ca-certificates tesseract-ocr tesseract-ocr-deu && apt-get clean
+RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 python3-venv libgomp1 ca-certificates tzdata tesseract-ocr tesseract-ocr-deu && apt-get clean
 COPY requirements.txt /tmp/requirements.txt
 RUN python3 -m venv /opt/venv \
  && grep '==' /tmp/requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > /tmp/pins.txt \

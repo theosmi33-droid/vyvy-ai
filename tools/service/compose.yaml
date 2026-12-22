@@ -29,6 +29,8 @@ x-einstellungen: &einstellungen
   VYVY_RAM_PRUEFUNG: "${VYVY_RAM_PRUEFUNG:-}"
   VYVY_KERN: "${VYVY_KERN:-}"
   VYVY_REPACK: "${VYVY_REPACK:-}"
+  # ein Container läuft sonst in UTC: zwischen Mitternacht und ein (im Sommer zwei) Uhr gälte „heute“ als gestern, und Fristen wären um einen Tag falsch
+  TZ: "${VYVY_ZEITZONE:-Europe/Berlin}"
 
 services:
   # sagt vor dem Start in einem Satz, was fehlt (docker compose logs pruefen), statt den Dienst in Neustarts hängen zu lassen
@@ -70,7 +72,7 @@ services:
     command: ["0.0.0.0:8000", "dienst:8000"]
     networks: [innen, aussen]
     ports:
-      - "${VYVY_ADRESSE:-127.0.0.1}:8000:8000"
+      - "${VYVY_ADRESSE:-127.0.0.1}:${VYVY_PORT:-8000}:8000"
     mem_limit: 128m
     memswap_limit: 128m
     pids_limit: 64

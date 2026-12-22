@@ -339,6 +339,14 @@ def test_das_token_kommt_weder_ins_repository_noch_ins_abbild():
     assert benutzt == beispiel, "jede Einstellung steht in der Beispieldatei und umgekehrt"
 
 
+def test_der_dienst_im_container_kennt_die_ortszeit_und_der_anschluss_ist_waehlbar():
+    """Ein Container läuft in UTC: um 0.30 Uhr wäre „heute“ gestern und jede Frist einen Tag falsch. Ohne die Zeitzonendaten im Abbild bliebe TZ wirkungslos."""
+    assert compose()["services"]["dienst"]["environment"]["TZ"] == "Europe/Berlin" and compose({"VYVY_ZEITZONE": "Europe/Vienna"})["services"]["dienst"]["environment"]["TZ"] == "Europe/Vienna"
+    stufe = DOCKERFILE.split("FROM ubuntu:24.04 AS dienst")[1].split("\nFROM ")[0]
+    assert re.search(r"apt-get install [^\n]*\btzdata\b", stufe)
+    assert compose({"VYVY_PORT": "8080"})["services"]["weiterleiter"]["ports"] == ["127.0.0.1:8080:8000"]
+
+
 def test_das_ladewerkzeug_liegt_mit_seinen_eigenen_modulen_im_abbild():
     ausgeliefert = DOCKERFILE.split("# Nur für die Prüfung")[0]
     eigene = [m for m in re.findall(r"^import (\w+)$", (ROOT / "tools" / "hf_fetch_pinned.py").read_text(encoding="utf-8"), re.M) if (ROOT / "tools" / f"{m}.py").is_file()]
