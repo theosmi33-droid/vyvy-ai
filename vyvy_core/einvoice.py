@@ -3,6 +3,9 @@
 Formats: UN/CEFACT Cross Industry Invoice (XRechnung CII, ZUGFeRD, Factur-X) and UBL 2.1 Invoice (XRechnung UBL). A document with a DOCTYPE or entity declaration is refused before
 parsing (entity expansion attacks). Amounts are Decimal. Every value carries the path it was read from, so that an answer can cite it. A mismatch between net, tax and gross
 is reported, not corrected.
+
+`parse(data)` is what the office path and the model see. `parse(data, erweitert=True)` reads more for the fact card (vyvy_core/faktenkarte.py): the UBL CreditNote and ebInterface 4.0 to 4.3. The default stays as it is,
+because the measured answers of the model depend on the texts of the office path.
 """
 
 from __future__ import annotations
@@ -16,13 +19,15 @@ DANGEROUS_XML = re.compile(rb"<!DOCTYPE|<!ENTITY", re.I)
 
 
 UBL_INVOICE_NS = "urn:oasis:names:specification:ubl:schema:xsd:Invoice-2"
+UBL_CREDIT_NOTE_NS = "urn:oasis:names:specification:ubl:schema:xsd:CreditNote-2"
 
 
 class EInvoiceError(ValueError):
     pass
 
 
-EBINTERFACE_READ = ("5p0", "6p0", "6p1")  # versions whose element paths were checked against the published schemas (austriapro/ebinterface-standards); 4.x has another tax structure and is not read
+EBINTERFACE_READ = ("5p0", "6p0", "6p1")  # versions whose element paths were checked against the published schemas (austriapro/ebinterface-standards); 4.x has another tax structure and is read for the fact card only
+EBINTERFACE_4 = ("4p0", "4p1", "4p2", "4p3")
 
 
 class EbInterfaceError(EInvoiceError):
@@ -45,6 +50,7 @@ class Invoice:
     problems: list[str] = field(default_factory=list)
     seller_vat_id: str | None = None  # as written in the document
     payee_iban: str | None = None
+    wurzel: ET.Element | None = field(default=None, repr=False, compare=False)  # the document itself, for vyvy_core/rechnungsdetails.py
 
 
 def _local(tag: str) -> str:
@@ -106,11 +112,37 @@ def _children(e: ET.Element, name: str) -> list[ET.Element]:
     return [c for c in e if _local(c.tag) == name]
 
 
+def _attribut(e: ET.Element, name: str) -> str | None:
+    """An attribute by its local name: ebInterface 4.x writes its attributes with the namespace, 5.0 and later without."""
+    return next((v.strip() for k, v in e.attrib.items() if _local(k) == name and v.strip()), None)
+
+
+def ebinterface_steuerzeilen(root: ET.Element) -> list[tuple[str | None, str | None, str | None, str | None, str | None]]:
+    """(rate, taxable amount, tax amount, category code, reason of an exemption) per line of the tax block as written: Tax/TaxItem from 5.0 on, Tax/VAT/VATItem in 4.1 to 4.3, Tax/VAT/Item in 4.0."""
+    def t(e: ET.Element, *namen: str) -> str | None:
+        return next((c.text.strip() for n in namen for c in _children(e, n) if c.text and c.text.strip()), None)
+
+    zeilen = []
+    for steuer in _children(root, "Tax")[:1]:
+        for i in _children(steuer, "TaxItem"):
+            p = _children(i, "TaxPercent")
+            zeilen.append((t(i, "TaxPercent"), t(i, "TaxableAmount"), t(i, "TaxAmount"), _attribut(p[0], "TaxCategoryCode") if p else None, t(i, "Comment")))
+        for i in (x for v in _children(steuer, "VAT") for n in ("VATItem", "Item") for x in _children(v, n)):
+            zeilen.append((t(i, "VATRate", "TaxRate"), t(i, "TaxedAmount"), t(i, "Amount"), None, t(i, "TaxExemption")))
+    return zeilen
+
+
+def _tax_total(amounts: list[ET.Element], currency: str | None) -> ET.Element | None:
+    """The tax total in the currency of the invoice: EN 16931 allows a second one in the accounting currency of the seller (BT-111). None if that does not single one out; the caller keeps its own rule then."""
+    fitting = [a for a in amounts if _attribut(a, "currencyID") == currency]
+    return fitting[0] if currency and len(amounts) > 1 and len(fitting) == 1 else None
+
+
 def _parse_ebinterface(root: ET.Element) -> "Invoice":
-    """ebInterface 5.0, 6.0, 6.1 (Austria). Header figures only: net is the sum of the taxable amounts per tax rate, tax the sum of the tax amounts (None if one is missing), gross and payable as written.
+    """ebInterface 5.0, 6.0, 6.1 (Austria), for the fact card also 4.0 to 4.3. Header figures only: net is the sum of the taxable amounts per tax rate, tax the sum of the tax amounts (None if one is missing), gross and payable as written.
     A document with a further tax (OtherTax) is not checked for net + tax = gross: its gross amount holds more than the two sums."""
-    inv = Invoice("ebInterface")
-    inv.currency = root.get("InvoiceCurrency")
+    inv = Invoice("ebInterface", wurzel=root)
+    inv.currency = _attribut(root, "InvoiceCurrency")
     num = _children(root, "InvoiceNumber")
     inv.number = num[0].text.strip() if num and num[0].text and num[0].text.strip() else None
     d = _children(root, "InvoiceDate")
@@ -119,15 +151,13 @@ def _parse_ebinterface(root: ET.Element) -> "Invoice":
     inv.seller = _text(root, "Biller", "Address", "Name")
     inv.buyer = _text(root, "InvoiceRecipient", "Address", "Name")
     inv.seller_vat_id = _text(root, "Biller", "VATIdentificationNumber")
-    inv.payee_iban = _text(root, "PaymentMethod", "UniversalBankTransaction", "BeneficiaryAccount", "IBAN")
+    inv.payee_iban = _text(root, "PaymentMethod", "BeneficiaryAccount", "IBAN")
     for name, label in (("TotalGrossAmount", "gross"), ("PayableAmount", "payable")):
         e = _children(root, name)
         setattr(inv, label, _amount(e[0].text.strip()) if e and e[0].text else None)
     steuer = _children(root, "Tax")
-    items = [i for t in steuer[:1] for i in _children(t, "TaxItem")]
-    if items:
-        basis = [_amount((_children(i, "TaxableAmount") or [None])[0].text.strip()) if _children(i, "TaxableAmount") and _children(i, "TaxableAmount")[0].text else None for i in items]
-        betrag = [_amount(_children(i, "TaxAmount")[0].text.strip()) if _children(i, "TaxAmount") and _children(i, "TaxAmount")[0].text else None for i in items]
+    if (items := ebinterface_steuerzeilen(root)):
+        basis, betrag = [_amount(i[1]) for i in items], [_amount(i[2]) for i in items]
         inv.net = sum(basis, Decimal(0)) if None not in basis else None
         inv.tax = sum(betrag, Decimal(0)) if None not in betrag else None
     inv.refs = {"net": "Tax/TaxItem/TaxableAmount (Summe)", "tax": "Tax/TaxItem/TaxAmount (Summe)", "gross": "TotalGrossAmount", "payable": "PayableAmount"}
@@ -158,7 +188,7 @@ def _fertig(inv: "Invoice", summen_pruefen: bool = True) -> "Invoice":
     return inv
 
 
-def parse(data: bytes) -> Invoice:
+def parse(data: bytes, erweitert: bool = False) -> Invoice:
     if DANGEROUS_XML.search(data[:200_000]):
         raise EInvoiceError("DOCTYPE or ENTITY declaration: refused")
     try:
@@ -167,7 +197,7 @@ def parse(data: bytes) -> Invoice:
         raise EInvoiceError(f"not well-formed XML: {e}") from e
     name = _local(root.tag)
     if name == "CrossIndustryInvoice":
-        inv = Invoice("CII")
+        inv = Invoice("CII", wurzel=root)
         inv.number = _text(root, "ExchangedDocument", "ID")
         inv.issue_date = _date(_text(root, "ExchangedDocument", "IssueDateTime", "DateTimeString"))
         inv.seller = _text(root, "SellerTradeParty", "Name")
@@ -179,17 +209,19 @@ def parse(data: bytes) -> Invoice:
         if ms is not None:
             vals = {_local(c.tag): _amount((c.text or "").strip()) for c in ms}
             inv.net, inv.tax, inv.gross, inv.payable = vals.get("TaxBasisTotalAmount"), vals.get("TaxTotalAmount"), vals.get("GrandTotalAmount"), vals.get("DuePayableAmount")
+            if (tax := _tax_total(_children(ms, "TaxTotalAmount"), inv.currency)) is not None:
+                inv.tax = _amount((tax.text or "").strip())
             inv.refs = {k: f"SpecifiedTradeSettlementHeaderMonetarySummation/{k}" for k in vals}
-    elif name == "Invoice":
+    elif name == "Invoice" or (erweitert and name == "CreditNote"):
         ns = root.tag[1:].split("}", 1)[0] if root.tag.startswith("{") else ""
         if "ebinterface.at" in ns.lower():
             version = ns.rstrip("/").rsplit("/", 1)[-1]
-            if version not in EBINTERFACE_READ:
+            if version not in EBINTERFACE_READ + (EBINTERFACE_4 if erweitert else ()):
                 raise EbInterfaceError(f"ebInterface version {version} is not read")
             return _parse_ebinterface(root)
-        if ns != UBL_INVOICE_NS:
-            raise EInvoiceError(f"Invoice element of an unsupported namespace: {ns or 'none'}")
-        inv = Invoice("UBL")
+        if ns != (UBL_CREDIT_NOTE_NS if name == "CreditNote" else UBL_INVOICE_NS):
+            raise EInvoiceError(f"{name} element of an unsupported namespace: {ns or 'none'}")
+        inv = Invoice("UBL", wurzel=root)
         inv.number = _text(root, "ID")
         inv.issue_date = _date(_text(root, "IssueDate"))
         inv.currency = _text(root, "DocumentCurrencyCode")
@@ -200,7 +232,8 @@ def parse(data: bytes) -> Invoice:
         inv.net = _amount(_text(root, "LegalMonetaryTotal", "TaxExclusiveAmount"))
         inv.gross = _amount(_text(root, "LegalMonetaryTotal", "TaxInclusiveAmount"))
         inv.payable = _amount(_text(root, "LegalMonetaryTotal", "PayableAmount"))
-        tax = _find(root, "TaxTotal", "TaxAmount")
+        tax = _tax_total([a for t in _children(root, "TaxTotal") for a in _children(t, "TaxAmount")], inv.currency)
+        tax = tax if tax is not None else _find(root, "TaxTotal", "TaxAmount")
         inv.tax = _amount(tax.text.strip()) if tax is not None and tax.text else None
         inv.refs = {"net": "LegalMonetaryTotal/TaxExclusiveAmount", "gross": "LegalMonetaryTotal/TaxInclusiveAmount", "payable": "LegalMonetaryTotal/PayableAmount", "tax": "TaxTotal/TaxAmount"}
     else:

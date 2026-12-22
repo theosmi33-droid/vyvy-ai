@@ -1,0 +1,80 @@
+name: Hardware-Matrix messen (Kaltstart, Warmstart, Scan-Frage, Arbeitsspeicher, Swap je Rechnerklasse)
+
+# Eigentümer 22.12.2026, Strang 3. Werkzeug: tools/benchmark/cpu_levers.py, Befehl `matrix`; die Definitionen stehen dort im Kopf und in jedem Ergebnis.
+#   k1-4b          Klasse 1: der Läufer in einer cgroup auf 2 vCPU (je ein Thread auf zwei echten Kernen, soweit die VM zwei zeigt) und 8 GB ohne Swap begrenzt, Qwen3.5-4B Q4_K_M. Das Betriebssystem liegt außerhalb der Grenze.
+#   k2-q6, k2-q4   Klasse 2: der ganze Läufer (4 vCPU, meist 2 echte Kerne mit je 2 Threads, 16 GB, Swap des Läufers), Qwen3.5-9B Q6_K und Q4_K_M als getrennte Aufträge auf getrennten Maschinen.
+# Klasse 3 (8 vCPU, 16 bis 32 GB) fehlt hier: größere Läufer kosten Geld und sind verboten. Derselbe Befehl läuft von Hand auf jedem Linux-Rechner mit 8 vCPU (--klasse k3); im Codespace bot GitHub diesem Konto
+# am 22.12.2026 höchstens 4 vCPU an.
+# Welche CPU ein Auftrag bekommt, ist Zufall und steht im Ergebnis; mehrere Laufnummern erhöhen die Chance auf AVX-512. Auf einer solchen CPU misst derselbe Auftrag zusätzlich AVX2 gegen AVX-512.
+# Dauer, GESCHÄTZT aus den Messungen vom 22.12.2026 (research/results/cpu-levers-2026-12-22-*.jsonl) und dem Lauf 47839863985 (4B, 4 Threads), solange der Vorspann nach dem Warmstart neu gerechnet wird:
+#   k1-4b rund 17 Minuten (mit AVX-512 rund 27), k2-q6 rund 28 (43), k2-q4 rund 30 (38). Mit der Platten-Kopie des Vorspanns je Auftrag 4 bis 11 Minuten weniger.
+# Nachweisstand: Messung auf virtuellen Maschinen mit Nachbarn, synthetische Datei, kein Wert eines Büro-PCs. Kostenloser Läufer, kein Geheimnis, keine Kundendaten; Gewichte bleiben auf dem Läufer.
+on:
+  workflow_dispatch:
+    inputs:
+      auftraege:
+        description: "Welche Aufträge (Klasse und Modell)"
+        type: choice
+        default: "alle"
+        options: ["alle", "k1-4b", "k2-q6", "k2-q4"]
+      laufnummern:
+        description: "Gleiche Aufträge nebeneinander, je Nummer eine eigene Maschine"
+        type: choice
+        default: "1"
+        options: ["1", "1,2", "1,2,3", "1,2,3,4"]
+      repack:
+        description: "Umpackung der Gewichte (nur Q4_K_M): auto wie im Produkt, aus zum Vergleich"
+        type: choice
+        default: "auto"
+        options: ["auto", "aus"]
+
+permissions:
+  contents: read
+
+jobs:
+  messen:
+    name: ${{ matrix.auftrag }}, Nummer ${{ matrix.laufnummer }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        auftrag: ${{ fromJSON(inputs.auftraege == 'alle' && '["k1-4b","k2-q6","k2-q4"]' || format('["{0}"]', inputs.auftraege)) }}
+        laufnummer: ${{ fromJSON(format('[{0}]', inputs.laufnummern)) }}
+    env:
+      AUFTRAG: ${{ matrix.auftrag }}
+      LAUFNUMMER: ${{ matrix.laufnummer }}
+      REPACK: ${{ inputs.repack }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Bibliotheken, Texterkennung, Release und Modell (SHA-256 geprüft)
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          [[ "$AUFTRAG" =~ ^k[12]-(4b|q6|q4)$ ]] || exit 2
+          lscpu | grep -E 'Model name|Thread|Core|L3'
+          free -m; swapon --show; df -h / /dev/shm
+          python tools/benchmark/cpu_levers.py vorbereiten --modell "${AUFTRAG#*-}"
+      - name: Messen
+        timeout-minutes: 65
+        run: |
+          set -euo pipefail
+          [[ "$AUFTRAG" =~ ^k[12]-(4b|q6|q4)$ && "$REPACK" =~ ^(auto|aus)$ ]] || exit 2
+          python tools/benchmark/cpu_levers.py matrix --klasse "${AUFTRAG%%-*}" --modell "${AUFTRAG#*-}" --repack "$REPACK" --begrenzen
+      - name: Rohdaten in die Zusammenfassung
+        if: always()
+        run: |
+          set -euo pipefail
+          { echo '<details><summary>Rohdaten (JSON-Zeilen)</summary>'; echo; echo '```'; cat "$HOME/vyvy-live/cpu_levers.jsonl"; echo '```'; echo '</details>'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: hardware-matrix-${{ matrix.auftrag }}-${{ matrix.laufnummer }}
+          path: |
+            /home/runner/vyvy-live/cpu_levers.jsonl
+            /home/runner/vyvy-live/logs/*.log
+          retention-days: 30
+          if-no-files-found: warn
