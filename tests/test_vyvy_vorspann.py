@@ -18,7 +18,7 @@ class Server:
     """Ersatz für llama-server mit Slot-Zustand: merkt sich je Slot die Nachrichten, speichert und lädt sie wie eine Slot-Datei, und zählt, wie viel eines Aufrufs neu gelesen werden musste."""
 
     def __init__(self, ordner, slots=2, langsam_s=0.0, kann_laden=True, kann_speichern=True):
-        self.kann_speichern = kann_speichern
+        self.kann_speichern = kann_speichern  # True, False oder wie viele Dateien in den Ordner passen
         self.ordner, self.slots, self.langsam_s, self.kann_laden = ordner, {i: None for i in range(slots)}, langsam_s, kann_laden
         self.ablauf, self.dateien = [], {}
         outer = self
@@ -45,7 +45,7 @@ class Server:
                     if was == "erase":
                         outer.slots[slot] = None
                         return self._send(200, {"n_erased": 1})
-                    if was == "save" and not outer.kann_speichern:
+                    if was == "save" and (outer.kann_speichern is False or (outer.kann_speichern is not True and len([p for p in outer.ordner.iterdir() if p.name != name]) >= outer.kann_speichern)):
                         (outer.ordner / name).write_bytes(b"halb")
                         return self._send(400, {"error": "Unable to save slot"})
                     if was == "save":
@@ -161,17 +161,30 @@ def test_laesst_sich_die_datei_nicht_laden_wird_neu_gerechnet_und_nichts_bleibt_
     assert [a[0] for a in s.ablauf[n:]] == ["erase", "restore", "erase", "frage", "save", "frage"]
 
 
-def test_ist_kein_platz_fuer_die_datei_hoert_der_dienst_nach_zwei_versuchen_auf(aufbau):
+def test_ist_kein_platz_fuer_die_datei_hoert_der_dienst_nach_einem_versuch_auf(aufbau):
     """Codespace 22.12.2026: /dev/shm hatte 64 MB, das Ablegen scheiterte, und der Dienst rechnete denselben Vorspann ohne Ende neu."""
     s, d, url, ordner = aufbau(vorrechnen=True, kann_speichern=False)
-    time.sleep(4)
+    time.sleep(3)
     n = len(s.ablauf)
-    assert sum(a[0] == "save" for a in s.ablauf) == 2 and list(ordner.iterdir()) == []
+    assert sum(a[0] == "save" for a in s.ablauf) == 1 and list(ordner.iterdir()) == []
     time.sleep(2)
     assert len(s.ablauf) == n
     frage(url, sitzung(url), "Was ist die Hauptstadt von Australien?")
     assert [a[0] for a in s.ablauf[n:]] in (["erase", "frage"], ["frage"], ["erase", "erase", "frage"]), "danach wie ohne Vorspann"
     assert s.fragen()[-1][2] != "Hallo"
+
+
+def test_passen_nur_zwei_dateien_bleiben_die_zuletzt_benutzten_und_nichts_rechnet_im_kreis(aufbau):
+    """Container mit 512 MB für die Slots: zwei Dateien zu 250 MB passen, die dritte nicht."""
+    s, d, url, ordner = aufbau(vorrechnen=True, kann_speichern=2)
+    time.sleep(6)
+    n = len(s.ablauf)
+    assert len(list(ordner.iterdir())) == 2 and d.broker.vorspann.platz == 2
+    time.sleep(2)
+    assert len(s.ablauf) == n, "kein Rechnen im Kreis"
+    frage(url, sitzung(url), "Welches Datum ist in 14 Tagen?")
+    frage(url, sitzung(url), "Welches Datum ist in 21 Tagen?")
+    assert len(list(ordner.iterdir())) == 2 and s.fragen()[-1][3] is True
 
 
 def test_die_zahl_der_dateien_ist_begrenzt_und_beim_ende_sind_sie_weg(aufbau, monkeypatch):

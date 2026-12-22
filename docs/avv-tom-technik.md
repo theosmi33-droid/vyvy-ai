@@ -33,7 +33,7 @@ Browser ──► Dienst (Prozess, Port 8000) ──► Modellserver (127.0.0.1:
 | Hochgeladene und erzeugte Dateien | Sitzungsordner; in A flüchtiges Laufwerk im Arbeitsspeicher, in B Datenträger | Sitzung | Ende der Sitzung | `Dienst.schliessen`; `tests/test_vyvy_bueroweg.py`, `tests/test_vyvy_alltag_dateien.py` |
 | Seitenbild eines Scans | Arbeitsspeicher; `tesseract` nutzt kurzlebige Dateien im temporären Ordner | je Seite, höchstens 60 s | nach jeder Seite | `buerodatei.lies_pdf`; Rückstandsprüfung `tools/ocr_nachweis/lauf.py` |
 | Erkannter Text und Faktenkarte einer Datei | Arbeitsspeicher des Dienstes | Sitzung | Ende der Sitzung | `faktenkarte.py`, `Dienst.schliessen`; `tests/test_vyvy_faktenkarte.py` |
-| Allgemeiner Vorspann des Modells (Anweisungen, Werkzeugliste, „Hallo“) | Slot-Datei im Arbeitsspeicher, höchstens sechs | bis zum nächsten Tag oder Ende des Dienstes | Tageswechsel, Ende des Dienstes | `vorspann.py`: Der Slot wird vorher geleert, Angaben zur Person verhindern die Datei; `tests/test_vyvy_vorspann.py` |
+| Allgemeiner Vorspann des Modells (Anweisungen, Werkzeugliste, „Hallo“) | Slot-Datei im Arbeitsspeicher, höchstens vier | bis zum nächsten Tag oder Ende des Dienstes | Tageswechsel, Ende des Dienstes | `vorspann.py`: Der Slot wird vorher geleert, Angaben zur Person verhindern die Datei; `tests/test_vyvy_vorspann.py` |
 | Dienstprotokoll | Standardfehlerausgabe, in B Datei `logs/dienst.log` | bis der Betreiber löscht | Betreiber | Verb, Pfad ohne Abfrage, Status, Dauer; Datei- und Auftragsname maskiert (`_protokoll`); `tests/test_vyvy_dienst.py` |
 | Sitzungskennung im Browser | `sessionStorage` des Browsertabs | bis der Tab schließt | Browser, „Neues Gespräch“ | `vyvy_core/web/index.html` |
 

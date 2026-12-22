@@ -242,6 +242,7 @@ class Dienst:
                          if not self.broker.vorspann.vorhanden(self.broker.vorspann.schluessel([{"role": "system", "content": system}], tools))]
                 st = self.broker.status()
                 platz = st["owned"] < st["slots"] or self.broker.slot_of(chat.owner) is not None  # nie den Slot eines ruhenden Gesprächs nehmen
+                offen = [] if self.broker.vorspann.voll() else offen  # mehr passt nicht: was fehlt, rechnet die erste Frage, die es braucht
                 if offen and platz and self._modell_n == 0 and self._uhr() - self._modell_seit > 1.0:
                     self._vor_abbruch = threading.Event()
                     if self._modell_n == 0:

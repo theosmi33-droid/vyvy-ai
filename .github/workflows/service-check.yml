@@ -70,7 +70,7 @@ jobs:
         run: |
           set -euo pipefail
           docker run -d --name vyvy --network none --read-only \
-            --tmpfs /run/vyvy:uid=10001,mode=0700,size=256m --tmpfs /dev/shm/vyvy-slots:uid=10001,mode=0700,size=512m --tmpfs /tmp:size=64m \
+            --tmpfs /run/vyvy:uid=10001,mode=0700,size=256m --tmpfs /dev/shm/vyvy-slots:uid=10001,mode=0700,size=1280m --tmpfs /tmp:size=64m \
             -e PYTHONPATH=/app/tools/service/netz -e VYVY_NETZPROTOKOLL=/run/vyvy/netz.log \
             -v "$PWD/modell:/modelle:ro" vyvy-dienst-pruefung
           for i in $(seq 1 120); do
@@ -159,7 +159,7 @@ jobs:
           set -euo pipefail
           test ! -e /dev/dri/renderD128 || echo "Hinweis: der Runner hat ein Grafikgerät, der Container bekommt es nicht"
           docker run -d --name vyvy --network none --read-only \
-            --tmpfs /run/vyvy:uid=10001,mode=0700,size=256m --tmpfs /dev/shm/vyvy-slots:uid=10001,mode=0700,size=512m --tmpfs /tmp:size=64m \
+            --tmpfs /run/vyvy:uid=10001,mode=0700,size=256m --tmpfs /dev/shm/vyvy-slots:uid=10001,mode=0700,size=1280m --tmpfs /tmp:size=64m \
             -v "$PWD/modell:/modelle:ro" vyvy-dienst-vulkan
           for i in $(seq 1 60); do
             s=$(docker inspect -f '{{.State.Health.Status}}' vyvy)

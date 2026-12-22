@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import Callable
 
 NEUTRALE_FRAGE = {"role": "user", "content": "Hallo"}
-MAX_DATEIEN = 6
+MAX_DATEIEN = 4  # eine Datei hat beim 9B rund 250 MB (gemessen 22.12.2026: 1.551 Token, drei Zwischenstände zu 50 MB): vier sind gut 1 GB Arbeitsspeicher
 #: Was der Dienst in Ruhe vorrechnet: (mit Dateien im Gespräch, Werkzeuge). Die Listen bestimmt der Kern je Frage (kern.werkzeuge_fuer); auf den Entwicklungssätzen decken die ersten zwei 65 von 89 Fragen ab
 HAEUFIG = ((False, ("daten",)), (False, ("rechne", "datum", "prozent", "zeit", "daten")), (True, ("rechne", "prozent", "daten", "buerodatei")), (True, ("daten", "buerodatei")))
 
@@ -35,7 +35,7 @@ class Vorspann:
         self._lock = threading.Lock()
         self._am_slot: dict[int, str] = {}  # welcher Vorspann in welchem Slot steht
         self._reihe: list[str] = []  # Dateinamen, der zuletzt benutzte am Ende
-        self._fehlschlaege = 0  # so oft hintereinander ließ sich nichts ablegen
+        self.platz = MAX_DATEIEN  # so viele Dateien passen; sinkt, wenn der Slot-Ordner früher voll ist
 
     def schluessel(self, messages: list[dict], tools: list | None) -> str:
         """Der Dateiname für diesen Anfang; leer, wenn er nicht nachweislich nur vom Programm stammt."""
@@ -48,8 +48,12 @@ class Vorspann:
 
     @property
     def aus(self) -> bool:
-        """Zweimal ließ sich nichts ablegen (kein Platz im Slot-Ordner, etwa 64 MB /dev/shm in einem Container ohne eigenes tmpfs): dann bringt der Vorspann nichts und würde nur Rechenzeit kosten."""
-        return self._fehlschlaege >= 2
+        """Nicht eine Datei passt in den Slot-Ordner (etwa 64 MB /dev/shm in einem Container ohne eigenes tmpfs): dann bringt der Vorspann nichts und würde nur Rechenzeit kosten."""
+        return self.platz == 0
+
+    def voll(self) -> bool:
+        with self._lock:
+            return len(self._reihe) >= self.platz
 
     def geleert(self, slot: int) -> None:
         with self._lock:
@@ -75,13 +79,17 @@ class Vorspann:
             leer = False
         if not leer and not leeren(slot):
             return False
+        with self._lock:
+            weichen = self._reihe[: max(0, len(self._reihe) - self.platz + 1)]
+        for n in weichen:  # erst Platz schaffen, dann ablegen: die am längsten nicht benutzte geht
+            self._loesche(n)
         self.server.complete([messages[0], NEUTRALE_FRAGE], tools=tools or None, max_tokens=1, slot=slot, cache=True, **kw)
         if self.server.save_slot(slot, name):
-            self._fehlschlaege = 0
             self._merke(slot, name)
         else:  # kein Platz im Arbeitsspeicher oder Speichern abgeschaltet: der Slot ist trotzdem warm, eine halbe Datei bleibt nicht liegen
             self._loesche(name)
-            self._fehlschlaege += 1
+            with self._lock:
+                self.platz = len(self._reihe)
             if self.aus:
                 print(f"Vorspann abgeschaltet: der Slot-Ordner {self.ordner} nimmt keine Datei an (Platz prüfen). Der Dienst läuft weiter, die erste Antwort je Gespräch dauert länger.", file=sys.stderr, flush=True)
         return True
@@ -92,9 +100,7 @@ class Vorspann:
             self._am_slot[slot] = name
             self._reihe = [n for n in self._reihe if n != name] + [name]
             alt = [n for n in self._reihe if n.split("-")[1] not in heutige]
-            rest = [n for n in self._reihe if n not in alt]
-            weg = alt + rest[: max(0, len(rest) - MAX_DATEIEN)]
-        for n in weg:
+        for n in alt:
             self._loesche(n)
 
     def _loesche(self, name: str) -> None:

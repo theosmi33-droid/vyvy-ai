@@ -2,7 +2,7 @@
 # Bauen aus der Wurzel:   docker build -f tools/service/Dockerfile -t vyvy-dienst .
 # Das Modell ist NICHT im Abbild (keine Gewichte in Abbildern): es liegt als Volume unter /modelle und wird vor dem Start gegen Größe und SHA-256 geprüft.
 # Start (Beispiel, ohne Netz, Wurzel schreibgeschützt, alles Flüchtige im Arbeitsspeicher):
-#   docker run -d --network none --read-only --tmpfs /run/vyvy:uid=10001,mode=0700,size=256m --tmpfs /dev/shm/vyvy-slots:uid=10001,mode=0700,size=512m --tmpfs /tmp:size=64m \
+#   docker run -d --network none --read-only --tmpfs /run/vyvy:uid=10001,mode=0700,size=256m --tmpfs /dev/shm/vyvy-slots:uid=10001,mode=0700,size=1280m --tmpfs /tmp:size=64m \
 #     -v <Ordner mit dem Modell>:/modelle:ro vyvy-dienst
 # Mit veröffentlichtem Port: VYVY_DIENST_HOST=0.0.0.0 und VYVY_DIENST_TOKEN setzen (der Dienst startet sonst nicht). Die Gesundheitsprüfung fragt /health (Dienst UND Modell).
 # Der Stand des Servers steht hier UND in core/live_start.json; tests/test_vyvy_container.py prüft, dass beide übereinstimmen.
