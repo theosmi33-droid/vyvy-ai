@@ -237,7 +237,32 @@ def bericht(doc: dict, commit: str) -> str:
             for satz, laeufe in je.items():
                 erste = (doc["saetze"] if weg == doc.get("weg", "S") else doc["weitere_wege"][weg]["saetze"]).get(satz, {})
                 z.append(f"- Weg {weg}, {satz}: erste Fassung {erste.get('bestanden', '?')}/{erste.get('von', '?')}; Wiederholungen " + ", ".join(f"{x.get('bestanden', '?')}/{x.get('von', '?')}" for x in laeufe))
+    if doc.get("gegenlauf"):
+        z += ["", "Gegenlauf mit und ohne vorgerechneten Vorspann (Weg NV, derselbe Server, nicht in der Summe oben):", ""]
+        for satz, g in doc["gegenlauf"].items():
+            for name, k in (("noch einmal ohne Vorspann", "ohne_gegen_ohne"), ("mit Vorspann", "ohne_gegen_mit")):
+                if v := g.get(k):
+                    z.append(f"- {satz}, {name}: gleiche Antwort {v['gleiche_antwort']} von {v['verglichen']}, gleiches Urteil {v['gleiches_urteil']} von {v['verglichen']}; andere Antwort: {', '.join(v['andere_antwort']) or 'keine'}; anderes Urteil: {', '.join(v['anderes_urteil']) or 'keines'}")
+                else:
+                    z.append(f"- {satz}, {name}: nicht gemessen")
+            v = g.get("vorspann") or {}
+            z.append(f"- {satz}: Ergebnis mit Vorspann {g['mit_vorspann'].get('bestanden', '?')}/{g['mit_vorspann'].get('von', '?')}; Vorspann {v.get('gerechnet', '?')}-mal gerechnet, {v.get('geladen', '?')}-mal geladen")
     return "\n".join(z) + "\n"
+
+
+def auswertung(ordner: Path, doc: dict) -> str:
+    """Je Satz Ergebnis, Zeiten, Fehlerklassen und die roten Fälle; nur Kennungen, keine Antworttexte. So steht alles für das Urteil im Protokoll des Notebooks."""
+    weg = doc.get("weg", "S")
+    z = [f"Auswertung {doc['modell']}, Weg {weg}: {doc['gesamt']['bestanden']} von {doc['gesamt']['von']}"]
+    for satz, v in doc["saetze"].items():
+        datei = ordner / (f"qualitaet-{satz}.json" if weg == "S" else f"qualitaet-{satz}-{weg}.json")
+        if "bestanden" not in v or not datei.exists():
+            z.append(f"{satz}: nicht gemessen ({v.get('fehler', 'Ergebnisdatei fehlt')[-200:]})")
+            continue
+        e = json.loads(datei.read_text(encoding="utf-8"))
+        rot = ", ".join(f"{x['id']} ({x.get('klasse')})" for x in e["ergebnisse"] if not x["bestanden"])
+        z += [f"{satz}: {v['bestanden']} von {v['von']}, Median {v.get('median_s')} s, p95 {v.get('p95_s')} s, Klassen {json.dumps((e.get('zusammenfassung') or {}).get('klassen'), ensure_ascii=False)}", f"  rot: {rot or 'keiner'}"]
+    return "\n".join(z)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -252,6 +277,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--ids", default="", help="nur diese Aufgaben (Probelauf)")
     p.add_argument("--wege", default="S", help="Komma getrennt: S Produktkern (Standard), R rohes Modell ohne Kern, N nativer Funktionsaufruf, NV wie N mit dem Verlauf als Funktionsaufrufe (so läuft der Dienst); derselbe Server, dasselbe Modell")
     p.add_argument("--wiederholungen", default="", help="Sätze, die am selben Server mehrfach laufen, etwa auswahl=2 (Streuungstest); gilt für --modell")
+    p.add_argument("--gegenlauf", default="", help="Sätze, die zusätzlich mit vorgerechnetem Vorspann laufen (Weg NVP), Antwort für Antwort mit dem Weg NV verglichen")
     p.add_argument("--serie", default="", help="mehrere Modelle nacheinander mit einem Serverbau: modell=satz,satz|satz=n;modell2=satz (ersetzt --modell, --saetze, --wiederholungen)")
     a = p.parse_args(argv)
     pruefe_commit(a.commit)
@@ -282,7 +308,7 @@ def main(argv: list[str] | None = None) -> int:
         if a.schritt in ("alles", "messen"):
             extra = ["--ids", a.ids] if a.ids else []
             wdh = ["--wiederholungen", eintrag["wiederholungen"] or a.wiederholungen] if (eintrag["wiederholungen"] or a.wiederholungen) else []
-            befehl = messwerkzeug(py, arbeit, modelle, server, gpu, saetze, "qualitaet", m["key"], "--umgebung", "kaggle", "--wege", a.wege, *wdh)
+            befehl = messwerkzeug(py, arbeit, modelle, server, gpu, saetze, "qualitaet", m["key"], "--umgebung", "kaggle", "--wege", a.wege, *wdh, *(["--gegenlauf", a.gegenlauf] if a.gegenlauf else []))
             lauf([*befehl[:2], *extra, *befehl[2:]], cwd=arbeit / "ergebnis")  # das Slot-Verzeichnis des Servers entsteht im Arbeitsordner der Ergebnisse
         f = arbeit / "ergebnis" / m["key"] / "qualitaet.json"
         if not f.exists():
@@ -291,6 +317,7 @@ def main(argv: list[str] | None = None) -> int:
         (arbeit / "ergebnis" / f"BERICHT-{m['key']}.md").write_text(text, encoding="utf-8")
         berichte.append(text)
         print(text)
+        print(auswertung(f.parent, json.loads(f.read_text(encoding="utf-8"))))
         if len(serie) > 1:  # nächstes Modell: der Platz dieser Datei wird gebraucht; nur die Modelldatei, nie ein Ergebnis
             (modelle / m["datei"]).unlink(missing_ok=True)
     (arbeit / "ergebnis" / "BERICHT.md").write_text("\n".join(berichte), encoding="utf-8")

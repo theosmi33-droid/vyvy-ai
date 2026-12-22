@@ -58,6 +58,44 @@ def wiederholungen_lesen(text: str) -> dict[str, int]:
     return out
 
 
+def gegenlauf_pruefen(text: str, wege: list[str], saetze: list[str]) -> list[str]:
+    """Die Sätze des Gegenlaufs mit und ohne Vorspann; er vergleicht mit dem Weg NV desselben Laufs, also muss der dabei sein."""
+    gewuenscht = [t.strip() for t in (text or "").split(",") if t.strip()]
+    if gewuenscht and "NV" not in wege:
+        raise SystemExit("--gegenlauf vergleicht mit dem Weg NV: --wege muss NV enthalten")
+    if fremd := [s for s in gewuenscht if s not in saetze]:
+        raise SystemExit(f"--gegenlauf: {', '.join(fremd)} gehört nicht zu den gemessenen Sätzen")
+    return gewuenscht
+
+
+def antworten_vergleich(a: Path, b: Path) -> dict:
+    """Zwei Läufe desselben Satzes, Aufgabe für Aufgabe: wortgleiche Antwort und gleiches Urteil getrennt gezählt."""
+    x, y = ({r["id"]: r for r in json.loads(p.read_text(encoding="utf-8"))["ergebnisse"]} for p in (a, b))
+    gemeinsam = [i for i in x if i in y]
+    antwort = [i for i in gemeinsam if x[i]["antwort"] != y[i]["antwort"]]
+    urteil = [i for i in gemeinsam if x[i]["bestanden"] != y[i]["bestanden"]]
+    return {"verglichen": len(gemeinsam), "gleiche_antwort": len(gemeinsam) - len(antwort), "gleiches_urteil": len(gemeinsam) - len(urteil), "andere_antwort": antwort, "anderes_urteil": urteil,
+            "fehlt": sorted(set(x) ^ set(y))}
+
+
+def gegenlauf(url: str, saetze: list[str], meta: str, out: Path, ids: list[str] | None) -> dict:
+    """Je Satz zwei weitere Läufe am selben Server: noch einmal ohne Vorspann (so stark schwankt der Server von selbst) und einmal mit Vorspann. Verglichen wird mit dem gezählten Lauf NV."""
+    import gpu_benchmark
+
+    os.environ["VYVY_SLOT_ORDNER"] = str(Path("slots").resolve())  # --slot-save-path ./slots des Plans, bezogen auf den Arbeitsordner des Servers
+    erg = {}
+    for satz in saetze:
+        gpu_benchmark.qualitaet(url, [satz], "professional", meta, out, ids, "NV", 2)
+        mit = gpu_benchmark.qualitaet(url, [satz], "professional", meta, out, ids, "NVP")[satz]
+        ohne, ohne2, vorspann = (out / f"qualitaet-{satz}-{n}.json" for n in ("NV", "NV-w2", "NVP"))
+        erg[satz] = {"mit_vorspann": mit}
+        if ohne.exists() and ohne2.exists():
+            erg[satz]["ohne_gegen_ohne"] = antworten_vergleich(ohne, ohne2)
+        if ohne.exists() and vorspann.exists():
+            erg[satz].update(ohne_gegen_mit=antworten_vergleich(ohne, vorspann), vorspann=json.loads(vorspann.read_text(encoding="utf-8")).get("vorspann"))
+    return erg
+
+
 def sha256_datei(p: Path) -> str:
     h = hashlib.sha256()
     with p.open("rb") as f:
@@ -249,6 +287,8 @@ def cmd_qualitaet(a, plan: dict) -> int:
                        "server_commit": plan["server"]["commit"], "flags": plan["pflicht_flags"]})
     wege = [w for w in a.wege.split(",") if w]
     wdh = wiederholungen_lesen(a.wiederholungen)
+    gegen = gegenlauf_pruefen(a.gegenlauf, wege, a.saetze.split(","))
+    vergleich: dict = {}
     erg: dict = {}
     weitere: dict = {}
     wiederholt: dict = {}
@@ -265,12 +305,14 @@ def cmd_qualitaet(a, plan: dict) -> int:
                 for k in range(2, n + 1):
                     r = gpu_benchmark.qualitaet(url, [satz], "professional", meta, out, a.ids.split() or None, weg, k)
                     wiederholt.setdefault(weg, {}).setdefault(satz, []).append(r.get(satz, {}))
+        if gegen:
+            vergleich.update(gegenlauf(url, gegen, meta, out, a.ids.split() or None))
 
     zeiten = mit_server(plan, m, a, tun)
     basis = plan.get("vergleichsbasis_e2b", {}).get("saetze", {})
     gesamt = [sum(v.get("bestanden", 0) for v in erg.values()), sum(v.get("von", 0) for v in erg.values())]
     doc = {"modell": m["key"], "umgebung": a.umgebung, "gpu": a.gpu, "nachweisstand": NACHWEIS[a.umgebung], "weg": wege[0], "saetze": erg, "gesamt": {"bestanden": gesamt[0], "von": gesamt[1]}, **({"weitere_wege": weitere} if weitere else {}),
-           **({"wiederholungen": wiederholt} if wiederholt else {}), "vergleichsbasis_e2b": plan.get("vergleichsbasis_e2b"), **zeiten}
+           **({"wiederholungen": wiederholt} if wiederholt else {}), **({"gegenlauf": vergleich} if vergleich else {}), "vergleichsbasis_e2b": plan.get("vergleichsbasis_e2b"), **zeiten}
     (out / "qualitaet.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     for s, v in erg.items():
         b = basis.get(s)
@@ -389,6 +431,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--umgebung", choices=sorted(NACHWEIS), default="eu-gpu")
     s.add_argument("--wege", default="S", help="Komma getrennt, der erste ist der Hauptweg: S Produktkern (Standard), R rohes Modell, N nativer Funktionsaufruf, NV wie N mit dem Verlauf als Funktionsaufrufe (Dienst)")
     s.add_argument("--wiederholungen", default="", help="Sätze, die am selben Server mehrfach laufen, etwa auswahl=2 (Streuungstest)")
+    s.add_argument("--gegenlauf", default="", help="Sätze, die zusätzlich mit vorgerechnetem Vorspann (Weg NVP) und einmal wiederholt ohne ihn laufen; verglichen wird Antwort für Antwort mit dem Weg NV")
     sub.add_parser("waehle")
     s = sub.add_parser("dauerlauf")
     s.add_argument("schluessel")

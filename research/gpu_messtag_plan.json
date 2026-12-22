@@ -111,6 +111,20 @@
    "lizenz_metadaten": "apache-2.0",
    "lizenz_gguf": "apache-2.0",
    "minuten_geplant": 5
+  },
+  {
+   "key": "qwen35-9b-q4",
+   "rolle": "Messkandidat (9B, Q4_K_M), nur Kaggle-Messung (Eigentümer 22.12.2026), nicht Teil der Messtag-Rechnung; Standard bleibt Q6_K",
+   "repo": "unsloth/Qwen3.5-9B-GGUF",
+   "revision": "3885219b6810b007914f3a7950a8d1b469d598a5",
+   "datei": "Qwen3.5-9B-Q4_K_M.gguf",
+   "bytes": 5680522464,
+   "sha256": "03b74727a860a56338e042c4420bb3f04b2fec5734175f4cb9fa853daf52b7e8",
+   "original": "Qwen/Qwen3.5-9B",
+   "original_revision": "c202236235762e1c871ad0ccb60c8ee5ba337b9a",
+   "lizenz_metadaten": "apache-2.0",
+   "lizenz_gguf": "apache-2.0",
+   "minuten_geplant": 30
   }
  ],
  "ausgeschlossen": [
