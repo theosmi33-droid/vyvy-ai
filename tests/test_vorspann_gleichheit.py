@@ -14,7 +14,7 @@ def lauf(*token):
 
 def test_gleiche_antworten_und_gleiche_werte_sind_bitgleich():
     a = lauf(("Gern", {"Gern": -0.1, "Ja": -2.4}), ("!", {"!": -0.2}))
-    assert V.vergleich(a, a) == {"gleiche_token": 2, "von": 2, "erster_wert_max": 0.0, "wert_max_bis_zur_abweichung": 0.0, "abstand_an_der_abweichung": None}
+    assert V.vergleich(a, a) == {"gleiche_token": 2, "von": 2, "erster_wert_max": 0.0, "wert_max_bis_zur_abweichung": 0.0, "wahrscheinlichkeit_max": 0.0, "abstand_an_der_abweichung": None}
 
 
 def test_die_erste_abweichung_nennt_den_abstand_der_beiden_kandidaten():
@@ -26,3 +26,17 @@ def test_die_erste_abweichung_nennt_den_abstand_der_beiden_kandidaten():
 
 def test_der_gemeinsame_anfang_zweier_eingaben():
     assert V.gemeinsam([1, 2, 3, 4], [1, 2, 9]) == 2 and V.gemeinsam([], [1]) == 0
+
+
+def test_ein_unwahrscheinlicher_kandidat_verschiebt_kaum_wahrscheinlichkeit():
+    r = V.vergleich(lauf(("a", {"a": -0.001, "z": -9.0})), lauf(("a", {"a": -0.001, "z": -8.0})))
+    assert r["wert_max_bis_zur_abweichung"] == 1.0 and r["wahrscheinlichkeit_max"] < 0.001
+
+
+def test_gespeicherte_laeufe_werden_ohne_modellserver_verglichen(tmp_path, capsys):
+    import json
+
+    for name, w in (("auto-128", -0.1), ("avx2-128", -0.2)):
+        (tmp_path / f"{name}.json").write_text(json.dumps(lauf(("Ja", {"Ja": w}))))
+    assert V.main(["--vergleiche", str(tmp_path / "auto-128.json"), str(tmp_path / "avx2-128.json")]) == 0
+    assert json.loads(capsys.readouterr().out)["auto-128 gegen avx2-128"]["wert_max_bis_zur_abweichung"] == 0.1

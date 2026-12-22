@@ -9,12 +9,14 @@
   folge            vor der Frage lief eine andere im selben Slot: der gewöhnliche Fall ohne Vorspann (Messweg NV)
 
 Lesart: kalt = kalt2 und ohne_datei = vorspann heißt, Speichern und Laden sind verlustfrei. Weichen beide gleich stark von kalt ab wie folge, ist es die Stückelung beim Lesen (Rundung), kein falscher Zustand.
+Maßstab dafür, was Rundung ausmacht: `--nur-kalt --out datei.json` je Rechenkern (VYVY_KERN) und Stapelgröße (core/live_start.json, „batch“), danach `--vergleiche a.json b.json …` gegen die erste Datei.
 Geprüft wird auch, dass die Eingabe-Token gleich sind und die Datei genau deren Anfang enthält. Die Fragen sind allgemeine Bürofragen und stehen in keinem Messsatz."""
 
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 import tempfile
 import urllib.request
@@ -39,14 +41,19 @@ def vergleich(a: dict, b: dict) -> dict:
         x, y = a["werte"][i], b["werte"][i]
         return max((abs(x[t] - y[t]) for t in x if t in y), default=0.0)
 
+    def verschiebung(i: int) -> float:  # größte Änderung einer Wahrscheinlichkeit (0 bis 1): unwahrscheinliche Kandidaten zählen kaum
+        x, y = a["werte"][i], b["werte"][i]
+        return max((abs(math.exp(x[t]) - math.exp(y[t])) for t in x if t in y), default=0.0)
+
     n = gemeinsam(a["token"], b["token"])
     ab = n < min(len(a["token"]), len(b["token"]))
     abstand = abs(a["werte"][n][a["token"][n]] - a["werte"][n].get(b["token"][n], float("-inf"))) if ab else None
     return {"gleiche_token": n, "von": len(a["token"]), "erster_wert_max": round(unterschied(0), 6), "wert_max_bis_zur_abweichung": round(max(unterschied(i) for i in range(min(n + ab, len(a["werte"]), len(b["werte"])))), 6),
+            "wahrscheinlichkeit_max": round(max(verschiebung(i) for i in range(min(n + ab, len(a["werte"]), len(b["werte"])))), 6),
             "abstand_an_der_abweichung": round(abstand, 6) if abstand is not None else None}
 
 
-def messe(url: str, pack: str, frage: str, laenge: int) -> dict:
+def messe(url: str, pack: str, frage: str, laenge: int, nur_kalt: bool = False) -> dict:
     import live
     import vorspann_pruefen as P
 
@@ -76,6 +83,8 @@ def messe(url: str, pack: str, frage: str, laenge: int) -> dict:
     for name in ("kalt", "kalt2"):
         server.erase_slot(0)
         wege[name] = rechne(frage, False)
+    if nur_kalt:
+        return wege["kalt"] | {"wiederholt_gleich": wege["kalt"] == wege["kalt2"]}
     server.erase_slot(0)
     rechne(hallo, True, 1)
     assert server.save_slot(0, NAME), "Speichern des Slots misslang"
@@ -103,8 +112,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--frage", type=int, default=0, choices=range(len(FRAGEN)))
     ap.add_argument("--laenge", type=int, default=60)
     ap.add_argument("--out", type=Path)
+    ap.add_argument("--nur-kalt", action="store_true")
+    ap.add_argument("--vergleiche", nargs="+", type=Path, default=[], metavar="DATEI", help="gespeicherte kalte Läufe gegen den ersten vergleichen; kein Modellserver nötig")
     a = ap.parse_args(argv)
-    text = json.dumps(messe(a.url, a.pack, FRAGEN[a.frage], a.laenge), ensure_ascii=False, indent=1)
+    if a.vergleiche:
+        erster, *rest = (json.loads(p.read_text(encoding="utf-8")) for p in a.vergleiche)
+        doc = {f"{a.vergleiche[0].stem} gegen {p.stem}": vergleich(erster, x) for p, x in zip(a.vergleiche[1:], rest)}
+    else:
+        doc = messe(a.url, a.pack, FRAGEN[a.frage], a.laenge, a.nur_kalt)
+    text = json.dumps(doc, ensure_ascii=False, indent=1)
     print(text)
     if a.out:
         a.out.write_text(text + "\n", encoding="utf-8")

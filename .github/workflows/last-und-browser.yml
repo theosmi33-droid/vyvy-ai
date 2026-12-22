@@ -251,10 +251,24 @@ jobs:
           set -euo pipefail
           python tools/benchmark/vorspann_gleichheit.py --pack "$([ "$VYVY_PROFIL" = alltag ] && echo qwen3.5-9b || echo qwen3.5-4b)" --frage "$FRAGE" --out gleichheit.json
           grep -ho 'Rechenkern: .*' "$HOME"/vyvy-live/logs/*.log | tail -n 1
+      - name: Maßstab, dieselbe Eingabe mit anderem Rechenkern und anderer Stapelgröße
+        run: |
+          set -euo pipefail
+          python tools/live/live.py stop
+          for satz in auto:128 avx2:128 auto:2048 auto:512 auto:32; do
+            python -c "import json,sys; p='core/live_start.json'; d=json.load(open(p)); d['batch']=int(sys.argv[1]); json.dump(d, open(p,'w'), ensure_ascii=False, indent=1)" "${satz#*:}"
+            VYVY_KERN="${satz%:*}" python tools/live/live.py start
+            kill "$(cat "$HOME/vyvy-live/dienst.pid")"; sleep 3
+            python tools/benchmark/vorspann_gleichheit.py --pack "$([ "$VYVY_PROFIL" = alltag ] && echo qwen3.5-9b || echo qwen3.5-4b)" --frage "$FRAGE" --nur-kalt --out "${satz/:/-}.json" > /dev/null
+            python tools/live/live.py stop
+          done
+          python tools/benchmark/vorspann_gleichheit.py --vergleiche auto-128.json avx2-128.json auto-2048.json auto-512.json auto-32.json --out massstab.json
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
           name: vorspann-diagnose-${{ matrix.frage }}
-          path: gleichheit.json
+          path: |
+            gleichheit.json
+            massstab.json
           retention-days: 30
           if-no-files-found: warn
