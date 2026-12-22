@@ -2,7 +2,7 @@
 """Provenance of model weights (owner decision 09.12.2026, technological sovereignty): the exact revision of a repository on the model hub and the SHA-256 of every file, kept in the repository, so that a weight file used
 in any run can be traced to an immutable source and checked byte for byte. A moving branch name is never a reference: the revision is the commit id the hub reports.
 
-    python tools/provenance.py snapshot <owner/repo> --out research/provenance/<name>.json [--revision <commit>] [--role original|official-quantised|vyvy] [--note "..."]
+    python tools/provenance.py snapshot <owner/repo> --out research/provenance/<name>.json [--revision <commit>] [--role original|official-quantised|third-party-quantised|vyvy] [--note "..."]
     python tools/provenance.py verify <provenance.json> <file> [<file> ...]       exit 0 only when every file's SHA-256 equals the recorded one
     python tools/provenance.py show <provenance.json>
 
@@ -75,7 +75,7 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("repo")
     s.add_argument("--out", type=Path, required=True)
     s.add_argument("--revision")
-    s.add_argument("--role", default="original", choices=["original", "official-quantised", "vyvy"])
+    s.add_argument("--role", default="original", choices=["original", "official-quantised", "third-party-quantised", "vyvy"], help="official-quantised: vom Hersteller des Modells selbst; third-party-quantised: Umwandlung durch Dritte")
     s.add_argument("--note", default="")
     v = sub.add_parser("verify")
     v.add_argument("record", type=Path)
