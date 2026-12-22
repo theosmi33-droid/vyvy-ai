@@ -53,6 +53,12 @@ def test_ein_roher_aufruf_und_eine_angeblich_fehlende_datei_werden_eigens_gezaeh
     assert not DF.urteil("Der Ansprechpartner steht nicht in der Rechnung.", {**f, "art": "fehlt", "muss": [["nicht"]]})["nicht_gefunden"]
 
 
+def test_der_rohtext_hinter_keiner_geprueften_antwort_zaehlt_nicht():
+    f = {"text": "?", "art": "lesen", "muss": [["Ausdehnungsgef"]], "darf_nicht": []}
+    assert not DF.urteil("Dazu habe ich keine geprüfte Antwort. Gefunden habe ich:\n- Ausdehnungsgefäß defekt", f)["gut"]
+    assert DF.urteil("Ja, das Ausdehnungsgefäß ist defekt.", f)["gut"]
+
+
 def test_der_bericht_zaehlt_getrennt_und_nennt_ohne_texte_keine_antwort(tmp_path, capsys):
     r = {"art": "lesen", "arten": ["pdf"], "http": 200, "sekunden": 30.0, "fehlt": [], "falsch": [], "nicht_gefunden": False, "roh": False}
     erg = [{**r, "id": "e01-1", "mit_name": False, "gut": True, "text": "GEHEIM"}, {**r, "id": "e01-2", "mit_name": True, "gut": False, "text": "GEHEIM"}]

@@ -7,7 +7,8 @@ Dateien ohne Namen nicht fand.
     python tools/live/dateifragen.py bericht aus/*.json                                                                              Zahlen je Datei; Antworten nennt er nur für rote Aufgaben und nur mit --texte
 
 Der Satz (JSON) beschreibt erfundene Belege und Fragen; die Dateien entstehen hier. Eine Frage ist bestanden, wenn jede Gruppe aus `muss` vorkommt (eine Alternative genügt; Zahlen nach Wert, Wörter als Teilstring)
-und nichts aus `darf_nicht`. Der Kontrollsatz wird nur gezählt, nicht gelesen."""
+und nichts aus `darf_nicht`. Das ist eine Untergrenze der Fehler, keine Abnahme: Eine Antwort kann alle gesuchten Angaben nennen und trotzdem das Falsche daraus folgern (22.12.2026, e06-2: „am 01.02. früher als am 18.01.“).
+Wer Halluzinationen zählen will, liest die Antworten."""
 
 from __future__ import annotations
 
@@ -35,6 +36,9 @@ from vyvy_core import tools as T  # noqa: E402
 
 _ZAHL = re.compile(r"-?\d{1,3}(?:\.\d{3})*(?:,\d+)?|-?\d+(?:,\d+)?")
 _NICHT_DA = re.compile(r"(?i)\b(?:laden\s+sie|lade)\b[^.]{0,60}\b(?:hoch|erneut)|(?:keine?|nicht)\b[^.]{0,60}\bin\s+diesem\s+gespräch|in\s+diesem\s+gespräch\b[^.]{0,60}\b(?:keine?|nicht)\b|(?:datei|rechnung|tabelle|dokument|angebot)\w*\s+(?:ist|liegt|wurde)\s+(?:mir\s+)?(?:noch\s+)?nicht\s+(?:vor|vorhanden|hochgeladen)")
+
+
+_KEINE_ANTWORT = re.compile(r"\s*(?:Dazu habe ich keine geprüfte Antwort|Eine geprüfte Antwort habe ich dazu nicht|Ich konnte keinen geprüften bearbeiteten Text)")
 
 
 # ---------------------------------------------------------------- Belege
@@ -138,6 +142,8 @@ def _kommt_vor(alternative: str, text: str) -> bool:
 
 def urteil(text: str, frage: dict) -> dict:
     """{"gut", "fehlt": die nicht erfüllten Gruppen, "falsch": was nicht dastehen darf, "nicht_gefunden": Vyvy behauptet, die Datei sei nicht da, "roh": ein Werkzeugaufruf als Antwort}"""
+    if _KEINE_ANTWORT.match(text):  # dahinter steht der Rohtext der Datei: Darin kommen die gesuchten Worte vor, beantwortet ist nichts
+        text = ""
     fehlt = [g for g in frage["muss"] if not any(_kommt_vor(a, text) for a in g)]
     falsch = [x for x in frage.get("darf_nicht", []) if _kommt_vor(x, text)]
     roh, weg = GD.ist_aufruf(text), bool(_NICHT_DA.search(text)) and bool(fehlt) and frage["art"] != "fehlt"
