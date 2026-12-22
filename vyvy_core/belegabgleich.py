@@ -104,6 +104,10 @@ _NETTO_IM_TEXT = re.compile(r"(?i)zzgl|zuzügl|exkl|\bnetto(?!-?gewicht)")
 _LANGE_ZEILE = re.compile(r"(.{2000}\S{0,200})\s?")
 
 
+_FREMD = r"[^\w\s.,:;()/%×*x+=<>|\[\]\"€$£–—-]"
+_BRUCHSTUECK_VOR, _BRUCHSTUECK_NACH = re.compile(rf"\d{_FREMD}$"), re.compile(rf"{_FREMD}\d")  # Teile einer Zahl, deren Tausenderzeichen unlesbar ist: „1�000,00“ ist weder 1 noch null
+
+
 @dataclass(frozen=True)
 class _Kandidat:
     betrag: Decimal
@@ -162,12 +166,13 @@ def _betraege_der_zeile(zeile: str, ganze: str | None) -> list[tuple[int, int, _
         if _KEIN_GELD.match(nach) or not (wv or wn or re.search(r"[.,](?:\d\d|[–—-]{1,2})$", m.group())):
             continue
         betrag = T.parse_amount(m.group())
-        if betrag is None:
+        if betrag is None or re.match(r"0\d", m.group()) or _BRUCHSTUECK_VOR.search(vor) or _BRUCHSTUECK_NACH.match(nach):
             continue
         direkt = wv if wv and (vorn or not wn) else wn
         waehrung = _iso(direkt.group(1)) if direkt else next(iter(genannt)) if len(genannt) == 1 else ganze if not genannt else None
         minus = re.search(r"(?<!\w)[-–—](\s?)$", vor[:wv.start()] if wv else vor)
-        unklar = bool(minus and minus.group(1))  # „Brutto – 1.190,00“: Gedankenstrich oder Minus
+        rest = nach[wn.end():] if wn else nach
+        unklar = bool(minus and minus.group(1)) or re.match(r"\s[-–—](?=\s*$|\s+[€A-Z])", rest) is not None or (vor[: wv.start()] if wv else vor).rstrip().endswith("(") and re.match(r"\s?\)", rest) is not None  # „Brutto – 1.190,00“, „1.190,00 -“, „(1.190,00)“: Gedankenstrich, Minus oder Klammer der Buchhaltung
         if not unklar and (minus or re.match(r"-(?![\w-])", nach)):
             betrag = -betrag
         aus.append((m.start(), m.end() + (wn.end() if wn else 0), _Kandidat(betrag, waehrung, " " not in m.group() and not unklar, not unklar)))
@@ -314,9 +319,12 @@ def _rechenproben(k: dict[str, list[_Kandidat]], nur_feste: bool) -> set[tuple[D
     return {(n, s, n + s, w) for n, w in netto for s, ws in steuer if ws == w and (n + s, w) in brutto}
 
 
+VORZEICHEN_UNKLAR = "das Vorzeichen ist nicht eindeutig: Forderung oder Gutschrift"
+
+
 def betraege(text: str, scan: bool) -> dict[str, Fund]:
     """Netto, Umsatzsteuer und Brutto. Geht genau eine Dreiergruppe auf, gilt sie; sonst zählt nur, was für sich allein eindeutig ist."""
-    kandidaten = _kandidaten(text)
+    kandidaten = _kandidaten(B.einheitlich(text))
     proben = _rechenproben(kandidaten, False)
     if len(proben) > 1:  # je Steuersatz eine Dreiergruppe und darunter ihre Summe: dann gilt die Summe
         gesamt = {p for p in proben if all(p[i] == sum(q[i] for q in proben if q != p) for i in range(3)) and len({q[3] for q in proben}) == 1}
@@ -333,7 +341,7 @@ def betraege(text: str, scan: bool) -> dict[str, Fund]:
             b, w = next(iter(fest))
             aus[art] = Fund(_geld(b, w), (b, w), bestaetigt=not scan)
         else:
-            grund = "mehrere Beträge kommen in Frage" if len({(k.betrag, k.waehrung) for k in ks}) > 1 else "Bezeichnung oder Schreibweise des Betrags ist mehrdeutig"
+            grund = VORZEICHEN_UNKLAR if not all(k.rechenbar for k in ks) else "mehrere Beträge kommen in Frage" if len({(k.betrag, k.waehrung) for k in ks}) > 1 else "Bezeichnung oder Schreibweise des Betrags ist mehrdeutig"
             aus[art] = Fund(_mehrere([_geld(k.betrag, k.waehrung) for k in ks if k.fest or not fest]), grund=grund)
 
     def offen(grund: str, *arten: str) -> None:
@@ -774,7 +782,7 @@ def _positionen_xlsx(blaetter: list, waehrung: str | None) -> list[Position] | N
             if aus and (name is None or _MARKE.search(" ".join(str(v) for v, _ in zeile if v is not None))):
                 break
             continue
-        menge, preis = (Decimal(str(x)) if _ist_zahl(x) else T.parse_amount(x) if isinstance(x, str) else None for x in (menge, preis))
+        menge, preis = (Decimal(str(x)) if _ist_zahl(x) else B.lies_zahl(x) if isinstance(x, str) else None for x in (menge, preis))
         if not isinstance(name, str) or not name.strip() or menge is None or preis is None:
             return None
         g = zeile[spalte["gesamt"]][0] if "gesamt" in spalte else None

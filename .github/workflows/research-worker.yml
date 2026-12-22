@@ -270,7 +270,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$RUNTIME" = next ]; then pip install -q -r research/requirements-runtime-next.txt; else pip install -q -r requirements.txt; fi
-          pip install -q pypdf==6.1.3 numpy
+          pip install -q pypdf==6.21.4 numpy
           mkdir -p out logs models
           IFS=',' read -ra LIST <<< "$FILES"
           for f in "${LIST[@]}"; do
@@ -286,7 +286,7 @@ jobs:
         if: ${{ steps.lease.outputs.held == 'true' && inputs.selftest == '' && inputs.tool == 'vocab-prune' }}
         run: |
           set -euo pipefail
-          pip install -q huggingface_hub==0.36.2 tokenizers pypdf==6.1.3 numpy
+          pip install -q huggingface_hub==0.36.2 tokenizers pypdf==6.21.4 numpy
           mkdir -p out
           python -u research/vocab_prune.py --repo "$REPO" --out out --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
@@ -295,7 +295,7 @@ jobs:
         run: |
           set -euo pipefail
           if [ "$RUNTIME" = next ]; then pip install -q -r research/requirements-runtime-next.txt; else pip install -q -r requirements.txt; fi
-          pip install -q pypdf==6.1.3 numpy
+          pip install -q pypdf==6.21.4 numpy
           mkdir -p out logs models
           IFS=',' read -ra LIST <<< "$FILES"
           for f in "${LIST[@]}"; do
@@ -330,7 +330,7 @@ jobs:
           set -euo pipefail
           sudo apt-get update -qq
           sudo apt-get install -y -qq poppler-utils tesseract-ocr tesseract-ocr-deu
-          pip install -q pypdf==6.1.3
+          pip install -q pypdf==6.21.4
           { pdftoppm -v 2>&1 | head -1; tesseract --version 2>&1 | head -1; } | tee -a "$GITHUB_STEP_SUMMARY"
           mkdir -p out
           python -u -m vsae.office.ocr_roundtrip --cases 6 --seed 1 --exp "$EXP" --label "$LABEL" --run "$GITHUB_RUN_ID" --out "out/${EXP}_${LABEL}_${GITHUB_RUN_ID}.json" 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"

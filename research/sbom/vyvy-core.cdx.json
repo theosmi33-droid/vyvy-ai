@@ -134,16 +134,16 @@
    "version": "2.12.3"
   },
   {
-   "bom-ref": "pkg:pypi/pypdf@6.1.3",
+   "bom-ref": "pkg:pypi/pypdf@6.21.4",
    "licenses": [
     {
      "expression": "BSD-3-Clause"
     }
    ],
    "name": "pypdf",
-   "purl": "pkg:pypi/pypdf@6.1.3",
+   "purl": "pkg:pypi/pypdf@6.21.4",
    "type": "library",
-   "version": "6.1.3"
+   "version": "6.21.4"
   },
   {
    "bom-ref": "pkg:pypi/pypdfium2@5.6.0",
@@ -394,7 +394,7 @@
    }
   ]
  },
- "serialNumber": "urn:uuid:1d8d9d4e-688a-54c1-aab8-2613c821b96c",
+ "serialNumber": "urn:uuid:cdb961e3-6232-5392-aa99-8eb1e70970bb",
  "specVersion": "1.5",
  "version": 1
 }

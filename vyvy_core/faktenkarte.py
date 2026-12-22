@@ -152,7 +152,7 @@ def _betraege_wie_im_abgleich(text: str, r: invoice_fields.InvoiceReading, scan:
     offen bleibt, gilt die bisherige Lesung mit ihrer Rechenprobe; was er gar nicht als Betrag liest („Nettogewicht 12,00 kg“), fehlt."""
     f = belegabgleich.betraege(text, scan)
     alt = (r.net, r.vat, r.gross)
-    neu = tuple(None if a not in f else float(f[a].wert[0]) if f[a].wert else x for a, x in zip(("Netto", "Umsatzsteuer", "Brutto"), alt))
+    neu = tuple(None if a not in f or f[a].grund == belegabgleich.VORZEICHEN_UNKLAR else float(f[a].wert[0]) if f[a].wert else x for a, x in zip(("Netto", "Umsatzsteuer", "Brutto"), alt))
     return replace(r, net=neu[0], vat=neu[1], gross=neu[2], amounts_ok=all(a in f and f[a].wert for a in ("Netto", "Umsatzsteuer", "Brutto")) or (r.amounts_ok and neu == alt))
 
 
@@ -193,6 +193,8 @@ def _aus_pdf(pfad: Path) -> dict:
             pruefungen.append({"ok": True, "text": "Netto und Umsatzsteuer ergeben Brutto"})
         elif not r.amounts_ok and sum(x is not None for x in (r.net, r.vat, r.gross)) > 1:  # ein einzelner Betrag lässt sich gegen nichts prüfen
             pruefungen.append({"ok": False, "text": "Netto, Umsatzsteuer und Brutto ließen sich nicht gegeneinander bestätigen"})
+        if any(x.grund == belegabgleich.VORZEICHEN_UNKLAR for x in belegabgleich.betraege(rechnungstext, bool(d["ocr_seiten"])).values()):
+            pruefungen.append({"ok": False, "text": "Ein Betrag steht mit Klammer oder abgesetztem Minus da: Forderung oder Gutschrift ist nicht eindeutig"})
         pruefungen += _steuer_im_text(rechnungstext, r)
     elif zahlteil is None:
         beleg, probe = _anderer_beleg(text, bool(d["ocr_seiten"]))

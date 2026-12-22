@@ -36,6 +36,27 @@ def cent(x: Decimal) -> Decimal:
     return x.quantize(CENT, ROUND_HALF_UP)
 
 
+_ZEICHEN_IN_ZAHLEN = (  # Schreibweisen desselben Betrags: 1’000.00, 1´000.00, 1 000,00 mit schmalem Leerzeichen, − als Minuszeichen
+    (re.compile(r"(?<=\d)[\u2018\u2019\u00b4\u0060\u2032\u02bc](?=\d{3})"), "'"),
+    (re.compile(r"(?<=\d)[\u00a0\u202f\u2009\u2007](?=\d{3}(?!\d))"), " "),
+    (re.compile(r"\u2212(?=\s?\d)"), "-"))
+
+
+def einheitlich(text: str) -> str:
+    """Der Text mit einheitlichen Tausender- und Minuszeichen in Zahlen. Ein fremder Apostroph trennte sonst die Zahl: Aus 1’000.00 wurde 000.00, also null Franken."""
+    for muster, ersatz in _ZEICHEN_IN_ZAHLEN:
+        text = muster.sub(ersatz, text)
+    return text
+
+
+def lies_zahl(text: str) -> Decimal | None:
+    """`tools.parse_amount`, nur dass der Punkt in „0.500“ und „.5“ das Dezimalzeichen ist: Eine Tausendergruppe beginnt nie mit null."""
+    if isinstance(text, (int, float, Decimal)) and not isinstance(text, bool):
+        return Decimal(str(text))
+    s = str(text).strip()
+    return Decimal(s) if re.fullmatch(r"[-+]?0?\.\d+", s) else T.parse_amount(s)
+
+
 def _frei(quelle: Path, ziel: Path) -> None:
     if Path(quelle).resolve() == Path(ziel).resolve():
         raise ValueError("Die Quelle wird nicht überschrieben: ein anderer Name für die neue Datei")
@@ -48,10 +69,11 @@ class Position:
     menge: Decimal
     einzelpreis: Decimal  # netto je Einheit
     satz: Decimal  # Umsatzsteuer in Prozent (19, 20, 8.1)
+    je: Decimal = Decimal(1)  # Preisbasis: 12,50 je 100 Stück
 
     @property
     def netto(self) -> Decimal:
-        return cent(self.menge * self.einzelpreis)
+        return cent(self.menge * self.einzelpreis / self.je)
 
 
 def summen(positionen: list[Position], waehrung: str = "EUR", herkunft: str = "Positionen der Datei") -> dict[str, G.Wert]:
@@ -72,13 +94,19 @@ _W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 _MC_FALLBACK = "{http://schemas.openxmlformats.org/markup-compatibility/2006}Fallback"
 
 
+_TEXTFELD = _W + "txbxContent"
+
+
 def _laufende_elemente(e):
-    """The elements of a paragraph in document order; the fallback of a compatibility block (Word writes a text box twice, as DrawingML and as VML) is skipped so that its text is read once."""
+    """The elements of a paragraph in document order; the fallback of a compatibility block (Word writes a text box twice, as DrawingML and as VML) is skipped so that its text is read once, and so is text that
+    was moved away (it stands where it was moved to). A paragraph inside a text box comes twice, at its start and at its end: both are line breaks."""
     for c in e:
-        if c.tag == _MC_FALLBACK:
+        if c.tag in (_MC_FALLBACK, _W + "moveFrom"):
             continue
         yield c
         yield from _laufende_elemente(c)
+        if c.tag == _TEXTFELD:
+            yield c
 
 
 def _absatztext(p, sicht: _Sicht | None = None) -> str:
@@ -88,9 +116,11 @@ def _absatztext(p, sicht: _Sicht | None = None) -> str:
     for e in _laufende_elemente(p._p):
         if e.tag == _W + "t":
             teile.append((e.text or "", e))
-        elif e.tag == _W + "tab":
+        elif e.tag in (_W + "tab", _W + "ptab"):
             teile.append(("\t", e))
-        elif e.tag in (_W + "br", _W + "cr"):
+        elif e.tag == _W + "noBreakHyphen":  # „-1.190,00“: Ohne ihn stünde aus einer Gutschrift eine Forderung da
+            teile.append(("-", e))
+        elif e.tag in (_W + "br", _W + "cr") or (e.tag in (_W + "p", _TEXTFELD) and teile and teile[-1][0] != "\n"):
             teile.append(("\n", e))
     return sicht.text(p._p, teile) if sicht else "".join(t for t, _ in teile)
 
@@ -235,17 +265,48 @@ def _zeilen(absaetze, sicht: _Sicht | None = None) -> list[str]:
     return [t for t in (_absatztext(p, sicht).strip() for p in absaetze) if t]
 
 
+def _ausgepackt(wurzel) -> None:
+    """Inhaltssteuerelemente und eigene XML-Klammern (w:sdt, w:customXml) weichen im Speicher ihrem Inhalt: python-docx übergeht sonst ganze Absätze und Tabellenzeilen darin, auch den Rechnungsbetrag einer Vorlage."""
+    for huelle in list(wurzel.iter(_W + "sdt", _W + "customXml")):
+        eltern = huelle.getparent()
+        inhalt = huelle.find(_W + "sdtContent") if huelle.tag == _W + "sdt" else huelle
+        if eltern is None:
+            continue
+        stelle = eltern.index(huelle)
+        for i, kind in enumerate(k for k in list(inhalt if inhalt is not None else ()) if k.tag != _W + "customXmlPr"):
+            eltern.insert(stelle + i, kind)
+        eltern.remove(huelle)
+
+
+def _tabellenzeilen(t, sicht) -> list[str]:
+    return [z for r in t.rows if (z := " | ".join(_zellentext(c, sicht) for c in r.cells).strip(" |"))]
+
+
+def _zellentext(c, sicht) -> str:
+    """Der Text einer Zelle mit dem ihrer inneren Tabellen."""
+    return "\n".join([*(_absatztext(p, sicht) for p in c.paragraphs), *(z for t in c.tables for z in _tabellenzeilen(t, sicht))]).strip("\n")
+
+
 def lies_docx(pfad: Path, kennzeichnen: bool = False) -> dict:
     """Absätze und Tabellen wie bisher; dazu Kopf- und Fußzeilen, Fußnoten (stehen oft Preis, Datum oder Vertragsnummer), Kommentare und die Zahl der nachverfolgten Änderungen, die im Text stecken. `verborgen`
     nennt die Stellen, die Word beim Öffnen nicht zeigt; mit `kennzeichnen` steht das auch im Text an der Stelle."""
     from docx import Document
 
     d = Document(str(pfad))
+    _ausgepackt(d.element.body)
     sicht = _Sicht(d.styles.element, kennzeichnen)
     kopf, fuss = [], []
+    gerade = d.settings.odd_and_even_pages_header_footer
     for s in d.sections:
-        kopf += [z for z in _zeilen(s.header.paragraphs, sicht.fuer(s.header._element)) if z not in kopf]
-        fuss += [z for z in _zeilen(s.footer.paragraphs, sicht.fuer(s.footer._element)) if z not in fuss]
+        erste = s.different_first_page_header_footer
+        for ziel, teile in ((kopf, (s.header, *((s.first_page_header,) if erste else ()), *((s.even_page_header,) if gerade else ()))), (fuss, (s.footer, *((s.first_page_footer,) if erste else ()), *((s.even_page_footer,) if gerade else ())))):
+            for teil in teile:
+                if teil is not teile[0] and teil.is_linked_to_previous:
+                    continue
+                _ausgepackt(teil._element)
+                dort = sicht.fuer(teil._element)
+                zeilen = [*_zeilen(teil.paragraphs, dort), *(z for t in teil.tables for z in _tabellenzeilen(t, dort))]
+                ziel += [z for z in zeilen if z not in ziel]
     fussnoten = []
     for teil in d.part.package.iter_parts():
         if str(teil.partname).endswith("/footnotes.xml"):
@@ -272,7 +333,7 @@ def lies_docx(pfad: Path, kennzeichnen: bool = False) -> dict:
     koerper = d.element.body
     aenderungen = sum(1 for _ in koerper.iter(_W + "ins", _W + "del"))
     im_text = sicht.fuer(koerper)
-    return {"absaetze": [_absatztext(p, im_text) for p in d.paragraphs], "tabellen": [[["\n".join(_absatztext(p, im_text) for p in c.paragraphs) for c in z.cells] for z in t.rows] for t in d.tables],
+    return {"absaetze": [_absatztext(p, im_text) for p in d.paragraphs], "tabellen": [[[_zellentext(c, im_text) for c in z.cells] for z in t.rows] for t in d.tables],
             "kopfzeilen": kopf, "fusszeilen": fuss, "fussnoten": fussnoten, "kommentare": kommentare, "aenderungen": aenderungen, "verborgen": [f for stelle in sicht.funde.values() for f in stelle]}
 
 
@@ -566,6 +627,27 @@ def _text_der_seiten(r) -> list[str]:
     return [(s.extract_text() or "") for s in r.pages]
 
 
+SCAN_ZEICHEN, SCAN_PIXEL, SCAN_ANTEIL = 200, 1_000_000, 0.5  # ein Stempel oder eine Faxzeile über einem Bild, das mindestens die halbe Seite füllt
+
+
+def _grosses_bild(seite) -> bool:
+    """Füllt ein Bild mindestens die halbe Seite? Die Größe steht in der Zeichenanweisung („595 0 0 842 0 0 cm“), nicht am Bild: Auch ein Logo kann viele Bildpunkte haben."""
+    try:
+        bilder = [o for o in ((seite.get("/Resources") or {}).get_object().get("/XObject") or {}).get_object().values()]
+        if not any(o.get_object().get("/Subtype") == "/Image" and int(o.get_object().get("/Width", 0)) * int(o.get_object().get("/Height", 0)) >= SCAN_PIXEL for o in bilder):
+            return False
+        flaeche = float(seite.mediabox.width) * float(seite.mediabox.height)
+        inhalt = seite.get_contents().get_data().decode("latin-1")[:200_000]
+        return any(abs(float(a) * float(d) - float(b) * float(c)) >= SCAN_ANTEIL * flaeche for a, b, c, d in re.findall(r"(-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) -?[\d.]+ -?[\d.]+ cm\b", inhalt))
+    except Exception:  # noqa: BLE001 – eine ungewöhnliche Seite gilt als Textseite, wie bisher
+        return False
+
+
+def bildseiten(r, seiten: list[str]) -> list[int]:
+    """Die Seiten (ab 0), die die Texterkennung lesen muss: ohne Textschicht, oder ein Scan mit einem Stempel darauf."""
+    return [i for i, t in enumerate(seiten) if _ohne_textschicht(t) or (len(re.findall(r"\w", t)) < SCAN_ZEICHEN and _grosses_bild(r.pages[i]))]
+
+
 def ocr_verfuegbar() -> bool:
     """Offline text recognition is set up: the page renderer (pypdfium2), the wrapper (pytesseract), the program tesseract and its German language data. Nothing is fetched at run time; a missing part means
     no OCR, never an error. Licences (LI-03): pypdfium2 Apache-2.0 or BSD-3-Clause, pytesseract and tesseract Apache-2.0, Pillow MIT-CMU; no PyMuPDF (AGPL), no Poppler (GPL), no OCRmyPDF (MPL)."""
@@ -671,15 +753,15 @@ def _lies_pdf(pfad: Path, ocr: bool = True) -> dict:
     r = PdfReader(str(pfad))
     felder = {k: (v.get("/V") if isinstance(v, dict) else None) for k, v in (r.get_fields() or {}).items()}
     seiten = _text_der_seiten(r)
-    bildseiten = [i for i, t in enumerate(seiten) if _ohne_textschicht(t)] if ocr else []
+    bilder = bildseiten(r, seiten) if ocr else []
     gelesen: list[int] = []
     hinweise: list[str] = []
-    if bildseiten:
+    if bilder:
         if not ocr_verfuegbar():
-            hinweise.append(f"{len(bildseiten)} Seite(n) ohne Textschicht (vermutlich gescannt): die Texterkennung ist nicht eingerichtet, die Seite(n) blieben ungelesen.")
+            hinweise.append(f"{len(bilder)} Seite(n) ohne Textschicht (vermutlich gescannt): die Texterkennung ist nicht eingerichtet, die Seite(n) blieben ungelesen.")
         else:
             fehler = []
-            for i in bildseiten[:OCR_MAX_SEITEN]:
+            for i in bilder[:OCR_MAX_SEITEN]:
                 try:
                     text = _erkenne_text(_seite_als_bild(pfad, i, OCR_MAX_PIXEL)).strip()
                 except Exception:  # noqa: BLE001 – a page that cannot be read costs this page, never the file
@@ -693,9 +775,9 @@ def _lies_pdf(pfad: Path, ocr: bool = True) -> dict:
                 hinweise.append(f"Seite {', '.join(map(str, gelesen))}: {OCR_HINWEIS}")
             if fehler:
                 hinweise.append(f"Seite {', '.join(map(str, fehler))} konnte nicht gelesen werden (kein Text erkannt).")
-            if len(bildseiten) > OCR_MAX_SEITEN:
-                hinweise.append(f"Texterkennung nur die ersten {OCR_MAX_SEITEN} Seiten ohne Textschicht; {len(bildseiten) - OCR_MAX_SEITEN} weitere blieben ungelesen.")
-    return {"seiten": seiten, "felder": felder, "ocr_seiten": gelesen, "hinweise": hinweise}
+            if len(bilder) > OCR_MAX_SEITEN:
+                hinweise.append(f"Texterkennung nur die ersten {OCR_MAX_SEITEN} Seiten ohne Textschicht; {len(bilder) - OCR_MAX_SEITEN} weitere blieben ungelesen.")
+    return {"seiten": [einheitlich(t) for t in seiten], "felder": felder, "ocr_seiten": gelesen, "hinweise": hinweise}
 
 
 EINGEBETTET_MAX = 2_000_000
@@ -882,15 +964,37 @@ def lies_rechnung(xml: bytes) -> Rechnung:
                       t(k, "ram:PostalTradeAddress/ram:CountryID"), ust)
 
     pos = [Position(t(li, "ram:SpecifiedTradeProduct/ram:Name"), Decimal(t(li, "ram:SpecifiedLineTradeDelivery/ram:BilledQuantity")), Decimal(t(li, "ram:SpecifiedLineTradeAgreement/ram:NetPriceProductTradePrice/ram:ChargeAmount")),
-                    Decimal(t(li, "ram:SpecifiedLineTradeSettlement/ram:ApplicableTradeTax/ram:RateApplicablePercent"))) for li in root.findall(".//ram:IncludedSupplyChainTradeLineItem", _CII)]
+                    Decimal(t(li, "ram:SpecifiedLineTradeSettlement/ram:ApplicableTradeTax/ram:RateApplicablePercent")),
+                    Decimal(t(li, "ram:SpecifiedLineTradeAgreement/ram:NetPriceProductTradePrice/ram:BasisQuantity") or 1) or Decimal(1)) for li in root.findall(".//ram:IncludedSupplyChainTradeLineItem", _CII)]
     d = t(root, ".//ram:IssueDateTime/udt:DateTimeString")
     return Rechnung(t(root, ".//rsm:ExchangedDocument/ram:ID") if root.find(".//rsm:ExchangedDocument", _CII) is not None else "", date(int(d[:4]), int(d[4:6]), int(d[6:8])),
                     t(root, ".//ram:InvoiceCurrencyCode"), partei("SellerTradeParty"), partei("BuyerTradeParty"), pos, t(root, ".//ram:PayeePartyCreditorFinancialAccount/ram:IBANID"))
 
 
+def _nicht_aenderbar(xml: bytes, r: Rechnung) -> str:
+    """Was beim Neubau verloren ginge und den Betrag oder seine Richtung ändert; leer, wenn nichts davon vorkommt."""
+    from lxml import etree
+
+    root = etree.fromstring(xml, parser=etree.XMLParser(resolve_entities=False, no_network=True))
+    art = (root.findtext(".//rsm:ExchangedDocument/ram:TypeCode", "", _CII) or "").strip()
+    if art == "381":
+        return "eine Gutschrift"
+    if art != "380":
+        return f"keine gewöhnliche Rechnung (Belegart {art or 'unbekannt'})"
+    if any(p.je != 1 for p in r.positionen):
+        return "einen Preis je mehrere Einheiten"
+    if any(Decimal((e.text or "0").strip() or 0) for e in root.findall(".//ram:TotalPrepaidAmount", _CII)):
+        return "eine Anzahlung"
+    if root.find(".//ram:SpecifiedTradeAllowanceCharge", _CII) is not None or root.find(".//ram:AppliedTradeAllowanceCharge", _CII) is not None:
+        return "einen Nachlass oder Zuschlag"
+    return ""
+
+
 def aendere_rechnung(xml: bytes, position: int, *, menge: Decimal | None = None, einzelpreis: Decimal | None = None, satz: Decimal | None = None) -> bytes:
     """Ändert EINE Position (1-basiert) einer vorhandenen E-Rechnung; alle anderen Positionen, Parteien, Nummer und Datum bleiben, die Summen sind neu gerechnet und stimmen mit den Zeilen überein."""
     r = lies_rechnung(xml)
+    if (grund := _nicht_aenderbar(xml, r)):
+        raise ValueError(f"Diese E-Rechnung enthält {grund}; beim Ändern ginge das verloren. Bitte ändern Sie sie im Rechnungsprogramm.")
     if not 1 <= position <= len(r.positionen):
         raise LookupError(f"Position {position} gibt es nicht")
     p = r.positionen[position - 1]

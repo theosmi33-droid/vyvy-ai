@@ -44,7 +44,7 @@ def _dezimal(v):
     """Ein Betrag oder eine Menge in der Schreibweise des Büros (1.234,56 · CHF 1'234.50 · 19); alles andere ist ein Fehler, nie geraten."""
     if isinstance(v, Decimal):
         return v
-    d = T.parse_amount(v)
+    d = B.lies_zahl(v)
     if d is None:
         raise ValueError("keine eindeutige Zahl")
     return d
@@ -313,10 +313,13 @@ def untersuche(name: str, inhalt: bytes) -> list[str]:
             raise ValueError(f"Die {_ART_NAME[art]}-Datei ist mit einem Kennwort geschützt oder im alten Format gespeichert. Bitte ohne Kennwortschutz als {ENDUNGEN[art]} speichern und noch einmal hochladen.")
         try:
             with zipfile.ZipFile(io.BytesIO(inhalt)) as z:
-                if z.testzip() is not None or wichtig not in z.namelist():
+                zu_gross = sum(i.file_size for i in z.infolist()) > MAX_ENTPACKT  # steht im Verzeichnis: geprüft, bevor etwas entpackt wird
+                if not zu_gross and (z.testzip() is not None or wichtig not in z.namelist()):
                     raise zipfile.BadZipFile
         except (zipfile.BadZipFile, OSError, ValueError, KeyError, NotImplementedError):
             raise ValueError(f"Die {_ART_NAME[art]}-Datei ist beschädigt und lässt sich nicht öffnen. Bitte die Datei im Programm öffnen, neu speichern und noch einmal hochladen.") from None
+        if zu_gross:
+            raise ValueError(f"Die {_ART_NAME[art]}-Datei ist entpackt zu groß. Bitte eine kleinere Datei hochladen, zum Beispiel ohne eingebettete Bilder.")
     elif art == "pdf":
         from pypdf import PdfReader
 
@@ -329,7 +332,7 @@ def untersuche(name: str, inhalt: bytes) -> list[str]:
             raise
         except Exception:  # noqa: BLE001  pypdf wirft je nach Schaden sehr verschiedene Fehler
             raise ValueError("Die PDF ist beschädigt und lässt sich nicht öffnen. Bitte die Datei neu erzeugen und noch einmal hochladen.") from None
-        bild = [i for i, t in enumerate(seiten) if B._ohne_textschicht(t)]
+        bild = B.bildseiten(r, seiten)
         if bild:
             n = len(bild)
             if B.ocr_verfuegbar():
@@ -371,7 +374,7 @@ def _zellwert(v):
     """A text that is a plain number in the way of the office ("200", "1.234,56", "-12,50") is stored as a number, so that sums over the cell work; everything else stays text. A code with a leading zero
     ("007", "0123") stays text: it is a code, not an amount."""
     if isinstance(v, str) and not v.startswith("=") and not re.fullmatch(r"-?0\d+", v.strip()):
-        d = T.parse_amount(v) if re.fullmatch(r"[-+]?[\d.,' \u2019]+", v.strip()) else None
+        d = B.lies_zahl(v) if re.fullmatch(r"[-+]?[\d.,' \u2019]+", v.strip()) else None
         if d is not None:
             return int(d) if d == d.to_integral_value() else float(d)
     return v
@@ -391,7 +394,7 @@ def _kuerze(t: str) -> str:
 
 def _rechnung(r: B.Rechnung) -> str:
     kopf = f"E-Rechnung {r.nummer} vom {r.datum.strftime('%d.%m.%Y')}, {r.waehrung}, von {r.verkaeufer.name} an {r.kaeufer.name}"
-    zeilen = [f"{i}. {p.bezeichnung}: {p.menge:f} × {G.zeige(p.einzelpreis)} = {G.zeige(p.netto)} netto, {p.satz:f} % Umsatzsteuer" for i, p in enumerate(r.positionen, 1)]
+    zeilen = [f"{i}. {p.bezeichnung}: {p.menge:f} × {G.zeige(p.einzelpreis)}{'' if p.je == 1 else f' je {p.je.normalize():f}'} = {G.zeige(p.netto)} netto, {p.satz:f} % Umsatzsteuer" for i, p in enumerate(r.positionen, 1)]
     return "\n".join([kopf, *zeilen, _summen_text(r.summen())])
 
 
