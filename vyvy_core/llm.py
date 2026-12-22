@@ -35,6 +35,17 @@ class Abgebrochen(OSError):
     """Der Dienst hat die Anfrage an das Modell abgebrochen (die Person, ein verwaister Auftrag, das Ende der Sitzung). Ein OSError, damit der Kern seine Schleife ohne Absturz beendet."""
 
 
+class EingabeZuLang(OSError):
+    """Die Eingabe passt nicht in das Fenster des Modells: Wiederholen hilft nie, nur weniger Text. Ein OSError wie jeder andere Ausfall, damit der Kern seine Schleife ohne Absturz beendet."""
+
+
+def _ist_zu_lang(e: urllib.error.HTTPError) -> bool:
+    try:
+        return json.loads(e.read())["error"]["type"] == "exceed_context_size_error"
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError):
+        return False
+
+
 def _post_abbrechbar(url: str, body: bytes, timeout: float, abbruch: threading.Event) -> bytes:
     """POST an den Modellserver, der sich jederzeit abbrechen lässt: der Abbruch schließt die Verbindung, llama-server sieht das Ende und hört auf zu rechnen (CPU und Slot sind frei)."""
     if abbruch.is_set():
@@ -177,11 +188,16 @@ class LlamaServer:
             body["tools"] = tools  # the model's own function calling (the template of the file, `--jinja`)
         req = urllib.request.Request(self.url + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
         t0 = time.time()
-        if abbruch is not None:  # abortable: the service closes the connection, the server stops computing
-            doc = json.loads(_post_abbrechbar(self.url + "/v1/chat/completions", json.dumps(body).encode(), timeout or self.timeout, abbruch))
-        else:
-            with urllib.request.urlopen(req, timeout=timeout or self.timeout) as r:  # an enforceable limit: the socket gives up after `timeout` seconds without data
-                doc = json.loads(r.read())
+        try:
+            if abbruch is not None:  # abortable: the service closes the connection, the server stops computing
+                doc = json.loads(_post_abbrechbar(self.url + "/v1/chat/completions", json.dumps(body).encode(), timeout or self.timeout, abbruch))
+            else:
+                with urllib.request.urlopen(req, timeout=timeout or self.timeout) as r:  # an enforceable limit: the socket gives up after `timeout` seconds without data
+                    doc = json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            if _ist_zu_lang(e):
+                raise EingabeZuLang("Die Eingabe ist größer als das Fenster des Modells") from None
+            raise
         usage = doc.get("usage", {})
         tm = doc.get("timings") if isinstance(doc.get("timings"), dict) else None
         keep = {k: tm[k] for k in ("prompt_n", "prompt_ms", "predicted_n", "predicted_ms", "cache_n") if k in tm and isinstance(tm[k], (int, float))} if tm else None

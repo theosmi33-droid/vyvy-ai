@@ -34,7 +34,7 @@ from . import suche as suche_modul
 from .agent_loop import CONDITION
 from .state import ConversationState
 from .telemetry import Recorder
-from .llm import Chat
+from .llm import Chat, EingabeZuLang
 from .route_schema import ARGS_BY_TOOL as ARG_ORDER, catalog_schema, compact_grammar, parse_compact, per_tool_schema, repair_compact, conforms_to_grammar
 from .semantics import _overlap, _tied, _tokens, ID_ARGS, _fold, entity_check, identifier_object
 
@@ -1012,6 +1012,24 @@ class Assistant:
 
         calls = {"tokens": 0}
         parameter: dict[str, list[str]] = {}  # die Parameternamen der Werkzeuge, die der Kern zuletzt angeboten hat (in den letzten Schritten bietet er keine mehr an)
+        vorige = next((m for m in reversed(verlauf or []) if m.get("role") == "assistant" and m.get("content")), {})
+        ende = {"abgeschnitten": bool(vorige.get("abgeschnitten")), "zu_lang": False}  # wie der letzte Modellaufruf endete: aus ihm stammt die gezeigte Antwort. Ohne Aufruf („Mach daraus eine Word-Datei“) ist es die vorige
+
+        def modell(msgs, **k):
+            ende["abgeschnitten"] = False
+            try:
+                out = self._complete(msgs, role="kern", **k)
+            except EingabeZuLang:
+                ende["zu_lang"] = True
+                raise
+            ende["abgeschnitten"] = getattr(out, "finish_reason", "stop") == "length" and not nur_lesen
+            calls["tokens"] += out.completion_tokens or 0
+            return out
+
+        def senke(art, name, inhalt):
+            if ende["abgeschnitten"]:
+                raise ValueError("die Antwort ist unvollständig")  # der Kern zeigt den Text und nennt diesen Grund statt der Datei
+            return self.datei_sink(art, name, inhalt)
 
         def chat(msgs, schema, max_tokens, timeout=None, tools=None):
             max_tokens = 1 if nur_lesen else max_tokens  # warming: the server reads the instructions into its cache and writes nothing (measured: a warming answer of 114 tokens blocked a real question for 8 s)
@@ -1019,17 +1037,14 @@ class Assistant:
                 parameter.update(nativ_verlauf.parameter_der(tools))
                 if getattr(self, "nativ_verlauf", False):  # only the service: the earlier steps reach the model as its own function calls, not as JSON text (vyvy_core/nativ_verlauf.py)
                     msgs = nativ_verlauf.nativ_nachrichten(msgs, parameter)
-                out = self._complete(msgs, tools=tools or None, max_tokens=max_tokens, timeout=timeout, role="kern") if tools else self._complete(msgs, max_tokens=max_tokens, timeout=timeout, role="kern")
-                calls["tokens"] += out.completion_tokens or 0
+                out = modell(msgs, tools=tools, max_tokens=max_tokens, timeout=timeout) if tools else modell(msgs, max_tokens=max_tokens, timeout=timeout)
                 tc = list(getattr(out, "tool_calls", None) or [])
                 if tc:
                     first, *rest = tc
                     f = lambda c: {"aktion": c[0], "args": [str(v) for v in c[1].values()]}  # noqa: E731
                     return json.dumps({**f(first), "weitere": [f(c) for c in rest[:2]], "art": "daten", "text": ""})
                 return json.dumps({"aktion": "antwort", "args": [], "weitere": [], "text": out.text})
-            out = self._complete(msgs, schema=schema, max_tokens=max_tokens, timeout=timeout, role="kern")
-            calls["tokens"] += out.completion_tokens or 0
-            return out.text
+            return modell(msgs, schema=schema, max_tokens=max_tokens, timeout=timeout).text
 
         daten = None
         quelle = getattr(self.data, "_inner", self.data)  # the guarded layer wraps the real source
@@ -1066,12 +1081,14 @@ class Assistant:
             daten = None  # only documents are connected, and they stand in the question: no detour through the data tool
         if docs and daten is not None and (any(T.title_words_named(utterance, t) for t in docs.values()) or not self._datenbezug(utterance)):
             daten = None  # files are attached and the request names one or asks for no personal data: the data tool would run the whole answer path a second time (live 17.12.2026: 19–40 s per call, the answer over the time limit); the files stand in the question or the document search finds them
-        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, frist=frist, abbruch=abbruch, verlauf=verlauf, melde=melde, dateien=self.datei_sink, pool=pool, pruef_text=pruef_text, vorgabe=self.kern_vorgabe, buero=self.buero_sink)
+        r = K.loese(chat, utterance, self.today().isoformat(), unterlagen if docs else None, self.kern_fetch, web, erinnerung, daten, nativ, frist=frist, abbruch=abbruch, verlauf=verlauf, melde=melde, dateien=senke if self.datei_sink is not None else None, pool=pool, pruef_text=pruef_text, vorgabe=self.kern_vorgabe, buero=self.buero_sink)
         self.kern_debug = {k: r.get(k) for k in ("schritte", "protokoll", "probleme", "weg", "art", "zeiten", "funde", "quellen_voll", "fehlaufrufe", "rechenlog")}
         text = r["text"]  # when and where it was asked stands with each source, not in the answer (tool errors stay diagnosis)
         abgerufen = dt.datetime.now().strftime("%d.%m.%Y, %H:%M Uhr")
         belege = [{**b, "abgerufen": abgerufen} for b in (r.get("belege") or [])]
-        return Answer(r["status"] if r["status"] in ("answered", "unavailable") else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug, "belege": belege, "dateien": list(r.get("dateien") or []), **({"rechtsquellen": QP.fuer_antwort(qp)} if qp.quellen else {})}, completion_tokens=calls["tokens"])
+        abgeschnitten = ende["abgeschnitten"] and r["status"] != "unavailable"
+        return Answer(r["status"] if r["status"] in ("answered", "unavailable") and not abgeschnitten else "partial", text, trace={"route": {"tool": "none"}, "tool": "kern", "kern": self.kern_debug, "belege": belege, "dateien": list(r.get("dateien") or []), **({"rechtsquellen": QP.fuer_antwort(qp)} if qp.quellen else {}),
+                                                                                                                                 **({"abgeschnitten": True} if abgeschnitten else {}), **({"zu_lang": True} if ende["zu_lang"] else {})}, completion_tokens=calls["tokens"])
 
     def _unterlagen_pool(self, who: Identity, docs: dict) -> str:
         """The person's documents as one text for the question itself, when ALL of them fit the budget of the class (context stuffing, the way a chat assistant reads an attached file); a larger collection stays with the

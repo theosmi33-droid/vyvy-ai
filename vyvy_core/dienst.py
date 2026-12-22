@@ -7,9 +7,10 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   GET  /lizenz                die Lizenz dieses Programms (Datei LICENSE), ohne Anmeldung; die Seite verlinkt sie und den Quellcode dauerhaft im Fußbereich (AGPL-3.0, Abschnitt 13)
   GET  /health                200 mit Zahlen, 503 solange das Sprachmodell nicht antwortet (nie Inhalte, nie Sitzungsnamen)
   POST /v1/sitzung            neue Sitzung; Antwort {"sitzung": "<zufällig>"}; sie trägt Slot und Verlauf
-  POST /v1/antwort            {"frage": "...", "auswahl": "..."} mit Kopf X-Vyvy-Sitzung; Antwort {"text", "status", ...} (synchron: nur für kurze Aufgaben und Programme ohne Zeitgrenze davor)
+  POST /v1/antwort            {"frage": "...", "auswahl": "..."} mit Kopf X-Vyvy-Sitzung; Antwort {"text", "status", "abgeschnitten", "hinweise", ...} (synchron: nur für kurze Aufgaben und Programme ohne Zeitgrenze davor);
+                              "abgeschnitten": true = der Text endet an der Längengrenze und ist nie "answered"; 413 mit "grund": "zu_lang" = die Eingabe ist zu groß für das Modell, Wiederholen hilft nicht
   POST /v1/auftrag            dieselbe Frage als Auftrag: sofort 202 {"auftrag": "<Kennung>", "status": "wartet"}; höchstens ein laufender Auftrag je Sitzung (sonst 409); sind alle Modellplätze belegt, wartet er der Reihe nach (Status „wartet“ mit der Stelle); für Proxys mit Zeitgrenze (100 s) und lange Antworten ohne GPU
-  GET  /v1/auftrag/<id>       Status im Klartext {"status": wartet|denkt|liest_dateien|rechnet|prueft|fertig|fehler|abgebrochen, "text", "sekunden"}; bei fertig {"ergebnis": {wie /v1/antwort}}, bei fehler {"code", "fehler"};
+  GET  /v1/auftrag/<id>       Status im Klartext {"status": wartet|denkt|liest_dateien|rechnet|prueft|fertig|fehler|abgebrochen, "text", "sekunden"}; bei fertig {"ergebnis": {wie /v1/antwort}}, bei fehler {"code", "fehler", "grund"};
                               ein Endergebnis wird einmal ausgeliefert und danach vergessen. Wer länger als --verwaist Sekunden nicht abfragt (Tab geschlossen), dessen Auftrag bricht der Dienst ab
   DELETE /v1/auftrag/<id>     bricht den Auftrag ab: die Verbindung zum Modellserver wird geschlossen, der Slot ist sofort frei; Aufträge leben nur im Arbeitsspeicher und enden mit dem Gespräch
   GET  /v1/datei/<name>       eine Datei der Sitzung (hochgeladen oder erzeugt; nur diese Sitzung)
@@ -56,8 +57,8 @@ from . import belegabgleich, buerodatei, dateien, dialog, faktenkarte, model_pac
 from .auth import Identity, Ledger, Policy
 from .cloud_sessions import SessionRegistry
 from .data import NichtVerbundeneDaten
-from .llm import Abgebrochen, LlamaServer
-from .router import Assistant
+from .llm import Abgebrochen, EingabeZuLang, LlamaServer
+from .router import Answer, Assistant
 from .slot_broker import Overloaded, SlotBroker, SlotChat, flags_missing, owner_key
 
 SEITE = Path(__file__).resolve().parent / "web" / "index.html"
@@ -68,6 +69,13 @@ MAX_FRAGE = 4000
 SPEICHER_MAX = 120 * 1024 * 1024  # all office files of all conversations together: the volatile memory of the container (/run/vyvy, 256 MB in service-check.yml) also holds logs and data
 SPEICHER_VOLL = "Der Speicher des Dienstes für Dateien ist voll. Bitte später noch einmal versuchen oder ein Gespräch beenden."
 MAX_AUSWAHL = 20000
+UNVOLLSTAENDIG = "Diese Antwort ist unvollständig, weil sie zu lang geworden ist. Bitte verlangen Sie eine kürzere Fassung oder teilen Sie die Aufgabe in mehrere Teile auf."
+BEARBEITUNG_ZU_LANG = "Die bearbeitete Fassung ist zu lang geworden und wurde deshalb verworfen. Bitte lassen Sie den Text in kürzeren Abschnitten bearbeiten."
+ZU_LANG = {  # was am meisten Platz braucht, bestimmt den Ausweg
+    "text": "Ihr Text ist zu lang, das Sprachmodell kann ihn nicht auf einmal verarbeiten. Bitte kürzen Sie ihn oder schicken Sie ihn in mehreren Teilen.",
+    "datei": "Was aus Ihren Dateien gelesen wurde, ist zu lang für das Sprachmodell. Bitte teilen Sie die Datei auf oder fragen Sie gezielter, zum Beispiel nach nur einer Datei.",
+    "gespraech": "Das bisherige Gespräch ist zu lang geworden, das Sprachmodell kann es nicht mehr ganz verarbeiten. Bitte wählen Sie „Neues Gespräch“ und stellen Sie Ihre Frage dort; Dateien laden Sie dort neu hoch.",
+}
 DATEINAME = re.compile(r"[\w][\w .()-]{0,78}")
 SITZUNG_KOPF = "X-Vyvy-Sitzung"
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
@@ -161,25 +169,52 @@ class _Schlange:
 
 
 class _MerkeUeberlast:
-    """Der Chat einer Sitzung; merkt sich, dass kein Slot frei wurde. Der Kern fängt jeden OSError (auch Overloaded) als „Modell nicht erreichbar“, der Dienst muss beides unterscheiden können."""
+    """Der Chat einer Sitzung; merkt sich, wie der letzte Aufruf endete: kein Slot frei, Eingabe zu lang, Antwort gekürzt. Der Kern fängt jeden OSError (auch Overloaded) als „Modell nicht erreichbar“, der Dienst muss sie
+    unterscheiden können."""
 
     def __init__(self, chat) -> None:
-        self._chat, self.ueberlastet, self.abbruch = chat, False, None
+        self._chat, self.abbruch = chat, None
+        self.neuer_zug()
+
+    def neuer_zug(self) -> None:
+        self.ueberlastet = self.zu_lang = self.gekuerzt = False
 
     def complete(self, *a, **k):
         if self.abbruch is not None:  # ein Auftrag läuft: seine Anfrage an das Modell lässt sich abbrechen
             k["abbruch"] = self.abbruch
+        self.gekuerzt = False
         try:
-            return self._chat.complete(*a, **k)
+            out = self._chat.complete(*a, **k)
         except Overloaded:
             self.ueberlastet = True
             raise
+        except EingabeZuLang:
+            self.zu_lang = True
+            raise
+        self.gekuerzt = getattr(out, "finish_reason", "stop") == "length"
+        return out
 
     def __getattr__(self, name):
         return getattr(self._chat, name)
 
 
 _WERKZEUGTEXT = re.compile(r'^\s*\{\s*"aktion"\s*:')
+BELEGT = {"fehler": "Alle Plätze sind gerade belegt. Bitte in einigen Sekunden noch einmal senden.", "wiederholen_in_s": 5}
+
+
+def _fehler_des_zuges(ans: Answer, chat: _MerkeUeberlast, groesstes: str) -> tuple[int, dict] | None:
+    """Was der Dienst statt einer Antwort meldet; None, wenn es eine gibt."""
+    if ans.trace.get("zu_lang") or (ans.status == "unavailable" and chat.zu_lang):  # auch nach ersten Funden: der Rohtext einer Datei ist keine Antwort
+        return 413, {"fehler": ZU_LANG[groesstes], "grund": "zu_lang"}
+    if ans.status == "unavailable" and chat.ueberlastet:
+        return 503, BELEGT
+    if ans.status == "unavailable":
+        return 503, {"fehler": "Das Sprachmodell antwortet gerade nicht. Es wurde nichts ausgeführt. Bitte noch einmal versuchen."}
+    if _WERKZEUGTEXT.match(ans.text or ""):  # das Modell hat seinen Werkzeugaufruf als Text ausgegeben (Weg N, Messung 21.12.2026): nie als Antwort zeigen
+        return 502, {"fehler": "Das Sprachmodell hat die Aufgabe nicht sauber abgeschlossen; es wurde nichts angezeigt. Bitte die Frage noch einmal stellen, bei langen Aufgaben mit weniger Dateien oder einer kürzeren Frage."}
+    return None
+
+
 AKTIV = ("wartet", "denkt", "liest_dateien", "rechnet", "prueft")
 ERGEBNIS_S = 300.0  # ein fertiges, nie abgeholtes Ergebnis bleibt höchstens so lange im Arbeitsspeicher
 UNBEKANNT_AUFTRAG = {"fehler": "Diesen Auftrag gibt es nicht (mehr). Bitte die Frage noch einmal senden."}
@@ -385,43 +420,54 @@ class Dienst:
             return self._schnell(sitzung, doc, frage, t0)
         ordner = self.daten / "dateien" / sitzung
 
+        gelesen = []  # wie viele Zeichen das Modell in diesem Zug aus Dateien bekam
+
+        def buero(auftrag: str) -> str:
+            text = BW.werkzeug_aufruf(ordner, auftrag)
+            gelesen.append(len(text))
+            return text
+
         def lauf(a: Assistant):
-            a.dienst_chat.ueberlastet = False
+            a.dienst_chat.neuer_zug()
             with self._lock_k:
                 a.dienst_verlauf.extend(self._nachtrag.pop(sitzung, []))
+            bisher = len(a.dienst_verlauf)
             a.datei_sink = lambda art, name, inhalt: dateien.erzeuge(art, name, inhalt, ordner)
-            a.buero_sink = (lambda auftrag: BW.werkzeug_aufruf(ordner, auftrag)) if BW.liste(ordner) else None  # the tool exists only when the person put office files into the conversation
+            a.buero_sink = buero if BW.liste(ordner) else None  # the tool exists only when the person put office files into the conversation
             a.dienst_chat.abbruch = abbruch
             a.nativ_verlauf = self.nativ  # im Weg N bekommt das Modell seine früheren Schritte als eigene Funktionsaufrufe zurück (vyvy_core/nativ_verlauf.py)
             try:
                 antwort = dialog.antworte(a, self.who, frage, self.katalog, web=False, verlauf=a.dienst_verlauf, frist=self.frist_s, auswahl=auswahl, nativ=self.nativ, abbruch=abbruch, melde=melde)
             finally:
                 a.dienst_chat.abbruch = None
-            return antwort, a.dienst_chat.ueberlastet
+            gespraech = 0 if antwort.trace.get("modus") == "aus" else sum(len(m["content"]) for m in a.dienst_verlauf[:bisher][-8:])  # beim Bearbeiten eines markierten Textes liest das Modell das Gespräch nicht mit
+            platz = {"text": len(frage) + len(auswahl), "datei": sum(gelesen), "gespraech": gespraech}
+            fehler = _fehler_des_zuges(antwort, a.dienst_chat, max(platz, key=platz.get))
+            if fehler is not None:
+                del a.dienst_verlauf[bisher:]  # sonst läse das Modell beim nächsten Mal eine unbeantwortete Frage, die vielleicht gerade zu lang war
+            elif antwort.trace.get("abgeschnitten") or len(a.dienst_verlauf[-1]["content"]) < len(antwort.text):
+                a.dienst_verlauf[-1]["abgeschnitten"] = True  # gemerkt ist nicht die ganze Antwort: aus ihr darf ohne Hinweis keine Datei werden (router.kern)
+            hinweise = [UNVOLLSTAENDIG] if antwort.trace.get("abgeschnitten") else [BEARBEITUNG_ZU_LANG] if antwort.status == "fallback" and a.dienst_chat.gekuerzt else []
+            return antwort, fehler, hinweise
 
         vorher = set(BW.liste(ordner))
-        belegt = {"fehler": "Alle Plätze sind gerade belegt. Bitte in einigen Sekunden noch einmal senden.", "wiederholen_in_s": 5}
         with self._lock:
             self._modell_n += 1
         self._vor_abbruch.set()
         try:
             with self.schlange.platz(self.warten_s if abbruch is None else self.warten_auftrag_s, abbruch, melde), self.broker.hold(owner_key(self.mandant, sitzung)):
-                ans, ueberlastet = self.registry.mit_sitzung(self.mandant, sitzung, self.who, lauf)
+                ans, fehler, hinweise = self.registry.mit_sitzung(self.mandant, sitzung, self.who, lauf)
         except Overloaded:
-            return 503, belegt
+            return 503, BELEGT
         except (OSError, TimeoutError):
             return 503, {"fehler": "Das Sprachmodell antwortet gerade nicht. Es wurde nichts ausgeführt."}
         finally:
             with self._lock:
                 self._modell_n, self._modell_seit = self._modell_n - 1, self._uhr()
-        if ans.status == "unavailable" and ueberlastet:
-            return 503, belegt
-        if ans.status == "unavailable":
-            return 503, {"fehler": "Das Sprachmodell antwortet gerade nicht. Es wurde nichts ausgeführt. Bitte noch einmal versuchen."}
-        if _WERKZEUGTEXT.match(ans.text or ""):  # das Modell hat seinen Werkzeugaufruf als Text ausgegeben (Weg N, Messung 21.12.2026): nie als Antwort zeigen
-            return 502, {"fehler": "Das Sprachmodell hat die Aufgabe nicht sauber abgeschlossen; es wurde nichts angezeigt. Bitte die Frage noch einmal stellen, bei langen Aufgaben mit weniger Dateien oder einer kürzeren Frage."}
-        rq = ans.trace.get("rechtsquellen") or []
-        return 200, {"text": ans.text + (("\n\n" + QP.fusszeile(rq)) if rq and ans.status in ("answered", "written") else ""), "status": ans.status, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
+        if fehler is not None:
+            return fehler
+        rq, abgeschnitten = ans.trace.get("rechtsquellen") or [], bool(ans.trace.get("abgeschnitten"))
+        return 200, {"text": ans.text + (("\n\n" + QP.fusszeile(rq)) if rq and (ans.status in ("answered", "written") or abgeschnitten) else ""), "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
 
     def schnell(self, sitzung: str, doc: dict) -> tuple[int, dict]:
@@ -438,8 +484,8 @@ class Dienst:
         except ValueError as e:
             return 422, {"fehler": str(e)}
         with self._lock_k:  # nachgetragen wird erst mit der nächsten Frage: eine laufende hält das Schloss der Sitzung
-            self._nachtrag[sitzung] = [*self._nachtrag.get(sitzung, []), {"role": "user", "content": (frage or SW.als_frage(doc))[:800]}, {"role": "assistant", "content": text[:800]}][-8:]
-        return 200, {"text": text, "status": "answered", "quellen": [], "rechtsquellen": [], "modus": "aus", "weg_regel": "schnellweg", "sekunden": round(time.monotonic() - t0, 2), "dateien": []}
+            self._nachtrag[sitzung] = [*self._nachtrag.get(sitzung, []), {"role": "user", "content": (frage or SW.als_frage(doc))[:800]}, {"role": "assistant", "content": text[:800], **({"abgeschnitten": True} if len(text) > 800 else {})}][-8:]
+        return 200, {"text": text, "status": "answered", "abgeschnitten": False, "hinweise": [], "quellen": [], "rechtsquellen": [], "modus": "aus", "weg_regel": "schnellweg", "sekunden": round(time.monotonic() - t0, 2), "dateien": []}
 
     # ---- Aufträge ----
     def auftrag_starten(self, sitzung: str, frage: str, auswahl: str = "") -> tuple[int, dict]:
@@ -479,7 +525,7 @@ class Dienst:
             if a.abbruch.is_set():
                 a.status, a.text, a.doc = "abgebrochen", "Abgebrochen.", None
             elif code == 200:
-                a.status, a.text, a.doc = "fertig", "Fertig.", doc
+                a.status, a.text, a.doc = "fertig", "Die Antwort ist unvollständig." if doc.get("abgeschnitten") else "Fertig.", doc
             else:
                 a.status, a.text, a.code, a.doc = "fehler", "Der Auftrag ist fehlgeschlagen.", code, doc
             a.fertig_um = self._uhr()
@@ -495,7 +541,7 @@ class Dienst:
             if a.status == "fertig":
                 doc["ergebnis"] = a.doc
             elif a.status == "fehler":
-                doc.update({"code": a.code, **{k: v for k, v in (a.doc or {}).items() if k in ("fehler", "wiederholen_in_s")}})
+                doc.update({"code": a.code, **{k: v for k, v in (a.doc or {}).items() if k in ("fehler", "grund", "wiederholen_in_s")}})
             if a.status not in AKTIV:  # einmal ausgeliefert, dann vergessen (Zero-Retention)
                 self._auftraege.pop(sitzung, None)
             return 200, doc
