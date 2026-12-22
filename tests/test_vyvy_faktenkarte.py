@@ -58,6 +58,23 @@ def test_zwei_verschiedene_nummern_ergeben_keine():
     assert F._nummer("Rechnungsnummer: 05.12.2026", None) is None and F._nummer("Rechnungsnummer: 2026-15", None) is None
 
 
+def test_eine_kundennummer_neben_einer_kurzen_rechnungsnummer_wird_nie_zur_rechnungsnummer(tmp_path):
+    """Befund 22.12.2026 (Belegabgleich): invoice_fields sucht im Fenster hinter der Beschriftung weiter und findet dort die Kundennummer."""
+    from vyvy_core import invoice_fields as I
+
+    def nummer(text: str):
+        return F._nummer(text, I.read_number(text))
+
+    assert I.read_number("Rechnungsnummer: RE-7  Kunde 10023") == "10023", "der Grund für diesen Test"
+    assert nummer("Rechnungsnummer: RE-7  Kunde 10023") == "RE-7" and nummer("Rechnungsnummer: 47  Kunde 10023") == "47"
+    for unklar in ("Rechnungsnummer: RE-7 10023", "Rechnungsnummer: siehe oben  Kunde 10023", "Rechnungsnummer Kunde\nRE-7 10023", "Rechnungsnummer: RE 7  Kunde 10023", "Rechnungsnummer: 2026-117\nStorno zu Rechnung Nr. 4700"):
+        assert nummer(unklar) is None, unklar
+    for klar in ("Rechnungsnummer: 2026-117  Kunde 10023", "Rechnungsnummer\n2026-117", "Rechnung Nr. 2026-117 vom 05.12.2026", "Rechnungs-Nr.: 2026-117"):
+        assert nummer(klar) == "2026-117", klar
+    f = felder(F.karte(lege(tmp_path, "r.pdf", pdf("Muster Bau GmbH", "Rechnungsnummer: RE-7  Kunde 10023", *RECHNUNG[2:]))))
+    assert f["Rechnungsnummer"] == "RE-7"
+
+
 def test_betraege_die_nicht_aufgehen_werden_nicht_als_geprueft_gezeigt(tmp_path):
     k = F.karte(lege(tmp_path, "r.pdf", pdf(*RECHNUNG[:5], "Gesamtbetrag 1.309,00 Euro", "IBAN DE89 3704 0044 0532 0130 01")))
     assert not any(p["ok"] for p in k["pruefungen"]) and len(k["pruefungen"]) == 2
@@ -95,6 +112,40 @@ def test_excel_zeigt_blaetter_mit_umfang_und_word_seinen_aufbau(tmp_path):
     d.save(str(tmp_path / "d.docx"))
     f = felder(F.karte(tmp_path / "d.docx"))
     assert f["Absätze"] == "2" and f["Tabellen"] == "1"
+
+
+def test_der_kurztext_nennt_angaben_und_offene_pruefungen_zum_kopieren(tmp_path):
+    k = F.karte(lege(tmp_path, "r.pdf", pdf(*RECHNUNG)))
+    assert k["kurztext"].splitlines()[0] == "PDF „r.pdf“" and "Brutto: 1.190,00" in k["kurztext"] and "Offene Prüfungen: keine" in k["kurztext"]
+    k = F.karte(lege(tmp_path, "s.pdf", pdf(*RECHNUNG[:5], "Gesamtbetrag 1.309,00 Euro", "IBAN DE89 3704 0044 0532 0130 01")))
+    assert "Bitte prüfen:\n– Netto, Umsatzsteuer und Brutto" in k["kurztext"] and "Prüfziffer stimmt nicht" in k["kurztext"] and "keine" not in k["kurztext"].splitlines()[-1]
+    k = F.karte(lege(tmp_path, "b.pdf", pdf("Sehr geehrte Damen und Herren,", "wir laden Sie am 12.01.2027 zu einem Treffen mit 25 Personen ein.")))
+    assert "Prüfungen" not in k["kurztext"] and "prüfen" not in k["kurztext"], "ohne Prüfung keine Aussage dazu"
+
+
+UST_ZEILE = "USt-IdNr. DE136695976"
+
+
+def test_der_steuersatz_im_text_einer_pdf_rechnung_wird_am_datum_gemessen(tmp_path):
+    k = F.karte(lege(tmp_path, "r.pdf", pdf(*RECHNUNG, UST_ZEILE)))
+    texte = [p["text"] for p in k["pruefungen"] if p["ok"]]
+    assert "Steuersatz 19 % gilt in Deutschland am 05.12.2026" in texte and "19 % von 1.000,00 ergeben 190,00 Umsatzsteuer" in texte
+    alt = [z.replace("19 % 190,00", "16 % 160,00").replace("1.190,00", "1.160,00") for z in RECHNUNG]
+    offen = [p["text"] for p in F.karte(lege(tmp_path, "a.pdf", pdf(*alt, UST_ZEILE)))["pruefungen"] if not p["ok"]]
+    assert len(offen) == 1 and "16 %" in offen[0] and "31.12.2020" in offen[0]
+
+
+def test_ohne_eindeutiges_land_oder_mit_steuerfreien_teilen_kein_urteil_ueber_den_satz(tmp_path):
+    alt = [z.replace("19 % 190,00", "16 % 160,00").replace("1.190,00", "1.160,00") for z in RECHNUNG]
+    assert all(p["ok"] for p in F.karte(lege(tmp_path, "a.pdf", pdf(*alt)))["pruefungen"]), "ohne Umsatzsteuer-Nummer ist das Land offen"
+    assert all(p["ok"] for p in F.karte(lege(tmp_path, "b.pdf", pdf(*alt, UST_ZEILE, "Kunde: ATU13585627")))["pruefungen"]), "zwei Länder im Text"
+    frei = ("Rechnungsnummer: 4712", "Rechnungsdatum: 05.12.2026", "Porto steuerfrei 100,00 Euro", "Nettobetrag 1.100,00 Euro", "Umsatzsteuer 19 % 190,00 Euro", "Gesamtbetrag 1.290,00 Euro", UST_ZEILE)
+    assert all(p["ok"] for p in F.karte(lege(tmp_path, "c.pdf", pdf(*frei)))["pruefungen"])
+    zwei = ("Rechnungsnummer: 4713", "Rechnungsdatum: 05.12.2026", "Nettobetrag 150,00 Euro", "Umsatzsteuer 19 % von 100,00 und 7 % von 50,00: 22,50 Euro", "Gesamtbetrag 172,50 Euro", UST_ZEILE)
+    assert all(p["ok"] for p in F.karte(lege(tmp_path, "z.pdf", pdf(*zwei)))["pruefungen"]), "zwei Sätze in einer Zeile"
+    falsch = [z.replace("190,00", "180,00").replace("1.190,00", "1.180,00") for z in RECHNUNG]
+    offen = [p["text"] for p in F.karte(lege(tmp_path, "d.pdf", pdf(*falsch)))["pruefungen"] if not p["ok"]]
+    assert len(offen) == 1 and "190,00" in offen[0] and "180,00" in offen[0]
 
 
 @pytest.fixture()
