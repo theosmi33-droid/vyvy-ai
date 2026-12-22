@@ -180,8 +180,12 @@ class SlotChat:
                 cache = self.broker.vorspann.bereite(lease.slot, lease.empty, self.broker._erase, messages, kw.get("tools"), **{k: kw[k] for k in ("timeout", "abbruch") if k in kw})
             return self.broker.server.complete(messages, slot=lease.slot, cache=cache, **kw)
 
-    def bereite_vor(self, system: str, tools: list, abbruch: threading.Event) -> None:
-        """Compute one preamble without a question (the service, when nobody waits). This owner never sends a person's words, so a computation that was interrupted continues where it stopped."""
+    def bereite_vor(self, mit_dateien: int, tools: list, tag, abbruch: threading.Event) -> None:
+        """Compute one preamble without a question (the service, when nobody waits); with a `tag` that of a coming day, kept on disk only. This owner never sends a person's words, so a computation that was interrupted
+        continues where it stopped."""
+        v = self.broker.vorspann
         with self.broker.lease(self.owner) as lease:
-            if lease.cache:
-                self.broker.vorspann.bereite(lease.slot, True, self.broker._erase, [{"role": "system", "content": system}], tools, abbruch=abbruch)
+            if lease.cache and tag is None:
+                v.bereite(lease.slot, True, self.broker._erase, [{"role": "system", "content": v.neutral()[mit_dateien][0]}], tools, abbruch=abbruch)
+            elif lease.cache:
+                v.lege_zurueck(lease.slot, tag, mit_dateien, tools, abbruch=abbruch)

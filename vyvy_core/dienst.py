@@ -175,7 +175,7 @@ def _status_aus(m: dict) -> tuple[str, str] | None:
 class Dienst:
     def __init__(self, server: LlamaServer, daten: Path, *, mandant: str = "live", max_sitzungen: int = 50, warten_s: float = 8.0, frist_s: float = 120.0, rate_je_minute: float = 20.0,
                  stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False, verwaist_s: float = 45.0,
-                 slot_ordner: Path | None = None, vorrechnen: bool = True) -> None:
+                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None) -> None:
         self.server, self.daten, self.mandant, self.frist_s, self.token = server, Path(daten), mandant, frist_s, token
         self.nativ = nativ  # Weg N: das Modell ruft die Werkzeuge selbst auf (Messung Version 8); ohne gilt der JSON-Schritt (Weg S)
         self.speicher_max = speicher_max
@@ -199,12 +199,14 @@ class Dienst:
         self._lock_k = threading.Lock()
         self._nachtrag: dict[str, list[dict]] = {}  # was ohne Modell beantwortet wurde und noch in den Verlauf der Sitzung gehört (die Sitzung kann gerade mit einer Frage beschäftigt sein)
         self._leser = threading.Semaphore(2)  # höchstens zwei Dateien zugleich lesen: die Texterkennung teilt sich die CPU mit dem Modell
-        self._neutral: tuple[dt.date, tuple] | None = None
+        self._neutral: dict[dt.date, tuple] = {}
         self._modell_seit, self._modell_n, self._vor_abbruch = 0.0, 0, threading.Event()  # wie viele Fragen gerade das Modell brauchen und wann die letzte endete
+        self._vorrechner: threading.Thread | None = None
         if slot_ordner is not None:  # der Ordner, in den der Modellserver Slot-Zustände schreibt (--slot-save-path): nur damit lässt sich der Vorspann aufheben
-            self.broker.vorspann = vorspann.Vorspann(server, slot_ordner, self._neutraler_anfang)
+            self.broker.vorspann = vorspann.Vorspann(server, slot_ordner, self._neutraler_anfang, lambda: heute(), vorspann_ordner, vorspann_stand)
             if vorrechnen:
-                threading.Thread(target=self._rechne_vor, daemon=True).start()
+                self._vorrechner = threading.Thread(target=self._rechne_vor, daemon=True)
+                self._vorrechner.start()
         threading.Thread(target=self._wache, daemon=True).start()
 
     def _baue(self, chat) -> Assistant:
@@ -215,38 +217,54 @@ class Dienst:
         return a
 
     # ---- Vorspann ----
-    def _neutraler_anfang(self) -> tuple:
-        """Systemtext und volles Werkzeugverzeichnis, wie der Kern sie heute ohne jede Angabe zur Person sendet: einmal ohne, einmal mit Dateien im Gespräch. Vom Kern selbst mitgeschrieben, nicht nachgebaut."""
-        tag = heute()
-        if self._neutral is None or self._neutral[0] != tag:
+    def _neutraler_anfang(self, tag: dt.date | None = None) -> tuple:
+        """Systemtext und volles Werkzeugverzeichnis, wie der Kern sie heute (oder an `tag`) ohne jede Angabe zur Person sendet: einmal ohne, einmal mit Dateien im Gespräch. Vom Kern selbst mitgeschrieben, nicht
+        nachgebaut."""
+        tag = tag or heute()
+        anfang = self._neutral.get(tag)
+        if anfang is None:
             aus = []
             for mit_dateien in (False, True):
                 m = _Mitschrift()
                 a = self._baue(m)
+                a.today = lambda: tag
                 a.buero_sink = (lambda auftrag: "") if mit_dateien else None
                 a.nativ_verlauf = self.nativ
                 dialog.antworte(a, self.who, "Hallo", self.katalog, web=False, verlauf=[], frist=60.0, nativ=self.nativ)
                 aus.append((m.system, K.native_tools(K.registry(False, False, True, mit_dateien))))
-            self._neutral = (tag, tuple(aus))
-        return self._neutral[1]
+            anfang = tuple(aus)
+            self._neutral = {**{t: x for t, x in self._neutral.items() if t >= heute()}, tag: anfang}
+        return anfang
+
+    def _naechste_fassung(self) -> tuple | None:
+        """Was in Ruhe als Nächstes zu rechnen ist, die häufigsten zuerst: (mit Dateien, Werkzeuge, None) für heute; ist heute alles da, dieselben Fassungen für die kommenden Tage, nur für die Platte."""
+        v, anfang = self.broker.vorspann, self._neutraler_anfang()
+        fassungen = [(int(mit), [t for t in anfang[int(mit)][1] if t["function"]["name"] in namen] if self.nativ else []) for mit, namen in vorspann.HAEUFIG]
+        if not v.voll():  # mehr passt nicht: was fehlt, rechnet die erste Frage, die es braucht
+            for mit, tools in fassungen:
+                if not v.vorhanden(v.name(anfang[mit][0], tools)):
+                    return mit, tools, None
+        if v.schreibt:
+            for mit, tools in fassungen:
+                for tag in vorspann.kommende_tage(heute()):
+                    if not v.auf_platte(v.name(self._neutraler_anfang(tag)[mit][0], tools)):
+                        return mit, tools, tag
+        return None
 
     def _rechne_vor(self) -> None:
-        """In Ruhe die häufigsten Vorspanne rechnen, damit schon die erste Frage warm ist. Eine echte Frage geht immer vor: sie bricht die Rechnung ab, die danach weitergeht, wo sie stand."""
+        """In Ruhe die häufigsten Vorspanne rechnen, damit schon die erste Frage warm ist, auch am nächsten Morgen. Eine echte Frage geht immer vor: sie bricht die Rechnung ab, die danach weitergeht, wo sie stand."""
         chat, fehler = SlotChat(self.broker, owner_key("vyvy-dienst", "vorspann")), 0
         while not self.beendet.is_set() and fehler < 5 and not self.broker.vorspann.aus:
-            offen: list = []
+            offen = None
             try:
-                anfang = self._neutraler_anfang()
-                offen = [(system, tools) for mit_dateien, namen in vorspann.HAEUFIG for system, werkzeuge in [anfang[int(mit_dateien)]]
-                         for tools in [[t for t in werkzeuge if t["function"]["name"] in namen] if self.nativ else []]
-                         if not self.broker.vorspann.vorhanden(self.broker.vorspann.schluessel([{"role": "system", "content": system}], tools))]
+                self.broker.vorspann.pflege()
+                offen = self._naechste_fassung()
                 st = self.broker.status()
                 platz = st["owned"] < st["slots"] or self.broker.slot_of(chat.owner) is not None  # nie den Slot eines ruhenden Gesprächs nehmen
-                offen = [] if self.broker.vorspann.voll() else offen  # mehr passt nicht: was fehlt, rechnet die erste Frage, die es braucht
                 if offen and platz and self._modell_n == 0 and self._uhr() - self._modell_seit > 1.0:
                     self._vor_abbruch = threading.Event()
                     if self._modell_n == 0:
-                        chat.bereite_vor(*offen[0], self._vor_abbruch)
+                        chat.bereite_vor(*offen, self._vor_abbruch)
                     continue
                 if not offen:
                     chat.reset_cache()  # fertig: der Slot ist wieder für alle da
@@ -306,6 +324,8 @@ class Dienst:
             self.schliessen(s)
         self.beendet.set()
         self._vor_abbruch.set()
+        if self._vorrechner is not None:
+            self._vorrechner.join(5.0)  # eine Kopie auf die Platte darf noch fertig werden
         if self.broker.vorspann is not None:
             self.broker.vorspann.aufraeumen()
 
@@ -718,6 +738,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ohne-token", action="store_true", help="auf einer Nicht-Loopback-Adresse ohne Token starten (nur hinter einem angemeldeten Zugang)")
     ap.add_argument("--server-befehl", default="", help="(nur Prüfung) die Zeile, mit der der Modellserver gestartet wurde; ohne die Pflicht-Flags startet der Dienst nicht")
     ap.add_argument("--slot-ordner", type=Path, default=os.environ.get("VYVY_SLOT_ORDNER") or None, help="der Ordner von --slot-save-path des Modellservers: damit wird der immer gleiche Vorspann einmal gerechnet und jeder Sitzung mitgegeben (vyvy_core/vorspann.py)")
+    ap.add_argument("--vorspann-ordner", type=Path, default=None, help="ein Ordner auf der Platte für Kopien des Vorspanns, damit ein Neustart nicht neu rechnet; nie der Slot-Ordner. Braucht --vorspann-stand")
+    ap.add_argument("--vorspann-stand", type=json.loads, default=None, help='wozu die Kopien gehören, als JSON: {"modell": SHA-256, "server": Stand, "kontext": je Slot, "kv": Typ}')
     a = ap.parse_args(argv)
     token = os.environ.get("VYVY_DIENST_TOKEN", "")
     if a.host not in LOOPBACK and not token and not a.ohne_token:
@@ -727,7 +749,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Der Modellserver läuft ohne die Pflicht-Flags der Isolation: {fehlt}", file=sys.stderr)
         return 2
     server = LlamaServer.for_pack(model_pack.load()[a.pack], a.server_url, timeout=300)
-    dienst = Dienst(server, a.daten, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist, slot_ordner=a.slot_ordner)
+    dienst = Dienst(server, a.daten, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist, slot_ordner=a.slot_ordner,
+                    vorspann_ordner=a.vorspann_ordner, vorspann_stand=a.vorspann_stand)
     httpd = baue(dienst, a.host, a.port)
 
     def ende(*_):

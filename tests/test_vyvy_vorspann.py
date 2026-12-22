@@ -1,8 +1,12 @@
 """Vorgerechneter Vorspann (vyvy_core/vorspann.py): der immer gleiche Anfang (Anweisungen und Werkzeugliste) wird einmal gerechnet, als Slot-Datei abgelegt und jeder neuen Sitzung mitgegeben. Entscheidend ist, was
-NIE in so einer Datei stehen kann: Worte einer Person. Nachweisstand: Attrappe mit Slot-Zuständen; Tempo und Wirkung am echten Modell stehen in research/DECISIONS.md."""
+NIE in so einer Datei stehen kann: Worte einer Person. Mit einem Ordner auf der Platte überstehen die Dateien einen Neustart; dort gilt dasselbe, und jede Abweichung führt zum Neurechnen.
+Nachweisstand: Attrappe, die den Slot-Zustand wirklich in die Datei schreibt und daraus lädt; Tempo und Wirkung am echten Modell stehen in research/DECISIONS.md."""
 
+import datetime as dt
 import json
+import os
 import re
+import stat
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -11,7 +15,11 @@ import pytest
 
 from tests.test_vyvy_dienst import rufe, sitzung
 from vyvy_core import dienst as D
+from vyvy_core import kern as K
 from vyvy_core.llm import LlamaServer
+
+STAND = {"modell": "a" * 64, "server": "version: 1.0 (build 13065, commit abc1234)", "kontext": 4096, "kv": "f16"}
+DIENSTAG, FREITAG = dt.date(2026, 12, 15), dt.date(2026, 12, 18)
 
 
 class Server:
@@ -21,6 +29,7 @@ class Server:
         self.kann_speichern = kann_speichern  # True, False oder wie viele Dateien in den Ordner passen
         self.ordner, self.slots, self.langsam_s, self.kann_laden = ordner, {i: None for i in range(slots)}, langsam_s, kann_laden
         self.ablauf, self.dateien = [], {}
+        self.skript, self.link_als_ziel = [], []  # Antworten auf echte Fragen in der Reihenfolge der Aufrufe; Speicherziele, die ein Link waren
         outer = self
 
         class H(BaseHTTPRequestHandler):
@@ -50,21 +59,26 @@ class Server:
                         return self._send(400, {"error": "Unable to save slot"})
                     if was == "save":
                         outer.dateien[name] = outer.slots[slot]
-                        (outer.ordner / name).write_bytes(b"zustand")
+                        if (outer.ordner / name).is_symlink():
+                            outer.link_als_ziel.append(name)
+                        (outer.ordner / name).write_text(json.dumps(outer.slots[slot]))
                         return self._send(200, {"n_saved": 10, "n_written": 7})
                     if not outer.kann_laden or not (outer.ordner / name).is_file():
                         outer.slots[slot] = None
                         return self._send(400, {"error": "kaputt"})
-                    outer.slots[slot] = outer.dateien[name]
+                    outer.slots[slot] = tuple(json.loads((outer.ordner / name).read_text()))
                     return self._send(200, {"n_restored": 10})
                 anfang = json.dumps([body.get("tools"), body["messages"][0]], sort_keys=True)
                 slot = body["id_slot"]
                 warm = outer.slots[slot] is not None and outer.slots[slot][0] == anfang
-                outer.ablauf.append(("frage", slot, body["messages"][-1]["content"], warm, body["max_tokens"]))
+                outer.ablauf.append(("frage", slot, body["messages"][-1]["content"], warm, body["max_tokens"], outer.slots[slot] and outer.slots[slot][0], anfang))
                 time.sleep(outer.langsam_s)
                 outer.slots[slot] = (anfang, json.dumps(body["messages"]))
                 text = json.dumps({"aktion": "antwort", "args": [], "art": "wissen", "text": "Antwort des Ersatzmodells."})
-                self._send(200, {"choices": [{"message": {"content": text if not body.get("tools") else "Antwort des Ersatzmodells."}, "finish_reason": "stop"}], "usage": {}})
+                antwort = {"content": text if not body.get("tools") else "Antwort des Ersatzmodells."}
+                if outer.skript and body["messages"][-1]["content"] != "Hallo":
+                    antwort = outer.skript.pop(0)
+                self._send(200, {"choices": [{"message": antwort, "finish_reason": "stop"}], "usage": {}})
 
         self.httpd = ThreadingHTTPServer(("127.0.0.1", 0), H)
         self.url = f"http://127.0.0.1:{self.httpd.server_address[1]}"
@@ -82,11 +96,11 @@ class Server:
 def aufbau(tmp_path):
     offen = []
 
-    def baue(vorrechnen=False, **kw):
+    def baue(vorrechnen=False, platte=None, stand=STAND, **kw):
         ordner = tmp_path / "slots"
         ordner.mkdir(exist_ok=True)
         s = Server(ordner, **kw)
-        d = D.Dienst(LlamaServer(s.url, timeout=20), tmp_path / "daten", nativ=True, slot_ordner=ordner, vorrechnen=vorrechnen, rate_je_minute=6000, stoss=100)
+        d = D.Dienst(LlamaServer(s.url, timeout=20), tmp_path / "daten", nativ=True, slot_ordner=ordner, vorrechnen=vorrechnen, rate_je_minute=6000, stoss=100, **({"vorspann_ordner": platte, "vorspann_stand": stand} if platte else {}))
         httpd = D.baue(d, "127.0.0.1", 0)
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
         offen.append((s, d, httpd))
@@ -255,3 +269,321 @@ def test_ohne_slot_ordner_bleibt_alles_wie_es_war(tmp_path):
     finally:
         d.beenden()
         s.ende()
+
+
+# ---- Kopien auf der Platte ----
+def warte(bedingung, frist_s=20.0):
+    ende = time.monotonic() + frist_s
+    while not bedingung():
+        assert time.monotonic() < ende, "Frist abgelaufen"
+        time.sleep(0.03)
+
+
+def kopien(platte):
+    """Die vollständigen Kopien (jede mit ihrem Beleg)."""
+    return sorted(p for p in platte.glob("*.bin") if p.with_suffix(".json").is_file()) if platte.is_dir() else []
+
+
+def gerechnet(s):
+    return [f for f in s.fragen() if f[2] == "Hallo"]
+
+
+@pytest.fixture()
+def platte(tmp_path, monkeypatch):
+    """Ein Dienstag, eine Fassung statt vier (damit die Tests kurz bleiben) und keine Rücksicht auf den freien Platz des Testrechners."""
+    monkeypatch.setattr(D, "heute", lambda: DIENSTAG)
+    monkeypatch.setattr(D.vorspann, "HAEUFIG", D.vorspann.HAEUFIG[:1])
+    monkeypatch.setattr(D.vorspann, "RESERVE", 0)
+    return tmp_path / "platte"
+
+
+def test_nach_einem_neustart_laeuft_keine_rechnung_mehr(aufbau, platte, monkeypatch):
+    monkeypatch.undo()  # alle vier Fassungen
+    monkeypatch.setattr(D, "heute", lambda: DIENSTAG)
+    monkeypatch.setattr(D.vorspann, "RESERVE", 0)
+    s, d, _, ordner = aufbau(vorrechnen=True, platte=platte)
+    warte(lambda: len(kopien(platte)) == 8)  # heute und morgen
+    warte(lambda: len(list(ordner.glob("*.platte"))) == 4 and not list(ordner.glob("*.bin")))  # im Arbeitsspeicher liegt keine Kopie mehr
+    d.beenden()
+    assert list(ordner.iterdir()) == [] and len(kopien(platte)) == 8
+
+    neu, d2, url, _ = aufbau(vorrechnen=True, platte=platte)
+    warte(lambda: len(list(ordner.glob("*.platte"))) == 4)
+    frage(url, sitzung(url), "Was ist die Hauptstadt von Australien?")
+    time.sleep(2.5)
+    assert gerechnet(neu) == [] and [f[3] for f in neu.fragen()] == [True], "keine Rechnung, und schon die erste Frage ist warm"
+    assert all(p.is_symlink() and p.resolve().parent == platte.resolve() for p in ordner.iterdir())
+
+
+def test_rechte_des_ordners_und_der_dateien(aufbau, platte):
+    platte.mkdir(mode=0o755)
+    aufbau(vorrechnen=True, platte=platte)
+    warte(lambda: len(kopien(platte)) == 2)
+    assert stat.S_IMODE(platte.stat().st_mode) == 0o700 and {stat.S_IMODE(p.stat().st_mode) for p in platte.iterdir()} == {0o600}
+
+
+def abbild(ordner):
+    """Der ganze Ordner: jeder Name, jede Art, jedes Byte."""
+    return {str(p.relative_to(ordner)): (stat.S_IFMT(p.lstat().st_mode), p.read_bytes() if p.is_file() else b"") for p in ordner.rglob("*")}
+
+
+def _arbeitstag(aufbau, platte, wort):
+    """Fragen, eine hochgeladene Datei, die das Modell liest, zwei Abbrüche, „Neues Gespräch“ und ein Neustart, alles mit `wort`; gibt das Abbild des Ordners nach jedem Schritt zurück."""
+    def ruhe():
+        warte(lambda: len(kopien(platte)) >= 2 and not [p for p in slots.glob("*.bin") if not p.is_symlink()])
+        return abbild(platte)
+
+    def abbrechen(sitz, text):  # der Ersatzserver merkt den Abbruch nicht: warten, bis er ausgerechnet hat
+        s.langsam_s = 0.8
+        nr = rufe(url, "/v1/auftrag", "POST", {"frage": text}, {D.SITZUNG_KOPF: sitz})[1]["auftrag"]
+        time.sleep(0.3)
+        assert rufe(url, f"/v1/auftrag/{nr}", "DELETE", None, {D.SITZUNG_KOPF: sitz})[1]["status"] == "abgebrochen"
+        time.sleep(1.0)
+        s.langsam_s = 0.0
+
+    s, d, url, slots = aufbau(vorrechnen=True, platte=platte)
+    stand = {"vor der ersten Frage": ruhe()}
+    a, b = sitzung(url), sitzung(url)
+    frage(url, a, f"Merke dir das Kennwort {wort}.")
+    code, doc, _ = rufe(url, "/v1/hochladen", "POST", kopf={D.SITZUNG_KOPF: b, "X-Vyvy-Dateiname": f"{wort}.xml"}, roh=f"<Notiz><Inhalt>{wort} im Vertrag</Inhalt></Notiz>".encode())
+    assert code == 200, doc
+    s.skript = [{"content": "", "tool_calls": [{"function": {"name": "buerodatei", "arguments": json.dumps({"auftrag": json.dumps({"aktion": "lesen", "datei": f"{wort}.xml"})})}}]}]
+    frage(url, b, f"Was steht in {wort}.xml?")
+    assert wort in json.dumps(s.slots), "das Wort war wirklich im Zustand des Modellservers"
+    stand["nach Frage und Datei"] = ruhe()
+    abbrechen(a, f"Schreib einen Brief über {wort}.")
+    abbrechen(a, f"Berechne 12 Prozent von 80 Euro für {wort} und sag mir das Datum in 14 Tagen.")  # hier trifft der Abbruch die Rechnung eines neuen Vorspanns
+    stand["nach dem Abbruch"] = ruhe()
+    for sitz in (a, b):  # „Neues Gespräch“ in der Oberfläche: das alte endet, ein neues beginnt
+        assert rufe(url, "/v1/sitzung", "DELETE", None, {D.SITZUNG_KOPF: sitz})[1] == {"geloescht": True}
+    c = sitzung(url)
+    stand["nach Neues Gespräch"] = ruhe()
+    frage(url, c, f"Berechne 12 Prozent von 80 Euro für {wort} und sag mir das Datum in 14 Tagen.")
+    stand["mit einem dritten Vorspann"] = ruhe()
+    d.beenden()
+    s2, d2, url, slots = aufbau(vorrechnen=True, platte=platte)
+    frage(url, sitzung(url), f"Noch einmal {wort}, bitte.")
+    stand["nach dem Neustart"] = ruhe()
+    d2.beenden()
+    stand["nach dem Ende"] = abbild(platte)
+    for srv in (s, s2):
+        assert srv.link_als_ziel == [] and all(x[2].endswith(".bin") for x in srv.ablauf if x[0] == "save"), "gespeichert wird nie über einen Link"
+    return stand
+
+
+def test_der_ordner_auf_der_platte_ist_byte_fuer_byte_unabhaengig_von_person_und_datei(aufbau, platte, tmp_path):
+    eins = _arbeitstag(aufbau, platte, "KANARIENVOGEL")
+    zwei = _arbeitstag(aufbau, tmp_path / "platte2", "ZEISIG-Wohnungsbau")
+    assert eins == zwei, "andere Worte, andere Datei, derselbe Ordner"
+    assert eins["nach Frage und Datei"] == eins["nach dem Abbruch"] == eins["nach Neues Gespräch"], "weder Abbruch noch neues Gespräch ändern etwas"
+    assert eins["mit einem dritten Vorspann"] == eins["nach dem Neustart"] == eins["nach dem Ende"]
+    assert len(eins["nach dem Ende"]) > len(eins["nach Frage und Datei"]) >= len(eins["vor der ersten Frage"]) == 4
+    for name, (art, roh) in eins["nach dem Ende"].items():
+        assert art == stat.S_IFREG and re.fullmatch(r"vorspann(-[0-9a-f]{16}){3}\.(bin|json)", name)
+        if name.endswith(".bin"):
+            nachrichten = json.loads(json.loads(roh)[1])
+            assert [m["role"] for m in nachrichten] == ["system", "user"] and nachrichten[1]["content"] == "Hallo" and nachrichten[0]["content"].endswith(("15.12.2026.", "16.12.2026."))
+
+
+def test_ein_speichern_nach_dem_neustart_veraendert_keine_kopie(aufbau, platte):
+    _, d, _, _ = aufbau(vorrechnen=True, platte=platte)
+    warte(lambda: len(kopien(platte)) == 2)
+    d.beenden()
+    vorher = {p.name: p.read_bytes() for p in platte.iterdir()}
+    s, d2, url, ordner = aufbau(vorrechnen=True, platte=platte)
+    for text in ("Was ist die Hauptstadt von Australien?", "Berechne 12 Prozent von 80 Euro und sag mir das Datum in 14 Tagen."):
+        frage(url, sitzung(url), text)
+    warte(lambda: len(kopien(platte)) == 3)
+    assert s.link_als_ziel == [] and vorher.items() <= {p.name: p.read_bytes() for p in platte.iterdir()}.items()
+    s.kann_laden = False  # der Link liegt da, das Laden misslingt: neu gerechnet und gespeichert wird trotzdem in eine eigene Datei
+    frage(url, sitzung(url), "Was ist die Hauptstadt von Kanada?")
+    assert s.ablauf[-2][0] == "save" and s.link_als_ziel == []
+
+
+def _anderer_text(monkeypatch):
+    echt = K.prompt
+    monkeypatch.setattr(K, "prompt", lambda *a, **k: "Neue Regel. " + echt(*a, **k))
+
+
+def _andere_werkzeuge(monkeypatch):
+    echt = K.native_tools
+    monkeypatch.setattr(K, "native_tools", lambda *a, **k: [{**t, "function": {**t["function"], "description": "anders"}} for t in echt(*a, **k)])
+
+
+@pytest.mark.parametrize("was, aendere", [
+    ("datum", lambda m: m.setattr(D, "heute", lambda: DIENSTAG + dt.timedelta(days=30))),
+    ("systemtext", _anderer_text),
+    ("werkzeuge", _andere_werkzeuge),
+    ("modell", {"modell": "b" * 64}),
+    ("server", {"server": "version: 1.0 (build 13066, commit abc1235)"}),
+    ("kontext", {"kontext": 8192}),
+    ("kv", {"kv": "q8_0"}),
+])
+def test_weicht_eine_bindung_ab_wird_neu_gerechnet_und_die_alte_kopie_geloescht(aufbau, platte, monkeypatch, was, aendere):
+    _, d, _, _ = aufbau(vorrechnen=True, platte=platte)
+    warte(lambda: len(kopien(platte)) == 2)
+    d.beenden()
+    alt = {p.name for p in platte.iterdir()}
+    if callable(aendere):
+        aendere(monkeypatch)
+    s, _, url, _ = aufbau(vorrechnen=True, platte=platte, stand={**STAND, **(aendere if isinstance(aendere, dict) else {})})
+    warte(lambda: len(kopien(platte)) == 2 and alt.isdisjoint(p.name for p in platte.iterdir()))
+    assert len(gerechnet(s)) == 2, was
+    assert s.ablauf[0][0] == "erase" and s.ablauf[1][0] == "frage", "vor der ersten Rechnung wurde nichts geladen"
+
+
+@pytest.mark.parametrize("schaden", ["inhalt", "abgeschnitten", "ohne_beleg", "beleg_kaputt", "beleg_eines_anderen_modells"])
+def test_eine_beschaedigte_oder_abgeschnittene_kopie_wird_nie_geladen(aufbau, platte, schaden):
+    s, d, _, _ = aufbau(vorrechnen=True, platte=platte)
+    warte(lambda: len(kopien(platte)) == 2)
+    d.beenden()
+    for p in kopien(platte):
+        beleg, roh = p.with_suffix(".json"), p.read_bytes()
+        if schaden == "inhalt":
+            p.write_bytes(roh[:-1] + bytes([roh[-1] ^ 1]))
+        elif schaden == "abgeschnitten":
+            p.write_bytes(roh[: len(roh) // 2])
+        elif schaden == "ohne_beleg":
+            beleg.unlink()
+        elif schaden == "beleg_kaputt":
+            beleg.write_text("{")
+        else:
+            beleg.write_text(json.dumps({**json.loads(beleg.read_text()), "modell": "c" * 64}))
+    s2, _, url, _ = aufbau(platte=platte)
+    frage(url, sitzung(url), "Was ist die Hauptstadt von Australien?")
+    assert [x[0] for x in s2.ablauf] == ["erase", "frage", "save", "frage"], "neu gerechnet, nicht geladen"
+
+
+def test_ein_abbruch_mitten_im_schreiben_hinterlaesst_nichts_brauchbares(aufbau, platte, monkeypatch, capsys):
+    echt = os.replace
+
+    def bricht_ab(a, b):
+        if str(b).endswith(".json"):
+            raise OSError(5, "Eingabe-/Ausgabefehler")
+        echt(a, b)
+
+    monkeypatch.setattr(D.vorspann.os, "replace", bricht_ab)
+    s, d, url, ordner = aufbau(vorrechnen=True, platte=platte)
+    warte(lambda: "ohne weitere Kopien" in capsys.readouterr().err)
+    frage(url, sitzung(url), "Was ist die Hauptstadt von Australien?")
+    assert s.fragen()[-1][3] is True and list(ordner.glob("*.bin")), "der Dienst läuft aus dem Arbeitsspeicher weiter"
+    d.beenden()
+    assert kopien(platte) == [] and not list(platte.glob("*.teil"))
+    rest = next(platte.glob("*.bin"))  # umbenannt, aber ohne Beleg; dazu der Rest eines Stromausfalls
+    rest.with_name(rest.name + ".teil").write_bytes(b"halb")
+    monkeypatch.setattr(D.vorspann.os, "replace", echt)
+    s2, _, _, _ = aufbau(vorrechnen=True, platte=platte)
+    warte(lambda: len(kopien(platte)) == 2)
+    assert len(gerechnet(s2)) == 2 and not list(platte.glob("*.teil"))
+
+
+def test_volle_platte_der_dienst_laeuft_ohne_kopie_weiter(aufbau, platte, monkeypatch, capsys):
+    monkeypatch.setattr(D.vorspann, "RESERVE", 1024**3)
+    monkeypatch.setattr(D.vorspann.shutil, "disk_usage", lambda p: type("U", (), {"free": 1024**3})())
+    s, _, url, ordner = aufbau(vorrechnen=True, platte=platte)
+    warte(lambda: "zu wenig freier Platz" in capsys.readouterr().err)
+    frage(url, sitzung(url), "Was ist die Hauptstadt von Australien?")
+    time.sleep(1.5)
+    assert list(platte.iterdir()) == [] and len(list(ordner.glob("*.bin"))) == 1 and s.fragen()[-1][3] is True and len(gerechnet(s)) == 1, "nichts für morgen, kein zweiter Versuch"
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root darf überall schreiben")
+def test_schreibgeschuetzter_ordner_der_dienst_laeuft_ohne_kopie_weiter(aufbau, platte, capsys):
+    platte.mkdir(mode=0o700)
+    platte.chmod(0o500)
+    try:
+        s, _, url, ordner = aufbau(vorrechnen=True, platte=platte)
+        warte(lambda: "nicht beschreibbar" in capsys.readouterr().err)
+        frage(url, sitzung(url), "Was ist die Hauptstadt von Australien?")
+        assert s.fragen()[-1][3] is True and list(platte.iterdir()) == []
+    finally:
+        platte.chmod(0o700)
+
+
+def test_der_slot_ordner_und_unvollstaendige_angaben_werden_abgelehnt(aufbau, platte, tmp_path, capsys):
+    slots = tmp_path / "slots"
+    slots.mkdir()
+    (tmp_path / "umweg").symlink_to(slots)
+    for ordner in (slots, slots / "vorspann", tmp_path / "umweg" / "vorspann", tmp_path):
+        _, d, _, _ = aufbau(platte=ordner)
+        assert d.broker.vorspann.platte is None and "Slot-Ordner" in capsys.readouterr().err
+    for fehlt in STAND:
+        _, d, _, _ = aufbau(platte=platte, stand={k: v for k, v in STAND.items() if k != fehlt})
+        assert d.broker.vorspann.platte is None and "fehlen" in capsys.readouterr().err and not platte.exists()
+
+
+def test_aufgeraeumt_wird_nur_was_nachweislich_vom_vorspann_stammt(aufbau, platte):
+    platte.mkdir()
+    fremd = ["notizen.txt", "vorspann-privat.bin", "vorspann-0123456789abcdef-0123456789abcdef.bin", "xvorspann-" + "-".join(["0" * 16] * 3) + ".bin"]
+    eigen = ["vorspann-" + "-".join(["0" * 16] * 3) + e for e in (".bin", ".json", ".bin.teil")]
+    for n in fremd + eigen:
+        (platte / n).write_text("x")
+    aufbau(vorrechnen=True, platte=platte)
+    warte(lambda: len(kopien(platte)) == 2)
+    namen = {p.name for p in platte.iterdir()}
+    assert set(fremd) <= namen and namen.isdisjoint(eigen)
+
+
+def test_auch_auf_der_platte_bleiben_je_tag_hoechstens_so_viele_wie_im_dienst(aufbau, platte, monkeypatch):
+    monkeypatch.setattr(D.vorspann, "MAX_DATEIEN", 1)
+    _, d, url, ordner = aufbau(vorrechnen=True, platte=platte)
+    warte(lambda: len(kopien(platte)) == 2)
+    frage(url, sitzung(url), "Berechne 12 Prozent von 80 Euro und sag mir das Datum in 14 Tagen.")  # eine seltenere Fassung verdrängt die häufige, auch auf der Platte
+    warte(lambda: len(kopien(platte)) == 2 and len(list(ordner.glob("*.platte"))) == 1)
+    d.beenden()
+    s, _, _, ordner = aufbau(vorrechnen=True, platte=platte)
+    warte(lambda: len(list(ordner.glob("*.platte"))) == 1)
+    time.sleep(1.5)
+    assert len(kopien(platte)) == 2 and s.fragen() == [], "nach dem Neustart gilt dieselbe Auswahl, ohne Rechnung"
+
+
+def test_am_naechsten_morgen_ist_der_vorspann_schon_da(aufbau, platte, monkeypatch):
+    s, d, _, _ = aufbau(vorrechnen=True, platte=platte)
+    warte(lambda: len(kopien(platte)) == 2)
+    morgen = gerechnet(s)[1]
+    assert "Mittwoch, 16.12.2026" in morgen[6] and "Dienstag, 15.12.2026" in morgen[5], "gerechnet wird ab der heutigen Fassung: der Modellserver liest nur den Schluss neu"
+    d.beenden()
+    monkeypatch.setattr(D, "heute", lambda: DIENSTAG + dt.timedelta(days=1))
+    s2, _, url, _ = aufbau(vorrechnen=True, platte=platte)
+    frage(url, sitzung(url), "Was ist die Hauptstadt von Australien?")
+    assert [f[3] for f in s2.fragen() if f[2] != "Hallo"] == [True]
+    warte(lambda: gerechnet(s2) and len(kopien(platte)) == 2)  # die Kopie von gestern ist weg, die für übermorgen da
+    assert all("Donnerstag, 17.12.2026" in f[6] for f in gerechnet(s2)), "für heute wurde nichts gerechnet"
+
+
+def test_laeuft_der_dienst_ueber_mitternacht_gilt_ohne_frage_der_neue_tag(aufbau, platte, monkeypatch):
+    s, _, _, ordner = aufbau(vorrechnen=True, platte=platte)
+    warte(lambda: len(kopien(platte)) == 2)
+    alt = {p.name for p in ordner.iterdir()}
+    n = len(gerechnet(s))
+    monkeypatch.setattr(D, "heute", lambda: DIENSTAG + dt.timedelta(days=1))
+    warte(lambda: (neu := {p.name for p in ordner.glob("*.platte")}) and neu.isdisjoint(alt))
+    warte(lambda: len(gerechnet(s)) == n + 1)
+    assert "Donnerstag, 17.12.2026" in gerechnet(s)[-1][6], "der neue Tag kam von der Platte, gerechnet wird nur der nächste"
+
+
+def test_am_freitag_entstehen_auch_montag_und_samstag(aufbau, platte, monkeypatch):
+    v = D.vorspann.kommende_tage
+    assert v(FREITAG) == [dt.date(2026, 12, 21), dt.date(2026, 12, 19)] and v(dt.date(2026, 12, 19)) == [dt.date(2026, 12, 21), dt.date(2026, 12, 20)]
+    assert v(dt.date(2026, 12, 20)) == [dt.date(2026, 12, 21)] and v(DIENSTAG) == [dt.date(2026, 12, 16)]
+    monkeypatch.setattr(D, "heute", lambda: FREITAG)
+    s, _, _, _ = aufbau(vorrechnen=True, platte=platte)
+    warte(lambda: len(kopien(platte)) == 3)
+    assert [re.search(r"Heute ist (\w+)", f[6]).group(1) for f in gerechnet(s)] == ["Freitag", "Montag", "Samstag"]
+
+
+def test_eine_echte_frage_geht_auch_dem_vorrechnen_fuer_morgen_vor(aufbau, platte):
+    s, _, url, _ = aufbau(vorrechnen=True, platte=platte, langsam_s=0.8)
+    warte(lambda: len(gerechnet(s)) == 2)  # die zweite Rechnung gilt schon morgen
+    t0 = time.monotonic()
+    frage(url, sitzung(url), "Schreib mir einen freundlichen Gruß.")
+    assert time.monotonic() - t0 < 2.5
+    warte(lambda: len(kopien(platte)) >= 2)
+
+
+def test_im_systemtext_haengt_nur_das_datum_am_tag(aufbau):
+    _, d, _, _ = aufbau()
+    for tag in (DIENSTAG + dt.timedelta(days=1), FREITAG, dt.date(2027, 1, 1), dt.date(2028, 2, 29)):
+        for (a, wa), (b, wb) in zip(d._neutraler_anfang(DIENSTAG), d._neutraler_anfang(tag)):
+            assert a.endswith("Heute ist Dienstag, 15.12.2026.") and b.endswith(tag.strftime("%d.%m.%Y.")) and wa == wb
+            assert a.rpartition("Heute ist ")[0] == b.rpartition("Heute ist ")[0]
