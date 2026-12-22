@@ -1,11 +1,14 @@
 """tools/hf_fetch_pinned.download_file: a connection that breaks in the middle of the body continues from the bytes on the disk, a server without Range starts again, attempts are bounded."""
 
 import http.client
+import sys
 import urllib.error
+from pathlib import Path
 
 import pytest
 
-import hf_fetch_pinned as H
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import hf_fetch_pinned as H  # noqa: E402
 
 
 class Resp:
