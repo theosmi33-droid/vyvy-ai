@@ -31,12 +31,12 @@ on:
       dateihilfe:
         description: "Nur für dateifragen: was das Modell über die Dateien erfährt, nacheinander auf derselben Maschine"
         type: choice
-        default: "aus namen karte"
-        options: ["aus namen karte", "aus karte", "karte"]
+        default: "lesen"
+        options: ["lesen", "aus lesen", "aus namen karte lesen"]
       kontext:
-        description: "Nur für dateifragen: Token je Modellplatz (Produkt: 4096)"
+        description: "Nur für dateifragen: Token je Modellplatz (Produkt: 8192, core/live_start.json)"
         type: choice
-        default: "4096"
+        default: "8192"
         options: ["4096", "6144", "8192"]
 
 permissions:

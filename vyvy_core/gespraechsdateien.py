@@ -3,7 +3,9 @@
 Grund (Live-Vergleich 22.12.2026): Der Dienst bot dem Modell das Werkzeug `buerodatei` an, sagte ihm aber nie, welche Dateien da sind. „Wie viel müssen wir laut der Rechnung bezahlen?“ bekam die Antwort, es gebe
 keine Rechnung, während ihre Faktenkarte darüber stand. Und zur E-Rechnung schrieb das Modell seinen Aufruf als Text („{=buerodatei(erechnung_lesen{datei: …})}“), der als Antwort in der Seite stand.
 
-Drei Teile, alle zwischen Kern und Modell; der Kern bleibt unverändert:
+Vier Teile, alle zwischen Kern und Modell; der Kern bleibt unverändert:
+  vorab              – das Programm liest die gemeinte Datei, bevor das Modell zum ersten Mal gefragt wird. Überließ man das Lesen dem Modell, übersprang es den Schritt, sobald es die Faktenkarte kannte, und
+                       erfand den Rest („Wer war bei dem Essen dabei?“ → drei erfundene Namen, Lauf 51174329258);
   namenszeile        – die Namen der Dateien hinter der Frage, in jedem Zug;
   verlaufseintrag    – was das Programm beim Hochladen gelesen hat (die Faktenkarte), als Teil des Gesprächs, in dem die Person sie auch sieht;
   aufruf_aus_text    – ein als Text geschriebener LESENDER Aufruf wird der Schritt, der gemeint war. Ein Aufruf, der etwas schreibt, wird nie erraten."""
@@ -18,7 +20,8 @@ from pathlib import Path
 from . import kern as K
 from . import verify as V
 
-STUFEN = ("karte", "namen", "aus")  # karte: Namen und was beim Hochladen gelesen wurde; namen: nur die Namen; aus: wie bis zum 22.12.2026, nur für den Vergleich (tools/live/dateifragen.py)
+STUFEN = ("lesen", "karte", "namen", "aus")  # lesen: das Programm liest vorab, dazu Namen und Karte; die übrigen nur für den Vergleich (tools/live/dateifragen.py): karte ohne Vorablesen, namen ohne Karte, aus wie bis zum 22.12.2026
+MAX_VORAB = 3  # so viele Aufrufe führt der Kern in einem Schritt aus; bei mehr Dateien ohne genannten Namen wählt das Modell
 WERKZEUG = "buerodatei"
 LESEN = {".docx": "docx_lesen", ".xlsx": "xlsx_lesen", ".pdf": "pdf_lesen", ".xml": "erechnung_lesen"}
 MAX_EINTRAG = 780  # der Kern gibt dem Modell je Nachricht des Gesprächs 800 Zeichen
@@ -58,6 +61,15 @@ def aufruf_aus_text(text: str, namen: list[str]) -> tuple[str, dict] | None:
     genannt = [n for n in sorted(zeigen, key=len, reverse=True) if n in rest]
     passend = genannt[:1] or [n for n in zeigen if LESEN.get(Path(n).suffix.lower()) == aktion.group(1)]
     return (WERKZEUG, {"auftrag": json.dumps({"aktion": aktion.group(1), "datei": passend[0]}, ensure_ascii=False)}) if len(passend) == 1 else None
+
+
+def vorab(frage: str, namen: list[str]) -> list[tuple[str, dict]]:
+    """Die Lese-Aufrufe, die das Programm dem Modell abnimmt: die in der Frage genannten Dateien, sonst alle des Gesprächs, wenn es höchstens drei sind."""
+    lesbar = {n: Path(n).suffix.lower() for n in anzeigenamen(namen) if Path(n).suffix.lower() in LESEN}
+    echt, klein = anzeigenamen(namen), frage.casefold()
+    genannt = [n for n in lesbar if echt[n].casefold() in klein or (len(Path(n).stem) > 4 and Path(echt[n]).stem.casefold() in klein)]
+    ziel = genannt or list(lesbar)
+    return [(WERKZEUG, {"auftrag": json.dumps({"aktion": LESEN[lesbar[n]], "datei": n}, ensure_ascii=False)}) for n in ziel] if len(ziel) <= MAX_VORAB else []
 
 
 def ist_aufruf(text: str) -> bool:

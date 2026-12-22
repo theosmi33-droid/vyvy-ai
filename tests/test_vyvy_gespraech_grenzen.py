@@ -105,7 +105,8 @@ def test_die_karte_bleibt_ueber_viele_fragen_im_blick_und_die_letzte_antwort_die
         nachrichten = m.bodies[-1]["messages"]
         assert sum("beim Hochladen gelesen" in str(x["content"]) for x in nachrichten) == 1, i
         if i:
-            assert f"Antwort Nummer {i - 1}" in nachrichten[-2]["content"], "vor der Frage steht die letzte Antwort, nicht die Karte"
+            vor_der_frage = [x["content"] for x in nachrichten if x["role"] == "assistant" and x["content"]][-1]
+            assert f"Antwort Nummer {i - 1}" in vor_der_frage, "vor der Frage steht die letzte Antwort, nicht die Karte"
 
 
 def test_der_neutrale_name_bleibt_nach_dem_naechsten_hochladen_gleich():

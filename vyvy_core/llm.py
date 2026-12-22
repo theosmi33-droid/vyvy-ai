@@ -111,6 +111,14 @@ class LlamaServer:
     def for_pack(cls, pack, url: str = "http://127.0.0.1:8080", timeout: int = 600) -> "LlamaServer":
         return cls(url, timeout, dict(pack.template_kwargs))
 
+    def slot_kontext(self) -> int:
+        """How many tokens fit into one slot (`GET /slots`, n_ctx); 0 when the server does not say."""
+        try:
+            with urllib.request.urlopen(self.url + "/slots", timeout=10) as r:
+                return min((int(s.get("n_ctx") or 0) for s in json.loads(r.read())), default=0)
+        except (OSError, ValueError, TypeError, AttributeError):
+            return 0
+
     def slot_ids(self) -> list[int]:
         """The slot numbers of the running server (`GET /slots`); empty when they cannot be listed."""
         try:

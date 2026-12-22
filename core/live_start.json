@@ -55,7 +55,7 @@
  },
  "slots": 2,
  "frist_s": 600,
- "kontext_je_slot": 4096,
+ "kontext_je_slot": 8192,
  "batch": 128,
  "ports": {"modell": 8080, "dienst": 8000},
  "pflicht_flags": ["--slot-save-path", "--cache-ram", "0", "--no-cache-idle-slots"],

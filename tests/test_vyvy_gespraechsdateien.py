@@ -43,6 +43,17 @@ def dienst(tmp_path):
     m.schliessen()
 
 
+@pytest.fixture()
+def ohne_vorab(tmp_path):
+    """Das Modell entscheidet selbst, ob es liest: der Weg bei mehr als drei Dateien und die Vergleichsstufe „karte“."""
+    m = Modell()
+    d, httpd, url = starte(m, tmp_path, nativ=True, dateihilfe="karte")
+    yield d, m, url
+    httpd.shutdown()
+    httpd.server_close()
+    m.schliessen()
+
+
 def hoch(url, s, name, inhalt):
     code, doc, _ = rufe(url, "/v1/hochladen", "POST", kopf={D.SITZUNG_KOPF: s, "X-Vyvy-Dateiname": urllib.parse.quote(name), "Content-Type": "application/octet-stream"}, roh=inhalt)
     assert code == 200, doc
@@ -57,8 +68,8 @@ def lesen(name, aktion="pdf_lesen"):
     return {"content": "", "tool_calls": [{"id": "1", "type": "function", "function": {"name": "buerodatei", "arguments": json.dumps({"auftrag": json.dumps({"aktion": aktion, "datei": name})})}}]}
 
 
-def test_ohne_dateinamen_in_der_frage_kennt_das_modell_die_datei_und_ihre_karte(dienst):
-    _, m, url = dienst
+def test_ohne_dateinamen_in_der_frage_kennt_das_modell_die_datei_und_ihre_karte(ohne_vorab):
+    _, m, url = ohne_vorab
     s = sitzung(url)
     hoch(url, s, "rechnung-51.pdf", RECHNUNG)
     m.skript = [lesen("rechnung-51.pdf"), {"content": "Laut Rechnung RE-2026-51 sind 357,00 Euro zu zahlen, für Regalbau (5 Stunden zu je 60,00 Euro)."}]
@@ -97,8 +108,8 @@ def test_ohne_datei_bleibt_die_anfrage_an_das_modell_wie_sie_war(dienst):
     "Der Betrag ist {=buerodatei(pdf_lesen{datei: rechnung-51.pdf})} Euro.",
     'buerodatei(auftrag={"aktion": "pdf_lesen", "datei": "rechnung.pdf"})',
 ])
-def test_ein_als_text_geschriebener_leseaufruf_wird_ausgefuehrt(dienst, text):
-    _, m, url = dienst
+def test_ein_als_text_geschriebener_leseaufruf_wird_ausgefuehrt(ohne_vorab, text):
+    _, m, url = ohne_vorab
     s = sitzung(url)
     hoch(url, s, "rechnung-51.pdf", RECHNUNG)
     m.skript = [{"content": text}, {"content": "Der Gesamtbetrag ist 357,00 Euro."}]
@@ -209,4 +220,62 @@ def test_steht_der_steuersatz_auf_der_karte_verlangt_der_kern_nicht_mehr_alle_la
     finally:
         httpd.shutdown()
         httpd.server_close()
+        m.schliessen()
+
+
+# ---------------------------------------------------------------- Vorablesen
+def test_das_programm_liest_die_datei_bevor_das_modell_gefragt_wird(dienst):
+    """Lauf 51174329258: Mit der Karte allein übersprang das 9B das Lesen und erfand drei Gäste eines Essens."""
+    _, m, url = dienst
+    s = sitzung(url)
+    hoch(url, s, "rechnung-51.pdf", RECHNUNG)
+    m.skript = [{"content": "Regalbau, 5 Stunden zu je 60,00 Euro."}]
+    code, doc = frage(url, s, "Wofür ist die Rechnung?")
+    assert code == 200 and doc["text"].startswith("Regalbau") and "Allgemeinwissen" not in doc["text"] and len(m.bodies) == 1, "ein Modellschritt statt zwei"
+    rollen = [x["role"] for x in m.bodies[0]["messages"]]
+    assert "tool" in rollen and "Regalbau" in next(x["content"] for x in m.bodies[0]["messages"] if x["role"] == "tool")
+
+
+def test_was_nicht_in_der_datei_steht_geht_nicht_als_antwort_durch(dienst):
+    _, m, url = dienst
+    s = sitzung(url)
+    hoch(url, s, "rechnung-51.pdf", RECHNUNG)
+    m.skript = [{"content": "Die Rechnung lautet über 999,00 Euro."}] * 6
+    code, doc = frage(url, s, "Wie hoch ist der Betrag?")
+    assert "999" not in str(doc), (code, doc)
+
+
+@pytest.mark.parametrize("text, namen, soll", [
+    ("Was müssen wir zahlen?", ["a.pdf"], ["a.pdf"]), ("Was ist günstiger?", ["a.pdf", "b.xlsx", "c.xml"], ["a.pdf", "b.xlsx", "c.xml"]), ("Was steht in B.XLSX?", ["a.pdf", "b.xlsx"], ["b.xlsx"]),
+    ("Fass angebot-77 zusammen", ["angebot-77.pdf", "rechnung-1.pdf"], ["angebot-77.pdf"]), ("Was müssen wir zahlen?", ["a.pdf", "b.pdf", "c.pdf", "d.pdf"], []), ("Was steht in c.pdf?", ["a.pdf", "b.pdf", "c.pdf", "d.pdf"], ["c.pdf"]), ("Hallo", [], [])])
+def test_welche_dateien_vorab_gelesen_werden(text, namen, soll):
+    assert [json.loads(a["auftrag"])["datei"] for _, a in GD.vorab(text, namen)] == soll
+
+
+def test_mehrere_lange_dateien_teilen_sich_den_platz_und_die_kuerzung_steht_unter_der_antwort(dienst):
+    import docx
+
+    d, m, url = dienst
+    s = sitzung(url)
+    for n in ("alt.docx", "neu.docx"):
+        doc, b = docx.Document(), io.BytesIO()
+        for i in range(60):
+            doc.add_paragraph(f"{n} Absatz {i}: Die Wartung umfasst alle Geräte im Haus und erfolgt jedes Quartal.")
+        doc.save(b)
+        hoch(url, s, n, b.getvalue())
+    m.skript = [{"content": "Beide Fassungen nennen die Wartung jedes Quartal."}]
+    code, doc = frage(url, s, "Was unterscheidet die beiden Fassungen?")
+    gelesen = [x["content"] for x in m.bodies[0]["messages"] if x["role"] == "tool"]
+    assert code == 200 and len(gelesen) == 2 and sum(map(len, gelesen)) < d.lesemenge + 800 and any("Gelesen wurde jeweils der Anfang" in h for h in doc["hinweise"])
+
+
+def test_die_lesemenge_richtet_sich_nach_dem_platz_am_modellserver(tmp_path, monkeypatch):
+    from vyvy_core.llm import LlamaServer
+
+    m = Modell()
+    try:
+        for kontext, soll in ((0, 4500), (4096, 5088), (8192, 12000)):
+            monkeypatch.setattr(LlamaServer, "slot_kontext", lambda self, k=kontext: k)
+            assert D.Dienst(LlamaServer(m.url, timeout=20), tmp_path / str(kontext)).lesemenge == soll
+    finally:
         m.schliessen()

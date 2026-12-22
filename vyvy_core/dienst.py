@@ -59,7 +59,7 @@ from . import gespraechsdateien as GD
 from .auth import Identity, Ledger, Policy
 from .cloud_sessions import SessionRegistry
 from .data import NichtVerbundeneDaten
-from .llm import Abgebrochen, EingabeZuLang, LlamaServer
+from .llm import Abgebrochen, Completion, EingabeZuLang, LlamaServer
 from .router import Answer, Assistant
 from .slot_broker import Overloaded, SlotBroker, SlotChat, flags_missing, owner_key
 
@@ -71,6 +71,7 @@ MAX_FRAGE = 4000
 SPEICHER_MAX = 120 * 1024 * 1024  # all office files of all conversations together: the volatile memory of the container (/run/vyvy, 256 MB in service-check.yml) also holds logs and data
 SPEICHER_VOLL = "Der Speicher des Dienstes für Dateien ist voll. Bitte später noch einmal versuchen oder ein Gespräch beenden."
 MAX_AUSWAHL = 20000
+LESEN_HOECHSTENS = 12000  # Zeichen aus Dateien je Frage, zwei volle Dateien (bueroweg.MAX_TEXT); mehr kostet auf der CPU Minuten
 UNVOLLSTAENDIG = "Diese Antwort ist unvollständig, weil sie zu lang geworden ist. Bitte verlangen Sie eine kürzere Fassung oder teilen Sie die Aufgabe in mehrere Teile auf."
 BEARBEITUNG_ZU_LANG = "Die bearbeitete Fassung ist zu lang geworden und wurde deshalb verworfen. Bitte lassen Sie den Text in kürzeren Abschnitten bearbeiten."
 ZU_LANG = {  # was am meisten Platz braucht, bestimmt den Ausweg
@@ -178,8 +179,9 @@ class _MerkeUeberlast:
         self._chat, self.abbruch = chat, None
         self.neuer_zug()
 
-    def neuer_zug(self, dateien: list[str] | None = None) -> None:
+    def neuer_zug(self, dateien: list[str] | None = None, vorab: list[tuple[str, dict]] | None = None) -> None:
         self.ueberlastet = self.zu_lang = self.gekuerzt = False
+        self.vorab = vorab or []
         self.dateien, self._zeile, self._stelle = dateien or [], GD.namenszeile(dateien or []), None
 
     def complete(self, nachrichten, *a, **k):
@@ -190,6 +192,9 @@ class _MerkeUeberlast:
             if self._stelle is None:  # im ersten Schritt des Zuges steht die Frage der Person am Ende; danach kommen nur Schritte dazu
                 self._stelle = max(i for i, m in enumerate(nachrichten) if m.get("role") == "user")
             nachrichten = GD.mit_namen(nachrichten, self._stelle, self._zeile)
+        vorab, self.vorab = self.vorab, []
+        if vorab and any(w["function"]["name"] == GD.WERKZEUG for w in k.get("tools") or []):  # der erste Schritt des Zuges: Das Programm liest, das Modell antwortet aus dem Gelesenen
+            return Completion(text="", tool_calls=vorab)
         try:
             out = self._chat.complete(nachrichten, *a, **k)
         except Overloaded:
@@ -259,10 +264,11 @@ def _status_aus(m: dict) -> tuple[str, str] | None:
 class Dienst:
     def __init__(self, server: LlamaServer, daten: Path, *, mandant: str = "live", max_sitzungen: int = 50, warten_s: float = 8.0, frist_s: float = 120.0, rate_je_minute: float = 20.0,
                  stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False, verwaist_s: float = 45.0,
-                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0, dateihilfe: str = "karte") -> None:
+                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0, dateihilfe: str = "lesen") -> None:
         if dateihilfe not in GD.STUFEN:
             raise ValueError(f"Dateihilfe: {', '.join(GD.STUFEN)}")
         self.dateihilfe = dateihilfe
+        self.lesemenge = max(4500, min(LESEN_HOECHSTENS, 3 * ((server.slot_kontext() if server is not None else 0) - 2400)))  # Zeichen aus Dateien je Frage: rund drei je Token, 2.400 Token für Anweisungen, Gespräch und Antwort
         self.server, self.daten, self.mandant, self.frist_s, self.token = server, Path(daten), mandant, frist_s, token
         self.nativ = nativ  # Weg N: das Modell ruft die Werkzeuge selbst auf (Messung Version 8); ohne gilt der JSON-Schritt (Weg S)
         self.speicher_max = speicher_max
@@ -434,18 +440,23 @@ class Dienst:
 
         vorhanden: list[str] = []  # die Dateien des Gesprächs, wenn der Zug beginnt
         gelesen = []  # wie viele Zeichen das Modell in diesem Zug aus Dateien bekam
+        lesemenge = self.lesemenge
 
         def buero(auftrag: str) -> str:
             text = BW.werkzeug_aufruf(ordner, GD.auftrag_mit_dateinamen(auftrag, vorhanden))
+            anteil = max(1500, lesemenge // max(1, len(GD.vorab(frage, vorhanden)) if self.dateihilfe == "lesen" else 1))
+            if self.dateihilfe == "lesen" and len(text) > anteil:  # mehrere Dateien teilen sich den Platz im Gespräch: gekürzt mit Hinweis statt „zu lang“
+                text = text[:anteil].removesuffix(BW.GEKUERZT) + BW.GEKUERZT
+                buerodatei.merke_hinweise(ordner, ["Ihre Dateien sind zusammen zu lang für eine Frage: Gelesen wurde jeweils der Anfang. Fragen Sie nach einer einzelnen Datei, wenn etwas fehlt."])
             gelesen.append(len(text))
             return text
 
         def lauf(a: Assistant):
             vorhanden[:] = BW.liste(ordner)
-            a.dienst_chat.neuer_zug(vorhanden if self.dateihilfe != "aus" else None)
+            a.dienst_chat.neuer_zug(vorhanden if self.dateihilfe != "aus" else None, GD.vorab(frage, vorhanden) if self.dateihilfe == "lesen" else None)
             BW.hinweise_der_frage(ordner)  # Reste einer abgebrochenen Frage
             with self._lock_k:
-                karten = {n: d["karte"] for (s, n), d in self._karten.items() if s == sitzung and d["status"] == "fertig" and n in vorhanden} if self.dateihilfe == "karte" else {}
+                karten = {n: d["karte"] for (s, n), d in self._karten.items() if s == sitzung and d["status"] == "fertig" and n in vorhanden} if self.dateihilfe in ("lesen", "karte") else {}
                 neu = [n for n in karten if n not in a.dienst_karten]
                 a.dienst_karten.update(neu)
                 a.dienst_verlauf.extend([*GD.verlaufseintrag([(n, karten[n]) for n in neu], vorhanden), *self._nachtrag.pop(sitzung, [])])
@@ -895,7 +906,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--verwaist", type=float, default=45.0, help="Sekunden ohne Abfrage, nach denen ein laufender Auftrag als verwaist abgebrochen wird (die Oberfläche fragt alle 1,5 s)")
     ap.add_argument("--rate", type=float, default=20.0, help="Anfragen je Minute und Sitzung")
     ap.add_argument("--nativ", action="store_true", default=os.environ.get("VYVY_NATIV") == "1", help="Weg N: das Modell ruft Werkzeuge mit seinem eigenen Funktionsaufruf auf (der Modellserver braucht --jinja); so wurden 114/140 gemessen (Version 9)")
-    ap.add_argument("--dateihilfe", choices=GD.STUFEN, default=os.environ.get("VYVY_DATEIHILFE") or "karte", help="was das Modell ohne Werkzeug über die Dateien des Gesprächs erfährt (vyvy_core/gespraechsdateien.py); aus: nur zum Vergleich")
+    ap.add_argument("--dateihilfe", choices=GD.STUFEN, default=os.environ.get("VYVY_DATEIHILFE") or "lesen", help="was das Modell ohne Werkzeug über die Dateien des Gesprächs erfährt (vyvy_core/gespraechsdateien.py); aus: nur zum Vergleich")
     ap.add_argument("--ohne-token", action="store_true", help="auf einer Nicht-Loopback-Adresse ohne Token starten (nur hinter einem angemeldeten Zugang)")
     ap.add_argument("--server-befehl", default="", help="(nur Prüfung) die Zeile, mit der der Modellserver gestartet wurde; ohne die Pflicht-Flags startet der Dienst nicht")
     ap.add_argument("--slot-ordner", type=Path, default=os.environ.get("VYVY_SLOT_ORDNER") or None, help="der Ordner von --slot-save-path des Modellservers: damit wird der immer gleiche Vorspann einmal gerechnet und jeder Sitzung mitgegeben (vyvy_core/vorspann.py)")
