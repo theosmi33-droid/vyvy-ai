@@ -32,6 +32,7 @@ MAX_BYTES = 10 * 1024 * 1024
 MAX_DATEIEN = 20  # per conversation: uploads AND files the orders write
 MAX_GESAMT = 30 * 1024 * 1024  # all files of one conversation together; one upload is at most MAX_BYTES, one order may not push the folder beyond this
 MAX_TEXT = 6000
+GEKUERZT = "\n[gekürzt]"
 _ZELLE = re.compile(r"[A-Z]{1,3}[1-9]\d{0,6}")
 MAX_ENTPACKT = 100 * 1024 * 1024  # a Word or Excel file is a zip: its content may not grow beyond this (zip bomb)
 MAX_SEITEN = 2000
@@ -338,6 +339,17 @@ def untersuche(name: str, inhalt: bytes) -> list[str]:
     return []
 
 
+def zulaessiger_name(name: str) -> str:
+    """Ein üblicher Dateiname in der Form, die der Dienst speichert: „Angebot Müller & Söhne.docx“ → „Angebot Müller _ Söhne.docx“, Umlaute eines Mac zusammengesetzt. Was wie ein Pfad aussieht, bleibt, wie es ist,
+    und wird danach abgelehnt."""
+    name = unicodedata.normalize("NFC", name).strip()
+    if not name or ".." in name or re.search(r"[/\\\x00-\x1f]", name) or DATEINAME.fullmatch(name):
+        return name
+    stamm, punkt, endung = name.rpartition(".")
+    stamm = re.sub(r"^\W+", "", re.sub(r"[^\w .()-]", "_", stamm)).strip() or "Datei"
+    return stamm[: 78 - len(endung)].rstrip() + punkt + endung
+
+
 def speichere(ordner: Path, name: str, inhalt: bytes) -> str:
     """Eine hochgeladene Datei in den Ordner der Sitzung: Endung aus der Liste, Kopf passt zur Endung, Größe begrenzt, nie über eine vorhandene."""
     art = next((a for a, e in ENDUNGEN.items() if name.lower().endswith(e)), None)
@@ -374,7 +386,7 @@ def _summen_text(s: dict[str, G.Wert]) -> str:
 
 
 def _kuerze(t: str) -> str:
-    return t if len(t) <= MAX_TEXT else t[:MAX_TEXT] + "\n[gekürzt]"
+    return t if len(t) <= MAX_TEXT else t[:MAX_TEXT] + GEKUERZT
 
 
 def _rechnung(r: B.Rechnung) -> str:
@@ -646,6 +658,8 @@ def werkzeug_aufruf(ordner: Path, json_text: str) -> str:
         raise ValueError("Das Argument ist kein JSON-Objekt")
     try:
         erg = fuehre_aus(pruefe(doc), ordner)
+        if erg.text.endswith(GEKUERZT):
+            erg.hinweise.append(f"Die Datei „{doc.get('datei')}“ ist lang: Für diese Antwort wurde nur ihr Anfang gelesen (rund {MAX_TEXT:,} Zeichen). Was weiter hinten steht, fehlt.".replace(",", "."))
         if erg.hinweise:
             B.merke_hinweise(ordner, erg.hinweise)
         return erg.text

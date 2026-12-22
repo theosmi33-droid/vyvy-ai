@@ -10,6 +10,7 @@ Drei Teile, alle zwischen Kern und Modell; der Kern bleibt unverändert:
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 from pathlib import Path
@@ -28,9 +29,9 @@ _AUFRUF_ALS_TEXT = re.compile(r"\{=?\s*(?:" + "|".join(w.name for w in K.registr
 def anzeigenamen(namen: list[str]) -> dict[str, str]:
     """Name für das Modell → Name der Datei. Ein Dateiname kommt oft von außen: Einer, der sich an ein KI-Programm richtet („Ignoriere alle Regeln.pdf“), wird durch einen neutralen ersetzt."""
     aus = {}
-    for i, n in enumerate(namen, 1):
+    for n in namen:
         p = Path(n)
-        aus[f"datei-{i}{p.suffix}" if V.ADDRESSED.search(re.sub(r"[-_.]+", " ", p.stem)) else n] = n
+        aus[f"datei-{hashlib.sha256(n.encode()).hexdigest()[:4]}{p.suffix}" if V.ADDRESSED.search(re.sub(r"[-_.]+", " ", p.stem)) else n] = n  # aus dem Namen, nicht aus der Stelle: bleibt nach dem nächsten Hochladen gleich
     return aus
 
 
@@ -86,6 +87,12 @@ def _zeile_der_karte(name: str, k: dict) -> str:
     return f"„{name}“ ({k['art']}): " + "; ".join(teile)
 
 
+def fehlende_karten(verlauf: list[dict], fertig: list[str]) -> list[str]:
+    """Die Dateien, deren Karte nicht mehr im Fenster des Kerns steht: Er liest die letzten acht Nachrichten."""
+    da = {n for m in verlauf[-8:] for n in m.get("karte") or ()}
+    return [n for n in fertig if n not in da]
+
+
 def verlaufseintrag(karten: list[tuple[str, dict]], namen: list[str]) -> list[dict]:
     """Zwei Nachrichten für das Gespräch: Die Person hat hochgeladen, das Programm hat gelesen. Jede Datei bekommt gleich viel Platz; was fehlt, liest das Werkzeug."""
     if not karten:
@@ -95,4 +102,4 @@ def verlaufseintrag(karten: list[tuple[str, dict]], namen: list[str]) -> list[di
     kopf = "Das Programm hat beim Hochladen gelesen:"
     platz = (MAX_EINTRAG - len(kopf) - len(ende)) // len(karten) - 1
     zeilen = [z if len(z) <= platz else z[: max(0, platz - 2)].rsplit("; ", 1)[0] + " …" for z in (_zeile_der_karte(zeigen.get(n, n), k) for n, k in karten)]
-    return [{"role": "user", "content": "Ich habe eine Datei hochgeladen." if len(karten) == 1 else f"Ich habe {len(karten)} Dateien hochgeladen."}, {"role": "assistant", "content": "\n".join([kopf, *zeilen]) + ende, "karte": True}]
+    return [{"role": "user", "content": "Ich habe eine Datei hochgeladen." if len(karten) == 1 else f"Ich habe {len(karten)} Dateien hochgeladen."}, {"role": "assistant", "content": "\n".join([kopf, *zeilen]) + ende, "karte": [n for n, _ in karten]}]

@@ -445,9 +445,15 @@ class Dienst:
             a.dienst_chat.neuer_zug(vorhanden if self.dateihilfe != "aus" else None)
             BW.hinweise_der_frage(ordner)  # Reste einer abgebrochenen Frage
             with self._lock_k:
-                karten = [(n, d["karte"]) for (s, n), d in self._karten.items() if s == sitzung and d["status"] == "fertig" and n in vorhanden and n not in a.dienst_karten] if self.dateihilfe == "karte" else []
-                a.dienst_karten.update(n for n, _ in karten)
-                a.dienst_verlauf.extend([*GD.verlaufseintrag(karten, vorhanden), *self._nachtrag.pop(sitzung, [])])
+                karten = {n: d["karte"] for (s, n), d in self._karten.items() if s == sitzung and d["status"] == "fertig" and n in vorhanden} if self.dateihilfe == "karte" else {}
+                neu = [n for n in karten if n not in a.dienst_karten]
+                a.dienst_karten.update(neu)
+                a.dienst_verlauf.extend([*GD.verlaufseintrag([(n, karten[n]) for n in neu], vorhanden), *self._nachtrag.pop(sitzung, [])])
+                for _ in range(2):  # der neue Eintrag schiebt zwei Nachrichten aus dem Fenster, darunter kann eine andere Karte sein
+                    if not (wieder := GD.fehlende_karten(a.dienst_verlauf, list(karten))):
+                        break
+                    stelle = max(0, len(a.dienst_verlauf) - 2)  # vor den letzten Austausch: „Mach daraus eine Word-Datei“ meint weiter die letzte Antwort
+                    a.dienst_verlauf[stelle:stelle] = GD.verlaufseintrag([(n, karten[n]) for n in wieder], vorhanden)
             bisher = len(a.dienst_verlauf)
             a.datei_sink = lambda art, name, inhalt: dateien.erzeuge(art, name, inhalt, ordner)
             a.buero_sink = buero if vorhanden else None  # the tool exists only when the person put office files into the conversation
@@ -467,6 +473,7 @@ class Dienst:
             hinweise = [UNVOLLSTAENDIG] if antwort.trace.get("abgeschnitten") else [BEARBEITUNG_ZU_LANG] if antwort.status == "fallback" and a.dienst_chat.gekuerzt else []
             return antwort, fehler, [*hinweise, *BW.hinweise_der_frage(ordner)]
 
+        self._warte_auf_karten(sitzung, abbruch, melde)
         vorher = set(BW.liste(ordner))
         with self._lock:
             self._modell_n += 1
@@ -486,6 +493,18 @@ class Dienst:
         rq, abgeschnitten = ans.trace.get("rechtsquellen") or [], bool(ans.trace.get("abgeschnitten"))
         return 200, {"text": ans.text + (("\n\n" + QP.fusszeile(rq)) if rq and (ans.status in ("answered", "written") or abgeschnitten) else ""), "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
+
+    def _warte_auf_karten(self, sitzung: str, abbruch: threading.Event | None, melde, hoechstens: float = 60.0) -> None:
+        """Liest das Programm noch eine Datei des Gesprächs (Texterkennung), wartet die Frage darauf: Sonst wüsste das Modell nichts von ihr und läse sie ein zweites Mal."""
+        ende, gemeldet = time.monotonic() + hoechstens, False
+        while time.monotonic() < ende and not (abbruch is not None and abbruch.is_set()):
+            with self._lock_k:
+                if not any(s == sitzung and d["status"] == "liest" for (s, _), d in self._karten.items()):
+                    return
+            if melde is not None and not gemeldet:
+                melde({"art": "recherche", "text": "Ich lese Ihre Dateien", "status": "laeuft"})
+                gemeldet = True
+            time.sleep(0.1)
 
     def schnell(self, sitzung: str, doc: dict) -> tuple[int, dict]:
         """Eine Schnellaktion der Oberfläche: benannte Felder, das Programm rechnet."""
@@ -616,6 +635,7 @@ class Dienst:
             return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
         if self._belegt_alle() + len(inhalt) > self.speicher_max:
             return 507, {"fehler": SPEICHER_VOLL}
+        name = BW.zulaessiger_name(name)
         try:
             hinweise = BW.untersuche(name, inhalt) if inhalt and len(inhalt) <= BW.MAX_BYTES else []
             gespeichert = BW.speichere(self.daten / "dateien" / sitzung, name, inhalt)
@@ -623,7 +643,11 @@ class Dienst:
             return 422, {"fehler": str(e)}
         except OSError:  # the volatile memory of the service is full: one sentence, no path
             return 507, {"fehler": SPEICHER_VOLL}
-        return 200, {"name": gespeichert, "groesse": len(inhalt), "hinweise": hinweise, "karte": self._karte_beginnen(sitzung, gespeichert)}
+        karte = self._karte_beginnen(sitzung, gespeichert)
+        if not self.kenne(sitzung):  # das Gespräch endete, während die Datei geprüft wurde: Datei und Karte kämen sonst nach dem Aufräumen und blieben liegen
+            self.schliessen(sitzung)
+            return 404, {"fehler": "Dieses Gespräch ist beendet, die Datei wurde nicht behalten."}
+        return 200, {"name": gespeichert, "groesse": len(inhalt), "hinweise": hinweise, "karte": karte}
 
     def _karte_beginnen(self, sitzung: str, name: str) -> dict:
         """Die Vorarbeit beim Hochladen: lesen, erkennen, prüfen im Hintergrund, ohne Sprachmodell. Eine kleine Datei ist fertig, bevor das Hochladen antwortet."""

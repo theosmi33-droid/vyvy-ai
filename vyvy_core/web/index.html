@@ -393,17 +393,33 @@ document.getElementById("abgleichformular").addEventListener("submit", async (ev
     if (amKnopf && [document.body, knopf].includes(document.activeElement)) (weiter || knopf).focus({ preventScroll: true });  // der gesperrte Knopf hat den Fokus verloren
   }
 });
+let rechnet = false, laedt = 0;
+function sperre() { senden.disabled = rechnet || laedt > 0; }
+function abgelaufen() {  // nach 30 Minuten ohne Eingabe endet das Gespräch auf dem Dienst; nichts davon geht still in ein neues über
+  sitzung = ""; sessionStorage.removeItem("vyvy_sitzung");
+  const liste = document.getElementById("dateiliste"), hatte = liste.children.length > 0;
+  liste.replaceChildren(); abgleichliste([]);
+  return hatte;
+}
+const ABGELAUFEN = "Das Gespräch war lange unbenutzt und ist beendet, ";
 document.getElementById("datei").addEventListener("change", async (ev) => {
   const dateien = Array.from(ev.target.files);
   if (!dateien.length) return;
+  laedt += 1; sperre(); status.textContent = "Ich lade " + (dateien.length === 1 ? "die Datei" : dateien.length + " Dateien") + " …";
   try {
     if (!sitzung) await neueSitzung();
-    let angenommen = 0;
+    let angenommen = 0, meine = sitzung;
     for (const f of dateien) {
+      if (sitzung !== meine) return;  // „Neues Gespräch“: der Rest gehört nicht dorthin
       const hoch = () => fetch("/v1/hochladen", { method: "POST", headers: kopf({ "Content-Type": "application/octet-stream", "X-Vyvy-Dateiname": encodeURIComponent(f.name) }), body: f });
       let r = await hoch();
-      if (r.status === 404) { await neueSitzung(); r = await hoch(); }
+      if (sitzung !== meine) return;
+      if (r.status === 404) {
+        if (abgelaufen()) eintrag("hinweis", ABGELAUFEN + "die früheren Dateien sind gelöscht. Ein neues Gespräch hat begonnen.");
+        await neueSitzung(); meine = sitzung; r = await hoch();
+      }
       const d = await r.json().catch(() => ({}));
+      if (sitzung !== meine) return;
       if (!r.ok) { eintrag("fehler", "„" + f.name + "“: " + (d.fehler || "Die Datei wurde nicht angenommen.")); continue; }
       angenommen += 1;
       for (const h of d.hinweise || []) eintrag("hinweis", "„" + f.name + "“: " + h);
@@ -413,15 +429,20 @@ document.getElementById("datei").addEventListener("change", async (ev) => {
     const da = document.getElementById("dateiliste").children.length;
     status.textContent = angenommen === 0 ? "" : da === 1 ? "Eine Datei ist im Gespräch." : da + " Dateien sind im Gespräch.";
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und die Dateien noch einmal hochladen."); }
-  ev.target.value = "";
+  finally { laedt -= 1; sperre(); if (status.textContent.startsWith("Ich lade ")) status.textContent = ""; ev.target.value = ""; }
 });
 const abbrechen = document.getElementById("abbrechen"), dauer = document.getElementById("dauer");
+let gesendet = {};  // was in den Feldern stand, als die laufende Frage abging
 let epoche = 0;  // „Neues Gespräch“ beendet jede noch wartende Schleife dieser Seite
-function laeuft(an) { senden.disabled = an; abbrechen.hidden = !an; abbrechen.disabled = false; if (!an) { dauer.textContent = ""; } }
+function laeuft(an) { rechnet = an; sperre(); abbrechen.hidden = !an; abbrechen.disabled = false; if (!an) { dauer.textContent = ""; } }
 async function auftragStarten(frage, auswahl) {
   const los = () => fetch("/v1/auftrag", { method: "POST", headers: kopf(), body: JSON.stringify({ frage, auswahl }) });
   let r = await los();
-  if (r.status === 404) { await neueSitzung(); r = await los(); }
+  if (r.status === 404) {
+    if (abgelaufen()) throw satz(ABGELAUFEN + "Ihre Dateien sind gelöscht. Bitte laden Sie sie noch einmal hoch und senden Sie die Frage dann erneut.");
+    if (verlauf.querySelectorAll("li.frage").length > 1) eintrag("hinweis", ABGELAUFEN + "Vyvy kennt die früheren Nachrichten nicht mehr.");
+    await neueSitzung(); r = await los();
+  }
   const d = await r.json().catch(() => null);
   if (d === null) throw satz("Die Antwort ist nicht angekommen: die Verbindung wurde unterbrochen, bevor der Dienst den Auftrag angenommen hat. Bitte noch einmal senden.");
   if (!r.ok) throw satz(d.fehler || "Der Dienst hat nicht geantwortet.");
@@ -460,7 +481,8 @@ async function verarbeiten(kennung) {
       for (const f of e.dateien || []) { const a = document.createElement("a"); a.className = "datei"; a.href = "#"; a.textContent = f.name; li.appendChild(document.createElement("br")); li.appendChild(a); datei(f.name, a); }
       hervorheben(li, e.text);
       kopierknopf(li, ohneZeichen(e.text).replace(/\*\*([^*\n]+)\*\*/g, "$1"));
-      document.getElementById("frage").value = ""; document.getElementById("auswahl").value = "";
+      for (const [id, text] of Object.entries(gesendet)) { const feld = document.getElementById(id); if (feld.value === text) feld.value = ""; }  // was inzwischen getippt wurde, bleibt
+      gesendet = {};
       await dateiliste();
     }
   } catch (e) { if (mein === epoche) eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); }
@@ -471,7 +493,8 @@ async function frageSenden(ev) {
   const frage = document.getElementById("frage").value.trim();
   if (!frage) return;
   laeuft(true); status.textContent = "Ich schicke die Aufgabe ab …";
-  const auswahl = document.getElementById("auswahl").value, kurz = auswahl.trim().replace(/\s+/g, " ");
+  gesendet = { frage: document.getElementById("frage").value, auswahl: document.getElementById("auswahl").value };
+  const auswahl = gesendet.auswahl, kurz = auswahl.trim().replace(/\s+/g, " ");
   eintrag("frage", frage + (kurz ? "\n„" + (kurz.length > 200 ? kurz.slice(0, 200) + " …" : kurz) + "“" : ""));
   try {
     if (!sitzung) await neueSitzung();
