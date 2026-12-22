@@ -11,6 +11,7 @@ import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 
 import pytest
 
@@ -120,7 +121,7 @@ def test_die_seite_ist_deutsch_ohne_fremde_adressen_und_ohne_pillenknoepfe(diens
     code, html, kopf = rufe(url, "/")
     text = html.decode()
     assert code == 200 and 'lang="de"' in text and re.findall(r"https?://[^\s\"<]+", text) == [D.QUELLE], "die einzige fremde Adresse ist der Quellcode-Link, geladen wird nichts von außen"
-    assert not re.search(r"<(?:script|link|img|iframe)[^>]+(?:src|href)=", text) and "999px" not in text and "rounded-full" not in text and "linear-gradient" not in text
+    assert not re.search(r"<(?:script|link|img|iframe)[^>]+(?:src|href)=(?!.data:,.>)", text) and "999px" not in text and "rounded-full" not in text and "linear-gradient" not in text
     assert "default-src 'self'" in kopf["Content-Security-Policy"] and kopf["Cache-Control"] == "no-store"
 
 
@@ -335,3 +336,15 @@ def test_der_abgleich_vergleicht_dateien_der_eigenen_sitzung_ohne_modell(modell,
         httpd.server_close()
     protokoll = capfd.readouterr().err
     assert "POST /v1/abgleich 200" in protokoll and "KANARI" not in protokoll and "1.309" not in protokoll
+
+
+def test_der_status_siezt_wie_die_seite():
+    """Der eingefrorene Kern meldet „deine Anfrage“, die Seite spricht die Person mit Sie an."""
+    quelle = Path(D.__file__).read_text(encoding="utf-8")
+    assert D._status_aus({"art": "denken", "text": "Ich erfasse deine Anfrage"}) == ("denkt", "Ich erfasse Ihre Anfrage") and D._status_aus({"art": "recherche"})[1] == "Ich lese Ihre Dateien"
+    assert not re.search(r'"[^"\n]*\b(?:dein\w*|dir|dich|du|Du)\b[^"\n]*"', re.sub(r'"""[\s\S]*?"""|deine Anfrage", "Ihre Anfrage', "", quelle))
+
+
+def test_die_seite_laedt_kein_symbol_nach_und_zeigt_hervorhebungen_ohne_sternchen():
+    seite = D.SEITE.read_text(encoding="utf-8")
+    assert '<link rel="icon" href="data:' in seite and "function hervorheben(" in seite and "innerHTML" not in seite

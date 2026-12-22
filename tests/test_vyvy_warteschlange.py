@@ -121,7 +121,7 @@ def test_wer_wartet_sieht_seine_stelle_und_kommt_der_reihe_nach_dran(box):
         time.sleep(0.25)
     stand = [abfragen(url, s, k)[1] for s, k in fragen]
     assert [x["status"] for x in stand[1:]] == ["wartet", "wartet"], stand
-    assert "als Nächstes" in stand[1]["text"] and "1 Frage" in stand[2]["text"], stand
+    assert "Sie sind als Nächstes dran" in stand[1]["text"] and "1 Frage" in stand[2]["text"], stand
     assert all(warte_auf(url, s, k)["status"] == "fertig" for s, k in fragen)
     assert [f for i, (art, _, f) in enumerate(m.ablauf) if art == "frage"] == ["a", "a", "b", "b", "c", "c"]
 

@@ -21,6 +21,7 @@ import re
 import struct
 import sys
 import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
@@ -33,10 +34,15 @@ from vyvy_core.llm import LlamaServer  # noqa: E402
 
 NAME = re.compile(r"vorspann-([0-9a-f]{16})-([0-9a-f]{16})(-[0-9a-f]{16})?\.(?:bin|platte)")
 KOPF = 0x67677371
+VERSUCHE, PAUSE_S = 6, 5.0  # so lange darf der Dienst an einer Kopie noch schreiben (Vorrechnen für die nächsten Tage läuft nebenher)
 
 
 class Beanstandet(Exception):
     pass
+
+
+class Unfertig(Beanstandet):
+    """Könnte eine Kopie sein, die der Dienst gerade schreibt: noch einmal nachsehen."""
 
 
 def token(pfad: Path) -> list[int]:
@@ -68,6 +74,8 @@ def anfang(url: str, pack: str, nativ: bool, daten: Path):
 
 def pruefe(pfad: Path, url: str, neutral, kwargs: dict) -> str:
     """Ein Satz über die geprüfte Datei; Beanstandet mit dem Grund, nie mit Inhalten."""
+    if pfad.name.endswith(".teil"):
+        raise Unfertig("unfertige Kopie")
     m = NAME.fullmatch(pfad.name)
     if m is None:
         raise Beanstandet("der Name gehört nicht zu einem Vorspann")
@@ -78,7 +86,7 @@ def pruefe(pfad: Path, url: str, neutral, kwargs: dict) -> str:
                 if (beleg["bytes"], beleg["sha256"]) != (pfad.stat().st_size, hashlib.file_digest(f, "sha256").hexdigest()):
                     raise Beanstandet("der Beleg passt nicht zur Datei")
         except (OSError, ValueError, KeyError):
-            raise Beanstandet("der Beleg fehlt oder ist unlesbar") from None
+            raise Unfertig("der Beleg fehlt oder ist unlesbar") from None
     ids = token(pfad)
     heute = D.heute()
     treffer = [(tag, system, verzeichnis) for tag in (heute + dt.timedelta(days=n) for n in range(-1, 5)) for system, verzeichnis in neutral(tag) if vorspann._hash(system) == m[1]]
@@ -102,19 +110,32 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--pack", default="qwen3.5-9b", help="Name des Modellpakets (core/model_packs.json); beide Qwen-Pakete haben dieselbe Vorlage")
     ap.add_argument("--json-schritt", action="store_true", help="der Dienst läuft mit VYVY_NATIV=0")
     a = ap.parse_args(argv)
-    dateien = sorted(p for p in a.ordner.iterdir() if p.suffix != ".json" and p.is_file())
+    def bestand() -> list[Path]:
+        return sorted(p for p in a.ordner.iterdir() if ".json" not in p.name and p.is_file())
+
+    dateien = bestand()
     if not dateien:
         print(f"In {a.ordner} liegt keine Datei: kein Nachweis.")
         return 2
-    schlecht = 0
     with tempfile.TemporaryDirectory() as leer:
         neutral = anfang(a.server_url, a.pack, not a.json_schritt, Path(leer))
+        kwargs, gut, offen = dict(model_pack.load()[a.pack].template_kwargs), {}, {}
+        for versuch in range(VERSUCHE):
+            offen = {}
+            for p in (dateien := bestand()):
+                if p not in gut:
+                    try:
+                        gut[p] = pruefe(p, a.server_url, neutral, kwargs)
+                    except Beanstandet as e:
+                        offen[p] = e
+                    except FileNotFoundError:  # inzwischen umbenannt oder abgelöst: der nächste Blick zeigt, was daraus wurde
+                        offen[p] = Unfertig("verschwand beim Lesen")
+            if not any(isinstance(e, Unfertig) for e in offen.values()) or versuch == VERSUCHE - 1:
+                break
+            time.sleep(PAUSE_S)
         for p in dateien:
-            try:
-                print(f"{p.name}: {pruefe(p, a.server_url, neutral, dict(model_pack.load()[a.pack].template_kwargs))}")
-            except Beanstandet as e:
-                schlecht += 1
-                print(f"{p.name}: BEANSTANDET, {e}")
+            print(f"{p.name}: {gut[p]}" if p in gut else f"{p.name}: BEANSTANDET, {offen[p]}")
+        schlecht = len(offen)
     print(f"{len(dateien)} {'Datei' if len(dateien) == 1 else 'Dateien'} geprüft, {schlecht} beanstandet")
     return 1 if schlecht else 0
 

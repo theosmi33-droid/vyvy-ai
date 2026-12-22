@@ -153,7 +153,8 @@ def reste() -> dict:
     platte = Path(os.environ.get("VYVY_VORSPANN_ORDNER") or live.HOME / "vorspann")
     if platte.is_dir() and any(platte.iterdir()):
         p = subprocess.run([sys.executable, str(ROOT / "tools" / "service" / "vorspann_pruefen.py"), str(platte), "--pack", _paket()], capture_output=True, text=True)
-        r["vorspann"] = (p.stdout.strip().splitlines() or [p.stderr[-200:]])[-1]
+        zeilen = p.stdout.strip().splitlines() or [p.stderr[-200:]]
+        r["vorspann"] = " | ".join([*(z for z in zeilen[:-1] if "BEANSTANDET" in z), zeilen[-1]])
         r["vorspann_ok"] = p.returncode == 0
     return r
 
@@ -347,6 +348,7 @@ def browser(url: str, bilder: Path, innen: Innen) -> int:
         expect(antworten).to_have_count(n + 1, timeout=900_000)
         zeit("dateifrage_s", t)
         r["antwort"] = urteil(antworten.last.inner_text(), b, [])
+        r["sternchen"] = "**" in antworten.last.inner_text()
         bild("3-antwort")
         seite.fill("#frage", "Schreibe einen ausführlichen Brief über gute Ablage im Büro, mindestens zwei Seiten.")
         seite.click("#senden")
@@ -375,7 +377,7 @@ def browser(url: str, bilder: Path, innen: Innen) -> int:
 
 
 def browser_maengel(r: dict) -> list[str]:
-    soll = {"antwort": "richtig", "abgleich": "richtig", "scan_hinweis": True, "konsolenfehler": [], "fremde_adressen": [], "dateien_nach_neuem_gespraech": 0, "dateien_im_gespraech": 5}
+    soll = {"antwort": "richtig", "abgleich": "richtig", "scan_hinweis": True, "sternchen": False, "konsolenfehler": [], "fremde_adressen": [], "dateien_nach_neuem_gespraech": 0, "dateien_im_gespraech": 5}
     aus = [f"{k}: {r.get(k)!r}, erwartet {v!r}" for k, v in soll.items() if r.get(k) != v]
     aus += [f"Schnellaktion {k}: {v}" for k, v in r["schnell"].items() if v != "richtig"]
     aus += [f"Seite auf 375 Punkten Breite: {r['breite_mobil']} Punkte breit"] if r["breite_mobil"] > 375 else []

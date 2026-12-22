@@ -144,14 +144,14 @@ class _Schlange:
                         raise Overloaded(f"Kein freier Platz innerhalb von {warten_s:g} s")
                     if melde is not None and vor != gesagt:
                         gesagt = vor
-                        melde({"art": "warten", "text": "Alle Plätze sind belegt. " + (f"Vor dir {'wartet noch 1 Frage' if vor == 1 else f'warten noch {vor} Fragen'}" if vor else "Du bist als Nächstes dran")})
+                        melde({"art": "warten", "text": "Alle Plätze sind belegt. " + (f"Vor Ihnen {'wartet noch 1 Frage' if vor == 1 else f'warten noch {vor} Fragen'}" if vor else "Sie sind als Nächstes dran")})
                     self._cv.wait(min(rest, 0.2))
                 self._frei -= 1
             finally:
                 self._reihe.remove(ich)
                 self._cv.notify_all()
         if gesagt is not None:
-            melde({"art": "denken", "text": "Ich erfasse deine Anfrage"})
+            melde({"art": "denken", "text": "Ich erfasse Ihre Anfrage"})
         try:
             yield
         finally:
@@ -200,13 +200,13 @@ def _status_aus(m: dict) -> tuple[str, str] | None:
     if art == "warten":
         return "wartet", text
     if art == "denken":
-        return "denkt", text
+        return "denkt", text.replace("deine Anfrage", "Ihre Anfrage")  # der Kern duzt, die Seite siezt
     if art == "rechnen":
         return "rechnet", text
     if art == "dokumente":
         return "liest_dateien", text
     if art == "recherche":  # ohne Websuche kann so nur das Werkzeug für die Bürodateien heißen; sein Aufruf (JSON) bleibt unsichtbar
-        return "liest_dateien", "Ich lese deine Dateien"
+        return "liest_dateien", "Ich lese Ihre Dateien"
     if art == "pruefen":
         return "prueft", text
     return None
@@ -241,6 +241,7 @@ class Dienst:
         self._nachtrag: dict[str, list[dict]] = {}  # was ohne Modell beantwortet wurde und noch in den Verlauf der Sitzung gehört (die Sitzung kann gerade mit einer Frage beschäftigt sein)
         self._leser = threading.Semaphore(2)  # höchstens zwei Dateien zugleich lesen: die Texterkennung teilt sich die CPU mit dem Modell
         self._neutral: dict[dt.date, tuple] = {}
+        self._lesen_n = 0  # wie viele Dateien gerade für die Faktenkarte gelesen werden: die Texterkennung braucht dieselben Kerne wie das Vorrechnen
         self._modell_seit, self._modell_n, self._vor_abbruch = 0.0, 0, threading.Event()  # wie viele Fragen gerade das Modell brauchen und wann die letzte endete
         self._vorrechner: threading.Thread | None = None
         if slot_ordner is not None:  # der Ordner, in den der Modellserver Slot-Zustände schreibt (--slot-save-path): nur damit lässt sich der Vorspann aufheben
@@ -302,9 +303,9 @@ class Dienst:
                 offen = self._naechste_fassung()
                 st = self.broker.status()
                 platz = st["owned"] < st["slots"] or self.broker.slot_of(chat.owner) is not None  # nie den Slot eines ruhenden Gesprächs nehmen
-                if offen and platz and self._modell_n == 0 and self._uhr() - self._modell_seit > 1.0:
+                if offen and platz and self._modell_n == self._lesen_n == 0 and self._uhr() - self._modell_seit > 1.0:
                     self._vor_abbruch = threading.Event()
-                    if self._modell_n == 0:
+                    if self._modell_n == self._lesen_n == 0:
                         chat.bereite_vor(*offen, self._vor_abbruch)
                     continue
                 if not offen:
@@ -469,7 +470,7 @@ class Dienst:
 
         with self._lock_a:
             if a.status in AKTIV and not a.abbruch.is_set():
-                a.status, a.text = "denkt", "Ich erfasse deine Anfrage"
+                a.status, a.text = "denkt", "Ich erfasse Ihre Anfrage"
         try:
             code, doc = self._antworte(sitzung, frage, auswahl, abbruch=a.abbruch, melde=melde)
         except Exception:  # noqa: BLE001 - nie ein Absturz des Fadens ohne Meldung an die Person
@@ -567,6 +568,9 @@ class Dienst:
         buerodatei.merke_ordner(ordner)
         with self._lock_k:
             self._karten[(sitzung, name)] = {"status": "liest"}
+        with self._lock:
+            self._lesen_n += 1
+        self._vor_abbruch.set()
         faden = threading.Thread(target=self._karte_lesen, args=(sitzung, name, ordner / name), daemon=True)
         faden.start()
         faden.join(KARTE_WARTEN_S)
@@ -578,6 +582,9 @@ class Dienst:
                 doc = {"status": "fertig", "karte": faktenkarte.karte(pfad)}
         except Exception:  # noqa: BLE001 - die Karte ist eine Zugabe: was sich nicht lesen lässt, kostet nur sie, nie das Hochladen
             doc = {"status": "keine"}
+        finally:
+            with self._lock:
+                self._lesen_n -= 1
         with self._lock_k:
             if (sitzung, name) in self._karten:  # das Gespräch kann inzwischen beendet sein: dann entsteht keine Karte mehr
                 self._karten[(sitzung, name)] = doc

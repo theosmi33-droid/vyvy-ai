@@ -647,3 +647,22 @@ def test_ohne_platte_bleiben_hoechstens_vier_im_arbeitsspeicher_mit_platte_liege
         finally:
             d.beenden()
             s.ende()
+
+
+def test_das_vorrechnen_macht_platz_waehrend_eine_datei_gelesen_wird(aufbau, monkeypatch):
+    """Lauf 51054840366: Die Faktenkarte eines Scans brauchte 3,5 s, weil das Vorrechnen der Texterkennung die Rechenzeit nahm."""
+    s, d, url, _ = aufbau(vorrechnen=True, langsam_s=1.5)
+    while not s.fragen():
+        time.sleep(0.01)
+    liest, weiter = threading.Event(), threading.Event()
+    monkeypatch.setattr(D.faktenkarte, "karte", lambda p: (liest.set(), weiter.wait(20), {"name": p.name, "art": "PDF", "felder": [], "pruefungen": [], "hinweise": []})[2])
+    sitz = sitzung(url)
+    from tests.test_vyvy_faktenkarte import RECHNUNG, pdf
+
+    assert rufe(url, "/v1/hochladen", "POST", kopf={D.SITZUNG_KOPF: sitz, "X-Vyvy-Dateiname": "a.pdf"}, roh=pdf(*RECHNUNG))[0] == 200
+    assert liest.is_set() and d._vor_abbruch.is_set(), "die laufende Rechnung wird abgebrochen"
+    n = len(s.fragen())
+    time.sleep(2.5)
+    assert len(s.fragen()) == n, "und keine neue beginnt, solange gelesen wird"
+    weiter.set()
+    warte(lambda: len(s.fragen()) > n)

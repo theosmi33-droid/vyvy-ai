@@ -132,3 +132,29 @@ def test_die_fassungen_kommender_tage_und_links_im_slot_ordner_gelten(server, tm
 def test_ein_leerer_ordner_ist_kein_nachweis(server, tmp_path, capsys):
     (tmp_path / "c").mkdir()
     assert pruefe(server, tmp_path / "c", capsys)[0] == 2
+
+
+def test_eine_kopie_die_gerade_geschrieben_wird_ist_kein_befund_eine_liegengebliebene_schon(server, tmp_path, fassung, capsys, monkeypatch):
+    """Lauf 51054840366: Während der Prüfung legte der Dienst die Fassung für morgen ab, und die halbe Kopie wurde beanstandet."""
+    system, tools = fassung
+    gut = slot_datei(vorlage([{"content": system}, V.NEUTRALE_FRAGE], tools))
+    c = tmp_path / "c"
+    fertig = lege(c, system, tools, gut)
+    beleg = fertig.with_suffix(".json").read_text()
+    fertig.with_suffix(".json").unlink()  # der Beleg kommt zuletzt
+    halb = c / (fertig.name.replace("a" * 16, "b" * 16) + ".teil")
+    halb.write_bytes(gut[:100])
+    pausen = []
+
+    def pause(s):  # inzwischen schreibt der Dienst zu Ende
+        pausen.append(s)
+        fertig.with_suffix(".json").write_text(beleg)
+        halb.unlink(missing_ok=True)
+
+    monkeypatch.setattr(P.time, "sleep", pause)
+    rc, aus = pruefe(server, c, capsys)
+    assert rc == 0 and pausen and "1 Datei geprüft, 0 beanstandet" in aus, aus
+    halb.write_bytes(gut[:100])
+    monkeypatch.setattr(P.time, "sleep", pausen.append)
+    rc, aus = pruefe(server, c, capsys)
+    assert rc == 1 and "unfertige Kopie" in aus and "2 Dateien geprüft, 1 beanstandet" in aus, aus

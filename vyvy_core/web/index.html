@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="data:,">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vyvy – Büroassistent</title>
 <style>
@@ -243,6 +244,10 @@ function kopierknopf(li, text) {  // gibt die Zeile zurück: die Faktenkarte hä
   zeile.append(knopf, meldung); li.appendChild(zeile);
   return zeile;
 }
+const ohneZeichen = (text) => text.replace(/^([ \t]*)[*-][ \t]+/gm, "$1• ").replace(/^#{1,4}[ \t]+(.+)$/gm, "**$1**");  // das Modell schreibt Aufzählungen und Überschriften mit Sonderzeichen
+function hervorheben(li, text) {  // **so** wird fett; alles bleibt Text, nichts wird als HTML gelesen
+  li.firstChild.replaceWith(...ohneZeichen(text).split(/\*\*([^*\n]+)\*\*/).map((teil, i) => { if (i % 2 === 0) return teil; const b = document.createElement("strong"); b.textContent = teil; return b; }));
+}
 const pause = (ms) => new Promise((fertig) => setTimeout(fertig, ms));
 async function neueSitzung() {
   const r = await fetch("/v1/sitzung", { method: "POST", headers: kopf(), body: "{}" });
@@ -451,7 +456,8 @@ async function verarbeiten(kennung) {
     else {
       const e = d.ergebnis, li = eintrag("antwort", e.text, e.weg_regel === "schnellweg" ? "Vom Programm gerechnet, ohne KI" : e.sekunden + " s");
       for (const f of e.dateien || []) { const a = document.createElement("a"); a.className = "datei"; a.href = "#"; a.textContent = f.name; li.appendChild(document.createElement("br")); li.appendChild(a); datei(f.name, a); }
-      kopierknopf(li, e.text);
+      hervorheben(li, e.text);
+      kopierknopf(li, ohneZeichen(e.text).replace(/\*\*([^*\n]+)\*\*/g, "$1"));
       document.getElementById("frage").value = ""; document.getElementById("auswahl").value = "";
       await dateiliste();
     }
