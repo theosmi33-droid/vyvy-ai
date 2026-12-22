@@ -65,6 +65,7 @@ class SlotBroker:
         self._cv = threading.Condition()
         self._owner: dict[int, str | None] = {i: None for i in ids}
         self._busy: set[int] = set()
+        self._held: set[str] = set()  # owners whose question is still being worked on: their slot is idle between two model calls, but not to be taken
         self._used: dict[int, float] = {i: 0.0 for i in ids}
         self._dirty: set[int] = set(ids)  # content unknown until the first successful erase
         self.vorspann = None  # vyvy_core/vorspann.py: the program's own instructions, computed once and loaded into a slot before its first request; None: every session reads them itself
@@ -92,7 +93,7 @@ class SlotBroker:
                         resume = True
                 else:
                     free = [i for i in self._ids if i not in self._busy and self._owner[i] is None]
-                    idle = [i for i in self._ids if i not in self._busy and self._owner[i] is not None]
+                    idle = [i for i in self._ids if i not in self._busy and self._owner[i] is not None and self._owner[i] not in self._held]
                     pick = free[0] if free else (min(idle, key=lambda i: self._used[i]) if idle else None)
                     if pick is not None:
                         self._busy.add(pick)
@@ -124,6 +125,18 @@ class SlotBroker:
             with self._cv:
                 self._busy.discard(got.slot)
                 self._used[got.slot] = self._clock()
+                self._cv.notify_all()
+
+    @contextmanager
+    def hold(self, owner: str) -> Iterator[None]:
+        """While one question of this owner is worked on (several model calls, tools in between) no other session takes its slot. The caller lets at most as many questions in as there are slots."""
+        with self._cv:
+            self._held.add(owner)
+        try:
+            yield
+        finally:
+            with self._cv:
+                self._held.discard(owner)
                 self._cv.notify_all()
 
     def release(self, owner: str) -> bool:

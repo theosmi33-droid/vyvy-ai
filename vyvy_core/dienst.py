@@ -8,7 +8,7 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   GET  /health                200 mit Zahlen, 503 solange das Sprachmodell nicht antwortet (nie Inhalte, nie Sitzungsnamen)
   POST /v1/sitzung            neue Sitzung; Antwort {"sitzung": "<zufällig>"}; sie trägt Slot und Verlauf
   POST /v1/antwort            {"frage": "...", "auswahl": "..."} mit Kopf X-Vyvy-Sitzung; Antwort {"text", "status", ...} (synchron: nur für kurze Aufgaben und Programme ohne Zeitgrenze davor)
-  POST /v1/auftrag            dieselbe Frage als Auftrag: sofort 202 {"auftrag": "<Kennung>", "status": "wartet"}; höchstens ein laufender Auftrag je Sitzung (sonst 409); für Proxys mit Zeitgrenze (100 s) und lange Antworten ohne GPU
+  POST /v1/auftrag            dieselbe Frage als Auftrag: sofort 202 {"auftrag": "<Kennung>", "status": "wartet"}; höchstens ein laufender Auftrag je Sitzung (sonst 409); sind alle Modellplätze belegt, wartet er der Reihe nach (Status „wartet“ mit der Stelle); für Proxys mit Zeitgrenze (100 s) und lange Antworten ohne GPU
   GET  /v1/auftrag/<id>       Status im Klartext {"status": wartet|denkt|liest_dateien|rechnet|prueft|fertig|fehler|abgebrochen, "text", "sekunden"}; bei fertig {"ergebnis": {wie /v1/antwort}}, bei fehler {"code", "fehler"};
                               ein Endergebnis wird einmal ausgeliefert und danach vergessen. Wer länger als --verwaist Sekunden nicht abfragt (Tab geschlossen), dessen Auftrag bricht der Dienst ab
   DELETE /v1/auftrag/<id>     bricht den Auftrag ab: die Verbindung zum Modellserver wird geschlossen, der Slot ist sofort frei; Aufträge leben nur im Arbeitsspeicher und enden mit dem Gespräch
@@ -41,8 +41,9 @@ import signal
 import sys
 import threading
 import time
-from collections import OrderedDict
 import urllib.parse
+from collections import OrderedDict, deque
+from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
@@ -123,6 +124,42 @@ class Begrenzer:
             return 0.0 if erlaubt else (1.0 - fuellung) / self.rate if self.rate > 0 else 60.0
 
 
+class _Schlange:
+    """Die Modellplätze, der Reihe nach vergeben: Eine Frage behält ihren Platz, bis sie fertig ist, weitere warten und sehen ihre Stelle."""
+
+    def __init__(self, plaetze: int) -> None:
+        self._frei, self._reihe, self._cv = plaetze, deque(), threading.Condition()
+
+    @contextmanager
+    def platz(self, warten_s: float, abbruch: threading.Event | None = None, melde=None):
+        """Overloaded nach `warten_s`, Abgebrochen, sobald `abbruch` gesetzt ist; beides gibt die Stelle frei."""
+        ich, ende, gesagt = object(), time.monotonic() + warten_s, None
+        with self._cv:
+            self._reihe.append(ich)
+            try:
+                while (vor := self._reihe.index(ich)) or not self._frei:
+                    if abbruch is not None and abbruch.is_set():
+                        raise Abgebrochen("beim Warten abgebrochen")
+                    if (rest := ende - time.monotonic()) <= 0:
+                        raise Overloaded(f"Kein freier Platz innerhalb von {warten_s:g} s")
+                    if melde is not None and vor != gesagt:
+                        gesagt = vor
+                        melde({"art": "warten", "text": "Alle Plätze sind belegt. " + (f"Vor dir {'wartet noch 1 Frage' if vor == 1 else f'warten noch {vor} Fragen'}" if vor else "Du bist als Nächstes dran")})
+                    self._cv.wait(min(rest, 0.2))
+                self._frei -= 1
+            finally:
+                self._reihe.remove(ich)
+                self._cv.notify_all()
+        if gesagt is not None:
+            melde({"art": "denken", "text": "Ich erfasse deine Anfrage"})
+        try:
+            yield
+        finally:
+            with self._cv:
+                self._frei += 1
+                self._cv.notify_all()
+
+
 class _MerkeUeberlast:
     """Der Chat einer Sitzung; merkt sich, dass kein Slot frei wurde. Der Kern fängt jeden OSError (auch Overloaded) als „Modell nicht erreichbar“, der Dienst muss beides unterscheiden können."""
 
@@ -160,6 +197,8 @@ class _Auftrag:
 def _status_aus(m: dict) -> tuple[str, str] | None:
     """Der Schritt, den der Kern meldet, als Status des Auftrags in den Worten der Person."""
     art, text = m.get("art"), str(m.get("text") or "")
+    if art == "warten":
+        return "wartet", text
     if art == "denken":
         return "denkt", text
     if art == "rechnen":
@@ -176,7 +215,7 @@ def _status_aus(m: dict) -> tuple[str, str] | None:
 class Dienst:
     def __init__(self, server: LlamaServer, daten: Path, *, mandant: str = "live", max_sitzungen: int = 50, warten_s: float = 8.0, frist_s: float = 120.0, rate_je_minute: float = 20.0,
                  stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False, verwaist_s: float = 45.0,
-                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None) -> None:
+                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0) -> None:
         self.server, self.daten, self.mandant, self.frist_s, self.token = server, Path(daten), mandant, frist_s, token
         self.nativ = nativ  # Weg N: das Modell ruft die Werkzeuge selbst auf (Messung Version 8); ohne gilt der JSON-Schritt (Weg S)
         self.speicher_max = speicher_max
@@ -185,6 +224,7 @@ class Dienst:
         except ValueError as e:
             raise RuntimeError(f"Der Modellserver ist nicht bereit oder läuft ohne --slot-save-path: {e}") from None
         self.registry = SessionRegistry(self.broker, self._baue, max_sessions=max_sitzungen)
+        self.schlange, self.warten_s, self.warten_auftrag_s = _Schlange(self.broker.status()["slots"]), warten_s, warten_auftrag_s
         self.begrenzer = Begrenzer(rate_je_minute, stoss, uhr)
         self.begrenzer_buero = Begrenzer(rate_je_minute * 3, stoss * 4, uhr)  # a file order needs no model: its own, wider bucket, so a few orders do not use up the questions
         self._ids: OrderedDict[str, float] = OrderedDict()  # vom Dienst vergebene Sitzungen und ihr letzter Aufruf; was nicht hier steht, kennt der Dienst nicht
@@ -364,7 +404,8 @@ class Dienst:
             self._modell_n += 1
         self._vor_abbruch.set()
         try:
-            ans, ueberlastet = self.registry.mit_sitzung(self.mandant, sitzung, self.who, lauf)
+            with self.schlange.platz(self.warten_s if abbruch is None else self.warten_auftrag_s, abbruch, melde), self.broker.hold(owner_key(self.mandant, sitzung)):
+                ans, ueberlastet = self.registry.mit_sitzung(self.mandant, sitzung, self.who, lauf)
         except Overloaded:
             return 503, belegt
         except (OSError, TimeoutError):
@@ -755,6 +796,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--mandant", default="live")
     ap.add_argument("--max-sitzungen", type=int, default=50)
     ap.add_argument("--warten", type=float, default=8.0, help="Sekunden, die eine Anfrage auf einen freien Slot wartet, bevor „alle Plätze belegt“ kommt")
+    ap.add_argument("--warten-auftrag", type=float, default=900.0, help="Sekunden, die ein Auftrag höchstens in der Reihe auf einen freien Modellplatz wartet; die Person sieht ihre Stelle und kann abbrechen")
     ap.add_argument("--frist", type=float, default=120.0, help="Sekunden, die eine Antwort höchstens dauern darf (auf einer CPU mit kleinem Modell länger wählen)")
     ap.add_argument("--verwaist", type=float, default=45.0, help="Sekunden ohne Abfrage, nach denen ein laufender Auftrag als verwaist abgebrochen wird (die Oberfläche fragt alle 1,5 s)")
     ap.add_argument("--rate", type=float, default=20.0, help="Anfragen je Minute und Sitzung")
@@ -774,7 +816,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     server = LlamaServer.for_pack(model_pack.load()[a.pack], a.server_url, timeout=300)
     dienst = Dienst(server, a.daten, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist, slot_ordner=a.slot_ordner,
-                    vorspann_ordner=a.vorspann_ordner, vorspann_stand=a.vorspann_stand)
+                    vorspann_ordner=a.vorspann_ordner, vorspann_stand=a.vorspann_stand, warten_auftrag_s=a.warten_auftrag)
     httpd = baue(dienst, a.host, a.port)
 
     def ende(*_):
