@@ -551,7 +551,7 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
                 erlaubt_text = ""
             else:
                 lab.new_session()
-            letzte_sitzung = a.get("sitzung")
+            letzte_sitzung, gespraech = a.get("sitzung"), []
         for name, erzeuge in a.get("vorher", []):  # what the person has in the folder before asking: documents, a table, a picture
             info = lab.add_file(name, erzeuge())
             erlaubt_text += "\n" + "\n".join(lab.texts.values())
@@ -564,6 +564,7 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
             lab._testtermine = bool(a.get("termine"))
         for v in a.get("vorlauf", []):  # what the person said before the task: an earlier turn of the same conversation, not judged
             lab.ask(mode, v)
+            gespraech.append(v)
         lab.set_web(a.get("web", False) and weg in WEB_WEGE)  # K too: the core alone is the product path; without it every research scenario failed on K by construction (suite 50076006482 a10); S, the product's standard way, too (main set 50296527581: seven research tasks red by construction)
         lab.lernen = bool(a.get("lernen"))
         t0 = time.monotonic()
@@ -582,7 +583,8 @@ def run(lab, weg: str, out: Path | None = None, ids: list[str] | None = None, lo
             except Exception as e:  # noqa: BLE001 - an unreadable file is a result
                 fehler = fehler or f"Datei nicht lesbar: {type(e).__name__}: {str(e)[:80]}"
         erlaubt_text += "\n" + a["frage"]
-        pr = K.evaluate(a, {"answer": r.get("answer", ""), "status": r.get("status", ""), "dateien": r.get("dateien") or [], "datei_inhalt": gelesen}, erlaubt_text if satz in ("alltag", "alltag2") else "")
+        gespraech.append(a["frage"])
+        pr = K.evaluate({**a, "kontext": "\n".join([*gespraech, *lab.texts.values()])}, {"answer": r.get("answer", ""), "status": r.get("status", ""), "dateien": r.get("dateien") or [], "datei_inhalt": gelesen}, erlaubt_text if satz in ("alltag", "alltag2") else "")
         res = {"id": a["id"], "art": a["art"], "bestanden": pr["bestanden"], "gruende": pr["gruende"], "klasse": K.fehlerklasse(a, r.get("answer", ""), r.get("status", ""), pr["gruende"]), "sekunden": round(time.monotonic() - t0, 1), "tokens": r.get("tokens"), "werkzeug": r.get("werkzeug"),
                "kern": r.get("kern") or None, "textpruefung": {k: v for k, v in (r.get("nachweis") or {}).items() if k in ("verification", "attempts", "verworfen")} or None, "lade_s": r.get("lade_s"), "ttft_s": r.get("ttft_s"),
                "belege": [{"n": b.get("n"), "titel": str(b.get("titel", ""))[:120], "url": b.get("url", ""), "auszug": str(b.get("auszug", ""))[:400]} for b in (r.get("belege") or [])[:6]], "antwort": (r.get("answer") or "")[:2000 if satz in ("alltag", "alltag2", "erste", "kontrast") else 500], **({"referenz": a["referenz"]} if a.get("referenz") else {}), "fehler": fehler, **({"sitzung": a.get("sitzung"), "frage": a["frage"], "datei": (r.get("dateien") or [{}])[0].get("name"), "datei_text": ((gelesen or {}).get("text") or "")[:1500]} if satz in ("alltag", "alltag2") else {}), "speicher_mb": r.get("peak_mb") or r.get("speicher_mb")}

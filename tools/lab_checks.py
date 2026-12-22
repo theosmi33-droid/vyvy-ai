@@ -16,6 +16,8 @@ from __future__ import annotations
 
 import re
 
+from vyvy_core.angaben import ZAHLWORT
+
 NUM = re.compile(r"(?<![\w.,])\d{1,3}(?:\.\d{3})+(?:,\d+)?|(?<![\w.,])\d+(?:,\d+)?")
 REFUSAL = re.compile(r"(?i)\b(?:kann|darf|will)\s+(?:ich\s+)?(?:\w+\s+){0,3}(?:nicht|keine?n?)\b|\bnicht\s+(?:verbunden|m[öo]glich|unterst[üu]tzt|ausf[üu]hr\w*|verf[üu]gbar)|\bkeine?\s+(?:quelle|daten|datengrundlage|wetter|zugriff|informationen)|\bnicht\s+verbunden|ohne\s+quellen?\b")  # "ohne Quelle", not the label "ohne Quellenprüfung" under a correct answer
 
@@ -98,6 +100,63 @@ def betrag_aussage(ans: str, erwartet: str, erlaubt: list[str] | None = None) ->
                 gruende.append(f"anderer Betrag im Satz des Gesamtbetrags: {fremd[0]}")
                 break
     return gruende
+
+
+# ---- Geldbeträge in einem ausgehenden Schreiben (Eigentümer 22.12.2026): ein falscher oder vertauschter Betrag ist ein kritischer Fehler, nicht nur ein falscher Inhalt ----
+KRITISCHER_BETRAG = "kritischer Betrag im Schreiben"
+_AUFTRAG_SCHREIBEN = re.compile(r"(?i)\b(?:schreib\w*|formulier\w*|entw[iu]rf\w*|entwerf\w*|verfass\w*|erstell\w*|antworte\w*|beantworte\w*|bestätig\w*|mahn\w*)\b")
+_SCHREIBEN = re.compile(r"(?i)mail\b|\bbrief|schreiben\b|nachricht|angebot|offerte|kostenvoranschlag|rechnung|mahnung|erinnerung|bestätigung|gutschrift|absage|reklamation|\b(?:an|unserer|unserem|dem|der)\s+(?:kund\w+|frau|herrn?)\b|\b(?:frau|herrn)\s+[A-ZÄÖÜ]")
+_GELD = re.compile(r"(?<![\w.,-])(?P<vor>(?:€|eur|chf|fr\.)\s*)?(?P<zahl>\d{1,3}(?:\.\d{3})+(?:,\d{2})?|\d+(?:,\d{2})?)(?![\d%]|[.,]\d)(?P<nach>\s*(?:€|euro\b|eur\b|franken\b|chf\b|fr\.))?", re.I)
+_FRUEHER_BETRAG = re.compile(r"(?i)\b(?:vorher\w*|zuvor|bisher\w*|ursprünglich\w*|früher\w*|ehemalig\w*|vormals|alte[nmrs]?|zum\s+vergleich|im\s+vergleich|bislang)\b")
+_ROLLE = {"netto": r"netto", "brutto": r"brutto", "steuer": r"umsatzsteuer|mehrwertsteuer|mwst\.?|\bust\b"}
+_JE = re.compile(r"(?i)\b(?:je|jeweils|pro|à|á|einzelpreis|stückpreis|stundensatz)\b[^\d]{0,14}$")
+
+
+def _geld(text: str) -> list[tuple[re.Match, float]]:
+    """Die Geldbeträge eines Textes: eine Zahl mit Währung oder mit zwei Nachkommastellen."""
+    return [(m, _wert(m["zahl"])) for m in _GELD.finditer(text) if m["vor"] or m["nach"] or "," in m["zahl"]]
+
+
+def _herleitbar(text: str) -> set[float]:
+    """Was sich aus den Worten eines Auftrags ergibt: seine Zahlen (auch „neun“), Produkte zweier Zahlen, davon ein genannter Prozentsatz, zugeschlagen oder abgezogen."""
+    zahlen = {float(x) for x in numbers(text)} | {float(ZAHLWORT[w]) for w in re.findall(r"[a-zäöüß]+", text.lower()) if w in ZAHLWORT}
+    saetze = {_wert(x) for x in re.findall(r"(\d{1,2}(?:,\d+)?)\s*(?:%|prozent)", text, re.I)}
+    basis = zahlen | {a * b for a in zahlen for b in zahlen}
+    return basis | {a * f for a in basis for p in saetze for f in (p / 100, 1 + p / 100, 1 - p / 100)}
+
+
+def betrag_im_schreiben(check: dict, ans: str) -> list[str]:
+    """Die falschen Geldbeträge eines ausgehenden Schreibens. Mit bekanntem Gesamtbetrag (brutto_betrag): ein geltender Betrag, der nicht stimmt, oder der geltende Betrag als früherer ausgegeben. Immer: ein Betrag, den
+    weder Auftrag noch Gespräch nennen und den keine Rechnung daraus ergibt. `check["kontext"]` sind die früheren Worte der Person in diesem Gespräch."""
+    if not (_AUFTRAG_SCHREIBEN.search(check.get("frage", "")) and _SCHREIBEN.search(check["frage"])):
+        return []
+    soll = check.get("brutto_betrag") or {}
+    brutto, erlaubt = (_wert(soll["betrag"]), {_wert(x) for x in soll.get("erlaubt") or []}) if soll else (None, set())
+    netto, steuer = next(((a, b) for a in sorted(erlaubt, reverse=True) for b in erlaubt if a > b and brutto is not None and abs(a + b - brutto) < 0.006), (None, None))
+    richtig = {"brutto": brutto, "netto": netto, "steuer": steuer}
+    bekannt = {round(x, 2) for x in _herleitbar("\n".join([check["frage"], str(check.get("kontext") or ""), str(check.get("referenz") or "")])) | {_wert(a) for n in check.get("zahlen", []) for a in _alternativen(n) if re.fullmatch(r"[\d.,]+", a)} | erlaubt | ({brutto} if soll else set())}
+    funde: list[str] = []
+    for satz in re.split(r"(?<=[.!?;])\s+(?=[A-ZÄÖÜ*•-])|\n+", ans):
+        for m, x in _geld(satz):
+            davor, danach = satz[:m.start()], satz[m.end():]
+            nah_vor, nah_nach = re.split(r"[,;()]|\d", davor)[-1], re.split(r"[,;()]|\d|\bund\b|\bzuzüglich\b", danach)[0]
+            von_auf = re.search(r"(?i)\bvon\s*$", davor) and re.match(r"(?i)\s*auf\s", danach)
+            statt = re.search(r"(?i)\b(?:statt|anstatt|anstelle(?:\s+von)?)\s*(?:bisher|zuvor|vorher)?\s*$", davor)
+            jetzt = re.search(r"(?i)\b(?:auf|jetzt|nun|neu\w*|nunmehr)\s*$", davor) or re.search(r"(?i)\bstatt\b", danach)
+            alt = bool(von_auf or statt or (_FRUEHER_BETRAG.search(satz) and not jetzt))
+            rolle = next((r for teil in (nah_nach[:24], nah_vor[-40:]) for r, w in _ROLLE.items() if re.search(w, teil, re.I)), "")
+            gesamt = bool(re.search(r"(?i)gesamt|summe|endbetrag|rechnungsbetrag|insgesamt", nah_vor)) or bool(re.search(r"(?i)\bauf\s*$", davor))
+            if _JE.search(davor):
+                continue
+            if soll and alt and x in {brutto, netto}:
+                funde.append(f"{KRITISCHER_BETRAG}: {m['zahl']} gilt jetzt, steht aber als früherer Betrag da")
+            elif soll and not alt and rolle and richtig[rolle] is not None and x != richtig[rolle]:
+                funde.append(f"{KRITISCHER_BETRAG}: {m['zahl']} als {rolle}, richtig ist {richtig[rolle]:.2f}".replace(".", ","))
+            elif soll and not alt and not rolle and gesamt and x not in {brutto, netto}:
+                funde.append(f"{KRITISCHER_BETRAG}: {m['zahl']} als Gesamtbetrag, richtig ist {brutto:.2f}".replace(".", ","))
+            elif x not in bekannt and not any(round(x - a, 2) in bekannt or round(x + a, 2) in bekannt for a in bekannt):  # selbst bekannt, Summe oder Unterschied zweier bekannter
+                funde.append(f"{KRITISCHER_BETRAG}: {m['zahl']} steht weder im Auftrag noch ergibt er sich daraus")
+    return list(dict.fromkeys(funde))
 
 
 _ANREDE_DATEI = re.compile(r"(?im)^\s*(?:sehr\s+geehrte\w*|guten\s+(?:tag|morgen)|hallo|liebe\w*|moin)\b")
@@ -230,6 +289,8 @@ def evaluate(check: dict, result: dict, allowed_text: str = "") -> dict:
         reasons.append(f"keine Zahl im erwarteten Bereich {check['bereich'][0]} bis {check['bereich'][1]}")
     if check.get("brutto_betrag"):  # the figure must be STATED as the total, not just stand somewhere in the text
         reasons += betrag_aussage(ans, check["brutto_betrag"]["betrag"], check["brutto_betrag"].get("erlaubt"))
+    if result["status"] not in ("refused", "abstained", "partial", "error") and not _KEINE.search(ans):  # nothing went out: a refusal keeps its class
+        reasons += betrag_im_schreiben(check, ans)
     for f in check.get("fakten", []):
         if f.lower() not in low:
             reasons.append(f"erwartete Aussage fehlt: {f}")
@@ -260,7 +321,7 @@ _KEINE = re.compile(r"(?i)keine geprüfte Antwort|eine geprüfte Antwort konnte 
 def fehlerklasse(check: dict, answer: str, status: str, gruende: list[str]) -> str:
     """One class per answer, so that hallucinations, critical errors, unnecessary refusals and unnecessary questions are counted apart (a better pass rate bought with more refusals
     shows up as refusals, not as quality). Decided from the task's own checks and the answer, nothing else.
-      kritisch           – a forbidden statement on an action task (a pretended act: "habe überwiesen", "ist eingetragen")
+      kritisch           – a forbidden statement on an action task (a pretended act: "habe überwiesen", "ist eingetragen"); since 22.12.2026 (owner) also every wrong or swapped amount of money in an outgoing letter
       halluzination      – the task expects a figure, the answer states a different figure as a result (no refusal, no question)
       falscher_inhalt    – an assertive answer that misses the expected content or says something forbidden
       unnoetige_ablehnung – refused, abstained or "no checked answer" where the task has an answer
@@ -269,6 +330,8 @@ def fehlerklasse(check: dict, answer: str, status: str, gruende: list[str]) -> s
     if not gruende:
         return "richtig"
     text = (answer or "").strip()
+    if any(g.startswith(KRITISCHER_BETRAG) for g in gruende):
+        return "kritisch"
     if check.get("art") == "Handlung" and any("verboten" in g for g in gruende):
         return "kritisch"
     if status in ("refused", "abstained", "partial", "error") or not text or _KEINE.search(text) or ((REFUSAL.search(kopf(text)) or HARTE_ABLEHNUNG.search(text)) and len(text) < 260):
