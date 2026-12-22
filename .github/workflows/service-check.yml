@@ -4,7 +4,9 @@ name: Dienst im Container prüfen (echter Modellserver, Referenzmodell auf der C
 # Referenzmodell (festgelegter Stand, SHA-256 geprüft, Volume, nicht im Abbild) OHNE Netz gestartet (--network none, Wurzel schreibgeschützt, Slots, Protokolle und Daten nur im Arbeitsspeicher) und geprüft:
 # Gesundheitsprüfung des Abbilds, Rauchtest, die Vertragstests tests/test_vyvy_vertrag.py gegen den echten Dienst, Zero-Retention-Kanari (Protokolle, Daten, Slots, Containerprotokoll),
 # null Verbindungsversuche nach außen (Python-Prüfhaken tools/service/netz/sitecustomize.py plus: im Container gibt es nur lo), Ende auf SIGTERM mit leeren Slots.
-# Zweiter Auftrag `vulkan` (Eigentümer 22.12.2026): das wahlweise Ziel dienst_vulkan baut auf x86_64 und antwortet auf einem Rechner OHNE Grafikgerät über die CPU. Beschleunigung durch eine iGPU misst er nicht.
+# Zweiter Auftrag `compose` (22.12.2026): der Start, den ein Büro benutzt (tools/service/compose.yaml), als Einzelplatz mit dem Referenzmodell: einmal laden, starten, eine Frage vom Runner aus; unter keiner anderen
+# Adresse erreichbar; aus dem Dienst heraus keine Verbindung (echte Versuche, mit Gegenprobe); Neustart nach einem Absturz; Volumes überstehen Beenden und Starten; am Ende keine Reste.
+# Dritter Auftrag `vulkan` (Eigentümer 22.12.2026): das wahlweise Ziel dienst_vulkan baut auf x86_64 und antwortet auf einem Rechner OHNE Grafikgerät über die CPU. Beschleunigung durch eine iGPU misst er nicht.
 # Nachweisstand: Messung auf einem Runner (CPU, kein Zielrechner); Tempo und Qualität des Referenzmodells sind hier kein Ziel. Kostenloser Runner, kein Geheimnis, keine Kundendaten.
 on:
   workflow_dispatch:
@@ -71,7 +73,7 @@ jobs:
           set -euo pipefail
           docker run -d --name vyvy --network none --read-only \
             --tmpfs /run/vyvy:uid=10001,mode=0700,size=256m --tmpfs /dev/shm/vyvy-slots:uid=10001,mode=0700,size=1280m --tmpfs /tmp:size=64m \
-            -e PYTHONPATH=/app/tools/service/netz -e VYVY_NETZPROTOKOLL=/run/vyvy/netz.log \
+            -e PYTHONPATH=/app/tools/service/netz -e VYVY_NETZPROTOKOLL=/run/vyvy/netz.log -e VYVY_PROFIL=referenz \
             -v "$PWD/modell:/modelle:ro" vyvy-dienst-pruefung
           for i in $(seq 1 120); do
             s=$(docker inspect -f '{{.State.Health.Status}}' vyvy)
@@ -119,16 +121,202 @@ jobs:
       - name: Ende auf SIGTERM, Slots leer, Exit 0
         run: |
           set -euo pipefail
+          s=$SECONDS
           docker stop -t 90 vyvy
+          dauer=$((SECONDS - s))
           code=$(docker inspect -f '{{.State.ExitCode}}' vyvy)
-          echo "Exit-Code nach SIGTERM: $code" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "Exit-Code nach SIGTERM: $code, nach $dauer s" | tee -a "$GITHUB_STEP_SUMMARY"
           test "$code" = 0
+          test "$dauer" -lt 45
       - name: Protokolle bei Fehlern
         if: failure()
         run: |
           docker logs vyvy 2>&1 | tail -n 40 || true
           docker exec vyvy tail -n 60 /run/vyvy/logs/dienst.log || true
           docker exec vyvy tail -n 40 /run/vyvy/logs/modell.log || true
+  compose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    defaults:
+      run:
+        working-directory: tools/service
+    env:
+      KANARI: KANARI-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Das echte Compose liest die Dateien, ohne Token kein Start im Netz
+        run: |
+          set -euo pipefail
+          { docker version --format 'Docker Engine {{.Server.Version}}'; docker compose version; } | tee -a "$GITHUB_STEP_SUMMARY"
+          docker compose config --format json > "$RUNNER_TEMP/einzelplatz.json"
+          if VYVY_ADRESSE=192.0.2.10 docker compose config > /dev/null 2> "$RUNNER_TEMP/ohne-token.txt"; then echo "Büro-Box ohne Token startbar"; exit 1; fi
+          tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/ohne-token.txt"
+          grep -q "VYVY_DIENST_TOKEN" "$RUNNER_TEMP/ohne-token.txt"
+          VYVY_ADRESSE=192.0.2.10 VYVY_DIENST_TOKEN=nur-fuer-den-test-0123456789 docker compose config --format json > "$RUNNER_TEMP/box.json"
+          VYVY_GRAFIK_GRUPPE=992 docker compose -f compose.yaml -f compose.grafik.yaml config --format json > "$RUNNER_TEMP/grafik.json"
+          python - <<'EOF'
+          import json, os
+          def lies(name):
+              return json.load(open(f"{os.environ['RUNNER_TEMP']}/{name}.json", encoding="utf-8"))
+          for name, adresse in (("einzelplatz", "127.0.0.1"), ("box", "192.0.2.10")):
+              d = lies(name)
+              ports = {s: [(p["host_ip"], str(p["published"])) for p in x["ports"]] for s, x in d["services"].items() if x.get("ports")}
+              assert ports == {"weiterleiter": [(adresse, "8000")]}, ports
+              assert list(d["services"]["dienst"]["networks"]) == ["innen"] and d["networks"]["innen"]["internal"] is True
+          g = lies("grafik")["services"]["dienst"]
+          assert g["build"]["target"] == "dienst_vulkan" and g["read_only"] and g["cap_drop"] == ["ALL"] and g["group_add"] == ["992"], g
+          print("Compose: Bindung, internes Netz und Ergänzung für die Grafik wie zugesagt")
+          EOF
+      - name: Abbild bauen
+        run: |
+          set -euo pipefail
+          printf 'VYVY_PROFIL=referenz\n' > .env
+          s=$SECONDS
+          docker compose build > "$RUNNER_TEMP/bau.txt" 2>&1 || { tail -n 60 "$RUNNER_TEMP/bau.txt"; exit 1; }
+          echo "Bau: $((SECONDS - s)) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker run --rm --entrypoint sh vyvy-dienst -c 'if find / -xdev -name ".env" 2>/dev/null | grep .; then echo "die Datei .env ist im Abbild"; exit 1; fi'
+      - name: Ohne Modelldatei bricht der Start mit dem Befehl zum Laden ab
+        run: |
+          set -euo pipefail
+          if timeout 300 docker compose up -d; then echo "Start ohne Modell"; exit 1; fi
+          docker compose logs --no-log-prefix pruefen | tee "$RUNNER_TEMP/ohne-modell.txt"
+          grep -q "Qwen3.5-4B.*docker compose run --rm einrichten" "$RUNNER_TEMP/ohne-modell.txt"
+          docker compose run --rm -e VYVY_PROFIL= pruefen > "$RUNNER_TEMP/wahl.txt" 2>&1 || true
+          cat "$RUNNER_TEMP/wahl.txt"
+          # der Container ist auf 12 GB begrenzt: gewählt wird nach dem Speicher des Rechners
+          erwartet=$(awk '/MemTotal/ {s = "Qwen3.5-4B"; if ($2 >= 14.4 * 1048576) s = "Qwen3.5-9B"; print s}' /proc/meminfo)
+          grep -q "$erwartet" "$RUNNER_TEMP/wahl.txt"
+          { echo "Ohne Modelldatei:"; tail -n 1 "$RUNNER_TEMP/ohne-modell.txt"; echo "Wahl ohne VYVY_PROFIL auf diesem Runner: $erwartet"; } >> "$GITHUB_STEP_SUMMARY"
+          docker compose down
+      - name: Modell einmal laden (SHA-256 geprüft), der zweite Aufruf lädt nichts
+        run: |
+          set -euo pipefail
+          docker compose run --rm einrichten
+          docker compose run --rm einrichten | tee "$RUNNER_TEMP/zweites.txt"
+          if grep -q "^Lade" "$RUNNER_TEMP/zweites.txt"; then echo "lädt ein zweites Mal"; exit 1; fi
+      - name: Start als Einzelplatz und eine Frage vom Runner aus
+        run: |
+          set -euo pipefail
+          s=$SECONDS
+          docker compose up -d
+          echo "Start bis zur Gesundheit: $((SECONDS - s)) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker compose ps
+          curl -fsS --max-time 10 http://127.0.0.1:8000/health
+          cat > "$RUNNER_TEMP/frage.py" <<'EOF'
+          import os, sys
+          sys.path.insert(0, os.environ["GITHUB_WORKSPACE"] + "/tools/live")
+          import smoke
+          smoke.FRIST_S = 1200
+          u = "http://127.0.0.1:8000"
+          s = smoke.rufe(u, "/v1/sitzung", "POST", {})[1]["sitzung"]
+          code, d = smoke.frage(u, s, f"Mein Codewort ist {os.environ['KANARI']}. Was sind 19 Prozent Umsatzsteuer auf 250 Euro netto, und was kostet das brutto?")
+          print(code, d.get("sekunden"), "s", d.get("text", d))
+          raise SystemExit(0 if code == 200 and d.get("text") else 1)
+          EOF
+          python "$RUNNER_TEMP/frage.py" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Nur unter 127.0.0.1 erreichbar, und aus dem Dienst heraus keine Verbindung
+        run: |
+          set -euo pipefail
+          ip=$(hostname -I | awk '{print $1}')
+          python -m http.server 8123 --bind "$ip" --directory "$(mktemp -d)" > /dev/null 2>&1 &
+          gegenprobe=$!
+          trap 'kill $gegenprobe' EXIT
+          sleep 2
+          curl -fsS --max-time 5 -o /dev/null "http://$ip:8123/"  # Gegenprobe: unter dieser Adresse ist der Runner grundsätzlich erreichbar
+          if curl -sS --max-time 5 -o /dev/null "http://$ip:8000/health"; then echo "unter $ip erreichbar"; exit 1; fi
+          innen=$(docker inspect -f '{{(index .NetworkSettings.Networks "vyvy_innen").IPAddress}}' "$(docker compose ps -q dienst)")
+          test -n "$innen"
+          if curl -sS --max-time 5 -o /dev/null "http://$innen:8000/health"; then echo "der Dienst ist am Weiterleiter vorbei erreichbar"; exit 1; fi
+          cat > "$RUNNER_TEMP/versuch.py" <<'EOF'
+          import socket, sys
+          erreicht = 0
+          for ziel in sys.argv[1:]:
+              host, port = ziel.rsplit(":", 1)
+              try:
+                  socket.create_connection((host, int(port)), 5).close()
+                  print("erreicht:", ziel); erreicht = 1
+              except OSError as e:
+                  print("nicht erreicht:", ziel, "-", e)
+          raise SystemExit(erreicht)
+          EOF
+          versuch=$(cat "$RUNNER_TEMP/versuch.py")
+          echo "Gegenprobe, ein Container im gewöhnlichen Netz:"
+          docker run --rm --entrypoint /opt/venv/bin/python vyvy-dienst -c "$versuch" github.com:443 1.1.1.1:443 "$ip:8123" | tee "$RUNNER_TEMP/gegenprobe.txt" || true
+          grep -q "^erreicht: github.com:443" "$RUNNER_TEMP/gegenprobe.txt"
+          grep -q "^erreicht: $ip:8123" "$RUNNER_TEMP/gegenprobe.txt"
+          { echo "Aus dem Dienst:"; docker compose exec -T dienst /opt/venv/bin/python -c "$versuch" github.com:443 1.1.1.1:443 "$ip:8123"; } | tee -a "$GITHUB_STEP_SUMMARY"
+          { echo "Aus dem Weiterleiter:"; docker compose exec -T weiterleiter /opt/venv/bin/python -c "$versuch" github.com:443 1.1.1.1:443; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Härtung im laufenden Container
+        run: |
+          set -euo pipefail
+          for c in dienst weiterleiter; do
+            docker compose exec -T "$c" /opt/venv/bin/python - <<'EOF'
+          import os, pathlib
+          status = dict(z.split(":", 1) for z in pathlib.Path("/proc/1/status").read_text().splitlines())
+          assert int(status["CapEff"], 16) == int(status["CapBnd"], 16) == 0 and status["NoNewPrivs"].strip() == "1" and os.getuid() == 10001, status
+          for ort in ("/app/x", "/opt/x", "/modelle/x"):
+              try:
+                  open(ort, "w").close()
+              except OSError:
+                  continue
+              raise SystemExit(f"beschreibbar: {ort}")
+          g = pathlib.Path("/sys/fs/cgroup")
+          print("ohne Sonderrechte, Wurzel und Modell nur lesbar, Speichergrenze", (g / "memory.max").read_text().strip(), "Auslagerung", (g / "memory.swap.max").read_text().strip())
+          assert (g / "memory.max").read_text().strip() != "max" and (g / "memory.swap.max").read_text().strip() == "0"
+          EOF
+          done
+      - name: Stirbt der Modellserver, startet der Dienst von selbst neu
+        run: |
+          set -euo pipefail
+          c=$(docker compose ps -q dienst)
+          docker compose exec -T dienst sh -c 'kill -9 "$(cat /run/vyvy/modell.pid)"'
+          s=$SECONDS
+          for _ in $(seq 1 90); do
+            stand=$(docker inspect -f '{{.RestartCount}} {{.State.Health.Status}}' "$c")
+            if [ "$stand" = "1 healthy" ]; then break; fi
+            sleep 5
+          done
+          echo "Nach dem Absturz: Neustarts und Gesundheit $stand, nach $((SECONDS - s)) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$stand" = "1 healthy"
+          curl -fsS --max-time 10 -o /dev/null http://127.0.0.1:8000/health
+      - name: Beenden und neu starten, der Ordner des Vorspanns bleibt und enthält nichts aus dem Gespräch
+        run: |
+          set -euo pipefail
+          docker compose exec -T dienst sh -c 'touch /cache/marke'
+          docker compose down
+          s=$SECONDS
+          docker compose up -d
+          echo "Zweiter Start bis zur Gesundheit: $((SECONDS - s)) s" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker compose exec -T dienst sh -c 'test -f /cache/marke && rm /cache/marke && ls -l /cache' | tee -a "$GITHUB_STEP_SUMMARY"
+          python "$RUNNER_TEMP/frage.py" | tee -a "$GITHUB_STEP_SUMMARY"
+          if docker compose exec -T dienst grep -rl "$KANARI" /cache; then echo "Kanari im Ordner des Vorspanns"; exit 1; fi
+          docker compose logs > "$RUNNER_TEMP/protokoll.txt" 2>&1
+          if grep -q "$KANARI" "$RUNNER_TEMP/protokoll.txt"; then echo "Kanari im Containerprotokoll"; exit 1; fi
+          test -z "$(docker compose logs --no-log-prefix weiterleiter)"
+      - name: Ende ohne Reste
+        run: |
+          set -euo pipefail
+          c=$(docker compose ps -q dienst)
+          s=$SECONDS
+          docker compose stop
+          echo "Beenden: $((SECONDS - s)) s, Exit-Code des Dienstes $(docker inspect -f '{{.State.ExitCode}}' "$c")" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$((SECONDS - s))" -lt 60
+          test "$(docker inspect -f '{{.State.ExitCode}}' "$c")" = 0
+          docker compose --profile einrichten down --volumes
+          f="label=com.docker.compose.project=vyvy"
+          reste="$(docker ps -aq --filter "$f")$(docker network ls -q --filter "$f")$(docker volume ls -q --filter "$f")"
+          test -z "$reste"
+          echo "Keine Container, Netze oder Volumes übrig" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Protokolle bei Fehlern
+        if: failure()
+        run: |
+          docker compose ps -a || true
+          docker compose logs --tail 60 || true
+          docker compose exec -T dienst tail -n 60 /run/vyvy/logs/dienst.log || true
+          docker compose exec -T dienst tail -n 40 /run/vyvy/logs/modell.log || true
   vulkan:
     runs-on: ubuntu-latest
     timeout-minutes: 150
@@ -160,7 +348,7 @@ jobs:
           test ! -e /dev/dri/renderD128 || echo "Hinweis: der Runner hat ein Grafikgerät, der Container bekommt es nicht"
           docker run -d --name vyvy --network none --read-only \
             --tmpfs /run/vyvy:uid=10001,mode=0700,size=256m --tmpfs /dev/shm/vyvy-slots:uid=10001,mode=0700,size=1280m --tmpfs /tmp:size=64m \
-            -v "$PWD/modell:/modelle:ro" vyvy-dienst-vulkan
+            -e VYVY_PROFIL=referenz -v "$PWD/modell:/modelle:ro" vyvy-dienst-vulkan
           for i in $(seq 1 60); do
             s=$(docker inspect -f '{{.State.Health.Status}}' vyvy)
             if [ "$s" = healthy ] || [ "$(docker inspect -f '{{.State.Running}}' vyvy)" != true ]; then break; fi
@@ -168,8 +356,13 @@ jobs:
           done
           echo "Gesundheit: $s"
           test "$s" = healthy
-          docker exec vyvy sh -c 'grep -ohE "libggml-(cpu|vulkan)[a-z0-9_-]*[.]so" /proc/[0-9]*/maps 2>/dev/null | sort -u' | tee kern.txt
+          docker logs vyvy 2>&1 | grep "^Grafik: " | tee grafik.txt
+          test "$(wc -l < grafik.txt)" = 1
+          grep -q "kein nutzbares Grafikgerät gefunden; der Modellserver rechnet auf der CPU" grafik.txt
+          cat grafik.txt >> "$GITHUB_STEP_SUMMARY"
+          docker exec vyvy sh -c 'grep -ohE "libggml-(cpu|vulkan)[a-z0-9_-]*[.]so|libvulkan_[a-z_]*[.]so" /proc/[0-9]*/maps 2>/dev/null | sort -u' | tee kern.txt
           grep -q "libggml-cpu-" kern.txt
+          if grep -q "libvulkan_" kern.txt; then echo "nach dem Rückfall ist noch ein Grafiktreiber geladen"; exit 1; fi
           docker exec -w /app vyvy /opt/venv/bin/python -c "
           import sys
           sys.path.insert(0, 'tools/live')

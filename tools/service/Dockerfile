@@ -1,10 +1,10 @@
 # Abbild des Dienstes (Phase 5, Eigentümer 19.12.2026): Modellserver (llama.cpp auf dem festen Stand von core/live_start.json, nur CPU) und vyvy_core/dienst.py in einem Container.
 # Bauen aus der Wurzel:   docker build -f tools/service/Dockerfile -t vyvy-dienst .
 # Das Modell ist NICHT im Abbild (keine Gewichte in Abbildern): es liegt als Volume unter /modelle und wird vor dem Start gegen Größe und SHA-256 geprüft.
-# Start (Beispiel, ohne Netz, Wurzel schreibgeschützt, alles Flüchtige im Arbeitsspeicher):
+# Start im Büro: compose.yaml in diesem Ordner. Von Hand ohne Netz (so prüft es service-check.yml, der Dienst ist dann nur im Container erreichbar):
 #   docker run -d --network none --read-only --tmpfs /run/vyvy:uid=10001,mode=0700,size=256m --tmpfs /dev/shm/vyvy-slots:uid=10001,mode=0700,size=1280m --tmpfs /tmp:size=64m \
 #     -v <Ordner mit dem Modell>:/modelle:ro vyvy-dienst
-# Mit veröffentlichtem Port: VYVY_DIENST_HOST=0.0.0.0 und VYVY_DIENST_TOKEN setzen (der Dienst startet sonst nicht). Die Gesundheitsprüfung fragt /health (Dienst UND Modell).
+# Die Gesundheitsprüfung fragt /health (Dienst UND Modell).
 # Der Stand des Servers steht hier UND in core/live_start.json; tests/test_vyvy_container.py prüft, dass beide übereinstimmen.
 
 ARG LLAMA_COMMIT=8387d233a5c1024f236c53ce6d9dea8087deb535
@@ -38,15 +38,16 @@ RUN python3 -m venv /opt/venv \
 COPY --from=bau /src/build/bin/ /opt/llama/
 # Lizenztexte reisen mit: MIT von llama.cpp neben dem Programm, die eigene Lizenz und NOTICE unter /app
 COPY --from=bau /src/LICENSE /opt/llama/LICENSE
-RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin vyvy && mkdir -p /run/vyvy /modelle && chown vyvy /run/vyvy
+RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin vyvy && mkdir -p /run/vyvy /modelle /cache && chown vyvy /run/vyvy /modelle /cache
 WORKDIR /app
 COPY LICENSE NOTICE /app/
 COPY core /app/core
 COPY vyvy_core /app/vyvy_core
 COPY tools/live /app/tools/live
 COPY tools/service /app/tools/service
-COPY tools/hf_fetch_pinned.py /app/tools/hf_fetch_pinned.py
-ENV VYVY_LIVE_DIR=/run/vyvy VYVY_SERVER_BIN=/opt/llama/llama-server VYVY_MODELL_ORDNER=/modelle VYVY_OCR_PFLICHT=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+COPY tools/hf_fetch_pinned.py tools/hf_preflight.py /app/tools/
+# /cache: Platten-Kopie des allgemeinen Vorspanns, nur mit eingehängtem Volume beschreibbar; sonst läuft der Dienst ohne sie
+ENV VYVY_LIVE_DIR=/run/vyvy VYVY_SERVER_BIN=/opt/llama/llama-server VYVY_MODELL_ORDNER=/modelle VYVY_VORSPANN_ORDNER=/cache VYVY_OCR_PFLICHT=1 PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 USER vyvy
 EXPOSE 8000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=1800s --retries=3 \
@@ -79,9 +80,9 @@ ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
 USER vyvy
 ENTRYPOINT ["/opt/venv/bin/python", "tools/ocr_nachweis/lauf.py"]
 
-# Wahlweise (Eigentümerauftrag 22.12.2026, kein Standard): Vulkan für integrierte Intel-Grafik als eine zusätzliche Bibliothek neben dem Server. Ohne nutzbares Gerät rechnet derselbe Server auf der CPU.
-#   docker build -f tools/service/Dockerfile --target dienst_vulkan -t vyvy-dienst-vulkan .
-#   docker run ... --device /dev/dri --group-add <Gruppennummer von /dev/dri/renderD128> vyvy-dienst-vulkan
+# Wahlweise (Eigentümerauftrag 22.12.2026, kein Standard): Vulkan für integrierte Intel-Grafik als eine zusätzliche Bibliothek neben dem Server, nur für Linux (Start: compose.grafik.yaml).
+# Ohne nutzbares Gerät, ohne Rechte an /dev/dri oder nach einem Absturz damit rechnet derselbe Server auf der CPU (entry.py: genau ein Rückfall, eine Zeile „Grafik: …“ im Protokoll des Containers).
+# Unter Windows findet der Intel-Treiber im Container kein Gerät: WSL2 reicht die Grafik nur als /dev/dxg durch.
 # Nachweisstand: gebaut, Start ohne Vulkan-Gerät geprüft; am echten Büro-PC ungemessen (Tempo, Speicher, Antwortqualität).
 FROM bau AS bau_vulkan
 # glslc, libvulkan-dev, spirv-headers sind nur Bauwerkzeug und kommen nicht ins Dienstabbild

@@ -184,19 +184,41 @@ Der Dienst läuft auf Weg N (das Modell ruft die Werkzeuge mit seinem eigenen Fu
 
 **Was ohne Sprachmodell sofort da ist:** Nach dem Hochladen zeigt die Seite eine Faktenkarte (Rechnungsnummer, Datum, Beträge mit Rechenprobe, Prüfziffern von IBAN und Umsatzsteuer-Nummer, Umfang von Word und Excel; Scans per Texterkennung). „Schnell rechnen und prüfen“ rechnet Netto und Brutto, Prozent, Fristen und den Abstand zweier Daten. Alles andere geht an das Modell. Damit dessen erste Antwort nicht auf das Einlesen der immer gleichen Anweisungen wartet, rechnet der Dienst sie nach dem Start in Ruhe vor (`vyvy_core/vorspann.py`; gemessen: 45 statt 212 s für eine Frage zu einem Scan auf 4 Threads ohne Grafikkarte); in dieser Vorarbeit steht nie etwas von einer Person. Sie belegt gut 1 GB Arbeitsspeicher im Slot-Ordner; ist er kleiner (`size=` des tmpfs, `/dev/shm`), hält der Dienst weniger davon bereit.
 
-**Büro-Box im LAN (Container, `linux/amd64` oder `linux/arm64`)**, Modell als schreibgeschütztes Volume, der Dienst baut zur Laufzeit keine Verbindung ins Internet auf (eine Sperre setzt die Firewall des Büros), Wurzel schreibgeschützt, alles Flüchtige im Arbeitsspeicher. Zuerst bauen (`--platform` weglassen, wenn die Architektur des Rechners gilt) und die Modelldatei `Qwen3.5-9B-Q6_K.gguf` (Revision und SHA-256 in `core/live_start.json`, Profil `alltag`) in einen Ordner legen; sie wird vor dem Start geprüft:
+**Wahlweise mit integrierter Grafik (Vulkan, kein Standard, am echten Büro-PC nicht gemessen):** `bash tools/live/start.sh --profil alltag --vulkan` (Linux x86_64, Grafiktreiber und `libvulkan1` bringt das Betriebssystem mit). Ohne nutzbares Grafikgerät rechnet derselbe Server auf der CPU.
+
+## Start mit Docker Compose
+
+Für einen einzelnen Arbeitsplatz oder für eine Büro-Box, auf die mehrere Rechner zugreifen. Alle Befehle im Ordner `tools/service`.
+
+**Voraussetzungen:** Docker Engine 28 oder neuer mit Compose (Linux) oder ein aktuelles Docker Desktop. Arbeitsspeicher ab 8 GB für das kleinere Modell (Qwen3.5-4B, 2,7 GB), ab 16 GB für das größere (Qwen3.5-9B, 7,5 GB); Vyvy wählt danach selbst. **Unter Windows** bekommt Docker in der Voreinstellung nur die Hälfte des Arbeitsspeichers: ein PC mit 16 GB startet deshalb mit dem kleineren Modell, das größere braucht dort 32 GB oder einen höheren Wert `memory` in `.wslconfig`. Docker Desktop ist nur für Firmen unter 250 Beschäftigten und unter 10 Mio. US-Dollar Umsatz kostenlos, die Docker Engine unter Linux für alle.
+
+**Einmal vorbereiten** (Abbild bauen, danach das passende Modell laden und prüfen; nur dafür braucht es das Internet):
 
 ```bash
-docker build --platform linux/amd64 -f tools/service/Dockerfile -t vyvy-dienst .
+docker compose build
+docker compose run --rm einrichten
 ```
+
+**Einzelplatz:** starten und `http://127.0.0.1:8000/` öffnen. Nur dieser Rechner kommt heran, ein Schlüssel ist nicht nötig.
 
 ```bash
-docker run -d --name vyvy --read-only --tmpfs /run/vyvy:uid=10001,mode=0700,size=256m --tmpfs /dev/shm/vyvy-slots:uid=10001,mode=0700,size=1280m --tmpfs /tmp:size=64m -e VYVY_PROFIL=alltag -e VYVY_DIENST_HOST=0.0.0.0 -e VYVY_DIENST_TOKEN=HIER-EIN-LANGES-GEHEIMNIS -v /pfad/zum/modellordner:/modelle:ro -p 192.168.1.10:8000:8000 vyvy-dienst
+docker compose up -d
 ```
 
-Die Adresse vor `:8000:8000` ist die LAN-Adresse der Box. Der Dienst startet ohne `VYVY_DIENST_TOKEN` nicht, wenn er auf `0.0.0.0` hört. Der Container beendet sich mit einer klaren Meldung (`docker logs vyvy`), wenn Modelldatei, Prüfsumme oder Tesseract fehlen. Ohne `-p` und ohne `VYVY_DIENST_HOST` bleibt der Dienst im Container und ist von außen nicht erreichbar. Die Prüfung ohne Netz (`--network none`) läuft im Arbeitsablauf `service-check.yml`.
+**Büro-Box:** `.env.beispiel` nach `.env` kopieren, darin die feste Adresse der Box im Büronetz und einen langen Schlüssel eintragen (`openssl rand -hex 24` erzeugt einen), dann derselbe Startbefehl. Ohne Schlüssel bricht der Start ab. Im Büro öffnen alle `http://192.168.1.10:8000/` und geben den Schlüssel auf der Seite ein.
 
-**Wahlweise mit integrierter Grafik (Vulkan, kein Standard, am echten Büro-PC ungemessen):** ohne Container `bash tools/live/start.sh --profil alltag --vulkan` (Linux x86_64, Grafiktreiber und `libvulkan1` bringt das Betriebssystem mit); als Abbild das Ziel `dienst_vulkan` (`docker build --target dienst_vulkan …`, beim Start zusätzlich `--device /dev/dri --group-add <Gruppe von /dev/dri/renderD128>`). Das Abbild enthält nur den Intel-Treiber. Ohne nutzbares Grafikgerät rechnet derselbe Server auf der CPU.
+```
+VYVY_ADRESSE=192.168.1.10
+VYVY_DIENST_TOKEN=
+```
+
+`up -d` kehrt zurück, sobald Vyvy antwortet; das erste Laden des 9B kann Minuten dauern. Bricht der Start ab, nennt `docker compose logs pruefen` in einem Satz, was fehlt. `docker compose down` beendet; nach einem Neustart des Rechners läuft Vyvy von selbst wieder an. `VYVY_PROFIL=alltag` oder `VYVY_PROFIL=referenz` in der `.env` legt das Modell fest, `VYVY_MODELLE=/pfad/zum/ordner` nimmt eine schon geladene Datei (`Qwen3.5-9B-Q6_K.gguf` oder `Qwen3.5-4B-Q4_K_M.gguf`, eingehängt als `:/modelle:ro`).
+
+**Was abgesichert ist:** Der Dienst liegt in einem Netz ohne Ausgang, auch zum Rechner selbst. Davor steht ein Weiterleiter, der nur Bytes durchreicht und nichts protokolliert. Er hat ein Netz nach außen, aber ohne Adressumsetzung: Verbindungen ins Internet oder ins Büronetz kommen nicht zustande, Dienste auf der Box selbst bleiben für ihn erreichbar. Wurzel schreibgeschützt, keine Sonderrechte, höchstens 12 GB Speicher (`VYVY_SPEICHER`), Gespräche und Dateien nur im Arbeitsspeicher. **Nicht abgesichert:** Die Verbindung im Büronetz ist unverschlüsselt, und alle nutzen denselben Schlüssel (`docs/avv-tom-technik.md`, Abschnitt 8).
+
+**Noch nicht gemessen:** dieser Start auf einem echten Büro-PC, unter Docker Desktop und mit dem 9B innerhalb der Speichergrenze, die Dauer des Baus und das Tempo mit Grafik.
+
+**Wahlweise mit Intel-Grafik, nur Linux:** in `.env` die Zeile `VYVY_GRAFIK_GRUPPE=` mit der Ausgabe von `stat -c %g /dev/dri/renderD128` füllen, dann `docker compose -f compose.yaml -f compose.grafik.yaml build` und mit denselben beiden Dateien `up -d`. Findet Vyvy kein nutzbares Gerät oder stürzt es damit ab, rechnet es auf der CPU und vermerkt das in einer Zeile (`docker compose logs dienst`). Unter Windows bringt diese Ergänzung nichts: Der Intel-Treiber im Container findet dort kein Gerät.
 
 ## Systemvoraussetzung am Arbeitsplatz: Texterkennung
 
