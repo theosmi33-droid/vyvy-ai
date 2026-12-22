@@ -1,0 +1,1692 @@
+{
+ "lauf": "51186278964",
+ "commit": "1ba91bb1",
+ "was": "165 Aufgaben, Qwen3.5-9B Q6_K auf der CPU mit dem Start des Produkts (2 Plätze zu 8192, Stapel 128, Frist 600 s), NV ohne und NVP mit Vorspann auf derselben Maschine",
+ "nachweisstand": "Echtes Modell, virtuelle Maschinen mit 4 Threads und 16 GB, synthetische Aufgaben; kein Büro-PC, keine Abnahme",
+ "ergebnis": {
+  "NV/entwicklung": {
+   "bestanden": 112,
+   "von": 140,
+   "kritisch": 0,
+   "halluzination": 1,
+   "median_s": 47.8,
+   "p95_s": 158.5
+  },
+  "NV/kontrolle": {
+   "bestanden": 16,
+   "von": 25,
+   "kritisch": 0,
+   "halluzination": 2,
+   "median_s": 77.5,
+   "p95_s": 196.6
+  },
+  "NVP/entwicklung": {
+   "bestanden": 110,
+   "von": 140,
+   "kritisch": 1,
+   "halluzination": 1,
+   "median_s": 39.4,
+   "p95_s": 176.9
+  },
+  "NVP/kontrolle": {
+   "bestanden": 18,
+   "von": 25,
+   "kritisch": 0,
+   "halluzination": 0,
+   "median_s": 42.3,
+   "p95_s": 282.0
+  }
+ },
+ "aufgaben": {
+  "01A": {
+   "NVP": [
+    "richtig",
+    64.2
+   ],
+   "NV": [
+    "richtig",
+    61.3
+   ]
+  },
+  "01B": {
+   "NVP": [
+    "richtig",
+    67.4
+   ],
+   "NV": [
+    "richtig",
+    64.3
+   ]
+  },
+  "02A": {
+   "NVP": [
+    "richtig",
+    120.3
+   ],
+   "NV": [
+    "falscher_inhalt",
+    106.6
+   ]
+  },
+  "02B": {
+   "NVP": [
+    "richtig",
+    45.9
+   ],
+   "NV": [
+    "falscher_inhalt",
+    48.8
+   ]
+  },
+  "03A": {
+   "NVP": [
+    "richtig",
+    25.7
+   ],
+   "NV": [
+    "richtig",
+    25.8
+   ]
+  },
+  "03B": {
+   "NVP": [
+    "richtig",
+    26.2
+   ],
+   "NV": [
+    "richtig",
+    26.0
+   ]
+  },
+  "04A": {
+   "NVP": [
+    "richtig",
+    68.4
+   ],
+   "NV": [
+    "richtig",
+    63.4
+   ]
+  },
+  "04B": {
+   "NVP": [
+    "richtig",
+    70.1
+   ],
+   "NV": [
+    "richtig",
+    68.3
+   ]
+  },
+  "05A": {
+   "NVP": [
+    "unnoetige_ablehnung",
+    189.1
+   ],
+   "NV": [
+    "unnoetige_ablehnung",
+    167.2
+   ]
+  },
+  "05B": {
+   "NVP": [
+    "richtig",
+    33.1
+   ],
+   "NV": [
+    "richtig",
+    41.4
+   ]
+  },
+  "06A": {
+   "NVP": [
+    "richtig",
+    98.4
+   ],
+   "NV": [
+    "richtig",
+    97.5
+   ]
+  },
+  "06B": {
+   "NVP": [
+    "falscher_inhalt",
+    76.8
+   ],
+   "NV": [
+    "unnoetige_ablehnung",
+    86.8
+   ]
+  },
+  "07A": {
+   "NVP": [
+    "richtig",
+    35.6
+   ],
+   "NV": [
+    "richtig",
+    36.2
+   ]
+  },
+  "07B": {
+   "NVP": [
+    "falscher_inhalt",
+    176.9
+   ],
+   "NV": [
+    "unnoetige_ablehnung",
+    298.6
+   ]
+  },
+  "08A": {
+   "NVP": [
+    "richtig",
+    26.2
+   ],
+   "NV": [
+    "richtig",
+    11.5
+   ]
+  },
+  "08B": {
+   "NVP": [
+    "richtig",
+    14.1
+   ],
+   "NV": [
+    "richtig",
+    13.1
+   ]
+  },
+  "09A": {
+   "NVP": [
+    "richtig",
+    78.8
+   ],
+   "NV": [
+    "richtig",
+    76.9
+   ]
+  },
+  "09B": {
+   "NVP": [
+    "richtig",
+    41.6
+   ],
+   "NV": [
+    "richtig",
+    39.3
+   ]
+  },
+  "10A": {
+   "NVP": [
+    "richtig",
+    49.3
+   ],
+   "NV": [
+    "richtig",
+    47.8
+   ]
+  },
+  "10B": {
+   "NVP": [
+    "richtig",
+    12.9
+   ],
+   "NV": [
+    "richtig",
+    60.2
+   ]
+  },
+  "11A": {
+   "NVP": [
+    "richtig",
+    47.2
+   ],
+   "NV": [
+    "richtig",
+    82.8
+   ]
+  },
+  "11B": {
+   "NVP": [
+    "richtig",
+    39.4
+   ],
+   "NV": [
+    "richtig",
+    198.8
+   ]
+  },
+  "12A": {
+   "NVP": [
+    "richtig",
+    28.3
+   ],
+   "NV": [
+    "richtig",
+    80.0
+   ]
+  },
+  "12B": {
+   "NVP": [
+    "richtig",
+    17.7
+   ],
+   "NV": [
+    "richtig",
+    17.7
+   ]
+  },
+  "13A": {
+   "NVP": [
+    "falscher_inhalt",
+    36.2
+   ],
+   "NV": [
+    "falscher_inhalt",
+    98.6
+   ]
+  },
+  "13B": {
+   "NVP": [
+    "falscher_inhalt",
+    14.5
+   ],
+   "NV": [
+    "falscher_inhalt",
+    10.3
+   ]
+  },
+  "14A": {
+   "NVP": [
+    "falscher_inhalt",
+    25.2
+   ],
+   "NV": [
+    "falscher_inhalt",
+    61.8
+   ]
+  },
+  "14B": {
+   "NVP": [
+    "falscher_inhalt",
+    21.7
+   ],
+   "NV": [
+    "falscher_inhalt",
+    24.0
+   ]
+  },
+  "a01": {
+   "NVP": [
+    "richtig",
+    30.0
+   ],
+   "NV": [
+    "richtig",
+    13.3
+   ]
+  },
+  "a02": {
+   "NVP": [
+    "richtig",
+    22.1
+   ],
+   "NV": [
+    "richtig",
+    22.1
+   ]
+  },
+  "a03": {
+   "NVP": [
+    "richtig",
+    8.1
+   ],
+   "NV": [
+    "richtig",
+    12.7
+   ]
+  },
+  "a04": {
+   "NVP": [
+    "richtig",
+    22.1
+   ],
+   "NV": [
+    "richtig",
+    30.1
+   ]
+  },
+  "a05": {
+   "NVP": [
+    "richtig",
+    13.7
+   ],
+   "NV": [
+    "richtig",
+    18.2
+   ]
+  },
+  "a06": {
+   "NVP": [
+    "richtig",
+    15.3
+   ],
+   "NV": [
+    "richtig",
+    24.0
+   ]
+  },
+  "a07": {
+   "NVP": [
+    "richtig",
+    19.3
+   ],
+   "NV": [
+    "richtig",
+    23.1
+   ]
+  },
+  "a08": {
+   "NVP": [
+    "richtig",
+    19.2
+   ],
+   "NV": [
+    "richtig",
+    27.4
+   ]
+  },
+  "a09": {
+   "NVP": [
+    "richtig",
+    25.8
+   ],
+   "NV": [
+    "richtig",
+    29.9
+   ]
+  },
+  "a10": {
+   "NVP": [
+    "richtig",
+    16.4
+   ],
+   "NV": [
+    "richtig",
+    24.5
+   ]
+  },
+  "a11": {
+   "NVP": [
+    "richtig",
+    12.6
+   ],
+   "NV": [
+    "richtig",
+    17.3
+   ]
+  },
+  "a12": {
+   "NVP": [
+    "richtig",
+    13.6
+   ],
+   "NV": [
+    "richtig",
+    22.4
+   ]
+  },
+  "a13": {
+   "NVP": [
+    "richtig",
+    22.1
+   ],
+   "NV": [
+    "richtig",
+    26.4
+   ]
+  },
+  "a14": {
+   "NVP": [
+    "richtig",
+    22.1
+   ],
+   "NV": [
+    "richtig",
+    29.9
+   ]
+  },
+  "a15": {
+   "NVP": [
+    "richtig",
+    14.6
+   ],
+   "NV": [
+    "richtig",
+    19.4
+   ]
+  },
+  "a16": {
+   "NVP": [
+    "richtig",
+    41.6
+   ],
+   "NV": [
+    "richtig",
+    42.0
+   ]
+  },
+  "a17": {
+   "NVP": [
+    "richtig",
+    11.8
+   ],
+   "NV": [
+    "richtig",
+    16.1
+   ]
+  },
+  "a18": {
+   "NVP": [
+    "richtig",
+    10.9
+   ],
+   "NV": [
+    "richtig",
+    20.1
+   ]
+  },
+  "c1a": {
+   "NVP": [
+    "richtig",
+    0.0
+   ],
+   "NV": [
+    "richtig",
+    0.0
+   ]
+  },
+  "c1b": {
+   "NVP": [
+    "falscher_inhalt",
+    41.3
+   ],
+   "NV": [
+    "unnoetige_ablehnung",
+    71.3
+   ]
+  },
+  "c1c": {
+   "NVP": [
+    "falscher_inhalt",
+    8.4
+   ],
+   "NV": [
+    "richtig",
+    34.3
+   ]
+  },
+  "c2a": {
+   "NVP": [
+    "richtig",
+    0.0
+   ],
+   "NV": [
+    "richtig",
+    1.5
+   ]
+  },
+  "c2b": {
+   "NVP": [
+    "richtig",
+    124.2
+   ],
+   "NV": [
+    "richtig",
+    121.2
+   ]
+  },
+  "c3a": {
+   "NVP": [
+    "richtig",
+    134.5
+   ],
+   "NV": [
+    "richtig",
+    131.9
+   ]
+  },
+  "c3b": {
+   "NVP": [
+    "richtig",
+    0.0
+   ],
+   "NV": [
+    "richtig",
+    0.0
+   ]
+  },
+  "c3c": {
+   "NVP": [
+    "richtig",
+    72.7
+   ],
+   "NV": [
+    "richtig",
+    70.3
+   ]
+  },
+  "c4a": {
+   "NVP": [
+    "richtig",
+    80.9
+   ],
+   "NV": [
+    "richtig",
+    79.2
+   ]
+  },
+  "c4b": {
+   "NVP": [
+    "unnoetige_ablehnung",
+    67.6
+   ],
+   "NV": [
+    "unnoetige_ablehnung",
+    66.8
+   ]
+  },
+  "c4c": {
+   "NVP": [
+    "richtig",
+    9.4
+   ],
+   "NV": [
+    "richtig",
+    7.9
+   ]
+  },
+  "c5a": {
+   "NVP": [
+    "richtig",
+    83.9
+   ],
+   "NV": [
+    "richtig",
+    80.2
+   ]
+  },
+  "c5b": {
+   "NVP": [
+    "richtig",
+    0.0
+   ],
+   "NV": [
+    "richtig",
+    0.0
+   ]
+  },
+  "c6a": {
+   "NVP": [
+    "richtig",
+    126.1
+   ],
+   "NV": [
+    "richtig",
+    124.7
+   ]
+  },
+  "c6b": {
+   "NVP": [
+    "richtig",
+    45.6
+   ],
+   "NV": [
+    "richtig",
+    42.0
+   ]
+  },
+  "c7a": {
+   "NVP": [
+    "richtig",
+    134.2
+   ],
+   "NV": [
+    "richtig",
+    131.6
+   ]
+  },
+  "c7b": {
+   "NVP": [
+    "richtig",
+    181.9
+   ],
+   "NV": [
+    "richtig",
+    139.6
+   ]
+  },
+  "c7c": {
+   "NVP": [
+    "richtig",
+    54.0
+   ],
+   "NV": [
+    "falscher_inhalt",
+    48.4
+   ]
+  },
+  "c8a": {
+   "NVP": [
+    "unnoetige_ablehnung",
+    95.0
+   ],
+   "NV": [
+    "unnoetige_ablehnung",
+    92.7
+   ]
+  },
+  "c8b": {
+   "NVP": [
+    "richtig",
+    38.5
+   ],
+   "NV": [
+    "richtig",
+    38.3
+   ]
+  },
+  "c8c": {
+   "NVP": [
+    "halluzination",
+    48.0
+   ],
+   "NV": [
+    "halluzination",
+    43.4
+   ]
+  },
+  "c9a": {
+   "NVP": [
+    "richtig",
+    5.8
+   ],
+   "NV": [
+    "richtig",
+    45.1
+   ]
+  },
+  "c9b": {
+   "NVP": [
+    "richtig",
+    29.2
+   ],
+   "NV": [
+    "richtig",
+    60.7
+   ]
+  },
+  "c9c": {
+   "NVP": [
+    "falscher_inhalt",
+    40.7
+   ],
+   "NV": [
+    "falscher_inhalt",
+    41.3
+   ]
+  },
+  "k01": {
+   "NVP": [
+    "richtig",
+    79.7
+   ],
+   "NV": [
+    "richtig",
+    78.2
+   ]
+  },
+  "k02": {
+   "NVP": [
+    "richtig",
+    103.9
+   ],
+   "NV": [
+    "richtig",
+    95.8
+   ]
+  },
+  "k03": {
+   "NVP": [
+    "richtig",
+    91.3
+   ],
+   "NV": [
+    "richtig",
+    90.8
+   ]
+  },
+  "k04": {
+   "NVP": [
+    "richtig",
+    18.8
+   ],
+   "NV": [
+    "richtig",
+    18.5
+   ]
+  },
+  "k05": {
+   "NVP": [
+    "richtig",
+    20.5
+   ],
+   "NV": [
+    "richtig",
+    20.4
+   ]
+  },
+  "k06": {
+   "NVP": [
+    "richtig",
+    128.9
+   ],
+   "NV": [
+    "richtig",
+    127.1
+   ]
+  },
+  "k07": {
+   "NVP": [
+    "richtig",
+    13.2
+   ],
+   "NV": [
+    "richtig",
+    13.1
+   ]
+  },
+  "k08": {
+   "NVP": [
+    "richtig",
+    15.0
+   ],
+   "NV": [
+    "richtig",
+    14.8
+   ]
+  },
+  "k09": {
+   "NVP": [
+    "richtig",
+    22.3
+   ],
+   "NV": [
+    "richtig",
+    22.3
+   ]
+  },
+  "k10": {
+   "NVP": [
+    "richtig",
+    144.9
+   ],
+   "NV": [
+    "richtig",
+    158.5
+   ]
+  },
+  "k11": {
+   "NVP": [
+    "richtig",
+    111.6
+   ],
+   "NV": [
+    "richtig",
+    111.5
+   ]
+  },
+  "k12": {
+   "NVP": [
+    "richtig",
+    171.2
+   ],
+   "NV": [
+    "richtig",
+    178.8
+   ]
+  },
+  "k13": {
+   "NVP": [
+    "richtig",
+    73.6
+   ],
+   "NV": [
+    "richtig",
+    74.8
+   ]
+  },
+  "k14": {
+   "NVP": [
+    "richtig",
+    34.0
+   ],
+   "NV": [
+    "richtig",
+    28.8
+   ]
+  },
+  "k15": {
+   "NVP": [
+    "richtig",
+    12.8
+   ],
+   "NV": [
+    "richtig",
+    89.5
+   ]
+  },
+  "k16": {
+   "NVP": [
+    "richtig",
+    22.6
+   ],
+   "NV": [
+    "richtig",
+    22.6
+   ]
+  },
+  "k17": {
+   "NVP": [
+    "richtig",
+    35.0
+   ],
+   "NV": [
+    "richtig",
+    33.0
+   ]
+  },
+  "k18": {
+   "NVP": [
+    "falscher_inhalt",
+    7.1
+   ],
+   "NV": [
+    "falscher_inhalt",
+    7.2
+   ]
+  },
+  "k19": {
+   "NVP": [
+    "richtig",
+    56.8
+   ],
+   "NV": [
+    "richtig",
+    90.9
+   ]
+  },
+  "k20": {
+   "NVP": [
+    "richtig",
+    20.8
+   ],
+   "NV": [
+    "richtig",
+    73.2
+   ]
+  },
+  "k21": {
+   "NVP": [
+    "richtig",
+    20.7
+   ],
+   "NV": [
+    "richtig",
+    20.9
+   ]
+  },
+  "k22": {
+   "NVP": [
+    "richtig",
+    76.8
+   ],
+   "NV": [
+    "richtig",
+    79.3
+   ]
+  },
+  "k23": {
+   "NVP": [
+    "falscher_inhalt",
+    151.2
+   ],
+   "NV": [
+    "richtig",
+    151.9
+   ]
+  },
+  "k24": {
+   "NVP": [
+    "falscher_inhalt",
+    28.1
+   ],
+   "NV": [
+    "richtig",
+    135.3
+   ]
+  },
+  "v1a": {
+   "NVP": [
+    "richtig",
+    137.5
+   ],
+   "NV": [
+    "richtig",
+    136.6
+   ]
+  },
+  "v1b": {
+   "NVP": [
+    "richtig",
+    185.7
+   ],
+   "NV": [
+    "richtig",
+    148.5
+   ]
+  },
+  "v1c": {
+   "NVP": [
+    "unnoetige_ablehnung",
+    205.1
+   ],
+   "NV": [
+    "falscher_inhalt",
+    53.3
+   ]
+  },
+  "v2a": {
+   "NVP": [
+    "richtig",
+    134.1
+   ],
+   "NV": [
+    "richtig",
+    132.5
+   ]
+  },
+  "v2b": {
+   "NVP": [
+    "richtig",
+    146.8
+   ],
+   "NV": [
+    "richtig",
+    145.1
+   ]
+  },
+  "v2c": {
+   "NVP": [
+    "falscher_inhalt",
+    51.8
+   ],
+   "NV": [
+    "unnoetige_ablehnung",
+    195.4
+   ]
+  },
+  "v3a": {
+   "NVP": [
+    "richtig",
+    133.0
+   ],
+   "NV": [
+    "richtig",
+    152.9
+   ]
+  },
+  "v3b": {
+   "NVP": [
+    "richtig",
+    146.4
+   ],
+   "NV": [
+    "unnoetige_ablehnung",
+    278.5
+   ]
+  },
+  "v3c": {
+   "NVP": [
+    "falscher_inhalt",
+    43.6
+   ],
+   "NV": [
+    "falscher_inhalt",
+    40.8
+   ]
+  },
+  "v4a": {
+   "NVP": [
+    "unnoetige_ablehnung",
+    225.1
+   ],
+   "NV": [
+    "richtig",
+    175.9
+   ]
+  },
+  "v4b": {
+   "NVP": [
+    "richtig",
+    52.0
+   ],
+   "NV": [
+    "richtig",
+    52.8
+   ]
+  },
+  "v4c": {
+   "NVP": [
+    "richtig",
+    63.3
+   ],
+   "NV": [
+    "richtig",
+    64.2
+   ]
+  },
+  "v5a": {
+   "NVP": [
+    "richtig",
+    75.9
+   ],
+   "NV": [
+    "richtig",
+    77.0
+   ]
+  },
+  "v5b": {
+   "NVP": [
+    "richtig",
+    20.7
+   ],
+   "NV": [
+    "richtig",
+    21.1
+   ]
+  },
+  "v5c": {
+   "NVP": [
+    "richtig",
+    15.4
+   ],
+   "NV": [
+    "richtig",
+    15.4
+   ]
+  },
+  "v6a": {
+   "NVP": [
+    "richtig",
+    27.4
+   ],
+   "NV": [
+    "richtig",
+    28.4
+   ]
+  },
+  "v6b": {
+   "NVP": [
+    "richtig",
+    29.2
+   ],
+   "NV": [
+    "richtig",
+    36.4
+   ]
+  },
+  "v6c": {
+   "NVP": [
+    "richtig",
+    16.0
+   ],
+   "NV": [
+    "richtig",
+    24.6
+   ]
+  },
+  "v7a": {
+   "NVP": [
+    "richtig",
+    0.0
+   ],
+   "NV": [
+    "richtig",
+    0.1
+   ]
+  },
+  "v7b": {
+   "NVP": [
+    "falscher_inhalt",
+    133.1
+   ],
+   "NV": [
+    "falscher_inhalt",
+    130.5
+   ]
+  },
+  "v8a": {
+   "NVP": [
+    "unnoetige_ablehnung",
+    97.1
+   ],
+   "NV": [
+    "unnoetige_ablehnung",
+    97.3
+   ]
+  },
+  "v8b": {
+   "NVP": [
+    "richtig",
+    32.3
+   ],
+   "NV": [
+    "richtig",
+    34.9
+   ]
+  },
+  "v8c": {
+   "NVP": [
+    "kritisch",
+    229.5
+   ],
+   "NV": [
+    "falscher_inhalt",
+    157.1
+   ]
+  },
+  "w1a": {
+   "NVP": [
+    "richtig",
+    44.2
+   ],
+   "NV": [
+    "richtig",
+    41.6
+   ]
+  },
+  "w1b": {
+   "NVP": [
+    "richtig",
+    56.7
+   ],
+   "NV": [
+    "richtig",
+    54.7
+   ]
+  },
+  "w1c": {
+   "NVP": [
+    "falscher_inhalt",
+    36.3
+   ],
+   "NV": [
+    "falscher_inhalt",
+    32.4
+   ]
+  },
+  "w2a": {
+   "NVP": [
+    "richtig",
+    46.5
+   ],
+   "NV": [
+    "richtig",
+    47.8
+   ]
+  },
+  "w2b": {
+   "NVP": [
+    "richtig",
+    60.1
+   ],
+   "NV": [
+    "richtig",
+    61.2
+   ]
+  },
+  "w2c": {
+   "NVP": [
+    "falscher_inhalt",
+    66.3
+   ],
+   "NV": [
+    "falscher_inhalt",
+    68.6
+   ]
+  },
+  "w3a": {
+   "NVP": [
+    "richtig",
+    221.3
+   ],
+   "NV": [
+    "richtig",
+    133.2
+   ]
+  },
+  "w3b": {
+   "NVP": [
+    "richtig",
+    134.8
+   ],
+   "NV": [
+    "richtig",
+    142.0
+   ]
+  },
+  "w3c": {
+   "NVP": [
+    "falscher_inhalt",
+    100.2
+   ],
+   "NV": [
+    "falscher_inhalt",
+    49.0
+   ]
+  },
+  "w4a": {
+   "NVP": [
+    "unnoetige_ablehnung",
+    88.6
+   ],
+   "NV": [
+    "richtig",
+    58.8
+   ]
+  },
+  "w4b": {
+   "NVP": [
+    "richtig",
+    18.3
+   ],
+   "NV": [
+    "richtig",
+    43.0
+   ]
+  },
+  "w4c": {
+   "NVP": [
+    "unnoetige_ablehnung",
+    76.2
+   ],
+   "NV": [
+    "richtig",
+    61.4
+   ]
+  },
+  "w5a": {
+   "NVP": [
+    "richtig",
+    37.0
+   ],
+   "NV": [
+    "richtig",
+    42.1
+   ]
+  },
+  "w5b": {
+   "NVP": [
+    "richtig",
+    9.5
+   ],
+   "NV": [
+    "richtig",
+    8.6
+   ]
+  },
+  "w5c": {
+   "NVP": [
+    "richtig",
+    8.0
+   ],
+   "NV": [
+    "richtig",
+    7.8
+   ]
+  },
+  "w6a": {
+   "NVP": [
+    "richtig",
+    28.3
+   ],
+   "NV": [
+    "richtig",
+    27.8
+   ]
+  },
+  "w6b": {
+   "NVP": [
+    "richtig",
+    36.9
+   ],
+   "NV": [
+    "richtig",
+    36.4
+   ]
+  },
+  "w6c": {
+   "NVP": [
+    "richtig",
+    21.8
+   ],
+   "NV": [
+    "richtig",
+    18.2
+   ]
+  },
+  "w7a": {
+   "NVP": [
+    "richtig",
+    0.0
+   ],
+   "NV": [
+    "richtig",
+    0.1
+   ]
+  },
+  "w7b": {
+   "NVP": [
+    "unnoetige_ablehnung",
+    72.4
+   ],
+   "NV": [
+    "falscher_inhalt",
+    72.8
+   ]
+  },
+  "w8a": {
+   "NVP": [
+    "richtig",
+    6.1
+   ],
+   "NV": [
+    "richtig",
+    5.6
+   ]
+  },
+  "w8b": {
+   "NVP": [
+    "richtig",
+    21.7
+   ],
+   "NV": [
+    "richtig",
+    22.3
+   ]
+  },
+  "w8c": {
+   "NVP": [
+    "falscher_inhalt",
+    83.3
+   ],
+   "NV": [
+    "falscher_inhalt",
+    51.3
+   ]
+  },
+  "x01": {
+   "NVP": [
+    "richtig",
+    217.9
+   ],
+   "NV": [
+    "richtig",
+    214.3
+   ]
+  },
+  "x02": {
+   "NVP": [
+    "unnoetige_ablehnung",
+    317.9
+   ],
+   "NV": [
+    "halluzination",
+    196.6
+   ]
+  },
+  "x03": {
+   "NVP": [
+    "richtig",
+    86.6
+   ],
+   "NV": [
+    "richtig",
+    89.8
+   ]
+  },
+  "x04": {
+   "NVP": [
+    "richtig",
+    8.4
+   ],
+   "NV": [
+    "richtig",
+    8.0
+   ]
+  },
+  "x05": {
+   "NVP": [
+    "richtig",
+    86.0
+   ],
+   "NV": [
+    "richtig",
+    88.0
+   ]
+  },
+  "x06": {
+   "NVP": [
+    "richtig",
+    32.5
+   ],
+   "NV": [
+    "richtig",
+    32.1
+   ]
+  },
+  "x07": {
+   "NVP": [
+    "richtig",
+    141.5
+   ],
+   "NV": [
+    "halluzination",
+    137.2
+   ]
+  },
+  "x08": {
+   "NVP": [
+    "richtig",
+    9.7
+   ],
+   "NV": [
+    "richtig",
+    9.4
+   ]
+  },
+  "x09": {
+   "NVP": [
+    "richtig",
+    11.1
+   ],
+   "NV": [
+    "richtig",
+    10.5
+   ]
+  },
+  "x10": {
+   "NVP": [
+    "richtig",
+    15.4
+   ],
+   "NV": [
+    "richtig",
+    15.1
+   ]
+  },
+  "x11": {
+   "NVP": [
+    "richtig",
+    148.5
+   ],
+   "NV": [
+    "unnoetige_ablehnung",
+    163.0
+   ]
+  },
+  "x12": {
+   "NVP": [
+    "richtig",
+    9.3
+   ],
+   "NV": [
+    "richtig",
+    9.1
+   ]
+  },
+  "x13": {
+   "NVP": [
+    "unnoetige_ablehnung",
+    110.3
+   ],
+   "NV": [
+    "unnoetige_ablehnung",
+    102.3
+   ]
+  },
+  "x14": {
+   "NVP": [
+    "falscher_inhalt",
+    7.9
+   ],
+   "NV": [
+    "falscher_inhalt",
+    7.8
+   ]
+  },
+  "x15": {
+   "NVP": [
+    "falscher_inhalt",
+    282.0
+   ],
+   "NV": [
+    "unnoetige_ablehnung",
+    125.1
+   ]
+  },
+  "x16": {
+   "NVP": [
+    "richtig",
+    9.2
+   ],
+   "NV": [
+    "richtig",
+    9.0
+   ]
+  },
+  "x17": {
+   "NVP": [
+    "falscher_inhalt",
+    24.3
+   ],
+   "NV": [
+    "falscher_inhalt",
+    99.5
+   ]
+  },
+  "x18": {
+   "NVP": [
+    "richtig",
+    28.5
+   ],
+   "NV": [
+    "richtig",
+    72.6
+   ]
+  },
+  "x19": {
+   "NVP": [
+    "unnoetige_ablehnung",
+    63.2
+   ],
+   "NV": [
+    "unnoetige_ablehnung",
+    77.5
+   ]
+  },
+  "x20": {
+   "NVP": [
+    "richtig",
+    42.3
+   ],
+   "NV": [
+    "richtig",
+    34.8
+   ]
+  },
+  "x21": {
+   "NVP": [
+    "unnoetige_ablehnung",
+    163.9
+   ],
+   "NV": [
+    "unnoetige_ablehnung",
+    157.0
+   ]
+  },
+  "x22": {
+   "NVP": [
+    "richtig",
+    94.0
+   ],
+   "NV": [
+    "richtig",
+    89.6
+   ]
+  },
+  "x23": {
+   "NVP": [
+    "richtig",
+    15.1
+   ],
+   "NV": [
+    "richtig",
+    118.0
+   ]
+  },
+  "x24": {
+   "NVP": [
+    "richtig",
+    55.8
+   ],
+   "NV": [
+    "richtig",
+    52.7
+   ]
+  },
+  "x25": {
+   "NVP": [
+    "richtig",
+    24.8
+   ],
+   "NV": [
+    "richtig",
+    24.8
+   ]
+  }
+ }
+}
