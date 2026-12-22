@@ -143,6 +143,9 @@ def einrichten() -> int:
         if rc == 2:
             print(f"Nichts geladen: gebraucht werden rund {_zahl(m['bytes'] * 1.15 / 1e9)} GB freier Platz (Angaben in der Zeile darüber).", file=sys.stderr)
             return rc
+        if rc not in (0, 3):  # von außen beendet (etwa an der Speichergrenze des Containers): was da ist, ist ein Anfang und keine falsche Datei
+            print(f"Das Laden wurde abgebrochen (Code {rc}); vielleicht reichte der Arbeitsspeicher nicht. Denselben Befehl noch einmal aufrufen: er macht dort weiter.", file=sys.stderr)
+            return 4
         if not live.modell_ok():
             pfad.unlink(missing_ok=True)
             print("Die Modelldatei hat nicht die festgelegte Prüfsumme und wurde gelöscht.", file=sys.stderr)
