@@ -389,10 +389,18 @@
     {
      "file": "tests/test_vyvy_bueroweg_speicher.py",
      "contains": "test_der_dienst_nimmt_nichts_mehr_an_wenn_der_gesamtspeicher_voll_ist_und_sagt_es_in_einem_satz"
+    },
+    {
+     "file": "tests/test_vyvy_faktenkarte.py",
+     "contains": "def test_eine_untaetige_sitzung_endet_nach_der_frist_mit_dateien_und_slot"
+    },
+    {
+     "file": "tests/test_vyvy_vorspann.py",
+     "contains": "def test_in_der_datei_stehen_nie_worte_einer_person"
     }
    ],
    "legal_review": "offen",
-   "gap": "Gemessen auf einem GitHub-Runner (Containerlauf 50609983803 zum Stand 04caa14e: Kanari weder in Protokoll, Daten, Slots noch Containerprotokoll, 0 Verbindungsversuche, nur lo, Exit 0), nicht auf dem Zielrechner. Es gibt keine Frist für untätige Sitzungen: eine Sitzung, die der Client nie beendet, behält Slot und Dateien, bis sie verdrängt wird oder der Dienst endet. Dateien sind je Gespräch auf 20 Stück und 30 MB, im Dienst auf 120 MB begrenzt (Uploads und Ergebnisse zusammen; Tests mit verkleinerten Werten, ein volles Laufwerk im Container ist nicht gemessen). Die Betriebsart ohne Container (tools/live) schützt Slot-Ordner und Daten nur durch die Startparameter, nicht durch ein schreibgeschütztes Wurzeldateisystem. Rechtliche Prüfung, ob der Ablauf als Verarbeitung im Auftrag oder als eigene Verarbeitung zu führen ist, steht aus.",
+   "gap": "Gemessen auf einem GitHub-Runner (Containerlauf 50609983803 zum Stand 04caa14e: Kanari weder in Protokoll, Daten, Slots noch Containerprotokoll, 0 Verbindungsversuche, nur lo, Exit 0), nicht auf dem Zielrechner. Eine untätige Sitzung endet seit dem 22.12.2026 nach 30 Minuten mit Slot, Dateien und Faktenkarten (getestet gegen einen Ersatz-Modellserver, nicht im Container gemessen). Dateien sind je Gespräch auf 20 Stück und 30 MB, im Dienst auf 120 MB begrenzt (Uploads und Ergebnisse zusammen; Tests mit verkleinerten Werten, ein volles Laufwerk im Container ist nicht gemessen). Die Betriebsart ohne Container (tools/live) schützt Slot-Ordner und Daten nur durch die Startparameter, nicht durch ein schreibgeschütztes Wurzeldateisystem. Rechtliche Prüfung, ob der Ablauf als Verarbeitung im Auftrag oder als eigene Verarbeitung zu führen ist, steht aus.",
    "legal_sources": [
     {
      "instrument": "Verordnung (EU) 2016/679 (DSGVO)",

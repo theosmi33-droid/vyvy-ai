@@ -31,7 +31,9 @@ Browser ──► Dienst (Prozess, Port 8000) ──► Modellserver (127.0.0.1:
 | Auftrag | Arbeitsspeicher: Zustand und Ergebnis, nie die Frage | bis zur ersten Auslieferung, sonst höchstens 300 s | Auslieferung, Abbruch, 45 s ohne Abfrage, Ende der Sitzung | `Dienst.auftrag_abfragen`, `_wache_einmal`; `tests/test_vyvy_auftrag.py` |
 | Rechenzustand des Modells (Slot) | Arbeitsspeicher des Modellservers | Sitzung | gezieltes Löschen des eigenen Slots; vor jeder Neuvergabe wird erneut gelöscht | `SlotBroker`; `tests/test_slot_broker.py` |
 | Hochgeladene und erzeugte Dateien | Sitzungsordner; in A flüchtiges Laufwerk im Arbeitsspeicher, in B Datenträger | Sitzung | Ende der Sitzung | `Dienst.schliessen`; `tests/test_vyvy_bueroweg.py`, `tests/test_vyvy_alltag_dateien.py` |
-| Seitenbild und erkannter Text eines Scans | Arbeitsspeicher; `tesseract` nutzt kurzlebige Dateien im temporären Ordner | je Seite, höchstens 60 s | nach jeder Seite | `buerodatei.lies_pdf`; Rückstandsprüfung `tools/ocr_nachweis/lauf.py` |
+| Seitenbild eines Scans | Arbeitsspeicher; `tesseract` nutzt kurzlebige Dateien im temporären Ordner | je Seite, höchstens 60 s | nach jeder Seite | `buerodatei.lies_pdf`; Rückstandsprüfung `tools/ocr_nachweis/lauf.py` |
+| Erkannter Text und Faktenkarte einer Datei | Arbeitsspeicher des Dienstes | Sitzung | Ende der Sitzung | `faktenkarte.py`, `Dienst.schliessen`; `tests/test_vyvy_faktenkarte.py` |
+| Allgemeiner Vorspann des Modells (Anweisungen, Werkzeugliste, „Hallo“) | Slot-Datei im Arbeitsspeicher, höchstens sechs | bis zum nächsten Tag oder Ende des Dienstes | Tageswechsel, Ende des Dienstes | `vorspann.py`: Der Slot wird vorher geleert, Angaben zur Person verhindern die Datei; `tests/test_vyvy_vorspann.py` |
 | Dienstprotokoll | Standardfehlerausgabe, in B Datei `logs/dienst.log` | bis der Betreiber löscht | Betreiber | Verb, Pfad ohne Abfrage, Status, Dauer; Datei- und Auftragsname maskiert (`_protokoll`); `tests/test_vyvy_dienst.py` |
 | Sitzungskennung im Browser | `sessionStorage` des Browsertabs | bis der Tab schließt | Browser, „Neues Gespräch“ | `vyvy_core/web/index.html` |
 
@@ -42,7 +44,7 @@ Browser ──► Dienst (Prozess, Port 8000) ──► Modellserver (127.0.0.1:
 ## 3. Zero Retention: Zusage, Messung, Ausnahmen
 
 - **Zusage des Dienstes:** Nach dem Ende einer Sitzung bleiben weder Frage noch Antwort noch Datei noch Slot-Inhalt im Zugriff des Programms. Frage, Antwort und Dateiname stehen nie im Dienstprotokoll.
-- **Gemessen** im Containerlauf (`service-check.yml`, echter Modellserver, Referenzmodell, Runner): Ein Kennwort aus einer Frage war danach weder in Protokollen noch in Daten, Slots, temporärem Ordner oder Containerprotokoll zu finden; 0 Dateien im Slot-Ordner.
+- **Gemessen** im Containerlauf (`service-check.yml`, echter Modellserver, Referenzmodell, Runner): Ein Kennwort aus einer Frage war danach weder in Protokollen noch in Daten, Slots, temporärem Ordner oder Containerprotokoll zu finden; im Slot-Ordner lag keine Datei einer Sitzung. Der allgemeine Vorspann kam danach hinzu; dafür ist der Containerlauf mit dem neuen Stand maßgeblich.
 - **Nicht gemessen:** dasselbe mit einem Kennwort in einer hochgeladenen Datei im Container; ob Bytes im freigegebenen Arbeitsspeicher überschrieben werden (keine forensische Prüfung).
 - **Ausnahmen außerhalb des Dienstes:** Das Kommandozeilenprogramm (`vyvy_core/product.py`) speichert auf Wunsch die letzten 16 Verlaufseinträge im Wortlaut; das Gedächtnis (`gedaechtnis.py`) speichert nur mit Einwilligung.
 
