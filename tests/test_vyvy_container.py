@@ -679,6 +679,34 @@ def test_der_weiterleiter_reicht_bytes_unveraendert_durch_auch_gleichzeitig(ziel
     assert ergebnisse == {i: b"%d:" % len(b"%d" % i * 1000) + b"%d" % i * 1000 for i in range(20)}
 
 
+def test_eine_wartende_verbindung_ueberlebt_das_aufraeumen_des_speichers():
+    """Lauf 51092451673: zwei von zwanzig Antworten kamen leer zurück. Hatte die Gegenstelle fertig gesendet, hielt niemand die laufende Verbindung fest, und Python räumte sie weg."""
+    import gc
+
+    srv, weiter = socket.create_server(("127.0.0.1", 0)), threading.Event()
+
+    def bediene():
+        c, _ = srv.accept()
+        with c:
+            while c.recv(65536):
+                pass
+            weiter.wait(20)
+            c.sendall(b"angekommen")
+
+    threading.Thread(target=bediene, daemon=True).start()
+    port = weiterleiter.im_hintergrund(("127.0.0.1", 0), srv.getsockname())
+    antwort = []
+    f = threading.Thread(target=lambda: antwort.append(_hin_und_zurueck(port, b"Frage")))
+    f.start()
+    for _ in range(10):
+        time.sleep(0.05)
+        gc.collect()
+    weiter.set()
+    f.join(20)
+    srv.close()
+    assert antwort == [b"angekommen"]
+
+
 def test_die_seite_und_alle_aufrufe_laufen_durch_zwei_weiterleiter_wie_am_einzelplatz(tmp_path, capsys):
     import smoke
     from tests.test_vyvy_dienst import Modell, starte

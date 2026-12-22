@@ -51,7 +51,12 @@ async def weiterleiten(hoeren: tuple[str, int], ziel: tuple[str, int], bereit=la
     asyncio.get_running_loop().set_exception_handler(lambda *_: None)
     grenze = asyncio.Semaphore(HOECHSTENS)
 
+    laufend: set[asyncio.Task] = set()  # asyncio hält Aufgaben nur schwach: ohne diese Liste räumt Python eine Verbindung weg, deren Gegenstelle fertig gesendet hat, und die Antwort bleibt leer
+
     async def neu(leser, schreiber):
+        aufgabe = asyncio.current_task()
+        laufend.add(aufgabe)
+        aufgabe.add_done_callback(laufend.discard)
         async with grenze:
             await _verbindung(ziel, leser, schreiber)
 
