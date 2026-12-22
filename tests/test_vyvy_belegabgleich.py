@@ -13,6 +13,7 @@ import pytest
 
 from vyvy_core import belegabgleich as A
 from vyvy_core import buerodatei as B
+from vyvy_core import faktenkarte as F
 
 SEITE = Path(__file__).resolve().parent.parent / "vyvy_core" / "web" / "index.html"
 IBAN = "DE89 3704 0044 0532 0130 00"
@@ -178,7 +179,12 @@ def test_e_rechnung_gegen_pdf(ab):
 
 def test_eine_gutschrift_traegt_ihre_eigene_nummernart_und_nur_das_vorzeichen_ist_keine_differenz(ab):
     gutschrift = xml("GS-3").replace(b"<ram:TypeCode>380<", b"<ram:TypeCode>381<")
-    e = ab(a_xml=gutschrift, b_pdf=("Gutschrift", "Gutschriftsnummer: GS-3", "Netto -1.000,00 EUR", "MwSt 19 % -190,00 EUR", "Brutto -1.190,00 EUR"))
+    from docx import Document
+
+    d = Document()
+    for z in ("Gutschrift", "Gutschriftsnummer: GS-3", "Netto -1.000,00 EUR", "MwSt 19 % -190,00 EUR", "Brutto -1.190,00 EUR"):
+        d.add_paragraph(z)
+    e = ab(a_xml=gutschrift, b_docx=d)
     assert urteile(e)["Gutschriftsnummer"] == "gleich" and "Rechnungsnummer" not in urteile(e) and zeile(e, "Brutto")["hinweis"] == "Nur das Vorzeichen ist verschieden."
 
 
@@ -268,6 +274,67 @@ def test_doppelte_oder_ganz_andere_bezeichnungen_werden_nicht_zugeordnet(ab):
     assert not any(z["angabe"].startswith("Position") for z in e["zeilen"]) and any("nicht verglichen" in h for h in e["hinweise"])
 
 
+# ---------------------------------------------------------------- Karte und Abgleich
+def karte_und_abgleich(tmp_path, name: str, inhalt: bytes) -> tuple[dict, dict]:
+    p = tmp_path / name
+    p.write_bytes(inhalt)
+    return {f["bezeichnung"]: f["wert"] for f in F.karte(p)["felder"]}, A._lies(p).angaben
+
+
+def widersprueche(karte: dict, angaben: dict) -> list[str]:
+    """Angaben, zu denen die Karte etwas nennt, der Abgleich aber eindeutig etwas anderes oder gar nichts; Nummer und Datum dürfen im Abgleich genauer heißen (Gutschriftsnummer statt Rechnungsnummer)."""
+    aus = []
+    for a in ("Rechnungsnummer", "Rechnungsdatum", *A._GELD):
+        soll, f = karte.get(a), angaben.get(a)
+        if soll is None or (f is not None and f.wert is None):
+            continue
+        genannt = [f.zeige] if f else [] if a in A._GELD else [x.zeige for x in angaben.values()]
+        if not any(z == soll or z.split(" ")[0] == soll for z in genannt):
+            aus.append(f"{a}: Karte {soll}, Abgleich {f and f.zeige}")
+    return aus
+
+
+def test_karte_und_abgleich_nennen_fuer_pdf_e_rechnung_und_qr_rechnung_dieselben_werte(tmp_path):
+    from tests.test_vyvy_qrrechnung import KOPF, zahlteil
+
+    for name, inhalt, soll in (("r.pdf", pdf(*rechnung()), ("RE-7", "05.12.2026", "1.000,00", "190,00", "1.190,00")), ("r.xml", xml(), ("RE-7", "05.12.2026", "1.000,00", "190,00", "1.190,00")),
+                               ("qr.pdf", pdf(*KOPF, *zahlteil()), ("2026-117", "05.12.2026", "1.803,65", "146,10", "1.949,75"))):
+        karte, angaben = karte_und_abgleich(tmp_path, name, inhalt)
+        for a, wert in zip(("Rechnungsnummer", "Rechnungsdatum", *A._GELD), soll):
+            assert karte[a].split(" ")[0] == wert and angaben[a].wert is not None and angaben[a].zeige.split(" ")[0] == wert, (name, a)
+
+
+@pytest.mark.parametrize("zeilen", [
+    ("Rechnung RE-2026-1", "Netto 1.000 €", "MwSt 19 % 190 €", "Brutto 1.190 €"),
+    ("Rechnung", "Rechnungsnummer: RE-12345", "Netto 7 % 100,00 €", "Netto 19 % 200,00 €", "MwSt 7 % 7,00 €", "MwSt 19 % 38,00 €", "Gesamtbetrag 345,00 €"),
+    ("Rechnung Nr. 2026-311", "Total exkl. MWST CHF 1'000.00", "MWST 8.1% CHF 81.00", "Total inkl. MWST CHF 1'081.00"),
+    ("Rechnung RE-2026-1", "Gesamtbetrag inkl. 19 % MwSt. 1.190,00 €"),
+    ("Rechnung RE-2026-1", "Nettopreis 12,50 €", "Gesamtpreis netto 125,00 €", "Gesamtpreis brutto 148,75 €"),
+    ("Gutschrift", "Gutschriftsnummer: GS-2026-3", "Gutschriftsdatum: 05.12.2026", "Netto -50,00 €", "USt 19 % -9,50 €", "Gesamtbetrag -59,50 €"),
+    ("Gutschrift GS-2026-3 zu Rechnung RE-2026-17 vom 01.12.2026", "Netto -50,00 €", "USt 19 % -9,50 €", "Gesamt -59,50 €"),
+    ("Lieferschein LS-77", "Datum: 28.11.2026", "Rechnung folgt", "Bruttogewicht 14,00 kg", "Nettogewicht 12,00 kg"),
+    ("Rechnung", "Beleg-Nr. 2026-4711", "Belegdatum: 05.12.2026", "Gesamtbetrag 11,00 €"),
+    ("Rechnung RE-2026-1", "Netto 1.000,00 €", "MwSt 19 % 190,00 €", "Brutto 1.190,00 €", "Rechnung RE-2026-2", "Netto 100,00 €", "MwSt 19 % 19,00 €", "Brutto 119,00 €"),
+])
+def test_nennt_die_karte_etwas_anderes_bleibt_der_abgleich_offen(tmp_path, zeilen):
+    karte, angaben = karte_und_abgleich(tmp_path, "r.pdf", pdf(*zeilen))
+    assert widersprueche(karte, angaben) == []
+
+
+@pytest.mark.parametrize("name", ["eb4", "gutschrift", "kreditnote", "zugferd", "zugferd_anders"])
+def test_karte_und_abgleich_lesen_dieselben_formate_der_e_rechnung(tmp_path, name):
+    inhalt = {"eb4": EBINTERFACE.replace(b"schema/6p1", b"schema/4p3").replace(b"TaxableAmount", b"TaxedAmount").replace(b'TaxPercent TaxCategoryCode="S"', b"VATRate").replace(b"TaxPercent", b"VATRate")
+              .replace(b"<Tax><TaxItem>", b"<Tax><VAT><VATItem>").replace(b"</TaxItem></Tax>", b"</VATItem></VAT></Tax>").replace(b"TaxAmount>", b"Amount>"),
+              "gutschrift": xml("GS-3").replace(b"<ram:TypeCode>380<", b"<ram:TypeCode>381<"), "zugferd": pdf(*rechnung(), anhang=xml()),
+              "kreditnote": UBL.replace(b"Invoice-2", b"CreditNote-2").replace(b"<Invoice ", b"<CreditNote ").replace(b"</Invoice>", b"</CreditNote>").replace(b"InvoiceLine", b"CreditNoteLine").replace(b"InvoicedQuantity", b"CreditedQuantity"),
+              "zugferd_anders": pdf(*rechnung("RE-9", netto="1.100,00", steuer="209,00", brutto="1.309,00"), anhang=xml())}[name]
+    karte, angaben = karte_und_abgleich(tmp_path, "r.pdf" if inhalt.startswith(b"%PDF") else "r.xml", inhalt)
+    assert set(A._GELD) <= set(karte) and widersprueche(karte, angaben) == []
+    assert (angaben["Brutto"].wert is None) is (name == "zugferd_anders") and angaben["Steuersatz"].zeige == ("20 %" if name == "eb4" else "19 %")
+    if name == "kreditnote":
+        assert angaben["Gutschriftsnummer"].zeige == "RE-7" and len(A._lies(tmp_path / "r.xml").positionen) == 1
+
+
 # ---------------------------------------------------------------- Scan
 @pytest.fixture()
 def scan(monkeypatch):
@@ -312,7 +379,7 @@ def test_aus_einem_scan_ist_nur_abweichend_was_rechenprobe_oder_pruefziffer_best
     ("Brutto am 05.12.2026 fällig in 30 Tagen, 2 % Skonto", None, None, None),
 ])
 def test_betraege_im_text(text, netto, steuer, brutto):
-    f = A._betraege(text, False)
+    f = A.betraege(text, False)
     for angabe, soll in (("Netto", netto), ("Umsatzsteuer", steuer), ("Brutto", brutto)):
         ist = f.get(angabe)
         assert (ist.wert[0] if ist and ist.wert else None) == (Decimal(soll) if soll else None), (angabe, ist)
@@ -321,7 +388,7 @@ def test_betraege_im_text(text, netto, steuer, brutto):
 
 @pytest.mark.parametrize("text", ["Gesamt zzgl. 19 % MwSt. 1.000,00 €", "Netto 1.000,00 € MwSt\n", "Brutto:\n1.000,00 €\n190,00 €", "Netto 1.190,00 €\nBrutto 1.000,00 €", "USt 19 % 1.190,00 €\nBrutto 1.190,00 €", "Brutto 1.000,00 € 1.190,00 €"])
 def test_mehrdeutige_zeilen_ergeben_keinen_wert(text):
-    assert all(f.wert is None for f in A._betraege(text, False).values()), A._betraege(text, False)
+    assert all(f.wert is None for f in A.betraege(text, False).values()), A.betraege(text, False)
 
 
 @pytest.mark.parametrize("text,angabe,soll", [
@@ -363,7 +430,7 @@ def test_unklare_nummern_und_daten_bleiben_offen(text, angabe):
 def test_ein_erwaehnter_beleg_leiht_sein_datum_nicht_aus_und_ein_jahr_ist_keine_nummer():
     assert "Gutschriftsdatum" not in A._nummern_und_daten("Gutschrift GS-3 zu Rechnung RE-17 vom 01.12.2026", False)
     assert A._nummern_und_daten("Angebot 2026 für Ihr Büro", False) == {}
-    assert A._aus_text("Zahlungserinnerung\nRechnung RE-17 vom 01.11.2026 über 1.190,00 €", False)[1] == "Mahnung"
+    assert A.aus_text("Zahlungserinnerung\nRechnung RE-17 vom 01.11.2026 über 1.190,00 €", False)[1] == "Mahnung"
 
 
 def test_getrennte_spalten_ordnen_keine_fremde_nummer_zu():
@@ -380,8 +447,8 @@ def test_langer_sinnloser_text_haelt_den_abgleich_nicht_auf():
     t0 = time.monotonic()
     for muster in ("1 234 567 890 ", "Netto ", "Rechnung Nr. ", "DE12 ", "- - - ", "A" * 50, "1.234,5"):
         text = muster * (30_000 // len(muster))
-        A._aus_text(text, False)
-        A._aus_text(text.replace(" ", "\n"), False)
+        A.aus_text(text, False)
+        A.aus_text(text.replace(" ", "\n"), False)
     assert time.monotonic() - t0 < 15
 
 
@@ -395,7 +462,7 @@ def test_html_in_einem_feldwert_kommt_als_text_unveraendert_zurueck(ab):
 
 
 @pytest.mark.parametrize("name,inhalt", [("kaputt.pdf", b"%PDF-1.4 kaputt"), ("kaputt.docx", b"PK\x03\x04kaputt"), ("kaputt.xlsx", b"nichts"), ("kein.xml", b"<a><b/></a>"), ("gefahr.xml", b'<!DOCTYPE x [<!ENTITY a "b">]><x/>'),
-                                         ("alt.xml", b'<Invoice xmlns="http://www.ebinterface.at/schema/4p3/"/>'), ("text.txt", b"Brutto 1,00"), ("leer.pdf", None), ("weg.pdf", "fehlt")])
+                                         ("alt.xml", b'<Invoice xmlns="http://www.ebinterface.at/schema/3p02/"/>'), ("nurhuelle.xml", b'<Invoice xmlns="http://www.ebinterface.at/schema/4p3/"/>'), ("text.txt", b"Brutto 1,00"), ("leer.pdf", None), ("weg.pdf", "fehlt")])
 def test_eine_unlesbare_datei_ist_ein_satz_mit_ihrem_namen(tmp_path, monkeypatch, name, inhalt):
     monkeypatch.setattr(B, "ocr_verfuegbar", lambda: False)
     gut, p = tmp_path / "gut.pdf", tmp_path / name

@@ -5,7 +5,8 @@ Ein Urteil ist eines von vier: gleich, abweichend, nur in einer Datei gefunden, 
   - Aus einem Scan gelesene Werte gelten erst als abweichend, wenn eine Rechenprobe oder Prüfziffer sie bestätigt; ein Lesefehler soll nie als Unterschied der Belege erscheinen.
   - Jede Art von Nummer und Datum ist eine eigene Angabe: eine Angebotsnummer wird nie gegen eine Rechnungsnummer gehalten.
   - Beträge sind Decimal, ohne Toleranz; verschiedene Währungen werden nie verrechnet. Es wird festgestellt, nicht bewertet.
-Die Bezeichnungen der Beträge kommen aus invoice_fields, die E-Rechnung aus einvoice, Text und Texterkennung aus buerodatei. Anders als doc_compare (tools.py), das Sätze zweier Fassungen vergleicht, geht es hier um Felder.
+  - Die Faktenkarte derselben Datei steht im Gespräch direkt daneben. Nennt sie etwas anderes, bleibt die Angabe offen: das Programm widerspricht sich nicht.
+Die Bezeichnungen der Beträge kommen aus invoice_fields, die E-Rechnung aus einvoice und rechnungsdetails, Text und Texterkennung aus buerodatei. Anders als doc_compare (tools.py), das Sätze zweier Fassungen vergleicht, geht es hier um Felder.
 Gespeichert wird nichts.
 """
 
@@ -20,9 +21,10 @@ from itertools import combinations
 from pathlib import Path
 
 from . import buerodatei as B
-from . import bueroweg, dach_ids, einvoice
+from . import bueroweg, dach_ids, einvoice, faktenkarte
 from . import geschuetzt as G
 from . import invoice_fields as I
+from . import rechnungsdetails as RD
 from . import tools as T
 
 URTEILE = GLEICH, ABWEICHEND, NUR_EINE, OFFEN = ("gleich", "abweichend", "nur in einer Datei gefunden", "nicht eindeutig")
@@ -312,7 +314,7 @@ def _rechenproben(k: dict[str, list[_Kandidat]], nur_feste: bool) -> set[tuple[D
     return {(n, s, n + s, w) for n, w in netto for s, ws in steuer if ws == w and (n + s, w) in brutto}
 
 
-def _betraege(text: str, scan: bool) -> dict[str, Fund]:
+def betraege(text: str, scan: bool) -> dict[str, Fund]:
     """Netto, Umsatzsteuer und Brutto. Geht genau eine Dreiergruppe auf, gilt sie; sonst zählt nur, was für sich allein eindeutig ist."""
     kandidaten = _kandidaten(text)
     proben = _rechenproben(kandidaten, False)
@@ -353,13 +355,13 @@ def _betraege(text: str, scan: bool) -> dict[str, Fund]:
 _SAETZE = (re.compile(rf"(?<![\d.,]){_PROZENT}\s?(?:ige\w*\s)?(?:gesetzl\w*\.?\s|ges\.\s?)?{_UST}{_R}", re.I), re.compile(rf"{_L}(?:{_UST}|(?:umsatz|mehrwert)?steuer)(?:-?\s?satz)?[\s:|(.-]{{0,6}}{_PROZENT}", re.I))
 
 
-def _saetze(text: str, betraege: dict[str, Fund], scan: bool) -> dict[str, Fund]:
+def _saetze(text: str, gelesen: dict[str, Fund], scan: bool) -> dict[str, Fund]:
     """Die Steuersätze, die der Text neben der Steuer nennt. Ein einzelner Satz muss zu Netto und Steuer passen (bis 5 Cent, wegen der Rundung je Zeile), sonst fehlt vermutlich ein zweiter."""
     werte = {T.parse_amount(x) for muster in _SAETZE for x in muster.findall(text)}
     if not werte:
         return {}
     zeige = _zeige_saetze(werte)
-    n, s = (betraege[a].wert if a in betraege else None for a in ("Netto", "Umsatzsteuer"))
+    n, s = (gelesen[a].wert if a in gelesen else None for a in ("Netto", "Umsatzsteuer"))
     if n and s and len(werte) == 1:
         if abs(B.cent(n[0] * min(werte) / 100) - s[0]) > Decimal("0.05"):
             return {"Steuersatz": Fund(zeige, grund="Steuersatz und Steuerbetrag passen nicht zusammen")}
@@ -397,7 +399,8 @@ _M_DATUM = {a: [re.compile(rf"(?i){_L}(?:{wort}){_TRENNER}(?:(?:am|bis|zum|spät
 for _wort, _beleg, _angabe in _ARTEN.values():
     if _angabe:
         _M_DATUM[_angabe].append(re.compile(rf"(?i){_L}(?:{_beleg})(?:{_NR})?{_TRENNER}(?:(?=\S{{0,38}}\d)[A-Z0-9][A-Z0-9/_.-]{{0,38}}\s)?vom\s{_DATUM}"))
-_M_NUR_DATUM = re.compile(rf"(?i)(?<![A-Za-zÄÖÜäöüß-])datum{_TRENNER}{_DATUM}")
+_M_NUR_DATUM = re.compile(rf"(?i)(?<![A-Za-zÄÖÜäöüß-])(?:beleg-?)?datum{_TRENNER}{_DATUM}")
+_M_BELEGNUMMER = re.compile(rf"(?i:{_L}beleg{_NR}){_TRENNER}{_TOKEN}")
 _BEZEICHNER = re.compile(rf"(?i){_L}(?:(?:{'|'.join(w for w, _, _ in _ARTEN.values())}){_NR}|{'|'.join(_DATEN.values())}|datum){_R}\s*:?\s*")
 
 
@@ -452,7 +455,11 @@ def _sorte(zeilen: list[str]) -> str:
 def _nummern_und_daten(text: str, scan: bool) -> dict[str, Fund]:
     zeilen = _verbunden(text)
     aus: dict[str, Fund] = {}
+    sorte = _sorte(zeilen)
+    nummer = _SORTEN[sorte][1] if sorte else ""
     for angabe, muster in _M_NUMMER.items():
+        if angabe == nummer and not any(p.search(z) for p in muster for z in zeilen):  # „Beleg-Nr.“ und „Datum“ meinen den Beleg selbst
+            muster = [_M_BELEGNUMMER]
         werte, offen = [], []
         for z in zeilen:
             for m in (m for p in muster for m in p.finditer(z)):
@@ -468,8 +475,6 @@ def _nummern_und_daten(text: str, scan: bool) -> dict[str, Fund]:
         elif werte:
             eine = len({_nummernform(w) for w in werte}) == 1
             aus[angabe] = Fund(_mehrere(werte), _nummernform(werte[0]) if eine else None, "" if eine else "mehrere Nummern gefunden", not scan)
-    sorte = _sorte(zeilen)
-    nummer = _SORTEN[sorte][1] if sorte else ""
     fuer_sorte = _ARTEN[nummer][2] if nummer else ""
     for angabe, muster in _M_DATUM.items():
         treffer = [(m, z) for p in muster for z in zeilen for m in p.finditer(z)]
@@ -534,29 +539,26 @@ def _kennungen(text: str, scan: bool) -> tuple[dict[str, Fund], list[str]]:
     return funde, hinweise
 
 
-def _aus_text(text: str, scan: bool) -> tuple[dict[str, Fund], str, list[str]]:
+def aus_text(text: str, scan: bool) -> tuple[dict[str, Fund], str, list[str]]:
     """Alle Angaben, die sich aus Fließtext lesen lassen, dazu die Sorte des Belegs und Hinweise."""
     text = _LANGE_ZEILE.sub(r"\1\n", text.translate({0xA0: " ", 0x202F: " ", 0x2009: " ", 0x2019: "'", 0x2212: "-"}))
-    betraege = _betraege(text, scan)
+    gelesen = betraege(text, scan)
     kennungen, hinweise = _kennungen(text, scan)
-    return {**_nummern_und_daten(text, scan), **betraege, **_saetze(text, betraege, scan), **kennungen}, _sorte(_verbunden(text)), hinweise
+    return {**_nummern_und_daten(text, scan), **gelesen, **_saetze(text, gelesen, scan), **kennungen}, _sorte(_verbunden(text)), hinweise
 
 
 # ---------------------------------------------------------------- E-Rechnung
-_KOPF, _ZEILE = "ApplicableHeaderTradeSettlement", "IncludedSupplyChainTradeLineItem"
-_XML = {  # was einvoice.Invoice nicht trägt: Pfade je Format, der erste Name steht irgendwo im Dokument, die übrigen direkt darunter
-    "CII": {"satz": [f"{_KOPF}/ApplicableTradeTax/RateApplicablePercent"], "steuer": ["SpecifiedTradeSettlementHeaderMonetarySummation/TaxTotalAmount"], "iban": ["PayeePartyCreditorFinancialAccount/IBANID"], "ust": ["SpecifiedTaxRegistration/ID"],
-            "Bestellnummer": ["ApplicableHeaderTradeAgreement/BuyerOrderReferencedDocument/IssuerAssignedID"], "Auftragsnummer": ["ApplicableHeaderTradeAgreement/SellerOrderReferencedDocument/IssuerAssignedID"],
-            "Lieferscheinnummer": ["ApplicableHeaderTradeDelivery/DespatchAdviceReferencedDocument/IssuerAssignedID", "ApplicableHeaderTradeDelivery/DeliveryNoteReferencedDocument/IssuerAssignedID"], "Kundennummer": ["BuyerTradeParty/ID"],
-            _LIEFERTAG: ["ActualDeliverySupplyChainEvent/OccurrenceDateTime/DateTimeString"], "Fällig am": ["SpecifiedTradePaymentTerms/DueDateDateTime/DateTimeString"],
+_HANDEL, _ZEILE = "ApplicableHeaderTrade", "IncludedSupplyChainTradeLineItem"
+_XML = {  # was einvoice und rechnungsdetails nicht lesen: der erste Name steht irgendwo im Dokument, die übrigen direkt darunter
+    "CII": {"iban": ["PayeePartyCreditorFinancialAccount/IBANID"], "ust": ["SpecifiedTaxRegistration/ID"], "Kundennummer": ["BuyerTradeParty/ID"],
+            "Bestellnummer": [f"{_HANDEL}Agreement/BuyerOrderReferencedDocument/IssuerAssignedID"], "Auftragsnummer": [f"{_HANDEL}Agreement/SellerOrderReferencedDocument/IssuerAssignedID"],
+            "Lieferscheinnummer": [f"{_HANDEL}Delivery/DespatchAdviceReferencedDocument/IssuerAssignedID", f"{_HANDEL}Delivery/DeliveryNoteReferencedDocument/IssuerAssignedID"],
             "zeile": [_ZEILE], "name": "SpecifiedTradeProduct/Name", "menge": "SpecifiedLineTradeDelivery/BilledQuantity", "preis": "SpecifiedLineTradeAgreement/NetPriceProductTradePrice/ChargeAmount",
             "je": "SpecifiedLineTradeAgreement/NetPriceProductTradePrice/BasisQuantity", "gesamt": "SpecifiedLineTradeSettlement/SpecifiedTradeSettlementLineMonetarySummation/LineTotalAmount"},
-    "UBL": {"satz": ["TaxTotal/TaxSubtotal/TaxCategory/Percent"], "steuer": ["TaxTotal/TaxAmount"], "iban": ["PayeeFinancialAccount/ID"], "ust": ["PartyTaxScheme/CompanyID"], "Bestellnummer": ["OrderReference/ID"],
-            "Auftragsnummer": ["OrderReference/SalesOrderID"], "Lieferscheinnummer": ["DespatchDocumentReference/ID"], "Kundennummer": ["AccountingCustomerParty/Party/PartyIdentification/ID"],
-            _LIEFERTAG: ["Delivery/ActualDeliveryDate"], "Fällig am": ["Invoice/DueDate"],
-            "zeile": ["InvoiceLine"], "name": "Item/Name", "menge": "InvoicedQuantity", "preis": "Price/PriceAmount", "je": "Price/BaseQuantity", "gesamt": "LineExtensionAmount"},
-    "ebInterface": {"satz": ["Tax/TaxItem/TaxPercent"], "steuer": [], "iban": ["BeneficiaryAccount/IBAN"], "ust": ["VATIdentificationNumber"], "Bestellnummer": ["InvoiceRecipient/OrderReference/OrderID"],
-                    "Kundennummer": ["InvoiceRecipient/BillersInvoiceRecipientID"], _LIEFERTAG: ["Delivery/Date"], "Fällig am": ["PaymentConditions/DueDate"],
+    "UBL": {"iban": ["PayeeFinancialAccount/ID"], "ust": ["PartyTaxScheme/CompanyID"], "Kundennummer": ["AccountingCustomerParty/Party/PartyIdentification/ID"], "Bestellnummer": ["OrderReference/ID"],
+            "Auftragsnummer": ["OrderReference/SalesOrderID"], "Lieferscheinnummer": ["DespatchDocumentReference/ID"],
+            "zeile": ["InvoiceLine", "CreditNoteLine"], "name": "Item/Name", "menge": "InvoicedQuantity|CreditedQuantity", "preis": "Price/PriceAmount", "je": "Price/BaseQuantity", "gesamt": "LineExtensionAmount"},
+    "ebInterface": {"iban": ["BeneficiaryAccount/IBAN"], "ust": ["VATIdentificationNumber"], "Kundennummer": ["InvoiceRecipient/BillersInvoiceRecipientID"], "Bestellnummer": ["InvoiceRecipient/OrderReference/OrderID"],
                     "zeile": ["ListLineItem"], "name": "Description", "menge": "Quantity", "preis": "UnitPrice", "je": "", "gesamt": "LineItemAmount"},
 }
 
@@ -584,78 +586,68 @@ def _dezimal(e: ET.Element | None) -> Decimal | None:
         return None
 
 
-def _positionen_xml(wurzel: ET.Element, p: dict, waehrung: str | None) -> list[Position] | None:
-    aus = []
-    for z in _finde(wurzel, p["zeile"]):
-        erste = {k: next(iter(_darunter(z, p[k])), None) for k in ("name", "menge", "preis", "je", "gesamt")}
+def _positionen_xml(inv: einvoice.Invoice) -> list[Position] | None:
+    p, aus = _XML[inv.syntax], []
+    for z in _finde(inv.wurzel, p["zeile"]):
+        erste = {k: next((e for pfad in p[k].split("|") for e in _darunter(z, pfad)), None) for k in ("name", "menge", "preis", "je", "gesamt")}
         menge, preis, je = _dezimal(erste["menge"]), _dezimal(erste["preis"]), _dezimal(erste["je"]) or Decimal(1)
         if erste["name"] is None or not erste["name"].text or menge is None or preis is None:
             return None
-        aus.append(Position(erste["name"].text.strip(), menge, preis / je, _dezimal(erste["gesamt"]), waehrung))
+        aus.append(Position(erste["name"].text.strip(), menge, preis / je, _dezimal(erste["gesamt"]), inv.currency))
     return aus or None
 
 
-def _eindeutig(werte: list[str], form=str) -> Fund | None:
+def _eindeutig(werte: list[str]) -> Fund | None:
     werte = list(dict.fromkeys(werte))
-    return None if not werte else Fund(form(werte[0]), _nummernform(werte[0])) if len(werte) == 1 else Fund(_mehrere([form(w) for w in werte]), grund="mehrere Angaben gefunden")
+    return None if not werte else Fund(werte[0], _nummernform(werte[0])) if len(werte) == 1 else Fund(_mehrere(werte), grund="mehrere Angaben gefunden")
 
 
-def _ist_gutschrift(wurzel: ET.Element) -> bool:
-    art = {e.text.strip() for e in _finde(wurzel, ["ExchangedDocument/TypeCode", "InvoiceTypeCode"]) if e.text}
-    return "381" in art or wurzel.tag.endswith("CreditNote") or wurzel.get("DocumentType") == "CreditMemo"
+def _tagesfund(tage: list[dt.date], grund: str) -> Fund | None:
+    return None if not tage else Fund(_tag(tage[0]), tage[0]) if len(tage) == 1 else Fund(_mehrere([_tag(t) for t in tage]), grund=grund)
 
 
-def _aus_rechnungsdaten(inv: einvoice.Invoice, wurzel: ET.Element | None) -> dict[str, Fund]:
-    """Die Angaben einer E-Rechnung; `wurzel` fehlt bei Daten, die in einer PDF eingebettet sind (gelesen werden dann nur die Kopfdaten)."""
-    p = _XML.get(inv.syntax, {})
-    wort = "Gutschrift" if wurzel is not None and _ist_gutschrift(wurzel) else "Rechnung"
-    aus: dict[str, Fund | None] = {f"{wort}snummer": _eindeutig([inv.number] if inv.number else [])}
-    if inv.issue_date:
-        aus[f"{wort}sdatum"] = _datumsfund(inv.issue_date)
-    steuer = {_dezimal(e) for e in _finde(wurzel, p.get("steuer", [])) if e.get("currencyID") in (None, inv.currency)} - {None} if wurzel is not None else set()  # eine zweite Steuersumme in der Landeswährung ist eine andere Angabe
-    for angabe, betrag in zip(_GELD, (inv.net, next(iter(steuer)) if len(steuer) == 1 else inv.tax, inv.gross)):
-        if betrag is not None:
-            aus[angabe] = Fund(_geld(betrag, inv.currency), (betrag, inv.currency))
-    if None not in (inv.net, inv.tax, inv.gross) and wurzel is None and inv.net + inv.tax != inv.gross:
-        aus.update({a: Fund(aus[a].zeige, grund="Netto, Umsatzsteuer und Brutto gehen in den eingebetteten Rechnungsdaten nicht auf") for a in _GELD})
-    ibans, uids = [inv.payee_iban], [inv.seller_vat_id]
-    if wurzel is not None:
-        ibans, uids = ([e.text for e in _finde(wurzel, p[k])] if k in p else [x] for k, x in (("iban", inv.payee_iban), ("ust", inv.seller_vat_id)))
-        saetze = {_dezimal(e) for e in _finde(wurzel, p.get("satz", []))} - {None}
-        if saetze:
-            aus["Steuersatz"] = Fund(_zeige_saetze(saetze), frozenset(saetze))
-        for angabe in (*_ARTEN, _LIEFERTAG, "Fällig am"):
-            texte = [e.text.strip() for e in _finde(wurzel, p.get(angabe, [])) if e.text and not e.get("schemeID")]
-            if texte and angabe in _ARTEN:
-                aus[angabe] = _eindeutig(texte)
-            elif texte:
-                aus[angabe] = _datumsfund(texte[0]) if len(set(texte)) == 1 else Fund(_mehrere(texte), grund="mehrere Daten gefunden")
-    ibans = list(dict.fromkeys(re.sub(r"\s", "", x).upper() for x in ibans if x and x.strip()))
-    uids = list(dict.fromkeys(re.sub(r"[^A-Z0-9]", "", x.upper().replace("MWST", "").replace("TVA", "").replace("IVA", "")) for x in uids if x and re.match(r"\s*[A-Za-z]{2}", x)))  # eine Steuernummer („12/345/67890“) ist keine USt-IdNr.
-    if ibans:
-        aus["IBAN"] = Fund(", ".join(map(_iban_form, ibans)), frozenset(ibans))
-    if uids:
-        aus["USt-IdNr."] = Fund(", ".join(uids), frozenset(uids))
-    return {a: f for a, f in aus.items() if f is not None}
-
-
-def _datumsfund(roh: str) -> Fund:
-    m = re.match(r"(\d{4})-?(\d\d)-?(\d\d)", roh)
-    tag = _tag_aus("-".join(m.groups())) if m else None
-    return Fund(_tag(tag), tag) if tag else Fund(roh, grund="kein gültiges Datum")
+def _rechnungsdaten(name: str, inv: einvoice.Invoice, eingebettet: bool) -> Beleg:
+    """Eine E-Rechnung als Beleg, aus der XML-Datei oder aus den Daten in einer PDF."""
+    p, d = _XML[inv.syntax], RD.lies(inv, eingebettet)
+    b = Beleg(name, "PDF" if eingebettet else "E-Rechnung", "Gutschrift" if d.art == "381" else "Rechnung", positionen=_positionen_xml(inv))
+    tag = _tag_aus(inv.issue_date) if inv.issue_date else None
+    aus: dict[str, Fund | None] = {f"{b.sorte}snummer": _eindeutig([inv.number] if inv.number else []), f"{b.sorte}sdatum": _tagesfund([tag] if tag else [], "")}
+    for angabe, betrag in zip(_GELD, (inv.net, d.steuer, inv.gross)):
+        aus[angabe] = Fund(_geld(betrag, inv.currency), (betrag, inv.currency)) if betrag is not None else None
+    if saetze := {z.satz for z in d.zeilen if z.satz is not None}:
+        aus["Steuersatz"] = Fund(_zeige_saetze(saetze), frozenset(saetze))
+    aus[_LIEFERTAG], aus["Fällig am"] = _tagesfund(d.leistung, "ein Zeitraum, kein einzelner Tag"), _tagesfund(d.faellig, "mehrere Tage genannt")
+    for angabe in _ARTEN:
+        if angabe in p:
+            aus[angabe] = _eindeutig([e.text.strip() for e in _finde(inv.wurzel, p[angabe]) if e.text and not e.get("schemeID")])
+    ibans = list(dict.fromkeys(re.sub(r"\s", "", e.text).upper() for e in _finde(inv.wurzel, p["iban"]) if e.text))
+    uids = list(dict.fromkeys(re.sub(r"[^A-Z0-9]|MWST|TVA|IVA", "", e.text.upper()) for e in _finde(inv.wurzel, p["ust"]) if e.text and re.match(r"\s*[A-Za-z]{2}", e.text)))  # „12/345/67890“ ist eine Steuernummer
+    aus["IBAN"], aus["USt-IdNr."] = Fund(", ".join(map(_iban_form, ibans)), frozenset(ibans)) if ibans else None, Fund(", ".join(uids), frozenset(uids)) if uids else None
+    b.angaben = {a: f for a, f in aus.items() if f is not None}
+    if None not in (inv.net, d.steuer, inv.gross) and inv.net + d.steuer != inv.gross and not d.weitere_steuer:
+        b.hinweise.append("Netto und Umsatzsteuer ergeben nicht den angegebenen Bruttobetrag.")
+    return b
 
 
 # ---------------------------------------------------------------- die vier Formate
 def _lies_xml(pfad: Path) -> Beleg:
-    xml = pfad.read_bytes()
-    inv = einvoice.parse(xml)  # lehnt DOCTYPE, ENTITY und Fremdes ab, bevor hier etwas gelesen wird
-    wurzel = ET.fromstring(xml)
-    pfade = _XML.get(inv.syntax)
-    b = Beleg(pfad.name, "E-Rechnung", "Gutschrift" if _ist_gutschrift(wurzel) else "Rechnung", _aus_rechnungsdaten(inv, wurzel), _positionen_xml(wurzel, pfade, inv.currency) if pfade else None)
-    n, s, g = (f.wert[0] if (f := b.angaben.get(a)) and f.wert else None for a in _GELD)
-    if None not in (n, s, g) and n + s != g and not any("OtherTax" in p for p in inv.problems):
-        b.hinweise.append("Netto und Umsatzsteuer ergeben nicht den angegebenen Bruttobetrag.")
+    b = _rechnungsdaten(pfad.name, einvoice.parse(pfad.read_bytes(), erweitert=True), False)  # parse lehnt DOCTYPE, ENTITY und Fremdes ab
+    if not b.angaben:
+        raise _Unlesbar(f"Die Datei „{pfad.name}“ enthält keine lesbaren Rechnungsdaten.")
     return b
+
+
+def _neben_der_karte(angaben: dict[str, Fund], karte: dict[str, str]) -> dict[str, Fund]:
+    """Wo die Faktenkarte derselben Datei etwas anderes nennt, bleibt die Angabe offen. Nummer und Datum dürfen hier genauer heißen als dort (Gutschriftsnummer statt Rechnungsnummer)."""
+    aus = dict(angaben)
+    for a in ("Rechnungsnummer", "Rechnungsdatum", *_GELD):
+        f, dort = angaben.get(a), karte.get(a)
+        if dort is None or (f is not None and (f.wert is None or dort in (f.zeige, f.zeige.split(" ")[0]))):
+            continue
+        if f is None and a not in _GELD and any(x.zeige == dort for x in angaben.values()):
+            continue
+        aus[a] = Fund(f"{f.zeige} / {dort}" if f else dort, grund="die Faktenkarte dieser Datei nennt einen anderen Wert" if f else "nur die Faktenkarte dieser Datei nennt ihn so")
+    return aus
 
 
 def _aus_beiden(text: dict[str, Fund], daten: dict[str, Fund]) -> dict[str, Fund]:
@@ -678,11 +670,17 @@ def _lies_pdf(pfad: Path) -> Beleg:
     inv = B.eingebettete_rechnung(pfad)
     if inv is None and not re.search(r"\w{2}", text):
         raise _Unlesbar(f"In der Datei „{pfad.name}“ ist kein Text lesbar; vermutlich ist sie ein Scan, der sich nicht erkennen ließ.")
-    angaben, sorte, hinweise = _aus_text(text, bool(d["ocr_seiten"]))
+    angaben, sorte, hinweise = aus_text(text, bool(d["ocr_seiten"]))
     if inv is not None:
-        angaben, sorte = _aus_beiden(angaben, _aus_rechnungsdaten(inv, None)), "Rechnung"
-        hinweise.append("Die Datei enthält eingebettete Rechnungsdaten; sie gehen dem sichtbaren Text vor.")
-    return Beleg(pfad.name, "PDF", sorte, angaben, None, [*d["hinweise"], *hinweise])
+        b = _rechnungsdaten(pfad.name, inv, True)
+        b.angaben = _aus_beiden(angaben, b.angaben)
+        b.hinweise = [*d["hinweise"], *hinweise, "Die Datei enthält eingebettete Rechnungsdaten; sie gehen dem sichtbaren Text vor.", *b.hinweise]
+        return b
+    try:
+        karte = {f["bezeichnung"]: f["wert"] for f in faktenkarte.karte(pfad)["felder"]}
+    except Exception:  # noqa: BLE001 - dann zeigt auch das Gespräch keine Karte
+        karte = {}
+    return Beleg(pfad.name, "PDF", sorte, _neben_der_karte(angaben, karte), None, [*d["hinweise"], *hinweise])
 
 
 def _lies_docx(pfad: Path) -> Beleg:
@@ -690,7 +688,7 @@ def _lies_docx(pfad: Path) -> Beleg:
     zeilen = [*d["kopfzeilen"], *d["absaetze"], *(" | ".join(dict.fromkeys(c.replace("\n", " ") for c in z)) for t in d["tabellen"] for z in t), *d["fusszeilen"], *d["fussnoten"]]
     if not any(re.search(r"\w", z) for z in zeilen):
         raise _Unlesbar(f"Die Datei „{pfad.name}“ enthält keinen Text.")
-    angaben, sorte, hinweise = _aus_text("\n".join(zeilen), False)
+    angaben, sorte, hinweise = aus_text("\n".join(zeilen), False)
     if d["aenderungen"]:
         hinweise.append("Die Datei enthält nachverfolgte Änderungen; verglichen wurde der Text mit den eingefügten und ohne die gelöschten Stellen.")
     return Beleg(pfad.name, "Word", sorte, angaben, None, hinweise)
@@ -795,7 +793,7 @@ def _lies_xlsx(pfad: Path) -> Beleg:
     text = "\n".join(zeilen)
     if not re.search(r"\w", text):
         raise _Unlesbar(f"Die Datei „{pfad.name}“ enthält keine Werte.")
-    angaben, sorte, hinweise = _aus_text(text, False)
+    angaben, sorte, hinweise = aus_text(text, False)
     genannt = {_iso(m.group()) for m in _WAEHRUNG.finditer(text)}
     if fehlt:
         hinweise.append("Nicht jede Formel ließ sich rechnen; ihre Werte fehlen im Vergleich.")
@@ -820,7 +818,7 @@ def _lies(pfad: Path) -> Beleg:
     except _Unlesbar as e:
         satz = str(e)
     except einvoice.EbInterfaceError:
-        satz = f"Die Datei „{pfad.name}“ ist eine ältere österreichische E-Rechnung (ebInterface vor Fassung 5.0); diese Fassung lässt sich nicht lesen."
+        satz = f"Die Datei „{pfad.name}“ ist eine ältere österreichische E-Rechnung (ebInterface vor Fassung 4.0); diese Fassung lässt sich nicht lesen."
     except (LookupError, ValueError) as e:  # die Sätze von _pruefe_datei nennen die Datei; alles andere ist der Text einer Bibliothek
         satz = str(e.args[0]).rstrip(".") + "." if e.args and f"„{pfad.name}“" in str(e.args[0]) else kaputt
     except Exception:  # noqa: BLE001 - was eine Bibliothek an einer kaputten Datei wirft, wird ein Satz; ihr Text kann Inhalte nennen
@@ -836,6 +834,8 @@ def _paar(angabe: str, a: Fund, b: Fund) -> str:
         if (x[1] is None) != (y[1] is None):
             return OFFEN
     elif angabe in _MENGEN and x != y and x & y:
+        return OFFEN
+    elif angabe == "Steuersatz" and x ^ y == {Decimal(0)}:  # eine E-Rechnung nennt steuerfreie Teile mit 0 %, ein Text meist nur in Worten
         return OFFEN
     elif angabe in _ARTEN and x != y and re.sub(r"[^A-Z0-9]", "", x) == re.sub(r"[^A-Z0-9]", "", y):
         return OFFEN
@@ -880,7 +880,7 @@ def _zeile(angabe: str, belege: list[Beleg]) -> dict | None:
             if angabe in _GELD:
                 hinweise.append(f"In {_zitat([n for n, f in klar if f.wert[1] is None])} steht keine Währung.")
             else:
-                hinweise.append("Die Dateien nennen nur zum Teil dieselben." if angabe in _MENGEN else "Die Nummern unterscheiden sich nur in Trennzeichen.")
+                hinweise.append("Die Dateien nennen nur zum Teil dieselben." if angabe in _MENGEN else "Nur ein Teil der Dateien nennt auch 0 %." if angabe == "Steuersatz" else "Die Nummern unterscheiden sich nur in Trennzeichen.")
     elif len(klar) > 1:
         urteil = GLEICH
     else:
