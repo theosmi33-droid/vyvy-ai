@@ -49,9 +49,9 @@
    },
    "gemessen": {
     "karte_s": {
-     "schlechtester": 1.46,
+     "schlechtester": 1.95,
      "stand": "eingehalten",
-     "werte": "Scan mit Texterkennung 0,4 bis 1,5 s"
+     "werte": "Scan mit Texterkennung 0,4 bis 2,0 s"
     },
     "schnell_s": {
      "schlechtester": 0.32,
@@ -71,7 +71,7 @@
     "dateifrage_avx2_s": {
      "schlechtester": 62.5,
      "stand": "teilweise",
-     "werte": "direkt 30 bis 55 s, im Container auf dem EPYC 7763 zweimal darüber (60,5 und 62,5 s; direkt dort 45 bis 55 s, Ursache nicht untersucht)"
+     "werte": "direkt 30 bis 55 s, im Container dreimal darüber (EPYC 7763 60,5 und 62,5 s, EPYC 9V74 61,5 s; Ursache nicht untersucht); mit fünf Dateien im Gespräch 88 s"
     },
     "http_504": {
      "schlechtester": 0,
