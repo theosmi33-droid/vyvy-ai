@@ -114,6 +114,8 @@ class Lab:
         self.lernen = False  # the person's consent: without it nothing is stored or learned
         self.kern_nativ = False  # the general core asks the model for its own function calls instead of the JSON step (measured against each other)
         self.nativ_verlauf = False  # with kern_nativ: earlier steps as function calls, as the service does it (suite way NV)
+        self.vorspann = False  # suite way NVP: one slot per conversation, started from the precomputed preamble (tools/lab_vorspann.py)
+        self._slots = None
         self.rueckfall = False  # off like in the product: the router behind the core added no solved task and sometimes a confident wrong answer; the suite way Z switches it on for the comparison
         self.zentral = True  # the personal lab: the general core answers first (conversation, tools when needed); the product path is a tool of it. The self-test and the suite set it explicitly
         self.web_search = False  # the person's switch for the public web search (default off); enforced in the core, not by the model
@@ -361,6 +363,11 @@ class Lab:
         if self.backend is None:
             return self.fixed_chats[mode], 0.0
         secs = self.backend.ensure("official" if mode == "C" else "frozen")
+        if self.vorspann and mode == "A":
+            from lab_vorspann import Sitzungen
+
+            self._slots = self._slots or Sitzungen(self.backend.url)
+            return self._slots.chat(self.current), secs
         return LlamaServer(self.backend.url, timeout=600), secs
 
     def vorwaermen(self) -> float:
@@ -701,7 +708,7 @@ def main(argv: list[str] | None = None) -> int:
     su.add_argument("--extern", default="", help="URL of an already running model server on this machine (the GPU instance of the cloud operation); nothing is started, no process budget applies; ways O is not available")
     su.add_argument("--extern-meta", default="{}", help="JSON shown with every answer: model, SHA-256, server flags, GPU")
     su.add_argument("--models-dir", type=Path, default=Path.home() / "lab-models")
-    su.add_argument("--weg", choices=("O", "R", "P", "Z", "K", "N", "NV", "S"), required=True)  # K: the core alone, no router behind it; O: the official model file, loaded and checked against its pinned hash
+    su.add_argument("--weg", choices=("O", "R", "P", "Z", "K", "N", "NV", "NVP", "S"), required=True)  # K: the core alone, no router behind it; O: the official model file, loaded and checked against its pinned hash
     su.add_argument("--out", type=Path, required=True)
     su.add_argument("--ids", nargs="*", default=None)
     su.add_argument("--teil", default="", help="deterministischer Anteil i/n des Satzes (ganze Gespräche bleiben zusammen); leer = alles; mit --ids der Schnitt beider")
@@ -734,6 +741,8 @@ def main(argv: list[str] | None = None) -> int:
                 ids = [i for i in anteil if not a.ids or i in a.ids]
             rep = lab_suite.run(lab, a.weg, a.out, ids, satz=a.satz, angaben=json.loads(a.erste_angaben) if a.erste_angaben.strip() else None)
             doc = json.loads(Path(a.out).read_text(encoding="utf-8"))
+            if lab._slots is not None:
+                doc["vorspann"] = lab._slots.ende()
             doc["peak_mb"] = round(lab.peak_mb)  # Spitze des Modellserver-Prozesses auf dem Läufer, nicht der Gesamtspeicher des Produkts
             Path(a.out).write_text(json.dumps(doc, ensure_ascii=False, indent=1), encoding="utf-8")
             print(json.dumps({"weg": a.weg, "klasse": a.klass, **rep["zusammenfassung"], "peak_mb": round(lab.peak_mb)}, ensure_ascii=False))

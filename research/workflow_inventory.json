@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 105,
+ "count": 106,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -5639,6 +5639,52 @@
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "Evidence for the cloud criteria C10 and C11 (tenant, session and cache isolation); new 19.12.2026",
+   "way_back": "-"
+  },
+  {
+   "file": "hardware-matrix.yml",
+   "name": "Hardware-Matrix messen (Kaltstart, Warmstart, Scan-Frage, Arbeitsspeicher, Swap je Rechnerklasse)",
+   "purpose": "Eigentümer 22.12.2026, Strang 3: tools/benchmark/cpu_levers.py misst je Rechnerklasse Kaltstart, Warmstart, Scan-Frage, Arbeitsspeicher und Swap auf kostenlosen Läufern (Klasse 1 in einer cgroup mit 2 vCPU und 8 GB, Klasse 2 auf dem ganzen Läufer; AVX2 gegen AVX-512, wo die CPU es kann).",
+   "repo_map_state": "Messlauf",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": false,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "tests": [
+     "tests/test_hardware_matrix.py"
+    ],
+    "tools": [
+     "tools/benchmark/cpu_levers.py"
+    ],
+    "docs": [
+     "docs/REPO_MAP.md",
+     "research/workflow_inventory.json"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "hardware-matrix-<Auftrag>-<Nummer>"
+    ],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [
+    "huggingface"
+   ],
+   "github": {
+    "last_run": null,
+    "active_now": 0
+   },
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "Messung der Rechnerklassen vor und nach dem Vorspann auf der Platte; neu 22.12.2026",
    "way_back": "-"
   }
  ]
