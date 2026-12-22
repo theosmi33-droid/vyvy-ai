@@ -83,6 +83,8 @@ services:
     <<: *abbild
     profiles: [einrichten]
     command: [einrichten]
+    mem_limit: 2g  # mehrere GB auf die Platte schreiben und prüfen
+    memswap_limit: 2g
     environment:
       VYVY_PROFIL: "${VYVY_PROFIL:-}"
       VYVY_RAM_PRUEFUNG: "${VYVY_RAM_PRUEFUNG:-}"

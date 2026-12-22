@@ -443,6 +443,20 @@ def test_pruefen_meldet_und_startet_nichts(monkeypatch, tmp_path, capsys):
     assert entry.main(["pruefen"]) == 0 and "Qwen3.5-9B" in capsys.readouterr().out
 
 
+def test_ein_abgebrochenes_laden_heisst_nicht_falsche_pruefsumme_und_behaelt_den_anfang(monkeypatch, tmp_path, capsys):
+    """Lauf 51042052115: Der Ladevorgang endete vorzeitig, der Einstieg meldete eine falsche Prüfsumme und löschte die Datei. Ein Abbruch von außen (zu wenig Speicher, Neustart) ist keine falsche Datei."""
+    _einstieg(monkeypatch, tmp_path, 7.7, 7.7)
+
+    def abgeschossen(argv, **kw):
+        (tmp_path / KLEIN["datei"]).write_bytes(b"Anfang")
+        return subprocess.CompletedProcess(argv, -9)
+
+    monkeypatch.setattr(entry.subprocess, "run", abgeschossen)
+    assert entry.main(["einrichten"]) == 4
+    fehler = capsys.readouterr().err
+    assert "abgebrochen" in fehler and "-9" in fehler and "Prüfsumme" not in fehler and (tmp_path / KLEIN["datei"]).read_bytes() == b"Anfang"
+
+
 def test_einrichten_laedt_das_passende_modell_gepinnt_und_mit_pruefsumme(monkeypatch, tmp_path, capsys):
     """Der Ladeauftrag selbst ist hier ein Ersatz: er schreibt die Datei, die das echte Werkzeug laden würde."""
     aufrufe = []

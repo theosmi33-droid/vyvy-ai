@@ -439,8 +439,10 @@ def test_startet_der_lader_ein_programm_zeigt_proc_self_exe_auf_den_lader(tmp_pa
     """Darauf beruht die Wahl des Rechenkerns: llama-server sucht seine Bibliotheken neben /proc/self/exe und im Arbeitsordner (ggml-backend-reg.cpp)."""
     import subprocess
 
-    programm = Path("/usr/bin/readlink").resolve()
-    exe = subprocess.run([str(live.LADER), str(programm), "/proc/self/exe"], capture_output=True, text=True, cwd=tmp_path).stdout.strip()
+    programm = Path(sys.executable).resolve()  # nicht readlink: auf neueren Ubuntu-Fassungen ist das ein Sammelprogramm, das seinen Aufrufnamen braucht
+    p = subprocess.run([str(live.LADER), str(programm), "-I", "-S", "-c", "import os; print(os.readlink('/proc/self/exe'))"], capture_output=True, text=True, cwd=tmp_path)
+    assert p.returncode == 0, p.stderr
+    exe = p.stdout.strip()
     assert Path(exe) == live.LADER.resolve() and Path(exe).parent != programm.parent and not list(Path(exe).parent.glob("libggml-cpu-*"))
 
 
