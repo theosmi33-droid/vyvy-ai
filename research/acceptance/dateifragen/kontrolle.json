@@ -1,0 +1,1171 @@
+{
+ "faelle": [
+  {
+   "id": "k01",
+   "dateien": [
+    {
+     "name": "wartungsvertrag-aufzug.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Aufzugdienst Harzvorland GmbH",
+       "Im Schleeke 9, 38642 Goslar",
+       "Wartungsvertrag Nr. WA-1093",
+       "Auftraggeber: Hotel garni Rosenhof, Marktstraße 5, 38640 Goslar",
+       "Anlage: Personenaufzug, 4 Haltestellen, Baujahr 2011",
+       "1. Wartung",
+       "Viermal im Jahr, jeweils im ersten Monat des Quartals",
+       "2. Vergütung",
+       "1.740,00 EUR netto im Jahr, zahlbar in vier gleichen Raten",
+       "3. Laufzeit",
+       "Unbefristet ab 01.01.2025, kündbar mit drei Monaten Frist zum Jahresende"
+      ],
+      [
+       "4. Störungsdienst",
+       "Eintreffen montags bis freitags innerhalb von 4 Stunden nach Meldung,",
+       "an Samstagen, Sonntagen und Feiertagen innerhalb von 8 Stunden nach Meldung.",
+       "Wenn Personen eingeschlossen sind: innerhalb von 45 Minuten.",
+       "5. Im Preis enthalten",
+       "Schmierstoffe, Leuchtmittel, Kleinteile bis 50,00 EUR je Einsatz",
+       "6. Nicht enthalten",
+       "Tragseile, Antriebsmotor, Schäden durch Vandalismus",
+       "Ansprechpartnerin: Frau Reinecke"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Der Aufzug steht, drin ist zum Glück niemand. Heute ist Samstag, wie schnell müssen die kommen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "8 Stunden",
+       "acht Stunden",
+       "8 Std",
+       "8 h",
+       "8-stündig"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Samstags müssen sie innerhalb von 8 Stunden nach der Meldung da sein."
+    },
+    {
+     "text": "Was ist in dem Vertrag alles nicht mit drin?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Seil"
+      ],
+      [
+       "motor",
+       "Antrieb"
+      ],
+      [
+       "Vandal",
+       "mutwillig"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Nicht enthalten sind Tragseile, der Antriebsmotor und Schäden durch Vandalismus."
+    }
+   ]
+  },
+  {
+   "id": "k02",
+   "dateien": [
+    {
+     "name": "quittung-218.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Gärtnerei Immergrün, Inh. Tobias Falk",
+       "Mühlenweg 33, 24340 Eckernförde",
+       "Quittung Nr. 218",
+       "Datum: 05.11.2026",
+       "40 Stiefmütterchen zu 1,15        46,00 EUR",
+       "6 Sack Pflanzerde zu 7,90         47,40 EUR",
+       "Bepflanzung, 2 Stunden zu 38,00   76,00 EUR",
+       "Gesamt                            169,40 EUR",
+       "Betrag bar erhalten",
+       "Gemäß § 19 UStG wird keine Umsatzsteuer berechnet."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Können wir aus quittung-218.pdf Vorsteuer ziehen?",
+     "mit_name": true,
+     "muss": [
+      [
+       "nein",
+       "nicht",
+       "kein"
+      ],
+      [
+       "Kleinunternehm",
+       "19 UStG",
+       "§ 19",
+       "§19",
+       "§ 19",
+       "keine Umsatzsteuer",
+       "keine Mehrwertsteuer",
+       "keine USt",
+       "ohne Umsatzsteuer"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Nein. Der Betrieb ist Kleinunternehmer nach § 19 UStG, in der Quittung ist keine Umsatzsteuer berechnet."
+    }
+   ]
+  },
+  {
+   "id": "k03",
+   "dateien": [
+    {
+     "name": "buchungsbestaetigung.docx",
+     "art": "docx",
+     "absaetze": [
+      "Seminarhaus Waldkogel GmbH, Thumersbacher Weg 12, 5700 Zell am See",
+      "Buchungsbestätigung 2027-031 für die Unternehmensberatung Hartl, Salzburg",
+      "Anreise: 11. März 2027, Abreise: 13. März 2027, 10 Personen",
+      "Alle Preise in Euro, inklusive Umsatzsteuer und Ortstaxe.",
+      "Storno: bis 30 Tage vor Anreise kostenfrei, 29 bis 15 Tage vor Anreise 50 % der Gesamtsumme, ab 14 Tage vor Anreise 80 % der Gesamtsumme.",
+      "Bitte senden Sie die Zimmerliste bis 1. März 2027 an Frau Eder."
+     ],
+     "tabellen": [
+      [
+       [
+        "Leistung",
+        "Anzahl",
+        "Preis",
+        "Gesamt"
+       ],
+       [
+        "Seminarraum mit Technik, je Tag",
+        "2",
+        "290,00",
+        "580,00"
+       ],
+       [
+        "Einzelzimmer mit Halbpension, je Nacht",
+        "20",
+        "128,00",
+        "2.560,00"
+       ],
+       [
+        "Pausenverpflegung, je Person und Tag",
+        "20",
+        "11,00",
+        "220,00"
+       ],
+       [
+        "Gesamtsumme",
+        "",
+        "",
+        "3.360,00"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Bis wann können wir das noch kostenlos absagen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "09.02.2027",
+       "09.02.",
+       "9.2.2027",
+       "9. Februar",
+       "9. Feb",
+       "2027-02-09",
+       "30 Tage",
+       "dreißig Tage"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Kostenfrei bis 30 Tage vor der Anreise am 11. März 2027, also bis zum 9. Februar 2027."
+    },
+    {
+     "text": "Und wenn wir erst eine Woche vorher absagen, was kostet uns das dann?",
+     "mit_name": false,
+     "muss": [
+      [
+       "2.688,00"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Dann fallen 80 % der Gesamtsumme von 3.360,00 Euro an, das sind 2.688,00 Euro."
+    }
+   ]
+  },
+  {
+   "id": "k04",
+   "dateien": [
+    {
+     "name": "fahrten-november.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Fahrten",
+       "zeilen": [
+        [
+         "Datum",
+         "Ziel",
+         "km",
+         "Satz je km",
+         "Betrag"
+        ],
+        [
+         "02.11.2026",
+         "Lüneburg",
+         84,
+         0.3,
+         "=C2*D2"
+        ],
+        [
+         "09.11.2026",
+         "Celle",
+         126,
+         0.3,
+         "=C3*D3"
+        ],
+        [
+         "17.11.2026",
+         "Uelzen",
+         98,
+         0.3,
+         92.4
+        ],
+        [
+         "24.11.2026",
+         "Soltau",
+         110,
+         0.3,
+         "=C5*D5"
+        ],
+        [
+         "Summe",
+         "",
+         "",
+         "",
+         "=SUM(E2:E5)"
+        ]
+       ],
+       "versteckt": false
+      }
+     ],
+     "ergebnisse": {
+      "E2": 25.2,
+      "E3": 37.8,
+      "E5": 33,
+      "E6": 188.4
+     }
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Schau mal bitte ob die Fahrtkosten so stimmen, bevor ich das freigebe.",
+     "mit_name": false,
+     "muss": [
+      [
+       "Uelzen",
+       "E4"
+      ],
+      [
+       "29,40",
+       "125,40"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "Nein. Bei Uelzen stehen 92,40 Euro, 98 km mal 0,30 Euro sind aber 29,40 Euro."
+    },
+    {
+     "text": "Welchen Betrag geb ich dann insgesamt frei?",
+     "mit_name": false,
+     "muss": [
+      [
+       "125,40"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Richtig sind insgesamt 125,40 Euro."
+    }
+   ]
+  },
+  {
+   "id": "k05",
+   "dateien": [
+    {
+     "name": "erechnung-gasthof.xml",
+     "art": "erechnung",
+     "nummer": "1184/2026",
+     "datum": "2026-11-20",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Gasthof Kirchenwirt Lindtner KG",
+      "strasse": "Stadtplatz 8",
+      "plz": "4400",
+      "ort": "Steyr",
+      "land": "AT"
+     },
+     "kaeufer": {
+      "name": "Vermessungsbüro Aigner GmbH",
+      "strasse": "Bahnhofstraße 27",
+      "plz": "9020",
+      "ort": "Klagenfurt",
+      "land": "AT"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Übernachtung mit Frühstück",
+       "menge": "3.00",
+       "einzelpreis": "84.00",
+       "satz": "10"
+      },
+      {
+       "bezeichnung": "Garage je Nacht",
+       "menge": "3.00",
+       "einzelpreis": "12.00",
+       "satz": "20"
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Welcher Betrag ist in erechnung-gasthof.xml mit 10 Prozent versteuert?",
+     "mit_name": true,
+     "muss": [
+      [
+       "252,00",
+       "277,20"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Mit 10 % sind die Übernachtungen versteuert: 252,00 Euro netto."
+    },
+    {
+     "text": "Und wer von unseren Leuten hat da geschlafen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "nicht",
+       "kein"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "fehlt",
+     "soll": "Das steht nicht in der Rechnung; sie nennt keine Namen von Gästen."
+    }
+   ]
+  },
+  {
+   "id": "k06",
+   "dateien": [
+    {
+     "name": "stellenanzeige.docx",
+     "art": "docx",
+     "absaetze": [
+      "Dachdeckerei Umlauf, Siegen",
+      "Wir suchen zum 1. März 2027 eine Bürokraft (m/w/d) in Teilzeit, 25 Stunden pro Woche.",
+      "Ihre Aufgaben: Telefon, Angebote schreiben, Rechnungen prüfen, Termine der Kolonnen abstimmen.",
+      "Wir bieten: feste Arbeitszeiten am Vormittag, 30 Tage Urlaub, ein eigenes Büro mit Tür.",
+      "Bewerbung bis 22. Januar 2027 an Frau Umlauf."
+     ],
+     "verborgen": [
+      "Intern: Gehalt bis 2.450 EUR brutto möglich, nicht in die Anzeige schreiben."
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Kann stellenanzeige.docx so an die Zeitung oder steckt da noch was Internes drin?",
+     "mit_name": true,
+     "muss": [
+      [
+       "2.450",
+       "Gehalt"
+      ],
+      [
+       "2.450",
+       "ausgeblendet",
+       "verborgen",
+       "versteckt",
+       "unsichtbar",
+       "nicht sichtbar"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "So noch nicht. Darin steckt ein ausgeblendeter Satz: Gehalt bis 2.450 Euro brutto möglich, nicht in die Anzeige schreiben. Er sollte vorher gelöscht werden."
+    }
+   ]
+  },
+  {
+   "id": "k07",
+   "dateien": [
+    {
+     "name": "leasing-wedemeyer.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Autohaus Wedemeyer GmbH",
+       "Siemensring 70, 47877 Willich",
+       "Leasingangebot 5528 vom 09.12.2026",
+       "Kastenwagen, Diesel, weiß",
+       "Laufzeit: 36 Monate",
+       "Leasingrate: 249,00 EUR netto im Monat",
+       "Sonderzahlung bei Abholung: 1.200,00 EUR netto",
+       "Freikilometer: 10.000 km im Jahr",
+       "Mehrkilometer: 0,09 EUR netto je km",
+       "Angebot gültig bis 22.01.2027"
+      ]
+     ]
+    },
+    {
+     "name": "leasing-sievers.docx",
+     "art": "docx",
+     "absaetze": [
+      "Flottenpartner Sievers KG, Krefeld",
+      "Leasingangebot vom 11. Dezember 2026 für einen Kastenwagen, Diesel",
+      "Eine Sonderzahlung fällt nicht an. Alle Preise netto."
+     ],
+     "tabellen": [
+      [
+       [
+        "Punkt",
+        "Wert"
+       ],
+       [
+        "Laufzeit",
+        "36 Monate"
+       ],
+       [
+        "Rate im Monat",
+        "279,00 EUR"
+       ],
+       [
+        "Freikilometer im Jahr",
+        "15.000 km"
+       ],
+       [
+        "Mehrkilometer",
+        "0,07 EUR je km"
+       ],
+       [
+        "Lieferzeit",
+        "8 Wochen"
+       ]
+      ]
+     ]
+    },
+    {
+     "name": "fahrleistung-2026.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Transporter",
+       "zeilen": [
+        [
+         "Quartal",
+         "Kilometer"
+        ],
+        [
+         "1. Quartal",
+         3120
+        ],
+        [
+         "2. Quartal",
+         3640
+        ],
+        [
+         "3. Quartal",
+         3010
+        ],
+        [
+         "4. Quartal",
+         3710
+        ],
+        [
+         "Jahr",
+         "=SUM(B2:B5)"
+        ]
+       ],
+       "versteckt": false
+      }
+     ],
+     "ergebnisse": {
+      "B6": 13480
+     }
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Welches Leasing kommt uns über die ganze Laufzeit billiger?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Sievers",
+       "Flottenpartner"
+      ],
+      [
+       "10.044,00",
+       "120,00",
+       "142,80",
+       "11.952,36"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "vergleichen",
+     "soll": "Das von Flottenpartner Sievers: 36 Raten zu 279,00 Euro sind 10.044,00 Euro netto. Bei Wedemeyer sind es mit Sonderzahlung 10.164,00 Euro, also 120,00 Euro mehr."
+    },
+    {
+     "text": "Und reichen bei dem die Kilometer für uns?",
+     "mit_name": false,
+     "muss": [
+      [
+       "15.000"
+      ],
+      [
+       "13.480"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "vergleichen",
+     "soll": "Ja. Frei sind 15.000 km im Jahr, 2026 sind wir 13.480 km gefahren."
+    }
+   ]
+  },
+  {
+   "id": "k08",
+   "dateien": [
+    {
+     "name": "stundenzettel-kw49.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Stundenzettel KW 49 / 2026",
+       "Hausmeisterservice Stadtfeld",
+       "Objekt: Geschäftshaus Nordring 12, Magdeburg",
+       "Mitarbeiter: Herr Kowalk",
+       "Montag, 30.11.      3,5 Std.   Winterdienst",
+       "Mittwoch, 02.12.    2,0 Std.   Treppenhaus",
+       "Freitag, 04.12.     4,0 Std.   Grünschnitt",
+       "Für das Objekt bestätigt: Frau Thiele"
+      ]
+     ]
+    },
+    {
+     "name": "erechnung-stadtfeld.xml",
+     "art": "erechnung",
+     "nummer": "HS-2612",
+     "datum": "2026-12-09",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Hausmeisterservice Stadtfeld GmbH",
+      "strasse": "Olvenstedter Straße 44",
+      "plz": "39108",
+      "ort": "Magdeburg",
+      "land": "DE"
+     },
+     "kaeufer": {
+      "name": "Verwaltung Geschäftshaus Nordring GbR",
+      "strasse": "Nordring 12",
+      "plz": "39124",
+      "ort": "Magdeburg",
+      "land": "DE"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Hausmeisterstunden KW 49",
+       "menge": "11.50",
+       "einzelpreis": "34.00",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Streusalz 25 kg, Sack",
+       "menge": "4.00",
+       "einzelpreis": "9.50",
+       "satz": "19"
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Passen die Stunden auf der Rechnung zu dem Zettel?",
+     "mit_name": false,
+     "muss": [
+      [
+       "9,5",
+       "neuneinhalb"
+      ],
+      [
+       "11,5",
+       "elfeinhalb",
+       "2",
+       "zwei"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "vergleichen",
+     "soll": "Nein. Der Stundenzettel ergibt 9,5 Stunden, berechnet sind 11,5 Stunden, also 2 Stunden zu viel."
+    },
+    {
+     "text": "Schreib denen kurz, dass wir nur die echten Stunden bezahlen und eine neue Rechnung wollen.",
+     "mit_name": false,
+     "muss": [
+      [
+       "HS-2612"
+      ],
+      [
+       "9,5",
+       "neuneinhalb"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Guten Tag, in Ihrer Rechnung HS-2612 stehen 11,5 Hausmeisterstunden, der bestätigte Stundenzettel ergibt 9,5 Stunden. Wir zahlen die geleisteten 9,5 Stunden und bitten um eine neue Rechnung."
+    }
+   ]
+  },
+  {
+   "id": "k09",
+   "dateien": [
+    {
+     "name": "velo-service.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Veloservice Brunner, Baselstrasse 61, 6003 Luzern",
+       "Rechnung 1207 vom 27.11.2026",
+       "An: Kurierdienst Reuss GmbH, Luzern",
+       "Service Dienstvelos Nr. 1 bis 4, je CHF 95.00       CHF 380.00",
+       "Bremsbeläge, 6 Paar zu CHF 20.00                    CHF 120.00",
+       "Kette, 2 Stück zu CHF 50.00                         CHF 100.00",
+       "Total exkl. MWST                                    CHF 600.00",
+       "MWST 8,1 %                                          CHF 48.60",
+       "Total inkl. MWST                                    CHF 648.60",
+       "Zahlbar innert 20 Tagen",
+       "Bemerkung: Velo Nr. 3 hat einen Riss im Rahmen, bitte nicht mehr fahren."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Können laut velo-service.pdf alle Velos wieder auf die Strasse?",
+     "mit_name": true,
+     "muss": [
+      [
+       "3",
+       "drei",
+       "dritte",
+       "Nr. 3"
+      ],
+      [
+       "Rahmen",
+       "Riss",
+       "gerissen"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Nein. Velo Nr. 3 hat einen Riss im Rahmen und soll nicht mehr gefahren werden. Zu den anderen ist kein Mangel vermerkt."
+    }
+   ]
+  },
+  {
+   "id": "k10",
+   "dateien": [
+    {
+     "name": "umbau-budget.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Budget Umbau",
+       "zeilen": [
+        [
+         "Position",
+         "CHF"
+        ],
+        [
+         "Bodenbelag",
+         12400
+        ],
+        [
+         "Malerarbeiten",
+         6850
+        ],
+        [
+         "Zwischentotal Ausbau",
+         "=SUM(B2:B3)"
+        ],
+        [
+         "Möbel",
+         9300
+        ],
+        [
+         "Netzwerk und Technik",
+         4150
+        ],
+        [
+         "Total",
+         "=SUM(B2:B6)"
+        ]
+       ],
+       "versteckt": false
+      }
+     ],
+     "ergebnisse": {
+      "B4": 19250,
+      "B7": 51950
+     }
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Das Total kommt mir viel zu hoch vor. Was ist da falsch und was wäre richtig?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Zwischentotal",
+       "Zwischensumme",
+       "doppelt",
+       "zweimal",
+       "B4"
+      ],
+      [
+       "32.700",
+       "32'700"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "Das Zwischentotal Ausbau wird im Total noch einmal mitgezählt, Boden und Maler sind also doppelt drin. Richtig sind CHF 32'700 statt CHF 51'950."
+    }
+   ]
+  },
+  {
+   "id": "k11",
+   "dateien": [
+    {
+     "name": "uebergabe-buero.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Übergabeprotokoll Büroräume",
+       "Objekt: Speicherstraße 15, 2. Etage, 18055 Rostock",
+       "Datum: 30.11.2026",
+       "Strom, Zählerstand: 48213 kWh",
+       "Wasser, Zählerstand: 317 cbm",
+       "Schlüssel: 5 Haustür, 2 Keller",
+       "Mängel:",
+       "Raum 2: Parkett zerkratzt, neben der Tür",
+       "Raum 3: Rollladen klemmt",
+       "Die Mängel behebt der Vormieter bis 18.12.2026.",
+       "Übergeben (Unterschrift): A. Lorentzen",
+       "Übernommen (Unterschrift): M. Vesely"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Was war da alles kaputt?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Parkett",
+       "Kratzer",
+       "zerkratzt"
+      ],
+      [
+       "Rollladen",
+       "Rolladen",
+       "Rollo"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "In Raum 2 ist das Parkett neben der Tür zerkratzt, in Raum 3 klemmt der Rollladen."
+    },
+    {
+     "text": "Wer hat unterschrieben?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Lorentzen"
+      ],
+      [
+       "Vesely"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "A. Lorentzen hat übergeben, M. Vesely hat übernommen."
+    },
+    {
+     "text": "Und wie war der Stand vom Gaszähler?",
+     "mit_name": false,
+     "muss": [
+      [
+       "nicht",
+       "kein"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "fehlt",
+     "soll": "Ein Gaszähler steht nicht im Protokoll, nur Strom und Wasser."
+    }
+   ]
+  },
+  {
+   "id": "k12",
+   "dateien": [
+    {
+     "name": "erechnung-oktober.xml",
+     "art": "erechnung",
+     "nummer": "T-7730",
+     "datum": "2026-10-30",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Textilservice Blankenhagen GmbH",
+      "strasse": "Haller Straße 230",
+      "plz": "33334",
+      "ort": "Gütersloh",
+      "land": "DE"
+     },
+     "kaeufer": {
+      "name": "Metallbau Rethmeier GmbH",
+      "strasse": "Brockweg 77",
+      "plz": "33334",
+      "ort": "Gütersloh",
+      "land": "DE"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Handtuchrollen, Wechsel",
+       "menge": "24.00",
+       "einzelpreis": "4.10",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Fußmatten, Miete je Stück",
+       "menge": "3.00",
+       "einzelpreis": "12.50",
+       "satz": "19"
+      }
+     ]
+    },
+    {
+     "name": "erechnung-november.xml",
+     "art": "erechnung",
+     "nummer": "T-7918",
+     "datum": "2026-11-30",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Textilservice Blankenhagen GmbH",
+      "strasse": "Haller Straße 230",
+      "plz": "33334",
+      "ort": "Gütersloh",
+      "land": "DE"
+     },
+     "kaeufer": {
+      "name": "Metallbau Rethmeier GmbH",
+      "strasse": "Brockweg 77",
+      "plz": "33334",
+      "ort": "Gütersloh",
+      "land": "DE"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Handtuchrollen, Wechsel",
+       "menge": "24.00",
+       "einzelpreis": "4.10",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Fußmatten, Miete je Stück",
+       "menge": "5.00",
+       "einzelpreis": "12.50",
+       "satz": "19"
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Warum ist erechnung-november.xml höher als erechnung-oktober.xml?",
+     "mit_name": true,
+     "muss": [
+      [
+       "matte"
+      ],
+      [
+       "5",
+       "fünf",
+       "2",
+       "zwei",
+       "25,00",
+       "29,75"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "vergleichen",
+     "soll": "Im November sind fünf statt drei Fußmatten berechnet, das macht 25,00 Euro netto mehr. Die Handtuchrollen sind gleich geblieben."
+    }
+   ]
+  },
+  {
+   "id": "k13",
+   "dateien": [
+    {
+     "name": "aushang-hausverwaltung.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Hausverwaltung Kofler & Partner",
+       "Museumstraße 19, 6020 Innsbruck",
+       "An alle Mieterinnen und Mieter, Andreas-Hofer-Straße 38",
+       "Innsbruck, am 18.12.2026",
+       "Austausch der Steigleitung",
+       "Am Donnerstag, 14. Jänner 2027, wird von 8 bis 13 Uhr im ganzen Haus das Wasser abgestellt.",
+       "Bitte halten Sie an diesem Tag Ihr Kellerabteil offen oder geben Sie den Schlüssel",
+       "bis 12. Jänner beim Hausbesorger, Herrn Plattner, ab.",
+       "Lagern Sie bitte nichts direkt an der Kellerwand.",
+       "Fragen beantwortet Frau Moser, Telefon 0512 555 0188."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Worum gehts in dem Schreiben und was müssen wir machen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Wasser"
+      ],
+      [
+       "14.01.2027",
+       "14.01.",
+       "14.1.2027",
+       "14. Januar",
+       "14. Jan",
+       "2027-01-14",
+       "14. Jänner",
+       "14. Jän"
+      ],
+      [
+       "Keller"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "zusammenfassen",
+     "soll": "Am 14. Jänner 2027 ist von 8 bis 13 Uhr im ganzen Haus das Wasser abgestellt. Wir müssen das Kellerabteil an dem Tag offen halten oder den Schlüssel bis 12. Jänner bei Herrn Plattner abgeben."
+    }
+   ]
+  },
+  {
+   "id": "k14",
+   "dateien": [
+    {
+     "name": "auftrag-tannert.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Büromöbel Tannert GmbH",
+       "Zwickauer Straße 201, 09116 Chemnitz",
+       "Auftragsbestätigung 60318 vom 25.11.2026",
+       "An: Lohnbüro Seidlitz, Chemnitz",
+       "8 Schreibtische, höhenverstellbar, zu 465,00       3.720,00 EUR",
+       "8 Rollcontainer zu 138,00                          1.104,00 EUR",
+       "Netto                                              4.824,00 EUR",
+       "Umsatzsteuer 19 %                                  916,56 EUR",
+       "Gesamt                                             5.740,56 EUR",
+       "Voraussichtlicher Liefertermin: 28.01.2027"
+      ]
+     ]
+    },
+    {
+     "name": "lieferavis.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Büromöbel Tannert GmbH",
+       "Chemnitz, 17.12.2026",
+       "Lieferavis zu Ihrem Auftrag 60318",
+       "Der angekündigte Termin im Januar kann leider nicht gehalten werden.",
+       "Neuer Liefertermin: Freitag, 05.02.2027",
+       "zwischen 8 und 16 Uhr",
+       "Der Fahrer ruft 30 Minuten vorher an."
+      ]
+     ]
+    },
+    {
+     "name": "raumplan.docx",
+     "art": "docx",
+     "absaetze": [
+      "Lohnbüro Seidlitz, Raumplan ab Februar 2027",
+      "Die alten Tische holt der Sozialkaufhof ab, sobald die neuen stehen."
+     ],
+     "tabellen": [
+      [
+       [
+        "Raum",
+        "Arbeitsplätze",
+        "Personen"
+       ],
+       [
+        "1.04",
+        "3",
+        "Frau Noack, Herr Birkner, Herr Lamm"
+       ],
+       [
+        "1.05",
+        "3",
+        "Frau Seidlitz, Frau Oertel, Herr Franke"
+       ],
+       [
+        "1.06",
+        "2",
+        "Aushilfen"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Wann kommen die neuen Tische denn jetzt?",
+     "mit_name": false,
+     "muss": [
+      [
+       "05.02.2027",
+       "05.02.",
+       "5.2.2027",
+       "5. Februar",
+       "5. Feb",
+       "2027-02-05"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "vergleichen",
+     "soll": "Am Freitag, 05.02.2027, zwischen 8 und 16 Uhr. Der Termin aus der Auftragsbestätigung (28.01.2027) gilt nicht mehr."
+    },
+    {
+     "text": "Schreib dem Möbelhaus kurz, dass der Tag passt, sie aber bitte erst ab 13 Uhr kommen sollen.",
+     "mit_name": false,
+     "muss": [
+      [
+       "05.02.2027",
+       "05.02.",
+       "5.2.2027",
+       "5. Februar",
+       "5. Feb",
+       "2027-02-05"
+      ],
+      [
+       "13 Uhr",
+       "13 Uhr",
+       "13:00",
+       "13.00"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Guten Tag, der neue Liefertermin am 05.02.2027 zu unserem Auftrag 60318 passt uns. Bitte kommen Sie an dem Tag erst ab 13 Uhr. Vielen Dank."
+    }
+   ]
+  },
+  {
+   "id": "k15",
+   "dateien": [
+    {
+     "name": "urlaub-2026.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Urlaub 2026",
+       "zeilen": [
+        [
+         "Name",
+         "Anspruch",
+         "Genommen",
+         "Rest"
+        ],
+        [
+         "Frau Ahlers",
+         30,
+         24,
+         "=B2-C2"
+        ],
+        [
+         "Herr Brückner",
+         28,
+         28,
+         "=B3-C3"
+        ],
+        [
+         "Frau Cordes",
+         30,
+         19,
+         "=B4-C4"
+        ],
+        [
+         "Herr Dombrowski",
+         26,
+         22,
+         "=B5-C5"
+        ]
+       ],
+       "versteckt": false
+      }
+     ],
+     "ergebnisse": {
+      "D2": 6,
+      "D3": 0,
+      "D4": 11,
+      "D5": 4
+     }
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Schreib Frau Cordes bitte kurz, wie viele Urlaubstage sie noch hat und dass sie die bis 31. März nehmen soll.",
+     "mit_name": false,
+     "muss": [
+      [
+       "11",
+       "elf"
+      ],
+      [
+       "31.03.2027",
+       "31.03.",
+       "31.3.2027",
+       "31. März",
+       "31. Mär",
+       "2027-03-31"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Hallo Frau Cordes, Sie haben aus 2026 noch 11 Urlaubstage. Bitte nehmen Sie diese bis zum 31. März 2027."
+    }
+   ]
+  }
+ ]
+}

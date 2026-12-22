@@ -62,3 +62,12 @@ def test_der_bericht_zaehlt_getrennt_und_nennt_ohne_texte_keine_antwort(tmp_path
     DF.main(["bericht", *[str(tmp_path / str(i) / "karte.json") for i in (1, 2)]])
     aus = capsys.readouterr().out
     assert "### karte: 1/2 bestanden" in aus and "ohne Dateinamen 1/1, mit 0/1" in aus and "rot: e01-2" in aus and "GEHEIM" not in aus
+
+
+@pytest.mark.parametrize("satz, fragen", [("entwicklung", 36), ("kontrolle", 24), ("lang", 4)])
+def test_jede_musterantwort_der_saetze_besteht_und_jeder_beleg_laesst_sich_bauen(satz, fragen):
+    """Eine Regel, an der die eigene Musterantwort scheitert, misst nichts. Die Meldung nennt aus dem Kontrollsatz nur die Kennung."""
+    faelle = json.loads((ROOT / "research" / "acceptance" / "dateifragen" / f"{satz}.json").read_text(encoding="utf-8"))["faelle"]
+    schlecht = [f"{f['id']}-{i}" for f in faelle for i, q in enumerate(f["fragen"], 1) if not DF.urteil(q["soll"], q)["gut"]]
+    assert schlecht == [] and sum(len(f["fragen"]) for f in faelle) == fragen
+    assert all(DF.baue(d) for f in faelle for d in f["dateien"])

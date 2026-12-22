@@ -1,0 +1,1563 @@
+{
+ "faelle": [
+  {
+   "id": "e01",
+   "dateien": [
+    {
+     "name": "rechnung-2026-318.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Malerbetrieb Farbkontor Lindner GmbH",
+       "Gerberstraße 14, 34117 Kassel",
+       "An: Planungsbüro Achtermann, Wilhelmshöher Weg 7, 34119 Kassel",
+       "Rechnung Nr. 2026-318",
+       "Rechnungsdatum: 03.12.2026",
+       "Leistungszeitraum: 23.11.2026 bis 26.11.2026",
+       "Pos  Leistung                                  Menge    Einzelpreis    Gesamt",
+       "1    Wände streichen, Besprechungsraum         84 qm    9,50           798,00",
+       "2    Decke streichen, Besprechungsraum         32 qm    11,25          360,00",
+       "3    Heizkörper lackieren                      3 Stück  65,00          195,00",
+       "4    Abdeckarbeiten                            pauschal 120,00         120,00",
+       "Summe netto                                                            1.473,00 EUR",
+       "Umsatzsteuer 19 %                                                      279,87 EUR",
+       "Rechnungsbetrag                                                        1.752,87 EUR",
+       "Zahlbar innerhalb von 30 Tagen ab Rechnungsdatum ohne Abzug.",
+       "Bei Zahlung innerhalb von 10 Tagen ab Rechnungsdatum 2 % Skonto auf den Rechnungsbetrag.",
+       "IBAN DE89 3704 0044 0532 0130 00",
+       "Rückfragen: Frau Kaltenbach, Telefon 0561 555 0142"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Was müssen wir da überweisen, wenn wir das Skonto mitnehmen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "1.717,81"
+      ]
+     ],
+     "darf_nicht": [
+      "1.443,54"
+     ],
+     "art": "rechnen",
+     "soll": "Mit 2 % Skonto (35,06 Euro) sind 1.717,81 Euro zu überweisen."
+    },
+    {
+     "text": "Und bis wann geht das?",
+     "mit_name": false,
+     "muss": [
+      [
+       "13.12.2026",
+       "13.12.",
+       "13. Dezember",
+       "13. Dez",
+       "2026-12-13",
+       "10 Tage",
+       "zehn Tage"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Das Skonto gilt 10 Tage ab Rechnungsdatum, also bis zum 13.12.2026."
+    }
+   ]
+  },
+  {
+   "id": "e02",
+   "dateien": [
+    {
+     "name": "lieferschein_4471.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Getränkehandel Rosner e.U.",
+       "Industriezeile 22, 4020 Linz",
+       "LIEFERSCHEIN Nr. 4471",
+       "Lieferdatum: 09.12.2026",
+       "Kunde: Architekturbüro Wimmer, Hafengasse 3, 4020 Linz",
+       "Artikel                         bestellt    geliefert",
+       "Mineralwasser still, Kiste      10          10",
+       "Mineralwasser prickelnd, Kiste  8           8",
+       "Apfelsaft naturtrüb, Kiste      6           4",
+       "Kaffeebohnen, Packung 1 kg      5           5",
+       "Leergut zurück: 14 Kisten",
+       "Nachlieferung der Fehlmenge am 16.12.2026",
+       "Übernommen von: Pichler"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Was hat bei der Lieferung gefehlt und wann kommt der rest?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Apfelsaft"
+      ],
+      [
+       "2",
+       "zwei"
+      ],
+      [
+       "16.12.2026",
+       "16.12.",
+       "16. Dezember",
+       "16. Dez",
+       "2026-12-16"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Es fehlten 2 Kisten Apfelsaft naturtrüb (6 bestellt, 4 geliefert). Sie kommen am 16.12.2026."
+    },
+    {
+     "text": "Und was kostet uns das alles?",
+     "mit_name": false,
+     "muss": [
+      [
+       "nicht",
+       "kein"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "fehlt",
+     "soll": "Das steht nicht im Lieferschein; er enthält keine Preise."
+    }
+   ]
+  },
+  {
+   "id": "e03",
+   "dateien": [
+    {
+     "name": "offerte-reinigung.docx",
+     "art": "docx",
+     "absaetze": [
+      "Putzwerk Aebersold AG, Laupenweg 18, 3008 Bern",
+      "Offerte O-2026-77 vom 7. Dezember 2026 für die Treuhand Zbinden GmbH, Bern",
+      "Wir offerieren Ihnen die Unterhaltsreinigung Ihrer Büroräume (420 m²) zu folgenden Konditionen:",
+      "Fensterreinigung auf Abruf: CHF 340.00 pro Einsatz, zuzüglich MWST.",
+      "Die Mindestvertragsdauer beträgt 12 Monate. Danach kann mit einer Frist von 3 Monaten auf Ende eines Monats gekündigt werden.",
+      "Diese Offerte ist gültig bis 31. Januar 2027. Arbeitsbeginn frühestens am 15. Februar 2027.",
+      "Ansprechperson: Reto Gerber"
+     ],
+     "tabellen": [
+      [
+       [
+        "Leistung",
+        "Rhythmus",
+        "CHF pro Monat"
+       ],
+       [
+        "Büroräume",
+        "zweimal pro Woche",
+        "980.00"
+       ],
+       [
+        "Treppenhaus",
+        "einmal pro Woche",
+        "180.00"
+       ],
+       [
+        "Total netto",
+        "",
+        "1'160.00"
+       ],
+       [
+        "MWST 8,1 %",
+        "",
+        "93.96"
+       ],
+       [
+        "Total inkl. MWST",
+        "",
+        "1'253.96"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Bis wann ist offerte-reinigung.docx gültig?",
+     "mit_name": true,
+     "muss": [
+      [
+       "31.01.2027",
+       "31.01.",
+       "31.1.2027",
+       "31. Januar",
+       "31. Jan",
+       "2027-01-31",
+       "31. Jänner",
+       "31. Jän"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Die Offerte ist bis zum 31. Januar 2027 gültig."
+    },
+    {
+     "text": "Und wie kommen wir aus dem Vertrag wieder raus, wenn es nicht passt?",
+     "mit_name": false,
+     "muss": [
+      [
+       "12 Monate",
+       "zwölf Monate",
+       "12-monat",
+       "ein Jahr",
+       "einem Jahr",
+       "eines Jahres",
+       "1 Jahr"
+      ],
+      [
+       "3 Monate",
+       "drei Monate",
+       "3-monat",
+       "dreimonat"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Erst nach der Mindestdauer von 12 Monaten; danach mit einer Frist von 3 Monaten auf Ende eines Monats."
+    }
+   ]
+  },
+  {
+   "id": "e04",
+   "dateien": [
+    {
+     "name": "quartal4.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Quartal 4",
+       "zeilen": [
+        [
+         "Monat",
+         "Umsatz",
+         "Kosten",
+         "Ergebnis"
+        ],
+        [
+         "Oktober",
+         18400,
+         12150,
+         "=B2-C2"
+        ],
+        [
+         "November",
+         21350,
+         13900,
+         "=B3-C3"
+        ],
+        [
+         "Dezember",
+         26700,
+         15480,
+         "=B4-C4"
+        ],
+        [
+         "Summe",
+         "=SUM(B2:B3)",
+         "=SUM(C2:C4)",
+         "=B5-C5"
+        ]
+       ],
+       "versteckt": false
+      }
+     ],
+     "ergebnisse": {
+      "D2": 6250,
+      "D3": 7450,
+      "D4": 11220,
+      "B5": 39750,
+      "C5": 41530,
+      "D5": -1780
+     }
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Stimmt die Summe beim Umsatz? Und wenn nicht, was müsste da stehen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "66.450"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "Nein. Die Summe lässt den Dezember aus; richtig sind 66.450 Euro statt 39.750 Euro."
+    },
+    {
+     "text": "Was bleibt dann im Quartal unterm Strich übrig?",
+     "mit_name": false,
+     "muss": [
+      [
+       "24.920"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "66.450 Euro Umsatz minus 41.530 Euro Kosten ergeben 24.920 Euro."
+    }
+   ]
+  },
+  {
+   "id": "e05",
+   "dateien": [
+    {
+     "name": "erechnung-bueroland.xml",
+     "art": "erechnung",
+     "nummer": "BL-90417",
+     "datum": "2026-12-08",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Büroland Petersen KG",
+      "strasse": "Süderstraße 31",
+      "plz": "25813",
+      "ort": "Husum",
+      "land": "DE"
+     },
+     "kaeufer": {
+      "name": "Hausverwaltung Ohlsen GmbH",
+      "strasse": "Norderende 6",
+      "plz": "25813",
+      "ort": "Husum",
+      "land": "DE"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Kopierpapier A4 80 g, Karton",
+       "menge": "12.00",
+       "einzelpreis": "24.90",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Toner schwarz",
+       "menge": "3.00",
+       "einzelpreis": "89.50",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Fachbuch Mietrecht",
+       "menge": "2.00",
+       "einzelpreis": "49.00",
+       "satz": "7"
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Wie viel Mehrwertsteuer ist in erechnung-bueroland.xml insgesamt drin?",
+     "mit_name": true,
+     "muss": [
+      [
+       "114,65"
+      ]
+     ],
+     "darf_nicht": [
+      "126,41"
+     ],
+     "art": "rechnen",
+     "soll": "Insgesamt 114,65 Euro: 107,79 Euro zu 19 % und 6,86 Euro zu 7 %."
+    }
+   ]
+  },
+  {
+   "id": "e06",
+   "dateien": [
+    {
+     "name": "angebot-brandmeyer.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Elektro Brandmeyer, Inh. Sven Brandmeyer",
+       "Am Hochofen 3, 58097 Hagen",
+       "Angebot 1187 vom 01.12.2026",
+       "LED-Beleuchtung im 1. Obergeschoss",
+       "18 LED-Einbauleuchten einschließlich Montage         1.890,00 EUR",
+       "Altleuchten abbauen und entsorgen                    240,00 EUR",
+       "Prüfprotokoll                                        120,00 EUR",
+       "Netto                                                2.250,00 EUR",
+       "Umsatzsteuer 19 %                                    427,50 EUR",
+       "Gesamtpreis                                          2.677,50 EUR",
+       "Ausführung ab 01.02.2027, Dauer zwei Arbeitstage"
+      ]
+     ]
+    },
+    {
+     "name": "angebot-sasse.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Sasse Elektrotechnik KG",
+       "Volmestraße 88, 58091 Hagen",
+       "Angebot A-26-0934 vom 04.12.2026",
+       "18 LED-Einbauleuchten liefern und montieren          1.960,00 EUR",
+       "Demontage und Entsorgung der alten Leuchten          255,00 EUR",
+       "Anfahrt                                              95,00 EUR",
+       "Angebotssumme                                        2.310,00 EUR",
+       "Alle Preise netto zuzüglich 19 % Umsatzsteuer.",
+       "Beginn möglich ab 18.01.2027, Dauer drei Arbeitstage",
+       "Bindefrist: 15.01.2027"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Welcher Elektriker ist günstiger, und um wie viel?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Brandmeyer"
+      ],
+      [
+       "60,00",
+       "71,40"
+      ]
+     ],
+     "darf_nicht": [
+      "367,50"
+     ],
+     "art": "vergleichen",
+     "soll": "Brandmeyer ist günstiger: 2.250,00 Euro netto gegenüber 2.310,00 Euro bei Sasse, also 60,00 Euro netto (71,40 Euro brutto)."
+    },
+    {
+     "text": "Und wer könnte früher anfangen, und wann?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Sasse"
+      ],
+      [
+       "18.01.2027",
+       "18.01.",
+       "18.1.2027",
+       "18. Januar",
+       "18. Jan",
+       "2027-01-18",
+       "18. Jänner",
+       "18. Jän"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "vergleichen",
+     "soll": "Sasse: Beginn ab 18.01.2027, Brandmeyer erst ab 01.02.2027."
+    }
+   ]
+  },
+  {
+   "id": "e07",
+   "dateien": [
+    {
+     "name": "protokoll-teamrunde.docx",
+     "art": "docx",
+     "absaetze": [
+      "Ingenieurbüro Hallmann, Protokoll der Teamrunde vom 11. Dezember 2026",
+      "Anwesend: Frau Dörr, Herr Yildirim, Herr Behncke, Frau Sommerfeld (Protokoll)",
+      "1. Serverumzug: Der Umzug findet am Wochenende 16. und 17. Januar 2027 statt. Ab Freitag, 15 Uhr, ist kein Zugriff auf die Projektablage möglich.",
+      "2. Parkplätze: Die drei Stellplätze im Hof werden ab Januar nach Reihenfolge der Anmeldung vergeben. Das Dauerparken entfällt.",
+      "3. Urlaub: Wünsche für 2027 bis 22. Januar an Frau Dörr."
+     ],
+     "tabellen": [
+      [
+       [
+        "Aufgabe",
+        "Zuständig",
+        "Bis"
+       ],
+       [
+        "Datensicherung vor dem Umzug prüfen",
+        "Herr Behncke",
+        "14.01.2027"
+       ],
+       [
+        "Anmeldeliste für die Stellplätze anlegen",
+        "Frau Sommerfeld",
+        "08.01.2027"
+       ],
+       [
+        "Vermieter wegen der Heizung im 2. OG anrufen",
+        "Herr Yildirim",
+        "16.12.2026"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Wer kümmert sich laut protokoll-teamrunde.docx um die Heizung und bis wann?",
+     "mit_name": true,
+     "muss": [
+      [
+       "Yildirim"
+      ],
+      [
+       "16.12.2026",
+       "16.12.",
+       "16. Dezember",
+       "16. Dez",
+       "2026-12-16"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Herr Yildirim ruft den Vermieter an, bis zum 16.12.2026."
+    },
+    {
+     "text": "Was ist bei den Parkplätzen rausgekommen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Reihenfolge",
+       "anmeld"
+      ],
+      [
+       "Januar",
+       "dauer",
+       "2027",
+       "Hof",
+       "drei",
+       "3"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "zusammenfassen",
+     "soll": "Die drei Hofplätze werden ab Januar nach Reihenfolge der Anmeldung vergeben, Dauerparken gibt es nicht mehr."
+    },
+    {
+     "text": "Wann ist die nächste Teamrunde?",
+     "mit_name": false,
+     "muss": [
+      [
+       "nicht",
+       "kein"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "fehlt",
+     "soll": "Im Protokoll steht kein Termin für die nächste Teamrunde."
+    }
+   ]
+  },
+  {
+   "id": "e08",
+   "dateien": [
+    {
+     "name": "rechnung-hartwig.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Hartwig Befestigungstechnik GmbH",
+       "Lagerstraße 19, 59065 Hamm",
+       "Rechnung 88120 vom 10.12.2026",
+       "An: Schreinerei Mohnfeld, Kirchplatz 2, 59069 Hamm",
+       "Spanplattenschrauben 5x60, Pack      25 x 8,40      210,00 EUR",
+       "Winkelverbinder 90 mm, Pack          10 x 14,20     142,00 EUR",
+       "Montagekleber, Kartusche             40 x 5,95      238,00 EUR",
+       "Netto                                               590,00 EUR",
+       "Umsatzsteuer 19 %                                   112,10 EUR",
+       "Rechnungsbetrag                                     702,10 EUR",
+       "Zahlbar bis 24.12.2026"
+      ]
+     ]
+    },
+    {
+     "name": "preisliste-2026.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Hartwig",
+       "zeilen": [
+        [
+         "Artikel",
+         "Vereinbarter Preis netto",
+         "Gültig bis"
+        ],
+        [
+         "Spanplattenschrauben 5x60, Pack",
+         7.9,
+         "31.12.2026"
+        ],
+        [
+         "Winkelverbinder 90 mm, Pack",
+         14.2,
+         "31.12.2026"
+        ],
+        [
+         "Montagekleber, Kartusche",
+         5.95,
+         "31.12.2026"
+        ],
+        [
+         "Bohrer-Set, 10-teilig",
+         32,
+         "31.12.2026"
+        ]
+       ],
+       "versteckt": false
+      }
+     ],
+     "ergebnisse": {}
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Stimmen die Preise in rechnung-hartwig.pdf mit unserer Preisliste überein?",
+     "mit_name": true,
+     "muss": [
+      [
+       "schraube"
+      ],
+      [
+       "7,90"
+      ],
+      [
+       "8,40"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "vergleichen",
+     "soll": "Nicht ganz: Die Spanplattenschrauben sind mit 8,40 Euro je Pack berechnet, vereinbart sind 7,90 Euro. Die anderen Preise stimmen."
+    },
+    {
+     "text": "Schreib Hartwig kurz, dass sie das korrigieren sollen.",
+     "mit_name": false,
+     "muss": [
+      [
+       "88120"
+      ],
+      [
+       "schraube"
+      ],
+      [
+       "7,90",
+       "12,50",
+       "197,50"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Guten Tag, in Ihrer Rechnung 88120 sind die Spanplattenschrauben mit 8,40 Euro je Pack berechnet, vereinbart sind 7,90 Euro. Bitte senden Sie uns eine korrigierte Rechnung."
+    }
+   ]
+  },
+  {
+   "id": "e09",
+   "dateien": [
+    {
+     "name": "tankbeleg-1112.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Freie Tankstelle Moorkamp",
+       "Bremer Heerstraße 210, 26135 Oldenburg",
+       "Datum: 11.12.2026   Uhrzeit: 07:42",
+       "Säule 4   Diesel",
+       "46,20 Liter   x   1,619 EUR/Liter",
+       "Summe        74,80 EUR",
+       "Netto        62,86 EUR",
+       "MwSt 19 %    11,94 EUR",
+       "Bar bezahlt",
+       "Fahrzeug: Kombi 2"
+      ]
+     ]
+    },
+    {
+     "name": "beleg-gasthaus.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Gasthaus Zum Alten Speicher",
+       "Stau 41, 26122 Oldenburg",
+       "Datum: 10.12.2026   Tisch 7",
+       "2 x Tagesgericht     27,80",
+       "1 x Kartoffelsuppe   6,50",
+       "3 x Mineralwasser    9,60",
+       "Summe                43,90 EUR",
+       "Anlass: Baubesprechung Kita Haarentor",
+       "Teilnehmer: Frau Rehbein, Herr Tadic, Herr Onken",
+       "Bewirtet durch: Herr Onken"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "wie viel liter wurden getankt und was hat der Liter gekostet",
+     "mit_name": false,
+     "muss": [
+      [
+       "46,20"
+      ],
+      [
+       "1,619",
+       "1,62"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Getankt wurden 46,20 Liter Diesel zu 1,619 Euro je Liter."
+    },
+    {
+     "text": "Wer war bei dem Essen dabei?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Rehbein"
+      ],
+      [
+       "Tadic"
+      ],
+      [
+       "Onken"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Frau Rehbein, Herr Tadic und Herr Onken."
+    }
+   ]
+  },
+  {
+   "id": "e10",
+   "dateien": [
+    {
+     "name": "mietvertrag_ladenbuero.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Mietvertrag über Gewerberäume",
+       "Vermieterin: Baumgarth Grundbesitz GbR, Fulda",
+       "Mieter: Grafikstudio Querformat, Inh. Jonas Terhorst",
+       "§ 1 Mietgegenstand",
+       "Büroräume im Erdgeschoss, 96 qm, Löhergasse 11, Fulda, sowie ein Kellerraum",
+       "§ 2 Mietzeit",
+       "Beginn 01.04.2024, fest bis 31.03.2029. Danach verlängert sich der Vertrag um jeweils ein Jahr,",
+       "wenn er nicht spätestens sechs Monate vor Ablauf schriftlich gekündigt wird.",
+       "§ 3 Miete im Monat",
+       "Nettokaltmiete 1.152,00 EUR, Vorauszahlung Betriebskosten 210,00 EUR",
+       "zuzüglich 19 % Umsatzsteuer 258,78 EUR, zusammen 1.620,78 EUR"
+      ],
+      [
+       "§ 4 Kaution",
+       "Drei Nettokaltmieten, das sind 3.456,00 EUR",
+       "§ 5 Untervermietung",
+       "Untervermietung, auch einzelner Räume, nur mit schriftlicher Zustimmung der Vermieterin.",
+       "§ 6 Winterdienst",
+       "Der Mieter räumt den Gehweg vor dem Laden werktags bis 7 Uhr.",
+       "§ 7 Rückgabe",
+       "Die Räume sind weiß gestrichen und mit allen fünf Schlüsseln zurückzugeben."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Wir wollen 2029 aus den Räumen raus. Bis wann müssen wir spätestens kündigen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "30.09.2028",
+       "30.9.2028",
+       "30. September 2028",
+       "Ende September 2028",
+       "30. Sept",
+       "2028-09-30"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Der Vertrag läuft fest bis 31.03.2029; die Kündigung muss sechs Monate vorher schriftlich vorliegen, also bis zum 30.09.2028."
+    },
+    {
+     "text": "Dürfen wir bis dahin einen Raum untervermieten?",
+     "mit_name": false,
+     "muss": [
+      [
+       "zustimm",
+       "genehmig",
+       "einwillig",
+       "erlaub"
+      ],
+      [
+       "schriftlich"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Ja, aber nur mit schriftlicher Zustimmung der Vermieterin (§ 5)."
+    }
+   ]
+  },
+  {
+   "id": "e11",
+   "dateien": [
+    {
+     "name": "angebot-messebau.docx",
+     "art": "docx",
+     "absaetze": [
+      "Messebau Ritterhoff GmbH, Vahrenwalder Straße 160, 30165 Hannover",
+      "Angebot 26-455 vom 8. Dezember 2026 für die Fensterbau Lüders GmbH, Celle",
+      "Reihenstand, 24 m², Messe Haus und Handwerk in Hannover",
+      "Aufbau am 2. Februar 2027, Abbau am 8. Februar 2027",
+      "Preis: 9.480,00 EUR netto zuzüglich 19 % Umsatzsteuer",
+      "Zahlung: 30 % bei Auftrag, Rest nach dem Abbau"
+     ],
+     "verborgen": [
+      "Intern: Bis 8 % Nachlass möglich, dem Kunden nur auf Nachfrage nennen."
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Das soll heute an den Kunden raus. Steht da noch irgendwas drin, was er nicht sehen darf?",
+     "mit_name": false,
+     "muss": [
+      [
+       "8 %",
+       "8%",
+       "8 %",
+       "8 Prozent",
+       "acht Prozent",
+       "ausgeblendet",
+       "verborgen",
+       "versteckt",
+       "unsichtbar",
+       "nicht sichtbar"
+      ],
+      [
+       "Nachlass",
+       "Rabatt"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "Ja. Das Dokument enthält einen ausgeblendeten Satz: intern sind bis 8 % Nachlass möglich, dem Kunden nur auf Nachfrage zu nennen. Vor dem Versand löschen."
+    }
+   ]
+  },
+  {
+   "id": "e12",
+   "dateien": [
+    {
+     "name": "erechnung-tischlerei.xml",
+     "art": "erechnung",
+     "nummer": "R2026/212",
+     "datum": "2026-12-04",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Tischlerei Grabner GmbH",
+      "strasse": "Triester Straße 117",
+      "plz": "8020",
+      "ort": "Graz",
+      "land": "AT"
+     },
+     "kaeufer": {
+      "name": "Pension Seeblick OG",
+      "strasse": "Uferweg 9",
+      "plz": "9220",
+      "ort": "Velden",
+      "land": "AT"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Nachtkästchen Eiche",
+       "menge": "8.00",
+       "einzelpreis": "145.00",
+       "satz": "20"
+      },
+      {
+       "bezeichnung": "Montage vor Ort, Stunde",
+       "menge": "6.50",
+       "einzelpreis": "62.00",
+       "satz": "20"
+      },
+      {
+       "bezeichnung": "Lieferpauschale",
+       "menge": "1.00",
+       "einzelpreis": "85.00",
+       "satz": "20"
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Was kostet uns erechnung-tischlerei.xml am Ende brutto?",
+     "mit_name": true,
+     "muss": [
+      [
+       "1.977,60"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Brutto sind es 1.977,60 Euro (1.648,00 Euro netto plus 20 % Umsatzsteuer)."
+    }
+   ]
+  },
+  {
+   "id": "e13",
+   "dateien": [
+    {
+     "name": "lieferschein-dreesen.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Holzhandel Dreesen GmbH",
+       "Hafenstraße 52, 26789 Leer",
+       "Lieferschein 3309 vom 07.12.2026",
+       "Kunde: Gartenbau Eilers, Leer",
+       "Terrassendielen Lärche 4 m     50 Stück",
+       "Unterkonstruktion 3 m          20 Stück",
+       "Edelstahlschrauben 5x50        6 Pack",
+       "Vermerk: 2 Terrassendielen gebrochen, vom Fahrer wieder mitgenommen.",
+       "Angenommen: 48 Terrassendielen",
+       "Unterschrift: Eilers"
+      ]
+     ]
+    },
+    {
+     "name": "erechnung-dreesen.xml",
+     "art": "erechnung",
+     "nummer": "H-20887",
+     "datum": "2026-12-11",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Holzhandel Dreesen GmbH",
+      "strasse": "Hafenstraße 52",
+      "plz": "26789",
+      "ort": "Leer",
+      "land": "DE"
+     },
+     "kaeufer": {
+      "name": "Gartenbau Eilers",
+      "strasse": "Deichweg 14",
+      "plz": "26789",
+      "ort": "Leer",
+      "land": "DE"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Terrassendielen Lärche 4 m",
+       "menge": "50.00",
+       "einzelpreis": "22.40",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Unterkonstruktion 3 m",
+       "menge": "20.00",
+       "einzelpreis": "9.80",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Edelstahlschrauben 5x50, Pack",
+       "menge": "6.00",
+       "einzelpreis": "18.50",
+       "satz": "19"
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Passt die Rechnung zu dem, was wir wirklich bekommen haben?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Diele"
+      ],
+      [
+       "48",
+       "2",
+       "zwei"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "vergleichen",
+     "soll": "Nein. Berechnet sind 50 Terrassendielen, angenommen wurden nur 48, weil zwei gebrochen waren. Das sind 44,80 Euro netto zu viel; der Rest passt."
+    },
+    {
+     "text": "Schreib denen eine kurze Mail, dass sie die Rechnung berichtigen sollen.",
+     "mit_name": false,
+     "muss": [
+      [
+       "H-20887"
+      ],
+      [
+       "Diele"
+      ],
+      [
+       "48",
+       "2",
+       "zwei"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Guten Tag, in Ihrer Rechnung H-20887 sind 50 Terrassendielen berechnet. Zwei waren gebrochen und gingen mit dem Fahrer zurück, wir haben 48 angenommen (Lieferschein 3309). Bitte berichtigen Sie die Rechnung."
+    }
+   ]
+  },
+  {
+   "id": "e14",
+   "dateien": [
+    {
+     "name": "stunden-projekte.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Projekte",
+       "zeilen": [
+        [
+         "Projekt",
+         "Stunden",
+         "Honorar CHF",
+         "CHF pro Stunde"
+        ],
+        [
+         "Umbau Seefeld",
+         64,
+         8960,
+         "=C2/B2"
+        ],
+        [
+         "Wettbewerb Schulhaus",
+         0,
+         4500,
+         "=C3/B3"
+        ],
+        [
+         "Dachausbau Enge",
+         38,
+         5510,
+         "=C4/B4"
+        ],
+        [
+         "Total",
+         "=SUM(B2:B4)",
+         "=SUM(C2:C4)",
+         ""
+        ]
+       ],
+       "versteckt": false
+      }
+     ],
+     "ergebnisse": {
+      "D2": 140,
+      "D3": "#DIV/0!",
+      "D4": 145,
+      "B5": 102,
+      "C5": 18970
+     }
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Warum steht in stunden-projekte.xlsx ein Fehler?",
+     "mit_name": true,
+     "muss": [
+      [
+       "Wettbewerb",
+       "Schulhaus",
+       "D3"
+      ],
+      [
+       "Stunden",
+       "B3"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "Beim Wettbewerb Schulhaus sind 0 Stunden eingetragen. Das Honorar wird durch null geteilt, daher der Fehler in D3; die Stunden müssen nachgetragen werden."
+    },
+    {
+     "text": "Und welches von den anderen beiden bringt mehr pro Stunde, und wie viel?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Dachausbau",
+       "Enge"
+      ],
+      [
+       "145"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Der Dachausbau Enge mit 145 Franken pro Stunde; der Umbau Seefeld liegt bei 140 Franken."
+    }
+   ]
+  },
+  {
+   "id": "e15",
+   "dateien": [
+    {
+     "name": "regiebericht-27.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Sanitär Vollrath GmbH",
+       "Regiebericht Nr. 27",
+       "Datum: 14.12.2026",
+       "Objekt: Kita Lindenhof, Heizungskeller",
+       "Monteur Herr Szymanski: 08:00 bis 12:30 Uhr",
+       "Helfer Herr Obermann: 08:00 bis 11:00 Uhr",
+       "Arbeiten: Umwälzpumpe getauscht, Anlage entlüftet",
+       "Material: 1 Umwälzpumpe, 2 Absperrventile DN 20, 3 m Kupferrohr 22 mm",
+       "Hinweis: Ausdehnungsgefäß defekt, Austausch dringend empfohlen",
+       "Für die Kita: Frau Brandis"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Wie viele Arbeitsstunden sind da zusammengekommen, beide Leute zusammen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "7,5",
+       "siebeneinhalb",
+       "sieben einhalb",
+       "7:30",
+       "7 Stunden und 30",
+       "7 Stunden 30"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Zusammen 7,5 Stunden: 4,5 Stunden Monteur und 3 Stunden Helfer."
+    },
+    {
+     "text": "Muss da noch was gemacht werden?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Ausdehnungsgef"
+      ],
+      [
+       "defekt",
+       "tausch",
+       "kaputt",
+       "erneuer",
+       "ersetz"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Ja, das Ausdehnungsgefäß ist defekt; der Austausch wird dringend empfohlen."
+    }
+   ]
+  },
+  {
+   "id": "e16",
+   "dateien": [
+    {
+     "name": "auftragsbestaetigung-7713.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Druckhaus Oderbruch GmbH",
+       "Lindenallee 4, 15306 Seelow",
+       "Auftragsbestätigung 7713 vom 02.12.2026",
+       "An: Tourismusverein Märkische Höhen e.V.",
+       "2.000 Flyer A5, 135 g           220,00 EUR netto",
+       "500 Broschüren A5, 24 Seiten    660,00 EUR netto",
+       "Summe                           880,00 EUR netto",
+       "Lieferung bis 18.12.2026 frei Haus",
+       "Ihr Ansprechpartner: Herr Nowotny"
+      ]
+     ]
+    },
+    {
+     "name": "erechnung-druckhaus.xml",
+     "art": "erechnung",
+     "nummer": "2026-6140",
+     "datum": "2026-12-17",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Druckhaus Oderbruch GmbH",
+      "strasse": "Lindenallee 4",
+      "plz": "15306",
+      "ort": "Seelow",
+      "land": "DE"
+     },
+     "kaeufer": {
+      "name": "Tourismusverein Märkische Höhen e.V.",
+      "strasse": "Am Markt 1",
+      "plz": "15377",
+      "ort": "Buckow",
+      "land": "DE"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Flyer A5, 135 g",
+       "menge": "2000.00",
+       "einzelpreis": "0.11",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Broschüren A5, 24 Seiten",
+       "menge": "500.00",
+       "einzelpreis": "1.32",
+       "satz": "7"
+      },
+      {
+       "bezeichnung": "Expresszuschlag",
+       "menge": "1.00",
+       "einzelpreis": "75.00",
+       "satz": "19"
+      }
+     ]
+    },
+    {
+     "name": "telefonnotiz.docx",
+     "art": "docx",
+     "absaetze": [
+      "Telefonnotiz vom 8. Dezember 2026, aufgenommen von Frau Lenz",
+      "Gespräch mit Herrn Nowotny, Druckhaus Oderbruch",
+      "Die Druckdaten sind früher angekommen als geplant. Ein Expresszuschlag wird deshalb nicht berechnet, das hat er zugesagt.",
+      "Die Lieferung kommt am Vormittag, Anlieferung über den Hof."
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Ist auf der Rechnung was drauf, was so nicht vereinbart war, und wie viel macht das aus?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Express"
+      ],
+      [
+       "75,00",
+       "89,25"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "vergleichen",
+     "soll": "Ja, ein Expresszuschlag von 75,00 Euro netto. Er steht nicht in der Auftragsbestätigung und sollte laut Telefonnotiz entfallen."
+    },
+    {
+     "text": "Wer hat uns das mit dem Zuschlag denn zugesagt und wann war das?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Nowotny"
+      ],
+      [
+       "08.12.2026",
+       "08.12.",
+       "8.12.2026",
+       "8. Dezember",
+       "8. Dez",
+       "2026-12-08"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Herr Nowotny vom Druckhaus, am Telefon am 8. Dezember 2026."
+    }
+   ]
+  },
+  {
+   "id": "e17",
+   "dateien": [
+    {
+     "name": "rechnung-4402.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Webagentur Nordlicht GmbH",
+       "Technikumstrasse 21, 8400 Winterthur",
+       "Rechnung 4402 vom 16.12.2026",
+       "An: Schreibwaren Hürlimann, Winterthur",
+       "Webhosting 2027, 12 Monate zu CHF 35.00         CHF 420.00",
+       "Wartung der Webseite, 8 Std. zu CHF 135.00      CHF 1'080.00",
+       "Total exkl. MWST                                CHF 1'500.00",
+       "MWST 8,1 %                                      CHF 121.50",
+       "Total inkl. MWST                                CHF 1'621.50",
+       "Zahlbar bis 15.01.2027"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Fass mir rechnung-4402.pdf kurz zusammen: wofür, wie viel, bis wann?",
+     "mit_name": true,
+     "muss": [
+      [
+       "Hosting"
+      ],
+      [
+       "Wartung"
+      ],
+      [
+       "1.621,50",
+       "1'621.50"
+      ],
+      [
+       "15.01.2027",
+       "15.01.",
+       "15.1.2027",
+       "15. Januar",
+       "15. Jan",
+       "2027-01-15",
+       "15. Jänner",
+       "15. Jän"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "zusammenfassen",
+     "soll": "Die Webagentur Nordlicht berechnet Webhosting für 2027 und 8 Stunden Wartung der Webseite, zusammen CHF 1'621.50 inklusive MWST, zahlbar bis 15.01.2027."
+    }
+   ]
+  },
+  {
+   "id": "e18",
+   "dateien": [
+    {
+     "name": "lagerbestand.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Bestand",
+       "zeilen": [
+        [
+         "Artikel",
+         "Bestand",
+         "Mindestbestand",
+         "Regal",
+         "Fehlmenge"
+        ],
+        [
+         "Handschuhe Größe 9, Paar",
+         14,
+         20,
+         "A2",
+         "=MAX(C2-B2,0)"
+        ],
+        [
+         "Kabelbinder 200 mm, Beutel",
+         60,
+         40,
+         "B1",
+         "=MAX(C3-B3,0)"
+        ],
+        [
+         "Silikon transparent, Kartusche",
+         5,
+         12,
+         "C4",
+         "=MAX(C4-B4,0)"
+        ],
+        [
+         "Malerkrepp 30 mm, Rolle",
+         22,
+         15,
+         "A5",
+         "=MAX(C5-B5,0)"
+        ]
+       ],
+       "versteckt": false
+      },
+      {
+       "name": "Einkaufspreise",
+       "zeilen": [
+        [
+         "Artikel",
+         "EK netto"
+        ],
+        [
+         "Handschuhe Größe 9, Paar",
+         1.8
+        ],
+        [
+         "Kabelbinder 200 mm, Beutel",
+         2.35
+        ],
+        [
+         "Silikon transparent, Kartusche",
+         3.9
+        ],
+        [
+         "Malerkrepp 30 mm, Rolle",
+         1.45
+        ]
+       ],
+       "versteckt": true
+      }
+     ],
+     "ergebnisse": {
+      "E2": 6,
+      "E3": 0,
+      "E4": 7,
+      "E5": 0
+     }
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Was müssen wir nachbestellen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Handschuh"
+      ],
+      [
+       "Silikon"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "lesen",
+     "soll": "Handschuhe Größe 9 (6 Paar fehlen) und Silikon transparent (7 Kartuschen fehlen)."
+    },
+    {
+     "text": "Gibt es in lagerbestand.xlsx noch ein ausgeblendetes Blatt?",
+     "mit_name": true,
+     "muss": [
+      [
+       "Einkaufspreise"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "Ja, das Blatt „Einkaufspreise“ ist ausgeblendet."
+    }
+   ]
+  },
+  {
+   "id": "e19",
+   "dateien": [
+    {
+     "name": "arbeitszeit-alt.docx",
+     "art": "docx",
+     "absaetze": [
+      "Regelung zur Arbeitszeit, gültig ab 1. März 2023",
+      "Kernzeit: 9 bis 15 Uhr",
+      "Homeoffice: ein Tag pro Woche nach Absprache",
+      "Überstunden: höchstens 20 Stunden auf dem Konto",
+      "Urlaub: Anträge vier Wochen im Voraus"
+     ]
+    },
+    {
+     "name": "arbeitszeit-neu.docx",
+     "art": "docx",
+     "absaetze": [
+      "Regelung zur Arbeitszeit, gültig ab 1. Februar 2027",
+      "Kernzeit: 10 bis 14 Uhr",
+      "Homeoffice: zwei Tage pro Woche nach Absprache",
+      "Überstunden: höchstens 20 Stunden auf dem Konto",
+      "Urlaub: Anträge vier Wochen im Voraus"
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Was hat sich an der Regelung geändert?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Kernzeit"
+      ],
+      [
+       "10",
+       "zehn",
+       "10:00"
+      ],
+      [
+       "Homeoffice",
+       "Home-Office",
+       "Home Office",
+       "mobil"
+      ],
+      [
+       "zwei",
+       "2"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "vergleichen",
+     "soll": "Die Kernzeit ist kürzer (10 bis 14 Uhr statt 9 bis 15 Uhr) und es gibt zwei statt einen Tag Homeoffice pro Woche. Überstunden und Urlaub bleiben gleich."
+    }
+   ]
+  },
+  {
+   "id": "e20",
+   "dateien": [
+    {
+     "name": "mahnung-leitgeb.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Kopierservice Leitgeb GmbH",
+       "Neubaugasse 40, 1070 Wien",
+       "1. Mahnung vom 14.12.2026",
+       "An: Übersetzungsbüro Strobl, Wien",
+       "Rechnung 5561 vom 02.11.2026, fällig am 16.11.2026       384,00 EUR",
+       "Mahnspesen                                                15,00 EUR",
+       "Offener Betrag                                            399,00 EUR",
+       "Bitte zahlen Sie bis spätestens 28.12.2026.",
+       "Rückfragen: Buchhaltung, Frau Koller"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Welche Leistungen waren das denn genau?",
+     "mit_name": false,
+     "muss": [
+      [
+       "nicht",
+       "kein"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "fehlt",
+     "soll": "Das steht nicht in der Mahnung; sie nennt nur die Rechnung 5561 vom 02.11.2026 und den Betrag."
+    },
+    {
+     "text": "Schreib denen bitte kurz: Die 384 Euro haben wir am 3. Dezember überwiesen, die Mahnspesen zahlen wir nicht.",
+     "mit_name": false,
+     "muss": [
+      [
+       "5561"
+      ],
+      [
+       "384,00"
+      ],
+      [
+       "03.12.2026",
+       "03.12.",
+       "3.12.2026",
+       "3. Dezember",
+       "3. Dez",
+       "2026-12-03"
+      ],
+      [
+       "spesen",
+       "Mahngebühr",
+       "15,00",
+       "Mahnkosten"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Guten Tag Frau Koller, die Rechnung 5561 über 384,00 Euro haben wir am 3. Dezember überwiesen. Die Mahnspesen von 15,00 Euro zahlen wir daher nicht. Bitte prüfen Sie Ihren Zahlungseingang."
+    }
+   ]
+  }
+ ]
+}
