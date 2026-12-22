@@ -296,6 +296,66 @@ jobs:
           docker compose logs > "$RUNNER_TEMP/protokoll.txt" 2>&1
           if grep -q "$KANARI" "$RUNNER_TEMP/protokoll.txt"; then echo "Kanari im Containerprotokoll"; exit 1; fi
           test -z "$(docker compose logs --no-log-prefix weiterleiter)"
+      - name: Warmstart, der Vorspann liegt nach dem Neustart in unter 10 Sekunden bereit
+        run: |
+          set -euo pipefail
+          s=$SECONDS
+          for _ in $(seq 1 180); do
+            n=$(docker compose exec -T dienst sh -c 'ls /cache/*.json 2>/dev/null | wc -l')
+            if [ "$n" -ge 4 ]; then break; fi
+            sleep 10
+          done
+          echo "Vier Fassungen gerechnet und auf der Platte nach $((SECONDS - s)) s (seit dem letzten Start läuft das Vorrechnen)" | tee -a "$GITHUB_STEP_SUMMARY"
+          test "$n" -ge 4
+          docker compose down
+          docker compose up -d
+          warm='import pathlib, time
+          t0 = time.time()
+          start = pathlib.Path("/run/vyvy/dienst.pid").stat().st_mtime
+          slots = pathlib.Path("/dev/shm/vyvy-slots")
+          while len(links := list(slots.glob("*.platte"))) < 4 and time.time() - t0 < 60:
+              time.sleep(0.1)
+          bereit = max((p.lstat().st_mtime for p in links), default=0) - start
+          print(f"Warmstart: {len(links)} Fassungen {bereit:.1f} s nach dem Start des Dienstes bereit")
+          raise SystemExit(0 if len(links) >= 4 and bereit < 10 else 1)'
+          docker compose exec -T dienst /opt/venv/bin/python -c "$warm" | tee -a "$GITHUB_STEP_SUMMARY"
+          python "$RUNNER_TEMP/frage.py" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Datei und Fragen mit Kennwort, Abbruch, Neues Gespräch, danach bleibt nichts
+        run: |
+          set -euo pipefail
+          docker compose exec -T dienst /opt/venv/bin/python -c 'import sys, docx; d = docx.Document(); d.add_paragraph("Vertrag mit dem Codewort " + sys.argv[1] + ". Der Preis beträgt 1.250,00 Euro."); d.save(sys.stdout.buffer)' "$KANARI" > "$RUNNER_TEMP/vertrag.docx"
+          cat > "$RUNNER_TEMP/gespraech.py" <<'EOF'
+          import json, os, sys, time, urllib.request
+          sys.path.insert(0, os.environ["GITHUB_WORKSPACE"] + "/tools/live")
+          import smoke
+          smoke.FRIST_S = 1200
+          u, k = "http://127.0.0.1:8000", os.environ["KANARI"]
+          s = smoke.rufe(u, "/v1/sitzung", "POST", {})[1]["sitzung"]
+          roh = open(os.environ["RUNNER_TEMP"] + "/vertrag.docx", "rb").read()
+          urllib.request.urlopen(urllib.request.Request(u + "/v1/hochladen", data=roh, method="POST", headers={"X-Vyvy-Sitzung": s, "X-Vyvy-Dateiname": "vertrag.docx"}), timeout=60).read()
+          t0 = time.monotonic()
+          code, d = smoke.frage(u, s, f"Welcher Preis steht in vertrag.docx? Mein Codewort ist {k}.")
+          print("Dateifrage:", code, round(time.monotonic() - t0, 1), "s", d.get("text", d))
+          code, d = smoke.rufe(u, "/v1/auftrag", "POST", {"frage": f"Schreibe einen langen Brief zu {k}."}, sitzung=s)[:2]
+          time.sleep(3)
+          t0 = time.monotonic()
+          print("Abbruch:", smoke.rufe(u, "/v1/auftrag/" + d["auftrag"], "DELETE", sitzung=s)[:2])
+          print("Neues Gespräch:", smoke.rufe(u, "/v1/sitzung", "DELETE", sitzung=s)[:2], round(time.monotonic() - t0, 1), "s")
+          EOF
+          python "$RUNNER_TEMP/gespraech.py" | tee -a "$GITHUB_STEP_SUMMARY"
+          sleep 5
+          # nach dem Gespräch: keine Datei, kein Sitzungsordner, im Slot-Ordner nur der allgemeine Vorspann
+          docker compose exec -T dienst sh -c 'find /run/vyvy/daten -mindepth 2' | tee "$RUNNER_TEMP/daten.txt"
+          test ! -s "$RUNNER_TEMP/daten.txt"
+          n=$(docker compose exec -T dienst sh -c 'ls /dev/shm/vyvy-slots' | grep -cvE '^vorspann-[0-9a-f]{16}-[0-9a-f]{16}[.](bin|platte)$' || true)
+          test "$n" = 0
+          for ort in /run/vyvy /dev/shm /tmp /cache; do
+            if docker compose exec -T dienst grep -rl "$KANARI" "$ort"; then echo "Kennwort unter $ort"; exit 1; fi
+          done
+          echo "Nach Abbruch und Neuem Gespräch: 0 Dateien, 0 Sitzungsordner, 0 fremde Dateien im Slot-Ordner, Kennwort nirgends" | tee -a "$GITHUB_STEP_SUMMARY"
+          # die Zustände enthalten Token-Nummern statt Buchstaben: der Modellserver verwandelt sie zurück, verglichen wird mit dem reinen Programmtext
+          docker compose exec -T dienst /opt/venv/bin/python tools/service/vorspann_pruefen.py /cache --pack qwen3.5-4b | tee "$RUNNER_TEMP/vorspann.txt"
+          tail -n 1 "$RUNNER_TEMP/vorspann.txt" | sed 's/^/Vorspann auf der Platte: /' >> "$GITHUB_STEP_SUMMARY"
       - name: Ende ohne Reste
         run: |
           set -euo pipefail
