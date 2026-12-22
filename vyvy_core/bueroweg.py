@@ -415,6 +415,15 @@ def _kopfsummen(inv: E.Invoice, herkunft: str) -> tuple[str, list[G.Wert]]:
     return ", ".join(teile), werte
 
 
+def kopf_gegen_positionen(inv: E.Invoice, r: B.Rechnung) -> str:
+    """Ein Satz, wenn die Kopfsummen des Dokuments nicht die Summen seiner Positionen sind; sonst leer. Beides kann richtig sein (Nachlass oder Zuschlag auf die ganze Rechnung): entschieden wird es nicht."""
+    s = r.summen()
+    paare = ((inv.net, s["gesamt_netto"]), (inv.tax, s["steuer"]), (inv.gross, s["gesamt_brutto"]))
+    if all(kopf is None or kopf == w.betrag for kopf, w in paare):
+        return ""
+    return f"Die Positionen allein ergeben {_summen_text(s)}; im Kopf der Rechnung stehen andere Summen (Nachlass, Zuschlag oder Fehler im Dokument)"
+
+
 def _datum_de(iso: str) -> str:
     try:
         return date.fromisoformat(iso).strftime("%d.%m.%Y")
@@ -548,6 +557,10 @@ def _ausfuehren(auftrag: BaseModel, ordner: Path) -> Ergebnis:
             return Ergebnis(text=satz + "\nDie Einzelpositionen dieses Formats liste ich nicht auf.", werte=werte)
         r = B.lies_rechnung(xml)
         hinweise = "".join(f"\nHinweis zur Prüfung: {p}" for p in inv.problems)
+        if (abweichung := kopf_gegen_positionen(inv, r)):  # Nachlass, Zuschlag oder Fehler: es gelten die Kopfsummen des Dokuments, nicht die Rechnung aus den Positionen
+            satz, werte = _kopfsummen(inv, "E-Rechnung der Datei (Kopfsummen)")
+            zeilen = _rechnung(r).rsplit("\n", 1)[0]
+            return Ergebnis(text=f"{zeilen}\n{satz}{hinweise}\nHinweis zur Prüfung: {abweichung}", werte=werte)
         return Ergebnis(text=_rechnung(r) + hinweise, werte=list(r.summen().values()))
     if isinstance(a, ErechnungAendern):
         quelle, ziel = _pfad(ordner, a.datei, True), _pfad(ordner, a.ziel, False)

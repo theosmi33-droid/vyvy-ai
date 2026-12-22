@@ -11,7 +11,7 @@ from datetime import date
 from pathlib import Path
 
 from . import buerodatei as B
-from . import dach_ids, einvoice, invoice_fields
+from . import bueroweg, dach_ids, einvoice, invoice_fields
 from . import geschuetzt as G
 
 _IBAN = re.compile(r"\b(?:DE\d{2}(?:\s?\d{4}){4}\s?\d{2}|AT\d{2}(?:\s?\d{4}){4}|(?:CH|LI)\d{2}(?:\s?[0-9A-Z]{4}){4}\s?[0-9A-Z])\b")
@@ -63,6 +63,20 @@ def _aus_e_rechnung(inv: einvoice.Invoice) -> dict:
     return {"felder": [{"bezeichnung": k, "wert": v} for k, v in paare if v], "pruefungen": pruefungen, "hinweise": []}
 
 
+def _aus_xml(pfad: Path) -> dict:
+    xml = pfad.read_bytes()
+    inv = einvoice.parse(xml)
+    aus = _aus_e_rechnung(inv)
+    if inv.syntax == "CII":
+        try:
+            abweichung = bueroweg.kopf_gegen_positionen(inv, B.lies_rechnung(xml))
+        except Exception:  # noqa: BLE001 - Positionen, die sich nicht lesen lassen, kosten nur diesen Vergleich
+            abweichung = "Die einzelnen Positionen ließen sich nicht lesen; gezeigt sind die Summen aus dem Kopf der Rechnung"
+        if abweichung:
+            aus["pruefungen"].append({"ok": False, "text": abweichung})
+    return aus
+
+
 def _aus_pdf(pfad: Path) -> dict:
     d = B.lies_pdf(pfad)
     text = "\n".join(d["seiten"])
@@ -102,7 +116,7 @@ def _aus_word(pfad: Path) -> dict:
     return {"felder": [{"bezeichnung": k, "wert": str(n)} for k, n in paare if n], "pruefungen": _kennungen("\n".join(d["absaetze"])), "hinweise": []}
 
 
-_LESER = {".xml": ("E-Rechnung", lambda p: _aus_e_rechnung(einvoice.parse(p.read_bytes()))), ".pdf": ("PDF", _aus_pdf), ".xlsx": ("Excel", _aus_excel), ".docx": ("Word", _aus_word)}
+_LESER = {".xml": ("E-Rechnung", _aus_xml), ".pdf": ("PDF", _aus_pdf), ".xlsx": ("Excel", _aus_excel), ".docx": ("Word", _aus_word)}
 
 
 def karte(pfad: Path) -> dict:

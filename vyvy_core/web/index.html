@@ -32,6 +32,15 @@
   a.datei { color: var(--marke); }
   input[type=file] { display: block; margin: .25rem 0 .5rem; font: inherit; }
   #dateiliste { margin: .25rem 0; padding-left: 1.25rem; }
+  dl.karte { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1rem; margin: .5rem 0; }
+  dl.karte dt { color: var(--leise); }
+  dl.karte dd { margin: 0; }
+  ul.pruefung { list-style: none; margin: .5rem 0 0; padding: 0; }
+  #verlauf ul.pruefung li { border: 0; background: none; padding: 0; }
+  #verlauf ul.pruefung li.offen { color: var(--fehler); }
+  fieldset { border: 0; margin: .75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
+  fieldset label { font-weight: 400; }
+  fieldset input, fieldset select, #aktion { font: inherit; padding: .4rem .6rem; border: 1px solid var(--linie); border-radius: 4px; background: var(--flaeche); color: var(--text); max-width: 100%; }
   footer { max-width: 52rem; margin: 0 auto; padding: 1rem; border-top: 1px solid var(--linie); color: var(--leise); font-size: .85rem; }
   footer a { color: var(--marke); }
 </style>
@@ -63,6 +72,46 @@
       <span id="status" role="status"></span><span id="dauer"></span>
     </div>
   </form>
+  <details id="schnell">
+    <summary>Schnell rechnen und prüfen (ohne KI, sofort)</summary>
+    <form id="schnellformular">
+      <label for="aktion">Aufgabe</label>
+      <select id="aktion">
+        <option value="steuer">Netto und Brutto</option>
+        <option value="prozent">Prozent, Aufschlag, Abzug</option>
+        <option value="frist">Frist berechnen</option>
+        <option value="abstand">Tage zwischen zwei Daten</option>
+        <option value="kennung">IBAN oder USt-IdNr. prüfen</option>
+      </select>
+      <fieldset data-aktion="steuer">
+        <label>Betrag<br><input name="betrag" inputmode="decimal" size="12" required></label>
+        <label>Der Betrag ist<br><select name="richtung"><option value="netto">netto</option><option value="brutto">brutto</option></select></label>
+        <label>Steuersatz in %<br><input name="satz" inputmode="decimal" size="5" list="saetze" required></label>
+        <label>Währung<br><select name="waehrung"><option>EUR</option><option>CHF</option></select></label>
+      </fieldset>
+      <fieldset data-aktion="prozent" hidden disabled>
+        <label>Prozent<br><input name="satz" inputmode="decimal" size="6" required></label>
+        <label>von<br><input name="grundwert" inputmode="decimal" size="12" required></label>
+        <label>Rechnung<br><select name="art"><option value="anteil">nur der Anteil</option><option value="aufschlag">Aufschlag</option><option value="abzug">Abzug (Rabatt, Skonto)</option></select></label>
+      </fieldset>
+      <fieldset data-aktion="frist" hidden disabled>
+        <label>Anzahl<br><input name="anzahl" type="number" min="1" max="3660" required></label>
+        <label>Einheit<br><select name="einheit"><option value="tage">Tage</option><option value="wochen">Wochen</option><option value="monate">Monate</option><option value="jahre">Jahre</option></select></label>
+        <label>Richtung<br><select name="richtung"><option value="nach">nach dem</option><option value="vor">vor dem</option></select></label>
+        <label>Datum<br><input name="datum" type="date" required></label>
+        <label>Feiertage<br><select name="land"><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
+      </fieldset>
+      <fieldset data-aktion="abstand" hidden disabled>
+        <label>Von<br><input name="von" type="date" required></label>
+        <label>Bis<br><input name="bis" type="date" required></label>
+      </fieldset>
+      <fieldset data-aktion="kennung" hidden disabled>
+        <label>Nummer<br><input name="nummer" size="34" maxlength="44" autocomplete="off" required></label>
+      </fieldset>
+      <datalist id="saetze"><option value="19">Deutschland</option><option value="7">Deutschland, ermäßigt</option><option value="20">Österreich</option><option value="13">Österreich, ermäßigt</option><option value="10">Österreich, ermäßigt</option><option value="8,1">Schweiz</option><option value="2,6">Schweiz, ermäßigt</option><option value="3,8">Schweiz, Beherbergung</option></datalist>
+      <div class="zeile"><button type="submit" class="zweit">Berechnen</button></div>
+    </form>
+  </details>
   <details id="anmeldung" hidden>
     <summary>Zugangsschlüssel</summary>
     <label for="token">Schlüssel dieses Dienstes</label>
@@ -112,6 +161,29 @@ async function datei(name, a) {
     const l = document.createElement("a"); l.href = url; l.download = name; l.click(); URL.revokeObjectURL(url);
   });
 }
+function karteZeigen(li, k) {
+  li.textContent = "„" + k.name + "“ (" + k.art + ")";
+  const dl = document.createElement("dl"); dl.className = "karte";
+  for (const f of k.felder) { const dt = document.createElement("dt"), dd = document.createElement("dd"); dt.textContent = f.bezeichnung; dd.textContent = f.wert; dl.append(dt, dd); }
+  li.appendChild(dl);
+  if (k.pruefungen.length) {
+    const ul = document.createElement("ul"); ul.className = "pruefung";
+    for (const p of k.pruefungen) { const z = document.createElement("li"); if (!p.ok) z.className = "offen"; z.textContent = (p.ok ? "Geprüft: " : "Bitte prüfen: ") + p.text; ul.appendChild(z); }
+    li.appendChild(ul);
+  }
+  const m = document.createElement("span"); m.className = "meta"; m.textContent = ["Vom Programm gelesen, ohne KI", ...k.hinweise].join(" · "); li.appendChild(m);
+}
+async function karte(name, erste) {  // die Karte kommt meist mit dem Hochladen; bei einem Scan wird nachgefragt, bis die Texterkennung fertig ist
+  let d = erste, li = null;
+  const meine = sitzung;
+  for (let i = 0; d && d.status === "liest" && i < 240; i++) {
+    if (li === null) li = eintrag("hinweis", "Ich lese „" + name + "“ …");
+    await pause(500);
+    if (sitzung !== meine) return;
+    d = await fetch("/v1/karte/" + encodeURIComponent(name), { headers: kopf() }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+  }
+  if (d && d.status === "fertig") karteZeigen(li || eintrag("hinweis", ""), d.karte); else if (li !== null) li.remove();
+}
 async function dateiliste() {
   if (!sitzung) return;
   const r = await fetch("/v1/dateien", { headers: kopf() });
@@ -138,6 +210,7 @@ document.getElementById("datei").addEventListener("change", async (ev) => {
       if (!r.ok) { eintrag("fehler", "„" + f.name + "“: " + (d.fehler || "Die Datei wurde nicht angenommen.")); continue; }
       angenommen += 1;
       for (const h of d.hinweise || []) eintrag("hinweis", "„" + f.name + "“: " + h);
+      karte(d.name, d.karte);
     }
     status.textContent = angenommen === 0 ? "" : angenommen === 1 ? "Eine Datei ist im Gespräch." : angenommen + " Dateien sind im Gespräch.";
     await dateiliste();
@@ -157,9 +230,10 @@ async function auftragStarten(frage, auswahl) {
   return d.auftrag;
 }
 async function abfragenBis(kennung, mein) {
-  let fehlversuche = 0;
+  let fehlversuche = 0, warten = 200;
   for (;;) {
-    await pause(1500);
+    await pause(warten);  // zuerst schnell: was das Programm allein löst, ist sofort da
+    warten = Math.min(1500, warten * 2);
     if (mein !== epoche) return null;
     let r = null, d = null;
     try { r = await fetch("/v1/auftrag/" + encodeURIComponent(kennung), { headers: kopf() }); d = await r.json().catch(() => null); } catch (e) { r = null; }
@@ -183,7 +257,7 @@ async function verarbeiten(kennung) {
     if (d.status === "abgebrochen") { eintrag("hinweis", "Der Auftrag wurde abgebrochen. Ihre Dateien und Ihre Frage sind noch da."); }
     else if (d.status === "fehler") { eintrag("fehler", d.fehler || "Der Dienst hat nicht geantwortet."); }
     else {
-      const e = d.ergebnis, li = eintrag("antwort", e.text, e.sekunden + " s");
+      const e = d.ergebnis, li = eintrag("antwort", e.text, e.weg_regel === "schnellweg" ? "Vom Programm gerechnet, ohne KI" : e.sekunden + " s");
       for (const f of e.dateien || []) { const a = document.createElement("a"); a.className = "datei"; a.href = "#"; a.textContent = f.name; li.appendChild(document.createElement("br")); li.appendChild(a); datei(f.name, a); }
       document.getElementById("frage").value = ""; document.getElementById("auswahl").value = "";
       await dateiliste();
@@ -203,6 +277,26 @@ async function frageSenden(ev) {
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); status.textContent = ""; laeuft(false); }
 }
 document.getElementById("formular").addEventListener("submit", frageSenden);
+const aktion = document.getElementById("aktion"), felder = Array.from(document.querySelectorAll("#schnellformular fieldset"));
+aktion.addEventListener("change", () => { for (const f of felder) f.hidden = f.disabled = f.dataset.aktion !== aktion.value; });
+document.getElementById("schnellformular").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const doc = { aktion: aktion.value }, worte = [];
+  for (const e of felder.find((f) => f.dataset.aktion === aktion.value).querySelectorAll("input, select")) {
+    doc[e.name] = e.value.trim();
+    worte.push(e.closest("label").firstChild.textContent + " " + (e.tagName === "SELECT" ? e.selectedOptions[0].textContent : e.type === "date" ? e.value.split("-").reverse().join(".") : e.value.trim()));
+  }
+  try {
+    if (!sitzung) await neueSitzung();
+    const los = () => fetch("/v1/schnell", { method: "POST", headers: kopf(), body: JSON.stringify(doc) });
+    let r = await los();
+    if (r.status === 404) { await neueSitzung(); r = await los(); }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw satz(d.fehler || "Der Dienst hat nicht geantwortet.");
+    eintrag("frage", aktion.selectedOptions[0].textContent + ": " + worte.join(", "));
+    eintrag("antwort", d.text, "Vom Programm gerechnet, ohne KI");
+  } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal versuchen."); }
+});
 document.getElementById("neu").addEventListener("click", async () => {
   epoche += 1; laeuft(false); sessionStorage.removeItem("vyvy_auftrag");
   if (sitzung) { await fetch("/v1/sitzung", { method: "DELETE", headers: kopf() }).catch(() => {}); }

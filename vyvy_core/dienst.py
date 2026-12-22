@@ -17,6 +17,7 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   GET  /v1/dateien            die Dateien der Sitzung: {"dateien": [{"name", "groesse"}]}
   POST /v1/hochladen          eine Bürodatei (.docx .xlsx .pdf .xml) als Rohinhalt, Name im Kopf X-Vyvy-Dateiname (prozentkodiert), höchstens 10 MB, 20 Dateien und 30 MB je Sitzung (Uploads und Ergebnisse zusammen), 120 MB insgesamt (sonst 507)
   POST /v1/buero              ein Auftrag nach vyvy_core/bueroweg.py (Word, Excel, PDF, E-Rechnung lesen oder in einer NEUEN Datei ändern), ohne Modell; Antwort {"text", "dateien", "werte"}
+  POST /v1/schnell            eine Schnellaktion nach vyvy_core/schnellweg.py (Umsatzsteuer, Prozent, Frist, Abstand, Prüfziffer): benannte Felder, ohne Modell, sofort; Antwort wie /v1/antwort
   DELETE /v1/sitzung          beendet die Sitzung und löscht ihren Slot
 
 Mandant und Sitzung kommen NIE aus den Worten oder Parametern der Person: der Mandant steht in der Einrichtung, die Sitzung vergibt der Dienst selbst (unratbar) und die Person nennt sie nur im Kopf.
@@ -47,6 +48,7 @@ from pathlib import Path
 from . import acceptance as acc
 from . import bueroweg as BW
 from . import quellenpflicht as QP
+from . import schnellweg as SW
 from . import buerodatei, dateien, dialog, faktenkarte, model_pack
 from .auth import Identity, Ledger, Policy
 from .cloud_sessions import SessionRegistry
@@ -173,6 +175,7 @@ class Dienst:
         self._lock_a = threading.Lock()
         self._karten: dict[tuple[str, str], dict] = {}  # (Sitzung, Dateiname) -> Faktenkarte; nur im Arbeitsspeicher, endet mit der Sitzung
         self._lock_k = threading.Lock()
+        self._nachtrag: dict[str, list[dict]] = {}  # was ohne Modell beantwortet wurde und noch in den Verlauf der Sitzung gehört (die Sitzung kann gerade mit einer Frage beschäftigt sein)
         self._leser = threading.Semaphore(2)  # höchstens zwei Dateien zugleich lesen: die Texterkennung teilt sich die CPU mit dem Modell
         threading.Thread(target=self._wache, daemon=True).start()
 
@@ -217,6 +220,7 @@ class Dienst:
         with self._lock_k:
             for k in [k for k in self._karten if k[0] == sitzung]:
                 del self._karten[k]
+            self._nachtrag.pop(sitzung, None)
         if ordner.is_dir():
             for f in ordner.iterdir():
                 f.unlink(missing_ok=True)
@@ -238,14 +242,17 @@ class Dienst:
     def _antworte(self, sitzung: str, frage: str, auswahl: str = "", abbruch: threading.Event | None = None, melde=None) -> tuple[int, dict]:
         if not self.kenne(sitzung):
             return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
-        warten = self.begrenzer.pruefe(sitzung)
-        if warten > 0:
+        if abbruch is None and (warten := self.begrenzer.pruefe(sitzung)) > 0:  # ein Auftrag wurde schon bei der Annahme gezählt
             return 429, {"fehler": "Zu viele Anfragen in kurzer Zeit. Bitte einen Moment warten.", "wiederholen_in_s": max(1, round(warten))}
         t0 = time.monotonic()
+        if not auswahl.strip() and (doc := SW.erkenne(frage)) is not None:  # die ganze Eingabe ist eine Aufgabe für das Programm: kein Slot, kein Modell
+            return self._schnell(sitzung, doc, frage, t0)
         ordner = self.daten / "dateien" / sitzung
 
         def lauf(a: Assistant):
             a.dienst_chat.ueberlastet = False
+            with self._lock_k:
+                a.dienst_verlauf.extend(self._nachtrag.pop(sitzung, []))
             a.datei_sink = lambda art, name, inhalt: dateien.erzeuge(art, name, inhalt, ordner)
             a.buero_sink = (lambda auftrag: BW.werkzeug_aufruf(ordner, auftrag)) if BW.liste(ordner) else None  # the tool exists only when the person put office files into the conversation
             a.dienst_chat.abbruch = abbruch
@@ -273,6 +280,23 @@ class Dienst:
         rq = ans.trace.get("rechtsquellen") or []
         return 200, {"text": ans.text + (("\n\n" + QP.fusszeile(rq)) if rq and ans.status in ("answered", "written") else ""), "status": ans.status, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
+
+    def schnell(self, sitzung: str, doc: dict) -> tuple[int, dict]:
+        """Eine Schnellaktion der Oberfläche: benannte Felder, das Programm rechnet."""
+        if not self.kenne(sitzung):
+            return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
+        if (warten := self.begrenzer_buero.pruefe(sitzung)) > 0:
+            return 429, {"fehler": "Zu viele Anfragen in kurzer Zeit. Bitte einen Moment warten.", "wiederholen_in_s": max(1, round(warten))}
+        return self._schnell(sitzung, doc, "", time.monotonic())
+
+    def _schnell(self, sitzung: str, doc: dict, frage: str, t0: float) -> tuple[int, dict]:
+        try:
+            text = SW.fuehre_aus(doc)
+        except ValueError as e:
+            return 422, {"fehler": str(e)}
+        with self._lock_k:  # nachgetragen wird erst mit der nächsten Frage: eine laufende hält das Schloss der Sitzung
+            self._nachtrag[sitzung] = [*self._nachtrag.get(sitzung, []), {"role": "user", "content": (frage or SW.als_frage(doc))[:800]}, {"role": "assistant", "content": text[:800]}][-8:]
+        return 200, {"text": text, "status": "answered", "quellen": [], "rechtsquellen": [], "modus": "aus", "weg_regel": "schnellweg", "sekunden": round(time.monotonic() - t0, 2), "dateien": []}
 
     # ---- Aufträge ----
     def auftrag_starten(self, sitzung: str, frage: str, auswahl: str = "") -> tuple[int, dict]:
@@ -555,6 +579,9 @@ def handler(dienst: Dienst):
             doc = self._koerper()
             if doc is None:
                 return self._senden(400, {"fehler": "Die Anfrage ist kein gültiges JSON-Objekt oder zu groß."}, t0)
+            if pfad == "/v1/schnell":
+                code, antwort = dienst.schnell(self.headers.get(SITZUNG_KOPF, ""), doc)
+                return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
             if pfad == "/v1/buero":
                 code, antwort = dienst.buero(self.headers.get(SITZUNG_KOPF, ""), doc)
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
