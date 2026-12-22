@@ -1,0 +1,105 @@
+# Vyvy im Büro starten. In diesem Ordner, mit Docker Engine ab 28:
+#   docker compose build                    baut das Abbild (einmal, und nach jeder neuen Fassung)
+#   docker compose run --rm einrichten      lädt einmal das Modell, das zum Arbeitsspeicher dieses Rechners passt, und prüft es
+#   docker compose up -d                    startet; danach im Browser http://127.0.0.1:8000/
+#   docker compose down                     beendet
+# Ohne Datei .env kommt nur dieser Rechner heran (Einzelplatz, ohne Schlüssel). Für die Büro-Box .env.beispiel nach .env kopieren und Adresse und Schlüssel eintragen.
+#
+# Netz: Der Dienst liegt nur im internen Netz „innen“ und kommt von dort nirgendwohin, auch nicht zum Rechner selbst. Ein Container in einem internen Netz kann aber keinen Port veröffentlichen. Den Port hat deshalb
+# der Weiterleiter: Er reicht Bytes durch und sieht dabei auch die Inhalte. Er hängt am Netz „aussen“, hat dort aber keine Adressumsetzung nach draußen: Verbindungen ins Internet oder ins Büronetz kommen nicht
+# zustande, einzelne Pakete ohne Antwort und Dienste auf diesem Rechner bleiben für ihn erreichbar. Netz zum Laden hat nur „einrichten“.
+name: vyvy
+
+x-abbild: &abbild
+  image: vyvy-dienst
+  build:
+    context: ../..
+    dockerfile: tools/service/Dockerfile
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 512
+  mem_limit: 512m
+  memswap_limit: 512m
+
+x-einstellungen: &einstellungen
+  VYVY_ADRESSE: "${VYVY_ADRESSE:-}"
+  VYVY_DIENST_TOKEN: "${VYVY_ADRESSE:+${VYVY_DIENST_TOKEN:?Mit VYVY_ADRESSE ist Vyvy im Netz erreichbar, dafür braucht es einen Schlüssel (Token) mit mindestens 16 Zeichen in der Datei .env}}"
+  VYVY_PROFIL: "${VYVY_PROFIL:-}"
+  VYVY_RAM_PRUEFUNG: "${VYVY_RAM_PRUEFUNG:-}"
+
+services:
+  # sagt vor dem Start in einem Satz, was fehlt (docker compose logs pruefen), statt den Dienst in Neustarts hängen zu lassen
+  pruefen:
+    <<: *abbild
+    command: [pruefen]
+    environment: *einstellungen
+    network_mode: none
+    mem_limit: "${VYVY_SPEICHER:-12g}"
+    memswap_limit: "${VYVY_SPEICHER:-12g}"
+    volumes:
+      - "${VYVY_MODELLE:-modelle}:/modelle:ro"
+    healthcheck: {disable: true}
+    restart: "no"
+
+  dienst:
+    <<: *abbild
+    environment: *einstellungen
+    networks: [innen]
+    # memswap_limit gleich mem_limit: der Container lagert nichts auf die Platte aus, auch nicht den flüchtigen Speicher unten
+    mem_limit: "${VYVY_SPEICHER:-12g}"
+    memswap_limit: "${VYVY_SPEICHER:-12g}"
+    tmpfs:
+      - "/run/vyvy:uid=10001,mode=0700,size=256m"
+      - "/dev/shm/vyvy-slots:uid=10001,mode=0700,size=1280m"
+      - "/tmp:size=64m"
+    volumes:
+      - "${VYVY_MODELLE:-modelle}:/modelle:ro"
+      - "vorspann:/cache"
+    depends_on:
+      pruefen:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    stop_grace_period: 90s
+
+  weiterleiter:
+    <<: *abbild
+    entrypoint: ["/opt/venv/bin/python", "tools/service/weiterleiter.py"]
+    command: ["0.0.0.0:8000", "dienst:8000"]
+    networks: [innen, aussen]
+    ports:
+      - "${VYVY_ADRESSE:-127.0.0.1}:8000:8000"
+    mem_limit: 128m
+    memswap_limit: 128m
+    pids_limit: 64
+    depends_on:
+      dienst:
+        condition: service_healthy
+    restart: unless-stopped
+
+  einrichten:
+    <<: *abbild
+    profiles: [einrichten]
+    command: [einrichten]
+    environment:
+      VYVY_PROFIL: "${VYVY_PROFIL:-}"
+      VYVY_RAM_PRUEFUNG: "${VYVY_RAM_PRUEFUNG:-}"
+    networks: [laden]
+    volumes:
+      - "${VYVY_MODELLE:-modelle}:/modelle"
+    healthcheck: {disable: true}
+
+networks:
+  innen:
+    internal: true
+    driver_opts:
+      com.docker.network.bridge.gateway_mode_ipv4: isolated
+  aussen:
+    driver_opts:
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+  laden:
+
+volumes:
+  modelle:
+  # nur der allgemeine Vorspann (Anweisungen und Werkzeugliste des Programms), nie etwas aus einem Gespräch
+  vorspann:

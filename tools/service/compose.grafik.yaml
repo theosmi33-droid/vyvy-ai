@@ -1,0 +1,14 @@
+# Wahlweise, nur Linux mit Intel-Grafik, am echten Büro-PC nicht gemessen:
+#   docker compose -f compose.yaml -f compose.grafik.yaml build
+#   docker compose -f compose.yaml -f compose.grafik.yaml up -d
+# In .env gehört dazu VYVY_GRAFIK_GRUPPE. Findet der Modellserver kein nutzbares Gerät oder stürzt er damit ab, rechnet er auf der CPU; „docker compose logs dienst“ nennt es in der Zeile „Grafik: …“.
+# Hat der Rechner gar kein /dev/dri, startet Docker den Container damit nicht: dann ohne diese Datei starten. Unter Windows bringt sie nichts, WSL2 zeigt die Grafik nur als /dev/dxg.
+services:
+  dienst:
+    image: vyvy-dienst-vulkan
+    build:
+      target: dienst_vulkan
+    devices:
+      - "/dev/dri:/dev/dri"
+    group_add:
+      - "${VYVY_GRAFIK_GRUPPE:?Nummer der Gruppe eintragen, der die Grafik gehört, sie nennt der Befehl stat -c %g /dev/dri/renderD128}"
