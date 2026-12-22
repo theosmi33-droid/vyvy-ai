@@ -191,11 +191,12 @@ def warte_auf_vorspann(frist: float = 2400) -> dict:
 
 def _paket() -> str:
     """Das Modellpaket nach der Datei, die der laufende Modellserver geladen hat: im Container wählt der Einstieg das Profil nach dem Arbeitsspeicher, dieser Aufruf hier kennt es nicht."""
+    alle = (live.CFG["modell"], *live.CFG["profile"].values())
     try:
         befehl = Path(f"/proc/{int((live.HOME / 'modell.pid').read_text())}/cmdline").read_text()
-    except (OSError, ValueError):
-        return live.modell_cfg()["paket"]
-    return next((m["paket"] for m in (live.CFG["modell"], *live.CFG["profile"].values()) if m["datei"] in befehl), live.modell_cfg()["paket"])
+        return next(m["paket"] for m in alle if m["datei"] in befehl)
+    except (OSError, ValueError, StopIteration):
+        return alle[0]["paket"]
 
 
 INNEN = {"reste": lambda: reste(), "bereit": lambda: warte_auf_vorspann(), "frei": lambda: modell_frei()}

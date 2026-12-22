@@ -146,3 +146,14 @@ def test_maengel_der_seite_werden_benannt():
     assert L.browser_maengel(gut) == []
     for stoerung in ({"antwort": "falsch"}, {"fremde_adressen": ["https://example.org"]}, {"schnell": {"steuer": "x"}}, {"breite_mobil": 420}, {"dateien_im_gespraech": 6}, {"reste": {**gut["reste"], "dateien": 1}}):
         assert L.browser_maengel({**gut, **stoerung}), stoerung
+
+
+def test_das_modellpaket_kommt_vom_laufenden_server_auch_mit_dem_profilnamen_des_containers(monkeypatch, tmp_path):
+    """Lauf 51054840366: „referenz“ kennt nur der Einstieg des Containers, live.modell_cfg() bricht damit ab."""
+    monkeypatch.setenv("VYVY_PROFIL", "referenz")
+    monkeypatch.setattr(L.live, "HOME", tmp_path)
+    assert L._paket() == "qwen3.5-4b"
+    (tmp_path / "modell.pid").write_text("4711")
+    echt = Path.read_text
+    monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: "llama-server\0-m\0/modelle/Qwen3.5-9B-Q6_K.gguf\0" if str(self) == "/proc/4711/cmdline" else echt(self, *a, **k))
+    assert L._paket() == "qwen3.5-9b"
