@@ -98,6 +98,18 @@ def geltende_zuletzt(utterance: str, verlauf: list, rechenlog: list | None) -> l
     return [x for x, g in zip(rechenlog, gilt) if not g] + [x for x, g in zip(rechenlog, gilt) if g]
 
 
+def _entwurf_statt_ablehnung(a: Answer, utterance: str, heute: str) -> Answer:
+    """Fand der Kern keine geprüfte Antwort, sieht die Person seinen letzten Text mit markierten Stellen (vyvy_core/entwurf.py); der Status bleibt „partial“."""
+    from . import entwurf
+
+    kern = a.trace.get("kern") or {}
+    gezeigt = entwurf.zeige(a.text, kern, utterance, heute) if a.status == "partial" and not (a.trace.get("abgeschnitten") or a.trace.get("zu_lang")) else None
+    (kern.get("zeiten") or {}).pop("entwurf", None)
+    if gezeigt is not None:
+        a.text, a.trace["entwurf"] = gezeigt
+    return a
+
+
 def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus: str | None = None, web: bool = False, gedaechtnis=None, lernen: bool = False, nativ: bool = False, abbruch=None,
              verlauf: list | None = None, melde=None, frist: float | None = None, fehlende_quelle: Callable[[str], str] | None = None, rueckfall: bool | None = None, start: dict | None = None, auswahl: str = "") -> Answer:
     """The answer to one utterance. `verlauf` is the list of the conversation the solver reads next time (the caller keeps it; this function appends the turn); `gedaechtnis` the person's memory (used only with
@@ -144,6 +156,8 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     if fehlt:
         assistant.history = assistant.history[:-1]  # the answer of the engine is not what the person sees: it must not become the "last answer" of a follow-up
         a = Answer("abstained", f"{fehlt} ist nicht verbunden, deshalb kann ich dazu nichts sagen.", trace={"route": {"tool": "none"}, "unconnected": fehlt})
+    if a.trace.get("tool") == "kern":
+        a = _entwurf_statt_ablehnung(a, utterance, assistant.today().isoformat())
     if assistant.user_turns == vorher:  # the router did not run (the core answered, a memory command, the clock): the turn still counts for the next purpose check
         assistant.user_turns = (assistant.user_turns + [utterance])[-6:]
     rechenlog = (a.trace.get("kern") or {}).get("rechenlog") if a.trace.get("tool") == "kern" else None  # the calculations of this answer: a correction of one figure repeats them (kern.rechenkorrektur)

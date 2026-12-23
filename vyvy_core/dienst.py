@@ -449,22 +449,30 @@ class Dienst:
 
         vorhanden: list[str] = []  # die Dateien des Gesprächs, wenn der Zug beginnt
         gelesen = []  # wie viele Zeichen das Modell in diesem Zug aus Dateien bekam
+        texte: list[str] = []  # was gelesen wurde, ungekürzt: Termine folgen oft erst aus zwei Dateien zusammen
+        vorige: list[str] = []  # die letzte Frage der Person davor
         lesemenge = self.lesemenge
 
         def buero(auftrag: str) -> str:
             auftrag = GD.auftrag_mit_dateinamen(auftrag, vorhanden)
             text = BW.werkzeug_aufruf(ordner, auftrag)
+            voll = text
             wissen = GD.vom_programm(ordner, auftrag, f"{frage}\n{auswahl}", text, dt.date.today().isoformat())
             anteil = max(1500, lesemenge // max(1, len(GD.vorab(frage, vorhanden)) if self.dateihilfe == "lesen" else 1))
             if self.dateihilfe == "lesen" and len(text) > anteil:  # mehrere Dateien teilen sich den Platz im Gespräch: gekürzt mit Hinweis statt „zu lang“
                 text = text[:anteil].removesuffix(BW.GEKUERZT) + BW.GEKUERZT
                 buerodatei.merke_hinweise(ordner, ["Ihre Dateien sind zusammen zu lang für eine Frage: Gelesen wurde jeweils der Anfang. Fragen Sie nach einer einzelnen Datei, wenn etwas fehlt."])
+            if "_lesen" in auftrag and voll not in texte:
+                texte.append(voll)
+                if len(texte) >= len(GD.vorab(frage, vorhanden)):  # erst wenn alle Dateien der Frage gelesen sind
+                    wissen += GD.termine_vom_programm(frage, vorige[0] if vorige else "", texte, dt.date.today().isoformat())
             text += wissen  # nach dem Kürzen: Was das Programm gerechnet hat, geht nie verloren
             gelesen.append(len(text))
             return text
 
         def lauf(a: Assistant):
             vorhanden[:] = BW.liste(ordner)
+            vorige[:] = [str(m["content"]) for m in a.dienst_verlauf if m["role"] == "user"][-1:]
             a.dienst_chat.neuer_zug(vorhanden if self.dateihilfe != "aus" else None, GD.vorab(frage, vorhanden) if self.dateihilfe == "lesen" else None)
             BW.hinweise_der_frage(ordner)  # Reste einer abgebrochenen Frage
             with self._lock_k:
@@ -526,6 +534,8 @@ class Dienst:
     def _mit_rechtsquellen(ans: Answer, rq: list[dict], frage: str, abgeschnitten: bool, mit_dateien: bool) -> str:
         """Eine klare Rechtsfrage bekommt den geprüften Wortlaut vor der Antwort des Modells, sonst stehen die Quellen darunter. Sie fehlen nur, wo sie nichts zu suchen haben: unter einem Schreiben an andere und unter der
         Auswertung einer eigenen Datei, die kein Recht anspricht (ein Stundenzettel)."""
+        if ans.status == "partial" and not abgeschnitten and "entwurf" not in ans.trace and QP.rechtsfrage(frage, rq, mit_dateien) and (wort := QP.wortlaut(rq)):  # die Antwort des Modells fiel durch, die Vorschrift ist trotzdem da
+            return f"{wort}\n\nEine geprüfte Einordnung für Ihren Fall habe ich dazu nicht."
         if not rq or ans.trace.get("tool") == "text_edit" or not (ans.status in ("answered", "written") or abgeschnitten):
             return ans.text
         if QP.rechtsfrage(frage, rq, mit_dateien) and (wort := QP.wortlaut(rq)):

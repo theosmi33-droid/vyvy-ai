@@ -14,11 +14,13 @@ from decimal import ROUND_DOWN, Decimal, InvalidOperation
 from dateutil.relativedelta import relativedelta
 
 from . import angaben as A
+from . import termine as T
 
 PRUEF_FRAGE = re.compile(r"(?i)\b(?:prüf\w*|pruef\w*|plausib\w*|stimmt\w*|stimmig\w*|schlüssig\w*|schluessig\w*|konsistent\w*|nachvollziehbar\w*|richtig\w*|zulässig\w*|zulaessig\w*|erlaubt|eingehalten|rechtmäßig\w*|fehler\w*|fehlt|fehlen\w*|gleichzeitig|überschneid\w*|ueberschneid\w*|überlapp\w*|auffällig\w*|auffaellig\w*|unstimmig\w*|widerspr\w*|korrekt\w*|lücke\w*|luecke\w*|vollständig\w*|kontrollier\w*)\b")
 _VERTRAGSFRAGE = re.compile(r"(?i)\b(?:kündig\w*|kuendig\w*|laufzeit\w*|vertragsende|vertragsablauf|verläng\w*|verlaeng\w*|frist\w*|wann\s+endet|läuft\s+\w*\s*aus)\b")
 RATEN_FRAGE = re.compile(r"(?i)\b(?:(?:monats|wochen|quartals|jahres|teil)?raten?|ratenplan\w*|ratenzahlung\w*|teilzahlung\w*|teilbeträge\w*|terminreihe\w*|(?:monatlich|vierteljährlich|halbjährlich|jährlich|wöchentlich)\w*|alle\s+(?:zwei|drei|2|3|14)\s+(?:wochen|tage|monate))\b")
-FRIST_FRAGE = re.compile(f"{_VERTRAGSFRAGE.pattern}|{RATEN_FRAGE.pattern.removeprefix('(?i)')}")  # danach fragt der Kern, ob das Programm ohne Unterlagen etwas zu rechnen hat
+_TAG_FRAGE = r"\b(?:wann|fällig\w*|faellig\w*|überfällig\w*|ueberfaellig\w*|termine?n?|\w+termine|sitzung\w*|insgesamt\s+\w+\s?-?mal)\b"
+FRIST_FRAGE = re.compile(f"{_VERTRAGSFRAGE.pattern}|{RATEN_FRAGE.pattern.removeprefix('(?i)')}|{_TAG_FRAGE}")  # danach fragt der Kern, ob das Programm ohne Unterlagen etwas zu rechnen hat
 TERMIN_FRAGE = re.compile(r"(?i)\b(?:bis\s+wann|bis\s+zu\s+welchem|wann\s+(?:muss|müssen|muessen|sollte|spätestens|spaetestens)|spätestens|spaetestens|letzte[rn]?\s+tag|deadline)\b")  # a question about a date that names no contract word itself (kontrast pair 04B, 18.12.2026: „Bis wann muss sie eingehen?“ about the notice in the clause)
 _ZAHL_WORT = A.ZAHLWORT | {"elf": 11, "zwölf": 12, "zwoelf": 12, "achtzehn": 18, "vierundzwanzig": 24, "sechsunddreißig": 36}
 
@@ -404,11 +406,50 @@ _BETRAG_JE_RATE = re.compile(rf"(?i)(?:\braten\s+(?:zu|von|à|mit)\s+(?:je\s+|je
 _KEIN_EINFACHER_PLAN = re.compile(rf"(?i)%|prozent|\b{_N}\s*(?:bis|oder|-|–)\s*{_N}\s+(?:\w+\s+)?\w*(?:raten|zahlungen|termine)|zuzüglich|zzgl|\bplus\b|umsatzsteuer|mwst|doppelt|halb\s+so|außer\b|ausser\b|entfällt|ausfällt|\bnichts?\b|\bpause|rückstand|frühestens|\b(?:zwei|drei|vier|2|3)\s?-?mal|halbe\s+jahr|(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s?\b[^.?!]*\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)|anzahl|zins|\bletzte\w*|\bübrig\w*|\bverzug|\boffen\w*|\bbereits\b|\bschon\b|\b{_N}\s+(?:von|der)\s+(?:\w+\s+)?{_N}\b|\bder\s+{_N}\s+\w*raten\b|\btage\s+(?:nach|vor)\b|\bwochen\s+(?:nach|vor)\b|kündig|kuendig|\b(?:monatlich|wöchentlich|jährlich|halbjährlich|vierteljährlich)\s+{_N}\s+termine")
 
 
-def ratenplan(anfrage: str) -> list[str]:
+_MITGESCHICKT = re.compile(r"(?s)^(.*?)\n\n„(.*)“\s*$")
+_WOCHENENDE = re.compile(r"(?i)[,;(]?\s*(?:und\s+)?(?:wenn|falls|fällt|faellt)\b[^.?!;]*\b(?:wochenende|samstag|sonntag)\b[^.?!;]*?\bmontag\b(?:\s+(?:drauf|danach|darauf|nach\w*))?\)?")
+_AB_MONAT = re.compile(rf"(?i)\bab\s+({'|'.join(_MONATSNAMEN)})\b(?:\s+(\d{{4}}))?\s*,?\s*(?:und\s+(?:zwar\s+)?)?(?:immer|jeweils|jeden\s+monat)\s+(?:am|zum)\s+(\d{{1,2}})\.(?!\s?\d)")
+_WOCHENTAGE = ("montag", "dienstag", "mittwoch", "donnerstag", "freitag", "samstag", "sonntag")
+_MAL = re.compile(rf"(?i)\binsgesamt\s+{_N}\s?-?mal\b|\b{_N}\s?-?mal\s+insgesamt\b")
+
+
+def _mitgeschickt(anfrage: str) -> tuple[str, str]:
+    """Die Worte der Person und die Nachricht, die sie markiert mitgeschickt hat."""
+    m = _MITGESCHICKT.match(anfrage)
+    return (m[1], m[2]) if m else (anfrage, "")
+
+
+def _tage_mit_jahr(text: str, heute: str) -> str:
+    """„ab 12.1.“ und „ab Jänner, immer am 20.“ mit dem Jahr, das gemeint ist: der nächste solche Tag."""
+    h = dt.date.fromisoformat(heute)
+    if (m := _AB_MONAT.search(text)) and not (_MONATSNAMEN[m[1].lower()] == h.month and not m[2]):
+        monat = _MONATSNAMEN[m[1].lower()]
+        text = f"{text[:m.start()]}ab {int(m[3]):02d}.{monat:02d}.{m[2] or h.year + (monat < h.month)} monatlich{text[m.end():]}"
+    for d, von, bis in reversed(T.tage_im_text(text, heute, kuenftig=True)):
+        text = text[:von] + d.strftime("%d.%m.%Y") + (" " if bis < len(text) and text[bis].isalnum() else "") + text[bis:]
+    return text
+
+
+def _betrag_der_nachricht(person: str, nachricht: str) -> str:
+    """„X Euro in N Raten“ aus der mitgeschickten Nachricht, wenn sie genau einen Betrag nennt, der eine Rechnung oder Forderung ist, und die Person gleiche Raten will. Sonst leer."""
+    betraege = list(re.finditer(rf"(?i)(?<![\d.,'’]){_BETRAG_R}", nachricht))
+    if len({m[0] for m in betraege}) != 1 or not re.search(r"(?i)\bgleich\w*", person) or re.search(rf"(?i)(?<![\d.,'’]){_BETRAG_R}", person):
+        return ""
+    m = betraege[0]
+    davor, danach = nachricht[max(0, m.start() - 80):m.start()], nachricht[m.end():m.end() + 25]
+    if not re.search(r"(?i)rechnung|forderung|betrag|summe|kaufpreis|honorar", davor) or re.search(r"(?i)\b(?:je|pro|jeweils|höchstens|maximal|monatlich|rate\w*)\s*(?:von\s*)?$", davor) or re.search(r"(?i)^\s*(?:je|pro|im|monatlich|netto)\b", danach):
+        return ""
+    return "" if re.search(r"(?i)%|prozent|zzgl|zuzüglich|\brest\w*|anzahl|bereits|\bschon\b|skonto|zins|gutschrift|umsatzsteuer|mwst", nachricht) else m[0]
+
+
+def ratenplan(anfrage: str, heute: str = "") -> list[str]:
     """Alle Termine einer gleichmäßigen Reihe mit ihren Beträgen. Gerechnet wird nur, was eindeutig dasteht: eine Anzahl, ein erster Tag („ab“, „erste am“, „Beginn“) und bei Raten entweder „X Euro in N Raten“ oder ein Betrag je
     Rate. Anzahlung, Zinsen, Prozente, schon bezahlte oder letzte Raten, ein zweiter Betrag, ein zweiter Rhythmus: Dann rechnet das Programm nichts, denn ein falscher Plan „vom Programm gerechnet“ ist schlimmer als keiner."""
-    text = _daten_in_ziffern(anfrage)
-    if not RATEN_FRAGE.search(text) or _KEIN_EINFACHER_PLAN.search(text):
+    person, nachricht = _mitgeschickt(anfrage)
+    auf_montag = bool(_WOCHENENDE.search(person))
+    text = _MAL.sub(lambda m: f"{m[1] or m[2]} Termine", _WOCHENENDE.sub("", person))
+    text = _daten_in_ziffern(_tage_mit_jahr(text, heute) if heute else text)
+    if not RATEN_FRAGE.search(text) or _KEIN_EINFACHER_PLAN.search(text) or re.search(r"(?i)wochenende|feiertag|werktag", text):
         return []
     treffer = list(_ANZAHL_RATEN.finditer(text))
     anzahlen, worte = {_anzahl(m.group(1)) for m in treffer} - {None}, {m.group(2).lower() for m in treffer}
@@ -426,8 +467,16 @@ def ratenplan(anfrage: str) -> list[str]:
     einheit, schritt = rhythmen.pop() if rhythmen else ("monat", 1)
     ultimo = einheit == "monat" and re.search(r"(?i)monatsende|monatsletzt|ultimo|ende\s+(?:des|jedes)\s+monats", text) and beginn == beginn + relativedelta(day=31)
     termine = [(_plus_monate(beginn, schritt * i) + relativedelta(day=31) if ultimo else _plus_monate(beginn, schritt * i)) if einheit == "monat" else beginn + dt.timedelta(days=schritt * i) for i in range(n)]
+    wochentage = {w for w in _WOCHENTAGE if re.search(rf"(?i)\b{w}s?\b", text)}
+    if wochentage and (einheit != "tag" or _WOCHENTAGE[beginn.weekday()] not in wochentage):  # „ab 12.1. alle zwei Wochen am Dienstag“: Der erste Tag muss ein Dienstag sein
+        return []
+    if auf_montag:
+        termine = [d + dt.timedelta(days=7 - d.weekday()) if d.weekday() > 4 else d for d in termine]
+    zusatz = " Tage am Wochenende sind auf den Montag danach verschoben." if auf_montag else ""
     if not raten:
-        return [f"Terminreihe (vom Programm gerechnet): {n} Termine: " + "; ".join(d.strftime("%d.%m.%Y") for d in termine) + "."]
+        return [f"Terminreihe (vom Programm gerechnet): {n} Termine: " + "; ".join(d.strftime("%d.%m.%Y") for d in termine) + "." + zusatz]
+    if nachricht and (gesamt := _betrag_der_nachricht(text, nachricht)):
+        text = f"{gesamt} in {n} Raten.\n{text}"
     betraege = {m.group(0) for m in re.finditer(rf"(?i)(?<![\d.,'’]){_BETRAG_R}", text)}
     gesamt_m, je_m = _GESAMTBETRAG.search(text), _BETRAG_JE_RATE.search(text)
     if len(betraege) != 1 or bool(gesamt_m) == bool(je_m):
@@ -439,7 +488,7 @@ def ratenplan(anfrage: str) -> list[str]:
     rate = betrag if je_m else (betrag / n).quantize(Decimal("0.01"), ROUND_DOWN)
     letzte = betrag if je_m else betrag - rate * (n - 1)
     zeilen = "; ".join(f"{d.strftime('%d.%m.%Y')}: {_de2(rate if i < n - 1 else letzte)} {name}" for i, d in enumerate(termine))
-    return [f"Ratenplan (vom Programm gerechnet): {n} Raten, zusammen {_de2(rate * (n - 1) + letzte)} {name}: {zeilen}." + ("" if rate == letzte else " Die letzte Rate gleicht die Rundung aus.")]
+    return [f"Ratenplan (vom Programm gerechnet): {n} Raten, zusammen {_de2(rate * (n - 1) + letzte)} {name}: {zeilen}." + ("" if rate == letzte else " Die letzte Rate gleicht die Rundung aus.") + zusatz]
 
 
 _VON_BIS = re.compile(r"(?i)\b(?:vom?|ab|seit)\s+(?:dem\s+)?\d{1,2}\.\d{1,2}\.\d{4}\s+(?=bis\b)")
@@ -609,7 +658,10 @@ def befunde(anfrage: str, pool: str, heute: str, land: str = "", gespraech: str 
             out += aufgaben(titel, text)
     if ARBEITSTAG_FRAGE.search(gespraech + "\n" + anfrage) and (tag := arbeitstag(gespraech + "\n" + anfrage, land)):  # a follow-up about the same day ("Schreib der Personalabteilung ...") belongs to it
         out += tag
-    out += ratenplan(anfrage)
+    out += ratenplan(anfrage, heute)
+    person, nachricht = _mitgeschickt(anfrage)
+    if nachricht:  # „Bis wann müssen wir zahlen?“ zu einer mitgeschickten Rechnung oder Nachricht
+        out += T.zeilen(person, nachricht, heute)
     if _VERTRAGSFRAGE.search(anfrage) or (TERMIN_FRAGE.search(anfrage) and _VERTRAGSFRAGE.search(gespraech + "\n" + pool)):  # a date question about a contract the material or the conversation names
         try:
             frueher = gespraech

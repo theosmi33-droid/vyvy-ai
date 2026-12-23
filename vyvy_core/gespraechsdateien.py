@@ -17,7 +17,7 @@ import json
 import re
 from pathlib import Path
 
-from . import excelpruefung
+from . import excelpruefung, termine
 from . import kern as K
 from . import unterlagen_pruefung as U
 from . import verify as V
@@ -108,6 +108,14 @@ def vom_programm(ordner: Path, auftrag: str, frage: str, text: str, heute: str) 
     except (OSError, ValueError, LookupError, ArithmeticError):  # das Lesen ist gelungen, die Zugabe nicht: dann fehlt nur sie
         return ""
     return "".join(f"\nVom Programm geprüft: {z}" for z in zeilen[:4])
+
+
+def termine_vom_programm(frage: str, vorige: str, texte: list[str], heute: str) -> str:
+    """Termine und Fristen, die erst aus Frage und Dateien zusammen folgen (vyvy_core/termine.py): das Zahlungsziel aus der Bestellung mit dem Datum der Rechnung, „noch vor Silvester“ mit der Kündigungsfrist des
+    Vertrags. Alle Texte des Zuges zusammen, damit eine zweite Rechnung das Ergebnis verhindert statt es zu verdoppeln. Eine Folgefrage („dann schreib sie mir“) meint den Tag aus der Frage davor."""
+    unterlagen = "\n\n".join(texte)
+    zeilen = termine.zeilen(frage, unterlagen, heute) or (termine.zeilen(f"{vorige}\n{frage}", unterlagen, heute) if vorige else [])
+    return "".join(f"\nVom Programm geprüft: {z}" for z in zeilen)
 
 
 def auftrag_mit_dateinamen(auftrag: str, namen: list[str]) -> str:

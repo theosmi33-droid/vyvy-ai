@@ -11,6 +11,7 @@ import re
 from decimal import ROUND_HALF_UP, Decimal
 
 from . import tools as T
+from . import verify as V
 
 _ZAHL = r"\d{1,3}(?:[.'’]\d{3})+(?:,\d{1,4})?|\d+(?:,\d{1,4})?"
 _GELD = re.compile(rf"(?<![\d.,'’])({_ZAHL})\s*(?:€|(?:euro?|chf|franken)\b|fr\.)|(?:€|\beur\b|\bchf\b|\bfr\.)\s*({_ZAHL})(?![\d]|[.,'’]\d)", re.I)
@@ -225,7 +226,8 @@ def erfundener_kontakt(text: str, lauf) -> list[str]:
     """Ein Schreiben dankt für ein Gespräch, ein Telefonat, ein Treffen oder einen Besuch oder beruft sich darauf, und weder die Person noch ihre Unterlagen sagen etwas davon."""
     if not ist_schreiben(text, lauf.anfrage):
         return []
-    quelle, funde = f"{lauf.kontext}\n{lauf.anfrage}\n{lauf.daten}".lower(), []
+    quelle, funde = V.ohne_ungeprueftes(f"{lauf.kontext}\n{lauf.anfrage}\n{lauf.daten}").lower(), []
+    text = V.UNGEPRUEFT.sub(" ", text)
     for m in [*_DANK_DAFUER.finditer(text), *_ZEIT_GENOMMEN.finditer(text), *_NACH_UNSEREM.finditer(text), *_DANACH.finditer(text)]:
         wort = next(g for g in m.groups() if g)
         stamm = next((s for s in _BELEGT if s in wort.lower()), "")
@@ -299,8 +301,17 @@ def formeln(text: str) -> list[str]:
     return list(dict.fromkeys(funde))
 
 
+def ungeprueft_uebernommen(text: str, lauf) -> list[str]:
+    """Was die vorige Antwort als ungeprüft markiert hat, steht jetzt ohne Klammer da: Es ist dadurch nicht belegt („Schreib ihm das so“)."""
+    if not (offen := " ; ".join(m[1] for m in V.UNGEPRUEFT.finditer(lauf.kontext))):
+        return []
+    zahlen, tage = V.fraglich(text, lauf)
+    da = [T.de_number(x) for x in sorted(zahlen & {Decimal(n) for n in V._numbers(offen)})] + [d for d in tage if d in V._dates(offen)]
+    return ["Angaben ohne Quelle: " + ", ".join(da)] if da else []
+
+
 def beanstande(text: str, werte: dict, lauf) -> list[str]:
-    return summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + formeln(text)
+    return ungeprueft_uebernommen(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + formeln(text)
 
 
 # ---------------------------------------------------------------- Unterschrift

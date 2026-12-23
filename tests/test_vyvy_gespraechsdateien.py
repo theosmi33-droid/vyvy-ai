@@ -242,7 +242,7 @@ def test_was_nicht_in_der_datei_steht_geht_nicht_als_antwort_durch(dienst):
     hoch(url, s, "rechnung-51.pdf", RECHNUNG)
     m.skript = [{"content": "Die Rechnung lautet über 999,00 Euro."}] * 6
     code, doc = frage(url, s, "Wie hoch ist der Betrag?")
-    assert "999" not in str(doc), (code, doc)
+    assert doc["status"] == "partial" and "999" not in str(doc).replace("[nicht geprüft: 999,00 Euro]", ""), (code, doc)  # seit dem 23.12.2026 sichtbar, aber nur in der Klammer (Entscheid des Eigentümers)
 
 
 @pytest.mark.parametrize("text, namen, soll", [
