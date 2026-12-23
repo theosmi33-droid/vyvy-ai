@@ -792,7 +792,8 @@ def _lies_pdf(pfad: Path, ocr: bool = True) -> dict:
                 hinweise.append(f"Seite {', '.join(map(str, fehler))} konnte nicht gelesen werden (kein Text erkannt).")
             if len(bilder) > OCR_MAX_SEITEN:
                 hinweise.append(f"Texterkennung nur die ersten {OCR_MAX_SEITEN} Seiten ohne Textschicht; {len(bilder) - OCR_MAX_SEITEN} weitere blieben ungelesen.")
-    return {"seiten": [einheitlich(t) for t in seiten], "felder": felder, "ocr_seiten": gelesen, "hinweise": hinweise}
+    lage = "" if gelesen or len(r.pages) > tabellenlage.MAX_SEITEN else tabellenlage.ganz(r.pages)
+    return {"seiten": [einheitlich(t) for t in seiten], "felder": felder, "ocr_seiten": gelesen, "hinweise": hinweise, "lage": einheitlich(lage)}
 
 
 EINGEBETTET_MAX = 2_000_000

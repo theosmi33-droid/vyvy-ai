@@ -452,6 +452,7 @@ class Dienst:
 
         vorhanden: list[str] = []  # die Dateien des Gesprächs, wenn der Zug beginnt
         gelesen = []  # wie viele Zeichen das Modell in diesem Zug aus Dateien bekam
+        formen: dict[str, str] = {}  # dieselben Dateien in der Form, in der das Programm sie nachrechnet
         texte: dict[str, str] = {}  # was gelesen wurde, ungekürzt: Termine folgen oft erst aus zwei Dateien zusammen
         gerechnet: list[str] = []  # was das Programm zu dieser Frage selbst gerechnet hat: Liefert das Modell keinen brauchbaren Text, sieht die Person wenigstens das
         nachgerechnet: list[NR.Befund] = []  # was an den Belegen dieses Zuges stimmt und was nicht; die Prüfung der Antwort hält sich daran
@@ -469,10 +470,10 @@ class Dienst:
                 buerodatei.merke_hinweise(ordner, ["Ihre Dateien sind zusammen zu lang für eine Frage: Gelesen wurde jeweils der Anfang. Fragen Sie nach einer einzelnen Datei, wenn etwas fehlt."])
             erwartet = {json.loads(x["auftrag"])["datei"] for _, x in GD.vorab(frage, vorhanden)}  # leer, wenn das Modell unter vielen Dateien selbst wählt: Dann fehlt vielleicht eine, und nichts wird gerechnet
             if (datei := GD.gelesene_datei(auftrag)) and datei not in texte:
-                texte[datei] = voll
-                befunde = NR.pruefe(datei, voll) + (NR.vergleiche(list(texte.items())) if erwartet and set(texte) == {GD.anzeigenamen(vorhanden).get(n, n) for n in erwartet} else [])
+                texte[datei], formen[datei] = voll, BW.nachrechenform(ordner, datei, voll)
+                befunde = NR.pruefe(datei, formen[datei], voll) + (NR.vergleiche([(n, formen[n], t) for n, t in texte.items()]) if erwartet and set(texte) == {GD.anzeigenamen(vorhanden).get(n, n) for n in erwartet} else [])
                 nachgerechnet.extend(befunde)
-                NR.AKTUELL.set(tuple(nachgerechnet))
+                NR.merke(nachgerechnet, list(formen.values()))
                 wissen += "".join(f"\n{z}" for z in NR.zeilen(frage, befunde, wissen))
                 if not auswahl.strip() and erwartet and set(texte) == {GD.anzeigenamen(vorhanden).get(n, n) for n in erwartet}:  # genau die Dateien der Frage, einmal
                     wissen += GD.termine_vom_programm(frage, vorige[0] if vorige else "", list(texte.values()), heute().isoformat())

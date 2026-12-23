@@ -715,6 +715,17 @@ def werkzeug_aufruf(ordner: Path, json_text: str) -> str:
         raise ValueError(str(e.args[0]) if e.args else "nicht gefunden") from None
 
 
+def nachrechenform(ordner: Path, datei: str, text: str) -> str:
+    """Die Form, in der das Programm einen Beleg nachrechnet (vyvy_core/nachrechnung.py): eine PDF nach ihrer Lage auf der Seite, mit Tabellen über den Seitenwechsel; alles andere so, wie es das Modell liest."""
+    if not datei.lower().endswith(".pdf"):
+        return text
+    try:
+        lage = B.lies_pdf(_pfad(ordner, datei, True)).get("lage") or ""
+    except Exception:  # noqa: BLE001  gelesen ist die Datei schon, hier geht es nur um die zweite Form
+        return text
+    return f"[Seite 1] {lage}" if lage else text
+
+
 def hinweise_der_frage(ordner: Path) -> list[str]:
     """Was die Person zu den Dateien wissen soll, die `werkzeug_aufruf` für die laufende Frage in diesem Ordner (ein Gespräch) gelesen hat: fertige Sätze ohne Doppelte. Danach ist die Liste leer."""
     return B.nimm_hinweise(ordner)

@@ -54,11 +54,11 @@ class Befund:
     punkte: tuple[Punkt, ...] = ()
     offen: tuple[str, ...] = ()  # Artikel, die sich nicht sicher zuordnen ließen: Wer „alles vollständig“ sagt, muss sie erwähnen
     auffaellig: bool = False  # zwei Zahlen passen nicht zueinander, es kann aber so vereinbart sein: ein Hinweis, kein Urteil
-    netto: Decimal | None = None  # Netto- und Gesamtbetrag des Belegs, wie sie dastehen: Wer nach dem Überweisen fragt, braucht den Gesamtbetrag
-    gesamt: Decimal | None = None
     gleich: tuple[Punkt, ...] = ()  # Artikel oder Zeilen, bei denen nichts zu beanstanden ist, mit ihren Zahlen
 
 
+BELEGZAHLEN: ContextVar[frozenset] = ContextVar("belegzahlen", default=frozenset())  # Beträge und Summen, die in den Belegen dieses Zuges stehen oder aus ihren Zeilen folgen (`belegzahlen`)
+BELEGSUMMEN: ContextVar[tuple] = ContextVar("belegsummen", default=())  # je Beleg mit Steuer: (Netto, Zwischensummen, Gesamtbetrag), wie sie dastehen
 AKTUELL: ContextVar[tuple[Befund, ...]] = ContextVar("nachgerechnet", default=())  # die Befunde des laufenden Zuges; vyvy_core/antwortpruefung.py hält die Antwort dagegen
 
 
@@ -66,7 +66,7 @@ AKTUELL: ContextVar[tuple[Befund, ...]] = ContextVar("nachgerechnet", default=()
 _Z = r"[-–]?\d{1,3}(?:[.']\d{3})+(?:[.,]\d{1,4})?|[-–]?\d+(?:[.,]\d{1,4})?"
 _G = r"[-–]?(?:\d{1,3}(?:[.']\d{3})+|\d+)[.,]\d{2}"  # ein Betrag hat zwei Nachkommastellen
 _CUR = r"(?:€|EUR\b|Euro\b|CHF\b|Fr\.|Franken\b|SFr\.)"
-_UHR = re.compile(r"([01]?\d|2[0-4])[:.]([0-5]\d)(?:\s*(?:uhr|h))?", re.I)
+_UHR = re.compile(r"([01]?\d|2[0-4])[:.]([0-5]\d)(?::00)?(?:\s*(?:uhr|h))?", re.I)
 
 
 def _zahl(s: str) -> Decimal | None:
@@ -151,6 +151,8 @@ _FORMEL = re.compile(r"([A-Z]{1,3}\d{1,7})\s=([^;]+)")
 
 def _ist_kopf(z: list[str], danach: list[list[str]]) -> bool:
     voll = [c for c in z if c.strip()]
+    if any(re.search(r":\s*\S", c) for c in voll):  # „Kunde: Apotheke | Fahrzeug: G-316“
+        return False
     return len(voll) >= 2 and len(voll) >= len(z) - 1 and all(_zahl(c) is None and not _UHR.fullmatch(c.strip()) for c in voll) and any(_zahl(c) is not None or _UHR.fullmatch(c.strip()) for r in danach[:3] for c in r)
 
 
@@ -180,7 +182,8 @@ def _tabellen(text: str) -> list[_Tabelle]:
             anfang = weiter
         roh, nummern = [], []
 
-    for zeile in text.splitlines()[:MAX_ZEILEN]:
+    alle_zeilen, tabstopp = text.splitlines()[:MAX_ZEILEN], False
+    for nr, zeile in enumerate(alle_zeilen):
         z = zeile.strip()
         if m := re.fullmatch(r"\[([^\]]+)\](?:.*)?", z):
             if not z.startswith("[Seite"):
@@ -202,6 +205,14 @@ def _tabellen(text: str) -> list[_Tabelle]:
                 fertig()
             if not z.startswith("|"):
                 blatt = False
+        if "\t" in zeile.strip() and "|" not in zeile:  # Word mit Tabstopps: „\t\t36\tRiesling\t10,90\t327,00“
+            roh.append(re.split(r"\t", zeile.strip("\t\n ")))
+            nummern.append("")
+            tabstopp = True
+            continue
+        if tabstopp and roh and z and not re.search(r"\d", z.replace(",", "")) or tabstopp and roh and re.fullmatch(r"[_\-–=.]{5,}", z) or tabstopp and roh and not blatt and z and len(z) < 60 and not re.search(_G, z) and any("\t" in x.strip() for x in alle_zeilen[nr + 1: nr + 3]):  # die zweite Zeile einer Bezeichnung oder ein Strich
+            continue
+        tabstopp = False
         if " | " in zeile or zeile.rstrip().endswith(" |"):
             zellen = zeile.split("|")
             if umbruch and roh and len(zellen) == len(roh[-1]):  # ein Absatz in der ersten Zelle: „Siphon“, darunter „verchromt | 4“
@@ -227,17 +238,18 @@ def _tabellen(text: str) -> list[_Tabelle]:
 _UST = r"(?:u\.?st\.?|mwst\.?|m\.w\.st\.?|mehrwertsteuer|umsatzsteuer|vat|steuer)"
 _NETTO = re.compile(r"(?i)(?:(?:zwischen|gesamt|rechnungs|waren)?(?:summe|betrag|wert|total)\s+)?netto(?:betrag|summe|wert|gesamt)?(?:\s+(?:gesamt|summe|betrag))?|(?:zwischen|netto|waren)(?:summe|wert)(?:\s+netto)?|(?:total|summe|gesamt|betrag)\s+(?:exkl|ohne|excl|vor)\w*\.?\s*(?:\d+(?:[.,]\d+)?\s*%\s*)?" + _UST + r"|subtotal")
 _BRUTTO = re.compile(r"(?i)brutto(?:betrag|summe|gesamt)?|(?:rechnungs|gesamt|end|zahl)(?:betrag|summe|preis)(?:\s+brutto)?|(?:total|summe|gesamt|betrag)(?:\s+(?:inkl|incl|einschl|mit)\w*\.?\s*(?:\d+(?:[.,]\d+)?\s*%\s*)?" + _UST + r"|\s+brutto)?|insgesamt|zu\s+(?:be)?zahlen(?:der\s+betrag)?|zahlbetrag")
-_STEUER = re.compile(rf"(?i)(?P<darin>(?:darin|enthalten\w*|inkl\w*\.?|davon|incl\w*\.?)\s+)?(?:(?:zzgl\.?|zuzgl\.?|zuzüglich\w*|plus|\+|und|die|der|gesetzl\w*\.?|ges\.|gültige\w*)\s*)*(?:(?P<s1>\d{{1,2}}(?:[.,]\d{{1,2}})?)\s*%\s*(?:ige\s+)?(?:gesetzl\w*\.?\s+)?{_UST}(?:-?\s?betrag)?|{_UST}(?:-?\s?betrag)?\s*(?:\(?\s*(?P<s2>\d{{1,2}}(?:[.,]\d{{1,2}})?)\s*%\s*\)?)?)(?:\s+(?:auf|von|aus)\s+(?:{_CUR}\s*)?(?P<basis>{_Z})(?:\s*{_CUR})?)?")
+_STEUER = re.compile(rf"(?i)(?P<darin>(?:darin|enthalten\w*|enth\.|inkl\w*\.?|davon|incl\w*\.?)\s+)?(?:(?:zzgl\.?|zuzgl\.?|zuzüglich\w*|plus|\+|und|die|der|gesetzl\w*\.?|ges\.|gültige\w*)\s*)*(?:(?P<s1>\d{{1,2}}(?:[.,]\d{{1,2}})?)\s*%\s*(?:ige\s+)?(?:gesetzl\w*\.?\s+)?{_UST}(?:-?\s?betrag)?|{_UST}(?:-?\s?betrag)?\s*(?:\(?\s*(?P<s2>\d{{1,2}}(?:[.,]\d{{1,2}})?)\s*%\s*\)?)?)(?:\s+(?:auf|von|aus)\s+(?:{_CUR}\s*)?(?P<basis>{_Z})(?:\s*{_CUR})?)?")
 _UNKLAR = re.compile(r"(?i)\balternativ|\boptional|\bwahlweise|\beventual|\bbedarfs|\bnicht\s+(?:in|im)\b|\bstorn|\bgutschrift|\bfrei\s+haus\b.*\d|\bin\s+(?:der|den)\s+summe")
-_ABZUG = re.compile(r"(?i)\brabatt|\bnachlass|\bskonto|\babz(?:ü|ue)gl|\babzug|\bminderung|\bgutschein|\banzahlung|\ba-?konto|\bbereits\s+(?:be|ge)zahlt")
+_ABZUG = re.compile(r"(?i)rabatt|nachlass|\bskonto|\babz(?:ü|ue)gl|\babzug|\bminderung|\bgutschein|\banzahlung|\ba-?konto|\bbereits\s+(?:be|ge)zahlt")
 _VEREINBART = re.compile(r"(?i)rabatt|nachlass|zuschlag|aufschlag|\bmindest|staffel|\bpausch|sonderpreis|aktion|vereinbart|\banteilig|\bgerundet|\bermäßigt|\breduziert|\bkurs\b|\w+kurs\b|umgerechnet|umrechnung|durchlaufend|steuerfrei|\bhöchstens|\bmaximal|\bdeckel|gedeckelt|\bhälfte|\bhalbe[rnms]?\b|"
                           r"\bmehrfach|\bmehreren\b|\beinmal\b|\bab\s+(?:dem|der)\b|\bnur\s+bis\b|\bUSD\b|\bGBP\b|\babzüglich|\babgezogen|\bgekürzt\b|\bweniger\b|\bohne\s+berechnung")  # Wörter, mit denen ein Beleg selbst sagt, dass anders gerechnet ist
+_ZUSCHLAG = re.compile(r"(?i)zuschlag|aufschlag|aufpreis|gemeinkosten|provision|servicegebühr|bedienung")
 _UEBERTRAG = re.compile(r"(?i)^(?:über|ueber)trag|^zwischensumme(?!\s+netto)")
 _SUMME = re.compile(r"(?i)(?:(?:zwischen|gesamt|end)?summe|gesamt\w*|total|insgesamt|summen)\b.*|(?:erstattung|auszahlung)s?\w*(?:\s+(?:eur|chf|€))?|[a-zäöüß]+\s+(?:gesamt|insgesamt|total)")
 
 _S_NAME = re.compile(r"(?i)(?!.*(?:\bnr\b|nummer|\bcode\b))(?:artikel|bezeichnung|leistung|material|position|produkt|ware|beschreibung|gegenstand|text|benennung|artikelbezeichnung|was)\b.*")
 _S_MENGE = re.compile(r"(?i)(?:menge|anzahl|anz\.?|gelieferte\s+menge|berechnete\s+menge|stück|stueck|stk\.?|stückzahl|bestellmenge|liefermenge|stunden|std\.?|qty)(?:\s*\(.*\))?")
-_S_PREIS = re.compile(r"(?i)(?:einzelpreis|einzel|e\.-?preis|preis/\w+|stückpreis|preis\s+(?:je|pro)\s+\w+|e-?preis|ep|vereinbarter\s+preis|listenpreis|preis|stundensatz|ansatz|satz|tarif)(?:\s+(?:netto|chf|eur|€|in\s+\w+))*(?:\s*\(.*\))?")
+_S_PREIS = re.compile(r"(?i)(?:einzelpreis|einzel|e\.-?preis|preis/.+|(?:€|eur|chf|fr\.?)\s*(?:je|pro|/)\s*\w+|(?:je|pro)\s+\w+\s*(?:€|eur|chf|fr\.?)|stückpreis|preis\s+(?:je|pro)\s+\w+|e-?preis|ep|vereinbarter\s+preis|listenpreis|preis|stundensatz|ansatz|satz|tarif)(?:\s+(?:netto|chf|eur|€|in\s+\w+))*(?:\s*\(.*\))?")
 _S_BETRAG = re.compile(r"(?i)(?:betrag|netto(?:betrag)?|gesamtbetrag|g-?preis|gesamt(?:preis)?|summe|wert|gp|total|lohn|positionsbetrag|zeilensumme|kosten)(?:\s+(?:netto|chf|eur|€|in\s+\w+))*(?:\s*\(.*\))?")
 _S_EINHEIT = re.compile(r"(?i)(?:einheit|eh|me|gebinde|verpackung|ve)")
 _S_ALT = re.compile(r"(?i).*\b(?:alt|alter|anfang|beginn|start|abfahrt|vorher|von)\b.*")
@@ -247,6 +259,60 @@ _S_NEU = re.compile(r"(?i).*\b(?:neu|neuer|ende|ziel|ankunft|nachher|bis|schluss
 def _spalte(kopf: list[str], muster: re.Pattern) -> int | None:
     da = [i for i, h in enumerate(kopf) if muster.fullmatch(h.strip())]
     return da[0] if len(da) == 1 else None
+
+
+_MIT_EINHEIT = re.compile(rf"({_Z})\s*([A-Za-zÄÖÜäöüß²³][A-Za-zÄÖÜäöüß²³.]{{0,13}})")
+
+
+def _wert(c: str) -> Decimal | None:
+    """Die Zahl einer Zelle, auch mit Einheit: „120 m“, „26 Std.“, „10,40 €“."""
+    x = _zahl(c) if c else None
+    return x if x is not None or not c else _zahl(m[1]) if (m := _MIT_EINHEIT.fullmatch(c.strip())) else None
+
+
+@dataclass(frozen=True)
+class _Rollen:
+    """Was die Spalten einer Tabelle bedeuten."""
+
+    name: int | None
+    menge: int | None
+    preis: int | None
+    einheit: int | None
+    betrag: int | None
+
+
+def _rollen(t: _Tabelle) -> _Rollen:
+    """Die Rollen folgen zuerst aus den Zahlen: Zwei Spalten, deren Produkt in den meisten Zeilen die dritte ergibt, sind Menge, Einzelpreis und Betrag, wie immer sie heißen („Auflage“, „Fr.“, „G-Preis“). Die Überschrift
+    entscheidet nur, was die Zahlen offenlassen."""
+    kopf, breite = t.kopf, len(t.kopf)
+    name, menge, preis, einheit, betrag = _spalte(kopf, _S_NAME), _mengenspalte(kopf), _spalte(kopf, _S_PREIS), _spalte(kopf, _S_EINHEIT), _spalte(kopf, _S_BETRAG)
+    daten = [z for z in t.zeilen if len(z) == breite and sum(bool(c) for c in z) >= min(3, breite)][:80]
+    werte = [[_wert(c) for c in z] for z in daten]
+    zahlig = [i for i in range(breite) if sum(r[i] is not None for r in werte) * 2 >= max(1, len(werte)) and any(r[i] is not None for r in werte)][-9:]
+    genannt = {menge, preis, betrag} - {None}
+
+    def passt(a: int, b: int, c: int) -> int:
+        return sum(1 for r in werte if None not in (r[a], r[b], r[c]) and r[c] and 1 not in (r[a], r[b]) and abs(abs(r[a] * r[b]) - abs(r[c])) <= D("0.0051"))
+
+    bekannt = passt(menge, preis, betrag) if None not in (menge, preis, betrag) else 0
+    beste = max(((passt(a, b, c), len({a, b, c} & genannt), c, a, b) for c in zahlig for a, b in combinations([i for i in zahlig if i != c], 2)), default=(0, 0, 0, 0, 0))
+    if beste[0] > bekannt and (beste[0] >= 2 or beste[1] >= 1 and len(werte) <= 3):
+        betrag, a, b = beste[2:]
+        geld = lambda i: sum(_stellen(z[i]) == 2 or bool(re.search(_CUR, z[i])) for z in daten)  # noqa: E731
+        menge, preis = (b, a) if (preis == a or menge == b or geld(a) > geld(b) and preis != b and menge != a) else (a, b)
+    text = [i for i in range(breite) if i not in zahlig and i != einheit and sum(bool(z[i]) for z in daten) * 2 >= max(1, len(daten))]
+    if name is None or daten and not any(z[name] for z in daten):
+        laenge = lambda i: sum(len(z[i]) for z in daten if not re.fullmatch(r"[\d.:/ -]+|\S*\d\S*", z[i]))  # noqa: E731
+        name = max(text, key=laenge) if text and laenge(max(text, key=laenge)) else None
+    if menge is None and betrag is None and preis is None:  # Lieferschein, Bestellung, Preisliste: eine einzige Zahlenspalte
+        frei = [i for i in zahlig if not _KENNUNG.fullmatch(kopf[i]) and [r[i] for r in werte] != [D(k) for k in range(1, len(werte) + 1)] and not all(re.fullmatch(r"\d{4,}", z[i]) for z in daten if z[i])]
+        geld = [i for i in frei if all(_zahl(z[i]) is not None and (_stellen(z[i]) == 2 or re.search(_CUR, z[i])) for z in daten if z[i])]
+        rest = [i for i in frei if i not in geld]
+        if len(geld) == 1:
+            preis = geld[0]
+        elif len(rest) == 1 and not geld:
+            menge = rest[0]
+    return _Rollen(name, menge, preis, einheit if einheit not in (menge, preis, betrag, name) else None, betrag)
 
 
 def _mengenspalte(kopf: list[str]) -> int | None:
@@ -273,10 +339,18 @@ class _Posten:
     andere: tuple[Decimal, ...] = ()  # weitere Zahlen der Zeile, die den Betrag erklären könnten
     vergleichbar: bool = True  # Menge und Preis gelten für dieselbe Einheit
     satz: Decimal | None = None  # der Steuersatz der Zeile, wenn eine Spalte ihn nennt
+    rabatt: Decimal = D(0)  # Prozent aus einer eigenen Spalte
+
+    @property
+    def _voll(self) -> Decimal:
+        return self.menge * self.preis * (100 - self.rabatt) / 100
 
     @property
     def soll(self) -> Decimal | None:
-        return _cent(self.menge * self.preis) if self.menge is not None and self.preis is not None else None
+        return _cent(self._voll) if self.menge is not None and self.preis is not None else None
+
+    def rechnung(self, stil: _Stil) -> str:
+        return f"{stil.zahl(self.menge)} × {stil.geld(self.preis)}" + (f" abzüglich {stil.zahl(self.rabatt)} %" if self.rabatt else "") + f" = {stil.geld(self.soll)}"
 
     @property
     def genau(self) -> bool:
@@ -285,17 +359,17 @@ class _Posten:
     @property
     def falsch(self) -> bool:
         """Passt nicht, auch nicht gerundet, und keine Zahl der Zeile, kein üblicher Rabatt und kein einfacher Faktor erklärt es."""
-        if self.soll is None or self.betrag == 0 or not self.vergleichbar or abs(self.menge * self.preis - abs(self.betrag)) <= self.spiel + D("0.0101"):
+        if self.soll is None or self.betrag == 0 or not self.vergleichbar or abs(self._voll - abs(self.betrag)) <= self.spiel + D("0.0101"):
             return False
         if abs(self.soll - abs(self.betrag)) <= D("0.0251") and self.betrag * 20 == (self.betrag * 20).to_integral_value():  # auf fünf Rappen gerundet
             return False
-        return not _erklaerbar(self.menge, self.preis, abs(self.betrag), self.andere, bool(re.fullmatch(r"(?i)std|stunden?|h", self.einheit)))
+        return not _erklaerbar(self.menge, self.preis * (100 - self.rabatt) / 100, abs(self.betrag), self.andere, bool(re.fullmatch(r"(?i)std|stunden?|h", self.einheit)))
 
     @property
     def verschrieben(self) -> bool:
         """Ein Tippfehler im Betrag, oder der Betrag gehört zu einem Stück mehr oder weniger (Menge geändert, Betrag nicht)."""
         b = abs(self.betrag)
-        return not (_VEREINBART.search(self.name) and len(self.name.split()) > 1) and not _ueblich(self.menge * self.preis, b) and (_verschrieben(self.soll, b) or self.menge >= 3 and self.menge == self.menge.to_integral_value() and any(_nahe(b, (self.menge + k) * self.preis) for k in (1, -1)))
+        return not (_VEREINBART.search(self.name) and len(self.name.split()) > 1) and (bool(self.rabatt) or not _ueblich(self._voll, b)) and (_verschrieben(self.soll, b) or self.menge >= 3 and self.menge == self.menge.to_integral_value() and any(_nahe(b, (self.menge + k) * self.preis * (100 - self.rabatt) / 100) for k in (1, -1)))
 
 
 _EINHEITEN = (r"(?:Stk|Stck|Stück|St|Pack(?:ung(?:en)?|s)?|Pkg|Pck|Paket(?:e)?|Kartons?|Ktn|Kisten?|Dosen?|Kanister|Flaschen?|Rollen?|Sack|Säcke|Beutel|Eimer|Paletten?|Bund|Paar|Sets?|Satz|Sätze|kg|g|t|l|Liter|ml|m|m²|m2|qm|m³|m3|cbm|lfm|lfdm|cm|mm|"
@@ -402,7 +476,8 @@ class _Eintrag:
 
 
 _SUMMENWORT = re.compile(rf"(?i)(?:(?:zwischen|gesamt|end|waren|rechnungs|netto|brutto|auftrags|angebots|teil|zahl|rest|bestell)*(?:summe|betrag|wert|preis)|netto\w*|brutto\w*|total|gesamt|übertrag|uebertrag|subtotal|zu\s+(?:be)?zahlen\w*|insgesamt|zahlbar|saldo)\b(?:\s.*)?")
-_NEBENBEI = re.compile(r"(?i)^(?:davon|darin|hiervon|enthalten\w*|inkl\w*\.?|incl\w*\.?|nachrichtlich|uvp|statt|listenpreis|gegeben|zurück|bar|rückgeld|trinkgeld)\b")
+_RUNDUNG = re.compile(r"(?i)rundung\w*|\w*rundungsdifferenz|gerundet|rappenrundung")
+_NEBENBEI = re.compile(r"(?i)^(?:davon|darin|hiervon|enthalten\w*|enth\.|inkl\w*\.?|incl\w*\.?|nachrichtlich|uvp|statt|listenpreis|gegeben|zurück|bar|rückgeld|trinkgeld)\b")
 _NACH_BRUTTO = re.compile(r"(?i)\b(?:anzahlung|abschlag\w*|zahlung|bezahlt|gezahlt|a-?konto|akonto|skonto|gutschein|guthaben)\b")
 
 
@@ -421,10 +496,12 @@ def _eintrag(wort: str, betrag: Decimal, p: _Posten | None, luecke: bool = False
     w = re.sub(rf"(?i)\s*{_CUR}$", "", wort.strip(" .:;-")).strip(" .:;-")
     if m := _STEUER.fullmatch(w):
         return _Eintrag("steuer", w, betrag, satz=_zahl(m["s1"] or m["s2"]) if m["s1"] or m["s2"] else None, basis=_zahl(m["basis"]) if m["basis"] else None, darin=bool(m["darin"]))
-    if _UNKLAR.search(w) or p is None and re.search(rf"%|\b{_UST}\b", w, re.I) and not _SUMMENWORT.fullmatch(w) and not _ABZUG.search(w):  # eine Steuerzeile, die das Programm nicht lesen kann, ist kein Posten
+    if _UNKLAR.search(w) or p is None and re.search(rf"%|\b{_UST}\b", w, re.I) and not _SUMMENWORT.fullmatch(w) and not _ABZUG.search(w) and not _ZUSCHLAG.search(w):  # eine Steuerzeile, die das Programm nicht lesen kann, ist kein Posten
         return None
     if _NEBENBEI.match(w):
         return _Eintrag("nebenbei", w, betrag)
+    if _RUNDUNG.fullmatch(w) and abs(betrag) < D("0.05"):
+        return _Eintrag("rundung", w, betrag)
     if p is None and _SUMMENWORT.fullmatch(w):
         return _Eintrag("summe", w, betrag, luecke=luecke)
     if betrag < 0 or p is None and _ABZUG.search(w):
@@ -475,9 +552,23 @@ def _glatte_zeilen(text: str) -> list[str]:
     return _zusammengesetzt(aus)
 
 
+_NUR_ZAHLEN = re.compile(rf"{_Z}\s*[A-Za-zÄÖÜäöüß²³.]{{0,14}}\s*(?:x|×|\*|à|a)\s*(?:{_CUR}\s*)?{_G}(?:\s*{_CUR})?\s*=?\s*(?:{_CUR}\s*)?{_G}(?:\s*{_CUR})?", re.I)
+
+
+def _name_darueber(zeilen: list[str]) -> list[str]:
+    """Kassenbons und manche Rechnungen schreiben „Helm Gr. S“ und darunter „1 x 39,95   39,95“: Das ist eine Zeile."""
+    aus: list[str] = []
+    for z in zeilen:
+        if _NUR_ZAHLEN.fullmatch(z) and aus and not re.search(_G, aus[-1]) and re.search(r"[A-Za-zÄÖÜäöü]{3}", aus[-1]):
+            aus[-1] = f"{aus[-1].strip(' :')} {z}"
+        else:
+            aus.append(z)
+    return aus
+
+
 def _aus_zeilen(text: str) -> tuple[list[_Eintrag], bool] | None:
     """Die Beträge eines Belegs der Reihe nach, und ob jede Zeile mit einer Ziffer zwischen dem ersten und dem letzten Betrag verstanden ist. None bei einer Tabelle."""
-    zeilen = _glatte_zeilen(text)
+    zeilen = _name_darueber(_glatte_zeilen(text))
     if any(z.startswith("|") for z in zeilen) or sum(" | " in z for z in zeilen) > 1:  # ein einzelner Strich steht auch in der Fußzeile
         return None
     kopfzeile = next((z for z in zeilen if _KOPFZEILE.search(z) and not re.search(_G, z)), "")
@@ -521,11 +612,12 @@ def _aus_zeilen(text: str) -> tuple[list[_Eintrag], bool] | None:
 
 def _aus_tabelle(t: _Tabelle) -> tuple[list[_Eintrag], bool] | None:
     """Dasselbe aus einer Tabelle mit einer Betragsspalte."""
-    s_betrag = _spalte(t.kopf, _S_BETRAG)
+    r = _rollen(t)
+    s_name, s_menge, s_preis, s_einheit, s_betrag = r.name, r.menge, r.preis, r.einheit, r.betrag
     if s_betrag is None:
         return None
-    s_name, s_menge, s_preis, s_einheit = _spalte(t.kopf, _S_NAME), _spalte(t.kopf, _S_MENGE), _spalte(t.kopf, _S_PREIS), _spalte(t.kopf, _S_EINHEIT)
-    fremd = [i for i in range(len(t.kopf)) if i not in (s_betrag, s_menge, s_preis, s_einheit) and not re.fullmatch(r"(?i)\s*(?:lfd\.?\s*)?(?:nr|pos|position|zeile|art(?:ikel)?\.?-?\s*nr|datum|tag|ust|mwst|steuer\w*|st\.?-?satz)\b.*", t.kopf[i])]
+    fremd = [i for i in range(len(t.kopf)) if i not in (s_betrag, s_menge, s_preis, s_einheit) and not re.fullmatch(r"(?i)\s*(?:rabatt|rab\.?|nachlass)\b.*", t.kopf[i]) and not re.fullmatch(r"(?i)\s*(?:lfd\.?\s*)?(?:nr|pos|position|zeile|art(?:ikel)?\.?-?\s*nr|datum|tag|ust|mwst|steuer\w*|st\.?-?satz)\b.*", t.kopf[i])]
+    s_rabatt = next((i for i, h in enumerate(t.kopf) if re.fullmatch(r"(?i)(?:rabatt|rab\.?|nachlass|disc\w*\.?)(?:\s*(?:in\s*)?%)?", h.strip())), None)
     s_satz = next((i for i, h in enumerate(t.kopf) if re.fullmatch(r"(?i)(?:ust|mwst|steuer|st)\.?(?:-?\s?satz)?(?:\s*(?:in\s*)?%)?", h.strip())), None)
     verschieden = s_preis is not None and bool(re.search(r"(?i)inkl|brutto", t.kopf[s_preis])) != bool(re.search(r"(?i)inkl|brutto", t.kopf[s_betrag]))
     aus, ganz = [], True
@@ -538,14 +630,14 @@ def _aus_tabelle(t: _Tabelle) -> tuple[list[_Eintrag], bool] | None:
         roh = z[s_betrag] if breit else voll[-1]
         betrag = _betrag(roh) if roh else None
         if betrag is None:
-            ganz = ganz and not any(_zahl(c) is not None for c in voll)
+            ganz = ganz and (not any(_zahl(c) is not None for c in voll) or len(voll) == 1)  # eine einzelne Zelle ist eine Zwischenüberschrift
             continue
         p = None
         if breit and s_menge is not None and s_preis is not None and (mm := re.fullmatch(rf"({_Z})\s*([A-Za-zÄÖÜäöüß²³.]*)", z[s_menge])) and _zahl(z[s_preis]) is not None:
             menge, preis = _zahl(mm[1]), _zahl(z[s_preis])
             rest = [x for i in fremd for x in _andere_zahlen(z[i])] + [x for i in (s_menge, s_preis) for x in _andere_zahlen(re.sub(r"[^\d(]*\(", "(", t.kopf[i]) if "(" in t.kopf[i] else "")]
             if menge:
-                p = _Posten((z[s_name] if s_name is not None else "") or _name(z, s_menge) or voll[0], betrag, abs(menge), abs(preis), (z[s_einheit] if s_einheit is not None else mm[2]).strip("."), abs(menge) * _halb(z[s_preis]) + abs(preis) * _halb(mm[1]) + _halb(roh) + (D("0.5") if not _stellen(roh) and _stellen(z[s_preis]) else D(0)), tuple(rest), not verschieden, _zahl(z[s_satz].rstrip("% ")) if s_satz is not None and z[s_satz] else None)
+                p = _Posten((z[s_name] if s_name is not None else "") or _name(z, s_menge) or voll[0], betrag, abs(menge), abs(preis), (z[s_einheit] if s_einheit is not None else mm[2]).strip("."), abs(menge) * _halb(z[s_preis]) + abs(preis) * _halb(mm[1]) + _halb(roh) + (D("0.5") if not _stellen(roh) and _stellen(z[s_preis]) else D(0)), tuple(rest), not verschieden, _zahl(z[s_satz].rstrip("% ")) if s_satz is not None and z[s_satz] else None, (_zahl(z[s_rabatt].rstrip("% ")) or D(0)) if s_rabatt is not None and z[s_rabatt] else D(0))
         luecke = False
         if t.nummern and (f := t.formeln.get(f"{chr(65 + s_betrag)}{t.nummern[k]}")) and (m := re.fullmatch(r"=?\s*SUM\(([A-Z]+)(\d+):([A-Z]+)(\d+)\)\s*", f)):
             luecke = any(int(m[4]) < n < int(t.nummern[k]) for n in daten)
@@ -568,10 +660,10 @@ def _mit_summen_daneben(text: str, folge: tuple[list[_Eintrag], bool] | None) ->
 
 def _folge_des_belegs(text: str) -> tuple[list[_Eintrag], bool] | None:
     """Die Beträge des ganzen Belegs, gleich in welcher Form er vorliegt."""
-    if (aus := _aus_zeilen(text)) is not None:
-        return aus
     tabellen = _tabellen(text)
-    folge = next((f for t in tabellen if (f := _aus_tabelle(t))), None)
+    folge = next((f for t in tabellen if (f := _aus_tabelle(t)) and any(e.posten is not None for e in f[0])), None)
+    if folge is None:
+        return _aus_zeilen(text) or next((f for t in tabellen if (f := _aus_tabelle(t))), None)
     return _mit_summen_daneben(text, folge) if len(tabellen) == 1 else folge
 
 
@@ -594,10 +686,23 @@ def _spiel(n: int) -> Decimal:
     return D("0.0101") + D("0.0051") * min(n, 12)
 
 
+def _netto_je_satz(es: list[_Eintrag]) -> list[_Eintrag]:
+    """„Netto 7 %  2.480,00“, darunter „7 % MwSt.  173,60“: Das Netto je Satz ist die Grundlage der Steuerzeile daneben, keine Summe aller Posten."""
+    aus = list(es)
+    for i, e in enumerate(aus):
+        if e.art == "summe" and (m := re.search(r"(\d{1,2}(?:[.,]\d{1,2})?)\s*%", e.wort)):
+            satz = _zahl(m[1])
+            k = next((k for k in (i + 1, i + 2, i - 1) if 0 <= k < len(aus) and aus[k].art == "steuer" and aus[k].satz == satz and aus[k].basis is None), None)
+            if k is not None:
+                aus[i], aus[k] = replace(e, art="nebenbei"), replace(aus[k], basis=e.betrag)
+    return aus
+
+
 def _laufe(es: list[_Eintrag]) -> _Lauf:
     """Geht die Folge der Beträge auf? Eine Zeile, die gleich der Summe davor ist, ist eine Zwischensumme, wie immer sie heißt. Bei Zweifeln gilt die Deutung mit den wenigsten Widersprüchen."""
     beste: list[_Lauf] = []
     schritte = 0
+    es = _netto_je_satz(es)
 
     def weiter(i: int, s: Decimal, g: Decimal, t: Decimal, n: int, ng: int, fehler: tuple, rollen: tuple, genau: bool, summen: int, gesamt: bool) -> None:
         nonlocal schritte
@@ -612,6 +717,8 @@ def _laufe(es: list[_Eintrag]) -> _Lauf:
         e = es[i]
         if e.art == "nebenbei":
             return weiter(i + 1, s, g, t, n, ng, fehler, (*rollen, "nebenbei"), genau, summen, gesamt)
+        if e.art == "rundung":  # vor dem Gesamtbetrag ausgewiesen: zählt mit, ist aber kein Posten
+            return weiter(i + 1, s, g, t + e.betrag, n, ng, fehler, (*rollen, "nebenbei"), genau, summen, gesamt)
         if e.art == "steuer":
             if gesamt and not e.darin and any(x.art == "steuer" and x.betrag == e.betrag for x in es[:i]):  # die Steuer noch einmal in einer Übersicht
                 return weiter(i + 1, s, g, t, n, ng, fehler, (*rollen, "nebenbei"), genau, summen, gesamt)
@@ -624,6 +731,8 @@ def _laufe(es: list[_Eintrag]) -> _Lauf:
             if abs(soll - e.betrag) <= _spiel(n):
                 return weiter(i + 1, s, g, neu_t, n, ng, fehler, (*rollen, "steuer"), genau and abs(soll - e.betrag) <= D("0.001"), summen + 1, gesamt)
             return weiter(i + 1, s, g, neu_t, n, ng, (*fehler, _Fehler(i, "steuer", soll)), (*rollen, "steuer"), genau, summen, gesamt)
+        if e.art == "summe" and (darin := next((x.betrag for x in reversed(es[:i]) if x.art == "steuer" and x.darin), None)) is not None and _NETTO.fullmatch(e.wort) and abs(s - darin - e.betrag) <= D("0.0101"):  # Bruttopreise: „Netto“ unter der enthaltenen Steuer
+            return weiter(i + 1, s, g, t, n, ng, fehler, (*rollen, "nebenbei"), genau, summen, gesamt)
         moeglich = [("gesamt" if t else "summe", s + t)] + ([("zwischen", g)] if not t and ng and g != s else [])
         for rolle, soll in moeglich:
             if e.art == "summe" and (n or s) or e.art == "posten" and e.posten is None and n > 1:
@@ -645,6 +754,7 @@ def _laufe(es: list[_Eintrag]) -> _Lauf:
 def _beste_folge(es: list[_Eintrag]) -> tuple[list[_Eintrag], _Lauf]:
     """Vor dem ersten Posten steht oft noch eine Zeile, die auf eine Zahl endet („Rechnung Nr. 2026.15“, „Stammkapital 25.000,00“). Weggelassen werden vorn solche Zeilen, bis der Beleg aufgeht; „Standmiete 1.000,00“ nicht, das
     kann ein Posten sein, der in der Summe fehlt."""
+    es = _netto_je_satz(es)
     voll = _laufe(es)
     if not voll.fehler:
         return es, voll
@@ -666,6 +776,8 @@ def _ausgelassen(es: list[_Eintrag], bis: int, ziel: Decimal) -> list[str] | Non
     for w, a in einzeln:
         if abs(s - a - ziel) <= spiel or abs(a - ziel) <= spiel:
             return [w] if abs(s - a - ziel) <= spiel else []
+    if _verschrieben(s, ziel):  # zwei Zeilen, die zusammen gerade den Zahlendreher ergeben, sind Zufall
+        return None
     for (v, a), (w, b) in combinations(einzeln, 2):
         if abs(s - a - b - ziel) <= spiel or abs(a + b - ziel) <= spiel:
             return [v, w] if abs(s - a - b - ziel) <= spiel else []
@@ -804,12 +916,12 @@ def _pruefe_beleg(name: str, es: list[_Eintrag], ganz: bool, stil: _Stil, freite
                 neu = _neu_gerechnet(es, lauf, {i: p.soll.copy_sign(p.betrag) for i, p in falsch})
                 folge = _folgetext(es, neu, stil, "Falls nicht, wäre")
                 richtig = next((x for i, x in reversed(neu or []) if lauf.rollen[i] in ("gesamt", "summe")), None)
-            return (melde_auffaellig([f"Position „{p.name}“: {z(p.menge)} × {g(p.preis)} = {g(p.soll)}, angegeben sind {g(abs(p.betrag))} ({g(abs(abs(p.betrag) - p.soll))} {'mehr' if abs(p.betrag) > p.soll else 'weniger'})" for p, _ in offen], [Punkt(p.name, (p.soll, abs(p.betrag)), p.soll, abs(p.betrag)) for p, _ in offen], next((x for _, x in offen if x), ""), folge) if offen else [],
+            return (melde_auffaellig([f"Position „{p.name}“: {p.rechnung(stil)}, angegeben sind {g(abs(p.betrag))} ({g(abs(abs(p.betrag) - p.soll))} {'mehr' if abs(p.betrag) > p.soll else 'weniger'})" for p, _ in offen], [Punkt(p.name, (p.soll, abs(p.betrag)), p.soll, abs(p.betrag)) for p, _ in offen], next((x for _, x in offen if x), ""), folge) if offen else [],
                     richtig)
     if falsch:
         if not ganz or len(falsch) > max(1, len(genau)) or not lauf.summen and len(lauf.fehler) != 1:
             return [], None
-        mangel = [f"Position „{p.name}“: {z(p.menge)} × {g(p.preis)} = {g(p.soll)}, angegeben sind {g(abs(p.betrag))} ({g(abs(abs(p.betrag) - p.soll))} zu {'viel' if abs(p.betrag) > p.soll else 'wenig'})" for _, p in falsch]
+        mangel = [f"Position „{p.name}“: {p.rechnung(stil)}, angegeben sind {g(abs(p.betrag))} ({g(abs(abs(p.betrag) - p.soll))} zu {'viel' if abs(p.betrag) > p.soll else 'wenig'})" for _, p in falsch]
         punkte = [Punkt(p.name, (p.soll, abs(p.betrag)), p.soll, abs(p.betrag)) for _, p in falsch]
         ersatz = {i: p.soll.copy_sign(p.betrag) for i, p in falsch}
         if lauf.fehler:  # vielleicht ist nur die Zeile verschrieben, und die Summe rechnet schon richtig
@@ -821,21 +933,23 @@ def _pruefe_beleg(name: str, es: list[_Eintrag], ganz: bool, stil: _Stil, freite
     if not lauf.fehler:
         if not ganz or not lauf.genau or len(genau) != len(posten) or any(r == "steuer?" for r in lauf.rollen) or any(e.art == "nebenbei" and re.search(r"\d\s*%", e.wort) for e in es):
             return [], zahlbar if ganz else None
-        for i, e in enumerate(es):  # „Rabatt 10 %   -329,60“ unter 3.926,00
-            if e.art == "abzug" and e.posten is None and i and (m := re.fullmatch(r"[^\d%]*(\d{1,2}(?:[.,]\d{1,2})?)\s*%[^\d%]*", e.wort)):
-                davor = es[i - 1].betrag if es[i - 1].art == "summe" else sum((x.betrag for x in es[:i] if x.art in ("posten", "abzug")), D(0))
-                soll, ist = _cent(davor * _zahl(m[1]) / 100), abs(e.betrag)
-                if abs(soll - ist) <= D("0.0151"):
+        for i, e in enumerate(es):  # „Rabatt 10 %   -329,60“ unter 3.926,00, „Nachtzuschlag 25 %   74,48“ unter 212,80
+            if (e.art == "abzug" or e.art == "posten" and _ZUSCHLAG.search(e.wort)) and e.posten is None and i and len(prozente := re.findall(r"(\d{1,2}(?:[.,]\d{1,2})?)\s*%", e.wort)) == 1:
+                p, davor = _zahl(prozente[0]), es[i - 1].betrag if es[i - 1].art == "summe" else sum((x.betrag for x in es[:i] if x.art in ("posten", "abzug")), D(0))
+                soll, ist = _cent(davor * p / 100), abs(e.betrag)
+                if not p or abs(soll - ist) <= D("0.0151") or e.art == "posten" and soll == 0:
                     continue
-                if _teilsumme(es, i, ist * 100 / _zahl(m[1]), D("0.5")):
+                anderer = (ist * 100 / davor).quantize(D("0.1"), ROUND_HALF_UP) if davor else D(0)
+                if _teilsumme(es, i, ist * 100 / p, D("0.5")):  # gilt nur für einen Teil der Posten
                     return [], zahlbar
-                text, punkt = f"{e.wort.strip()} von {g(davor)} sind {g(soll)}, angegeben sind {g(ist)} (Unterschied {g(abs(soll - ist))})", Punkt("", (soll, ist), soll, ist, ("", e.wort))
-                satz = _dazu(freitext, "", ist)
-                neu = _neu_gerechnet(es, replace(lauf, rollen=lauf.rollen), {i: -soll})
-                return (melde([text], [punkt], _folgetext(es, [x for x in neu or [] if x[0] != i], stil, "Mit dem richtigen Abzug wäre")), None) if _verschrieben(soll, ist) and not satz else (melde_auffaellig([text], [punkt], satz), zahlbar)
+                text = f"{e.wort.strip()} von {g(davor)} sind {g(soll)}, angegeben sind {g(ist)} (Unterschied {g(abs(soll - ist))})" + (f"; das wären {z(anderer)} %" if anderer and abs(_cent(davor * anderer / 100) - ist) <= D("0.0101") else "")
+                punkt, satz = Punkt("", (soll, ist), soll, ist, ("", e.wort)), _dazu(freitext, "", ist)
+                folge = _folgetext(es, [x for x in _neu_gerechnet(es, lauf, {i: soll.copy_sign(e.betrag)}) or [] if x[0] != i], stil, "Mit dem richtigen Betrag wäre")
+                return (melde([text], [punkt], folge), None) if (_verschrieben(soll, ist) or "das wären" in text) and not satz else (melde_auffaellig([text], [punkt], satz, "" if satz else folge), zahlbar)
         steuern = [e for e in es if e.art == "steuer" and not e.darin]
         if len(steuern) > 1 and all(e.basis is not None for e in steuern):  # zwei Sätze, jeder mit seiner Grundlage: Zusammen müssen sie das Netto ergeben
             netto = next((e.betrag for e in reversed(es[: es.index(steuern[0])]) if e.art == "summe"), None)
+            netto = sum((e.betrag for e in es if e.art in ("posten", "abzug")), D(0)) if netto is None else netto
             if netto is None or abs(sum((e.basis for e in steuern), D(0)) - netto) > D("0.0101"):
                 return [], zahlbar
             steuern = []
@@ -906,14 +1020,15 @@ def _skonto(name: str, text: str, gedruckt: Decimal | None, richtig: Decimal | N
     zeilen = _glatte_zeilen(text)
     klauseln = [k for z in zeilen for k in re.split(r"[;]|,(?!\d)|\.(?=\s|$)|\boder\b", z) if "skonto" in k.lower()]
     treffer = [(m, _TAGE.findall(k), k) for k in klauseln for m in _SKONTO.finditer(k)]
-    if gedruckt is None or len(treffer) != 1 or len(treffer[0][1]) != 1 or re.search(r"(?i)skonto\w*\s+(?:auf|vom)\s+(?:den\s+)?(?:netto|waren|material)", text) or any(_NACH_BRUTTO.search(z) and re.search(_G, z) for z in zeilen):
+    tag = re.findall(r"\b(\d{1,2})\.\s?(\d{1,2})\.(\d{4})\b", treffer[0][2]) if len(treffer) == 1 else []
+    if gedruckt is None or len(treffer) != 1 or (len(treffer[0][1]) != 1 if not tag else len(tag) != 1 or bool(treffer[0][1])) or re.search(r"(?i)skonto\w*\s+(?:auf|vom)\s+(?:den\s+)?(?:netto|waren|material)", text) or any(_NACH_BRUTTO.search(z) and re.search(_G, z) for z in zeilen):
         return []
     if any(not _SKONTO_WORT.fullmatch(w) for w in re.findall(r"[A-Za-zÄÖÜäöüß]+", treffer[0][2])):  # „auf die Ziegel 3 % Skonto“: gilt nicht für den ganzen Betrag
         return []
-    satz, tage, klausel = _zahl(treffer[0][0][1] or treffer[0][0][2]), int(treffer[0][1][0]), treffer[0][2]
+    satz, tage, klausel = _zahl(treffer[0][0][1] or treffer[0][0][2]), int(treffer[0][1][0]) if treffer[0][1] else 0, treffer[0][2]
     daten = {tuple(int(x) for x in m.groups() if x) for m in _BELEGDATUM.finditer(text)}
-    bis = ""
-    if len(daten) == 1 and not re.search(r"(?i)erhalt|zugang|eingang|liefer|abnahme|zustellung", klausel) and not re.search(r"\d{1,2}\.\d{1,2}\.", klausel):
+    bis = f" bei Zahlung bis {int(tag[0][0]):02d}.{int(tag[0][1]):02d}.{tag[0][2]}" if tag else ""
+    if not tag and len(daten) == 1 and not re.search(r"(?i)erhalt|zugang|eingang|liefer|abnahme|zustellung", klausel) and not re.search(r"\d{1,2}\.\d{1,2}\.", klausel):
         t, mo, j = daten.pop()
         try:
             ende = dt.date(j, mo, t) + dt.timedelta(days=tage)
@@ -931,11 +1046,6 @@ def _beleg(name: str, text: str, es: list[_Eintrag], ganz: bool, stil: _Stil) ->
     aus, richtig = _pruefe_beleg(name, es, ganz, stil, _freitext(text))
     letzte = max((i for i, e in enumerate(es) if e.art == "summe"), default=-1)
     gedruckt = es[letzte].betrag if letzte >= 0 and richtig is not None and not any(e.art == "steuer" and not e.darin for e in es[letzte + 1:]) else None  # nie vom Netto, wenn darunter noch die Steuer steht
-    summen = [e.betrag for e in es if e.art == "summe"]
-    steuer = next((i for i, e in enumerate(es) if e.art == "steuer" and not e.darin), None)
-    netto = next((e.betrag for e in reversed(es[:steuer]) if e.art == "summe"), None) if steuer is not None else None
-    if summen and netto is not None and summen[-1] != netto:
-        aus = [replace(b, netto=netto, gesamt=summen[-1]) for b in aus]
     return aus + _skonto(name, text, gedruckt, richtig, stil)
 
 
@@ -960,7 +1070,7 @@ class _Zelle:
 
 def _zelle(c: str) -> _Zelle:
     m = _UHR.fullmatch(c) if ":" in c else None
-    return _Zelle(c, _zahl(c) if c else None, D(int(m[1]) * 60 + int(m[2])) if m else None, _halb(c) if c else D(0))
+    return _Zelle(c, _wert(c) if c and m is None else None, D(int(m[1]) * 60 + int(m[2])) if m else None, _halb(c) if c else D(0))
 
 
 _KENNUNG = re.compile(r"(?i)(?:lfd\.?\s*)?(?:nr|pos|zeile|jahr|plz|id|konto|tel|durchwahl|postleitzahl|\w*nummer|\w*nr|woche|kw|monat)\b.*")
@@ -970,6 +1080,11 @@ def _werte(t: _Tabelle) -> tuple[list[list[str]], dict[int, str], list[list[_Zel
     """Die Datenzeilen ohne Summen, je Spalte ihre Art (zahl oder zeit) und die gelesenen Zellen."""
     breite = len(t.kopf)
     daten = [z for z in t.zeilen if len(z) == breite and not any(_SUMME.fullmatch(c) for c in z[:3] if c) and sum(bool(c) for c in z) >= min(3, breite)]
+    if len(daten) >= 4:  # „Woche | 2673,00 | 3980,30 | …“: Eine letzte Zeile, die in zwei Spalten die Summe der übrigen ist, ist selbst eine Summe
+        oben, unten = daten[:-1], daten[-1]
+        treffer = sum(1 for i in range(breite) if (x := _wert(unten[i])) is not None and x and None not in (ws := [_wert(z[i]) if z[i] else D(0) for z in oben]) and len([w for w in ws if w]) > 1 and sum(ws, D(0)) == x)
+        if treffer >= 2:
+            daten = oben
     zellen, arten = [[_zelle(c) for c in z] for z in daten], {}
     for i in range(breite):
         voll = [z[i] for z in zellen if z[i].text]
@@ -1028,9 +1143,11 @@ def _beziehungen(t: _Tabelle) -> tuple[list[tuple[_Beziehung, list[int], list[in
     if not 2 <= len(daten) <= 200:
         return [], daten, zellen, arten
     zahlen, zeiten = [i for i, a in arten.items() if a == "zahl"][:14], [i for i, a in arten.items() if a == "zeit"]
-    aus = []
+    aus, r = [], _rollen(t)
+    posten = _Beziehung("produkt", r.menge, r.preis, r.betrag) if None not in (r.menge, r.preis, r.betrag) else None
     for c in zahlen:
-        moeglich = [_Beziehung(art, a, b, c) for a, b in combinations([i for i in zahlen if i < c], 2) for art in ("produkt", "differenz", "rest", "summe")]
+        moeglich = [posten] if posten is not None and posten.c == c and not (posten.a < c and posten.b < c) else []
+        moeglich += [_Beziehung(art, a, b, c) for a, b in combinations([i for i in zahlen if i < c], 2) for art in ("produkt", "differenz", "rest", "summe")]
         if len(zeiten) == 2 and max(zeiten) < c and re.search(r"(?i)stunde|std|dauer|zeit|\bh\b", t.kopf[c]):
             moeglich += [_Beziehung("zeit", *zeiten, c, p) for p in [None, *(i for i in zahlen if i < c and re.search(r"(?i)pause", t.kopf[i]))]]
         treffer = []
@@ -1043,7 +1160,7 @@ def _beziehungen(t: _Tabelle) -> tuple[list[tuple[_Beziehung, list[int], list[in
                 if len(nicht) > max(1, len(daten) // 5):
                     break
             echt = [i for i in passt if not _nichtssagend(bz, zellen[i])]
-            if len(echt) >= (2 if _erwartet(bz, t.kopf) else 3) and len(nicht) <= max(1, len(daten) // 5):
+            if len(echt) >= (2 if _erwartet(bz, t.kopf) or posten is not None and bz.art == "produkt" and {bz.a, bz.b, bz.c} == {posten.a, posten.b, posten.c} else 3) and len(nicht) <= max(1, len(daten) // 5):
                 treffer.append((len(passt), bz, passt, nicht))
         if not treffer and 3 <= sum(i < c for i in zahlen) <= 7:  # Anfangsbestand plus Zugang minus Abgang
             for a, b, d in combinations([i for i in zahlen if i < c], 3):
@@ -1063,7 +1180,7 @@ def _beziehungen(t: _Tabelle) -> tuple[list[tuple[_Beziehung, list[int], list[in
 _SONDERZEILE = re.compile(r"(?i)privat|krank|urlaub|feiertag|ferien|\bfrei\b|wechsel|storn|korrektur|korrigiert|eingang|zugang|verschnitt|gutschrift|\brück|retour|umbuchung|ausgleich|übertrag|sonder|\bneu\w*\b|ersatz|schätz|pauschal")
 
 
-def _hat_grund(i: int, bz: _Beziehung, passt: list[int], zellen: list[list[_Zelle]], soll: Decimal) -> bool:
+def _hat_grund(i: int, bz: _Beziehung, passt: list[int], zellen: list[list[_Zelle]], soll: Decimal, nur_klare: bool = False) -> bool:
     """Unterscheidet sich diese Zeile noch anders von denen, in denen es aufgeht? Dann hat die Abweichung vielleicht ihren Grund: ein Vermerk, eine andere Art von Fahrt, ein Zugang, den die übrigen Zeilen nicht haben."""
     z, ist, dabei = zellen[i], zellen[i][bz.c].zahl, {bz.a, bz.b, bz.c, bz.pause}
     if ist == 0 or any(_SONDERZEILE.search(c.text) or _ABZUG.search(c.text) or c.zahl is None and abs(ist - soll) in _andere_zahlen(re.sub(r"\S*[A-Za-zÄÖÜäöüß][-/.]?\d\S*|\d+[-/.]\d\S*", " ", c.text)) for k, c in enumerate(z) if k not in dabei):
@@ -1076,7 +1193,7 @@ def _hat_grund(i: int, bz: _Beziehung, passt: list[int], zellen: list[list[_Zell
         if c.zahl is not None:
             if c.zahl and (abs(abs(ist - soll) - abs(c.zahl)) <= D("0.0101") or all(zellen[j][k].zahl in (0, None) for j in passt) or c.text not in andere and verschieden * 2 <= len(andere)):
                 return True
-        elif c.text not in andere and (verschieden * 2 <= len(andere) or sum(bool(x) for x in andere) * 2 <= len(andere)):
+        elif not nur_klare and c.text not in andere and (verschieden * 2 <= len(andere) or sum(bool(x) for x in andere) * 2 <= len(andere)):
             return True
     return False
 
@@ -1092,13 +1209,13 @@ def _folgen(t: _Tabelle, spalte: int, alt_neu: list[tuple[Decimal, Decimal]], da
     aus = []
     for z in t.zeilen:
         voll = [c for c in z if c]
-        if len(z) == len(t.kopf) and z in daten or len(voll) < 2:
+        if len(z) == len(t.kopf) and any(z is d for d in daten) or len(voll) < 2:
             continue
         x = _zahl(z[spalte] if len(z) == len(t.kopf) and not (len(voll) == 2 and _zahl(z[spalte]) is None) else voll[-1])  # „Summe Stunden“ steht manchmal selbst in der Spalte und der Wert daneben
         if x is None:
             continue
         wort = voll[0].strip(" .:;-")
-        if _SUMME.fullmatch(wort) and not werte and abs(x - gesamt) <= D("0.011"):
+        if (_SUMME.fullmatch(wort) or x == gesamt) and not werte and abs(x - gesamt) <= D("0.011"):
             werte.append((wort, x, x + unterschied))
             aus.append(werte[-1])
             continue
@@ -1137,7 +1254,7 @@ def _pruefe_tabelle(name: str, t: _Tabelle, stil: _Stil, freitext: list[str]) ->
                 aus.append(Befund(f"Nachgerechnet in {ort}, stimmt in allen {len(daten)} Zeilen: {t.kopf[bz.c]} = {rechnung}.", True, "tabelle", gleich=gleich))
             continue
         berichtigt.add(bz.c)
-        if any(_hat_grund(i, bz, passt, zellen, _ergebnis(bz, zellen[i], t.kopf)[0]) for i in nicht):
+        if any(_hat_grund(i, bz, passt, zellen, x, nur_klare=x > 0 and _verschrieben(x.quantize(D("0.01")), zellen[i][bz.c].zahl)) for i in nicht for x in [_ergebnis(bz, zellen[i], t.kopf)[0]]):
             continue
         teile, alt_neu, punkte, satz, schwer = [], [], [], "", True
         for i in nicht:
@@ -1164,12 +1281,14 @@ def _pruefe_tabelle(name: str, t: _Tabelle, stil: _Stil, freitext: list[str]) ->
             zeige = stil.geld if any(_stellen(z[bz.c]) == 2 for z in daten) and not re.search(r"(?i)stunde|std|km", t.kopf[bz.c]) else stil.zahl
             text += f" Alle Zeilen zusammen ergeben dann {zeige(neu)} statt {zeige(alt)}."
         aus.append(Befund(text, False, "tabelle", tuple(punkte), gleich=gleich))
+    if not any(b.punkte for b in aus):
+        aus += (_laufend(ort, t, stil) if not any(bz.art == "differenz" for bz, _, _ in bezuege) else []) or _fester_satz(ort, t, daten, zellen, arten, {bz.c for bz, _, _ in bezuege}, stil, freitext)
     if not berichtigt:
         aus += _unter_der_tabelle(ort, t, daten, arten, stil, freitext)
     return aus + [b for i, a in arten.items() if a == "zahl" and i not in berichtigt and (b := _spaltensumme(ort, t, i, stil, freitext)) is not None]
 
 
-_SATZ_JE = re.compile(rf"(?i)({_Z})\s*(?:€|eur|euro|chf|fr\.?|ct|cent)?\s*(?:/|je|pro|x|×|\*)\s*(?:km|kilometer|std|stunde|h|m³|kwh|stück|stk|seite|person|tag|nacht|einheit|kopie)", re.I)
+_SATZ_JE = re.compile(rf"(?i)({_Z})\s*(?:€|eur|euro|chf|fr\.?|ct|cent)?\s*(?:/|je|pro|x|×|\*)\s*(?:[a-zäöüß]+[enr]\s+)?(?:km|kilometer|std|stunde|h|m³|kwh|stück|stk|seite|person|tag|nacht|einheit|kopie)", re.I)
 
 
 def _unter_der_tabelle(ort: str, t: _Tabelle, daten: list[list[str]], arten: dict[int, str], stil: _Stil, freitext: list[str]) -> list[Befund]:
@@ -1207,6 +1326,62 @@ def _unter_der_tabelle(ort: str, t: _Tabelle, daten: list[list[str]], arten: dic
     return aus
 
 
+def _laufend(ort: str, t: _Tabelle, stil: _Stil) -> list[Befund]:
+    """Ein Kassenbuch oder Konto: Jeder Bestand ist der vorige plus Einnahme minus Ausgabe. Steht das in den meisten Zeilen so, fällt die Zeile auf, die eine Buchung auslässt oder falsch rechnet."""
+    breite = len(t.kopf)
+    zeilen = [z for z in t.zeilen if len(z) == breite and any(z)]
+    if not 4 <= len(zeilen) <= 200:
+        return []
+    werte = [[_wert(c) for c in z] for z in zeilen]
+    leer = lambda i, k: D(0) if not zeilen[i][k].strip("-– ") else werte[i][k]  # noqa: E731
+    zahlig = [k for k in range(breite) if sum(r[k] is not None for r in werte) >= 2 and not _KENNUNG.fullmatch(t.kopf[k])]
+    for c in reversed(zahlig):
+        reihe = [i for i, r in enumerate(werte) if r[c] is not None]
+        if len(reihe) < 4:
+            continue
+        links = [k for k in zahlig if k != c]
+        for plus, minus in [*((a, b) for a in links for b in links if a != b), *((a, None) for a in links)]:
+            schritte = [(i, j, werte[i][c], leer(j, plus), D(0) if minus is None else leer(j, minus)) for i, j in zip(reihe, reihe[1:])]
+            schritte = [x for x in schritte if None not in x[3:] and (x[3] or x[4])]
+            nicht = [x for x in schritte if x[2] + x[3] - x[4] != werte[x[1]][c]]
+            beide = minus is None or any(x[3] for x in schritte if x not in nicht) and any(x[4] for x in schritte if x not in nicht)
+            if len(schritte) - len(nicht) < 3 or len(nicht) > max(1, len(schritte) // 5) or not beide:
+                continue
+            wort = f"{t.kopf[c]} der Zeile davor plus {t.kopf[plus]}" + (f" minus {t.kopf[minus]}" if minus is not None else "")
+            if not nicht:
+                return [Befund(f"Nachgerechnet in {ort}, stimmt in allen {len(schritte)} Zeilen: {t.kopf[c]} = {wort}.", True, "tabelle")]
+            i, j, vorher, zu, ab = nicht[0]
+            soll, ist = vorher + zu - ab, werte[j][c]
+            zeile, nr = _name(zeilen[j]), t.nummern[t.zeilen.index(zeilen[j])] if t.nummern else ""
+            bewegung = " plus ".join(stil.geld(x) for x in (zu,) if x) + (f" minus {stil.geld(ab)}" if ab else "")
+            grund = "; die Buchung ist nicht eingerechnet" if ist == vorher else ""
+            letzter = werte[reihe[-1]][c]
+            folge = f" Alle Bestände danach sind um {stil.geld(abs(ist - soll))} zu {'hoch' if ist > soll else 'niedrig'}, der letzte wäre {stil.geld(letzter - (ist - soll))} statt {stil.geld(letzter)}." if reihe[-1] != j else ""
+            schwer = bool(grund) or _verschrieben(soll, ist)
+            text = f"{'Zeile ' + nr + ' ' if nr else ''}({zeile}): {stil.geld(vorher)} {bewegung if bewegung.startswith(' minus') else 'plus ' + bewegung} = {stil.geld(soll)}, als {t.kopf[c]} eingetragen sind {stil.geld(ist)}{grund}".replace("  ", " ")
+            return [Befund(f"{'Nachgerechnet' if schwer else 'Fällt auf'} in {ort}{', passt nicht' if schwer else ''}: {text}.{folge}", not schwer, "tabelle", (Punkt(zeile, (soll, ist), soll, ist),), auffaellig=not schwer)]
+    return []
+
+
+def _fester_satz(ort: str, t: _Tabelle, daten: list[list[str]], zellen: list[list[_Zelle]], arten: dict[int, str], vergeben: set[int], stil: _Stil, freitext: list[str]) -> list[Befund]:
+    """„Kilometersatz 0,30 € je Kilometer“ steht im Text, die Tabelle hat nur Kilometer und Betrag: In jeder Zeile muss der Betrag dieser Satz mal die Menge sein."""
+    genannt = {x for z in [*freitext, *t.kopf] for m in _SATZ_JE.finditer(z) if (x := _zahl(m[1]))}
+    zahlen = [i for i in range(len(t.kopf)) if arten.get(i) != "zeit" and sum(z[i].zahl is not None for z in zellen) >= 2]
+    for satz in genannt:
+        for a, c in ((a, c) for c in zahlen for a in zahlen if a < c and c not in vergeben):
+            paare = [(i, _cent(z[a].zahl * satz), z[c].zahl) for i, z in enumerate(zellen) if z[a].zahl and z[c].zahl is not None]
+            nicht = [x for x in paare if abs(x[1] - x[2]) > D("0.0101")]
+            if len(paare) - len(nicht) < 2 or len(nicht) > max(1, len(paare) // 4):
+                continue
+            if not nicht:
+                return [Befund(f"Nachgerechnet in {ort}, stimmt in allen {len(paare)} Zeilen: {t.kopf[c]} = {t.kopf[a]} × {stil.geld(satz)}.", True, "tabelle")]
+            i, soll, ist = nicht[0]
+            schwer = len(nicht) == 1 and _verschrieben(soll, ist)
+            return [Befund(f"{'Nachgerechnet' if schwer else 'Fällt auf'} in {ort}{', passt nicht' if schwer else ''}: ({_name(daten[i], a)}): {t.kopf[a]} {zellen[i][a].text} × {stil.geld(satz)} = {stil.geld(soll)}, eingetragen sind {stil.geld(ist)} (Unterschied {stil.geld(abs(soll - ist))}).", not schwer, "tabelle",
+                           (Punkt(_name(daten[i], a), (soll, ist), soll, ist),), auffaellig=not schwer)]
+    return []
+
+
 def _luecken(ort: str, t: _Tabelle, bz: _Beziehung, daten: list[list[str]], zellen: list[list[_Zelle]], nr, stil: _Stil) -> Befund | None:
     """Ein Fahrtenbuch oder eine Ablesung desselben Zählers: Der neue Stand einer Zeile ist der alte der nächsten. Gilt das für die meisten Zeilen, ist eine Lücke oder ein Rückschritt dazwischen auffällig."""
     paare = [(i, zellen[i][bz.b].zahl, zellen[i + 1][bz.a].zahl) for i in range(len(zellen) - 1)]
@@ -1242,7 +1417,7 @@ def _spaltensumme(ort: str, t: _Tabelle, i: int, stil: _Stil, freitext: list[str
     if ist in (1, 100) or len(werte) > 60 or (abs(ist) < max(abs(w) for w in werte) or abs(ist - soll) * 2 > abs(soll)) and not (zeige is stil.geld and _verschrieben(soll, ist)):  # ein Durchschnitt, ein Höchstwert, gerundete Anteile
         return None
     ganze, satz = zeige is not stil.geld and all(w == w.to_integral_value() for w in werte), _dazu(freitext, "", soll, ist, abs(soll - ist))
-    ohne = next(([k] for k, a in enumerate(werte) if abs(soll - a - ist) <= spiel), None) or next(([k, m] for (k, a), (m, b) in combinations(enumerate(werte), 2) if abs(soll - a - b - ist) <= spiel), None)
+    ohne = next(([k] for k, a in enumerate(werte) if abs(soll - a - ist) <= spiel), None) or (None if _verschrieben(soll, ist) else next(([k, m] for (k, a), (m, b) in combinations(enumerate(werte), 2) if abs(soll - a - b - ist) <= spiel), None))
     text = f"Die {len(werte)} Werte der Spalte {t.kopf[i]} ergeben zusammen {zeige(soll)}, als {voll[0]} eingetragen sind {zeige(ist)} (Unterschied {zeige(abs(soll - ist))})"
     punkt = (Punkt("", (soll, ist), soll, ist),)
     if ohne or satz or not _verschrieben(soll, ist):
@@ -1305,14 +1480,63 @@ def _pruefe_lieferung(name: str, text: str, tabellen: list[_Tabelle], stil: _Sti
     if len(paare) < 2:
         return []
     fehlt = [(n, b, g) for n, b, g in paare if g != b]
+    gesagt = [v for n, b, g in fehlt for v in [_vermerk_zur_menge(n, abs(b - g), _vermerke(text, [_Posten(n)]))] if v]
     if not fehlt:
         return [Befund(f"Mengen in „{name}“: bei allen {len(paare)} Artikeln ist so viel geliefert wie bestellt.", True, "mengen", gleich=tuple(Punkt(n, (b,), b, g, ("bestellt", "geliefert")) for n, b, g in paare))]
     z = stil.zahl
-    return [Befund(f"Mengen in „{name}“, Abweichungen: " + "; ".join(f"{n}: bestellt {z(b)}, geliefert {z(g)}, {'es fehlen ' + z(b - g) if b > g else z(g - b) + ' mehr'}" for n, b, g in fehlt) + ".", False, "mengen", tuple(Punkt(n, (abs(b - g), b, g), b, g, ("bestellt", "geliefert")) for n, b, g in fehlt), gleich=tuple(Punkt(n, (b,), b, g, ("bestellt", "geliefert")) for n, b, g in paare if b == g))]
+    return [Befund(f"Mengen in „{name}“, Abweichungen: " + "; ".join(f"{n}: bestellt {z(b)}, geliefert {z(g)}, {'es fehlen ' + z(b - g) if b > g else z(g - b) + ' mehr'}" for n, b, g in fehlt) + "." + (f" Der Lieferschein sagt dazu: „{gesagt[0]}“" if gesagt else ""), len(gesagt) == len(fehlt), "mengen", tuple(Punkt(n, (abs(b - g), b, g), b, g, ("bestellt", "geliefert")) for n, b, g in fehlt), auffaellig=len(gesagt) == len(fehlt), gleich=tuple(Punkt(n, (b,), b, g, ("bestellt", "geliefert")) for n, b, g in paare if b == g))]
 
 
-def pruefe(name: str, text: str) -> list[Befund]:
-    """Alles, was sich an einem Beleg oder einer Tabelle nachrechnen lässt. Ein Lesefehler führt zu keinem Befund, nie zu einem falschen."""
+def _steuersatz(name: str, text: str, stil: _Stil) -> list[Befund]:
+    """Ein Steuersatz, den es im Land des Belegs nicht (mehr) gibt: 7,7 % auf einer Schweizer Rechnung von 2026."""
+    from . import angaben as A
+
+    folge = _folge_des_belegs(text)
+    saetze = {e.satz for e in folge[0] if e.art == "steuer" and e.satz} if folge else set()
+    jahre = {int(j) for j in re.findall(r"\b\d{1,2}\.\s?(?:\d{1,2}\.|[A-Za-zä]+)\s?(20\d\d)\b", text)}
+    if not saetze or not jahre or min(jahre) < 2024 or not re.search(_CUR, text, re.I):  # ohne Währung ist das Land offen
+        return []
+    laender = ["CH"] if stil.schweiz else ["DE", "AT"]
+    gueltig = {_zahl(str(x).replace(".", ",")) for land in laender for x in (A.UMSATZSTEUER[land][1], *A.UMSATZSTEUER[land][2])}
+    falsch = sorted(saetze - gueltig)
+    if not falsch or None in gueltig:
+        return []
+    heute, folge_text = "; ".join(A.umsatzsteuer(land) for land in laender), ""
+    es, lauf = _beste_folge(folge[0])
+    stellen = [i for i, e in enumerate(es) if e.art == "steuer" and e.satz == falsch[0] and not e.darin]
+    neu = min(gueltig, key=lambda x: abs(x - falsch[0]))
+    if len(falsch) == 1 and len(stellen) == 1 and not lauf.fehler and lauf.rollen[stellen[0]] == "steuer":
+        e = es[stellen[0]]
+        steuer = _cent((e.basis if e.basis is not None else e.betrag * 100 / e.satz).quantize(D("0.01")) * neu / 100) if e.basis is not None else _cent(sum((x.betrag for x in es[: stellen[0]] if x.art in ("posten", "abzug")), D(0)) * neu / 100)
+        weiter = [x for x in _neu_gerechnet(es, lauf, {stellen[0]: steuer}) or [] if x[0] != stellen[0]]
+        folge_text = f" Mit {stil.zahl(neu)} % wären es {stil.geld(steuer)} statt {stil.geld(e.betrag)}." + _folgetext(es, weiter, stil, "Dann wäre")
+    return [Befund(f"Fällt auf in „{name}“: {' und '.join(stil.zahl(x) for x in falsch)} % Umsatzsteuer gibt es dort nicht (mehr). {heute}.{folge_text}", True, "beleg", (Punkt("", (falsch[0],)),), auffaellig=True)]
+
+
+_MONATE = ("januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember")
+_TAG_MIT_DATUM = re.compile(r"(?i)\b(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag|(?:mo|di|mi|do|fr|sa|so)(?=\.?\s*[,|]))\.?\s*[,|]?\s*(?:den\s+|dem\s+)?(\d{1,2})\.\s?(?:(\d{1,2})\.|(jänner|" + "|".join(_MONATE) + r"))\s?(\d{4})\b")
+
+
+def _wochentage(name: str, text: str) -> list[Befund]:
+    """„Montag, 15.12.2026“ gibt es nicht: Der Tag oder das Datum ist falsch, und wer danach geht, kommt vielleicht am falschen Tag."""
+    funde = []
+    for m in _TAG_MIT_DATUM.finditer(B.einheitlich(text)):
+        try:
+            tag = dt.date(int(m[5]), int(m[3]) if m[3] else 1 if m[4].lower() == "jänner" else _MONATE.index(m[4].lower()) + 1, int(m[2]))
+        except ValueError:
+            continue
+        genannt = "samstag" if m[1].lower() == "sonnabend" else m[1].lower()
+        richtig = T.WEEKDAYS[tag.weekday()]
+        if not richtig.lower().startswith(genannt):
+            funde.append(f"„{' '.join(m[0].replace('|', ' ').split())}“: Der {tag.strftime('%d.%m.%Y')} ist ein {richtig}")
+    return [Befund(f"Tag und Datum in „{name}“ passen nicht zusammen: " + "; ".join(list(dict.fromkeys(funde))[:4]) + ". Welches von beiden stimmt, muss jemand klären.", False, "termin")] if funde else []
+
+
+def pruefe(name: str, text: str, gelesen: str = "") -> list[Befund]:
+    """Alles, was sich an einem Beleg oder einer Tabelle nachrechnen lässt. Ein Lesefehler führt zu keinem Befund, nie zu einem falschen. `gelesen` ist dieselbe Datei in der Form, die das Modell bekommt: Damit wird gerechnet,
+    wenn die Lesung nach der Lage auf der Seite nichts ergibt."""
+    if gelesen and gelesen != text:
+        return pruefe(name, text) or pruefe(name, gelesen)
     try:
         stil, aus = _stil(text), []
         tabellen = _tabellen(text)
@@ -1326,13 +1550,81 @@ def pruefe(name: str, text: str) -> list[Befund]:
             aus += _pruefe_bestand(name, t, stil)
         if not tabellen and not gekuerzt and (folge := _aus_zeilen(text)):
             aus += _beleg(name, text, *folge, stil)
-        return aus + _pruefe_lieferung(name, text, tabellen, stil)
+        return aus + _pruefe_lieferung(name, text, tabellen, stil) + _steuersatz(name, text, stil) + _wochentage(name, text)
     except (ArithmeticError, ValueError, LookupError, TypeError, StopIteration):
         return []
 
 
+def belegzahlen(text: str) -> frozenset[Decimal]:
+    """Beträge und Mengen, die im Beleg stehen oder aus seinen Zeilen folgen: Summen einiger Posten („Zuschlag und Versand zusammen 14,90“), einer Spalte („Einnahmen 3'411.85“), einer Gruppe („17,75 Stunden in der Schule Findorff“).
+    Nennt die Antwort eine davon, ist sie nicht erfunden."""
+    try:
+        aus = {x for m in re.finditer(rf"(?<![\w.,'/])[-–]?{_G}(?![\w']|[.,]\d)", B.einheitlich(text)) if (x := _zahl(m[0])) is not None}
+        if folge := _folge_des_belegs(text):
+            es = [e for e in folge[0] if e.art in ("posten", "abzug")]
+            betraege = [e.betrag for e in es]
+            groesse = range(2, len(betraege) + 1) if len(betraege) <= 10 else (2, 3, len(betraege)) if len(betraege) <= 40 else ()
+            aus |= {sum(x, D(0)) for n in groesse for x in combinations(betraege, n)}
+            abzuege = [e.betrag for e in es if e.betrag < 0]
+            aus |= {sum(abzuege, D(0))} if abzuege else set()
+        for t in _tabellen(text):
+            daten, arten, zellen = _werte(t)
+            for i in (i for i, h in enumerate(t.kopf) if not _KENNUNG.fullmatch(h)):
+                werte = [(k, z[i].zahl) for k, z in enumerate(zellen) if z[i].zahl is not None]
+                if len(werte) < 2 or len(werte) > 200:
+                    continue
+                aus |= {sum((x for _, x in werte), D(0)), sum((x for _, x in werte if x > 0), D(0)), sum((x for _, x in werte if x < 0), D(0))}
+                for spalte in (j for j in range(len(t.kopf)) if arten.get(j) is None and j != i):
+                    gruppen: dict[str, Decimal] = {}
+                    for k, x in werte:
+                        gruppen[daten[k][spalte]] = gruppen.get(daten[k][spalte], D(0)) + x
+                    aus |= set(gruppen.values())
+        return frozenset(abs(x) for x in aus if x)
+    except (ArithmeticError, ValueError, LookupError, TypeError, StopIteration):
+        return frozenset()
+
+
+def belegsummen(text: str) -> tuple:
+    """(Netto, Zwischensummen, Gesamtbetrag) eines Belegs, der Steuer ausweist und bei dem Netto plus Steuer den Gesamtbetrag ergibt; sonst leer. Eine Zahlung danach (Akonto, Restbetrag) macht den Zahlbetrag offen: leer."""
+    try:
+        if not (folge := _folge_des_belegs(text)):
+            return ()
+        es, lauf = _beste_folge(folge[0])
+        steuer = [i for i, e in enumerate(es) if e.art == "steuer" and not e.darin]
+        summen = [(i, e.betrag) for i, e in enumerate(es) if e.art == "summe"]
+        davor, danach = [x for i, x in summen if steuer and i < steuer[0]], [x for i, x in summen if steuer and i > steuer[-1]]
+        if len(danach) != 1 or any(e.art == "abzug" for e in es[steuer[-1]:]) or not (davor or es):
+            return ()
+        netto = davor[-1] if davor else sum((e.betrag for e in es[: steuer[0]] if e.art in ("posten", "abzug")), D(0))
+        if abs(netto + sum((es[i].betrag for i in steuer), D(0)) - danach[0]) > D("0.0601"):
+            return ()
+        return ((netto, tuple(davor[:-1]), danach[0]),)
+    except (ArithmeticError, ValueError, LookupError, TypeError, StopIteration):
+        return ()
+
+
+def merke(befunde: list[Befund], formen: list[str]) -> None:
+    """Was die Prüfung der Antwort in diesem Zug über die gelesenen Belege weiß."""
+    AKTUELL.set(tuple(befunde))
+    BELEGSUMMEN.set(tuple(x for t in formen for x in belegsummen(t)))
+    gerechnet = {x for b in befunde for m in re.finditer(rf"(?<![\w.,']){_G}(?![\w']|[.,]\d)", b.text) if (x := _zahl(m[0])) is not None}
+    ohne_steuer = [t for t in formen if not belegsummen(t)]  # mit Steuer stehen die berichtigten Beträge schon im Befund; der Unterschied allein vom Bruttobetrag abgezogen wäre falsch
+    gedruckt = {x for t in ohne_steuer for z in _glatte_zeilen(t) if (m := _AM_ENDE.fullmatch(z)) and re.search(r"(?i)summe|gesamt|total|betrag", m["name"]) and (x := _betrag(m["b"])) is not None}
+    gedruckt |= {x for t in ohne_steuer for tab in _sicher(_tabellen, t) or [] for z in tab.zeilen if len(voll := [c for c in z if c]) == 2 or voll and _SUMME.fullmatch(voll[0]) for c in voll if (x := _betrag(c)) is not None}
+    unterschiede = {p.ist - p.soll for b in befunde if b.thema in ("beleg", "tabelle") for p in b.punkte if p.soll is not None and p.ist is not None}
+    berichtigt = {g - d for g in gedruckt for d in unterschiede}  # „Statt 101,60 Euro bleiben 91,70“: die gedruckte Summe ohne den gefundenen Fehler
+    BELEGZAHLEN.set(frozenset().union(*(belegzahlen(t) for t in formen), gerechnet, {x for x in berichtigt if x > 0}))
+
+
+def _sicher(rechne, text: str):
+    try:
+        return rechne(text)
+    except (ArithmeticError, ValueError, LookupError, TypeError, StopIteration):
+        return None
+
+
 # ---------------------------------------------------------------- zwei Belege
-_SORTEN = {"Bestellung": r"bestell(?:ung|schein|liste|nummer)", "Auftrag": r"auftrag(?:sbestätigung|snummer)?", "Angebot": r"angebot(?:snummer)?|offerte|kostenvoranschlag", "Preisliste": r"preis(?:liste|blatt|e)", "Lieferschein": r"lieferschein(?:nummer)?", "Rechnung": r"(?:schluss|teil|abschlags|e-)?rechnung(?:snummer)?",
+_SORTEN = {"Bestellung": r"bestell(?:ung|schein|liste|nummer)", "Auftrag": r"auftrag(?:sbestätigung|snummer)?", "Angebot": r"angebot(?:snummer)?|offerte|kostenvoranschlag", "Preisliste": r"(?:\w*preis(?:liste|blatt)|preise)", "Lieferschein": r"lieferschein(?:nummer)?", "Rechnung": r"(?:schluss|teil|abschlags|e-)?rechnung(?:snummer)?",
            "Stundenzettel": r"stunden(?:zettel|liste|nachweis)?|zeitnachweis|rapport"}
 _SOLL = ("Bestellung", "Auftrag", "Angebot", "Preisliste")
 _RANG = ("Rechnung", "Lieferschein", "Stundenzettel", "Auftrag", "Bestellung", "Angebot", "Preisliste")  # steht mehreres im Kopf, ist es der Beleg, der im Ablauf später kommt: Eine Rechnung nennt die Bestellung, nie umgekehrt
@@ -1368,7 +1660,7 @@ def _sorte(name: str, text: str) -> str:
             break
         for s, m in _SORTEN.items():
             if re.match(rf"(?i)\W*(?:\d{{1,2}}\.\s+)?{m}(?![a-zäöüß])(?!\s+(?:an|zu|und)\b)", blatt[1] if blatt else z) or not blatt and re.search(rf"(?i)\s[-–|,]\s{m}(?![a-zäöüß])(?=\s*(?:nr\.?|nummer)?\s*[\w/-]*\d|\s*$)", z):
-                if not (s == "Preisliste" and not blatt and not re.match(r"(?i)\W*preisliste", z)):
+                if not (s == "Preisliste" and not blatt and not re.match(r"(?i)\W*(?:\w*preis(?:liste|blatt)|preise\s+(?:für|ab|gültig|netto|\d))", z)):
                     da.add(s)
     if da:
         return min(da, key=_RANG.index)
@@ -1394,7 +1686,8 @@ def _liste(name: str, text: str) -> _Liste | None:
     ganz = "[gekürzt" not in text and len(text.splitlines()) <= MAX_ZEILEN
     posten, steuer, teil = [], False, bool(re.search(r"(?i)\b(?:teil|abschlags)rechnung|teillieferung", " ".join(_glatte_zeilen(text)[:12])))
     for t in _tabellen(text):
-        s_name, s_menge, s_preis, s_einheit, s_betrag = (_mengenspalte(t.kopf) if m is _S_MENGE else _spalte(t.kopf, m) for m in (_S_NAME, _S_MENGE, _S_PREIS, _S_EINHEIT, _S_BETRAG))
+        r = _rollen(t)
+        s_name, s_menge, s_preis, s_einheit, s_betrag = r.name, r.menge, r.preis, r.einheit, r.betrag
         if s_name is None or (s_menge is None and s_preis is None):
             continue
         steuer = steuer or s_preis is not None and bool(re.search(r"(?i)inkl|brutto|mit\s+(?:mwst|ust|steuer)", t.kopf[s_preis]))
@@ -1497,6 +1790,11 @@ def _laut_vermerk(p: _Posten, vermerke: list[str]) -> Decimal | None:
     return mengen.pop() if len(mengen) == 1 else None
 
 
+def _vermerk_zur_menge(name: str, menge: Decimal, vermerke: list[str]) -> str:
+    """Der Vermerk, der genau diese Fehlmenge nennt („6 Kasten Cola nicht am Lager, Rest folgt am 19.05.“): Dann ist sie bekannt und kein Versehen."""
+    return next((v for v in vermerke if _kernworte(name) & worte(v) and menge in _andere_zahlen(v)), "")
+
+
 _LEISTUNG = re.compile(r"(?i)fracht|versand|porto|liefer|zustell|anfahrt|fahrt|verpackung|montage|einbau|arbeits|lohn|service|gebühr|pauschal|entsorg|beratung|maut|zuschlag|pfand")
 _TAT = {"Bestellung": "bestellt", "Auftrag": "beauftragt", "Angebot": "angeboten", "Lieferschein": "geliefert", "Rechnung": "berechnet"}
 
@@ -1554,14 +1852,19 @@ def _vergleiche_mengen(a: _Liste, b: _Liste, stil: _Stil) -> list[Befund]:
                 folge = _mit_anderer_menge(r.folge, berechnet, wirklich, stil, "Nur mit der gelieferten Menge wäre") if r.folge is not None and len(kosten) == 1 else ""
                 if wirklich != sonst.menge:
                     punkte.append(Punkt(berechnet.name, (zuviel, wirklich, berechnet.menge)))
+        nur_berechnet = [q for q in (nur_a if r is a else nur_b) if any(p.name == q.name for p in punkte)]
+        if len(nur_berechnet) == 1 and not kosten and r.folge is not None:
+            folge = _mit_anderer_menge(r.folge, nur_berechnet[0], D(0), stil, f"Ohne „{nur_berechnet[0].name}“ wäre")
     if a.sorte in ("Angebot", "Auftrag", "Bestellung") and b.sorte == "Rechnung" and a.ganz:  # „Zustellpauschale 65,00“ steht nur auf der Rechnung
         mangel += [f"{p.name}: berechnet {stil.geld(p.betrag)}, steht nicht in {_rolle(a)}" for p in b.pauschal if p.betrag > 0 and not _kommt_vor(p, a) and p.betrag not in _andere_zahlen(a.text) and any(x.betrag is not None for x in a.posten)]
     kopf = f"Mengen verglichen, {_rolle(a)} gegen {_rolle(b)}"
-    zusatz = (f" {'; '.join(kosten)}.{folge}" if kosten else "") + "".join(f" Vermerk in „{x.datei}“: {'; '.join(f'„{v}“' for v in x.vermerke)}" + ("." if any("nach dem Vermerk" in k for k in kosten) else ", hier nicht eingerechnet.") for x in (a, b) if x.vermerke)
+    zusatz = (f" {'; '.join(kosten)}." if kosten else "") + folge + "".join(f" Vermerk in „{x.datei}“: {'; '.join(f'„{v}“' for v in x.vermerke)}" + ("." if any("nach dem Vermerk" in k for k in kosten) else ", hier nicht eingerechnet.") for x in (a, b) if x.vermerke)
     zusatz += f" Nicht sicher zuzuordnen, bitte ansehen: {', '.join(offen)}." if offen else ""
     vermerk = bool(a.vermerke or b.vermerke)
     if not mangel:
         return [Befund(f"{kopf}: {'Die gedruckten Mengen der ' + str(len(gleich)) + ' Artikel sind gleich' if not offen else 'Gleich sind ' + ', '.join(gleich)}.{zusatz}", not any("nach dem Vermerk" in k for k in kosten), "mengen", tuple(punkte), tuple(x.partition(" (")[0] for x in offen), auffaellig=vermerk and not any("nach dem Vermerk" in k for k in kosten), gleich=tuple(passt))]
+    if lieferung and punkte and all(p.soll is not None and p.ist is not None and p.ist < p.soll and _vermerk_zur_menge(p.name, p.soll - p.ist, b.vermerke) for p in punkte):  # der Lieferschein kündigt den Rest selbst an
+        return [Befund(f"{kopf}, Teillieferung: " + "; ".join(mangel) + "." + (f" Gleich: {', '.join(gleich)}." if gleich else "") + zusatz.replace(", hier nicht eingerechnet", ""), True, "mengen", tuple(punkte), tuple(x.partition(" (")[0] for x in offen), auffaellig=True, gleich=tuple(passt))]
     return [Befund(f"{kopf}, {'Unterschiede' if gleichartig else 'Abweichungen'}: " + "; ".join(mangel) + "." + (f" Gleich: {', '.join(gleich)}." if gleich else "") + zusatz, gleichartig and not vermerk or a.sorte == "Angebot" and b.sorte in ("Bestellung", "Auftrag"), "mengen", tuple(punkte), tuple(x.partition(" (")[0] for x in offen), gleich=tuple(passt))]
 
 
@@ -1615,37 +1918,52 @@ def _vergleiche_gesamt(a: tuple[str, str], b: tuple[str, str], stil: _Stil) -> l
     return [Befund(f"Gesamtbeträge verglichen: „{a[0]}“ netto {g(na)}, brutto {g(ga)}; „{b[0]}“ netto {g(nb)}, brutto {g(gb)}; Unterschied netto {g(abs(na - nb))}, brutto {g(abs(ga - gb))}.", True, "gesamt")]
 
 
-_S_STUNDEN = re.compile(r"(?i)(?:arbeits|gesamt)?(?:stunden|std\.?|zeit\s*\(h\)|dauer\s*\((?:h|std\.?)\))(?:\s*\(h\))?")
+_S_LISTE = {"Stunden": re.compile(r"(?i)(?!.*(?:preis|satz|lohn|betrag|je\b|€|eur|chf)).*\b(?:stunden|std\.?|arbeitszeit|zeit\s*\(h\)|dauer\s*\((?:h|std\.?)\))(?:\W.*|$)|h"),
+            "Kilometer": re.compile(r"(?i)(?!.*(?:stand|beginn|start|ende|ziel|anfang|alt|neu|satz|je\b|€|eur|chf)).*\b(?:km|kilometer|gefahrene?\w*|strecke)\b.*")}
+_EINHEIT_DER_LISTE = {"Stunden": r"(?i)std|stunden?|h", "Kilometer": r"(?i)km|kilometer"}
 
 
 @dataclass(frozen=True)
 class _Zettel:
-    stunden: Decimal
-    gruppen: tuple[Decimal, ...]  # Stunden je Tätigkeit; gehört nur ein Teil davon auf die Rechnung (kein Urlaub, keine Werkstatt), ist das kein Fehler
+    summe: Decimal
+    gruppen: tuple[tuple[Decimal, ...], ...]  # je Textspalte die Summe je Eintrag: Gehört nur ein Teil davon auf die Rechnung (kein Urlaub, nur ein Kunde), ist das kein Fehler
+    mehrere: bool  # der Zettel hält Kunden, Personen oder nicht berechnete Zeiten auseinander
+
+    def teil(self, menge: Decimal) -> bool:
+        return any(len(g) <= 12 and any(sum(x, D(0)) == menge for n in range(1, len(g)) for x in combinations(g, n)) for g in self.gruppen if len(g) > 1)
 
 
-def _stunden_des_zettels(text: str) -> _Zettel | None:
-    """Die Stunden aller Blätter und Tabellen zusammen; None, wenn der Zettel mehrere Kunden, Personen oder nicht berechnete Zeiten auseinanderhält."""
-    gesamt, gruppen = D(0), {}
+def _zettel(text: str, art: str) -> _Zettel | None:
+    """Die Stunden oder Kilometer aller Blätter und Tabellen eines Nachweises zusammen."""
+    gesamt, je_spalte, mehrere = D(0), {}, False
     for t in _tabellen(text):
-        i = _spalte(t.kopf, _S_STUNDEN)
-        if i is None or _spalte(t.kopf, _S_PREIS) is not None:
+        treffer = [i for i, h in enumerate(t.kopf) if _S_LISTE[art].fullmatch(h.strip())]
+        r = _rollen(t)
+        if not treffer or r.preis is not None and r.betrag is not None:
             continue
-        if any(re.search(r"(?i)kunde|projekt|auftrag|objekt|baustelle|person|mitarbeiter|name|monteur|anzahl|berechn|abrechn|verrechn|art\b|kostenstelle", h) and (len({z[k] for z in t.zeilen if len(z) == len(t.kopf) and z[k]}) > 1 or any((_zahl(z[k]) or 0) > 1 for z in t.zeilen if len(z) == len(t.kopf))) for k, h in enumerate(t.kopf)):
+        i = treffer[-1]
+        if any(z[i] and _wert(z[i]) is None for z in t.zeilen if len(z) == len(t.kopf)):
             return None
-        daten = [z for z in t.zeilen if len(z) == len(t.kopf) and z[i] and not any(_SUMME.fullmatch(c) for c in z[:3] if c)]
-        werte = [_zahl(z[i]) for z in daten]
-        if not werte or None in werte:
-            return None
-        summen = [x for z in t.zeilen if z not in daten and (voll := [c for c in z if c]) and _SUMME.fullmatch(voll[0]) and (x := _zahl(voll[-1])) is not None]
+        daten = [z for z in t.zeilen if len(z) == len(t.kopf) and z[i] and not any(_SUMME.fullmatch(c.strip(" .:;-")) for c in z if c and _wert(c) is None) and sum(bool(c) for c in z) >= min(3, len(t.kopf))]
+        werte = [_wert(z[i]) for z in daten]
+        if not werte:
+            continue
+        summen = [x for z in t.zeilen if z not in daten and (voll := [c for c in z if c]) and _SUMME.fullmatch(voll[0].strip(" .:;-")) and (x := _wert(voll[-1])) is not None]
         if summen and summen != [sum(werte, D(0))]:
             return None
+        if any(re.search(r"(?i)person|anzahl|leute|mann\b|köpfe|monteure|helfer", h) and any((_wert(z[k]) or 0) > 1 for z in daten) for k, h in enumerate(t.kopf) if k != i):  # „2 Personen, 8 Stunden“ sind sechzehn
+            return None
         gesamt += sum(werte, D(0))
-        taet = next((k for k, h in enumerate(t.kopf) if re.search(r"(?i)tätigkeit|arbeit|leistung|beschreibung|bemerkung|was\b", h) and k != i), None)
-        for z, w in zip(daten, werte):
-            was = z[taet].casefold() if taet is not None else ""
-            gruppen[was] = gruppen.get(was, D(0)) + w
-    return _Zettel(gesamt, tuple(gruppen.values())) if gesamt else None
+        for k, h in enumerate(t.kopf):
+            eintraege = [z[k].casefold() for z in daten]
+            if k == i or all(_wert(x) is not None or _UHR.fullmatch(x) or re.fullmatch(r"[\d.\s]*", x) for x in eintraege):
+                continue
+            if re.search(r"(?i)kunde|projekt|auftrag|baustelle|mitarbeiter|name|monteur|berechn|abrechn|verrechn|art\b|kostenstelle", h) and len({x for x in eintraege if x}) > 1:
+                mehrere = True
+            spalte = je_spalte.setdefault(h.casefold(), {})
+            for x, w in zip(eintraege, werte):
+                spalte[x] = spalte.get(x, D(0)) + w
+    return _Zettel(gesamt, tuple(tuple(x.values()) for x in je_spalte.values()), mehrere) if gesamt else None
 
 
 def _mit_anderer_menge(folge: tuple[list[_Eintrag], bool], p: _Posten, menge: Decimal, stil: _Stil, wenn: str) -> str:
@@ -1657,43 +1975,71 @@ def _mit_anderer_menge(folge: tuple[list[_Eintrag], bool], p: _Posten, menge: De
     return _folgetext(es, _neu_gerechnet(es, lauf, {stelle: _cent(menge * p.preis)}), stil, wenn)
 
 
-def _vergleiche_stunden(belege: list[tuple[str, str]], stil: _Stil) -> list[Befund]:
-    """Ein Stundenzettel gegen die eine Position mit Stunden auf der Rechnung."""
-    zettel = [(n, s) for n, t in belege if (s := _stunden_des_zettels(t)) is not None]
-    if len(zettel) != 1:
-        return []
-    for name, text in belege:
-        if name == zettel[0][0]:
+def _vergleiche_nachweis(belege: list[tuple[str, str]], stil: _Stil) -> list[Befund]:
+    """Ein Stundenzettel oder Fahrtenbuch gegen die eine Position mit dieser Einheit auf der Rechnung."""
+    for art, einheit in _EINHEIT_DER_LISTE.items():
+        nachweis = [(n, s) for n, t in belege if (s := _zettel(t, art)) is not None]
+        if len(nachweis) != 1:
             continue
-        folge = _folge_des_belegs(text)
-        std = [e.posten for e in folge[0] if e.posten is not None and e.posten.menge is not None and (re.fullmatch(r"(?i)std|stunden?|h", e.posten.einheit) or re.search(r"(?i)\bstunden?\b", e.posten.name))] if folge else []
-        if len(std) != 1:
-            continue
-        p, s = std[0], zettel[0][1].stunden
-        kopf = f"Stunden verglichen, „{name}“ gegen „{zettel[0][0]}“"
-        if p.menge == s:
-            return [Befund(f"{kopf}: beide {stil.zahl(s)} Stunden.", True, "stunden", gleich=(Punkt("", (s,), s, s, ("aufgeschrieben", "berechnet")),))]
-        gruppen = zettel[0][1].gruppen
-        if 1 < len(gruppen) <= 10 and any(sum(x, D(0)) == p.menge for n in range(1, len(gruppen)) for x in combinations(gruppen, n)):
-            return []
-        d, geld = p.menge - s, ""
-        if p.preis is not None:
-            netto = _cent(abs(d) * p.preis)
-            saetze = {e.satz for e in folge[0] if e.art == "steuer" and e.satz is not None} | {_zahl(m[1]) for m in re.finditer(r"(?i)(\d{1,2}(?:[.,]\d)?)\s*%\s*(?:umsatzsteuer|mwst|ust)", text)}
-            satz = next(iter(saetze)) if len(saetze) == 1 else None
-            geld = f"; bei {stil.geld(p.preis)} je Stunde sind das {stil.geld(netto)} netto" + (f", mit {stil.zahl(satz)} % Steuer {stil.geld(netto * (100 + satz) / 100)} brutto" if satz is not None else "")
-        folge = _mit_anderer_menge(folge, p, s, stil, "Mit den Stunden vom Zettel wäre")
-        return [Befund(f"{kopf}: berechnet {stil.zahl(p.menge)}, auf dem Zettel {stil.zahl(s)}, {stil.zahl(abs(d))} Stunden {'mehr' if d > 0 else 'weniger'} berechnet als aufgeschrieben{geld}.{folge}", False, "stunden", (Punkt("", (abs(d), p.menge, s), s, p.menge, ("aufgeschrieben", "berechnet")),))]
+        for name, text in belege:
+            if name == nachweis[0][0]:
+                continue
+            folge = _folge_des_belegs(text)
+            alle = [e.posten for e in folge[0] if e.posten is not None and e.posten.menge is not None] if folge else []
+            passend = [p for p in alle if re.fullmatch(einheit, p.einheit)] or [p for p in alle if art == "Stunden" and re.search(r"(?i)stunden?\b", p.name)]
+            if len(passend) != 1:
+                continue
+            p, zettel = passend[0], nachweis[0][1]
+            s, thema = zettel.summe, art.lower()
+            kopf = f"{art} verglichen, „{name}“ gegen „{nachweis[0][0]}“"
+            if p.menge == s:
+                return [Befund(f"{kopf}: beide {stil.zahl(s)} {art}.", True, thema, gleich=(Punkt("", (s,), s, s, ("aufgeschrieben", "berechnet")),))]
+            if p.menge < s and (zettel.mehrere or zettel.teil(p.menge)):  # nur ein Teil gehört auf diese Rechnung
+                return []
+            d, geld = p.menge - s, ""
+            if p.preis is not None:
+                netto = _cent(abs(d) * p.preis)
+                saetze = {e.satz for e in folge[0] if e.art == "steuer" and e.satz is not None} | {_zahl(m[1]) for m in re.finditer(r"(?i)(\d{1,2}(?:[.,]\d)?)\s*%\s*(?:umsatzsteuer|mwst|ust)", text)}
+                satz = next(iter(saetze)) if len(saetze) == 1 else None
+                geld = f"; bei {stil.geld(p.preis)} je {'Stunde' if art == 'Stunden' else 'Kilometer'} sind das {stil.geld(netto)} netto" + (f", mit {stil.zahl(satz)} % Steuer {stil.geld(netto * (100 + satz) / 100)} brutto" if satz is not None else "")
+            weiter = _mit_anderer_menge(folge, p, s, stil, f"Mit den {art if art == 'Stunden' else 'Kilometern'} vom Nachweis wäre")
+            return [Befund(f"{kopf}: berechnet {stil.zahl(p.menge)}, aufgeschrieben {stil.zahl(s)}, {stil.zahl(abs(d))} {art} {'mehr' if d > 0 else 'weniger'} berechnet als aufgeschrieben{geld}.{weiter}", False, thema, (Punkt("", (abs(d), p.menge, s), s, p.menge, ("aufgeschrieben", "berechnet")),))]
     return []
 
 
-def vergleiche(belege: list[tuple[str, str]]) -> list[Befund]:
-    """Was zwei Belege eines Gesprächs zusammen ergeben. Nur für genau zwei: Bei dreien ist nicht klar, welcher gegen welchen gilt."""
+def _vergleiche_abzug(a: _Liste, b: _Liste, stil: _Stil) -> list[Befund]:
+    """8 % Nachlass im Angebot, 3 % auf der Rechnung."""
+    if b.sorte != "Rechnung" or a.sorte not in ("Angebot", "Auftrag", "Bestellung") or a.folge is None or b.folge is None or not b.folge[1]:
+        return []
+    seiten = []
+    for x in (a, b):
+        es = [(e, _zahl(m[1])) for e in x.folge[0] if e.art == "abzug" and e.posten is None and not _NACH_BRUTTO.search(e.wort) and (m := re.search(r"(\d{1,2}(?:[.,]\d{1,2})?)\s*%", e.wort))]
+        if len(es) > 1:
+            return []
+        seiten.append(es[0] if es else None)
+    if seiten[0] is None or seiten[1] is not None and seiten[1][1] == seiten[0][1]:
+        return []
+    soll, folge, z = seiten[0][1], "", stil.zahl
+    if seiten[1] is None:
+        return [Befund(f"Nachlass verglichen: {_rolle(a)} nennt „{seiten[0][0].wort.strip()}“ ({stil.geld(abs(seiten[0][0].betrag))}), auf {_rolle(b)} fehlt er.", False, "abzug", (Punkt("", (abs(seiten[0][0].betrag), soll)),))]
+    es, lauf = _beste_folge(b.folge[0])
+    i = next((i for i, e in enumerate(es) if e is seiten[1][0]), None)
+    if i and not lauf.fehler:
+        davor = es[i - 1].betrag if es[i - 1].art == "summe" else sum((x.betrag for x in es[:i] if x.art in ("posten", "abzug")), D(0))
+        folge = _folgetext(es, _neu_gerechnet(es, lauf, {i: -_cent(davor * soll / 100)}), stil, f"Mit {z(soll)} % wäre")
+    return [Befund(f"Nachlass verglichen: {_rolle(a)} {z(soll)} % ({stil.geld(abs(seiten[0][0].betrag))}), {_rolle(b)} {z(seiten[1][1])} % ({stil.geld(abs(seiten[1][0].betrag))}).{folge}", False, "abzug",
+                   (Punkt("", (soll, seiten[1][1], abs(seiten[0][0].betrag), abs(seiten[1][0].betrag)), soll, seiten[1][1]),))]
+
+
+def vergleiche(belege: list[tuple[str, ...]]) -> list[Befund]:
+    """Was zwei Belege eines Gesprächs zusammen ergeben. Nur für genau zwei: Bei dreien ist nicht klar, welcher gegen welchen gilt. Jeder Beleg ist (Name, Text) oder (Name, nach der Lage gelesen, wie das Modell es liest)."""
+    if belege and len(belege[0]) == 3:
+        return vergleiche([(n, form) for n, form, _ in belege]) or vergleiche([(n, text) for n, _, text in belege])
     if len(belege) != 2:
         return []
     try:
         stil = _stil("\n".join(t for _, t in belege))
-        if aus := _vergleiche_stunden(belege, stil):
+        if aus := _vergleiche_nachweis(belege, stil):
             return aus
         listen = [_liste(n, t) for n, t in belege]
         if None in listen:
@@ -1704,7 +2050,7 @@ def vergleiche(belege: list[tuple[str, str]]) -> list[Befund]:
                 if x.folge and (e := next((e for e in x.folge[0] if e.posten is not None and e.posten.name == p.name and e.posten.menge == p.menge), None)):
                     x.posten[x.posten.index(p)] = e.posten
         a, b = sorted(listen, key=lambda x: x.sorte not in _SOLL)  # was sein soll, zuerst; sonst in der Reihenfolge des Gesprächs
-        return _vergleiche_mengen(a, b, stil) + _vergleiche_preise(a, b, stil) + (_vergleiche_gesamt(*belege, stil) if a.sorte == b.sorte or {a.sorte, b.sorte} <= {"Angebot", "Auftrag", "Bestellung", "Rechnung"} else [])
+        return _vergleiche_mengen(a, b, stil) + _vergleiche_preise(a, b, stil) + _vergleiche_abzug(a, b, stil) + (_vergleiche_gesamt(*belege, stil) if a.sorte == b.sorte or {a.sorte, b.sorte} <= {"Angebot", "Auftrag", "Bestellung", "Rechnung"} else [])
     except (ArithmeticError, ValueError, LookupError, TypeError, StopIteration):
         return []
 
@@ -1723,7 +2069,7 @@ def fragt_nach_pruefung(frage: str) -> bool:
 def zeilen(frage: str, befunde: list[Befund], wissen: str = "") -> list[str]:
     """Was das Programm an den gelesenen Belegen nachgerechnet hat, für das Modell und die Person. Eine Abweichung steht immer da, auch ungefragt; was stimmt, nur wenn die Person danach fragt."""
     prueft, geld = fragt_nach_pruefung(frage), bool(_GELDFRAGE.search(frage))
-    zeigen = [b for b in befunde if not b.stimmt or b.thema in ("mengen", "preise", "stunden", "gesamt") or prueft and b.thema != "skonto" or geld and b.thema == "skonto"]
+    zeigen = [b for b in befunde if not b.stimmt or b.thema in ("mengen", "preise", "stunden", "kilometer", "abzug", "gesamt") or prueft and b.thema != "skonto" or geld and b.thema == "skonto"]
     if "Die Summe in " in wissen:  # die Prüfung der Excel-Datei nennt die unvollständige Summe schon, mit der Zelle
         zeigen = [b for b in zeigen if " Werte der Spalte " not in b.text]
     zeigen.sort(key=lambda b: b.stimmt)

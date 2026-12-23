@@ -206,7 +206,7 @@ class _Quellen:
         saetze = [Decimal(x.replace(",", ".")) / 100 for x in A.PROZENTSATZ.findall(f"{person}\n{rest}")]
         saetze = [p for p in saetze if 0 < p <= 1]
         frei = {_cent(x) for x in selbst | gerechnet | produkte if x}
-        self.geld = {_cent(x) for x in selbst | dateien | gespraech} | frei | {_cent(a * f) for a in frei for p in saetze for f in (p, 1 + p, 1 - p, 1 / (1 + p), p / (1 + p))} | {x.quantize(Decimal(1), ROUND_HALF_UP) for x in map(Decimal, gerechnet) if abs(x) >= 10}
+        self.geld = {_cent(x) for x in selbst | dateien | gespraech} | frei | {_cent(a * f) for a in frei for p in saetze for f in (p, 1 + p, 1 - p, 1 / (1 + p), p / (1 + p))} | {x.quantize(Decimal(1), ROUND_HALF_UP) for x in map(Decimal, gerechnet) if abs(x) >= 10} | {_cent(x) for x in nachrechnung.BELEGZAHLEN.get()}
         if len(frei) <= 10:  # Summe und Unterschied der wenigen Beträge, um die es geht; bei einer Liste mit 25 Beträgen ergäbe sich so fast jede runde Zahl
             self.geld |= {_cent(abs(a + v * b)) for a in frei for b in frei if a < b for v in (1, -1)}
         self.nur_tabelle = {_cent(w) for g, _ in self.zeilen for w in g} - {_cent(x) for x in selbst | gerechnet | gespraech | _geldzahlen(re.sub(r"(?m)^.* \| .*$", " ", rest), self.heute)}
@@ -391,6 +391,7 @@ def _im_text_gerechnet(text: str, lauf, q: _Quellen) -> set[Decimal]:
     Satzes, der Frage oder der genannten Zeile folgen; was so belegt ist, belegt die nächste. „rund 22 Euro“ darf gerundet sein."""
     saetze = {w / 100 for x in A.PROZENTSATZ.findall(f"{lauf.anfrage}\n{lauf.daten}") if 0 < (w := Decimal(x.replace(",", "."))) < 100}
     frage = {w for w in Z.zahlen(lauf.anfrage.split("\n\n„")[0]) if w}
+    anker = {w for netto, _, gesamt in nachrechnung.BELEGSUMMEN.get() for w in (netto, gesamt)}  # Netto und Gesamtbetrag gehören zu jeder Aussage über den Beleg
     befund = {w for b in nachrechnung.AKTUELL.get() for p in [*b.punkte, *b.gleich] for w in (*p.zahlen, p.soll, p.ist) if w}
     allerwelt = nachrechnung.worte("Euro Franken netto brutto insgesamt gesamt Summe Betrag Steuer Umsatzsteuer Mehrwertsteuer Rechnung Angebot Zeile Datum Stück Stunden Menge Preis Einzelpreis")
     zeilen = [(nachrechnung._kernworte(z) - allerwelt, {w for w in Z.zahlen(z) if w}) for z in lauf.daten.split("\n") if re.search(r"\d", z) and len(z) < 160 and "Vom Programm geprüft" not in z]
@@ -404,6 +405,7 @@ def _im_text_gerechnet(text: str, lauf, q: _Quellen) -> set[Decimal]:
             basis = nah | davor | (frage if len(frage) <= 6 else set())
             genannte = [ws for ks, ws in zeilen if ks & kern and len(ws) <= 5] if len(basis) <= 6 and basis else []  # die Zeile des genannten Artikels, aber nur zusammen mit einer Zahl, die schon dasteht
             basis |= genannte[0] if len(genannte) == 1 else set()
+            basis |= anker if basis and len(basis | anker) <= 12 else set()
             if not 1 <= len(basis) <= 16:
                 break
             eins = {_cent(f(a, b)) for a in basis for b in basis if a != b for f in (lambda x, y: x + y, lambda x, y: abs(x - y), lambda x, y: x * y)}
@@ -432,10 +434,10 @@ def ungepruefter_betrag(text: str, lauf) -> list[str]:
     if not brief:  # eine Auskunft über Belege, die das Programm nachgerechnet hat: Dort genügt es nicht, dass eine Zahl zufällig aus zwei anderen folgt („6 Stück à 48,00 sind 388,00“)
         q, quelle = _Quellen(lauf), V.ohne_ungeprueftes(f"{lauf.kontext}\n{lauf.anfrage}\n{lauf.daten}")
         als_zahl = {w for m in re.finditer(r"(?<![\w/.,'-])(?!0\d)\d[\d.,']*\d|(?<![\w/.,'-])\d(?!\d)", quelle) if not re.match(r"[\w/-]", quelle[m.end():m.end() + 1]) and (w := nachrechnung._zahl(m[0].rstrip(".,"))) is not None}  # „39750“ in einer Spalte, nicht die 388 aus „2026/0388“
-        als_zahl |= _im_text_gerechnet(text, lauf, q) | {w for x in nachrechnung.AKTUELL.get() for p in [*x.punkte, *x.gleich] for w in (*p.zahlen, p.soll, p.ist) if w is not None}
+        als_zahl |= nachrechnung.BELEGZAHLEN.get() | {w * 100 for w in als_zahl if w < 1} | _im_text_gerechnet(text, lauf, q) | {w for x in nachrechnung.AKTUELL.get() for p in [*x.punkte, *x.gleich] for w in (*p.zahlen, p.soll, p.ist) if w is not None}
         offen = list(dict.fromkeys(text[a:b] for a, b, geld in stellen if geld and not set(Z.zahlen(text[a:b])) <= als_zahl and nachrechnung._zahl(re.sub(r"[^\d.,']", "", text[a:b]).strip(".,")) not in als_zahl))  # „2.75“ in einem Schweizer Beleg ist zwei drei viertel
         return [f"Angaben ohne Quelle: {', '.join(offen[:4])}. Nenne nur Beträge aus der Anfrage, den Unterlagen, der Nachrechnung des Programms oder einer eigenen Rechnung mit dem Werkzeug"] if offen else []
-    if fremd := _aus_fremder_zeile(text, lauf):
+    if not any(b.thema == "beleg" for b in nachrechnung.AKTUELL.get()) and (fremd := _aus_fremder_zeile(text, lauf)):  # die Zeilen einer Rechnung gehören alle demselben
         return [f"Der Betrag {fremd} steht in der Datei bei jemand anderem: nenne nur Beträge aus der Zeile, um die es geht, oder schreibe [Betrag]"]
     offen = [x for a, b, geld in stellen if geld for x in [text[a:b]]]
     if offen and (q := _Quellen(lauf)).nur_tabelle:  # zwei Rechnungen derselben Kundin: ihre Summe

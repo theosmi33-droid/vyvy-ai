@@ -25,18 +25,18 @@ _WENIG = re.compile(r"(?i)\bfehl(?:t|en|te|ten|end\w*|menge\w*)\b|\bzu\s?(?:weni
 _NEGATIV = re.compile(rf"(?i)\bnicht\b|\bnein\b|\bfalsch\w*|\bfehler\w*|\brechenfehler\w*|\bunvollständig|\bstatt\b|\bdifferenz|\babweich\w*|\bunterschied\w*|\bunstimmig\w*|\bmüsste\w*|\bzahlendreher|\bbis\s+auf\b|\baußer\b|\bkeine?n?\s+(?:\d+|\w+)\s+(?:geliefert|gekommen)|{_VIEL.pattern[4:]}|{_WENIG.pattern[4:]}")
 _GANZES = r"(?:rechnung\w*|angebot\w*|beleg\w*|lieferung\w*|lieferschein\w*|bestellung\w*|aufstellung\w*|tabelle\w*|liste\w*|alles|abrechnung\w*|kalkulation|zahlen|beträge|mengen|werte|bestände|berechnung\w*|alle\s+\w+(?:\s+\w+)?|fahrten|stunden|preise|posten|positionen|einträge|sie|das|es)"
 _TEIL = r"(?:netto\w*|brutto\w*|summe\w*|zwischensumme|gesamt\w*|end(?:betrag|summe)|steuer\w*|umsatzsteuer|mehrwertsteuer|mwst|betrag|total)"
-_GUT = r"(?:stimm(?:t|en)|pass(?:t|en)|korrekt|richtig|in\s+ordnung|fehlerfrei|vollständig|komplett|sauber|stimmig|schlüssig|einwandfrei|unauffällig|übereinstimm\w*|überein|aufgeht|geht\s+auf|entspr(?:icht|echen)|wie\s+(?:bestellt|vereinbart|angeboten|geliefert)|laut\s+(?:liste|preisliste|angebot|bestellung|offerte))"
+_GUT = r"(?:stimm(?:t|en)|pass(?:t|en)|korrekt|richtig|in\s+ordnung|fehlerfrei|vollständig|komplett|sauber|stimmig|schlüssig|einwandfrei|unauffällig|übereinstimm\w*|überein|identisch|deckungsgleich|aufgeht|geht\s+auf|entspr(?:icht|echen)|wie\s+(?:bestellt|vereinbart|angeboten|geliefert)|laut\s+(?:liste|preisliste|angebot|bestellung|offerte))"
 _BESTAETIGT = re.compile(rf"(?i)\b(?P<ganz>{_GANZES})\b[^.;:]{{0,60}}?\b{_GUT}\b|\b{_GUT}\s+(?:\w+\s+){{0,2}}(?P<ganz2>{_GANZES})\b|\bnichts\s+(?:zu\s+beanstanden|auffällig\w*|falsch\w*)|\bkeine?n?\s+(?:\w+\s+)?(?:abweichung\w*|fehler\w*|rechenfehler\w*|unstimmigkeit\w*|differenz\w*|unterschied\w*|auffälligkeit\w*)\b|\brechnerisch\s+(?:korrekt|richtig|in\s+ordnung|sauber|einwandfrei)|\bfehlt\s+nichts\b|\balles\s+(?:da|geliefert|gekommen|stimmig)\b")
 _TEIL_BESTAETIGT = re.compile(rf"(?i)\b(?P<teil>{_TEIL})\b[^.;:]{{0,40}}?\b{_GUT}\b")
 _EINGESCHRAENKT = re.compile(r"(?i)\bnicht\b(?!\s+(?:falsch|zu\s+beanstanden))|\bfalsch\w*|\bstatt\b|\bwäre\w*|\bwürde\w*|\bwenn\b|\bfalls\b|\bsofern\b|\bsobald\b|\brichtig\s+(?:sind|ist|wäre)|\bbis\s+auf\b|\baußer\b|\babgesehen\b|\bansonsten\b|\bsonst\b|\bübrigen?\b|\brest(?:lich\w*)?\b|\banderen?\b|\bob\b|\bbitte\b|\berst\b|\?|\bdatum\b|\badresse\b|\banschrift\b|\bname\w*\b|\biban\b")
 _JA = re.compile(r"(?i)\W*(?:ja|passt|stimmt|korrekt|richtig|genau|jawohl|alles\s+\w+)\b(?!\s*,?\s*(?:aber|nicht|bis|außer))")
-_FALSCH_GERECHNET = re.compile(rf"(?i)\brechenfehler|\bverrechnet\b|\bfalsch\s+(?:addiert|gerechnet|berechnet|zusammengerechnet|zusammengezählt|multipliziert|summiert|ausgerechnet)|\b(?:multiplikation|addition|rechnung|{_TEIL})\b[^.;]{{0,40}}\b(?:stimmt|stimmen|passt|passen)\s+(?:\w+\s+)?nicht\b|\b(?:stimmt|passt)\s+(?:etwas|die\s+(?:multiplikation|addition|rechnung|summe|steuer))\s+nicht|"
+_FALSCH_GERECHNET = re.compile(rf"(?i)\brechenfehler|\b(?:sich|euch|uns)\s+(?:\w+\s+)?verrechnet\b|\bfalsch\s+(?:addiert|gerechnet|berechnet|zusammengerechnet|zusammengezählt|multipliziert|summiert|ausgerechnet)|\b(?:multiplikation|addition|rechnung|{_TEIL})\b[^.;]{{0,40}}\b(?:stimmt|stimmen|passt|passen)\s+(?:\w+\s+)?nicht\b|\b(?:stimmt|passt)\s+(?:etwas|die\s+(?:multiplikation|addition|rechnung|summe|steuer))\s+nicht|"
                                rf"\b(?:rechnung|{_TEIL})\b[^.;]{{0,40}}\b(?:zu\s+(?:hoch|niedrig)|falsch)\b|\b(?:rechnung|{_TEIL})\b[^.;]{{0,25}}\bmüsste\w*\b|\bmüsste\w*\b[^.;]{{0,40}}(?:€|\beuro\b|\bchf\b|\bfranken\b)")
 _NICHT_DRIN = re.compile(r"(?i)\bnicht\s+(?:in\s+[^.;]{0,40})?(?:eingerechnet|mitgerechnet|mitgezählt|enthalten|berücksichtigt|addiert|abgezogen)\b")
 _VERNEINT = re.compile(r"(?i)\bkeine?n?\b|\bnichts\b|\bnicht\s+(?:falsch|zu\s+(?:hoch|niedrig|viel|wenig))|\bob\b|\bfalls\b|\bwenn\b|\?")
 _BEMAENGELT = re.compile(rf"(?i){_VIEL.pattern[4:]}|{_WENIG.pattern[4:]}|\bnicht\s*[:.,;]|\bnicht\s+(?:geliefert|gekommen|da|dabei|vollständig|richtig|mitgeliefert)|\b(?:stimmt|stimmen|passt|passen)\s+(?:\w+\s+)?nicht|\bfalsch\b|\bbis\s+auf\b|\baußer\b|\bmüsste\w*")
 _FALSCHE_ZEILE = re.compile(r"(?i)\bnicht\s*[:.,;]|\b(?:stimmt|stimmen|passt|passen)\s+(?:\w+\s+)?nicht|\bfalsch\b|\bmüsste\w*")
-_KENNUNG = re.compile(r"(?i)(?:lieferschein|rechnung|bestellung|auftrag|angebot|beleg|\bnr|nummer|\bvom|\bam|\bbis|\bbis\s+zum|\bzum|\btel\w*|unter|kw|zeile|position|pos)\.?\s*(?:nr\.?|nummer)?\s*:?\s*$")
+_KENNUNG = re.compile(r"(?:\b[A-Z]{1,3}\s?)$|(?i:lieferschein|rechnung|bestellung|auftrag|angebot|beleg|\bnr|nummer|\bvom|\bam|\bbis|\bbis\s+zum|\bzum|\btel\w*|unter|kw|zeile|position|pos)\.?\s*(?i:nr\.?|nummer)?\s*:?\s*$")
 _MENGE = re.compile(rf"(?<![\w.,/§'-])({_ZAHL})(?![\d%]|[.,']\d|\s*(?:%|€|(?:euro?|chf|franken|uhr|prozent|tage?n?|wochen?|monate?n?|jahre?n?|artikel\w*|position\w*|sorten?|dinge|sachen|chargen?|lieferungen|teile?n?|mal|belege|rechnungen|punkte|fehler|abweichungen|unterschiede)\b|\.\s?(?:\d|[A-ZÄÖÜ][a-zä]+\b)))", re.I)
 _WOCHENTAG = {"mo": "montag", "di": "dienstag", "mi": "mittwoch", "do": "donnerstag", "fr": "freitag", "sa": "samstag", "so": "sonntag"}
 _TATEN = {"bestellt": r"bestellt\w*", "geliefert": r"geliefert\w*|gekommen|angekommen|erhalten|bekommen", "berechnet": r"berechnet\w*|abgerechnet|in\s+rechnung|auf\s+der\s+rechnung", "angeboten": r"angeboten\w*|im\s+angebot", "beauftragt": r"beauftragt\w*|im\s+auftrag", "aufgeschrieben": r"aufgeschrieben|auf\s+dem\s+zettel|eingetragen|notiert"}
@@ -76,8 +76,12 @@ def _worte(text: str) -> frozenset[str]:
     return w | {k for k, tag in _WOCHENTAG.items() if tag in w}
 
 
+_OHNE_UMLAUT = str.maketrans("äöü", "aou")
+
+
 def _gleich(a: str, b: str) -> bool:
     """„dübel“ und „dübeln“, „schaum“ und „montageschaum“, „kerzenhalter“ und „halter“."""
+    a, b = a.translate(_OHNE_UMLAUT), b.translate(_OHNE_UMLAUT)  # „Hämmer“ und „Schlosserhammer“
     return a == b or len(min(a, b, key=len)) >= 5 and not a[0].isdigit() and (a.startswith(b) or b.startswith(a) or a.endswith(b) or b.endswith(a))
 
 
@@ -122,8 +126,8 @@ def uebergangen(text: str, lauf) -> list[str]:
     saetze, frage, funde = _saetze(text), _frage(lauf), []
     ganze_worte, zahlen = frozenset().union(*(s.worte for s in saetze)), frozenset().union(*(s.zahlen for s in saetze))
     prueft = N.fragt_nach_pruefung(frage) and not ist_schreiben(text, lauf.anfrage)
-    negativ = any(_NEGATIV.search(s.text) and not (_BESTAETIGT.search(s.text) and not _EINGESCHRAENKT.search(s.text)) for s in saetze)
     teile = [t for s in saetze for t in re.split(r"[,;](?!\d)|\s(?:und|aber|jedoch)\s", s.text)]
+    negativ = any(_NEGATIV.search(t) and not (_BESTAETIGT.search(t) and not _EINGESCHRAENKT.search(t)) for t in teile)
     bestaetigt = any(_BESTAETIGT.search(t) and not _EINGESCHRAENKT.search(t) for t in teile)
     ja = bool(saetze) and prueft and _JA.match(saetze[0].text) is not None and not negativ
     if (bestaetigt or ja) and not negativ:
@@ -153,8 +157,8 @@ def _zahlen_im(text: str) -> set[Decimal]:
 
 
 def betroffene_betraege(text: str, lauf) -> list[str]:
-    """Die Antwort nennt einen Betrag, der auf der gefundenen Abweichung beruht („zu zahlen sind 823,48 Euro“), ohne ein Wort davon. Oder sie nennt das Netto als Zahlbetrag, oder mit Skonto den vollen Betrag."""
-    saetze, frage = _saetze(text), _frage(lauf)
+    """Die Antwort nennt einen Betrag, der auf der gefundenen Abweichung beruht („zu zahlen sind 823,48 Euro“), ohne ein Wort davon. Oder sie nennt mit Skonto den vollen Betrag."""
+    saetze = _saetze(text)
     zahlen = {N._zahl(m[0]) for m in re.finditer(_ZAHL, text)}
     worte = frozenset().union(*(s.worte for s in saetze))
     for b in N.AKTUELL.get():
@@ -164,14 +168,33 @@ def betroffene_betraege(text: str, lauf) -> list[str]:
             richtig = {x for x, _ in paare} | {w for p in b.punkte for w in (p.soll, abs(_unterschied(p) or 0)) if w}
             if zahlen & falsch and not zahlen & richtig and not _treffer(worte, list(b.punkte))[0] and not any(_NEGATIV.search(s.text) for s in saetze):
                 return [f"Der Betrag {N._stil(b.text).geld(next(iter(zahlen & falsch)))} beruht auf einer Abweichung, die in der Antwort fehlt: {b.text} Sage das dazu"]
-        if b.netto is not None and b.gesamt is not None and b.stimmt and re.search(r"(?i)\bzahl|überweis|insgesamt|\bkostet?\b|\bbegleich|\bbezahl|\bschulde", f"{frage} {text}") and b.netto in zahlen and b.gesamt not in zahlen and not re.search(r"(?i)\bnetto|\bohne\s+(?:mwst|ust|steuer|umsatzsteuer|mehrwertsteuer)|\bexkl|\bzzgl|\bzuzüglich|\bvor\s+steuer", text + frage):
-            g = N._stil(b.text).geld
-            return [f"{g(b.netto)} ist der Nettobetrag, zu zahlen ist der Gesamtbetrag {g(b.gesamt)}"]
         if b.thema == "skonto" and b.gleich:
             zahlbar, abzug, voll = b.gleich[0].zahlen
             for s in saetze:
                 if re.search(r"(?i)\bmit\s+(?:dem\s+)?(?:\d+\s*%\s*)?skonto\b", s.text) and not re.search(r"(?i)\bspar|ersparnis|\babzug|\bvorteil|\bweniger\b", s.text) and zahlbar not in zahlen and {N._zahl(m[0]) for m in re.finditer(_ZAHL, s.text)} & {abzug, voll}:
                     return [f"Mit Skonto zu zahlen ist weder der volle Betrag noch der Abzug: {b.text}"]
+    return []
+
+
+def falsches_etikett(text: str, lauf) -> list[str]:
+    """Der Beleg nennt Netto und Gesamtbetrag. Die Antwort nennt das Netto als Zahlbetrag oder „inklusive MwSt.“, oder den Gesamtbetrag „netto“."""
+    summen, frage = N.BELEGSUMMEN.get(), _frage(lauf)
+    if len({g for _, _, g in summen}) != 1:  # ein Beleg, oder zwei mit demselben Gesamtbetrag
+        return []
+    netto, zwischen, gesamt = summen[0]
+    zahlen = {N._zahl(m[0]) for m in re.finditer(_ZAHL, text)}
+    g = N._stil(lauf.daten or "").geld
+    for s in _saetze(text):
+        for m in re.finditer(rf"({_ZAHL})\s*(?:€|euro|chf|franken|eur)?\s*(netto|brutto|inklusive|inkl\.|einschließlich|ohne\s+(?:mwst|ust|umsatzsteuer|steuer))\b", s.text, re.I):
+            x, wort = N._zahl(m[1]), m[2].lower()
+            if x == gesamt != netto and wort.startswith(("netto", "ohne")):
+                return [f"{g(gesamt)} ist der Gesamtbetrag mit Steuer, netto sind es {g(netto)}"]
+            if x == netto != gesamt and wort.startswith(("brutto", "inkl", "einschl")) and re.match(r"(?i)[^.;,]{0,25}(?:mwst|ust|steuer|$)|", s.text[m.end():]) and (wort == "brutto" or re.search(r"(?i)mwst|ust\b|steuer", s.text[m.end(): m.end() + 30])):
+                return [f"{g(netto)} ist der Nettobetrag, mit Steuer sind es {g(gesamt)}"]
+        falsch = {N._zahl(m[0]) for m in re.finditer(_ZAHL, s.text) if not re.search(r"(?i)\b(?:auf|aus|von)\s+(?:chf|eur|€)?\s*$", s.text[: m.start()]) or re.search(r"(?i)(?:betrag|rechnung|summe)\s+von\s+(?:chf|eur|€)?\s*$", s.text[: m.start()])} & ({netto, *zwischen} - {gesamt})  # „19 % auf 340,10“ nennt die Grundlage
+        if falsch and gesamt not in zahlen and re.search(r"(?i)\bzu\s+(?:be)?zahlen|überweis|\bzahl(?:en|t|e|bar)\b|\bfällig|\bbegleich|rechnung(?:sbetrag)?\s+(?:über|von|beläuft)|\bkostet?\b[^.]{0,25}\binsgesamt|\binsgesamt\b", f"{s.text} {frage}") and not re.search(r"(?i)\bnetto|\bohne\s+(?:mwst|ust|steuer|umsatz|mehrwert)|\bexkl|\bzzgl|\bzuzüglich|\bvor\s+steuer|zwischen|\bposition|\bware|\bmaterial|\brabatt|\bnachlass|\bskonto", f"{s.text} {frage}"):
+            x = next(iter(falsch))
+            return [f"{g(x)} ist {'der Nettobetrag' if x == netto else 'eine Zwischensumme'}, zu zahlen ist der Gesamtbetrag {g(gesamt)}"]
     return []
 
 
@@ -190,6 +213,11 @@ def widersprueche(text: str, lauf) -> list[str]:
     frage = _frage(lauf)
     frei = T.numbers_in_text(frage) | {x for m in re.finditer(r"\b(?:zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\b", frage) if (x := D(_KLEIN[m[0].lower()]))}
     daten = T.numbers_in_text(lauf.daten) if lauf.daten else set()
+    alle_punkte = [p for x in N.AKTUELL.get() for p in [*x.punkte, *x.gleich]]
+    zahlen = frozenset().union(*(s.zahlen for s in saetze)) if saetze else frozenset()
+    ganze_worte = frozenset().union(*(s.worte for s in saetze)) if saetze else frozenset()
+    echte = [p for x in N.AKTUELL.get() if not x.stimmt or x.auffaellig for p in x.punkte]
+    fehler_genannt = any({p.soll, abs(_unterschied(p) or 0)} & zahlen for p in echte if p.soll is not None and not p.name) or any(p in echte for p in _treffer(ganze_worte, alle_punkte)[0])  # der wirkliche Fehler steht da, dann ist „X stimmt nicht“ daneben keine Verwechslung
     for b in N.AKTUELL.get():
         punkte = [*b.punkte, *b.gleich]
         fehler = lambda was, b=b: funde.append(f"{was} Das passt nicht zu dem, was das Programm gerechnet hat: {b.text}")  # noqa: E731
@@ -222,7 +250,7 @@ def widersprueche(text: str, lauf) -> list[str]:
                     if _VERNEINT.search(t):
                         continue
                     viel, wenig = bool(_VIEL.search(t)), bool(_WENIG.search(t))
-                    if b.thema in ("beleg", "tabelle") and not re.search(r"(?i)\bzu\s?(?:viel|wenig|hoch|niedrig|teuer|billig|gering)|\bfehl", t) and re.search(r"(?i)\bstatt\b|\brichtig|\bwäre|\bmüsste|\bdamit\b|\bkorrigiert", s.text):  # „richtig sind 435 statt 453 km, also 9,00 Euro weniger“ vergleicht mit dem, was dasteht
+                    if b.thema in ("beleg", "tabelle") and not re.search(r"(?i)\bzu\s?(?:viel|wenig|hoch|niedrig|teuer|billig|gering)|\bfehl", t):  # „also 9,00 Euro weniger“ kann das Berichtigte oder das Gedruckte meinen
                         continue
                     if viel == wenig:
                         continue
@@ -247,6 +275,10 @@ def widersprueche(text: str, lauf) -> list[str]:
                 aufzaehlung = "|" not in s.text and sum(bool(re.search(rf"{_ZAHL}\s+(?:[A-Za-zäöüß.]+\s+)?[A-ZÄÖÜ]", t)) for t in teile) > 1  # „40 Rollen Mull, 25 Pkg Wundauflagen, 30 Flaschen Desinfektion“
                 for m in _MENGE.finditer(s.text):
                     x = N._zahl(m[1])
+                    danach = s.text[m.end():]
+                    als_menge = re.match(rf"\s*(?:{N._EINHEITEN})(?![a-zäöüß])", danach, re.I) or (wort := re.match(r"\s+(?:[a-zäöüß]+\s+)?([A-ZÄÖÜ][a-zäöüß]+)", danach)) and any(_gleich(w, v) for w in _worte(wort[1]) for p in punkte for v in _worte(p.name))
+                    if x is not None and not als_menge and x not in {w for p in punkte for w in _werte(p)} and (x in daten or x != x.to_integral_value()):  # Hausnummer, Belegnummer, Preis: steht im Beleg, ist aber keine Menge
+                        continue
                     if x is None or _KENNUNG.search(s.text[: m.start()]) or b.thema == "preise" or re.search(r"(?i)(?:€|chf|eur|fr\.|betrag|total|brutto|netto|gesamt|zu|à|je)\s*$", s.text[: m.start()]):
                         continue
                     if aufzaehlung:
@@ -277,7 +309,7 @@ def widersprueche(text: str, lauf) -> list[str]:
                     if da and x is not None and all(p in b.gleich for p in da) and not re.search(rf"(?i)\b{_GUT}\b|\bda\b|gekommen|geliefert|\bmehr\b", t.replace(" da fehl", " ")) and (b.thema == "mengen" or x != abs(_unterschied(da[0]) or 0)):
                         fehler(f"Von {da[0].name} fehlt nichts." if b.thema == "mengen" else f"{da[0].name} liegt nicht unter dem Mindestbestand.")
                         break
-            if sicher and not falsche and all(p in b.gleich for p in sicher) and (_BEMAENGELT if b.thema in ("mengen", "preise") else _FALSCHE_ZEILE).search(s.text) and not _VERNEINT.search(s.text) and not vielleicht and b.thema != "bestand" and not any(_treffer(s.worte, [*x.punkte, *(N.Punkt(n, ()) for n in x.offen)])[0] for x in N.AKTUELL.get() if x is not b):
+            if not fehler_genannt and sicher and not falsche and all(p in b.gleich for p in sicher) and (_BEMAENGELT if b.thema in ("mengen", "preise") else _FALSCHE_ZEILE).search(s.text) and not _VERNEINT.search(s.text) and not vielleicht and b.thema != "bestand" and not any(_treffer(s.worte, [*x.punkte, *(N.Punkt(n, ()) for n in x.offen)])[0] for x in N.AKTUELL.get() if x is not b):
                 fehler(f"Bei {sicher[0].name} ist nichts zu beanstanden.")
     return list(dict.fromkeys(funde))[:2]
 
@@ -296,5 +328,5 @@ def zu_unrecht_beanstandet(text: str, lauf) -> list[str]:
 
 def beanstande(text: str, lauf) -> list[str]:
     if not N.AKTUELL.get():
-        return []
-    return (uebergangen(text, lauf) or betroffene_betraege(text, lauf)) + widersprueche(text, lauf) + zu_unrecht_beanstandet(text, lauf)
+        return falsches_etikett(text, lauf) if N.BELEGSUMMEN.get() else []
+    return (uebergangen(text, lauf) or betroffene_betraege(text, lauf) or falsches_etikett(text, lauf)) + widersprueche(text, lauf) + zu_unrecht_beanstandet(text, lauf)

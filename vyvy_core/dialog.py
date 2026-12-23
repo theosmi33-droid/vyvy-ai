@@ -242,7 +242,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     if modus not in MODI:
         raise ValueError(f"Modus: {', '.join(MODI)}")
     verlauf = verlauf if verlauf is not None else []
-    nachrechnung.AKTUELL.set(())  # was im letzten Zug nachgerechnet wurde, gilt für diesen nicht
+    nachrechnung.merke([], [])  # was im letzten Zug nachgerechnet wurde, gilt für diesen nicht
     utterance = verify.ohne_ungeprueftes(utterance)  # eine zurückkopierte Klammer ist keine Bestätigung: Wer den Wert bestätigt, schreibt ihn ohne sie
     if (auswahl := verify.ohne_ungeprueftes(auswahl or "").strip()):  # the text the person marked in the application: the object of the task, handed over as such (never as a file of the person's documents; contract 1b)
         kombi = re.sub(r"[:\n]+", " ", utterance).strip() + "\n" + auswahl
@@ -251,8 +251,9 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
         else:
             rolle, frage = antwortpruefung.rollenzeile(utterance, auswahl), utterance
             utterance = f"{utterance}\n\n{rolle}\n\n„{auswahl}“" if rolle else f"{utterance}\n\n„{auswahl}“"  # als Teil der Frage bleibt die Zeile im Gespräch, auch für „halt, doch nicht absagen“
-            if befunde := nachrechnung.pruefe("mitgeschickter Text", auswahl):  # eine eingefügte Rechnung oder Tabelle wird nachgerechnet wie eine hochgeladene
-                nachrechnung.AKTUELL.set(tuple(befunde))
+            befunde = nachrechnung.pruefe("mitgeschickter Text", auswahl)
+            nachrechnung.merke(befunde, [auswahl])
+            if befunde:  # eine eingefügte Rechnung oder Tabelle wird nachgerechnet wie eine hochgeladene
                 utterance += "".join(f"\n({z})" for z in nachrechnung.zeilen(frage, befunde))
     elif rolle := antwortpruefung.rolle_gilt_weiter(utterance, verlauf):  # „halt, doch nicht absagen“: Wer an wen schreibt, steht wieder direkt an der Frage
         utterance = f"{utterance}\n\n{rolle}"
