@@ -178,5 +178,7 @@ def test_das_ende_nach_oesterreichischem_recht():
 
     frage = "ich bin angestellte in graz, im vertrag steht nix besonderes. wenn ich am 14. jänner kündige, bis wann muss ich arbeiten?"
     assert any("ist der letzte Tag Sonntag, 28.02.2027" in z for z in U.befunde(frage, "", HEUTE, "AT"))
-    for anders in ("ich bin angestellte in köln. wenn ich am 14. jänner kündige, bis wann muss ich arbeiten?", "unsere angestellte in graz kündigt am 14. jänner, bis wann?", "ich bin angestellte in graz in der probezeit und kündige am 14. jänner"):
+    for anders in ("ich bin angestellte in köln. wenn ich am 14. jänner kündige, bis wann muss ich arbeiten?", "unsere angestellte in graz kündigt am 14. jänner, bis wann?", "ich bin angestellte in graz in der probezeit und kündige am 14. jänner",
+                   "Wir kündigen am 15.1. einem Angestellten in Wien, wann ist sein letzter Tag?", "Ich kündige am 15.1. meiner Angestellten in Wien, wann ist ihr letzter Tag?", "Ich bin Arbeitgeber in Wien und kündige am 15.1. einem Arbeitnehmer, wann ist Schluss?",
+                   "Ich bin Angestellte in Wien und kündige am 15.1. meine Wohnung, bis wann?", "Ich bin Angestellte in Wien und kündige am 15.1. mein Fitnessabo, bis wann?", "Ich bin freie Dienstnehmerin in Wien und kündige am 15.1., bis wann?"):
         assert not any("nach dieser Vorschrift" in z for z in U.befunde(anders, "", HEUTE))

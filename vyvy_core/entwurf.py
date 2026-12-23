@@ -53,7 +53,7 @@ _FORMEL = re.compile(r"=[A-ZÄÖÜ][A-ZÄÖÜ.]*\([^\n]*\)")
 _ZAHLWORT = r"(?:\w*(?:zwanzig|dreißig|dreissig|vierzig|fünfzig|sechzig|siebzig|achtzig|neunzig|hundert|tausend|million)\w*|zehn|elf|zwölf|\w+zehn|ein|eine[nr]?|zwei|drei|vier|fünf|sechs|sieben|acht|neun)"
 _IN_WORTEN = re.compile(rf"\b{_ZAHLWORT}\s*(?:(?:Euro|EUR|Franken|CHF|Cent|Rappen|Prozent)\b|€|%)|\b(?!jahr|\w*fach|\w*mal\b)\w*(?:hundert|tausend)\w*\b|\b(?:zehn|elf|zwölf|\w+zehn|\w+(?:zig|ßig))\s+(?:zehn|zwanzig|dreißig|vierzig|fünfzig|sechzig|siebzig|achtzig|neunzig)\b|\b(?:ersten?|zweiten?|dritten?|vierten?|fünften?|sechsten?|siebten?|achten?|neunten?|zehnten?|elften?|zwölften?|\w+zehnten?|\w+(?:zig|ßig)sten?)\s+(?:Januar|Jänner|Februar|Feber|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b", re.I)
 _SPANNE_DAVOR = re.compile(r"(?<![\d.,])\d{1,2}\.(?:\d{1,2}\.)?\s?(?:–|-|/|bis|und|oder)\s?(?:zum\s+)?$")
-_KENNWORT = re.compile(r"(?i)(?:\b(?:rechnung|nr|nummer|auftrag\w*|bestellung|angebot|offerte|vertrag\w*|kunde\w*|ring|gasse|platz|weg|str|straße|strasse|halle|raum|zimmer|büro|tor|top|tür|stiege|stock|haus|kw|seite|position|pos|punkt|artikel|\w*nummer|\w*nr|zählerstand|tel|telefon|fax|mobil|rückfragen|zeile|spalte|version|baujahr|modell|typ)|\w+(?:straße|strasse|str|weg|gasse|platz|allee|ring))\.?\s*(?:nr\.?|nummer)?\s*:?\s*$")
+_KENNWORT = re.compile(r"(?i)(?:\b(?:rechnung|nr|nummer|auftrag\w*|bestellung|angebot|offerte|vertrag\w*|kunde\w*|ring|gasse|platz|weg|str|straße|strasse|halle|raum|zimmer|büro|tor|top|tür|stiege|stock|haus|kw|seite|position|pos|punkt|artikel|\w*nummer|\w*nr|\w*stand|konto|kontonummer|dw|durchwahl|klappe|pin|code|tel|telefon|fax|mobil|rückfragen|zeile|spalte|version|baujahr|modell|typ)|\w+(?:straße|strasse|str|weg|gasse|platz|allee|ring))\.?\s*(?:nr\.?|nummer)?\s*(?:ist|war|lautet)?\s*:?\s*$")
 _PREISWORT = re.compile(r"(?i)\b(?:\w*preis\w*|kost\w+|\w*betrag\w*|\w*gebühr\w*|summe\w*|zahl(?:en|ung|bar)\w*|überweis\w*|brutto|netto|gesamt\w*|pauschal\w*|honorar\w*|rabatt|nachlass|anzahlung|miete|\w*spesen|schadenersatz)\b[^.\n\d|]{0,25}$")
 _HAUPTWORT = re.compile(r"\s+(?!Euro|EUR|CHF|Franken|Netto|Brutto|Mio|Tsd)[A-ZÄÖÜ][a-zäöüß]{2,}")
 
@@ -117,6 +117,8 @@ def _geldzahlen(text: str, heute: str, person: bool = False) -> set[Decimal]:
         wert, danach, davor = Z.parse(m.group(0)), text[m.end():m.end() + 40], text[max(0, m.start() - 40):m.start()]
         if wert is None or any(a <= m.start() < b for a, b in tage) or re.search(r"[\w/:]$", davor):
             continue
+        if not re.match(rf"\s?{_WAEHRUNG}", danach, re.I) and (wert <= 24 and re.search(r"(?i)\bum\s+$|\btisch\s+für\s+$", davor) or 1990 <= wert <= 2040 and re.search(r"(?i)\b(?:seit|jahr|ab|in|von|bis|anno|ende|anfang|mitte|" + "|".join(termine.MONATE) + r")\s+$", davor)):  # „um 14 am Montag“, „seit 2019“
+            continue
         waehrung = re.match(rf"\s?{_WAEHRUNG}|,-|\.-", danach, re.I) or re.search(rf"{_WAEHRUNG}\s?$", davor, re.I)
         if waehrung or not _KEIN_GELD.match(danach) and not re.match(r"[\w/:]", danach) and (re.search(r",\d{2}$", m.group(0)) or person and not _KENNWORT.search(davor) and (_NACH_GELD.match(danach) or re.search(r"(?i)(?:preis|satz|kosten|gebühr|miete|honorar)\s+(?:von\s+|ist\s+)?$", davor))):
             aus.add(wert)
@@ -141,7 +143,7 @@ def _tabellenzeilen(text: str) -> list[tuple[set[Decimal], set[str]]]:
         for zeile in t[1:]:
             geld = {_cent(w) for i in spalten if i < len(zeile) and (w := termine._betrag(zeile[i])) is not None}
             if termine._SUMMENZEILE.fullmatch(next((z for z in zeile if z), "")):
-                zeilen.append((geld, {"summe"}))
+                zeilen.append((geld, {"summe"} if any(re.search(r"(?i)kunde|name|firma|mieter|mitarbeiter|rechnung|debitor|schuldner", z) for z in t[0]) else set()))  # das Total einer einzelnen Rechnung ist ihr Betrag
                 continue
             zellen = " ".join(_falte(zeile[i]) for i in namen if i < len(zeile) and not termine._DATUM.fullmatch(zeile[i]))
             zeilen.append((geld, {w for w in re.findall(r"[\w/-]*\d[\w/-]*[a-z\d]|[a-z]{3,}", zellen) if len(w) > 2 and not re.fullmatch(r"(?:19|20)\d\d|\d{1,3}", w)}))
@@ -212,21 +214,21 @@ class _Quellen:
         probe = copy.copy(lauf)
         probe.daten, probe.kontext = alles, ""
         fest, offen = set(), []
-        for t, mo, jahr, von, _ in termine._alle_tage(alles, self.heute):
+        for t, mo, jahr, von, bis in termine._alle_tage(alles, self.heute):
             try:
                 if jahr:
                     fest.add(dt.date(int(jahr) + (2000 if len(jahr) == 2 else 0), mo, t))
                 else:
-                    offen.append((t, mo, alles[alles.rfind("\n", 0, von) + 1:alles.find("\n", von) if "\n" in alles[von:] else len(alles)]))
+                    offen.append((t, mo, "" if re.search(r"(?i)\bbis\s+(?:zum\s+|spätestens\s+|am\s+)?$", alles[max(0, von - 25):von]) else alles[max(0, von - 30):von] + " | " + re.split(r"[,.;\n]", alles[bis:bis + 25])[0]))
             except ValueError:
                 continue
-        for t, mo, zeile in offen:  # „bis 15.1.“ meint den nächsten; einen vergangenen nur, wenn von Vergangenem die Rede ist; vor einem festen Tag („Feier am 18.12.2027, Anmeldung bis 1.12.“) auch den kurz davor
+        for t, mo, umfeld in offen:  # „bis 15.1.“ meint den nächsten; einen vergangenen nur, wenn direkt daneben von Vergangenem die Rede ist („vom 15.11.“); vor einem festen Tag („Feier am 18.12.2027, Anmeldung bis 1.12.“) auch den kurz davor
             for jahr in (heute.year - 1, heute.year, heute.year + 1, *{f.year for f in fest}):
                 try:
                     d = dt.date(jahr, mo, t)
                 except ValueError:
                     continue
-                if heute <= d <= heute + dt.timedelta(days=365) or (heute - dt.timedelta(days=365) <= d < heute and _VERGANGEN.search(zeile)) or any(0 <= (f - d).days <= 120 for f in fest if f > heute):
+                if heute <= d <= heute + dt.timedelta(days=365) or (heute - dt.timedelta(days=365) <= d < heute and _VERGANGEN.search(umfeld)) or any(0 <= (f - d).days <= 120 for f in fest if f > heute):
                     fest.add(d)
         self.tage = {d.isoformat() for d in fest} | V.daten_nachgerechnet(probe) | {self.heute}
         self.tage |= {d.isoformat() for d in T.date_cues(f"{getattr(lauf, 'menschlich', '')}\n{lauf.anfrage}", heute) if d >= heute}  # „morgen“, „nächsten Montag“
@@ -346,17 +348,24 @@ def ist_schreiben(text: str, frage: str) -> bool:
     return ist_brief(text, frage) or bool(_ZUM_WEITERGEBEN.search(worte)) or not (_AUSKUNFT.search(worte) or _FUER_MICH.search(worte) or worte.rstrip().endswith("?"))
 
 
+def _worte_in(text: str) -> set[str]:
+    return {_falte(w) for w in re.findall(r"[\w/-]*\d[\w/-]*|[^\W\d_]{3,}", text)}
+
+
+def _trifft(worte: set[str], da: set[str]) -> bool:
+    """„Stuhl“ aus der Liste trifft „Stühle“ im Text."""
+    return any(d == w or (len(w) > 3 and w.isalpha() and d.startswith(w[:max(4, len(w) - 2)])) for w in worte for d in da)
+
+
 def _aus_fremder_zeile(text: str, lauf) -> str:
     """„Schreib Frau Lohr eine Mahnung“ mit dem Betrag, der in der Liste bei Beck steht. Nennt die Person etwas aus der Liste (Lohr), zählen nur diese Zeilen; sonst muss der Brief selbst die Zeile nennen (Name, Rechnungsnummer,
     Ware). Eine Gesamtsumme nur, wenn die Person nach ihr fragt."""
     q = _Quellen(lauf)
     if not q.nur_tabelle:
         return ""
-    worte_in = lambda t: {_falte(w) for w in re.findall(r"[\w/-]*\d[\w/-]*|[^\W\d_]{3,}", t)}  # noqa: E731
-    frage, brief = worte_in(lauf.anfrage), worte_in(text)
-    trifft = lambda worte, da: any(d == w or (len(w) > 3 and w.isalpha() and d.startswith(w[:max(4, len(w) - 2)])) for w in worte for d in da)  # noqa: E731 – „Stuhl“ trifft „Stühle“
+    frage, brief = _worte_in(lauf.anfrage), _worte_in(text)
     summe = re.search(r"(?i)\binsgesamt|\bzusammen|\bsumme|\bgesamt|\balle\b", lauf.anfrage)
-    genannt = [z for z in q.zeilen if z[1] != {"summe"} and trifft(z[1], frage)]
+    genannt = [z for z in q.zeilen if z[1] != {"summe"} and _trifft(z[1], frage)]
     for m in Z.ZAHL.finditer(text):
         w = Z.parse(m.group(0))
         if w is None or _cent(w) not in q.nur_tabelle:
@@ -365,7 +374,7 @@ def _aus_fremder_zeile(text: str, lauf) -> str:
         zeilen = [z for z in q.zeilen if _cent(w) in z[0]]
         if not geld or not zeilen or any(not z[1] for z in zeilen):
             continue
-        if not any((z[1] == {"summe"} and summe) or (z in genannt if genannt else z[1] != {"summe"} and trifft(z[1], brief)) for z in zeilen):
+        if not any((z[1] == {"summe"} and summe) or (z in genannt if genannt else z[1] != {"summe"} and _trifft(z[1], brief)) for z in zeilen):
             return m.group(0)
     return ""
 
@@ -379,6 +388,10 @@ def ungepruefter_betrag(text: str, lauf) -> list[str]:
     if fremd := _aus_fremder_zeile(text, lauf):
         return [f"Der Betrag {fremd} steht in der Datei bei jemand anderem: nenne nur Beträge aus der Zeile, um die es geht, oder schreibe [Betrag]"]
     offen = [x for a, b, geld in stellen if geld for x in [text[a:b]]]
+    if offen and (q := _Quellen(lauf)).nur_tabelle:  # zwei Rechnungen derselben Kundin: ihre Summe
+        eigene = [z for z in q.zeilen if z[1] != {"summe"} and _trifft(z[1], _worte_in(lauf.anfrage))]
+        summen = {sum(x) for x in zip(*[sorted(z[0]) for z in eigene])} if 1 < len(eigene) <= 10 and len({len(z[0]) for z in eigene}) == 1 else set()
+        offen = [x for x in offen if not {_cent(w) for w in Z.zahlen(x)} <= summen]
     if offen and not ist_brief(text, lauf.anfrage):  # keine Frage, aber auch kein Brief („Drei Dienstreisen: 210, 340 und 95 km, 0,30 Euro je Kilometer.“): Was mit jeder Zahl der Nachricht nachzurechnen ist, stimmt
         probe = copy.copy(lauf)
         probe.prozente, probe.genutzt = list(lauf.prozente), set(lauf.genutzt)

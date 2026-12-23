@@ -61,5 +61,5 @@ def test_die_rollen_stehen_auch_an_der_folgefrage():
     verlauf = [{"role": "user", "content": erste}, {"role": "assistant", "content": "Sehr geehrte Frau Imhof, …"}]
     assert P.rolle_gilt_weiter("halt, doch nicht zusagen, der Herr Kofler und ich kommen später", verlauf).startswith(ZEILE)
     assert "Beide siezen sich" in erste
-    for anderes in ("Schreib Frau Beck eine Einladung", "Wann war der Termin?", "Was kostet das?", "Halt, schreib das lieber an Frau Beck"):
+    for anderes in ("Schreib Frau Beck eine Einladung", "Wann war der Termin?", "Was kostet das?", "Halt, schreib das lieber an Frau Beck", "und jetzt für Herrn Beck", "Ach, und mahne Frau Lohr wegen der 480 Euro", "Und sag Brandl Bescheid", "Schreib Beck, dass die Abnahme steht", "Antworte lieber Karl", "Bitte rechne 19 % von 480 aus"):
         assert P.rolle_gilt_weiter(anderes, verlauf) == "", anderes

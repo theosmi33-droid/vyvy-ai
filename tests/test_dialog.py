@@ -458,7 +458,7 @@ def test_ein_rabatt_ist_nie_der_neue_grundbetrag(satz, falsch):
     assert falsch not in "".join(texte), texte
 
 
-@pytest.mark.parametrize("auftrag", ["Schreib Frau Sommer das Angebot, es sind jetzt aber sieben Positionen.", "Schreib Frau Sommer das Angebot, aber ohne Umsatzsteuer.", "Schreib Frau Sommer, dass es nur sieben Positionen sind, mit dem Gesamtbetrag.", "Schreib Frau Sommer das Angebot, die Montage fällt weg."])
+@pytest.mark.parametrize("auftrag", ["Schreib Frau Sommer das Angebot, es sind jetzt aber sieben Positionen.", "Schreib Frau Sommer das Angebot, aber ohne Umsatzsteuer.", "Schreib Frau Sommer, dass es nur sieben Positionen sind, mit dem Gesamtbetrag.", "Schreib Frau Sommer das Angebot, die Montage fällt weg.", "Schreib Frau Sommer das Angebot, die Montage entfällt.", "Schreib Frau Sommer das Angebot, die letzte Position streichen wir.", "Schreib Frau Sommer das Angebot mit dem Schweizer Steuersatz."])
 def test_eine_aenderung_im_schreibauftrag_schuetzt_den_alten_betrag_nicht(auftrag):
     assert "481,95" not in _angebot(NEUN, (auftrag, BRIEF_AN, BRIEF_AN, BRIEF_AN))[1]
     ausgeschrieben = BRIEF_AN.replace("{gesamt_brutto}", "481,95")
@@ -496,6 +496,6 @@ def test_ein_schreibauftrag_mitten_im_satz_geht_an_das_modell(auftrag):
     assert a.trace["weg_regel"] != "aufgabe_oder_ausfuehrung" and n["kern"] >= 1
 
 
-@pytest.mark.parametrize("auftrag", ["Erinnere mich am 14.12. daran, den Brief zu schreiben", "Aufgabe: Angebot schreiben bis Freitag", "Überweise Herrn Beck 500 Euro und schreib ihm das", "Trag den Termin morgen um 10 Uhr ein"])
+@pytest.mark.parametrize("auftrag", ["Erinnere mich am 14.12. daran, den Brief zu schreiben", "Aufgabe: Angebot schreiben bis Freitag", "Überweise Herrn Beck 500 Euro und schreib ihm das", "Neue Aufgabe: bitte Angebot schreiben bis Freitag", "Trag den Termin morgen um 10 Uhr ein"])
 def test_eine_aufgabe_oder_ausfuehrung_bleibt_beim_festen_weg(auftrag):
     assert dialog.waehle_weg(_assistent(_modell("x")[0]), auftrag, "zentral", False)[2] == "aufgabe_oder_ausfuehrung"

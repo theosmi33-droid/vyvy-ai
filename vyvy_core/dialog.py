@@ -39,7 +39,7 @@ MODI = ("zentral", "ergaenzend", "aus")
 _ZAHLUNGSPLAN = re.compile(r"(?i)\b(?:soll|sollen|muss|müssen|muessen|wird|werden|kann|können|koennen)\b[^.?!]*\b(?:bezahlt|gezahlt|überwiesen|ueberwiesen|beglichen)\s+(?:werden|sein)\b")  # beschreibt, was andere zahlen; „Überweise …“ ist der Auftrag, den Vyvy ablehnt
 
 _WILL_TEXT = re.compile(r"(?i)\b(?:schreibe?|formuliere?|verfasse?|entwirf|antworte|beantworte)\b|\b(?:bitte|kannst|könntest|magst|würdest)\b[^.?!]*\b(?:schreiben|formulieren|verfassen|aufsetzen|antworten|beantworten)\b")
-_WILL_AUSFUEHREN = re.compile(r"(?i)^\W*(?:bitte\s+)?(?:aufgabe|to-?do|notiz|notiere|merk|nicht\s+vergessen|überweis|bezahl|buch|bestell|lösch|storniere)\w*|\berinner\w*\s+(?:mich|uns)\b|\b(?:mich|uns)\s+(?:\w+\s+){0,4}erinner|\btrag\w*\b[^.?!]*\bein\b|\bleg\w*\b[^.?!]*\ban\b")
+_WILL_AUSFUEHREN = re.compile(r"(?i)^\W*(?:bitte\s+)?(?:neue\s+)?(?:aufgabe|to-?do|notiz|notiere|merk|nicht\s+vergessen|überweis|bezahl|buch|bestell|lösch|storniere)\w*|\berinner\w*\s+(?:mich|uns)\b|\b(?:mich|uns)\s+(?:\w+\s+){0,4}erinner|\bmir\b[^.?!]*\berinnerung\b|\btrag\w*\b[^.?!]*\bein\b|\bleg\w*\b[^.?!]*\ban\b")
 
 
 def _will_text(utterance: str) -> bool:
@@ -194,7 +194,7 @@ def _unklare_korrektur(utterance: str, verlauf: list) -> bool:
     return any(m.get("rechenlog") for m in verlauf) and not _reine_korrektur(utterance, verlauf) and bool(_korrektur(utterance, verlauf)[0].rechenlog)
 
 
-_AENDERT = re.compile(r"(?i)\bohne\s+(?:umsatzsteuer|mehrwertsteuer|mwst|ust|steuer)|\bkleinunternehmer|\bsteuerfrei|\bermäßigt|\bhalbier|\bverdoppel|\bhälfte|\bfür\s+die\s+schweiz|\b(?:in|nach|für)\s+(?:der\s+|die\s+)?(?:schweiz|österreich|deutschland)\b|\brabatt|\bnachlass|\bgratis|\bkostenlos|\bzusätzlich|\bweitere|\bweniger|\bstatt\b|\bdoch\s+(?:nur|kein|mehr|ohne)|\bohne\s+(?!anrede|gruß|betreff|namen|floskel|weitere)[a-zäöüß]{3,}|\b(?:höheren?|niedrigeren?|anderen?)\s+\w*satz|\bvergiss|\bneues\s+angebot|\bdoppelt|\bfäll(?:t|en)\b[^.?!]*\bweg\b|\bdazu\s*[.!?]?$|\bkomm(?:t|en)\b[^.?!]*\bdazu\b")
+_AENDERT = re.compile(r"(?i)\bohne\s+(?:umsatzsteuer|mehrwertsteuer|mwst|ust|steuer)|\bkleinunternehmer|\bsteuerfrei|\bermäßigt|\bhalbier|\bverdoppel|\bhälfte|\bfür\s+die\s+schweiz|\b(?:in|nach|für)\s+(?:der\s+|die\s+)?(?:schweiz|österreich|deutschland)\b|\brabatt|\bnachlass|\bgratis|\bkostenlos|\bzusätzlich|\bweitere|\bweniger|\bstatt\b|\bdoch\s+(?:nur|kein|mehr|ohne)|\bohne\s+(?!anrede|gruß|betreff|namen|floskel|weitere)[a-zäöüß]{3,}|\b(?:höheren?|niedrigeren?|anderen?)\s+\w*satz|\bvergiss|\bentfäll|\bentfallen|\bstreich|\bgestrichen|\bweglassen|\blass\w*\b[^.?!]*\b(?:weg|raus)\b|\b(?:mit|nach|zu)\s+(?:dem|den|der)?\s*(?:schweizer|österreichisch\w*|deutsch\w*|ermäßigt\w*)\s+\w*(?:satz|steuer)|\bsteuersatz|\breduzier|\berhöh|\bgünstiger|\bteurer|\bbilliger|\bfalsch|\bstimm\w*\s+nicht|\babzüglich|\bzuzüglich|\bverlänger|\bverkürz|\bänder(?:e|t|n)\b|\bneues\s+angebot|\bdoppelt|\bfäll(?:t|en)\b[^.?!]*\bweg\b|\bdazu\s*[.!?]?$|\bkomm(?:t|en)\b[^.?!]*\bdazu\b")
 _KEIN_WERT = re.compile(rf"(?i)\b{_ZAHL}\s+(?:tage?n?|wochen?|monate?n?|uhr|sätze\w*|zeilen|absätze\w*|punkte\w*|stichpunkte\w*)\b|\b\d{{1,2}}\.\s?\d{{1,2}}\.(?:\s?\d{{2,4}})?|\b\d{{1,2}}[:.]\d{{2}}\s*uhr|\beine?[nrms]?\b")
 
 

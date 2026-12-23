@@ -318,9 +318,15 @@ def ende_nach_kuendigung(anfrage: str, unterlagen: str, heute: str) -> list[str]
     return [f"Vertragsende (vom Programm gerechnet): Geht die Kündigung spätestens am {tage[-1].strftime('%d.%m.%Y')} zu, endet der Vertrag mit der Frist von {_dauer(n, einheit, True)} zum {'Quartalsende' if quartal else 'Monatsende'} am {_tag(enden.pop())}."]
 
 
+_NICHT_DAS_EIGENE = re.compile(r"(?i)\bwir\b|\bunser\w*|\barbeitgeber(?:in)?\s+(?:in|und)\b|\bmitarbeiter\w*|\bbefrist\w*|\blehrling\w*|\bprobe\w*|\bfreie[rn]?\s+dienst|\bersten?\s+monat|\bfrist\w*|\w+frist\b|\bwohnung|\bmiet\w*|\babo\w*|\w+abo\b|"
+                               r"\b(?:eine[rmn]?|meine[rmn]?|dem|der|den)\s+(?!(?:chef|boss|vorgesetzte|arbeitgeber|firma|büro|personal)\w*)(?:\w+\s+)?(?:angestellt|arbeiter|arbeitnehmer|dienstnehmer|sekretär|kolleg|vertrag\b(?!\s+steht))\w*")
+
+
 def ende_nach_oesterreichischem_recht(anfrage: str, heute: str) -> list[str]:
     """§ 20 Abs. 4 AngG, § 1159 Abs. 4 ABGB: Kündigt die Dienstnehmerin selbst, ein Monat zum Monatsletzten. Nur für „ich kündige am …“ einer Angestellten oder eines Arbeiters; was im Vertrag steht, geht vor, und das sagt die Zeile."""
-    if not re.search(r"(?i)\b(?:angestellte\w*|arbeitnehmer\w*|dienstnehmer\w*|arbeiter\w*)\b", anfrage) or re.search(r"(?i)\b(?:unser\w*|mitarbeiter\w*|befrist\w*|lehrling\w*|probezeit|probemonat)\b", anfrage) or not (tage := _tage_der_kuendigung(re.sub(r"(?i)\bnicht\w*|\bnix\b", " ", anfrage), heute)):
+    if not re.search(r"(?i)\b(?:ich\s+bin|bin)\s+(?:\w+\s+){0,2}(?:angestellte[rn]?|arbeitnehmer(?:in)?|dienstnehmer(?:in)?|arbeiter(?:in)?)\b", anfrage) or _NICHT_DAS_EIGENE.search(anfrage):
+        return []
+    if not (tage := _tage_der_kuendigung(re.sub(r"(?i)\bnicht\w*|\bnix\b", " ", anfrage), heute)):
         return []
     enden = {_monatsende(verschoben(t, 1, "monat", False)) for t in tage}
     return [f"Ende des Dienstverhältnisses nach dieser Vorschrift (vom Programm gerechnet): Geht die Kündigung spätestens am {tage[-1].strftime('%d.%m.%Y')} zu und ist nichts anderes vereinbart, ist der letzte Tag {_tag(enden.pop())}."] if len(enden) == 1 else []

@@ -365,3 +365,21 @@ def test_menge_mal_gesamtpreis_ist_kein_betrag():
 
 def test_ein_erfundener_monat_steht_in_klammern():
     assert "[nicht geprüft: März 2027]" in _zeige("Die 48 Stühle kommen im März 2027.")[0] and "März 2027 " in _zeige("Die 48 Stühle kommen im März 2027 an.", "Fass zusammen: Lieferung im März.")[0]
+
+
+def test_in_einer_mahnung_mit_vergangenem_rechnungstag_ist_die_frist_trotzdem_kuenftig():
+    lauf = K.Lauf("Schreib Frau Lohr: die Rechnung vom 15.11. ist offen, bitte bis 10.1. zahlen", "2026-12-23")
+    assert entwurf._pruefe(BRIEF.format("die Rechnung vom 15.11.2026 ist offen, bitte zahlen Sie bis zum 10.01.2027."), lauf) == ([], "")
+    assert entwurf._pruefe(BRIEF.format("bitte zahlen Sie bis zum 10.01.2026."), lauf)[0]
+
+
+@pytest.mark.parametrize("frage,satz", [("Schreib Frau Lohr: Treffen um 14 am Montag", "das kostet 14 Euro."), ("Schreib Frau Lohr, der Kilometerstand ist 48200", "das kostet 48.200 Euro."), ("Schreib Frau Lohr zum Konto 4711", "das kostet 4.711 Euro."), ("Schreib Frau Lohr, sie ist seit 2019 Kundin", "das kostet 2.019 Euro.")])
+def test_weitere_zahlen_ohne_geldbedeutung(frage, satz):
+    assert entwurf.ungepruefter_betrag(BRIEF.format(satz), K.Lauf(frage, "2026-12-23"))
+
+
+def test_das_total_einer_rechnung_und_die_summe_zweier_eigener_zeilen_gehen_durch():
+    assert _mit_liste("Schreib Frau Lohr den Rechnungsbetrag.", "der Betrag ist CHF 1'351.25.", _tab(("Position", "CHF"), ("Beratung", "1'000.00"), ("Reise", "250.00"), ("MWST", "101.25"), ("Total", "1'351.25"))) == []
+    zwei = _tab(("Kunde", "Rechnung", "Offen"), ("Auer", "R-1", "1300"), ("Beck", "R-2", "80"), ("Auer", "R-3", "240"), ("Cordes", "R-4", "99"), ("Dorn", "R-5", "12"), ("Ebner", "R-6", "44"), ("Summe", "", "1775"))
+    assert _mit_liste("Schreib Auer eine Mahnung.", "offen sind 1.300 Euro und 240 Euro, zusammen 1.540 Euro.", zwei) == []
+    assert _mit_liste("Schreib Auer eine Mahnung.", "offen sind 1.775 Euro.", zwei)

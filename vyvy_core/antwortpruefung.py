@@ -358,15 +358,19 @@ def rollenzeile(frage: str, nachricht: str) -> str:
     return f"(Die mitgeschickte Nachricht hat {absender} an {angeredet} gerichtet. {angeredet} ist die Person, für die du schreibst; dein Text geht an {absender}{siezen}.)"
 
 
+_UMENTSCHIEDEN = re.compile(r"(?i)^\W*(?:halt|stopp?|nein|moment|ach|oh|doch)\b|\bdoch\s+(?:nicht|ab|zu)|\bstatt\s*dessen\b|\blieber\s+(?:ab|zu|nicht)")
+_ANDERER_NAME = re.compile(r"\b(?i:für|an|mahne?|sag|schreib|antworte|informiere?|lieber|erinnere?|bitte)\s+(?i:(?:bitte|doch|lieber|auch|noch|jetzt)\s+)*(?i:herrn?\s+|frau\s+)?(?!Inventur|Absage|Zusage|Termin|Leider|Wir|Ich)[A-ZÄÖÜ][a-zäöüß]+")
+
+
 def rolle_gilt_weiter(frage: str, verlauf: list) -> str:
-    """Die Rollenzeile aus einer der letzten beiden Fragen, wenn die neue Nachricht dieselbe Antwort ändert („halt, doch nicht absagen, wir kommen zu zweit“) und niemand anderen als Empfänger nennt. Sonst leer."""
-    if not re.search(r"(?i)^\W*(?:halt|stopp?|nein|doch|moment|ach|oh|und|aber|bitte|noch|nicht|lieber|mach|schreib)\b|\bdoch\b|\bstatt\b|\blieber\b|\bsondern\b", frage) or re.search(r"(?i)\bschreib\w*\s+(?:\w+\s+){0,3}eine?n?\b", frage) or frage.rstrip().endswith("?"):
+    """Die Rollenzeile aus der Frage davor, wenn die Person ihre Antwort nur umentscheidet („halt, doch nicht absagen, wir kommen zu zweit“). Nennt sie einen anderen Menschen als Ziel, einen Betrag oder etwas Neues, gilt sie
+    nicht: Sonst ginge die Mahnung an Frau Lohr an den Absender der Einladung."""
+    letzte = next((str(m.get("content") or "") for m in reversed(verlauf) if m.get("role") == "user"), "")
+    zeile = re.search(r"\(Die mitgeschickte Nachricht hat [^()\n]+ ist die Person, für die du schreibst; [^()\n]+\)", letzte)
+    if not zeile or not _UMENTSCHIEDEN.search(frage) or len(frage.split()) > 25 or frage.rstrip().endswith("?") or re.search(r"(?i)€|\beuro\b|\bfranken\b|\bprozent\b|%|\brechne\b|\bmahn", frage):
         return ""
-    for m in [x for x in verlauf if x.get("role") == "user"][-2:][::-1]:
-        if zeile := re.search(r"\(Die mitgeschickte Nachricht hat [^()\n]+ ist die Person, für die du schreibst; [^()\n]+\)", str(m.get("content") or "")):
-            absender = _ROLLENZEILE.search(zeile[0])[1]
-            return "" if any(_nachname(absender) not in x[1].lower() for x in _AN_JEMAND.finditer(frage)) else zeile[0]
-    return ""
+    absender = _ROLLENZEILE.search(zeile[0])[1]
+    return "" if any(_nachname(absender) not in m[0].lower() for m in _ANDERER_NAME.finditer(frage)) else zeile[0]
 
 
 def rollen_vertauscht(text: str, lauf) -> list[str]:
