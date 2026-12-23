@@ -82,6 +82,15 @@ ZU_LANG = {  # was am meisten Platz braucht, bestimmt den Ausweg
 DATEINAME = re.compile(r"[\w][\w .()-]{0,78}")
 SITZUNG_KOPF = "X-Vyvy-Sitzung"
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
+
+
+def eigene_namen(env=None) -> frozenset[str]:
+    """Unter welchen Namen der Dienst ohne Anmeldung antwortet: dieser Rechner, die Namen aus VYVY_NAMEN (durch Komma getrennt, für den Zugriff über das Büronetz) und im Codespace dessen eigene Adresse."""
+    env = os.environ if env is None else env
+    namen = [*LOOPBACK, *env.get("VYVY_NAMEN", "").split(",")]
+    if env.get("CODESPACE_NAME") and env.get("GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN"):
+        namen.append(f"{env['CODESPACE_NAME']}-{env.get('PORT', '8000')}.{env['GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN']}")
+    return frozenset(n.strip().lower() for n in namen if n.strip())
 LEERLAUF_S = 1800.0  # ohne jeden Aufruf so lange: das Gespräch endet ganz (Verlauf, Slot, Dateien, Faktenkarten), nicht erst bei der Verdrängung
 KARTE_WARTEN_S = 0.8  # so lange wartet das Hochladen auf die Faktenkarte; dauert sie länger (Texterkennung), fragt die Seite nach
 
@@ -744,8 +753,30 @@ def handler(dienst: Dienst):
     seite = SEITE.read_text(encoding="utf-8").replace("{{QUELLE}}", html.escape(quelle_url())).encode()  # fehlt die Seite oder die Lizenz, startet der Dienst nicht
     lizenz = LIZENZ.read_bytes()
 
+    namen = eigene_namen()
+
     class H(BaseHTTPRequestHandler):
         timeout = 30
+
+        def parse_request(self) -> bool:
+            """Ohne Anmeldung gilt eine Anfrage nur unter einem eigenen Namen, und eine Seite darf nur für sich selbst fragen; mit Anmeldung entscheidet das Token."""
+            if not super().parse_request():
+                return False
+            if dienst.token or self._eigener_name():
+                return True
+            self._senden(421, {"fehler": "Diese Adresse gehört nicht zu Vyvy. Bitte die Adresse verwenden, die beim Start angezeigt wird."}, time.monotonic())
+            return False
+
+        def _eigener_name(self) -> bool:
+            herkunft = self.headers.get("Origin")
+            for adresse in ([] if self.headers.get("Host") is None else ["//" + self.headers["Host"]]) + ([] if herkunft is None else [herkunft]):
+                try:
+                    name = urllib.parse.urlsplit(adresse).hostname
+                except ValueError:
+                    return False
+                if name not in namen:
+                    return False
+            return True
 
         def log_message(self, *a):  # nie Inhalt, nie Abfrage (Zero-Retention): siehe _protokoll
             pass
@@ -859,6 +890,8 @@ def handler(dienst: Dienst):
                 return self._senden(200, {"sitzung": dienst.neue_sitzung()}, t0)
             if pfad in ("/v1/antwort", "/v1/auftrag"):
                 frage, auswahl = doc.get("frage"), doc.get("auswahl", "")
+                if isinstance(auswahl, str) and len(auswahl) > MAX_AUSWAHL:
+                    return self._senden(400, {"fehler": f"Der mitgeschickte Text ist zu lang: {f'{len(auswahl):,}'.replace(',', '.')} Zeichen, höchstens {f'{MAX_AUSWAHL:,}'.replace(',', '.')} sind möglich. Bitte kürzen oder als Word- oder PDF-Datei hochladen."}, t0)
                 if not isinstance(frage, str) or not frage.strip() or len(frage) > MAX_FRAGE or not isinstance(auswahl, str) or len(auswahl) > MAX_AUSWAHL:
                     return self._senden(400, {"fehler": f"Die Frage fehlt oder ist länger als {MAX_FRAGE} Zeichen."}, t0)
                 code, antwort = (dienst.auftrag_starten if pfad == "/v1/auftrag" else dienst.antworten)(self.headers.get(SITZUNG_KOPF, ""), frage, auswahl)
@@ -907,7 +940,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--rate", type=float, default=20.0, help="Anfragen je Minute und Sitzung")
     ap.add_argument("--nativ", action="store_true", default=os.environ.get("VYVY_NATIV") == "1", help="Weg N: das Modell ruft Werkzeuge mit seinem eigenen Funktionsaufruf auf (der Modellserver braucht --jinja); so wurden 114/140 gemessen (Version 9)")
     ap.add_argument("--dateihilfe", choices=GD.STUFEN, default=os.environ.get("VYVY_DATEIHILFE") or "lesen", help="was das Modell ohne Werkzeug über die Dateien des Gesprächs erfährt (vyvy_core/gespraechsdateien.py); aus: nur zum Vergleich")
-    ap.add_argument("--ohne-token", action="store_true", help="auf einer Nicht-Loopback-Adresse ohne Token starten (nur hinter einem angemeldeten Zugang)")
+    ap.add_argument("--ohne-token", action="store_true", help="auf einer Nicht-Loopback-Adresse ohne Token starten (nur hinter einem angemeldeten Zugang; unter welchem Namen er Vyvy erreicht, steht in VYVY_NAMEN)")
     ap.add_argument("--server-befehl", default="", help="(nur Prüfung) die Zeile, mit der der Modellserver gestartet wurde; ohne die Pflicht-Flags startet der Dienst nicht")
     ap.add_argument("--slot-ordner", type=Path, default=os.environ.get("VYVY_SLOT_ORDNER") or None, help="der Ordner von --slot-save-path des Modellservers: damit wird der immer gleiche Vorspann einmal gerechnet und jeder Sitzung mitgegeben (vyvy_core/vorspann.py)")
     ap.add_argument("--vorspann-ordner", type=Path, default=None, help="ein Ordner auf der Platte für Kopien des Vorspanns, damit ein Neustart nicht neu rechnet; nie der Slot-Ordner. Braucht --vorspann-stand")

@@ -28,6 +28,7 @@
   :focus-visible { outline: 3px solid var(--marke); outline-offset: 2px; }
   .zeile { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; align-items: center; }
   details { margin-top: 1rem; }
+  p.zulang { margin: .25rem 0 0; border-left: 4px solid var(--fehler); padding-left: .75rem; }
   #status { color: var(--leise); font-size: .9rem; margin-left: auto; }
   #dauer { color: var(--leise); font-size: .9rem; min-width: 3.5rem; text-align: right; }
   a.datei { color: var(--marke); }
@@ -86,7 +87,7 @@
 <body>
 <main>
   <h1>Büroassistent</h1>
-  <p class="hinweis">Entwicklungsstand zum Ausprobieren: Bitte jede Antwort prüfen. Es sind keine Ihrer Daten verbunden; Rechnen, Fristen, Texte und Dateien funktionieren ohne Anbindung.</p>
+  <p class="hinweis"><strong>Vyvy AI – lokaler KI-Assistent.</strong> Entwicklungsstand zum Ausprobieren: Bitte jede Antwort prüfen. Es sind keine Ihrer Daten verbunden; Rechnen, Fristen, Texte und Dateien funktionieren ohne Anbindung.</p>
   <ol id="verlauf" aria-live="polite"></ol>
   <form id="formular">
     <label for="frage">Ihre Frage oder Aufgabe</label>
@@ -94,7 +95,8 @@
     <details>
       <summary>Markierten Text mitschicken (zum Umformulieren oder Kürzen)</summary>
       <label for="auswahl">Text</label>
-      <textarea id="auswahl" name="auswahl" maxlength="20000"></textarea>
+      <textarea id="auswahl" name="auswahl" aria-describedby="zulang"></textarea>
+      <p id="zulang" class="zulang" role="alert" hidden></p>
     </details>
     <details id="dateien">
       <summary>Dateien zum Bearbeiten (Word, Excel, PDF, E-Rechnung)</summary>
@@ -488,8 +490,17 @@ async function verarbeiten(kennung) {
   } catch (e) { if (mein === epoche) eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); }
   if (mein === epoche) { sessionStorage.removeItem("vyvy_auftrag"); status.textContent = ""; laeuft(false); }
 }
+const AUSWAHL_HOECHSTENS = 20000, zulang = document.getElementById("zulang");
+function pruefeLaenge() {  // nie still abschneiden: am Ende eines Textes steht oft das Wichtige
+  const n = document.getElementById("auswahl").value.length, zuviel = n > AUSWAHL_HOECHSTENS;
+  zulang.hidden = !zuviel;
+  zulang.textContent = zuviel ? "Der Text hat " + n.toLocaleString("de-DE") + " Zeichen, höchstens " + AUSWAHL_HOECHSTENS.toLocaleString("de-DE") + " sind möglich. Bitte kürzen oder als Word- oder PDF-Datei hochladen." : "";
+  return !zuviel;
+}
+document.getElementById("auswahl").addEventListener("input", pruefeLaenge);
 async function frageSenden(ev) {
   ev.preventDefault();
+  if (!pruefeLaenge()) { const feld = document.getElementById("auswahl"); feld.closest("details").open = true; feld.focus(); return; }
   const frage = document.getElementById("frage").value.trim();
   if (!frage) return;
   laeuft(true); status.textContent = "Ich schicke die Aufgabe ab …";
@@ -527,7 +538,7 @@ document.getElementById("schnellformular").addEventListener("submit", async (ev)
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal versuchen."); }
 });
 document.getElementById("neu").addEventListener("click", async () => {
-  epoche += 1; laeuft(false); sessionStorage.removeItem("vyvy_auftrag");
+  epoche += 1; laeuft(false); sessionStorage.removeItem("vyvy_auftrag"); zulang.hidden = true;
   if (sitzung) { await fetch("/v1/sitzung", { method: "DELETE", headers: kopf() }).catch(() => {}); }
   sitzung = ""; sessionStorage.removeItem("vyvy_sitzung"); verlauf.replaceChildren(); document.getElementById("dateiliste").replaceChildren(); abgleichliste([]); document.getElementById("formular").reset(); document.getElementById("schnellformular").reset(); aktion.dispatchEvent(new Event("change")); status.textContent = "Neues Gespräch.";
 });
