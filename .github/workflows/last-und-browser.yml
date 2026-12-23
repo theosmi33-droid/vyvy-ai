@@ -22,7 +22,7 @@ on:
         description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien"
         type: choice
         default: "last-und-browser"
-        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "tempo"]
+        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "tempo", "mitschnitt"]
       dateisatz:
         description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte), alltag (18 Gespräche, bekannt), alltag-ungesehen (24 Vorgänge von fremder Hand, seit dem 23.12.2026 gelesen), alltag-ungesehen-2 (dasselbe, vor der ersten Messung nicht gelesen)"
         type: choice
@@ -342,6 +342,59 @@ jobs:
         if: always()
         with:
           name: tempo-${{ inputs.dateisatz }}-${{ strategy.job-index }}
+          path: aus/
+          retention-days: 30
+          if-no-files-found: warn
+
+  mitschnitt:
+    # Die Aufgaben der Entwicklungssätze, die im Lauf 51373996630 Korrekturrunden brauchten: Was schreibt das Modell, bevor eine Prüfung es zurückweist? Der Kontrollsatz ist ausgenommen (tools/cloud_lab.py lehnt ihn ab).
+    if: ${{ inputs.umfang == 'mitschnitt' }}
+    name: mitschnitt ${{ matrix.satz }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { satz: kontrast, ids: "k02 k10 k11 k13 k16 k23" }
+          - { satz: paare, ids: "02A 05A 06A 06B 11A" }
+          - { satz: varianten, ids: "v1a v1b v3a v4a v4b v5a v6a" }
+          - { satz: varianten2, ids: "w2a w2b w2c w3a w4a w4b w4c w5a w6a w6b w7a w7b w8a w8b w8c" }
+          - { satz: gespraech, ids: "c4a c6a c6b c8a" }
+    env:
+      VYVY_PROFIL: alltag
+      VYVY_LAB_HEUTE: "2026-12-19"
+      VYVY_KERN_FRIST: "600"
+      VYVY_SLOT_ORDNER: /dev/shm/vyvy-slots
+      VYVY_VORSPANN_ORDNER: ""
+      SATZ: ${{ matrix.satz }}
+      IDS: ${{ matrix.ids }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Einrichten wie im Büro
+        timeout-minutes: 20
+        run: python tools/live/live.py einrichten
+      - name: Nur der Modellserver
+        run: |
+          set -euo pipefail
+          python tools/live/live.py start
+          kill "$(cat "$HOME/vyvy-live/dienst.pid")"
+          sleep 5
+          mkdir -p /dev/shm/vyvy-slots && find /dev/shm/vyvy-slots -type f -delete
+      - name: Aufgaben mit Mitschnitt
+        timeout-minutes: 90
+        run: |
+          set -euo pipefail
+          mkdir -p aus
+          read -ra LISTE <<< "$IDS"
+          python tools/cloud_lab.py suite --extern http://127.0.0.1:8080 --class professional --weg NVP --satz "$SATZ" --ids "${LISTE[@]}" --mitschnitt aus/mitschnitt.jsonl --out aus/NVP.json | tail -n 1
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mitschnitt-${{ matrix.satz }}
           path: aus/
           retention-days: 30
           if-no-files-found: warn

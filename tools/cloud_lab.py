@@ -681,6 +681,21 @@ def replay(report: dict, lab: Lab) -> list[dict]:
     return [lab.ask(c.get("modus", "A"), c["eingabe"]) for c in report.get("faelle", [])]
 
 
+def schneide_mit(ziel: Path) -> None:
+    """Warum eine Korrekturrunde nötig war, sieht man nur am rohen Text des Modells. Die Messung schreibt ihn mit; im Produkt gibt es das nicht."""
+    from vyvy_core.llm import LlamaServer
+
+    echt = LlamaServer.complete
+
+    def complete(self, messages, **kw):
+        out = echt(self, messages, **kw)
+        with ziel.open("a", encoding="utf-8") as f:
+            f.write(json.dumps({"frage": next((str(m.get("content"))[:300] for m in reversed(messages) if m.get("role") == "user"), ""), "nachrichten": len(messages), "text": out.text, "aufrufe": out.tool_calls, "zeiten": out.timings}, ensure_ascii=False) + "\n")
+        return out
+
+    LlamaServer.complete = complete
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -711,6 +726,7 @@ def main(argv: list[str] | None = None) -> int:
     su.add_argument("--weg", choices=("O", "R", "P", "Z", "K", "N", "NV", "NVP", "S"), required=True)  # K: the core alone, no router behind it; O: the official model file, loaded and checked against its pinned hash
     su.add_argument("--out", type=Path, required=True)
     su.add_argument("--ids", nargs="*", default=None)
+    su.add_argument("--mitschnitt", type=Path, default=None, help="je Aufruf des Modells eine Zeile: roher Text, Werkzeugaufrufe, Token; nie für den Kontrollsatz")
     su.add_argument("--teil", default="", help="deterministischer Anteil i/n des Satzes (ganze Gespräche bleiben zusammen); leer = alles; mit --ids der Schnitt beider")
     su.add_argument("--wiederholung", default="1", help="Nummer der Wiederholung; steht nur als Marke im Ergebnis (meta.wiederholung), ändert nichts am Lauf")
     su.add_argument("--erste-angaben", default="", help='the answers of the getting-to-know the run starts with, JSON ({"anrede": "du", "land": "AT", …}); empty: none')
@@ -732,6 +748,10 @@ def main(argv: list[str] | None = None) -> int:
         else:
             raise SystemExit("--server oder --extern ist nötig")
         lab = Lab(backend=backend)
+        if a.mitschnitt is not None:
+            if a.satz == "kontrolle":
+                raise SystemExit("Der Kontrollsatz wird nur gezählt, nie mitgeschnitten.")
+            schneide_mit(a.mitschnitt)
         try:
             ids = a.ids
             os.environ["VYVY_WIEDERHOLUNG"] = str(a.wiederholung)
