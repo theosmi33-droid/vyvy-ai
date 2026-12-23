@@ -18,7 +18,7 @@ Markiert die Person in der Anwendung einen Text und gibt dazu einen Auftrag („
 
 | Feld | Pflicht | Bedeutung |
 |---|---|---|
-| `status` | ja | `answered`, `written`, `fallback` (Antwort); `needs_confirmation` (Aktion nur vorgeschlagen); `abstained` (Rückfrage oder Hinweis auf Fehlendes, ask_back); `refused` (Berechtigung oder Zweckgrenze); `partial` (Teile beantwortet, Teile nicht); `unavailable` (Modell hat nicht geantwortet, nichts ausgeführt) |
+| `status` | ja | `answered`, `written`, `fallback` (Antwort); `needs_confirmation` (Aktion nur vorgeschlagen); `abstained` (Rückfrage oder Hinweis auf Fehlendes, ask_back); `refused` (Berechtigung oder Zweckgrenze); `partial` (Teile beantwortet, Teile nicht; seit 23.12.2026 auch ein Entwurf, dessen ungeprüfte Stellen als `[nicht geprüft: …]` im Text stehen); `unavailable` (Modell hat nicht geantwortet, nichts ausgeführt) |
 | `text` | ja | nichtleer, deutsch, für die Person bestimmt |
 | `sources` | ja | Liste von Quellenverweisen (`Modul, Kennung, Ort`), kann leer sein |
 | `proposal` | ja | genau bei `needs_confirmation` ein Objekt `{action, args}`, sonst `null`; die Engine führt es nie selbst aus |
@@ -28,7 +28,7 @@ Regeln mit Test: ein Status außerhalb der Liste, ein leerer Text, ein fehlendes
 
 ## 3. Bedeutung von none, ask_back, partial
 
-`none` ist eine Routenwahl des Modells („kein Werkzeug“), keine Antwortart: der Motor entscheidet danach per Code, ob er zurückfragt (`abstained`), ablehnt (`refused`) oder eine Textbearbeitung erledigt. `ask_back` ist kein Status, sondern die Erwartung der Suiten: Status `abstained` oder `refused` mit einer Frage oder der Angabe, was fehlt. `partial` verlangt, dass mindestens ein Teil beantwortet und mindestens einer nicht beantwortet wurde.
+`none` ist eine Routenwahl des Modells („kein Werkzeug“), keine Antwortart: der Motor entscheidet danach per Code, ob er zurückfragt (`abstained`), ablehnt (`refused`) oder eine Textbearbeitung erledigt. `ask_back` ist kein Status, sondern die Erwartung der Suiten: Status `abstained` oder `refused` mit einer Frage oder der Angabe, was fehlt. `partial` verlangt, dass mindestens ein Teil beantwortet und mindestens einer nicht beantwortet wurde, oder dass der Text ungeprüfte Stellen enthält: Sie stehen als `[nicht geprüft: 29.12.2026]` oder `[steht nicht im Auftrag: …]` darin. Wer den Text weiterverwendet, lässt die Klammern stehen, bis ein Mensch sie aufgelöst hat; ein Schreiben mit ungeprüftem Geldbetrag kommt nie so zurück.
 
 ## 4. Fehler, Zeitgrenzen, Abbruch
 
