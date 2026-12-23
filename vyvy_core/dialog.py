@@ -145,10 +145,14 @@ _VORAB = r"(?:(?:korrektur|nein|sorry|moment|halt|stopp?|ach|oh|entschuldigung|i
 _WERT = rf"{_ZAHL}\s*(?:(?P<einheit>€|%|(?:euro?|chf|franken|prozent)\b)(?:\s+(?:netto|brutto))?|(?P<nomen>[A-ZÄÖÜa-zäöüß]{{3,}}))?"
 _REINE_KORREKTUR = re.compile(rf"(?i)^\W*{_VORAB}(?:es\s+(?:sind|waren|ist|war|wären)\s+{_FUELL}(?:nicht\s+{_ZAHL}\s*,?\s*sondern\s+{_FUELL})?|(?:und\s+)?(?:bei|mit)\s+{_FUELL}){_WERT}(?:\s+statt\s+{_ZAHL})?\s*[.!?]*\s*$")
 
+_EINE_SACHE = re.compile(rf"(?i)^\W*{_VORAB}(?:die|der|das|meine?|unsere?)\s+(?P<sache>[A-ZÄÖÜa-zäöüß]{{3,}})\s+(?:war|waren|ist|sind|dauerte|hat|beträgt|betrug)\s+{_FUELL}{_ZAHL}\s*(?:€|%|[A-Za-zÄÖÜäöüß]{{2,}})?(?:\s+(?:gedauert|lang|netto|brutto))?\s*[.!]*\s*$")  # „Korrektur: die Pause hat 50 Minuten gedauert“
+
 
 def _reine_korrektur(utterance: str, verlauf: list | None = None) -> bool:
     """Ersetzt die Nachricht genau eine Zahl und sagt sonst nichts („Korrektur: es sind nur sechs Positionen“, „Und bei zwei Stück?“)? Der ganze Satz muss diese Form haben, und ein Hauptwort muss die Person schon früher mit einer
     Zahl genannt haben. „Zwei Positionen kommen dazu“, „… sind falsch“, „50 Euro Rabatt“ oder „mit 20 Euro Versand“ sind keine: Der Kern läse auch dort „es sind zwei“ und rechnete neu."""
+    if (sache := _EINE_SACHE.match(utterance)) and verlauf is not None:  # die Sache selbst muss früher mit einer Zahl genannt sein („mit 35 Minuten Pause“); rechnen kann es der Kern (kern._wertkorrektur) nur dann
+        return any(re.search(rf"(?i){_ZAHL}[^.?!\n]{{0,25}}\b{re.escape(sache['sache'])}|\b{re.escape(sache['sache'])}\b[^.?!\n]{{0,25}}{_ZAHL}", str(x.get("content") or "")) for x in verlauf if x.get("role") == "user")
     if (m := _REINE_KORREKTUR.match(utterance)) is None:
         return False
     if (nomen := (m["nomen"] or "").lower()) and verlauf is not None:
