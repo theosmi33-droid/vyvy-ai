@@ -46,20 +46,23 @@ def auftrag(url: str, sitzung: str, doc: dict, token: str = "") -> tuple[int, di
 
 
 def frage(url: str, sitzung: str, text: str, token: str = "", auswahl: str = "", abfrage_s: float = 2.0) -> tuple[int, dict]:
-    """Eine Frage über den Auftragsweg: starten (202), abfragen bis zum Ende. Rückgabe: 200 und die Antwort, sonst Code und Fehler; „sekunden_bis_annahme“ ist die Zeit bis zur Annahme."""
+    """Eine Frage über den Auftragsweg: starten (202), abfragen bis zum Ende. Rückgabe: 200 und die Antwort, sonst Code und Fehler; „sekunden_bis_annahme“ ist die Zeit bis zur Annahme, „erstes_s“ die bis zu den
+    ersten Zeilen auf der Seite (vom Programm gerechnet oder Entwurf, vyvy_core/vorschau.py); ohne Zwischenstand fehlt sie."""
     t0 = time.monotonic()
     code, d = auftrag(url, sitzung, {"frage": text, **({"auswahl": auswahl} if auswahl else {})}, token)
     annahme = round(time.monotonic() - t0, 2)
     if code != 202:
         return code, d
-    spaet = time.monotonic() + FRIST_S
+    spaet, erstes = time.monotonic() + FRIST_S, {}
     while time.monotonic() < spaet:
         time.sleep(abfrage_s)
         code, st = rufe(url, "/v1/auftrag/" + d["auftrag"], "GET", sitzung=sitzung, token=token)
         if code != 200:
             return code, st
+        if st.get("vorab") and not erstes:
+            erstes = {"erstes_s": round(time.monotonic() - t0, 1)}
         if st.get("status") == "fertig":
-            return 200, {**st["ergebnis"], "sekunden_bis_annahme": annahme}
+            return 200, {**st["ergebnis"], "sekunden_bis_annahme": annahme, **erstes}
         if st.get("status") in ("fehler", "abgebrochen"):
             return st.get("code", 499), {**st, "sekunden_bis_annahme": annahme}
     rufe(url, "/v1/auftrag/" + d["auftrag"], "DELETE", sitzung=sitzung, token=token)

@@ -183,6 +183,10 @@ class SlotChat:
     def reset_error(self) -> str:
         return self.broker.server.reset_error
 
+    @property
+    def liest_mit(self) -> bool:
+        return bool(getattr(self.broker.server, "liest_mit", False))
+
     def reset_cache(self) -> bool:
         return self.broker.release(self.owner)
 

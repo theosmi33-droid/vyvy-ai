@@ -180,7 +180,7 @@ def lauf(url: str, faelle: list[dict]) -> list[dict]:
             code, doc = smoke.frage(url, s, f["text"], auswahl=f.get("auswahl", ""), abfrage_s=0.5)
             text = doc.get("text", "") if code == 200 and doc.get("status") != "fallback" else ""  # „Hier ist Ihr Text unverändert“ ist keine Antwort, auch wenn die gesuchten Worte darin stehen
             aus.append({"id": f"{fall['id']}-{i}", "art": f["art"], "mit_name": f["mit_name"], "arten": sorted({d["art"] for d in fall["dateien"]}), "http": code, "sekunden": round(time.monotonic() - t, 1), **urteil(text, f),
-                        "markiert": len(V.UNGEPRUEFT.findall(text)), "status": str(doc.get("status", "")), "zeichen": len(text), "text": text, **({} if text else {"fehler": str(doc.get("fehler") or doc.get("text", ""))[:200]})})
+                        "markiert": len(V.UNGEPRUEFT.findall(text)), "status": str(doc.get("status", "")), "erstes_s": doc.get("erstes_s"), "zeichen": len(text), "text": text, **({} if text else {"fehler": str(doc.get("fehler") or doc.get("text", ""))[:200]})})
             print(json.dumps({k: aus[-1][k] for k in ("id", "gut", "sekunden", "http")}), flush=True)
         smoke.rufe(url, "/v1/sitzung", "DELETE", sitzung=s)
     return aus
@@ -199,6 +199,7 @@ def bericht(name: str, erg: list[dict]) -> str:
                       f"- Datei nicht gefunden: {sum(r['nicht_gefunden'] for r in erg)}, roher Aufruf: {sum(r['roh'] for r in erg)}, falsche Angabe: {sum(bool(r['falsch']) for r in erg)}, zu lang: {zu_lang}, andere HTTP-Fehler: {sum(r['http'] != 200 for r in erg) - zu_lang}",
                       f"- mit markierten Stellen: {sum(bool(r.get('markiert')) for r in erg)}, davon bestanden {sum(bool(r.get('markiert')) and r['gut'] for r in erg)} (die Person muss sie noch prüfen)",
                       f"- Zeit: Median {statistics.median(z):.0f} s, 90 % unter {p90:.0f} s, längste {z[-1]:.0f} s",
+                      *([f"- erste Zeilen zu sehen: Median {statistics.median(e):.0f} s, bei {len(e)} von {len(erg)} Fragen"] if (e := [r["erstes_s"] for r in erg if r.get("erstes_s")]) else []),
                       "- je Aufgabe: " + ", ".join(f"{a} {quote([r for r in erg if r['art'] == a])}" for a in arten), "- je Dateiart: " + ", ".join(f"{a} {quote([r for r in erg if a in r['arten']])}" for a in dateien),
                       "- rot: " + (", ".join(r["id"] for r in erg if not r["gut"]) or "keine")])
 
