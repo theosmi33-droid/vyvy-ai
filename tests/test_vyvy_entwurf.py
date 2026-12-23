@@ -383,3 +383,11 @@ def test_das_total_einer_rechnung_und_die_summe_zweier_eigener_zeilen_gehen_durc
     zwei = _tab(("Kunde", "Rechnung", "Offen"), ("Auer", "R-1", "1300"), ("Beck", "R-2", "80"), ("Auer", "R-3", "240"), ("Cordes", "R-4", "99"), ("Dorn", "R-5", "12"), ("Ebner", "R-6", "44"), ("Summe", "", "1775"))
     assert _mit_liste("Schreib Auer eine Mahnung.", "offen sind 1.300 Euro und 240 Euro, zusammen 1.540 Euro.", zwei) == []
     assert _mit_liste("Schreib Auer eine Mahnung.", "offen sind 1.775 Euro.", zwei)
+
+
+def test_ein_roher_werkzeugaufruf_ist_kein_entwurf():
+    assert _zeige("Es sind 48 Stück.\n<tool_call>\n<function=zeit>\n</function>\n</tool_call>") is None
+
+
+def test_eine_rechtsauskunft_wird_nicht_als_entwurf_gezeigt_auch_wenn_die_frage_von_einer_mahnung_spricht():
+    assert _zeige("Sie verjährt am 31.12.2026.", "wir haben noch ne rechnung offen, wann verjährt die, und reicht es wenn wir heut ne mahnung schicken?", recht=[{"id": "de-verjaehrung"}]) is None

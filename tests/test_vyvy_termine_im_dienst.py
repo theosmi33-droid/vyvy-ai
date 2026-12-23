@@ -125,3 +125,26 @@ def test_unter_vielen_dateien_gibt_es_keine_teilsumme_und_doppelte_verhindern_ni
 
     _mit_dienst(modell, tmp_path / "2", doppelt, nativ=True)
     assert _gelesen(modell).count("Zahlungsziel (vom Programm gerechnet)") == 1
+
+
+ROH = "Die Frist muss gerechnet werden.\n\n<tool_call>\n<function=zeit>\n<parameter=zeitpunkt>\n31.03.2029\n</parameter>\n</function>\n</tool_call>"
+
+
+@pytest.mark.parametrize("antwort", [ROH, "{\"aktion\": \"zeit\", \"args\": [\"1\"]}", "Der letzte Tag ist der 13.08.2027."])
+def test_liefert_das_modell_nichts_brauchbares_steht_da_was_das_programm_gerechnet_hat(modell, tmp_path, antwort):  # noqa: F811
+    vertrag = _docx("Mietvertrag Lager", "Beide Seiten kündigen mit einer Frist von zwei Monaten zum Ende eines Monats.")
+    modell.antwort_text = antwort
+
+    def ablauf(url, s):
+        _lade(url, s, "lager.docx", vertrag)
+        modell.skript = [{"content": antwort}] * 8
+        return _frage(url, s, "Wenn wir am 11. Januar kündigen, wann sind wir raus?")
+
+    d = _mit_dienst(modell, tmp_path, ablauf, nativ=True)
+    assert d["status"] == "partial" and "Mittwoch, 31.03.2027" in d["text"] and "tool_call" not in d["text"] and "aktion" not in d["text"], d["text"]
+
+
+def test_ohne_datei_steht_der_ratenplan_da_wenn_das_modell_scheitert(modell, tmp_path):  # noqa: F811
+    modell.antwort_text = "{\"aktion\": \"zeit\"}"
+    d = _mit_dienst(modell, tmp_path, lambda url, s: _frage(url, s, "900 Euro in 3 Raten ab 1.2."))
+    assert d["status"] == "partial" and "01.03.2027: 300,00 Euro" in d["text"], d["text"]

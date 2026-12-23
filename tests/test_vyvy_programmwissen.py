@@ -139,3 +139,9 @@ def test_ein_klarer_ratenplan_wird_gerechnet(frage, erste):
 
     plan = U.ratenplan(frage, "2026-12-23")
     assert len(plan) == 1 and erste in plan[0], plan
+
+
+def test_faellt_die_rechtsantwort_durch_steht_der_gepruefte_wortlaut_da(modell, tmp_path):  # noqa: F811
+    modell.antwort_text = "Sie verjährt am 17.05.2031, eine Mahnung reicht."
+    d = _mit_dienst(modell, tmp_path, lambda url, s: _frage(url, s, "wir haben noch ne rechnung von 2023 an nen firmenkunden in Deutschland offen, 1870 euro. wann verjährt die, und reicht es wenn wir heut ne mahnung schicken?"))
+    assert "§§ 195, 199 BGB" in d["text"] and "17.05.2031" not in d["text"], d["text"]

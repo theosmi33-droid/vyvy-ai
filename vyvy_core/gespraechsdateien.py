@@ -87,7 +87,7 @@ def vorab(frage: str, namen: list[str]) -> list[tuple[str, dict]]:
 
 def ist_aufruf(text: str) -> bool:
     """Steht im Text ein Werkzeugaufruf statt einer Antwort? Eine Excel-Formel in geschweiften Klammern ist keiner."""
-    return bool(_AUFRUF_ALS_TEXT.search(text or ""))
+    return bool(_AUFRUF_ALS_TEXT.search(text or "") or re.search(r"<\s*(?:tool_call|function=)", text or "", re.I))
 
 
 def vom_programm(ordner: Path, auftrag: str, frage: str, text: str, heute: str) -> str:

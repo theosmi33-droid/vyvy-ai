@@ -29,6 +29,7 @@ from . import verify as V
 from . import zahlformat as Z
 
 OHNE_QUELLE = ("Angaben ohne Quelle:", "Das ist eine Rechnung mit Zahlen der Anfrage", "Der Text nennt Zahlen, die nicht in der Anfrage stehen")
+ROHER_AUFRUF = re.compile(r"<\s*/?\s*(?:tool_call|tool_response|function|parameter)\b", re.I)  # das Modell schrieb einen Werkzeugaufruf in seinen Text (Messung 23.12.2026, e10-1): nie zeigen
 _UMSTAND = re.compile(r"^Von „([^“]+)“ steht nichts im Auftrag")
 FORM = ("Anrede mit", "Ein Brief", "Für die Datei", "Der Text lässt Angaben", "Der Dateiname")  # die zeigt der Kern auch ohne Klammer
 IN_WORTEN = "Betrag oder Tag in Worten"
@@ -428,7 +429,7 @@ def zeige(text: str, kern: dict, frage: str, rechtsquellen: list | None = None) 
     if not roh.strip() or not probleme or any(not p.startswith(OHNE_QUELLE) and not _UMSTAND.match(p) for p in probleme) or re.search(r"\{[=\w]", roh):
         return None
     schreiben = ist_schreiben(roh, frage)
-    if entwurf.get("sperre") or QP.thema(frage) or (rechtsquellen and not schreiben):
+    if entwurf.get("sperre") or ROHER_AUFRUF.search(roh) or QP.thema(frage) or (rechtsquellen and not ist_brief(roh, frage)):
         return None
     stellen = [tuple(s) for s in entwurf.get("stellen") or []]
     if not stellen and not umstaende and ist_brief(roh, frage) and re.search(r"\d", roh):  # der Kern vermisste eine Quelle („15.01.2027“ für „bis 15.1.“, der Steuerbetrag neben Netto und Brutto), die strengere Prüfung hier findet sie

@@ -55,7 +55,9 @@ from . import quellenpflicht as QP
 from . import kern as K
 from . import schnellweg as SW
 from . import antwortpruefung, belegabgleich, buerodatei, dateien, dialog, faktenkarte, model_pack, vorspann
+from . import entwurf
 from . import gespraechsdateien as GD
+from . import unterlagen_pruefung as U
 from .auth import Identity, Ledger, Policy
 from .cloud_sessions import SessionRegistry
 from .data import NichtVerbundeneDaten
@@ -450,6 +452,7 @@ class Dienst:
         vorhanden: list[str] = []  # die Dateien des Gesprächs, wenn der Zug beginnt
         gelesen = []  # wie viele Zeichen das Modell in diesem Zug aus Dateien bekam
         texte: dict[str, str] = {}  # was gelesen wurde, ungekürzt: Termine folgen oft erst aus zwei Dateien zusammen
+        gerechnet: list[str] = []  # was das Programm zu dieser Frage selbst gerechnet hat: Liefert das Modell keinen brauchbaren Text, sieht die Person wenigstens das
         vorige: list[str] = []  # die letzte Frage der Person davor
         lesemenge = self.lesemenge
 
@@ -467,6 +470,7 @@ class Dienst:
                 texte[datei] = voll
                 if not auswahl.strip() and erwartet and set(texte) == {GD.anzeigenamen(vorhanden).get(n, n) for n in erwartet}:  # genau die Dateien der Frage, einmal
                     wissen += GD.termine_vom_programm(frage, vorige[0] if vorige else "", list(texte.values()), heute().isoformat())
+            gerechnet.extend(z.removeprefix("Vom Programm geprüft: ") for z in wissen.split("\n") if z.strip())
             text += wissen  # nach dem Kürzen: Was das Programm gerechnet hat, geht nie verloren
             gelesen.append(len(text))
             return text
@@ -503,6 +507,14 @@ class Dienst:
                 if len(a.dienst_verlauf) > bisher and a.dienst_verlauf[-1].get("role") == "assistant":
                     a.dienst_verlauf[-1]["content"] = antwortpruefung.unterschrift(a.dienst_verlauf[-1]["content"], frage, auswahl)
             fehler = _fehler_des_zuges(antwort, a.dienst_chat, max(platz, key=platz.get))
+            if (fehler is not None and fehler[0] == 502) or (fehler is None and antwort.status == "partial" and not antwort.trace.get("abgeschnitten")):
+                zeilen = list(dict.fromkeys([*gerechnet, *(z for z in U.befunde(frage + (f"\n\n„{auswahl.strip()}“" if auswahl.strip() else ""), "", heute().isoformat()) if "vom Programm gerechnet" in z)]))
+                if zeilen:
+                    unbrauchbar = fehler is not None or antwort.trace.get("entwurf") != "gezeigt"
+                    antwort.text = "\n".join(["Einen geprüften Text hat die KI dazu nicht geliefert. Das Programm hat gerechnet:" if unbrauchbar else f"{antwort.text}\n\nDas Programm hat dazu gerechnet:", *(f"- {z}" for z in zeilen)])
+                    antwort.status, fehler = "partial", None
+                    if len(a.dienst_verlauf) > bisher and a.dienst_verlauf[-1].get("role") == "assistant":
+                        a.dienst_verlauf[-1]["content"] = antwort.text
             if fehler is not None:
                 del a.dienst_verlauf[bisher:]  # sonst läse das Modell beim nächsten Mal eine unbeantwortete Frage, die vielleicht gerade zu lang war
             elif antwort.trace.get("abgeschnitten") or len(a.dienst_verlauf[-1]["content"]) < len(antwort.text):
@@ -535,7 +547,7 @@ class Dienst:
     def _mit_rechtsquellen(ans: Answer, rq: list[dict], frage: str, abgeschnitten: bool, mit_dateien: bool) -> str:
         """Eine klare Rechtsfrage bekommt den geprüften Wortlaut vor der Antwort des Modells, sonst stehen die Quellen darunter. Sie fehlen nur, wo sie nichts zu suchen haben: unter einem Schreiben an andere und unter der
         Auswertung einer eigenen Datei, die kein Recht anspricht (ein Stundenzettel)."""
-        if ans.status == "partial" and not abgeschnitten and "entwurf" not in ans.trace and QP.rechtsfrage(frage, rq, mit_dateien) and (wort := QP.wortlaut(rq)):  # die Antwort des Modells fiel durch, die Vorschrift ist trotzdem da
+        if ans.status == "partial" and not abgeschnitten and "entwurf" not in ans.trace and (QP.rechtsfrage(frage, rq, mit_dateien) or not (mit_dateien or entwurf.ist_brief("", frage))) and (wort := QP.wortlaut(rq)):  # die Antwort des Modells fiel durch, die Vorschrift ist trotzdem da
             return f"{wort}\n\nEine geprüfte Einordnung für Ihren Fall habe ich dazu nicht."
         if not rq or ans.trace.get("tool") == "text_edit" or not (ans.status in ("answered", "written") or abgeschnitten):
             return ans.text
