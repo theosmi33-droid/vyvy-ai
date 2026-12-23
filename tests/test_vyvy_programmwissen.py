@@ -10,7 +10,7 @@ from test_vyvy_dienst import modell, rufe, sitzung, starte  # noqa: F401
 
 from vyvy_core import quellenpflicht as QP
 
-VERTRAG = ("Wartungsvertrag Aufzug", "Der Vertrag läuft bis zum 30. September 2028.", "Er verlängert sich um ein Jahr, wenn er nicht mit einer Frist von sechs Monaten zum Ende der Laufzeit gekündigt wird.")
+VERTRAG = ("Servicevertrag Personenlift", "Der Vertrag läuft bis zum 30. September 2028.", "Er verlängert sich um ein Jahr, wenn er nicht mit einer Frist von sechs Monaten zum Ende der Laufzeit gekündigt wird.")
 
 
 def _lade(url, s, name, inhalt):
@@ -45,7 +45,7 @@ def test_das_modell_bekommt_die_gerechnete_kuendigungsfrist(modell, tmp_path):  
     d.save(b)
 
     def ablauf(url, s):
-        _lade(url, s, "aufzug.docx", b.getvalue())
+        _lade(url, s, "lift.docx", b.getvalue())
         _frage(url, s, "Bis wann müssen wir spätestens kündigen?")
 
     _mit_dienst(modell, tmp_path, ablauf, nativ=True)
