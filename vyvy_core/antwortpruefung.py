@@ -311,10 +311,24 @@ def ungeprueft_uebernommen(text: str, lauf) -> list[str]:
     return ["Angaben ohne Quelle: " + ", ".join(da)] if da else []
 
 
+_FERTIG = re.compile(r"Fertigstellung mit der genannten Dauer \(([^)]*)\) ab Wochenbeginn: bis \w+, (\d{2})\.(\d{2})\.(\d{4}), Kalenderwoche (\d+)")
+
+
+def ende_uebergangen(text: str, lauf) -> list[str]:
+    """Das Programm hat aus Beginn und Dauer das Ende gerechnet, die Antwort nennt einen anderen Tag oder eine andere Woche dafür („ab KW 51“ bei Beginn in KW 50 und drei Wochen Arbeit; Aufgabe 06A)."""
+    m = _FERTIG.search(lauf.daten or "")
+    if not m or not re.search(r"(?i)\bfertig|\bbis\s+wann|\bwann\b|\brechnen\b|\bende\b|\bdauert", lauf.anfrage):
+        return []
+    dauer, tag, monat, jahr, kw = m.groups()
+    if re.search(rf"\b0?{int(tag)}\.\s?(?:0?{int(monat)}\.|[A-ZÄÖÜ][a-zäöü]+)|(?i:\bKW|\bKalenderwoche)\s*{kw}\b", text) or not re.search(r"\d{1,2}\.\d{1,2}\.|(?i:\bKW|\bKalenderwoche)\s*\d", text):
+        return []
+    return [f"Beginn plus Dauer ({dauer}) ergibt als Ende den {tag}.{monat}.{jahr} (Kalenderwoche {kw}), so hat es das Programm gerechnet. Nenne dieses Ende"]
+
+
 def beanstande(text: str, werte: dict, lauf) -> list[str]:
     from . import befundabgleich, entwurf
 
-    return befundabgleich.beanstande(text, lauf) + ungeprueft_uebernommen(text, lauf) + entwurf.ungepruefter_betrag(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + rollen_vertauscht(text, lauf) + formeln(text)
+    return befundabgleich.beanstande(text, lauf) + ende_uebergangen(text, lauf) + ungeprueft_uebernommen(text, lauf) + entwurf.ungepruefter_betrag(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + rollen_vertauscht(text, lauf) + formeln(text)
 
 
 # ---------------------------------------------------------------- wer an wen schreibt

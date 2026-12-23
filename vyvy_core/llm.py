@@ -18,6 +18,8 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Callable, Protocol
 
+from . import rechenschrift
+
 
 @dataclass
 class Completion:
@@ -219,7 +221,7 @@ class LlamaServer:
                 calls.append((str(f["name"]), json.loads(args) if isinstance(args, str) else dict(args)))
             except (KeyError, TypeError, ValueError):
                 continue
-        return Completion(msg.get("content") or "", usage.get("completion_tokens"), usage.get("prompt_tokens"), time.time() - t0, keep, reason if isinstance(reason, str) else "stop", str(msg.get("reasoning_content") or ""), calls)
+        return Completion(rechenschrift.normalisiere(msg.get("content") or "", messages), usage.get("completion_tokens"), usage.get("prompt_tokens"), time.time() - t0, keep, reason if isinstance(reason, str) else "stop", str(msg.get("reasoning_content") or ""), calls)
 
 
 class OpenAiServer:

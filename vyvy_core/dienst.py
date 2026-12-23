@@ -471,7 +471,7 @@ class Dienst:
             erwartet = {json.loads(x["auftrag"])["datei"] for _, x in GD.vorab(frage, vorhanden)}  # leer, wenn das Modell unter vielen Dateien selbst wählt: Dann fehlt vielleicht eine, und nichts wird gerechnet
             if (datei := GD.gelesene_datei(auftrag)) and datei not in texte:
                 texte[datei], formen[datei] = voll, BW.nachrechenform(ordner, datei, voll)
-                befunde = NR.pruefe(datei, formen[datei], voll) + (NR.vergleiche([(n, formen[n], t) for n, t in texte.items()]) if erwartet and set(texte) == {GD.anzeigenamen(vorhanden).get(n, n) for n in erwartet} else [])
+                befunde = NR.pruefe(datei, formen[datei], voll) + (NR.schnellspur(NR.vergleiche([(n, formen[n], t) for n, t in texte.items()]), list(texte)) if erwartet and set(texte) == {GD.anzeigenamen(vorhanden).get(n, n) for n in erwartet} else [])
                 nachgerechnet.extend(befunde)
                 NR.merke(nachgerechnet, list(formen.values()))
                 wissen += "".join(f"\n{z}" for z in NR.zeilen(frage, befunde, wissen))

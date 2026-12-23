@@ -402,7 +402,14 @@ def test_das_modell_und_die_person_bekommen_die_abweichung(modell, tmp_path, mon
     _mit_dienst(modell, tmp_path, ablauf, nativ=True)
     gelesen = json.dumps(modell.bodies[0], ensure_ascii=False)
     assert "Vom Programm geprüft: Mengen verglichen" in gelesen and "es fehlen 4" in gelesen
-    assert "Eine Abweichung gefunden" in json.dumps(modell.bodies[1], ensure_ascii=False).replace("eine Abweichung gefunden", "Eine Abweichung gefunden")
+    assert "Dem Programm ist etwas aufgefallen, das in der Antwort fehlt" in json.dumps(modell.bodies[1], ensure_ascii=False)  # Word gegen Excel: ein Hinweis, kein Urteil (N.schnellspur)
+
+
+def test_ein_urteil_ueber_zwei_belege_nur_bei_feststehendem_aufbau():
+    b = N.vergleiche([("b.xlsx", BESTELLT), ("l.pdf", GELIEFERT)])
+    assert not b[0].stimmt and N.schnellspur(b, ["b.xlsx", "l.xlsx"]) == b
+    weich, = N.schnellspur(b, ["b.xlsx", "l.pdf"])
+    assert weich.stimmt and weich.auffaellig and "es fehlen 4" in weich.text and weich.punkte == b[0].punkte
 
 
 def test_die_zweite_datei_ueber_ihr_wort():
