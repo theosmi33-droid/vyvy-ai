@@ -372,6 +372,8 @@ def _aus_fremder_zeile(text: str, lauf) -> str:
         w = Z.parse(m.group(0))
         if w is None or _cent(w) not in q.nur_tabelle:
             continue
+        if re.match(r"(?i)\s?(?:tage?n?|werktage?n?|wochen?|monate?n?|jahre?n?|uhr|%|prozent)\b", text[m.end():]):  # „Überweisung innerhalb von 14 Tagen“
+            continue
         geld = re.match(rf"\s?{_WAEHRUNG}", text[m.end():], re.I) or re.search(rf"{_WAEHRUNG}\s?$", text[:m.start()], re.I) or re.search(r"[.,]\d{2}$", m.group(0)) or _PREISWORT.search(text[max(0, m.start() - 45):m.start()])
         zeilen = [z for z in q.zeilen if _cent(w) in z[0]]
         if not geld or not zeilen or any(not z[1] for z in zeilen):
@@ -431,7 +433,7 @@ def ungepruefter_betrag(text: str, lauf) -> list[str]:
         q, quelle = _Quellen(lauf), V.ohne_ungeprueftes(f"{lauf.kontext}\n{lauf.anfrage}\n{lauf.daten}")
         als_zahl = {w for m in re.finditer(r"(?<![\w/.,'-])(?!0\d)\d[\d.,']*\d|(?<![\w/.,'-])\d(?!\d)", quelle) if not re.match(r"[\w/-]", quelle[m.end():m.end() + 1]) and (w := nachrechnung._zahl(m[0].rstrip(".,"))) is not None}  # „39750“ in einer Spalte, nicht die 388 aus „2026/0388“
         als_zahl |= _im_text_gerechnet(text, lauf, q) | {w for x in nachrechnung.AKTUELL.get() for p in [*x.punkte, *x.gleich] for w in (*p.zahlen, p.soll, p.ist) if w is not None}
-        offen = list(dict.fromkeys(text[a:b] for a, b, geld in stellen if geld and not set(Z.zahlen(text[a:b])) <= als_zahl))
+        offen = list(dict.fromkeys(text[a:b] for a, b, geld in stellen if geld and not set(Z.zahlen(text[a:b])) <= als_zahl and nachrechnung._zahl(re.sub(r"[^\d.,']", "", text[a:b]).strip(".,")) not in als_zahl))  # „2.75“ in einem Schweizer Beleg ist zwei drei viertel
         return [f"Angaben ohne Quelle: {', '.join(offen[:4])}. Nenne nur Beträge aus der Anfrage, den Unterlagen, der Nachrechnung des Programms oder einer eigenen Rechnung mit dem Werkzeug"] if offen else []
     if fremd := _aus_fremder_zeile(text, lauf):
         return [f"Der Betrag {fremd} steht in der Datei bei jemand anderem: nenne nur Beträge aus der Zeile, um die es geht, oder schreibe [Betrag]"]

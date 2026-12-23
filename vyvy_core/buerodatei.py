@@ -26,6 +26,7 @@ from decimal import ROUND_HALF_UP, Decimal
 from pathlib import Path
 
 from . import geschuetzt as G
+from . import tabellenlage
 from . import tools as T
 from . import verify as V
 
@@ -638,7 +639,7 @@ def _ohne_textschicht(text: str) -> bool:
 
 
 def _text_der_seiten(r) -> list[str]:
-    return [(s.extract_text() or "") for s in r.pages]
+    return [tabellenlage.seite(s.extract_text() or "", s) for s in r.pages]
 
 
 SCAN_ZEICHEN, SCAN_PIXEL, SCAN_ANTEIL = 200, 1_000_000, 0.5  # ein Stempel oder eine Faxzeile über einem Bild, das mindestens die halbe Seite füllt

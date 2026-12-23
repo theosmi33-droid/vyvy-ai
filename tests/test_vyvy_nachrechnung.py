@@ -230,7 +230,8 @@ def _pruefe_antwort(f):
 
 
 NOCH_DURCH = {"position-falsch-docx-016", "tabelle-produkt-falsch-excel-091", "rechnung-richtig-mit-skonto-176"}  # „so steht es auf der Rechnung“; der höchste Umsatz; ein Datum, das der Kern prüft
-NOCH_VERWORFEN = {"fuenf-artikel-zwei-fehlen-199", "rechnung-richtig-mit-skonto-241"}  # eine Telefonnummer, die in keiner Unterlage steht; Skonto vom Netto, ohne das Netto zu nennen
+NOCH_VERWORFEN = {"fuenf-artikel-zwei-fehlen-199", "rechnung-richtig-mit-skonto-241",  # eine Telefonnummer, die in keiner Unterlage steht; Skonto vom Netto, ohne das Netto zu nennen
+                  "position-falsch-docx-015", "steuer-falsch-mwst-satz-hinten-045"}  # gewollt: Wer einen Betrag nennt, der auf einem gefundenen Fehler beruht, sagt das dazu, auch ungefragt
 
 
 @pytest.mark.parametrize("teil", range(4))
@@ -245,6 +246,50 @@ def test_276_antworten_richtige_bleiben_falsche_nicht(teil):
             durch.add(f["name"])
     assert set(verworfen) <= NOCH_VERWORFEN, {k: v for k, v in verworfen.items() if k not in NOCH_VERWORFEN}
     assert durch <= NOCH_DURCH
+
+
+PROBE = json.loads((Path(__file__).parent / "daten/alltagsprobe.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("fall", PROBE, ids=lambda f: f["name"])
+def test_alltagsprobe_belege(fall):
+    """110 Vorgänge aus kleinen Betrieben in DE, AT und CH, blind geschrieben, als echte Dateien erzeugt und mit dem Leser des Produkts gelesen. Beim ersten Lauf blieben 38 von 45 Fehlern unbemerkt."""
+    befunde = _alle(fall["belege"])
+    gemeldet = [b for b in befunde if not b.stimmt or b.auffaellig or b.offen]
+    assert bool(gemeldet) == bool(fall["fehler"]), [b.text for b in befunde]
+
+
+VERSTAENDNIS = 47  # so viele der 110 falschen Antworten verwechseln Zeilen, Tage oder Angaben („Der Toner kostet 31,40 €“, das ist der Preis der Versandtaschen): Das ist keine Nachrechnung, es kommt mit Schritt 1.2 und 1.4
+
+
+@pytest.mark.parametrize("teil", range(3))
+def test_alltagsprobe_antworten(teil):
+    durch, verworfen = 0, []
+    for f in PROBE:
+        for q in f["fragen"]:
+            for k, a in enumerate(q["antworten"]):
+                if k % 3 != teil:
+                    continue
+                funde = _pruefe_antwort({"belege": f["belege"], "frage": q["frage"], "antwort": a["text"]})
+                if a["richtig"] and funde:
+                    verworfen.append((f["name"], funde))
+                durch += not a["richtig"] and not funde
+    assert verworfen == [] and durch <= VERSTAENDNIS
+
+
+@pytest.mark.parametrize("frage,antwort,durch", [
+    ("wie viel muss ich überweisen", "Bitte überweisen Sie 823,48 Euro.", False), ("wie viel muss ich überweisen", "Verlangt sind 823,48 Euro, richtig gerechnet wären es 825,86 Euro.", True),
+    ("fass zusammen", "Schlosserarbeiten für 823,48 Euro.", False), ("fass zusammen", "Schlosserarbeiten der Firma Hagenbuch, Rechnung vom 14.12.2026.", True)])
+def test_ein_betrag_der_auf_dem_fehler_beruht_braucht_den_hinweis(frage, antwort, durch):
+    assert (BA.betroffene_betraege(antwort, _lauf(frage, N.pruefe("beleg.pdf", RECHNUNG))) == []) is durch
+
+
+def test_netto_ist_nicht_der_zahlbetrag_und_mit_skonto_ist_es_weniger():
+    richtig = RECHNUNG.replace("220,00", "222,00").replace("692,00", "694,00").replace("131,48", "131,86").replace("823,48", "825,86")
+    lauf = _lauf("was müssen wir zahlen", N.pruefe("beleg.pdf", richtig))
+    assert "zu zahlen ist der Gesamtbetrag 825,86" in BA.betroffene_betraege("694,00 Euro.", lauf)[0]
+    assert BA.betroffene_betraege("825,86 Euro, davon 694,00 Euro netto.", lauf) == [] and BA.betroffene_betraege("Netto sind es 694,00 Euro.", lauf) == []
+    assert BA.betroffene_betraege("Mit Skonto zahlen Sie 825,86 Euro.", lauf) and BA.betroffene_betraege("Mit Skonto zahlen Sie 809,34 Euro.", lauf) == [] and BA.betroffene_betraege("Mit Skonto sparen Sie 16,52 Euro.", lauf) == []
 
 
 # ---------------------------------------------------------------- im Dienst
