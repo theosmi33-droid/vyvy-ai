@@ -113,7 +113,7 @@ def zahlungsziel(anfrage: str, unterlagen: str, heute: str) -> list[str]:
 
 _RELATIV = re.compile(rf"(?i)\b{_N}\s+{_EINHEIT}\s+(vor|nach)\s+(?:(?:dem|der|den|des|einem|einer|ihrem|ihrer|unserem|unserer)\s+)?((?:\w+[ -]){{0,2}}?\w+)")
 _ANFANG = re.compile(r"(?i)(?:s?(?:beginn|start|termin|antritt|tag))s?$")  # „Seminarbeginn“ ist der Tag des Seminars
-_KEIN_EREIGNIS = re.compile(r"(?i)^(?:ablauf|ende|vertrag\w*|miet\w*|liefer\w*|zahl\w*|fällig\w*|laufzeit\w*|vertragsende|erhalt|eingang|zugang|bekanntgabe|zustellung|rechnung\w*|unterzeichnung|vertragsschluss|abnahme|kündigung|quartal\w*|monat\w*|jahr\w*|woche\w*|tag\w*)$")
+_KEIN_EREIGNIS = re.compile(r"(?i)^(?:ablauf|ende|vertrag\w*|miet\w*|liefer\w*|zahl\w*|fällig\w*|laufzeit\w*|vertragsende|erhalt|eingang|zugang|bekanntgabe|zustellung|rechnung\w*|unterzeichnung|vertragsschluss|abnahme|kündigung|(?:quartal|monat|jahr|woche|tag)(?:e?[ns]|e)?|(?:quartals|monats|jahres|wochen)(?:ende\w*|letzte\w*|beginn|anfang|wechsel))$")
 
 
 def vor_und_nach_einem_ereignis(anfrage: str, unterlagen: str, heute: str) -> list[str]:

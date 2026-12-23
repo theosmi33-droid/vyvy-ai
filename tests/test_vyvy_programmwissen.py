@@ -105,3 +105,14 @@ def test_unter_dem_schreiben_steht_ihr_name_statt_des_abwesenden(modell, tmp_pat
     modell.antwort_text = "Hallo Team,\n\nHerr Lohse fällt diese Woche aus.\n\nMit freundlichen Grüßen\nJan Lohse"
     r = _mit_dienst(modell, tmp_path, lambda url, s: _frage(url, s, "Schreib eine Mail ans Team, dass Herr Lohse diese Woche ausfällt.", auswahl="Ich bin leider krank. Viele Grüße, Jan Lohse"))
     assert r["text"].rstrip().endswith("[Ihr Name]") and "Jan Lohse" not in r["text"], r["text"]
+
+
+def test_raten_und_termine_aus_kurzen_worten():
+    from vyvy_core import unterlagen_pruefung as U
+
+    nachricht = "\n\n„Guten Tag, Ihre Rechnung über 1.000,00 € kann ich nur in Teilen zahlen. S. Moser“"
+    plan = U.ratenplan("3 gleiche monatsraten ab feber, immer am 20., fällt das aufs wochenende dann am montag darauf" + nachricht, "2026-12-23")
+    assert plan == ["Ratenplan (vom Programm gerechnet): 3 Raten, zusammen 1.000,00 Euro: 22.02.2027: 333,33 Euro; 22.03.2027: 333,33 Euro; 20.04.2027: 333,34 Euro. Die letzte Rate gleicht die Rundung aus. Tage am Wochenende sind auf den Montag danach verschoben."]
+    assert U.ratenplan("ab 7.1. alle 2 wochen am donnerstag, insgesamt 4 mal", "2026-12-23") == ["Terminreihe (vom Programm gerechnet): 4 Termine: 07.01.2027; 21.01.2027; 04.02.2027; 18.02.2027."]
+    for unklar in ("ab 7.1. alle 2 wochen am dienstag, insgesamt 4 mal", "3 gleiche monatsraten ab feber, immer am 20., am feiertag später" + nachricht, "3 gleiche raten ab 1.2." + nachricht.replace("1.000,00 €", "1.000,00 €, davon 200,00 € schon bezahlt,"), "3 gleiche raten ab 1.2."):
+        assert U.ratenplan(unklar, "2026-12-23") == [], unklar

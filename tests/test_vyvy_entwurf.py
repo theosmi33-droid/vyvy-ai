@@ -50,6 +50,12 @@ def test_ein_schreiben_mit_ungeprueftem_tag_wird_markiert_gezeigt():
     assert a.trace["entwurf"] == "gezeigt" and "am [nicht geprüft: 17.03.2027]." in a.text
 
 
+def test_in_einem_entwurf_ist_auch_eine_einstellige_angabe_markiert():
+    frage, _ = _gespraech("1. Die 12 Stühle kommen am 17.03.2027 zwischen 9 und 11 Uhr.\n2. Der Aufbau dauert 3 Tage, dabei helfen 2 Personen.")
+    a = frage("Fass zusammen: 12 Stühle, Lieferung im März, zwei Personen helfen.")
+    assert a.text.startswith("1. Die 12 Stühle kommen am [nicht geprüft: 17.03.2027] zwischen [nicht geprüft: 9] und [nicht geprüft: 11] Uhr.\n2. Der Aufbau dauert [nicht geprüft: 3] Tage, dabei helfen 2 Personen."), a.text
+
+
 def test_was_markiert_war_belegt_die_naechste_antwort_nicht():
     """Die erste Antwort zeigt einen ungeprüften Betrag markiert; „Schreib ihr das“ macht daraus keinen geprüften."""
     frage, _ = _gespraech("Die 12 Stühle kosten zusammen 1.384,20 Euro.", "Sehr geehrte Frau Lohr,\n\ndie 12 Stühle kosten 1.384,20 Euro.\n\nMit freundlichen Grüßen\n[Name]")

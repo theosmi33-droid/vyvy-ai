@@ -34,3 +34,21 @@ def test_ohne_eindeutigen_bezug_rechnet_das_programm_nichts(frage, unterlagen):
 def test_tage_ohne_jahr_und_unmoegliche_tage():
     assert [d.isoformat() for d, _, _ in T.tage_im_text("ab 12.1. und am 7. Jänner, nicht am 31.11.2027", HEUTE, kuenftig=True)] == ["2027-01-12", "2027-01-07"]
     assert [d.isoformat() for d, _, _ in T.tage_im_text("Betrag 12,50 und 1.250 und Punkt 3.2 im Text", HEUTE)] == []
+
+
+@pytest.mark.parametrize("frage,unterlagen,teile", [
+    ("Bis wann mit Skonto?", "Rechnungsdatum: 14.12.2026\nBei Zahlung innerhalb von 8 Tagen 3 % Skonto, 30 Tage netto.", ["Skonto (vom Programm gerechnet): 3 % bei Zahlung innerhalb von 8 Tagen ab Rechnungsdatum 14.12.2026, also bis Dienstag, 22.12.2026.", "Mittwoch, 13.01.2027"]),
+    ("Bis wann gratis stornieren?", "Tagung Brandschutz am 11.05.2027 in Linz\nStornierung: bis drei Wochen vor Tagungsbeginn kostenfrei,\ndanach 80 %.", ["Dienstag, 20.04.2027"]),
+    ("Wann bin ich raus, wenn ich morgen kündige?", "Die Kündigungsfrist beträgt für beide Seiten\neinen Monat zum Monatsende.", ["Sonntag, 31.01.2027"])])
+def test_skonto_seminarbeginn_und_umbrochene_zeilen(frage, unterlagen, teile):
+    z = T.zeilen(frage, unterlagen, HEUTE)
+    assert len(z) == len(teile) and all(t in x for t, x in zip(teile, z)), z
+
+
+LISTE = "[Blatt1]\n| Zeile | A | B | C |\n| 1 | Kunde | Fällig am | Offen |\n| 2 | Holzer | 15.12.2026 | 210,50 |\n| 3 | Beck | 05.01.2027 | 99 |\n| 4 | Summe |  | 309,50 |"
+
+
+def test_ueberfaellige_posten_nur_aus_einer_klaren_liste():
+    assert T.ueberfaellige_posten("Was ist überfällig?", LISTE, HEUTE) == ["Überfällig am 23.12.2026 (vom Programm gerechnet, die älteste zuerst): Holzer: offen 210,50, fällig am 15.12.2026. Zusammen 210,50 in 1 Posten."]
+    assert T.ueberfaellige_posten("Wer ist der Kunde?", LISTE, HEUTE) == [] == T.ueberfaellige_posten("Was ist überfällig?", LISTE.replace("210,50 |\n", "strittig |\n"), HEUTE)
+    assert T.ueberfaellige_posten("Was ist überfällig?", LISTE.replace("15.12.2026", "bald"), HEUTE) == [] == T.ueberfaellige_posten("Was ist überfällig?", f"{LISTE}\n\n{LISTE}", HEUTE) == T.ueberfaellige_posten("Was ist überfällig?", LISTE + "\n[gekürzt]", HEUTE)

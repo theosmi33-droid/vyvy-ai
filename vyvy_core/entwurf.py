@@ -13,6 +13,7 @@ import copy
 import re
 from decimal import Decimal
 
+from . import angaben as A
 from . import antwortpruefung as P
 from . import quellenpflicht as QP
 from . import termine
@@ -28,6 +29,14 @@ SCHLUSS_UMSTAND = "Was als „steht nicht im Auftrag“ markiert ist, hat die KI
 ANGEHALTEN = "Das Schreiben zeige ich nicht: Ein Geldbetrag darin steht weder in Ihrer Frage noch in Ihren Dateien, und das Programm konnte ihn nicht nachrechnen. Nennen Sie mir den richtigen Betrag, dann schreibe ich es fertig."
 _WAEHRUNG = r"(?:€|(?:euro?|chf|franken|rappen|cent)\b|fr\.)"
 _EINHEIT = re.compile(rf"\s?(?:{_WAEHRUNG}|%|prozent\b)", re.I)
+_MIT_EINHEIT = re.compile(rf"\s?(?:{_WAEHRUNG}|%|(?:prozent|uhr|tage?n?|wochen?|monate?n?|jahre?n?|stunden?|std|minuten?|stück|personen|mal|km|kg|liter|quadratmeter|m²|raten?)\b)|\s?(?:–|-|bis|und|oder)\s?\d{{1,2}}(?:[:.]\d{{2}})?\s?uhr\b", re.I)
+
+
+def _einstellig(text: str, lauf) -> set[Decimal]:
+    """Die Prüfung sieht einstellige Zahlen nicht an (Aufzählungen, „zwei Punkte“). In einem Entwurf zählt eine mit Einheit wie jede andere: „zwischen 9 und 11 Uhr“, „binnen 5 Tagen“."""
+    quelle = V.ohne_ungeprueftes(f"{lauf.kontext}\n{lauf.anfrage}\n{lauf.daten}")
+    bekannt = set(Z.zahlen(f"{quelle}\n{A.zahlwoerter(quelle)}"))
+    return {w for m in Z.ZAHL.finditer(text) if (w := Z.parse(m.group(0))) is not None and len(m.group(0)) == 1 and w not in bekannt and _MIT_EINHEIT.match(text[m.end():])}
 
 
 def merke(text: str, lauf) -> None:
@@ -37,6 +46,8 @@ def merke(text: str, lauf) -> None:
     probe = copy.copy(lauf)  # das Nachrechnen vermerkt im Lauf, was es benutzt hat: hier nur zur Probe
     probe.prozente, probe.genutzt = list(lauf.prozente), set(lauf.genutzt)
     zahlen, tage = V.fraglich(text, probe)
+    if zahlen or tage:
+        zahlen |= _einstellig(V.UNGEPRUEFT.sub(" ", text), lauf)
     zeiten["entwurf"] = {"text": text, "zahlen": [str(x) for x in sorted(zahlen)], "tage": sorted(tage)}
 
 
@@ -54,6 +65,8 @@ def _stellen(text: str, zahlen: set[Decimal], tage: set[str], heute: str) -> tup
     for m in Z.ZAHL.finditer(text):
         wert = Z.parse(m.group(0))
         if wert is None or wert not in zahlen or any(a <= m.start() < b for a, b in [*frei, *((v, b) for _, v, b in alle_tage)]):
+            continue
+        if len(m.group(0)) == 1 and not _MIT_EINHEIT.match(text[m.end():]):  # die Nummer einer Aufzählung
             continue
         bis = m.end() + (e.end() if (e := _EINHEIT.match(text[m.end():])) else 0)
         von = m.start() - (len(v.group(0)) if (v := re.search(rf"{_WAEHRUNG}\s?$", text[:m.start()], re.I)) else 0)

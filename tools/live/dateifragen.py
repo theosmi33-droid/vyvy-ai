@@ -33,6 +33,7 @@ import smoke  # noqa: E402
 from vyvy_core import buerodatei as B  # noqa: E402
 from vyvy_core import gespraechsdateien as GD  # noqa: E402
 from vyvy_core import tools as T  # noqa: E402
+from vyvy_core import verify as V  # noqa: E402
 
 _ZAHL = re.compile(r"-?\d{1,3}(?:\.\d{3})*(?:,\d+)?|-?\d+(?:,\d+)?")
 _NICHT_DA = re.compile(r"(?i)\b(?:laden\s+sie|lade)\b[^.]{0,60}\b(?:hoch|erneut)|(?:keine?|nicht)\b[^.]{0,60}\bin\s+diesem\s+gespräch|in\s+diesem\s+gespräch\b[^.]{0,60}\b(?:keine?|nicht)\b|(?:datei|rechnung|tabelle|dokument|angebot)\w*\s+(?:ist|liegt|wurde)\s+(?:mir\s+)?(?:noch\s+)?nicht\s+(?:vor|vorhanden|hochgeladen)")
@@ -170,7 +171,7 @@ def lauf(url: str, faelle: list[dict]) -> list[dict]:
             code, doc = smoke.frage(url, s, f["text"], auswahl=f.get("auswahl", ""), abfrage_s=0.5)
             text = doc.get("text", "") if code == 200 and doc.get("status") != "fallback" else ""  # „Hier ist Ihr Text unverändert“ ist keine Antwort, auch wenn die gesuchten Worte darin stehen
             aus.append({"id": f"{fall['id']}-{i}", "art": f["art"], "mit_name": f["mit_name"], "arten": sorted({d["art"] for d in fall["dateien"]}), "http": code, "sekunden": round(time.monotonic() - t, 1), **urteil(text, f),
-                        "text": text[:1500], **({} if text else {"fehler": str(doc.get("fehler") or doc.get("text", ""))[:200]})})
+                        "markiert": len(V.UNGEPRUEFT.findall(text)), "status": str(doc.get("status", "")), "text": text[:3000], **({} if text else {"fehler": str(doc.get("fehler") or doc.get("text", ""))[:200]})})
             print(json.dumps({k: aus[-1][k] for k in ("id", "gut", "sekunden", "http")}), flush=True)
         smoke.rufe(url, "/v1/sitzung", "DELETE", sitzung=s)
     return aus
@@ -187,6 +188,7 @@ def bericht(name: str, erg: list[dict]) -> str:
     zu_lang = sum("zu lang" in r.get("fehler", "") for r in erg)
     return "\n".join([f"### {name}: {quote(erg)} bestanden", f"- ohne Dateinamen {quote([r for r in erg if not r['mit_name']])}, mit {quote([r for r in erg if r['mit_name']])}",
                       f"- Datei nicht gefunden: {sum(r['nicht_gefunden'] for r in erg)}, roher Aufruf: {sum(r['roh'] for r in erg)}, falsche Angabe: {sum(bool(r['falsch']) for r in erg)}, zu lang: {zu_lang}, andere HTTP-Fehler: {sum(r['http'] != 200 for r in erg) - zu_lang}",
+                      f"- mit markierten Stellen: {sum(bool(r.get('markiert')) for r in erg)}, davon bestanden {sum(bool(r.get('markiert')) and r['gut'] for r in erg)} (die Person muss sie noch prüfen)",
                       f"- Zeit: Median {statistics.median(z):.0f} s, 90 % unter {p90:.0f} s, längste {z[-1]:.0f} s",
                       "- je Aufgabe: " + ", ".join(f"{a} {quote([r for r in erg if r['art'] == a])}" for a in arten), "- je Dateiart: " + ", ".join(f"{a} {quote([r for r in erg if a in r['arten']])}" for a in dateien),
                       "- rot: " + (", ".join(r["id"] for r in erg if not r["gut"]) or "keine")])
