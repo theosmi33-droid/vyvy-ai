@@ -76,12 +76,10 @@ def thema(anfrage: str) -> str:
 def pruefe(anfrage: str, land: str = "", verlauf: str = "") -> Pruefung:
     """Die Anfrage gegen Themen und Bestand. `land` ist der Rechtsraum der Anfrage (DE, AT, CH) oder leer. Der Verlauf zählt nur für den Rechtsraum und die Quellen (eine Nachfrage
     „Und in Österreich?“ gehört zum Thema davor), nie als Thema selbst."""
-    if not land and verlauf:
-        from . import suche
-
-        land = suche.rechtsraum(f"{verlauf}\n{anfrage}")  # das Land aus der Frage davor gilt weiter
     tid = thema(anfrage) or (thema(verlauf) if verlauf and len(anfrage.split()) <= 8 else "")
     quellen = bestand(f"{verlauf}\n{anfrage}" if verlauf else anfrage, land)
+    laender = {q.land for q in quellen if q.land}
+    land = land or (laender.pop() if len(laender) == 1 else "")
     return Pruefung(bool(tid), tid, land, quellen)  # a source of the stock travels with the answer even where no topic demands one
 
 

@@ -87,6 +87,19 @@ def _korrektur(utterance: str, verlauf: list):
     return probe, bisher
 
 
+def _mit_werten(rechenlog: list) -> list:
+    """Dieselben Rechnungen, aber mit Zahlen statt Namen: „r3*1.19“ wird „495*1.19“. Im nächsten Zug sind die Namen vergessen; die Rechnung würde nicht mehr als Steuerrechnung erkannt, und ein älterer Betrag gälte weiter."""
+    werte, aus = {}, []
+    for x in rechenlog:
+        if len(x) >= 3:
+            args = [re.sub(r"[A-Za-z_]\w*", lambda m: werte.get(m[0].lower(), m[0]), str(a)) if i == 1 else a for i, a in enumerate(x[1])]
+            x = [x[0], args, *x[2:]]
+            if m := re.match(r"\s*(\w+)\s*=.*=\s*(\d[\d.]*(?:,\d+)?)\s*$|\s*(\w+)\s*=[^=]*?%\s*=\s*(\d[\d.]*(?:,\d+)?)\s*$", str(x[2])):
+                werte[(m[1] or m[3]).lower()] = (m[2] or m[4]).replace(".", "").replace(",", ".")
+        aus.append(x)
+    return aus
+
+
 def geltende_zuletzt(utterance: str, verlauf: list, rechenlog: list | None) -> list | None:
     """The calculations of a turn in the order the conversation keeps them: after a correction the calculation with the corrected figure stands last. A later request ("Schreib eine Mail dazu") takes the LAST tax
     calculation as the valid amount (kern._werte_aus_verlauf). An answer to a correction often calculates the old amount once more to compare; the old amount then stood last and was set into the letter as the new
@@ -97,8 +110,7 @@ def geltende_zuletzt(utterance: str, verlauf: list, rechenlog: list | None) -> l
         return rechenlog
     from . import geschuetzt
 
-    if not _reine_korrektur(utterance):
-        return rechenlog
+    rechenlog = _mit_werten(rechenlog)
     probe, bisher = _korrektur(utterance, verlauf)
     bezug = "\n".join([*(str(m["content"])[:800] for m in bisher), utterance])
 
@@ -110,6 +122,10 @@ def geltende_zuletzt(utterance: str, verlauf: list, rechenlog: list | None) -> l
     if neu is None:
         return rechenlog
     frueher = T.numbers_in_text("\n".join(z for m in bisher for z in (str(m["content"]), *(str(x[2]) for x in m.get("rechenlog") or [] if len(x) > 2))))  # auch das Ergebnis einer Rechnung mit benannter Größe („aufschlag von netto_summe“)
+    if not _reine_korrektur(utterance):  # „zwei Positionen kommen dazu“: Was gilt, weiß nur das Modell. Rechnete es genau einen neuen Betrag, ist es dieser; sonst gilt keiner als geschützt
+        if len(neue := {b for x in rechenlog if (b := brutto(x)) is not None and b not in frueher}) != 1:
+            return [x for x in rechenlog if brutto(x) is None]
+        neu = neue.pop()
     alte = [x for x in rechenlog if (b := brutto(x)) != neu and (b is None or b in frueher)]
     return alte + ([x for x in rechenlog if brutto(x) == neu] or [x for x in probe.rechenlog if brutto(x, probe) == neu][-1:])
 
@@ -144,12 +160,16 @@ def _korrektur_vom_programm(a: Answer, utterance: str, verlauf: list) -> Answer:
     return a
 
 
+def _unklare_korrektur(utterance: str, verlauf: list) -> bool:
+    return any(m.get("rechenlog") for m in verlauf) and not _reine_korrektur(utterance) and bool(_korrektur(utterance, verlauf)[0].neu_vom_programm)
+
+
 def _fuer_den_kern(utterance: str, verlauf: list) -> list:
     """Das Gespräch, wie der Kern es liest: ohne die Werte in den Klammern „[nicht geprüft: …]“ (er nähme sie sonst als Quelle, sobald das Modell sie einmal durch den Rechner schickt) und ohne die früheren Rechnungen, wenn die
     Nachricht mehr ändert als eine Zahl. „Mach daraus eine Word-Datei“ schreibt die vorige Antwort dagegen genau so, wie sie dastand."""
     if dateien.umwandlung(utterance, verlauf):
         return verlauf
-    unklar = bool(_korrektur(utterance, verlauf)[0].neu_vom_programm) and not _reine_korrektur(utterance) if any(m.get("rechenlog") for m in verlauf) else False
+    unklar = _unklare_korrektur(utterance, verlauf)
     return [{**{k: v for k, v in m.items() if not (unklar and k == "rechenlog")}, "content": verify.ohne_ungeprueftes(str(m.get("content") or ""))} for m in verlauf]
 
 
@@ -219,6 +239,9 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
         assistant.user_turns = (assistant.user_turns + [utterance])[-6:]
     rechenlog = (a.trace.get("kern") or {}).get("rechenlog") if a.trace.get("tool") == "kern" else None  # the calculations of this answer: a correction of one figure repeats them (kern.rechenkorrektur)
     rechenlog = geltende_zuletzt(utterance, verlauf, rechenlog)
+    if _unklare_korrektur(utterance, verlauf):  # die früheren Beträge gelten nicht mehr, und der Kern nähme im nächsten Schreiben den letzten, den er kennt
+        for m in verlauf:
+            m.pop("rechenlog", None)
     verlauf.extend([{"role": "user", "content": utterance}, {"role": "assistant", "content": a.text, **({"rechenlog": rechenlog} if rechenlog else {})}])  # the whole answer: "Mach daraus eine Word-Datei" writes it; the solver itself gives the model only the first 800 characters
     a.trace["kern_versucht"] = versucht
     a.trace["modus"] = modus

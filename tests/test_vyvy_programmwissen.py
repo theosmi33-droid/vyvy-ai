@@ -6,6 +6,7 @@ import time
 
 import docx
 import openpyxl
+import pytest
 from test_vyvy_dienst import modell, rufe, sitzung, starte  # noqa: F401
 
 from vyvy_core import quellenpflicht as QP
@@ -116,3 +117,14 @@ def test_raten_und_termine_aus_kurzen_worten():
     assert U.ratenplan("ab 7.1. alle 2 wochen am donnerstag, insgesamt 4 mal", "2026-12-23") == ["Terminreihe (vom Programm gerechnet): 4 Termine: 07.01.2027; 21.01.2027; 04.02.2027; 18.02.2027."]
     for unklar in ("ab 7.1. alle 2 wochen am dienstag, insgesamt 4 mal", "3 gleiche monatsraten ab feber, immer am 20., am feiertag später" + nachricht, "3 gleiche raten ab 1.2." + nachricht.replace("1.000,00 €", "1.000,00 €, davon 200,00 € schon bezahlt,"), "3 gleiche raten ab 1.2."):
         assert U.ratenplan(unklar, "2026-12-23") == [], unklar
+
+
+@pytest.mark.parametrize("frage", [
+    "Ab 1.2. 900 Euro in 3 Raten, jeweils zum 15.", "Ab 1.2. 900 Euro in 3 Raten, jeweils zum Monatsende", "Ab 1.2. 900 Euro in 3 Raten, jeweils zur Monatsmitte", "Vertrag ab 1.12.2026. 900 Euro in 3 Raten, die Raten beginnen im März",
+    "Die Miete ab 1.1.2027 ist klar. Mein Mieter schuldet 900 Euro in 3 Raten.", "ab 23.2. wöchentlich, insgesamt 8 mal, am 30.3. fällt es aus", "ab 23.2. wöchentlich, insgesamt 8 mal, nicht in den Osterferien", "Ab 15.11. zahlt Frau Beck 6 Raten zu je 50 Euro", "1 200 Euro in 4 Raten ab 1.2.",
+    *(f"Teil den Betrag bitte in 4 gleiche Raten ab 1.2.\n\n„{n}“" for n in ("Rechnungsbetrag: EUR 1.250,00 / Versandkosten 12 Euro", "Rechnungssumme CHF 1'250.00, Mahnspesen 20 Franken", "Die Rechnung über 1.250 Euro haben wir halb bezahlt", "Von der Rechnung über 1.250 Euro ist die Hälfte überwiesen",
+                                                                            "Auf die Rechnung wurden 1.250 Euro überwiesen"))])
+def test_ein_unklarer_ratenplan_wird_nicht_gerechnet(frage):
+    from vyvy_core import unterlagen_pruefung as U
+
+    assert U.ratenplan(frage, "2026-12-23") == []

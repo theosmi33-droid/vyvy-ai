@@ -394,6 +394,33 @@ def test_findet_das_modell_keine_antwort_auf_die_korrektur_zeigt_das_programm_se
     assert "374,85 Euro" in texte[2] and "315,00 Euro" in texte[2], texte[2]
 
 
+MEHR = ["zwei Positionen kommen dazu", "es kommen zwei Positionen dazu", "zwei Positionen fallen weg", "es sind zwei Positionen weniger", "es sind sieben Positionen zu 50 Euro", "es sind sieben Positionen, und 10 Prozent Rabatt",
+        "es sind sieben Positionen, plus 30 Euro Versand", "es sind sieben Positionen mit 20 Prozent Umsatzsteuer"]
+
+
+@pytest.mark.parametrize("satz", MEHR)
+def test_eine_nachricht_die_mehr_aendert_als_eine_zahl_rechnet_das_programm_nicht(satz):
+    """Durchsicht 23.12.2026: Der Kern liest „zwei Positionen kommen dazu“ als „es sind zwei“ und nannte 107,10 Euro. Er bekommt dann die früheren Rechnungen nicht; die Antwort des Modells mit eigener Rechnung bleibt stehen."""
+    assert not dialog._reine_korrektur(f"Korrektur: {satz}.")
+    if "Prozent" in satz:  # dort verlangt der Kern mehr Schritte als dieses Skript hat
+        return
+    texte = _angebot(NEUN, (f"Korrektur: {satz}.", ["r3", "11*45"], ["r4", "r3*1.19"], "Der Gesamtbetrag brutto beträgt 589,05 Euro."), (MAIL[0], "Sehr geehrte Frau Sommer,\n\nder Gesamtbetrag brutto beträgt {gesamt_brutto} Euro.\n\nMit freundlichen Grüßen\n[Name]"))
+    assert "107,10" not in "".join(texte) and "374,85" not in "".join(texte) and "589,05" in texte[1] and "589,05" in texte[2], texte
+
+
+def test_rechnet_das_modell_nach_einer_unklaren_aenderung_zwei_neue_betraege_gilt_keiner():
+    """Der Brief darf weder den alten noch einen geratenen Betrag als geschützten Wert bekommen; ohne Rechnung bleibt der Platzhalter ein Fehler, und nichts Falsches wird gezeigt."""
+    schritte = ("Korrektur: zwei Positionen kommen dazu.", ["r3", "11*45"], ["r4", "495*1.19"], ["r5", "10*45"], ["r6", "450*1.19"], "Der Gesamtbetrag brutto beträgt 589,05 Euro.")
+    brief = "Sehr geehrte Frau Sommer,\n\nder Gesamtbetrag brutto beträgt {gesamt_brutto} Euro.\n\nMit freundlichen Grüßen\n[Name]"
+    texte = _angebot(NEUN, schritte, (MAIL[0], brief, brief, brief))
+    assert "589,05" in texte[1] and not any(x in texte[2] for x in ("481,95", "535,50", "107,10")), texte
+
+
+@pytest.mark.parametrize("satz", ["Korrektur: es sind nur drei Positionen.", "Korrektur: es sind 520 Euro netto.", "Nein, es sind doch sechs Positionen!", "Sorry, ich habe mich vertan: es sind 300 Franken netto.", "Und bei zwei Positionen?", "Es sind nicht drei, sondern vier Positionen.", "Korrektur: es sind 7 Prozent."])
+def test_eine_reine_korrektur_ersetzt_genau_eine_zahl(satz):
+    assert dialog._reine_korrektur(satz)
+
+
 def test_auch_die_rueckkehr_zur_ersten_menge_gilt():
     zurueck = ("Korrektur: es sind doch neun Positionen.", ["r3", "405*1.19"], ["r4", "315*1.19"], "Bei neun Positionen beträgt der Gesamtbetrag brutto 481,95 Euro. Zuletzt waren es 374,85 Euro brutto.")
     mail = _angebot(NEUN, SIEBEN, zurueck, MAIL)[-1]

@@ -209,3 +209,13 @@ def test_das_land_aus_der_frage_davor_gilt_weiter():
     davor, danach = "bin angestellte in wien und will kündigen", "und wenn der arbeitgeber die kündigung ausspricht?"
     assert [e["id"] for e in A.rechtseintraege(f"{davor}\n{danach}")] == ["at-kuendigung-arbeit"] == [q.id for q in Q.pruefe(danach, "", davor).quellen]
     assert Q.pruefe(danach, "", davor).land == "AT" and {e["land"] for e in A.rechtseintraege("Kündigungsfrist für Angestellte")} == {"DE", "AT", "CH"}
+
+
+@pytest.mark.parametrize("davor", ["Schreib unserem Kunden Huber in Zürich, dass die Lieferung kommt.", "Ich fahre nach Wien.", "Die Rechnung lautet auf 500 CHF."])
+def test_ein_land_aus_einem_anderen_thema_zaehlt_nicht(davor):
+    frage = "Welche Kündigungsfrist gilt für Arbeitnehmer?"
+    assert {e["land"] for e in A.rechtseintraege(f"{davor}\n{frage}")} == {"DE", "AT", "CH"} and Q.pruefe(frage, "", davor).land == ""
+
+
+def test_auch_ein_mitarbeiter_in_wien_bekommt_oesterreichisches_recht():
+    assert [e["id"] for e in A.rechtseintraege("Unser Mitarbeiter in Wien kündigt, welche Frist gilt?")] == ["at-kuendigung-arbeit"]

@@ -100,3 +100,28 @@ def test_die_rollen_der_mitgeschickten_nachricht_erreichen_das_modell_auch_in_de
 
     _mit_dienst(modell, tmp_path, ablauf)
     assert "Theres Imhof an Frau Brandl gerichtet" in _gelesen(modell)
+
+
+def test_unter_vielen_dateien_gibt_es_keine_teilsumme_und_doppelte_verhindern_nichts(modell, tmp_path):  # noqa: F811
+    """Vier Listen, das Modell liest selbst eine davon: „insgesamt“ darf dann keine Summe dieser einen sein. Dieselbe Rechnung zweimal hochgeladen ist weiter eine Rechnung."""
+    liste = _xlsx(["Kunde", "Offen", "Fällig"], ["Holzer", 210.5, "15.12.2026"], ["Auer", 1300, "01.11.2026"])
+    lesen = {"content": "", "tool_calls": [{"id": "a", "type": "function", "function": {"name": "buerodatei", "arguments": json.dumps({"auftrag": json.dumps({"aktion": "xlsx_lesen", "datei": "l1.xlsx"})})}}]}
+
+    def viele(url, s):
+        for i in range(1, 5):
+            _lade(url, s, f"l{i}.xlsx", liste)
+        modell.skript = [lesen, {"content": "Das kann ich nicht sagen."}]
+        _frage(url, s, "Was ist insgesamt überfällig?")
+
+    _mit_dienst(modell, tmp_path, viele, nativ=True)
+    assert "Holzer" in _gelesen(modell) and "vom Programm gerechnet" not in _gelesen(modell)
+    modell.bodies.clear()
+    zahlbar = _docx("Rechnung RG-77 vom 02.12.2026", "Zahlbar innerhalb von 21 Tagen ohne Abzug")
+
+    def doppelt(url, s):
+        _lade(url, s, "a.docx", zahlbar)
+        _lade(url, s, "b.docx", zahlbar)
+        _frage(url, s, "Bis wann müssen wir das zahlen?")
+
+    _mit_dienst(modell, tmp_path / "2", doppelt, nativ=True)
+    assert _gelesen(modell).count("Zahlungsziel (vom Programm gerechnet)") == 1
