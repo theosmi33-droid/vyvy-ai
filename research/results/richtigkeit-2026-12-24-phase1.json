@@ -1,0 +1,82 @@
+{
+ "commit": "9d486cf0",
+ "datum": "24.12.2026",
+ "was": "Schritt 1.1: Der Code liest und rechnet Belege vor dem Modell nach; eingefroren als Schnellspur für eindeutige Formate.",
+ "nachweisstand": "Belege: ohne Modell gemessen, erfundene Vorgänge von fremder Hand. Aufgaben: Qwen3.5-9B Q6_K, virtuelle Maschinen mit 4 Threads, ein Durchgang je Aufgabe; kein Büro-PC, keine Abnahme",
+ "belege_erstlauf": {
+  "regel": "Es zählt nur der erste Lauf auf neuen Belegen; danach wurde an ihnen gearbeitet.",
+  "probe_1": {
+   "fehler_gemeldet": "6/45",
+   "faelschlich_bestaetigt": 13,
+   "fehlalarme": "0/65"
+  },
+  "probe_2": {
+   "fehler_gemeldet": "16/40",
+   "faelschlich_bestaetigt": 12,
+   "fehlalarme": "1/60"
+  },
+  "probe_3": {
+   "fehler_gemeldet": "13/32",
+   "faelschlich_bestaetigt": 9,
+   "fehlalarme": "2/48"
+  },
+  "probe_4": {
+   "stand": "79f7ddeb",
+   "fehler_gemeldet": "18/40",
+   "davon_an_anderer_stelle": 2,
+   "faelschlich_bestaetigt": 12,
+   "stumm": 10,
+   "fehlalarme": "2/60",
+   "richtige_antworten_verworfen": "32/200",
+   "falsche_antworten_durchgelassen": "73/100"
+  }
+ },
+ "belege_nach_dem_nachbessern_kein_beweis": {
+  "probe_1": "44/45",
+  "probe_2": "40/40",
+  "probe_3": "25/32"
+ },
+ "bekannte_165": {
+  "stand": "2235c150",
+  "lauf": "51449106706",
+  "mit_vorspann": [
+   "110/140",
+   "17/25"
+  ],
+  "ohne_vorspann": [
+   "113/140",
+   "18/25"
+  ],
+  "vorher": {
+   "lauf": "h165, Stand vor Phase 1",
+   "mit_vorspann": [
+    "108/140",
+    "17/25"
+   ],
+   "ohne_vorspann": [
+    "112/140",
+    "18/25"
+   ]
+  },
+  "kritisch": 0,
+  "schreiben_mit_betraegen_ganz_gelesen": 33,
+  "gekuerzt_gespeichert": 0,
+  "hinweis": "Die Zählregel meldet v3c als kritisch; das Schreiben nennt den alten Betrag ausdrücklich als vorheriges Angebot, der neue stimmt."
+ },
+ "musterantworten": {
+  "frei": "24/36",
+  "ziel": "33/36",
+  "vorher": "20/36"
+ },
+ "tore": {
+  "stand_9d486cf0": {
+   "testsuite_mit_texterkennung": "51452674790",
+   "container": "51452680465",
+   "matrix": "8 von 8 ohne FAIL, lokal"
+  },
+  "stand_2235c150": {
+   "last_und_browser": "51449112675"
+  },
+  "abstand": "Zwischen beiden Ständen liegt nur die Regel für Auskünfte ohne belegte Zahl (entwurf.py) und die Texterkennung in der Cloud-Suite; 165 Aufgaben und Last liefen ohne sie."
+ }
+}
