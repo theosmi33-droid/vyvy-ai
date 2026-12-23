@@ -15,6 +15,8 @@ Schalter in der Umgebung, die am Modellserver etwas ändern (ohne Angabe bleibt 
     VYVY_KERN=avx2|avx512|amx      Rechenkern der CPU; sonst wählt der Modellserver selbst, nur AMX (Intel-Server) nimmt der Start aus. Gemessen am 9B Q6_K: AVX-512 liest 1,5- bis 2-mal so schnell wie AVX2;
                                    beim Erzeugen ist es auf AMD gleich schnell, auf Intel Xeon langsamer (2,8 statt 3,8 Token/s). AMX ist nicht schneller als AVX-512 und braucht 13,3 statt 7,9 GB
     VYVY_REPACK=aus                Gewichte beim Laden nicht umpacken. Einzelmessung auf AVX2: Q4_K_M las so 15,7 statt 13,7 Token/s
+    VYVY_VORGRIFF=wiederholung|kopf|beides   Der Modellserver rät die nächsten Wörter und prüft sie in einem Zug, statt jedes einzeln zu rechnen. „wiederholung“ rät aus dem Text desselben Platzes (Anfrage, Unterlage,
+                                   vorige Fassung), „kopf“ aus dem Vorhersagekopf des Modells (nur mit einer Datei, die ihn enthält: Profil alltag-kopf). Ohne Angabe aus; nur zum Messen
 """
 
 from __future__ import annotations
@@ -49,6 +51,10 @@ AVX2 = {"avx2", "fma", "f16c", "bmi2"}
 _AVX512 = AVX2 | {"avx512f", "avx512cd", "avx512vl", "avx512dq", "avx512bw"}
 BEFEHLE = {"avx2": AVX2, "avx512": _AVX512, "amx": _AVX512 | {"amx_int8"}}
 LADER = Path("/lib64/ld-linux-x86-64.so.2")
+#: Vorgriff beim Schreiben (llama.cpp docs/speculative.md, Stand core/live_start.json). Nie ngram-mod oder --spec-default: Deren Tabelle teilen sich alle Plätze, also alle Gespräche. ngram-simple sucht nur im Text des eigenen Platzes
+_WIEDERHOLUNG = ["--spec-ngram-simple-size-n", "5", "--spec-ngram-simple-size-m", "16"]
+VORGRIFF = {"wiederholung": ["--spec-type", "ngram-simple", *_WIEDERHOLUNG], "kopf": ["--spec-type", "draft-mtp", "--spec-draft-n-max", "2"],
+            "beides": ["--spec-type", "ngram-simple,draft-mtp", *_WIEDERHOLUNG, "--spec-draft-n-max", "2"]}
 
 
 def sha256(pfad: Path) -> str:
@@ -199,7 +205,7 @@ def vorspann_stand(argv: list[str], version: str) -> dict:
     """Wozu eine Kopie des Vorspanns gehört (vyvy_core/vorspann.py): Modell, Modellserver, Kontext je Slot, KV-Typ. Nennt der Server keinen Stand, bleibt er leer, und es gibt keine Kopie."""
     zeile = next((z.strip() for z in version.splitlines() if z.startswith("version:") and "unknown" not in z), "")
     kv = [argv[argv.index(s) + 1] if s in argv else os.environ.get(f"LLAMA_ARG_CACHE_TYPE_{s[-1].upper()}", "f16") for s in ("-ctk", "-ctv")]
-    return {"modell": modell_cfg()["sha256"], "server": zeile, "kontext": int(CFG["kontext_je_slot"]), "kv": "/".join(kv)}
+    return {"modell": modell_cfg()["sha256"], "server": zeile, "kontext": int(CFG["kontext_je_slot"]), "kv": "/".join(kv) + (" mit Vorhersagekopf" if any("draft-mtp" in s for s in argv) else "")}
 
 
 def server_befehl(server_bin: str, modell: str, mit_reasoning_flag: bool, threads: int) -> list[str]:
@@ -208,7 +214,8 @@ def server_befehl(server_bin: str, modell: str, mit_reasoning_flag: bool, thread
 
     n, ctx = int(CFG["slots"]), int(CFG["kontext_je_slot"])
     argv = [server_bin, "-m", modell, "-c", str(n * ctx), "-np", str(n), "-t", str(threads), "-b", str(CFG["batch"]), "-ub", str(CFG["batch"]), "--jinja", *(["--reasoning", "off"] if mit_reasoning_flag else []), "--host", "127.0.0.1",
-            "--port", str(CFG["ports"]["modell"]), "--slot-save-path", str(slot_ordner()), "--cache-ram", "0", "--no-cache-idle-slots", *(["--no-repack"] if wahl("VYVY_REPACK", "aus") == "aus" else [])]
+            "--port", str(CFG["ports"]["modell"]), "--slot-save-path", str(slot_ordner()), "--cache-ram", "0", "--no-cache-idle-slots", *(["--no-repack"] if wahl("VYVY_REPACK", "aus") == "aus" else []),
+            *VORGRIFF.get(wahl("VYVY_VORGRIFF", "aus", *VORGRIFF), [])]
     if (fehlt := flags_missing(argv)):
         raise SystemExit(f"Der Serverbefehl enthält die Pflicht-Flags nicht: {fehlt}")
     return argv

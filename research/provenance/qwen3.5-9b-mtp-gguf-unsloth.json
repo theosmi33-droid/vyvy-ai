@@ -1,0 +1,215 @@
+{
+ "schema": 1,
+ "repo": "unsloth/Qwen3.5-9B-MTP-GGUF",
+ "revision": "9716a636ee4bddc3fed678220b7a33dd2a4160ae",
+ "role": "third-party-quantised",
+ "license": "apache-2.0",
+ "license_name": null,
+ "base_model": [
+  "Qwen/Qwen3.5-9B"
+ ],
+ "datasets": [],
+ "gated": false,
+ "library": "transformers",
+ "tags": [
+  "gguf",
+  "conversational"
+ ],
+ "parameters": null,
+ "gguf_architecture": "qwen35",
+ "files": [
+  {
+   "path": ".gitattributes",
+   "bytes": 2694,
+   "sha256": null,
+   "git_blob": "bf1056f83718afd3085a9913d10cc6dfe9deb228",
+   "weight": false
+  },
+  {
+   "path": "Qwen3.5-9B-BF16.gguf",
+   "bytes": 18407321728,
+   "sha256": "aafa81e375a72a5fe992730116e02fa3786558cbd3e41d9de3f0e96addd257ea",
+   "git_blob": "6b85d72d4c3ba709dcc0017804f6a78a63c00b68",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-IQ4_NL.gguf",
+   "bytes": 5644398944,
+   "sha256": "3ec0b8bfbcda213fba4440ed5be1d9f790e7065b4e56603acdac63407e1a75db",
+   "git_blob": "0f76816a6c426c700699c62e41db6c69b39f6874",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-IQ4_XS.gguf",
+   "bytes": 5467189600,
+   "sha256": "ae12dbb111cf96bc990742f320b05f229a31785920e1b16ae376ae3394f94222",
+   "git_blob": "ff8e672f34034e8c79595ccc3cf992d876334ed2",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-Q3_K_M.gguf",
+   "bytes": 4834783584,
+   "sha256": "b29f4ce425735b02e99be85daa2c9485cc707f32a28079a14177150c47f81fab",
+   "git_blob": "aba65006958fa09f1cbf51143f7bbfc544db2897",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-Q3_K_S.gguf",
+   "bytes": 4461195616,
+   "sha256": "3bf1bcb8974f9a3db65e3b158eba4079b451e92800e84e746c324030029bd07b",
+   "git_blob": "58a0c68fce28d030376c6653052282c203734df0",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-Q4_0.gguf",
+   "bytes": 5551599968,
+   "sha256": "1b69b7e765387778195c044b5aa1db9c5232568f9dbdc4704b940f612b7d7498",
+   "git_blob": "745720985c33db449a355d1d10828e692c3f514f",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-Q4_1.gguf",
+   "bytes": 6022541664,
+   "sha256": "2745a6bb0e765ae011a4ed6c550e6a384dd8f8de8d10d634c46de7986a3131d5",
+   "git_blob": "567e56f2446d865e40a3c929a9667ba71d3fcf98",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-Q4_K_M.gguf",
+   "bytes": 5868826976,
+   "sha256": "e8dd94817e95d6c0939102049d068418269978377b13616c4726235e232841fe",
+   "git_blob": "6fe275431f985b1fb5b66c4fc76af55eaea568f2",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-Q4_K_S.gguf",
+   "bytes": 5577290080,
+   "sha256": "8870a76668f73457fc109e1564d0ba9ed7b3fc23e552227ee062618831f9c9d2",
+   "git_blob": "0ee659502f4a27c383a59fab527e7b41b4c67e8a",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-Q5_K_M.gguf",
+   "bytes": 6729445728,
+   "sha256": "1732d6616554b102be9bc41684cd094f471e1b3067f5e5a89eb5a86a5a4f2a6c",
+   "git_blob": "a35dfdf7c6966af0e817f812e1bc8783369c2297",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-Q5_K_S.gguf",
+   "bytes": 6559543648,
+   "sha256": "66c27453c72c84bc7eebfcd7743a4fbd341344ba99776347231152b34abbe8a5",
+   "git_blob": "86c7c9b56be4f676519415976ad5571aac97928d",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-Q6_K.gguf",
+   "bytes": 7684551008,
+   "sha256": "8ae8fd04e30c5a4af3ef72654729fb0d7f33615cac1ba335dd88084a56287934",
+   "git_blob": "3faca226379fef495ca96c7fa9f2ffe4b8e9c0f3",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-Q8_0.gguf",
+   "bytes": 9786061152,
+   "sha256": "107125cda29dc42d62f5ba8ffac8817d21a9d7bd06c1b35860491a00a170ad4e",
+   "git_blob": "990a111bbaf16ab84511b64aee91f737a41f6b56",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-UD-IQ2_M.gguf",
+   "bytes": 3969560928,
+   "sha256": "2f3ab9f96fc4bd72c5bde1c32d3355ffc067e6f00e7dc22b234278d37abb4bb9",
+   "git_blob": "c69f282d87383c59e04314e49917b068b4da5b4f",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-UD-IQ3_XXS.gguf",
+   "bytes": 4295536992,
+   "sha256": "01bcad0d724f3fbcb7dbae3c0f510f48fd15a974516ef0a066aa17c011b96a54",
+   "git_blob": "f3510f2dcd1a23b6e1c5143dcd8e45dc8b6e6a76",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-UD-Q2_K_XL.gguf",
+   "bytes": 4440797536,
+   "sha256": "1a7218bf3674cc8a2567c4479a9abd43b75a2215bea69a456b9aa76c82cd5229",
+   "git_blob": "f2074758a3c5fbbeab7ccfa2d82d735f7d785b35",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-UD-Q3_K_XL.gguf",
+   "bytes": 5241319776,
+   "sha256": "437bb5639136b1b48807a5427f320321133383319e134e1687f339b38fe1a050",
+   "git_blob": "3ecd39ffa628d9b511da6e49f7f4cb83a6971930",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-UD-Q4_K_XL.gguf",
+   "bytes": 6135034208,
+   "sha256": "362f85a2d7dbc0259e926d5ac33ca0d0f17fd3753496d65bfd2106384c929d3f",
+   "git_blob": "7e830875d31f60c987cb13090ce3f591edf1166b",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-UD-Q5_K_XL.gguf",
+   "bytes": 6874345824,
+   "sha256": "bb0aa4bf2acf4b6d97eca051a7af91200729e9e97449ce98785af9e70f6d703c",
+   "git_blob": "3231e2d58850a142ab560f40bd1d3c043f434e17",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-UD-Q6_K_XL.gguf",
+   "bytes": 8987439456,
+   "sha256": "a6d6c0ace780ea91d59a3ef5050a96b6ebbf416d94e6b23c191d1f492a6276f0",
+   "git_blob": "704c3eaae4794f662806fd904d64ab9ce1e4db09",
+   "weight": true
+  },
+  {
+   "path": "Qwen3.5-9B-UD-Q8_K_XL.gguf",
+   "bytes": 13245182304,
+   "sha256": "811dbcd336256da13a49381a7eb949b8961967776d52c29c842e21f81340fb9b",
+   "git_blob": "bda500d0a7d56bac1747137b6c71672a676a588a",
+   "weight": true
+  },
+  {
+   "path": "README.md",
+   "bytes": 80344,
+   "sha256": null,
+   "git_blob": "469cf69fc8f75d431c5233d9f99d06fc24e8d791",
+   "weight": false
+  },
+  {
+   "path": "imatrix_unsloth.gguf_file",
+   "bytes": 5150208,
+   "sha256": "21d21279afca31f88ce881cc12fc2a841c4027190af028a33fefa7f3f434101e",
+   "git_blob": "716185965ca7142b95183a578a45f1fa9b8c9e11",
+   "weight": false
+  },
+  {
+   "path": "mmproj-BF16.gguf",
+   "bytes": 921704928,
+   "sha256": "73c90471c349fec797f3969b59249259318ee3fa855a684da7ef35a46f063a9e",
+   "git_blob": "d2e809314738ce54643ef9fcf20021c3d00e84cb",
+   "weight": true
+  },
+  {
+   "path": "mmproj-F16.gguf",
+   "bytes": 918165984,
+   "sha256": "5a40d1f771686432172a4981018a0d30d03a5aaf5793a5badd5416573362a232",
+   "git_blob": "8b8f742e10c5bfe122128d65ef45acf13ee1f308",
+   "weight": true
+  },
+  {
+   "path": "mmproj-F32.gguf",
+   "bytes": 1824061920,
+   "sha256": "3d8b412e365aed6b414de7615948e6aa8c9a7ae7f3af02625a6685d8915eb5a4",
+   "git_blob": "409387cc3303fe8cf593302b151409e900412bb9",
+   "weight": true
+  }
+ ],
+ "last_modified": "2026-05-16T12:39:00.000Z",
+ "recorded_on": "2026-12-23",
+ "note": "Community-GGUF-Quantisierung mit Vorhersagekopf (Umwandler: unsloth) auf Basis des offiziellen Modells Qwen/Qwen3.5-9B (Apache-2.0); nicht vom Hersteller herausgegeben, signiert oder geprüft; hier nur zum Messen",
+ "statement": "Stand der Modell-Plattform am Tag der Aufnahme; kein Beleg für Trainingsdaten, Trainingsrezept oder eine vollständige Reproduzierbarkeit des Ursprungstrainings"
+}

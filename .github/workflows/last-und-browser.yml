@@ -22,7 +22,7 @@ on:
         description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien"
         type: choice
         default: "last-und-browser"
-        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen"]
+        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "tempo"]
       dateisatz:
         description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte), alltag (18 Gespräche, bekannt), alltag-ungesehen (24 Vorgänge von fremder Hand, seit dem 23.12.2026 gelesen), alltag-ungesehen-2 (dasselbe, vor der ersten Messung nicht gelesen)"
         type: choice
@@ -289,6 +289,59 @@ jobs:
         if: always()
         with:
           name: dateifragen-${{ inputs.dateisatz }}-${{ strategy.job-index }}
+          path: aus/
+          retention-days: 30
+          if-no-files-found: warn
+
+  tempo:
+    # Schreibtempo: dieselben Fragen auf derselben Maschine, ohne und mit Vorgriff des Modellservers (VYVY_VORGRIFF, tools/live/live.py). Alle Stufen nehmen dieselbe Modelldatei (Profil alltag-kopf).
+    # Der Vorspann wird für die Stufen mit Vorhersagekopf neu gerechnet, darum die lange Frist.
+    if: ${{ inputs.umfang == 'tempo' }}
+    name: tempo ${{ matrix.teil }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: ["1/6", "3/6", "5/6"]
+    env:
+      VYVY_PROFIL: alltag-kopf
+      TEIL: ${{ matrix.teil }}
+      SATZ: ${{ inputs.dateisatz }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Einrichten wie im Büro
+        timeout-minutes: 20
+        run: python tools/live/live.py einrichten
+      - name: Dieselben Fragen je Stufe
+        timeout-minutes: 210
+        run: |
+          set -euo pipefail
+          mkdir -p aus
+          for v in aus wiederholung kopf beides; do
+            python tools/live/live.py stop || true
+            rm -f "$HOME/vyvy-live/logs/modell.log"
+            if ! VYVY_VORGRIFF="$v" python tools/live/live.py start; then
+              { echo "Stufe $v startet nicht"; tail -n 40 "$HOME/vyvy-live/logs/modell.log"; } | tee "aus/startet-nicht-$v.txt"; continue
+            fi
+            python tools/live/lasttest.py bereit
+            ab=$(wc -l < "$HOME/vyvy-live/logs/modell.log")  # erst ab hier: davor hat der Dienst nur den Vorspann gerechnet
+            python tools/live/dateifragen.py lauf --satz "research/acceptance/dateifragen/$SATZ.json" --teil "$TEIL" --out "aus/$SATZ-$v.json" || echo "Stufe $v: Fragen abgebrochen" | tee "aus/abgebrochen-$v.txt"
+            tail -n "+$((ab + 1))" "$HOME/vyvy-live/logs/modell.log" | grep -hE 'prompt eval time|       eval time|draft acceptance|statistics ' | cut -c1-260 > "aus/serverzeiten-$v.txt" || true
+            { echo "Stufe $v"; grep -E 'VmHWM|RssAnon|VmSwap' "/proc/$(cat "$HOME/vyvy-live/modell.pid")/status"; } >> aus/rechner.txt
+          done
+          { grep -m1 'model name' /proc/cpuinfo; grep -ho 'Rechenkern: .*' "$HOME"/vyvy-live/logs/*.log | tail -n 1; } >> aus/rechner.txt
+          cat aus/rechner.txt
+      - name: Zahlen
+        if: always()
+        run: python tools/live/dateifragen.py bericht aus/*.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tempo-${{ inputs.dateisatz }}-${{ strategy.job-index }}
           path: aus/
           retention-days: 30
           if-no-files-found: warn

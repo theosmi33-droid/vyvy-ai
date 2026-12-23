@@ -27,6 +27,20 @@
    "ram_min_vm_quelle": "Unter Windows zählt der Arbeitsspeicher der virtuellen Maschine von WSL2, nicht der des PCs. Gemessene Spitze des Containers mit dem 9B: 9,4 GB (Linux, Lauf 51117485142), dazu Reserve. Auf einem Windows-PC nicht gemessen.",
    "quelle_der_pruefsumme": "research/provenance/qwen3.5-9b-gguf-unsloth.json",
    "rolle": "MAIN für Alltag und Büro-Box: Weg N mit Verlauf als Funktionsaufrufe, Version 9 (ed88c9b9) 114/140 auf den Entwicklungssätzen, kritisch 0, Halluzination 1, Kontrollsatz 20/25"
+  },
+  "alltag-kopf": {
+   "paket": "qwen3.5-9b",
+   "repo": "unsloth/Qwen3.5-9B-MTP-GGUF",
+   "revision": "9716a636ee4bddc3fed678220b7a33dd2a4160ae",
+   "datei": "Qwen3.5-9B-Q6_K.gguf",
+   "bytes": 7684551008,
+   "sha256": "8ae8fd04e30c5a4af3ef72654729fb0d7f33615cac1ba335dd88084a56287934",
+   "lizenz": "Apache-2.0",
+   "ram_min_gb": 16,
+   "ram_min_vm_gb": 12,
+   "ram_min_vm_quelle": "Unter Windows zählt der Arbeitsspeicher der virtuellen Maschine von WSL2, nicht der des PCs. Gemessene Spitze des Containers mit dem 9B: 9,4 GB (Linux, Lauf 51117485142), dazu Reserve. Auf einem Windows-PC nicht gemessen.",
+   "quelle_der_pruefsumme": "research/provenance/qwen3.5-9b-mtp-gguf-unsloth.json",
+   "rolle": "Nur zum Messen (Zweig lokal/tempo): dasselbe Modell derselben Quelle mit dem Vorhersagekopf in der Datei. Kein Produktprofil; über einen Wechsel der Datei entscheidet der Eigentümer."
   }
  },
  "server": {
