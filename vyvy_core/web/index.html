@@ -404,6 +404,7 @@ function abgelaufen() {  // nach 30 Minuten ohne Eingabe endet das Gespräch auf
   return hatte;
 }
 const ABGELAUFEN = "Das Gespräch war lange unbenutzt und ist beendet, ";
+const DATEI_HOECHSTENS = 10 * 1024 * 1024;
 document.getElementById("datei").addEventListener("change", async (ev) => {
   const dateien = Array.from(ev.target.files);
   if (!dateien.length) return;
@@ -413,6 +414,7 @@ document.getElementById("datei").addEventListener("change", async (ev) => {
     let angenommen = 0, meine = sitzung;
     for (const f of dateien) {
       if (sitzung !== meine) return;  // „Neues Gespräch“: der Rest gehört nicht dorthin
+      if (f.size > DATEI_HOECHSTENS) { eintrag("fehler", "„" + f.name + "“: Die Datei ist größer als 10 MB und wurde nicht hochgeladen."); continue; }
       const hoch = () => fetch("/v1/hochladen", { method: "POST", headers: kopf({ "Content-Type": "application/octet-stream", "X-Vyvy-Dateiname": encodeURIComponent(f.name) }), body: f });
       let r = await hoch();
       if (sitzung !== meine) return;
@@ -457,7 +459,7 @@ async function abfragenBis(kennung, mein) {
     warten = Math.min(1500, warten * 2);
     if (mein !== epoche) return null;
     let r = null, d = null;
-    try { r = await fetch("/v1/auftrag/" + encodeURIComponent(kennung), { headers: kopf() }); d = await r.json().catch(() => null); } catch (e) { r = null; }
+    try { r = await fetch("/v1/auftrag/" + encodeURIComponent(kennung), { headers: kopf(), signal: AbortSignal.timeout(10000) }); d = await r.json().catch(() => null); } catch (e) { r = null; }
     if (mein !== epoche) return null;
     if (r === null || d === null) { if (++fehlversuche >= 6) throw satz("Keine Verbindung zum Dienst. Bitte die Seite neu laden; ein laufender Auftrag wird nach kurzer Zeit vom Dienst beendet."); continue; }
     fehlversuche = 0;

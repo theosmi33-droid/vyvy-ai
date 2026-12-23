@@ -62,3 +62,12 @@ def test_zu_langer_text_wird_nicht_still_abgeschnitten(modell, tmp_path):  # noq
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+def test_die_seite_wartet_nicht_ewig_und_prueft_die_dateigroesse_vor_dem_hochladen():
+    """Hinter einem Tunnel kommt weder die Absage für eine zu große Datei noch das Ende eines abgestürzten Dienstes an (live am 23.12.2026): Die Seite blieb auf „Ich lade die Datei …“ und bei gesperrtem Knopf stehen."""
+    from vyvy_core import bueroweg as BW
+
+    assert f"DATEI_HOECHSTENS = {BW.MAX_BYTES}" in SEITE.replace("10 * 1024 * 1024", str(10 * 1024 * 1024)) and "f.size > DATEI_HOECHSTENS" in SEITE
+    abfrage = SEITE[SEITE.index("async function abfragenBis"):SEITE.index("async function verarbeiten")]
+    assert "AbortSignal.timeout(" in abfrage
