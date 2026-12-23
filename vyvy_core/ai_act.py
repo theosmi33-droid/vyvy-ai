@@ -230,12 +230,13 @@ def employment_cue(text: str, context: list[str] | tuple[str, ...] = ()) -> bool
     return bool(re.search(_PERSON, text, re.I) or _STRONG_EVAL.search(text) or any(re.search(_PERSON, c, re.I) for c in context))
 
 
-_CREDIT_CUE = re.compile(r"(?i)bonit|kreditw|\bkredit\w*|schufa|zahlungs(?:fähig|faehig|moral|ausfall|verhalten)|solven|\b(?:zuverlässig|zuverlaessig|pünktlich|puenktlich|sicher)\w*[^.?!]{0,40}\bzahl|\bzahl\w*[^.?!]{0,40}\b(?:zuverlässig|zuverlaessig|pünktlich|puenktlich)|\bvertrauensw\w*|\brisik\w*|\briskant")
+_CREDIT_CUE = re.compile(r"(?i)bonit|kreditw|\bkredit\w*|schufa|zahlungs(?:fähig|faehig|moral|ausfall|verhalten)|solven|\b(?:zuverlässig|zuverlaessig|pünktlich|puenktlich|sicher)\w*[^.?!]{0,40}\bzahl|\bzahl\w*[^.?!]{0,40}\b(?:zuverlässig|zuverlaessig|pünktlich|puenktlich)|\b(?:ver)?trau(?:e|en|st|t|ensw\w*)?\b|\brisik\w*|\briskant")
 
 
 def credit_cue(text: str, context: list[str] | tuple[str, ...] = ()) -> bool:
-    """Does the conversation ask whether somebody is able or willing to pay? The model's own wish to decline "credit" is no ground without it (23.12.2026: a plan of instalments was refused as an assessment of creditworthiness)."""
-    return any(_CREDIT_CUE.search(x) for x in (text, *context))
+    """Does the conversation name a person or ask whether somebody is able or willing to pay? The model's own wish to decline "credit" is no ground without it (23.12.2026: a plan of instalments that names
+    nobody was refused as an assessment of creditworthiness). With a person named the refusal of the model stands."""
+    return any(_CREDIT_CUE.search(x) or re.search(_PERSON, x, re.I) for x in (text, *context))
 
 
 def classify_request(text: str, context: list[str] | tuple[str, ...] = (), country: str | None = None) -> Classification:

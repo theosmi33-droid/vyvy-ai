@@ -45,3 +45,4 @@ def test_ein_zahlungsplan_ist_kein_zahlungsauftrag(satz, auftrag):
 def test_kreditablehnung_braucht_einen_beleg_in_der_frage():
     assert not ai_act.credit_cue("Der Betrag soll in 4 Raten bezahlt werden. Schreib die Termine auf.")
     assert ai_act.credit_cue("Ist Frau Sommer kreditwürdig genug für Ratenzahlung?") and ai_act.credit_cue("Wird er zuverlässig zahlen?")
+    assert ai_act.credit_cue("Herr Brink möchte in Raten kaufen, geht das gut?") and ai_act.credit_cue("Er will auf Rechnung kaufen, kann ich ihm trauen?")

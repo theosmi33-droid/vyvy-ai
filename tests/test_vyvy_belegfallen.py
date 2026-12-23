@@ -85,7 +85,7 @@ def je_hundert() -> bytes:
 def test_ein_preis_je_hundert_stueck_wird_durch_hundert_geteilt(tmp_path):
     lege(tmp_path, "r.xml", je_hundert())
     text = BW.fuehre_aus_dict({"aktion": "erechnung_lesen", "datei": "r.xml"}, tmp_path).text
-    assert "12,50 je 100 = 25,00 netto" in text and "2.500,00" not in text and "Hinweis zur Prüfung" not in text
+    assert "12,50 EUR je 100 = 25,00 EUR netto" in text and "2.500,00" not in text and "Hinweis zur Prüfung" not in text
 
 
 @pytest.mark.parametrize("aendern, wort", [
