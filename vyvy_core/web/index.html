@@ -250,7 +250,7 @@ function kopierknopf(li, text) {  // gibt die Zeile zurück: die Faktenkarte hä
 }
 const ohneZeichen = (text) => text.replace(/^([ \t]*)[*-][ \t]+/gm, "$1• ").replace(/^#{1,4}[ \t]+(.+)$/gm, "**$1**");  // das Modell schreibt Aufzählungen und Überschriften mit Sonderzeichen
 function hervorheben(li, text) {  // **so** wird fett; alles bleibt Text, nichts wird als HTML gelesen
-  const offen = (teil) => teil.split(/(\[(?:nicht geprüft|steht nicht im Auftrag): [^\]\n]+\])/).map((t, i) => { if (i % 2 === 0) return t; const m = document.createElement("mark"); m.textContent = t; return m; });  // was die Person noch prüfen muss
+  const offen = (teil) => teil.split(/(\[(?:nicht geprüft|steht nicht im Auftrag)(?:: [^\]\n]+)?\])/).map((t, i) => { if (i % 2 === 0) return t; const m = document.createElement("mark"); m.textContent = t; return m; });  // was die Person noch prüfen muss
   li.firstChild.replaceWith(...ohneZeichen(text).split(/\*\*([^*\n]+)\*\*/).flatMap((teil, i) => { if (i % 2 === 0) return offen(teil); const b = document.createElement("strong"); b.append(...offen(teil)); return [b]; }));
 }
 const pause = (ms) => new Promise((fertig) => setTimeout(fertig, ms));

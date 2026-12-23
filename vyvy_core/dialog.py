@@ -27,7 +27,8 @@ from pathlib import Path
 from typing import Callable
 
 from . import gedaechtnis as G
-from . import antwortpruefung, startkontext
+from . import angaben as A
+from . import antwortpruefung, dateien, startkontext, verify
 from . import tools as T
 from .router import Answer, Assistant
 
@@ -96,6 +97,8 @@ def geltende_zuletzt(utterance: str, verlauf: list, rechenlog: list | None) -> l
         return rechenlog
     from . import geschuetzt
 
+    if not _reine_korrektur(utterance):
+        return rechenlog
     probe, bisher = _korrektur(utterance, verlauf)
     bezug = "\n".join([*(str(m["content"])[:800] for m in bisher), utterance])
 
@@ -111,9 +114,23 @@ def geltende_zuletzt(utterance: str, verlauf: list, rechenlog: list | None) -> l
     return alte + ([x for x in rechenlog if brutto(x) == neu] or [x for x in probe.rechenlog if brutto(x, probe) == neu][-1:])
 
 
+_REINE_WORTE = set("korrektur nein sorry moment halt stopp stop ach oh äh entschuldigung ich habe hab mich vertan verschrieben verrechnet geirrt das stimmt nicht es sind ist waren war doch nur eigentlich insgesamt jetzt richtig wären wäre meinte "
+                   "netto brutto euro eur € franken chf prozent % statt sondern bitte und bei mit wenn wie viel was kostet kosten macht dann neu nochmal rechne rechnen von falsch".split())
+
+
+def _reine_korrektur(utterance: str) -> bool:
+    """Ersetzt die Nachricht genau eine Zahl und sagt sonst nichts („Korrektur: es sind nur sechs Positionen“)? Erlaubt sind nur bekannte Wörter und ein Hauptwort. „Zwei Positionen kommen dazu“, „sechs Positionen zu 50 Euro“ oder
+    „… und 10 Prozent Rabatt“ sind mehr: Der Kern läse auch dort „es sind zwei“ (kern._angebotskorrektur), darum bekommt er dann die früheren Rechnungen nicht zu sehen und rechnet nichts."""
+    worte = re.findall(r"[A-Za-zÄÖÜäöüß]+|\d[\d.,'’]*|[€%+*/×-]", utterance)
+    zahl = lambda w: bool(re.match(r"\d", w)) or w.lower() in A.ZAHLWORT  # noqa: E731
+    zahlen = [w for w in worte if zahl(w)]
+    fremd = [w for w in worte if not zahl(w) and w.lower() not in _REINE_WORTE and w not in "-"]
+    return 1 <= len(zahlen) <= (2 if re.search(r"(?i)\b(?:statt|sondern)\b", utterance) else 1) and len(fremd) <= 1 and all(w[:1].isupper() for w in fremd)
+
+
 def _korrektur_vom_programm(a: Answer, utterance: str, verlauf: list) -> Answer:
     """The solver found no checked answer to a correction ("es sind sechs Positionen") that the program had worked out itself: the person gets the program's figures instead of a list of the attempts. Not for a text to write."""
-    if a.status != "partial" or antwortpruefung._SCHREIBEN.search(utterance) or not any(m.get("rechenlog") for m in verlauf):
+    if a.status != "partial" or antwortpruefung._SCHREIBEN.search(utterance) or not _reine_korrektur(utterance) or not any(m.get("rechenlog") for m in verlauf):
         return a
     neu, alt = (p := _korrektur(utterance, verlauf)[0]).neu_vom_programm, p.ersetzt
     if not {"gesamt_netto", "gesamt_brutto"} <= set(neu):
@@ -127,12 +144,21 @@ def _korrektur_vom_programm(a: Answer, utterance: str, verlauf: list) -> Answer:
     return a
 
 
-def _entwurf_statt_ablehnung(a: Answer, utterance: str, heute: str) -> Answer:
+def _fuer_den_kern(utterance: str, verlauf: list) -> list:
+    """Das Gespräch, wie der Kern es liest: ohne die Werte in den Klammern „[nicht geprüft: …]“ (er nähme sie sonst als Quelle, sobald das Modell sie einmal durch den Rechner schickt) und ohne die früheren Rechnungen, wenn die
+    Nachricht mehr ändert als eine Zahl. „Mach daraus eine Word-Datei“ schreibt die vorige Antwort dagegen genau so, wie sie dastand."""
+    if dateien.umwandlung(utterance, verlauf):
+        return verlauf
+    unklar = bool(_korrektur(utterance, verlauf)[0].neu_vom_programm) and not _reine_korrektur(utterance) if any(m.get("rechenlog") for m in verlauf) else False
+    return [{**{k: v for k, v in m.items() if not (unklar and k == "rechenlog")}, "content": verify.ohne_ungeprueftes(str(m.get("content") or ""))} for m in verlauf]
+
+
+def _entwurf_statt_ablehnung(a: Answer, utterance: str) -> Answer:
     """Fand der Kern keine geprüfte Antwort, sieht die Person seinen letzten Text mit markierten Stellen (vyvy_core/entwurf.py); der Status bleibt „partial“."""
     from . import entwurf
 
     kern = a.trace.get("kern") or {}
-    gezeigt = entwurf.zeige(a.text, kern, utterance, heute) if a.status == "partial" and not (a.trace.get("abgeschnitten") or a.trace.get("zu_lang")) else None
+    gezeigt = entwurf.zeige(a.text, kern, utterance, a.trace.get("rechtsquellen")) if a.status == "partial" and not (a.trace.get("abgeschnitten") or a.trace.get("zu_lang")) else None
     (kern.get("zeiten") or {}).pop("entwurf", None)
     if gezeigt is not None:
         a.text, a.trace["entwurf"] = gezeigt
@@ -150,7 +176,8 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     if modus not in MODI:
         raise ValueError(f"Modus: {', '.join(MODI)}")
     verlauf = verlauf if verlauf is not None else []
-    if (auswahl := (auswahl or "").strip()):  # the text the person marked in the application: the object of the task, handed over as such (never as a file of the person's documents; contract 1b)
+    utterance = verify.ohne_ungeprueftes(utterance)  # eine zurückkopierte Klammer ist keine Bestätigung: Wer den Wert bestätigt, schreibt ihn ohne sie
+    if (auswahl := verify.ohne_ungeprueftes(auswahl or "").strip()):  # the text the person marked in the application: the object of the task, handed over as such (never as a file of the person's documents; contract 1b)
         kombi = re.sub(r"[:\n]+", " ", utterance).strip() + "\n" + auswahl
         if T.text_edit_request(kombi) is not None:  # an editing instruction (reword, shorten, translate, tone, address, summarise): the established path with a data block, kept facts and the original shown on failure
             utterance, modus = kombi, "aus"
@@ -166,7 +193,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     erinnerung = startkontext.zusammenfuehren(start, gedaechtnis.erinnere(who, utterance) if (gedaechtnis is not None and lernen) else None, utterance)  # the prepared session context (host, first start) and, with consent, the memory
     z, versucht = None, False
     if modus == "zentral" and not nur_system:
-        z = assistant.kern(who, utterance, catalog, web, erinnerung, True, nativ, abbruch, verlauf, melde, frist=frist)
+        z = assistant.kern(who, utterance, catalog, web, erinnerung, True, nativ, abbruch, _fuer_den_kern(utterance, verlauf), melde, frist=frist)
         versucht = z is not None
     if z is not None and z.status == "answered":
         a, tool = z, "kern"
@@ -179,7 +206,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     if modus != "aus" and not nur_system and (fehlt or assistant.kern_allowed(a)) and not assistant.guard_declined(a):  # what the established path cannot, never after a decline by a guard
         if fehlt:
             assistant.history = assistant.history[:-1]
-        k = z if z is not None else assistant.kern(who, utterance, catalog, web, erinnerung, False, nativ, abbruch, verlauf, frist=frist)  # a solver that already ran is used, never run twice
+        k = z if z is not None else assistant.kern(who, utterance, catalog, web, erinnerung, False, nativ, abbruch, _fuer_den_kern(utterance, verlauf), frist=frist)  # a solver that already ran is used, never run twice
         versucht = versucht or k is not None
         if k is not None and (k.status == "answered" or a.status == "abstained"):  # a checked answer; or what was found and why not more instead of a standard "no data"
             a, fehlt = k, ""
@@ -187,7 +214,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
         assistant.history = assistant.history[:-1]  # the answer of the engine is not what the person sees: it must not become the "last answer" of a follow-up
         a = Answer("abstained", f"{fehlt} ist nicht verbunden, deshalb kann ich dazu nichts sagen.", trace={"route": {"tool": "none"}, "unconnected": fehlt})
     if a.trace.get("tool") == "kern":
-        a = _entwurf_statt_ablehnung(_korrektur_vom_programm(a, utterance, verlauf), utterance, assistant.today().isoformat())
+        a = _entwurf_statt_ablehnung(_korrektur_vom_programm(a, utterance, verlauf), utterance)
     if assistant.user_turns == vorher:  # the router did not run (the core answered, a memory command, the clock): the turn still counts for the next purpose check
         assistant.user_turns = (assistant.user_turns + [utterance])[-6:]
     rechenlog = (a.trace.get("kern") or {}).get("rechenlog") if a.trace.get("tool") == "kern" else None  # the calculations of this answer: a correction of one figure repeats them (kern.rechenkorrektur)
