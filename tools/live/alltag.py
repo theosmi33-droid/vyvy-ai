@@ -141,12 +141,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--url", default="http://127.0.0.1:8000")
     ap.add_argument("--nur", default="", help="Kennungen, durch Komma getrennt")
     ap.add_argument("--sitzungen", type=int, default=6)
+    ap.add_argument("--teil", default="1/1", help="i/n: jedes n-te Gespräch, beginnend mit dem i-ten")
     ap.add_argument("--aus", type=Path, default=Path(tempfile.gettempdir()) / "alltag.json")
     a = ap.parse_args(argv)
     alle = json.loads(AUFGABEN.read_text(encoding="utf-8"))
     nur = [x for x in a.nur.split(",") if x]
-    liste = [x for x in alle if not nur or x["id"] in nur]
+    i, n = map(int, a.teil.split("/"))
+    liste = [x for x in alle if not nur or x["id"] in nur][i - 1 :: n]
     ergebnis: dict = {"befehl": a.befehl, "gespraeche": []}
+    a.aus.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         ordner = Path(tmp)
         schreibe_dateien(ordner)
