@@ -101,6 +101,7 @@ _FRAGT_NACH_REGEL = re.compile(
     rf"(?i)\b(?:darf|dürfen|duerfen|erlaubt|zulässig|zulaessig|verpflichtet|vorgeschrieben|gesetzlich\w*|rechtlich\w*|anspruch)\b|\bsteh(?:t|en)\s+(?:\w+\s+){{1,8}}?zu\b|"
     rf"\b(?:wie\s+(?:lang\w*|hoch|viel\w*)|welche\w*|mit\s+welcher|was\s+(?:gilt|ist))\b[^?.!]{{0,60}}{_REGELWORT}|{_REGELWORT}\w*[^?.!]{{0,40}}\b(?:wie\s+lang\w*|wie\s+hoch|wie\s+viel\w*)")
 _BEARBEITET = re.compile(r"(?i)\b(?:übersetz|uebersetz|kürz|kuerz|fass|zusammenfass|korrigier|formulier|schreib|verfass|entwirf|erstell|umschreib|glätt|rechne|berechne)\w*")
+_BITTE_ODER_PERSON = re.compile(r"\b[Dd]arf\s+ich\s+(?:um|Sie|dich|kurz|noch|mal)\b|\b(?:hat|hatte|haben|muss|nimmt)\s+(?!ein|der|die|das|jede)(?:Herr|Frau)?\s*[A-ZÄÖÜ][a-zäöüß]+\s+(?:am|im|noch|diese|letzte|gestern|heute|an)\b")
 _EIGENE_ZAHLEN = re.compile(r"(?i)\b(?:hat|habe|haben|hatte|sind|waren|gearbeitet|geleistet)\b[^?.!]{0,40}\d|\d[^?.!]{0,40}\b(?:gearbeitet|geleistet|genommen)\b")
 _EIGENES_DOKUMENT = re.compile(r"(?i)\b(?:laut|im|(?:in|aus|nach)\s+(?:dem|der|unserem|unserer|meinem|meiner|diesem|dieser|ihrem|ihrer)|(?:unser|mein|dies|ihr)\w*)\s+(?:\w*vertrag|\w*rechnung|angebot|dokument|datei|bescheid|schreiben|protokoll|unterlagen)\w*")
 
@@ -108,7 +109,7 @@ _EIGENES_DOKUMENT = re.compile(r"(?i)\b(?:laut|im|(?:in|aus|nach)\s+(?:dem|der|u
 def rechtsfrage(anfrage: str, quellen: list[dict], mit_unterlagen: bool = False) -> bool:
     """Fragt die Person klar nach einer Regel, und nicht nach einer Rechnung, einem Text oder ihrem eigenen Dokument? Nur dann steht der geprüfte Wortlaut vor der Antwort. Der Bestand trifft schon auf Wörter wie
     „Arbeitszeit“ zu; im Zweifel bleibt es bei der Quellenzeile darunter."""
-    if _BEARBEITET.search(anfrage) or _EIGENE_ZAHLEN.search(anfrage) or not quellen:
+    if _BEARBEITET.search(anfrage) or _EIGENE_ZAHLEN.search(anfrage) or _BITTE_ODER_PERSON.search(anfrage) or not quellen:
         return False
     if thema(anfrage) or any(rx.search(anfrage) for rx in _daten()["_gesetz"]):
         return True

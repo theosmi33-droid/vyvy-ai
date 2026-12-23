@@ -47,6 +47,55 @@ def test_falsche_betraege_nach_einer_korrektur_fallen_auf(satz, richtig):
     assert len(funde) == 1 and richtig in funde[0], funde
 
 
+@pytest.mark.parametrize("satz", [
+    "Der Gesamtbetrag sinkt um 190,40 Euro auf 380,80 Euro.", "Insgesamt sparen Sie 190,40 Euro, neu sind es 380,80 Euro brutto.", "Die Umsatzsteuer sinkt um 30,40 Euro auf 60,80 Euro.", "Wie zuletzt besprochen beträgt der Gesamtbetrag 380,80 Euro.",
+    "Gegenüber dem ursprünglichen Angebot sind es nur noch 380,80 Euro brutto.", "Jede Position kostet 95,20 Euro brutto.", "Wir überweisen Ihnen 190,40 Euro brutto zurück.", "Alt: 571,20 Euro brutto. Neu: 380,80 Euro brutto.",
+    "Bei sechs Positionen beträgt die Umsatzsteuer 91,20 Euro, bei vier 60,80 Euro."])
+def test_die_uebliche_antwort_auf_eine_korrektur_bleibt_stehen(satz):
+    assert P.summen(satz, {}, korrektur()) == []
+
+
+@pytest.mark.parametrize("satz", ["Vier Positionen zu je 80 Euro ergeben 330 Euro netto und 380,80 Euro brutto.", "Der Preis sinkt um 91,20 Euro auf 380,80 Euro brutto.", "Statt 380,80 Euro zahlen Sie jetzt 571,20 Euro brutto.",
+                                  "Der frühere Gesamtbetrag von 380,80 Euro ändert sich.", "| Gesamtbetrag brutto | 455,60 Euro |", "Vorher waren es 380,80 Euro."])
+def test_vertauschte_und_fremde_betraege_fallen_auf(satz):
+    assert P.summen(satz, {}, korrektur())
+
+
+@pytest.mark.parametrize("satz", ["4 × 45 Minuten = 3 Stunden", "45 Minuten + 30 Minuten = 1 Stunde 15 Minuten", "14 Tage + 7 Tage = 3 Wochen", "97,30 Franken + 7,88 Franken = 105,20 Franken", "1,200 + 300 = 1,500 euros", "600 + 600 = 1,2 km"])
+def test_umrechnungen_und_rappen_sind_keine_rechenfehler(satz):
+    assert P.nachgerechnet(satz) == []
+
+
+@pytest.mark.parametrize("satz", ["Die Summe stimmt: 18.400 + 21.350 + 26.700 = 56.500", "Für 3 Nächte zahlen Sie 3 × 94 Euro = 292 Euro.", "500 - 120 = 480"])
+def test_bestaetigte_oder_eingebettete_rechenfehler_fallen_auf(satz):
+    assert P.nachgerechnet(satz)
+
+
+@pytest.mark.parametrize("satz,erfunden", [("Danke, dass Sie sich Zeit für das Gespräch genommen haben.", True), ("Bezugnehmend auf unser Telefonat senden wir Ihnen die Unterlagen.", True), ("Bei Ihrem Besuch erhalten Sie den Schlüssel am Empfang.", False),
+                                           ("Wir danken für Ihre Anmeldung und freuen uns auf Ihren Besuch.", False), ("Vielen Dank für Ihr Interesse an einer Besichtigung.", False)])
+def test_erfundene_und_kuenftige_kontakte(satz, erfunden):
+    assert bool(P.erfundener_kontakt(f"Sehr geehrte Frau Sand,\n\n{satz}\n\nMit freundlichen Grüßen", K.Lauf("Schreib Frau Sand eine Antwort.", HEUTE))) is erfunden
+
+
+@pytest.mark.parametrize("frage", ["900 Euro in 3 Raten, jeden zweiten Monat, ab 01.02.2027", "1.200 Euro quartalsweise in 4 Raten ab 01.02.2027", "600 Euro in 3 Raten 14-tägig ab 01.02.2027", "1.200 Euro in 3 bis 6 Raten ab 01.02.2027?",
+                                   "1.200 Euro zuzüglich Umsatzsteuer in 6 Raten ab 01.02.2027", "Die Arbeiten beginnen am 01.03.2027. Wir zahlen 9.000 Euro in 3 Raten.", "Mein erster Arbeitstag ist der 01.02.2027. Ich will 900 Euro in 3 Raten zurückzahlen.",
+                                   "Wir treffen uns wöchentlich montags und mittwochs, erster Termin 04.01.2027, insgesamt 6 Termine.", "Ich zahle nicht 900 Euro in 3 Raten ab 01.02.2027, sondern alles auf einmal."])
+def test_kein_plan_bei_unbekanntem_rhythmus_oder_fremdem_datum(frage):
+    assert U.ratenplan(frage) == []
+
+
+@pytest.mark.parametrize("text", ["Der Vertrag läuft vom 01.01.2022 bis zum 31.12.2024. Er verlängert sich um ein Jahr. Kündigungsfrist drei Monate.", "Arbeitsvertrag, unbefristet. Die Probezeit endet am 31.03.2027. Kündigungsfrist vier Wochen.",
+                                  "Der Vertrag läuft bis zum 31.12.2028. Vermieter kündigen mit einer Frist von sechs Monaten, Mieter mit einer Frist von drei Monaten.", "Unbefristeter Vertrag. Der Aktionspreis endet am 30.06.2027. Die Kündigungsfrist beträgt einen Monat."])
+def test_keine_frist_aus_fremden_saetzen_oder_zwei_fristen(text):
+    assert U.fristen_einer_datei(text, HEUTE) == []
+
+
+def test_das_neue_vertragsende_der_person_verdraengt_das_alte():
+    gespraech = "Mein Mietvertrag läuft bis zum 31.12.2027, Kündigungsfrist drei Monate. Bis wann muss ich kündigen?"
+    b = U.befunde("Ich habe mich vertan, der Vertrag läuft bis zum 31.12.2028. Bis wann muss ich kündigen?", "", HEUTE, "", gespraech)
+    assert len(b) == 1 and "30.09.2028" in b[0], b
+
+
 def test_bei_mehreren_prozentsaetzen_schweigt_die_pruefung():
     lauf = korrektur("Korrektur: es sind nur vier Regale. Und ziehen Sie 2 Prozent Skonto ab.")
     assert P.summen("Der Gesamtbetrag brutto beträgt 373,18 Euro.", {}, lauf) == []

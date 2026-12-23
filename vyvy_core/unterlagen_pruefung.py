@@ -394,13 +394,14 @@ def _daten_in_ziffern(text: str) -> str:
 
 
 _RHYTHMUS = ((r"vierteljähr|vierteljaehr|quartalsrate", ("monat", 3)), (r"halbjähr|halbjaehr", ("monat", 6)), (r"\bjährlich|\bjaehrlich|jahresrate|im\s+jahr", ("monat", 12)), (r"alle\s+(?:zwei|2)\s+monate", ("monat", 2)), (r"alle\s+(?:drei|3)\s+monate", ("monat", 3)),
-             (r"alle\s+(?:zwei|2)\s+wochen|alle\s+14\s+tage|vierzehntäg|zweiwöch", ("tag", 14)), (r"wöchentlich|woechentlich|wochenrate|jede\s+woche", ("tag", 7)), (r"monatlich|monatsrate|jeden\s+monat|im\s+monat|monatsende|monatsletzt", ("monat", 1)))
+             (r"alle\s+(?:zwei|2)\s+wochen|alle\s+14\s+tage|vierzehntäg|zweiwöch", ("tag", 14)), (r"wöchentlich|woechentlich|wochenrate|jede\s+woche", ("tag", 7)), (r"\bmonatlich|monatsrate|jeden\s+monat|im\s+monat|monatsende|monatsletzt|pro\s+monat", ("monat", 1)))
+_ANDERER_RHYTHMUS = re.compile(r"(?i)quartal|vierteljahr|halbjahr|jedes\s+jahr|pro\s+jahr|zweit|zweimonat|abstand|tägig|taegig|jede\w*\s+(?:woche|tag)|pro\s+woche|(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s?\b[^.?!]*\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s?\b")
 _N = r"(\d{1,2}|" + "|".join(sorted(_ZAHL_WORT, key=len, reverse=True)) + r")"
 _ANZAHL_RATEN = re.compile(rf"(?i)\b{_N}\s+(?:gleich\w*\s+|monatlich\w*\s+|jährlich\w*\s+|wöchentlich\w*\s+|vierteljährlich\w*\s+|halbjährlich\w*\s+){{0,2}}((?:monats|wochen|quartals|jahres|teil)?(?:raten|zahlungen|beträgen?)|termine\w*)\b")
 _BETRAG_R = r"(\d{1,3}(?:[.'’]\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(€|euro?\b|chf\b|franken\b)"
 _GESAMTBETRAG = re.compile(rf"(?i)(?<![\d.,'’]){_BETRAG_R}(?:(?!\bje\b|\bjeweils\b|\bpro\b|\bmonatlich\b)[^.;?!]){{0,60}}?\bin\s+{_N}\s+(?:\w+\s+){{0,2}}?\w*(?:raten|zahlungen|beträgen)\b")
 _BETRAG_JE_RATE = re.compile(rf"(?i)(?:\braten\s+(?:zu|von|à|mit)\s+(?:je\s+|jeweils\s+)?|\bjeweils\s+|\bje\s+|\brate\s+(?:beträgt|von|ist|zu)\s+|\bmonatlich\s+){_BETRAG_R}|(?<![\d.,'’]){_BETRAG_R}\s+(?:je|pro)\s+(?:rate|monat|woche)\b|(?<![\d.,'’]){_BETRAG_R}\s+monatlich\b")
-_KEIN_EINFACHER_PLAN = re.compile(rf"(?i)%|prozent|anzahl|zins|\bletzte\w*|\bübrig\w*|\bverzug|\boffen\w*|\bbereits\b|\bschon\b|\b{_N}\s+(?:von|der)\s+(?:\w+\s+)?{_N}\b|\bder\s+{_N}\s+\w*raten\b|\btage\s+(?:nach|vor)\b|\bwochen\s+(?:nach|vor)\b|kündig|kuendig|\b(?:monatlich|wöchentlich|jährlich|halbjährlich|vierteljährlich)\s+{_N}\s+termine")
+_KEIN_EINFACHER_PLAN = re.compile(rf"(?i)%|prozent|\b{_N}\s*(?:bis|oder|-|–)\s*{_N}\s+(?:\w+\s+)?\w*(?:raten|zahlungen|termine)|zuzüglich|zzgl|\bplus\b|umsatzsteuer|mwst|doppelt|halb\s+so|außer\b|ausser\b|entfällt|ausfällt|\bnichts?\b|\bpause|rückstand|frühestens|\b(?:zwei|drei|vier|2|3)\s?-?mal|halbe\s+jahr|(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s?\b[^.?!]*\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)|anzahl|zins|\bletzte\w*|\bübrig\w*|\bverzug|\boffen\w*|\bbereits\b|\bschon\b|\b{_N}\s+(?:von|der)\s+(?:\w+\s+)?{_N}\b|\bder\s+{_N}\s+\w*raten\b|\btage\s+(?:nach|vor)\b|\bwochen\s+(?:nach|vor)\b|kündig|kuendig|\b(?:monatlich|wöchentlich|jährlich|halbjährlich|vierteljährlich)\s+{_N}\s+termine")
 
 
 def ratenplan(anfrage: str) -> list[str]:
@@ -411,7 +412,7 @@ def ratenplan(anfrage: str) -> list[str]:
         return []
     treffer = list(_ANZAHL_RATEN.finditer(text))
     anzahlen, worte = {_anzahl(m.group(1)) for m in treffer} - {None}, {m.group(2).lower() for m in treffer}
-    erste = re.findall(r"(?i)\b(?:erste\w*|beginn\w*|start\w*|ab(?:\s+dem)?)\b[^.;?!\d]{0,30}?\b(\d{1,2})\.(\d{1,2})\.(\d{4})", text)
+    erste = re.findall(r"(?:\b[Ee]rste\w*\s+(?:\w*[Rr]ate|\w*[Zz]ahlung|Termin|am|ist|fällig)|\b[Bb]eginnend|\bBeginn|\bStart|(?<!Lieferung )\b[Aa]b(?:\s+dem)?)\b[^.;?!\d]{0,30}?\b(\d{1,2})\.(\d{1,2})\.(\d{4})", text)
     if len(anzahlen) != 1 or len(set(erste)) != 1 or not 2 <= (n := anzahlen.pop()) <= 60:
         return []
     try:
@@ -420,7 +421,7 @@ def ratenplan(anfrage: str) -> list[str]:
         return []
     raten = not any(w.startswith("termin") for w in worte)
     rhythmen = {r for rx, r in _RHYTHMUS if re.search(rx, text, re.I)}
-    if len(rhythmen) > 1 or (not rhythmen and (not raten or re.search(r"(?i)\balle\s+\w+\s+(?:tage|wochen|monate|jahre)\b", text))):
+    if len(rhythmen) > 1 or (_ANDERER_RHYTHMUS.search(text) and rhythmen <= {("monat", 1)}) or (not rhythmen and (not raten or re.search(r"(?i)\balle\s+\w+\s+(?:tage|wochen|monate|jahre)\b", text))):
         return []
     einheit, schritt = rhythmen.pop() if rhythmen else ("monat", 1)
     ultimo = einheit == "monat" and re.search(r"(?i)monatsende|monatsletzt|ultimo|ende\s+(?:des|jedes)\s+monats", text) and beginn == beginn + relativedelta(day=31)
@@ -441,20 +442,25 @@ def ratenplan(anfrage: str) -> list[str]:
     return [f"Ratenplan (vom Programm gerechnet): {n} Raten, zusammen {_de2(rate * (n - 1) + letzte)} {name}: {zeilen}." + ("" if rate == letzte else " Die letzte Rate gleicht die Rundung aus.")]
 
 
-_ENDE_EINES_VERTRAGS = re.compile(r"(?i)\b(?:läuft|laeuft|befristet|laufzeitende|vertragsende|endet|laufzeit|mietzeit|mietdauer|vertragsdauer)\b[^.;\n]{0,40}?\bbis\b\D{0,12}(\d{1,2}\.\d{1,2}\.\d{4})|\b(?:laufzeitende|vertragsende|endet\s+am)\D{0,12}(\d{1,2}\.\d{1,2}\.\d{4})")
+_VON_BIS = re.compile(r"(?i)\b(?:vom?|ab|seit)\s+(?:dem\s+)?\d{1,2}\.\d{1,2}\.\d{4}\s+(?=bis\b)")
+_ENDE_EINES_VERTRAGS = re.compile(r"(?i)\b(?:läuft|laeuft|gilt|befristet|laufzeit|mietzeit|mietdauer|vertragsdauer|verlängert)\b[^.;\n]{0,40}?\bbis\b\D{0,12}(\d{1,2}\.\d{1,2}\.\d{4})|\b(?:laufzeitende|vertragsende|endet(?:\s+mit\s+ablauf)?|ablauf)\D{0,14}(\d{1,2}\.\d{1,2}\.\d{4})")
+_ANDERE_SACHE = re.compile(r"(?i)probezeit|garantie|gewährleistung|widerruf|aktion|angebot|preis|kaution|bindefrist|zahlungs|lieferfrist|abgeschlossen\s+am|unterzeichnet|unterschrieben|geschlossen\s+am")
+_KUENDIGUNGSFRIST = re.compile(rf"(?i)\b(?:frist\w*|kündig\w*|kuendig\w*|vor\s+(?:dem\s+)?ablauf)\b[^.;\n]{{0,60}}?\b(\d{{1,3}}|{'|'.join(sorted(_ZAHL_WORT, key=len, reverse=True))})\s+(tag|woche|monat|jahr)|\b(\d{{1,3}}|{'|'.join(sorted(_ZAHL_WORT, key=len, reverse=True))})\s+(tag|woche|monat|jahr)\w*\s+(?:vor\b|kündigungsfrist|zum\b)")
 
 
 def fristen_einer_datei(text: str, heute: str) -> list[str]:
-    """`vertragsfristen` für den Text einer hochgeladenen Datei, strenger als im Gespräch: Nennt sie mehrere Vertragsenden, eine Kündigung zum Quartal, ein ungültiges oder schon vergangenes Ende oder gar keines, rechnet das
-    Programm nichts. Ein falscher Tag mit dem Vermerk „vom Programm gerechnet“ wäre schlimmer als keiner."""
-    glatt = _daten_in_ziffern(text)
+    """`vertragsfristen` für den Text einer hochgeladenen Datei, strenger als im Gespräch: Sätze über Probezeit, Garantie, Preis, Angebot und Ähnliches zählen nicht. Nennt der Rest mehrere Vertragsenden oder mehrere
+    Kündigungsfristen, eine Kündigung zum Quartal oder Monatsende, ein ungültiges oder schon vergangenes Ende, rechnet das Programm nichts. Ein falscher Tag mit dem Vermerk „vom Programm gerechnet“ wäre schlimmer als keiner."""
+    glatt = _VON_BIS.sub("", _daten_in_ziffern(text))
+    glatt = "\n".join(x for x in re.split(r"(?<=[.;])(?<!\d\.)\s+|\n+", glatt) if not _ANDERE_SACHE.search(x))
     enden = {a or b for a, b in _ENDE_EINES_VERTRAGS.findall(glatt)}
-    if len(enden) > 1 or re.search(r"(?i)\bzum\s+(?:ende\s+(?:des|eines|jedes)\s+)?(?:\w+\s+)?(?:quartal|monatsende|kalendermonat|halbjahr|jahresende|quartalsende)", glatt):
+    fristen = {(_anzahl(a or c), (b or d).lower()) for a, b, c, d in _KUENDIGUNGSFRIST.findall(glatt) if not re.fullmatch(r"(?i)jahr", b or d)}
+    if len(enden) > 1 or len(fristen) > 1 or re.search(r"(?i)\bzum\s+(?:ende\s+(?:des|eines|jedes)\s+)?(?:\w+\s+)?(?:quartal|monatsende|kalendermonat|halbjahr|jahresende|quartalsende)", glatt):
         return []
     try:
-        zeilen = vertragsfristen(text, heute)
         if enden and dt.datetime.strptime(next(iter(enden)), "%d.%m.%Y").date() < dt.date.fromisoformat(heute):
             return []
+        zeilen = vertragsfristen(glatt, heute)
     except ValueError:  # einen 31. November gibt es nicht
         return []
     return [z for z in zeilen if "steht nicht in den Angaben" not in z and "schon vorbei" not in z]
@@ -497,7 +503,7 @@ def vertragsfristen(text: str, heute: str) -> list[str]:
     fn, fein = frist
     wort = lambda k, e: f"{k} {_EINHEIT[e][0 if k == 1 else 1]}"  # noqa: E731
     verl = re.search(r"(?i)verlänger\w*[^.]{0,60}?(?:um\s+(?:jeweils\s+)?(\d{1,3}|" + "|".join(_ZAHL_WORT) + r")\s+(monat|jahr)\w*|auf\s+unbestimmte\s+zeit)", text)
-    m = re.search(r"(?i)(?:lieferbeginn|vertragsbeginn|beginn\w*|beginnt|startet|ab\s+dem|ab)\D{0,25}?(\d{1,2})\.(\d{1,2})\.(\d{4})", text)
+    m = re.search(r"(?i)\b(?:lieferbeginn|vertragsbeginn|beginn\w*|beginnt|startet|ab\s+dem|ab)\b\D{0,25}?(\d{1,2})\.(\d{1,2})\.(\d{4})", text)
     regel = f"Mindestlaufzeit {wort(n, ein)}, Kündigungsfrist {wort(fn, fein)} zum Ende der Laufzeit"
     if not m:
         return [f"Vertragsfristen (vom Programm gerechnet): {regel}; ohne Beginn kein Datum – das Ende ist der Tag vor demselben Datum {wort(n, ein)} nach dem Beginn."]
@@ -606,7 +612,10 @@ def befunde(anfrage: str, pool: str, heute: str, land: str = "", gespraech: str 
     out += ratenplan(anfrage)
     if _VERTRAGSFRAGE.search(anfrage) or (TERMIN_FRAGE.search(anfrage) and _VERTRAGSFRAGE.search(gespraech + "\n" + pool)):  # a date question about a contract the material or the conversation names
         try:
-            out += vertragsfristen(gespraech + "\n" + anfrage + "\n" + pool, heute)
+            frueher = gespraech
+            if _ENDE_EINES_VERTRAGS.search(_VON_BIS.sub("", _daten_in_ziffern(anfrage))):  # „Ich habe mich vertan, er läuft bis zum …“: Das neue Ende gilt, das alte aus dem Gespräch nicht mehr
+                frueher = _ENDE_EINES_VERTRAGS.sub(" ", _VON_BIS.sub("", _daten_in_ziffern(gespraech)))
+            out += vertragsfristen(frueher + "\n" + anfrage + "\n" + pool, heute)
         except ValueError:  # ein Datum, das es nicht gibt (31. November): Dann rechnet das Programm nichts
             pass  # an end date the person named before counts (kontrast pair 12B)
     return out

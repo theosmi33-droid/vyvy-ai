@@ -45,14 +45,14 @@ _ROLLEN = {"brutto": r"\bbrutto\w*", "netto": r"\bnetto\w*", "steuer": r"\b(?:um
 _TRENNT = re.compile(r"[|;()]|,(?!\d)|\s[+–−=-]\s|\b(?:und|sowie|plus|zuzüglich|zzgl|abzüglich|minus)\b\.?", re.I)
 _KEINE_STEUER = re.compile(r"(?i)\b(?:ohne|inklusive|inkl\.?|einschließlich|einschliesslich|mit|samt|exkl\.?|vor|nach)\s+(?:\w+\s+)?(?:umsatzsteuer|mehrwertsteuer|mwst|ust)\b|\b(?:umsatzsteuer|mehrwertsteuer|mwst|ust)\.?\s+(?:auf|aus)\b|gesamt|summe|endbetrag|insgesamt")
 _GESAMT = re.compile(r"(?i)\b(?:gesamtbetrag|gesamtsumme|gesamtpreis|endbetrag|insgesamt)\b[^.]{0,40}$")
-_ANDERER_BETRAG = re.compile(r"(?i)\b(?:skonto|rabatt|nachlass|anzahlung|teilbetrag|teilzahlung|abschlag\w*|restbetrag|restzahlung|rest|raten?|monatsrate\w*|einzelpreis\w*|stückpreis\w*|stundensatz\w*|stundenlohn|je|pro|à|ein(?:e|er|es)?\s+(?:position|stück|stunde|tisch|stuhl)|zwischensumme|position\s+\d+)\b|\b[Ee]in(?:e|er|es)?\s+(?-i:[A-ZÄÖÜ])\w+\s+(?:kostet|liegt|macht|kommt)\b")
+_ANDERER_BETRAG = re.compile(r"(?i)\b(?:skonto|rabatt|nachlass|anzahlung|teilbetrag|teilzahlung|abschlag\w*|restbetrag|restzahlung|rest|raten?|monatsrate\w*|zwischensumme|porto|versand\w*|mahngebühr\w*|guthaben|gutschrift)\b")
 _UNGEFAEHR = re.compile(r"(?i)\b(?:rund|etwa|ca\.?|circa|ungefähr|knapp|gut|gerundet|fast|über|unter|bis\s+zu|mindestens|höchstens)\s*$")
-_ALT = r"(?:ursprünglich\w*|zuletzt|früher\w*|vorherig\w*|vorher|zuvor|bisherig\w*|bisher|alte[nrms]?)"
-_ALT_DAVOR = re.compile(rf"(?i)\b{_ALT}\b[^,;]{{0,60}}$")
-_ALT_IRGENDWO = re.compile(rf"(?i)\b(?:{_ALT}|vergleich\w*|statt|anstatt|ersetzt|zuerst|zuletzt|anfangs|davor|war|waren|gewesen)\b")
-_NEU_DAVOR = re.compile(r"(?i)\b(?:jetzt|nun|nunmehr|neu\w*|korrigiert\w*|aktuell\w*|auf|statt|durch|sondern|gilt|gelten)\b[^,;]*$")
+_BETRAGSWORT = r"(?:(?:netto|brutto|gesamt|rechnungs|end|angebots)*(?:betrag\w*|preis\w*|summe\w*)|netto\w*|brutto\w*|umsatzsteuer|mwst|wert)"
+_ALT_WORT = r"(?:ursprünglich\w*|früher\w*|vorherig\w*|bisherig\w*|alte[nrms]?)"
+_ALS_ALT = re.compile(rf"(?i)\b{_ALT_WORT}\s+(?:{_BETRAGSWORT}\s+){{1,2}}(?:von\s+|war\s+|waren\s+|lag\s+bei\s+|betrug\s+|:\s*)?$|\bstatt\s+(?:bisher\s+|zuvor\s+)?(?:der\s+|den\s+)?$|\b(?:vorher|zuvor|bisher|früher)\s+(?:waren\s+es\s+|war\s+es\s+)?$")
+_ALS_NEU = re.compile(rf"(?i)\b(?:jetzt|nun|nunmehr)\s+(?:nur\s+(?:noch\s+)?)?$|\b(?:neue[rnms]?|korrigierte[rnms]?|aktuelle[rnms]?)\s+(?:{_BETRAGSWORT}\s+){{1,2}}(?:von\s+|ist\s+|beträgt\s+|liegt\s+bei\s+|lautet\s+|:\s*)?$")
 _MEHR_WENIGER = re.compile(r"(?i)^\s*(?:(?:netto|brutto)\s+)?(?:weniger|mehr(?!\s+(?:als|zu))|günstiger|billiger|niedriger|geringer|höher|teurer)\b")
-_UNTERSCHIED = re.compile(r"(?i)\b(?:unterschied|differenz|ersparnis)\w*\s*(?:beträgt|von|ist|liegt\s+bei|:)\s*$")
+_UM = re.compile(r"(?i)\b(?:unterschied|differenz|ersparnis)\w*\s*(?:beträgt|von|ist|liegt\s+bei|:)\s*$|\b(?:sink|steig|stieg|sank|reduzier|erhöh|verringer|senk|vermind|ermäßig)\w*\b[^.\d]{0,40}\bum\s*$")
 
 
 def _zelle(satz: str, von: int, bis: int) -> tuple[str, str]:
@@ -82,7 +82,7 @@ def summen(text: str, werte: dict, lauf) -> list[str]:
     from . import geschuetzt as G
 
     person = f"{getattr(lauf, 'menschlich', '')}\n{lauf.anfrage}"
-    if len(set(re.findall(r"(\d+(?:,\d+)?)\s*(?:%|prozent)", person, re.I))) > 1:
+    if len(set(re.findall(r"(?<![\d,.])(\d{1,3}(?:,\d{1,3})?)\s*(?:%|prozent)", person, re.I))) > 1:
         return []
     neu, zulaessig = getattr(lauf, "neu_vom_programm", None) or {}, set()
     if neu:
@@ -101,46 +101,49 @@ def summen(text: str, werte: dict, lauf) -> list[str]:
     ersetzt = getattr(lauf, "ersetzt", None) or {}
     alt = {"netto": _cent(ersetzt["gesamt_netto"]), "brutto": _cent(ersetzt["gesamt_brutto"]), "steuer": _cent(ersetzt["gesamt_brutto"] - ersetzt["gesamt_netto"])} if {"gesamt_netto", "gesamt_brutto"} <= set(ersetzt) else {}
     genannt = {w for m in _GELD.finditer(person) if (w := _wert(m.group(1) or m.group(2))) is not None}
-    zulaessig |= genannt | set(soll.values())
-    alt_gemeint = bool(_ALT_IRGENDWO.search(text))
+    faktor = brutto / netto if netto else Decimal(1)
+    je_stueck = {_cent(y) for x in genannt for y in (x * faktor, x * (faktor - 1), x / faktor)}
+    unterschiede = {abs(soll[r] - alt[r]) for r in soll} if alt else set()
+    nur_neu, nur_alt = set(soll.values()) - set(alt.values()) - genannt, set(alt.values()) - set(soll.values()) - genannt
+    bekannt = zulaessig | genannt | je_stueck | unterschiede | set(soll.values()) | set(alt.values())
     funde: list[str] = []
-    for satz in _saetze(re.sub(r"\(?\d+(?:,\d+)?\s*(?:%|Prozent\b)\)?", " ", text.replace("*", ""))):
-        if _ANDERER_BETRAG.search(satz):
+    for satz in _saetze(re.sub(r"\(?(?<![\d,.])\d{1,3}(?:,\d{1,3})?\s*(?:%|Prozent\b)\)?", " ", text.replace("*", ""))):
+        if len(satz) > 1500 or _ANDERER_BETRAG.search(satz):
             continue
         for m in _GELD.finditer(satz):
-            x = _wert(m.group(1) or m.group(2))
-            if x is None or _UNGEFAEHR.search(satz[:m.start()]):
+            x, links, rechts = _wert(m.group(1) or m.group(2)), satz[max(0, m.start() - 120):m.start()], satz[m.end():m.end() + 60]
+            if x is None or _UNGEFAEHR.search(links) or re.search(r"(?i)\b(?:nicht|kein\w*)\s*$", links):  # „keine 571,20 Euro mehr“
                 continue
-            davor, danach = _zelle(satz, m.start(), m.end())
-            if re.search(r"(?i)\b(?:nicht|kein\w*)\s*$", satz[:m.start()]):  # „keine 571,20 Euro mehr“
-                continue
-            if _MEHR_WENIGER.match(satz[m.end():]) or _UNTERSCHIED.search(satz[:m.start()]):
-                if alt and x not in {abs(soll[r] - alt[r]) for r in soll} | genannt:
+            if alt and (_MEHR_WENIGER.match(rechts) or _UM.search(links)):
+                if x not in unterschiede | genannt | je_stueck:
                     funde.append(f"Der Unterschied zum früheren Betrag ist brutto {_zeige(abs(soll['brutto'] - alt['brutto']))} und netto {_zeige(abs(soll['netto'] - alt['netto']))}, nicht {_zeige(x)}: nenne den richtigen oder lass ihn weg")
                 continue
-            if re.search(r"(?i)\bvon\s*$", satz[:m.start()]) and re.match(r"(?i)\s*(?:netto\s+|brutto\s+)?auf\b", satz[m.end():]):  # „sinkt von 571,20 Euro auf 380,80 Euro“
+            if x in nur_neu and _ALS_ALT.search(links):
+                funde.append(f"{_zeige(x)} ist der geltende Betrag: nenne ihn nicht als früheren („{satz.strip()[:60]}“)")
                 continue
-            if _ALT_DAVOR.search(davor) and not _NEU_DAVOR.search(davor):
-                if x in soll.values() and x not in alt.values() and not re.search(r"(?i)\b(?:gilt|gelten|bleib\w*|weiter\w*|unverändert\w*)\b", satz):
-                    funde.append(f"{_zeige(x)} ist der geltende Betrag: nenne ihn nicht als früheren („{satz[:60]}“)")
+            if x in nur_alt and _ALS_NEU.search(links):
+                funde.append(f"{_zeige(x)} ist der frühere Betrag, es gilt brutto {_zeige(brutto)} und netto {_zeige(netto)}")
                 continue
-            rolle = _rolle(davor, danach)
-            if not rolle and not (neu and _GESAMT.search(davor)):
+            rolle = _rolle(*_zelle(satz, m.start(), m.end())) if x not in bekannt or x in nur_alt else ""
+            if x in nur_alt and rolle == "steuer" and x == alt["steuer"] and any(_zeige(n) in satz for n in nur_neu) and _zeige(soll["steuer"]) not in satz and not re.search(rf"(?i)\b(?:{_ALT_WORT}|vorher|zuvor|bisher|zuletzt|statt|waren?)\b|\bvon\s*$", links):
+                funde.append(f"Die Umsatzsteuer ist {_zeige(soll['steuer'])} (vom Programm gerechnet), {_zeige(x)} gehört zur früheren Rechnung")
                 continue
-            if x in zulaessig or (x in alt.values() and (alt_gemeint or not rolle or alt[rolle] != x)):
+            if x in bekannt:
                 continue
-            wort = {"netto": "Der Gesamtbetrag netto", "brutto": "Der Gesamtbetrag brutto", "steuer": "Die Umsatzsteuer"}.get(rolle, "Der Gesamtbetrag brutto")
-            funde.append(f"{wort} ist {_zeige(soll[rolle or 'brutto'])} (vom Programm gerechnet), im Text steht {_zeige(x)}")
+            if rolle or (neu and _GESAMT.search(links)):
+                wort = {"netto": "Der Gesamtbetrag netto", "brutto": "Der Gesamtbetrag brutto", "steuer": "Die Umsatzsteuer"}.get(rolle, "Der Gesamtbetrag brutto")
+                funde.append(f"{wort} ist {_zeige(soll[rolle or 'brutto'])} (vom Programm gerechnet), im Text steht {_zeige(x)}")
     return list(dict.fromkeys(funde))
 
 
 # ---------------------------------------------------------------- offen dastehende Rechnungen
-_EINHEIT = r"(?:\s*(?:€|(?:euro?|chf|franken|stunden|std|h|minuten|min|km|stück|tage?)\b\.?))?"
+_EINHEIT = r"(?:\s*(?:€|(?:euro?|chf|franken|stunden?|std|h|minuten?|min|km|stück|tage?|wochen?|monate?)\b\.?))?"
+_NORM = {"€": "euro", "eur": "euro", "chf": "franken", "stunden": "h", "stunde": "h", "std": "h", "minuten": "min", "minute": "min", "tage": "tag", "wochen": "woche", "monate": "monat"}
 _KETTE = rf"(?:{_ZAHL}){_EINHEIT}(?:\s*[+–−×x*·-]\s*(?:{_ZAHL}){_EINHEIT}){{1,15}}"
 _GLEICH = re.compile(rf"(?i)(?<![\d.,])({_KETTE})\s*=\s*(-?(?:{_ZAHL}))(?![\d]|[.,]\d)")
 _IN_KLAMMERN = re.compile(rf"(?i)\b(?:beträgt|sind|ergibt|ergeben|macht|lautet|wäre|wären)\s+({_ZAHL}){_EINHEIT}\s*\(\s*((?:{_ZAHL}){_EINHEIT}(?:\s*\+\s*(?:{_ZAHL}){_EINHEIT}){{1,15}})\s*\)")
 _MONAT_AM_ENDE = re.compile(r"(?i)(?:januar|jänner|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)$")
-_URTEIL = re.compile(r"(?i)\b(?:falsch\w*|stimmt|stimmen|statt|richtig\w*|korrekt\w*|nicht|kein\w*|fehler\w*|wrong|incorrect|not)\b")
+_URTEIL = re.compile(r"(?i)\b(?:falsch\w*|statt|nicht|kein\w*|fehler\w*|wrong|incorrect|not|unstimmig\w*)\b")  # „stimmt“ ohne „nicht“ bestätigt die Rechnung: dann muss sie auch stimmen
 
 
 def _rechne(kette: str) -> tuple[Decimal, Decimal] | None:
@@ -167,7 +170,16 @@ def _steht_frei(davor: str) -> bool:
         return True
     if re.search(r"[+–−×x*·:/÷%'’-]$", davor) and not re.search(r"[A-Za-zÄÖÜäöüß)]:$", davor):
         return False
-    return not re.search(r"[\d(]", re.split(r"[;,]|:\s|[.!?]\s", davor + " ")[-1]) and not _MONAT_AM_ENDE.search(davor)
+    seit_zahl = re.split(r"\d", re.split(r"[;,]|:\s|[.!?]\s", davor + " ")[-1])  # „Für 3 Nächte zahlen Sie 3 × 94“: Die 3 davor gehört nur dazu, wenn ein Rechenzeichen folgt
+    return not (len(seit_zahl) > 1 and re.search(r"[+–−×x*·:/÷(-]", seit_zahl[-1])) and "(" not in seit_zahl[-1] and not _MONAT_AM_ENDE.search(davor)
+
+
+def _gleiche_einheit(kette: str, danach: str) -> bool:
+    """„4 × 45 Minuten = 3 Stunden“ rechnet um, das prüft hier niemand."""
+    einheiten = {_NORM.get(e.lower(), e.lower()) for e in re.findall(r"(?i)€|\b(?:euro?|chf|franken|stunden?|std|h|minuten?|min|tage?|wochen?|monate?)\b", kette)}
+    m = re.match(r"(?i)\s*(€|(?:euro?|chf|franken|stunden?|std|h|minuten?|min|tage?|wochen?|monate?|jahre?|kg|g|km|m|cm|liter|l)\b)", danach)
+    ziel = _NORM.get(m.group(1).lower(), m.group(1).lower()) if m else ""
+    return not (ziel and (ziel not in einheiten if einheiten else ziel not in ("euro", "franken"))) and not re.search(r"(?<![\d.,])\d{1,3},\d{3}(?!\d)", kette)  # „1,200 + 300“: englische Tausender
 
 
 def nachgerechnet(text: str, vorlage: str = "") -> list[str]:
@@ -181,11 +193,11 @@ def nachgerechnet(text: str, vorlage: str = "") -> list[str]:
         for satz in _saetze(re.sub(r"^\s*(?:[-•]|\d{1,2}[.)])\s+", "", zeile.replace("**", ""))):
             if "%" in satz or _URTEIL.search(satz):
                 continue
-            treffer = [(m.group(1), m.group(2)) for m in _GLEICH.finditer(satz) if _steht_frei(satz[:m.start()]) and not re.match(r"\s*(?:\w+\s*)?[+–−×x*·:/÷=-]\s*\d", satz[m.end():])]
+            treffer = [(m.group(1), m.group(2)) for m in _GLEICH.finditer(satz) if _gleiche_einheit(m.group(1), satz[m.end():]) and _steht_frei(satz[:m.start()]) and not re.match(r"\s*(?:\w+\s*)?[+–−×x*·:/÷=-]\s*\d", satz[m.end():])]
             treffer += [(m.group(2), m.group(1)) for m in _IN_KLAMMERN.finditer(satz)]
             for kette, genannt in treffer:
                 einheiten = {e.lower() for e in re.findall(r"(?i)\b(?:stunden|std|h|minuten|min)\b", kette)}
-                if einheiten & {"stunden", "std", "h"} and einheiten & {"minuten", "min"} or re.fullmatch(r"\s*\d+\s*[–-]\s*\d+\s*", kette):
+                if einheiten & {"stunden", "std", "h"} and einheiten & {"minuten", "min"} or ((b := re.fullmatch(r"\s*(\d+)\s*[–-]\s*(\d+)\s*", kette)) and int(b.group(2)) > int(b.group(1))):
                     continue
                 if re.match(rf"\s*\d+\s*[–-]\s", kette) and re.search(r"[×x*·]", kette) or (schon_da and f"{glatt(kette)}={genannt}" in schon_da):  # „Position 1 – 4 × 80 Euro“
                     continue
@@ -194,16 +206,17 @@ def nachgerechnet(text: str, vorlage: str = "") -> list[str]:
                     continue
                 soll, spiel = ergebnis
                 ist = -ist if genannt.startswith("-") else ist
-                if abs(soll - ist) > Decimal("0.5").scaleb(-len(genannt.partition(",")[2])) + spiel + Decimal("0.0001"):
+                if abs(soll - ist) > Decimal("0.5").scaleb(-len(genannt.partition(",")[2])) + spiel + (Decimal("0.03") if re.search(r"(?i)franken|chf", satz) else Decimal("0.0001")):  # in der Schweiz wird auf fünf Rappen gerundet
                     funde.append(f"{' '.join(kette.split())} ergibt {_zeige(soll)}, nicht {genannt}")
     return list(dict.fromkeys(funde))[:3]
 
 
 # ---------------------------------------------------------------- erfundene Umstände
 _KONTAKT = r"((?:Vorstellungs|Bewerbungs|Kennenlern|Telefon|Beratungs|Erst)?[Gg]espräch\w*|Telefonat\w*|Besichtigung\w*|Besuch(?:e?s|e|en)?|Treffens?)"
-_DANK_DAFUER = re.compile(rf"\b[Dd]ank\w*\s+(?:\w+\s+)?für\b(?:[^.,;\n]|,\s+(?:die|das|den|der)\s+(?:Sie|wir)\b){{0,160}}?\b{_KONTAKT}\b")
+_DANK_DAFUER = re.compile(rf"\b[Dd]ank\w*\s+(?:\w+\s+)?für\b(?:(?!\b(?:freuen|hoffen|laden|bitten|möchten|können|würden|einer|einem|eine|ein)\b)[^.,;\n]|,\s+(?:die|das|den|der)\s+(?:Sie|wir)\b){{0,160}}?\b{_KONTAKT}\b")
+_ZEIT_GENOMMEN = re.compile(rf"\b[Zz]eit\s+für\s+(?:das|unser|ein|dieses)\s+(?:\w+\s+)?{_KONTAKT}\s+genommen\b|\b[Bb]ezugnehmend\s+auf\s+(?:unser|das|Ihr)\w*\s+(?:\w+\s+)?{_KONTAKT}\b")
 _NACH_UNSEREM = re.compile(rf"\b[Nn]ach\s+(?:unser(?:em|er)|Ihr(?:em|er))\s+(?:\w+\s+)?{_KONTAKT}\b")
-_DANACH = re.compile(rf"\b(?:[Nn]ach|[Ii]n|[Bb]ei|[Ww]ährend)\s+(?:unser(?:em|er)|dem|der|Ihr(?:em|er))\s+(?:\w+\s+)?{_KONTAKT}\b[^.\n]{{0,60}}\b(?:besprochen|vereinbart|erwähnt|gesagt|gezeigt|gesehen|senden|schicken|übersenden|erhalten|melden)\b")
+_DANACH = re.compile(rf"\b(?:[Nn]ach|[Ii]n|[Bb]ei|[Ww]ährend)\s+(?:unser(?:em|er)|dem|der|Ihr(?:em|er))\s+(?:\w+\s+)?{_KONTAKT}\b[^.\n]{{0,60}}\b(?:besprochen|vereinbart|erwähnt|gesagt|gezeigt|gesehen|senden|schicken|übersenden|melden)\b")
 _BELEGT = {"gespräch": r"gespräch|besproch|sprach|gesproch|telefon|angerufen|anruf|interview|termin|getroffen|treffen|vorgestellt|vorstell", "telefon": r"telefon|angerufen|anruf|gesproch|gespräch", "besichtig": r"besichtig|besuch|termin|vor\s+ort|angesehen|angeschaut",
            "besuch": r"besuch|termin|vor\s+ort|vorbei|getroffen|treffen", "treffen": r"treffen|getroffen|termin|gespräch|besprech"}
 
@@ -213,10 +226,11 @@ def erfundener_kontakt(text: str, lauf) -> list[str]:
     if not ist_schreiben(text, lauf.anfrage):
         return []
     quelle, funde = f"{lauf.kontext}\n{lauf.anfrage}\n{lauf.daten}".lower(), []
-    for m in [*_DANK_DAFUER.finditer(text), *_NACH_UNSEREM.finditer(text), *_DANACH.finditer(text)]:
-        stamm = next((s for s in _BELEGT if s in m.group(1).lower()), "")
+    for m in [*_DANK_DAFUER.finditer(text), *_ZEIT_GENOMMEN.finditer(text), *_NACH_UNSEREM.finditer(text), *_DANACH.finditer(text)]:
+        wort = next(g for g in m.groups() if g)
+        stamm = next((s for s in _BELEGT if s in wort.lower()), "")
         if stamm and not re.search(_BELEGT[stamm], quelle):
-            funde.append(f"Von „{m.group(1)}“ steht nichts im Auftrag: lass das weg und erfinde keine Umstände")
+            funde.append(f"Von „{wort}“ steht nichts im Auftrag: lass das weg und erfinde keine Umstände")
     return list(dict.fromkeys(funde))[:2]
 
 
@@ -290,7 +304,7 @@ def beanstande(text: str, werte: dict, lauf) -> list[str]:
 
 
 # ---------------------------------------------------------------- Unterschrift
-_SELBST = re.compile(r"(?i)\bich\s+(?:bin|heiße|heisse)\b|\bmein\s+name\b|\bunter(?:schr|zeichn|schreib)\w*|\bgru(?:ß|ss)\s+von\b|\bim\s+(?:namen|auftrag)\s+von\b|\babsender\w*|\bgezeichnet\b")
+_SELBST = re.compile(r"(?i)\bich\s+(?:bin|heiße|heisse)\b|\bmein\s+name\b|\bunter(?:schr|zeichn|schreib)\w*|\bgru(?:ß|ss)\s+von\b|\bim\s+(?:namen|auftrag)\b|\babsender\w*|\bgezeichnet\b")
 _NAME = r"[A-ZÄÖÜ][\wäöüß.-]+(?:[ ]+[A-ZÄÖÜ][\wäöüß-]+){0,3}"
 _NACH_GRUSS = re.compile(rf"(\s*,?[ ]*(?:\n+[ ]*)?(?:\*\*)?)({_NAME})((?:\*\*)?[ ]*)(?=\n|$)")
 
@@ -311,6 +325,8 @@ def unterschrift(text: str, frage: str, auswahl: str = "") -> str:
     von, bis, name = unten
     nachname = re.escape(name.split()[-1])
     if re.search(rf"\b(?:für|als|namens)\s+(?:(?:herrn?|frau|kolleg\w*)\s+)?(?:\w+\s+)?{nachname}\b", frage, re.I):
+        return text
+    if re.search(rf"\b{nachname}\s+(?:möchte|will|bittet|soll\s+(?:zu|ab)sagen|lässt)\b", frage):  # „Frau Kern möchte Herrn Lohse zusagen“: Sie schreibt
         return text
     fremder = _gezeichnet(auswahl) if auswahl else None
     fremd = (fremder is not None and fremder[2].split()[-1] == name.split()[-1]) or re.search(rf"\b(?:[Hh]errn?|[Ff]rau|[Kk]olleg(?:e|en|in))\s+(?:Dr\.\s+|Prof\.\s+)?(?:[A-ZÄÖÜ][\wäöüß-]+\s+)?{nachname}\b", frage)
