@@ -405,8 +405,8 @@ def ungepruefter_betrag(text: str, lauf) -> list[str]:
         return []
     stellen, sperre = _pruefe(text, lauf)
     if not brief:  # eine Auskunft über Belege, die das Programm nachgerechnet hat: Dort genügt es nicht, dass eine Zahl zufällig aus zwei anderen folgt („6 Stück à 48,00 sind 388,00“)
-        q = _Quellen(lauf)
-        als_zahl = {w for m in re.finditer(r"(?<![\w/.,'-])(?!0\d)\d[\d.,']*\d|(?<![\w/.,'-])\d(?!\d)", q.text) if not re.match(r"[\w/-]", q.text[m.end():m.end() + 1]) and (w := nachrechnung._zahl(m[0].rstrip(".,"))) is not None}  # „39750“ in einer Spalte, nicht die 388 aus „2026/0388“
+        q, quelle = _Quellen(lauf), V.ohne_ungeprueftes(f"{lauf.kontext}\n{lauf.anfrage}\n{lauf.daten}")
+        als_zahl = {w for m in re.finditer(r"(?<![\w/.,'-])(?!0\d)\d[\d.,']*\d|(?<![\w/.,'-])\d(?!\d)", quelle) if not re.match(r"[\w/-]", quelle[m.end():m.end() + 1]) and (w := nachrechnung._zahl(m[0].rstrip(".,"))) is not None}  # „39750“ in einer Spalte, nicht die 388 aus „2026/0388“
         offen = list(dict.fromkeys(text[a:b] for a, b, geld in stellen if geld and not set(Z.zahlen(text[a:b])) <= als_zahl | _im_satz_gerechnet(text, a, lauf, q)))
         return [f"Angaben ohne Quelle: {', '.join(offen[:4])}. Nenne nur Beträge aus der Anfrage, den Unterlagen, der Nachrechnung des Programms oder einer eigenen Rechnung mit dem Werkzeug"] if offen else []
     if fremd := _aus_fremder_zeile(text, lauf):

@@ -321,13 +321,16 @@ def befund_uebergangen(text: str, lauf) -> list[str]:
     nachgerechnet wurde (vyvy_core/nachrechnung.py)."""
     from . import nachrechnung as N
 
-    offen = [b for b in N.AKTUELL.get() if not b.stimmt and b.punkte and b.thema != "bestand"]
-    if not offen:
+    alle = N.AKTUELL.get()
+    offen = [b for b in alle if not b.stimmt and b.punkte and b.thema != "bestand"]
+    if not offen and not any(b.offen for b in alle):
         return []
     zahlen, worte = T.numbers_in_text(text.replace("'", "").replace("’", "")) | T.numbers_in_text(text), N.worte(text)
     genannt = lambda p: p.zahlen[0] in zahlen or N.nennt(worte, p.name) or len(set(p.zahlen) & zahlen) > 1  # noqa: E731
     bestaetigt = any(_BESTAETIGT.search(s) and not _EINGESCHRAENKT.search(s) for s in _saetze(text.replace("*", "")))
     prueft, funde = N.fragt_nach_pruefung(lauf.anfrage) and not ist_schreiben(text, lauf.anfrage), []
+    if bestaetigt:
+        funde += [f"Nicht alles ließ sich zuordnen: {b.text} Sage das dazu" for b in alle if b.offen and not any(N.nennt(worte, n) for n in b.offen)]
     for b in offen:
         folge = {x for m in re.finditer(r"([\d.,']+) statt|Unterschied (?:brutto )?([\d.,']+)", b.text) if (x := N._zahl((m[1] or m[2]).strip(".,"))) is not None}
         fehlt = [p for p in b.punkte if not genannt(p)]

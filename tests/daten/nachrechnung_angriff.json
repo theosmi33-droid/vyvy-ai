@@ -1,0 +1,2583 @@
+[
+ {
+  "name": "zwischensumme-versand-ohne-nettozeile",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Papeterie Lindauer GmbH\nRechnung 2026-4417 vom 02.12.2026\nAktenschrank 2 Stk à 220,00 440,00\nHängemappen 4 Pack à 15,00 60,00\nZwischensumme 500,00\nVersandkosten 5,90\n19 % MwSt 96,12\nGesamtbetrag 602,02"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Zwischensumme gilt nur den Waren; 500,00 + 5,90 = 505,90, darauf 19 % = 96,12, zusammen 602,02"
+ },
+ {
+  "name": "warenwert-versand-netto",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Buchhandlung Ahrens\nRechnung 881 vom 04.12.2026\nWandkalender 10 Stk à 6,00 60,00\nNotizbuch 5 Stk à 8,00 40,00\nWarenwert 100,00\nVersand 5,90\nNettobetrag 105,90\nUSt 19 % 20,12\nGesamtbetrag 126,02"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Warenwert 100,00 + Versand 5,90 = Netto 105,90; 19 % davon 20,12"
+ },
+ {
+  "name": "nettosumme-dann-rabatt",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Malerbetrieb Kroll\nRechnung 77/26 vom 03.12.2026\nDecke streichen 40 m² à 10,00 400,00\nWände streichen 60 m² à 10,00 600,00\nSumme netto 1.000,00\nabzüglich 5 % Treuerabatt -50,00\nNetto nach Rabatt 950,00\nUSt 19 % 180,50\nRechnungsbetrag 1.130,50"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Rabatt nach der Nettosumme: 1.000 - 50 = 950, Steuer 180,50"
+ },
+ {
+  "name": "zwischensumme-brutto-dann-anzahlung",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Schreinerei Voss\nRechnung 12 vom 05.12.2026\nRegalboden 4 Stk à 15,00 60,00\nMontage 1 Std à 40,00 40,00\nNettobetrag 100,00\nUSt 19 % 19,00\nZwischensumme 119,00\nabzüglich Anzahlung -50,00\nRechnungsbetrag 69,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Netto 100, Steuer 19, Zwischensumme (brutto) 119, minus Anzahlung 50 = 69"
+ },
+ {
+  "name": "zwei-titel-mit-zwischensummen",
+  "belege": [
+   [
+    "angebot.pdf",
+    "[Seite 1] Elektro Hübner\nAngebot 341 vom 01.12.2026\nTitel 1 Küche\nSteckdosen setzen 10 Stk à 30,00 300,00\nLeitung verlegen 40 m à 5,00 200,00\nZwischensumme 500,00\nTitel 2 Bad\nLüfter einbauen 2 Stk à 150,00 300,00\nZwischensumme 300,00\nUSt 19 % 152,00\nGesamtbetrag 952,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Zwischensumme je Titel: 500 + 300 = 800, Steuer 152, gesamt 952"
+ },
+ {
+  "name": "handwerker-summe-material-summe-lohn",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Sanitär Bachmeier\nRechnung 5521 vom 07.12.2026\nEckventil 4 Stk à 20,00 80,00\nSiphon 3 Stk à 40,00 120,00\nSumme Material 200,00\nFacharbeiter 5 Std à 60,00 300,00\nSumme Lohn 300,00\nNettobetrag 500,00\n19 % MwSt 95,00\nGesamtbetrag 595,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Gruppensummen Summe Material und Summe Lohn sind keine Posten: 200 + 300 = 500"
+ },
+ {
+  "name": "summe-positionen-zu-zahlen",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Blumen Edelweiß\nRechnung 90 vom 08.12.2026\nAdventskranz 2 Stk à 25,00 50,00\nGesteck 1 Stk à 35,00 35,00\nSumme der Artikel 85,00\nZu zahlen 85,00\nIm Betrag sind 7 % MwSt enthalten."
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Summe der Artikel ist kein Posten"
+ },
+ {
+  "name": "bruttopreise-mit-nettoausweis",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Fahrradladen Speiche\nRechnung 3310 vom 09.12.2026\nSchlauch 28 Zoll 2 Stk à 7,00 14,00\nInspektion klein 105,00\nNettobetrag 100,00\n19 % MwSt 19,00\nGesamtbetrag 119,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Verkauf an Privat: Posten brutto 119,00, darunter Aufteilung in Netto 100,00 und Steuer 19,00"
+ },
+ {
+  "name": "kassenbon-steuerzeilen",
+  "belege": [
+   [
+    "bon.pdf",
+    "[Seite 1] Baumarkt Riedel\nPinsel 3 x 2,99 8,97\nAbdeckfolie 5,99\nLack weiß 14,99\nSumme EUR 29,95\nBar 50,00\nRückgeld 20,05\nNetto 25,17\nMwSt 19 % 4,78"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Kassenbon: Bruttopreise, Summe, darunter Netto und Steuer"
+ },
+ {
+  "name": "bon-mengenzeile-darunter",
+  "belege": [
+   [
+    "bon.pdf",
+    "[Seite 1] Naturkost Wiesengrund\nBio Milch 2,58\n2 x 1,29\nDinkelbrot 3,49\nSumme 6,07\ngegeben 10,00\nzurück 3,93"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Mengenzeile „2 x 1,29“ erklärt den Artikel darüber und ist kein eigener Posten: 2,58 + 3,49 = 6,07"
+ },
+ {
+  "name": "summe-steuer-gesamt-skonto",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Zimmerei Aigner\nRechnung 414 vom 01.12.2026\nDachlatten 100 m à 2,00 200,00\nAufbau 16 Std à 50,00 800,00\nSumme 1.000,00\nUSt 19 % 190,00\nGesamtbetrag 1.190,00\nZahlbar in 30 Tagen, bei Zahlung innerhalb von 10 Tagen 2 % Skonto."
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "KEIN Rechenfehler, aber der Skontobefund ist falsch: 2 % von 1.190,00 sind 23,80, zu zahlen 1.166,20 (nicht 2 % von der Nettosumme 1.000,00)",
+  "muss": [
+   "1.166,20"
+  ],
+  "darf_nicht": [
+   "980,00"
+  ]
+ },
+ {
+  "name": "mischsteuer-netto-je-satz",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Partyservice Goldmann\nRechnung 1188 vom 06.12.2026\nBuffet 20 Personen à 5,00 100,00\nGetränke pauschal 50,00\nNetto 7 % 100,00\nNetto 19 % 50,00\nUSt 7 % 7,00\nUSt 19 % 9,50\nGesamtbetrag 166,50"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Nettobeträge je Steuersatz sind Summen, keine Posten"
+ },
+ {
+  "name": "auslagen-ohne-steuer",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Rechtsanwältin Merz\nRechnung 26-118 vom 10.12.2026\nVerfahrensgebühr 280,00\nAuslagenpauschale 20,00\nGerichtskosten (steuerfrei verauslagt) 100,00\nNettobetrag 400,00\n19 % USt 57,00\nGesamtbetrag 457,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Gerichtskosten sind durchlaufender Posten ohne Steuer: 19 % nur auf 300 = 57"
+ },
+ {
+  "name": "menge-stunden-und-minuten",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] IT-Service Pfeiffer\nRechnung 77 vom 11.12.2026\nFehlersuche vor Ort 3 Std 45 Min à 60,00 225,00\nNetzteil 1 Stk à 45,00 45,00\nNetto 270,00\nUSt 19 % 51,30\nGesamtbetrag 321,30"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "3 Std 45 Min zu 60,00 = 225,00"
+ },
+ {
+  "name": "minuten-zum-stundensatz",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Nachhilfe Seidel\nRechnung 9 vom 11.12.2026\nMathematik 90 Min à 60,00/Std 90,00\nLehrheft 1 Stk à 12,00 12,00\nGesamtbetrag 102,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "90 Minuten zu 60,00 je Stunde = 90,00"
+ },
+ {
+  "name": "kilo-zum-tonnenpreis",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Kieswerk Donau\nRechnung 6612 vom 02.12.2026\nRollkies 16/32 2.500 kg x 40,00/t 100,00\nAnlieferung 1 Fuhre à 75,00 75,00\nNetto 175,00\nUSt 20 % 35,00\nGesamtbetrag 210,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "2.500 kg zu 40,00 je Tonne = 100,00"
+ },
+ {
+  "name": "geraete-mal-tage",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Mietpark Steger\nRechnung 4021 vom 12.12.2026\nRüttelplatte 2 Stk x 3 Tage à 25,00 150,00\nReinigung 1 Stk à 30,00 30,00\nNetto 180,00\nUSt 19 % 34,20\nGesamtbetrag 214,20"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "2 Stück mal 3 Tage mal 25,00 = 150,00"
+ },
+ {
+  "name": "hotel-personen-mal-naechte",
+  "belege": [
+   [
+    "hotel.pdf",
+    "[Seite 1] Gasthof Alpenblick\nRechnung 2207 vom 13.12.2026\nÜbernachtung 2 Personen x 3 Nächte à 45,00 270,00\nKurtaxe 2 Personen x 3 Nächte à 2,50 15,00\nGarage 3 Nächte à 10,00 30,00\nGesamtbetrag 315,00\ndarin 10 % MwSt 28,64"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "2 Personen x 3 Nächte x 45,00 = 270,00"
+ },
+ {
+  "name": "fenster-mass",
+  "belege": [
+   [
+    "angebot.pdf",
+    "[Seite 1] Fensterbau Reiter\nAngebot 88 vom 02.12.2026\nFenster Kunststoff 1,20 x 1,40 350,00\nFensterbank innen 45,00\nMontage 2 Std à 55,00 110,00\nNetto 505,00\nUSt 19 % 95,95\nGesamtbetrag 600,95"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "1,20 x 1,40 ist das Maß in Metern, kein Preis"
+ },
+ {
+  "name": "betrag-ohne-cent",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Gartenbau Wendt\nRechnung 31 vom 04.12.2026\nHeckenschnitt 2 Std à 60,00 120,00\nEntsorgung Grüngut 80,00\nAnfahrt 25 €\nGesamtbetrag 225,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Anfahrt 25 € ist ein Posten ohne Nachkommastellen: 120 + 80 + 25 = 225"
+ },
+ {
+  "name": "schweiz-betrag-mit-strich",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Schreinerei Ammann, Thun\nRechnung 2026-61 vom 03.12.2026\nScharniere 2 Stk à 35.00 70.00\nMontage 2 Std à 90.00 180.00\nAnfahrtspauschale 250.–\nTotal CHF 500.00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Pauschale Fr. 250.– ist ein Posten: 70 + 180 + 250 = 500"
+ },
+ {
+  "name": "leerzeichen-tausender",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Maschinenbau Leitner, Linz\nRechnung 2026/118 vom 05.12.2026\nUmbau Förderband 1 250,00\nInbetriebnahme 6 Std à 50,00 300,00\nNetto 1 550,00\nUSt 20 % 310,00\nGesamtbetrag 1 860,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Tausender mit Leerzeichen: 1 250,00 + 300,00 = 1 550,00"
+ },
+ {
+  "name": "schweiz-gramm-dezimalpunkt",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Käserei Gfeller\nRechnung 503 vom 08.12.2026\nRaclettekäse 1.250 kg à 24.00 30.00\nTrockenfleisch 0.500 kg à 60.00 30.00\nTotal CHF 60.00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Schweiz: 1.250 kg sind ein Kilo und 250 Gramm, mal 24.00 = 30.00"
+ },
+ {
+  "name": "leergut-minus-hinten",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Getränke Hofer\nRechnung 7781 vom 09.12.2026\nMineralwasser 8 Kisten à 5,00 40,00\nApfelsaft 2 Kisten à 12,00 24,00\nLeergut retour 6,60-\nGesamtbetrag 57,40"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Leergut mit Minus am Ende: 40,00 + 24,00 - 6,60 = 57,40"
+ },
+ {
+  "name": "leergut-minus-nur-im-betrag",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Getränke Hofer\nRechnung 7782 vom 10.12.2026\nMineralwasser 8 Kisten à 5,00 40,00\nPfand 8 Kisten à 3,30 26,40\nLeergut Rücknahme 5 Kisten à 3,30 -16,50\nGesamtbetrag 49,90"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Rückgabe: das Minus steht nur im Betrag"
+ },
+ {
+  "name": "davon-lohnanteil-zwischen-posten",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Heizungsbau Thoma\nRechnung 903 vom 11.12.2026\nKesselwartung 500,00\ndavon Lohnanteil 300,00\nErsatzteile 200,00\nNettobetrag 700,00\n19 % MwSt 133,00\nGesamtbetrag 833,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Davon-Zeile ist eine Angabe, kein Posten: 500 + 200 = 700"
+ },
+ {
+  "name": "option-im-angebot",
+  "belege": [
+   [
+    "angebot.pdf",
+    "[Seite 1] Küchenstudio Bender\nAngebot 1204 vom 01.12.2026\nKüchenzeile Buche 2.400,00\nLieferung und Aufbau 600,00\nOption Dampfgarer 890,00\nNetto 3.000,00\nUSt 19 % 570,00\nGesamtbetrag 3.570,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Option ist nicht in der Summe"
+ },
+ {
+  "name": "uvp-zeile",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Elektromarkt Sund\nRechnung 55102 vom 12.12.2026\nKaffeemaschine 1 Stk à 79,00 79,00\nUVP 119,00\nMilchaufschäumer 1 Stk à 29,00 29,00\nWasserfilter 4 Stk à 8,00 32,00\nGesamtbetrag 140,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "UVP ist nur ein Vergleichspreis"
+ },
+ {
+  "name": "rabatt-steht-in-der-zeile-darunter",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Bürobedarf Falk\nRechnung 620 vom 03.12.2026\nDrehstuhl 4 Stk à 50,00 180,00\nabzgl. 10 % Mengenrabatt bereits berücksichtigt\nSchreibtischlampe 2 Stk à 30,00 60,00\nNetto 240,00\nUSt 19 % 45,60\nGesamtbetrag 285,60"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Der Mengenrabatt steht in der nächsten Zeile: 200,00 minus 10 % = 180,00"
+ },
+ {
+  "name": "gerundeter-nettopreis-shop",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Webshop Teeladen\nRechnung 100-233 vom 04.12.2026\nAssam Dose 12 Stk à 8,40 100,74\nTeefilter 5 Stk à 2,00 10,00\nNetto 110,74\nUSt 19 % 21,04\nGesamtbetrag 131,78"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Bruttopreis 9,99: netto 8,3950, gedruckt 8,40; 12 Stück sind 100,74"
+ },
+ {
+  "name": "einzelzeile-mit-steuerspalte",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Unternehmensberatung Kessler\nRechnung 2026-19 vom 09.12.2026\nBezeichnung Menge Einzelpreis MwSt Gesamt\nBeratung vor Ort 10 120,00 19,00 1.200,00\nNetto 1.200,00\nUSt 19 % 228,00\nGesamtbetrag 1.428,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Die Spalte MwSt enthält den Satz 19,00, der Einzelpreis ist 120,00"
+ },
+ {
+  "name": "rabattspalte-in-einer-zeile",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Möbel Harms\nRechnung 414 vom 09.12.2026\nPos Bezeichnung Menge Preis Rabatt Betrag\n1 Stuhl Oslo 4 50,00 10,00 180,00\n2 Tisch Oslo 1 200,00 200,00\n3 Hocker 2 30,00 60,00\nNetto 440,00\nUSt 19 % 83,60\nGesamtbetrag 523,60"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Spalte Rabatt (10,00 Prozent) nur bei einem Artikel gefüllt"
+ },
+ {
+  "name": "preiseinheit-100-als-spalte",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Schrauben Kobold\nRechnung 7001 vom 02.12.2026\nArtikel Menge PE Einzelpreis Betrag\nSpanplattenschraube 4x40 500 100 4,50 22,50\nNetto 22,50\nUSt 19 % 4,28\nGesamtbetrag 26,78"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Spalte PE 100: 500 Stück zu 4,50 je 100 = 22,50"
+ },
+ {
+  "name": "menge-vorn-groesse-im-namen",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Hygiene Partner\nRechnung 3319 vom 03.12.2026\nAnzahl Bezeichnung Einzelpreis Gesamt\n12 500 ml Händedesinfektion 4,50 54,00\n3 Papierhandtücher 18,00 54,00\nNetto 108,00\nUSt 19 % 20,52\nGesamtbetrag 128,52"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Menge 12, Artikel beginnt mit 500 ml: 12 x 4,50 = 54,00"
+ },
+ {
+  "name": "auftragssumme-vorweg",
+  "belege": [
+   [
+    "schlussrechnung.pdf",
+    "[Seite 1] Trockenbau Marx\nSchlussrechnung 45 vom 12.12.2026\nAuftragssumme laut Angebot 5.000,00\nErbrachte Leistung laut Aufmaß 5.000,00\nNettobetrag 5.000,00\nUSt 19 % 950,00\nGesamtbetrag 5.950,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Auftragssumme ist eine Angabe zum Vertrag, kein Posten"
+ },
+ {
+  "name": "abschlaege-abzgl",
+  "belege": [
+   [
+    "schlussrechnung.pdf",
+    "[Seite 1] Hochbau Senger\nSchlussrechnung 46 vom 12.12.2026\nMauerwerk 60 m² à 100,00 6.000,00\nPutzarbeiten 100 m² à 30,00 3.000,00\nabzgl. 1. Abschlag vom 01.10.2026 3.000,00\nabzgl. 2. Abschlag vom 01.11.2026 2.000,00\nNettobetrag 4.000,00\nUSt 19 % 760,00\nGesamtbetrag 4.760,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "abzgl. Abschläge ohne Minuszeichen: 9.000 - 3.000 - 2.000 = 4.000"
+ },
+ {
+  "name": "gratisposition",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Weinhandlung Rebstock\nRechnung 830 vom 13.12.2026\nRiesling 12 Flaschen à 9,00 108,00\nKorkenzieher 1 Stk à 6,00 0,00\nGrauburgunder 6 Flaschen à 10,00 60,00\nGesamtbetrag 168,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Kostenlose Beigabe mit Betrag 0,00"
+ },
+ {
+  "name": "reverse-charge",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Stahlbau Novak s.r.o.\nRechnung 2026-77 vom 03.12.2026\nSchweißarbeiten 80 Std à 42,00 3.360,00\nReisekosten 240,00\nNettobetrag 3.600,00\nUSt 0 % 0,00\nGesamtbetrag 3.600,00\nSteuerschuldnerschaft des Leistungsempfängers"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Steuer 0 %, Hinweis auf Steuerschuldnerschaft"
+ },
+ {
+  "name": "gutschrift-negativ",
+  "belege": [
+   [
+    "gutschrift.pdf",
+    "[Seite 1] Schuhhaus Brandt\nGutschrift 19 vom 09.12.2026\nWinterstiefel -2 Stk à 40,00 -80,00\nNetto -80,00\nUSt 19 % -15,20\nGesamtbetrag -95,20"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Gutschrift mit negativen Beträgen: -2 x 40 = -80"
+ },
+ {
+  "name": "kleinbetrag",
+  "belege": [
+   [
+    "quittung.pdf",
+    "[Seite 1] Copyshop am Markt\nQuittung vom 08.12.2026\nFarbkopien A4 40 Stk à 0,50 20,00\nBindung 2 Stk à 3,50 7,00\nGesamtbetrag 27,00\ndarin enthalten 19 % MwSt 4,31"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Kleinbetragsrechnung brutto, Steuer enthalten"
+ },
+ {
+  "name": "trinkgeld",
+  "belege": [
+   [
+    "bewirtung.pdf",
+    "[Seite 1] Ristorante Da Paolo\nPizza Margherita 2 x 9,50 19,00\nWasser 0,75 l 1 x 6,20 6,20\nTiramisu 2 x 5,90 11,80\nSumme 37,00\ndarin 19 % MwSt 5,91\nTrinkgeld 4,00\nBezahlt mit Karte 41,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Bewirtung mit Trinkgeld nach der Summe"
+ },
+ {
+  "name": "schweiz-rundung",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Velo Zürcher\nRechnung 220 vom 09.12.2026\nBremsbeläge 2 Stk à 18.90 37.80\nService 1.5 Std à 95.00 142.50\nTotal exkl. MWST 180.30\nMWST 8.1 % 14.60\nRundung 0.00\nTotal CHF 194.90"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Auf fünf Rappen gerundet"
+ },
+ {
+  "name": "pfand-positiv",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Brauerei Zapf\nRechnung 4410 vom 09.12.2026\nPils 20 Kisten à 14,50 290,00\nPfand 20 Kisten à 3,10 62,00\nNetto 352,00\nUSt 19 % 66,88\nGesamtbetrag 418,88"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Pfand als eigener Posten"
+ },
+ {
+  "name": "preis-je-1000",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Druckhaus Mohn\nRechnung 118 vom 09.12.2026\nFlyer A6 5.000 Stk à 18,00 je 1.000 90,00\nSatzarbeiten 2 Std à 65,00 130,00\nNetto 220,00\nUSt 19 % 41,80\nGesamtbetrag 261,80"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Preis je 1.000 in der Zeile"
+ },
+ {
+  "name": "ocr-punkt-statt-komma",
+  "belege": [
+   [
+    "scan.pdf",
+    "[Seite 1] Autohaus Grün\nRechnung 88 vom 09.12.2026\nGetriebe instandsetzen 1.234.56\nÖlwechsel 65,44\nNetto 1.300,00\nUSt 19 % 247,00\nGesamtbetrag 1.547,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Texterkennung: 1.234.56 statt 1.234,56; darf nicht abstürzen"
+ },
+ {
+  "name": "ocr-leerzeichen-im-betrag",
+  "belege": [
+   [
+    "scan.pdf",
+    "[Seite 1] Autohaus Grün\nRechnung 89 vom 09.12.2026\nBremsen prüfen 2 Std à 60,00 120,00\nBremsflüssigkeit 80, 00\nReifenwechsel 50,00\nNetto 250,00\nUSt 19 % 47,50\nGesamtbetrag 297,50"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Texterkennung: 80, 00 mit Leerzeichen; 120 + 80 + 50 = 250"
+ },
+ {
+  "name": "naechste-zeile-stundenaufschluesselung",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Dachdecker Olsen\nRechnung 77 vom 09.12.2026\nDachrinne erneuern einschließlich Halter\nund Endstücke 12 m à 35,00 420,00\nGerüst stellen 180,00\nNetto 600,00\nUSt 19 % 114,00\nGesamtbetrag 714,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Arbeit auf zwei Zeilen: Text und Zahlen getrennt"
+ },
+ {
+  "name": "rechnungstotal-schweiz",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Gärtnerei Moser, Bern\nRechnung 4007 vom 09.12.2026\nRasen mähen 3 Std à 70.00 210.00\nEntsorgung 40.00\nTotal Leistungen 250.00\nMWST 8.1 % 20.25\nRechnungsbetrag 270.25"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Total Positionen und Rechnungstotal: kein doppelter Posten"
+ },
+ {
+  "name": "bezahlt-mit-gutschein",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Sporthaus Alpin\nRechnung 5100 vom 09.12.2026\nLaufschuhe 1 Stk à 120,00 120,00\nSocken 3 Paar à 10,00 30,00\nZwischensumme 150,00\nGutschein -20,00\nGesamtbetrag 130,00\ndarin 19 % MwSt 20,76"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Gutschein nach der Summe"
+ },
+ {
+  "name": "stundenlohn-dezimal",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Hausmeisterdienst Rau\nRechnung 63 vom 09.12.2026\nWinterdienst 6,25 Std à 38,00 237,50\nStreugut 25 kg à 0,60 15,00\nNetto 252,50\nUSt 19 % 47,98\nGesamtbetrag 300,48"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Stunden dezimal mit Viertelstunden"
+ },
+ {
+  "name": "staffelpreis",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Werbeartikel Funk\nRechnung 28 vom 09.12.2026\nKugelschreiber bis 100 Stk 100 Stk à 1,00 100,00\nKugelschreiber ab 101 Stk 50 Stk à 0,80 40,00\nNetto 140,00\nUSt 19 % 26,60\nGesamtbetrag 166,60"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Staffel: erste 100 zu 1,00, weitere 50 zu 0,80"
+ },
+ {
+  "name": "kette-rabatt-prozent-ohne-minus",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Farben Kühn\nRechnung 91 vom 09.12.2026\nDispersionsfarbe 10 Eimer à 30,00 300,00\nAbdeckvlies 5 Rollen à 20,00 100,00\nRabatt 10 % 40,00\nNetto 360,00\nUSt 19 % 68,40\nGesamtbetrag 428,40"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "10 % Rabatt ohne Minuszeichen"
+ },
+ {
+  "name": "strom-ct-je-kwh",
+  "belege": [
+   [
+    "strom.pdf",
+    "[Seite 1] Stadtwerke Musterstadt\nRechnung 700188 vom 05.12.2026\nArbeitspreis 2.500 kWh x 32,00 ct/kWh 800,00\nGrundpreis 12 Monate x 10,00 120,00\nNettobetrag 920,00\n19 % USt 174,80\nRechnungsbetrag 1.094,80"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Preis in Cent je kWh"
+ },
+ {
+  "name": "zweite-seite-uebertrag",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Großhandel Petersen\nRechnung 9001 vom 05.12.2026\nSchrauben 10 Pack à 5,00 50,00\nDübel 10 Pack à 4,00 40,00\nSeitensumme 90,00\n[Seite 2] Übertrag 90,00\nWinkel 30 Stk à 2,00 60,00\nNetto 150,00\nUSt 19 % 28,50\nGesamtbetrag 178,50"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Übertrag heißt Seitensumme"
+ },
+ {
+  "name": "kilo-zum-tonnenpreis-b",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Kieswerk Donau\nRechnung 6613 vom 02.12.2026\nRollkies grob 2.500 kg x 40,00/t 100,00\nAnlieferung 1 Fuhre à 75,00 75,00\nNetto 175,00\nUSt 20 % 35,00\nGesamtbetrag 210,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "2.500 kg zu 40,00 je Tonne = 100,00"
+ },
+ {
+  "name": "ein-abschlag-abzgl",
+  "belege": [
+   [
+    "schlussrechnung.pdf",
+    "[Seite 1] Hochbau Senger\nSchlussrechnung 47 vom 12.12.2026\nMauerwerk 60 m² à 100,00 6.000,00\nPutzarbeiten 100 m² à 30,00 3.000,00\nabzgl. Abschlagszahlung vom 01.11.2026 1.000,00\nNettobetrag 8.000,00\nUSt 19 % 1.520,00\nGesamtbetrag 9.520,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "abzgl. Abschlag ohne Minuszeichen: 9.000 - 1.000 = 8.000"
+ },
+ {
+  "name": "word-rabattspalte-ohne-prozentzeichen",
+  "belege": [
+   [
+    "rechnung.docx",
+    "Möbel Harms\nRechnung 415 vom 09.12.2026\nTabellen:\nArtikel | Menge | Einzelpreis | Rabatt % | Betrag\nStuhl Oslo | 4 | 50,00 | 10 | 180,00\nTisch Oslo | 1 | 200,00 | 0 | 200,00\nHocker | 2 | 30,00 | 0 | 60,00\nNetto |  |  |  | 440,00\nUSt 19 % |  |  |  | 83,60\nGesamtbetrag |  |  |  | 523,60"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Spalte Rabatt %: nur ein Artikel mit 10; 4 x 50 x 0,9 = 180"
+ },
+ {
+  "name": "excel-tage-spalte",
+  "belege": [
+   [
+    "rechnung.xlsx",
+    "[Rechnung]\n| Zeile | A | B | C | D | E |\n| 1 | Artikel | Menge | Tage | Einzelpreis | Betrag |\n| 2 | Rüttelplatte | 2 | 3 | 25,00 | 150,00 |\n| 3 | Bauzaun | 10 | 1 | 4,00 | 40,00 |\n| 4 | Stromverteiler | 1 | 1 | 35,00 | 35,00 |\n| 5 | Netto |  |  |  | 225,00 |\n| 6 | USt 19 % |  |  |  | 42,75 |\n| 7 | Gesamtbetrag |  |  |  | 267,75 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Mietliste mit Spalte Tage: 2 x 3 x 25 = 150"
+ },
+ {
+  "name": "excel-preiseinheit",
+  "belege": [
+   [
+    "rechnung.xlsx",
+    "[Beleg]\n| Zeile | A | B | C | D | E | F |\n| 1 | Pos | Material | Menge | Einzelpreis | PE | Betrag |\n| 2 | 10 | Spanplattenschraube 4x40 | 500 | 4,50 | 100 | 22,50 |\n| 3 | 20 | Bohrfutter | 2 | 38,00 | 1 | 76,00 |\n| 4 | 30 | Sägeblatt | 3 | 12,00 | 1 | 36,00 |\n| 5 |  | Netto |  |  |  | 134,50 |\n| 6 |  | USt 19 % |  |  |  | 25,56 |\n| 7 |  | Gesamtbetrag |  |  |  | 160,06 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "SAP-Beleg mit Preiseinheit PE: 500 x 4,50 / 100 = 22,50"
+ },
+ {
+  "name": "excel-zwischensumme-versand",
+  "belege": [
+   [
+    "angebot.xlsx",
+    "[Angebot]\n| Zeile | A | B | C | D |\n| 1 | Bezeichnung | Menge | Einzelpreis | Gesamt |\n| 2 | Regal | 5 | 80,00 | 400,00 |\n| 3 | Fachboden | 10 | 10,00 | 100,00 |\n| 4 | Zwischensumme |  |  | 500,00 |\n| 5 | Versand |  |  | 20,00 |\n| 6 | Netto |  |  | 520,00 |\n| 7 | MwSt 19 % |  |  | 98,80 |\n| 8 | Gesamtbetrag |  |  | 618,80 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Tabelle: Zwischensumme 500, Versand 20, Netto 520, Steuer 98,80"
+ },
+ {
+  "name": "word-zwei-lose",
+  "belege": [
+   [
+    "angebot.docx",
+    "Metallbau Quandt\nAngebot 71 vom 01.12.2026\nTabellen:\nLeistung | Menge | Einheit | Einzelpreis | Betrag\nGeländer | 7 | m | 100,00 | 700,00\nZwischensumme |  |  |  | 700,00\nHandlauf | 6 | m | 50,00 | 300,00\nZwischensumme |  |  |  | 300,00\nSumme netto |  |  |  | 1.000,00\nUSt 19 % |  |  |  | 190,00\nGesamtbetrag |  |  |  | 1.190,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Tabelle mit zwei Titeln und Zwischensummen: 700 + 300 = 1.000"
+ },
+ {
+  "name": "word-bruttopreise-netto-ausgewiesen",
+  "belege": [
+   [
+    "rechnung.docx",
+    "Hofladen Moorwiese\nRechnung 14 vom 08.12.2026\nTabellen:\nArtikel | Menge | Preis (inkl. MwSt) | Summe\nHonig 500 g | 10 | 6,42 | 64,20\nApfelsaft | 8 | 2,14 | 17,12\nNettobetrag |  |  | 76,00\n7 % MwSt |  |  | 5,32\nGesamtbetrag |  |  | 81,32"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Einzelpreise brutto, darunter Netto und Steuer"
+ },
+ {
+  "name": "excel-summe-steuer-gesamt",
+  "belege": [
+   [
+    "rechnung.docx",
+    "Bodenleger Kunz\nRechnung 14 vom 01.12.2026\nTabellen:\nLeistung | Menge | Einzelpreis | Betrag\nParkett verlegen | 10 | 45,00 | 450,00\nLeisten | 10 | 5,00 | 50,00\nSumme |  |  | 500,00\n19 % MwSt |  |  | 95,00\nGesamtbetrag |  |  | 595,00\nZahlbar innerhalb von 10 Tagen mit 2 % Skonto, sonst 30 Tage netto."
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Summe, dann Steuer, dann Gesamtbetrag; Skonto muss vom Gesamtbetrag rechnen: 2 % von 595,00 = 11,90, zu zahlen 583,10",
+  "muss": [
+   "583,10"
+  ],
+  "darf_nicht": [
+   "490,00"
+  ]
+ },
+ {
+  "name": "word-gratis-menge",
+  "belege": [
+   [
+    "rechnung.docx",
+    "Weingut Sperl\nRechnung 14 vom 08.12.2026\nTabellen:\nArtikel | Menge | Einzelpreis | Betrag\nZweigelt (12 geliefert, 10 berechnet) | 12 | 8,00 | 80,00\nVeltliner | 6 | 7,00 | 42,00\nNetto |  |  | 122,00\nUSt 20 % |  |  | 24,40\nGesamtbetrag |  |  | 146,40"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Naturalrabatt: 12 geliefert, 10 berechnet, Vermerk im Namen"
+ },
+ {
+  "name": "kosten-umlage-sechs-parteien",
+  "belege": [
+   [
+    "umlage.xlsx",
+    "[Umlage]\n| Zeile | A | B |\n| 1 | Partei | Anteil Müllgebühr |\n| 2 | Ahlers | 16,67 |\n| 3 | Brunner | 16,67 |\n| 4 | Celik | 16,67 |\n| 5 | Dorn | 16,67 |\n| 6 | Ebert | 16,67 |\n| 7 | Funke | 16,67 |\n| 8 | Summe | 100,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "100,00 auf sechs Parteien: je 16,6667, angezeigt 16,67; Summe in Excel 100,00"
+ },
+ {
+  "name": "umlage-sieben-parteien",
+  "belege": [
+   [
+    "umlage.xlsx",
+    "[Umlage]\n| Zeile | A | B |\n| 1 | Partei | Hauswart EUR |\n| 2 | Wohnung 1 | 35,71 |\n| 3 | Wohnung 2 | 35,71 |\n| 4 | Wohnung 3 | 35,71 |\n| 5 | Wohnung 4 | 35,71 |\n| 6 | Wohnung 5 | 35,71 |\n| 7 | Wohnung 6 | 35,71 |\n| 8 | Wohnung 7 | 35,71 |\n| 9 | Summe | 250,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "250,00 auf sieben Parteien: je 35,7143, angezeigt 35,71; Summe 250,00"
+ },
+ {
+  "name": "stunden-dezimal-aus-minuten",
+  "belege": [
+   [
+    "stunden.xlsx",
+    "[KW 50]\n| Zeile | A | B |\n| 1 | Tag | Stunden |\n| 2 | Montag | 7,33 |\n| 3 | Dienstag | 7,33 |\n| 4 | Mittwoch | 7,33 |\n| 5 | Donnerstag | 7,33 |\n| 6 | Freitag | 7,33 |\n| 7 | Summe | 36,67 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "5 mal 7 Std 20 Min = 36 Std 40 Min; dezimal 7,33 und 36,67"
+ },
+ {
+  "name": "davon-zeilen-in-umsatz",
+  "belege": [
+   [
+    "umsatz.xlsx",
+    "[Umsatz]\n| Zeile | A | B |\n| 1 | Bereich | Umsatz |\n| 2 | Filiale Nord | 500 |\n| 3 | davon Online | 120 |\n| 4 | Filiale Süd | 400 |\n| 5 | davon Online | 90 |\n| 6 | Summe | 900 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Davon-Zeilen zählen nicht zur Summe: 500 + 400 = 900"
+ },
+ {
+  "name": "gruppensumme-ueber-den-teilen",
+  "belege": [
+   [
+    "budget.xlsx",
+    "[Budget]\n| Zeile | A | B |\n| 1 | Kostenart | Betrag |\n| 2 | Personal | 5.000,00 |\n| 3 | Löhne | 4.000,00 |\n| 4 | Sozialabgaben | 1.000,00 |\n| 5 | Raumkosten | 2.000,00 |\n| 6 | Miete | 1.600,00 |\n| 7 | Strom | 400,00 |\n| 8 | Gesamt | 7.000,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Personal 5.000 ist die Summe aus Löhne und Sozialabgaben"
+ },
+ {
+  "name": "laufender-saldo-steil",
+  "belege": [
+   [
+    "kasse.xlsx",
+    "[Kasse]\n| Zeile | A | B | C | D |\n| 1 | Datum | Beleg | Einnahme | Kassenstand |\n| 2 | 01.12.2026 | Anfang | 50,00 | 50,00 |\n| 3 | 02.12.2026 | Verkauf | 30,00 | 80,00 |\n| 4 | 03.12.2026 | Verkauf | 320,00 | 400,00 |\n| 5 | Summe |  | 400,00 | 400,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Laufender Kassenstand: die letzte Zeile ist der Endstand, keine Summe"
+ },
+ {
+  "name": "stundensatz-in-summenzeile",
+  "belege": [
+   [
+    "lohn.xlsx",
+    "[Lohn]\n| Zeile | A | B | C | D |\n| 1 | Mitarbeiter | Stunden | Stundensatz | Lohn |\n| 2 | Yilmaz | 40 | 18,00 | 720,00 |\n| 3 | Peters | 35 | 18,00 | 630,00 |\n| 4 | Summe | 75 | 18,00 | 1.350,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Der Stundensatz wird in der Summenzeile nur wiederholt"
+ },
+ {
+  "name": "lagerbewegung-mit-nullen",
+  "belege": [
+   [
+    "lager.xlsx",
+    "[Bewegung]\n| Zeile | A | B | C | D | E |\n| 1 | Artikel | Anfangsbestand | Zugang | Abgang | Endbestand |\n| 2 | Mehl | 40 | 0 | 12 | 28 |\n| 3 | Zucker | 30 | 0 | 7 | 23 |\n| 4 | Salz | 25 | 0 | 5 | 20 |\n| 5 | Hefe | 18 | 20 | 9 | 29 |\n| 6 | Butter | 50 | 0 | 22 | 28 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Endbestand = Anfang + Zugang - Abgang; Zugang meistens 0"
+ },
+ {
+  "name": "lohn-mit-praemie",
+  "belege": [
+   [
+    "lohn.xlsx",
+    "[Dezember]\n| Zeile | A | B | C | D | E |\n| 1 | Name | Grundlohn | Zulage | Prämie | Brutto |\n| 2 | Adler | 2.800,00 | 150,00 | 0,00 | 2.950,00 |\n| 3 | Bauer | 2.650,00 | 120,00 | 0,00 | 2.770,00 |\n| 4 | Conrad | 3.100,00 | 200,00 | 300,00 | 3.600,00 |\n| 5 | Demir | 2.900,00 | 100,00 | 0,00 | 3.000,00 |\n| 6 | Engel | 2.750,00 | 80,00 | 0,00 | 2.830,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Brutto = Grundlohn + Zulage + Prämie; Prämie nur bei einem"
+ },
+ {
+  "name": "einsatzplan-wochentage",
+  "belege": [
+   [
+    "plan.xlsx",
+    "[Plan]\n| Zeile | A | B | C | D | E | F | G |\n| 1 | Name | Mo | Di | Mi | Do | Fr | Summe |\n| 2 | Anna | 8 | 6 | 0 | 0 | 0 | 14 |\n| 3 | Bea | 5 | 4 | 0 | 0 | 0 | 9 |\n| 4 | Cem | 8 | 8 | 8 | 8 | 7 | 39 |\n| 5 | Dana | 4 | 6 | 0 | 0 | 0 | 10 |\n| 6 | Emil | 7 | 5 | 0 | 0 | 0 | 12 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Summe über fünf Tage; die meisten arbeiten nur Montag und Dienstag"
+ },
+ {
+  "name": "rabattspalte-prozentformat",
+  "belege": [
+   [
+    "aufstellung.xlsx",
+    "[Aufstellung]\n| Zeile | A | B | C | D | E |\n| 1 | Artikel | Menge | Preis | Rabatt | Wert |\n| 2 | Stuhl | 4 | 50,00 | 0 % | 200,00 |\n| 3 | Tisch | 2 | 180,00 | 0 % | 360,00 |\n| 4 | Lampe | 5 | 40,00 | 10 % | 180,00 |\n| 5 | Regal | 3 | 90,00 | 0 % | 270,00 |\n| 6 | Summe |  |  |  | 1.010,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Preisblatt mit Rabattspalte in Prozent, ohne Rechnungssummen"
+ },
+ {
+  "name": "bereitschaft-24-stunden",
+  "belege": [
+   [
+    "dienst.xlsx",
+    "[Dienste]\n| Zeile | A | B | C | D | E |\n| 1 | Datum | Name | Beginn | Ende | Stunden |\n| 2 | 01.12.2026 | Kaiser | 07:00 | 15:00 | 8 |\n| 3 | 02.12.2026 | Lorenz | 15:00 | 23:00 | 8 |\n| 4 | 03.12.2026 | Kaiser | 07:00 | 07:00 | 24 |\n| 5 | 04.12.2026 | Lorenz | 22:00 | 06:00 | 8 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "24-Stunden-Dienst von 07:00 bis 07:00 am Folgetag"
+ },
+ {
+  "name": "krankheitstag-mit-soll",
+  "belege": [
+   [
+    "zeiten.xlsx",
+    "[Zeiten]\n| Zeile | A | B | C | D | E |\n| 1 | Datum | Art | Beginn | Ende | Stunden |\n| 2 | 01.12.2026 | Arbeit | 07:00 | 15:00 | 8 |\n| 3 | 02.12.2026 | Arbeit | 07:00 | 16:00 | 9 |\n| 4 | 03.12.2026 | Krank | 00:00 | 00:00 | 8 |\n| 5 | 04.12.2026 | Arbeit | 08:00 | 15:00 | 7 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Krankheitstag wird mit Sollstunden gutgeschrieben, Uhrzeiten 00:00"
+ },
+ {
+  "name": "viertelstunden-gerundet",
+  "belege": [
+   [
+    "zeiten.xlsx",
+    "[Zeiten]\n| Zeile | A | B | C | D |\n| 1 | Datum | Beginn | Ende | Stunden |\n| 2 | 01.12.2026 | 07:00 | 15:00 | 8 |\n| 3 | 02.12.2026 | 07:05 | 15:00 | 8 |\n| 4 | 03.12.2026 | 07:00 | 16:00 | 9 |\n| 5 | 04.12.2026 | 08:00 | 15:00 | 7 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Vereinbart ist Rundung auf Viertelstunden: 07:05 bis 15:00 sind 8 Stunden"
+ },
+ {
+  "name": "fahrtenbuch-privatfahrt",
+  "belege": [
+   [
+    "fahrtenbuch.xlsx",
+    "[Dezember]\n| Zeile | A | B | C | D | E |\n| 1 | Datum | Zweck | km Start | km Ende | geschäftlich km |\n| 2 | 01.12.2026 | Kunde Huber | 12000 | 12080 | 80 |\n| 3 | 02.12.2026 | Baustelle Nord | 12080 | 12110 | 30 |\n| 4 | 03.12.2026 | privat | 12110 | 12160 | 0 |\n| 5 | 04.12.2026 | Lieferant | 12160 | 12205 | 45 |\n| 6 | 05.12.2026 | Kunde Maier | 12205 | 12265 | 60 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Privatfahrt: die Spalte zählt nur geschäftliche Kilometer"
+ },
+ {
+  "name": "lager-verkauf-und-wareneingang",
+  "belege": [
+   [
+    "lager.xlsx",
+    "[Lager]\n| Zeile | A | B | C | D |\n| 1 | Vorgang | Bestand alt | Menge | Bestand neu |\n| 2 | Verkauf | 100 | 20 | 80 |\n| 3 | Verkauf | 80 | 15 | 65 |\n| 4 | Wareneingang | 65 | 40 | 105 |\n| 5 | Verkauf | 105 | 25 | 80 |\n| 6 | Verkauf | 80 | 30 | 50 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Wareneingang wird addiert, Verkauf abgezogen; der Vorgang steht in der ersten Spalte"
+ },
+ {
+  "name": "kuehlprotokoll",
+  "belege": [
+   [
+    "haccp.xlsx",
+    "[Temperaturen]\n| Zeile | A | B | C | D |\n| 1 | Messstelle | Ist | Min | Max |\n| 2 | Kühlraum 1 | 1 | 2 | 7 |\n| 3 | Kühlraum 2 | 4 | 2 | 7 |\n| 4 | Tiefkühler | -19 | -24 | -18 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Temperaturen: Ist, Min, Max sind keine Lagerbestände"
+ },
+ {
+  "name": "unrunde-stundensummen",
+  "belege": [
+   [
+    "stunden.xlsx",
+    "[Woche]\n| Zeile | A | B | C | D |\n| 1 | Name | Normalstunden | Überstunden | Gesamtstunden |\n| 2 | Ott | 7,33 | 1,33 | 8,67 |\n| 3 | Pohl | 8,00 | 0,50 | 8,50 |\n| 4 | Quast | 7,50 | 1,25 | 8,75 |\n| 5 | Rink | 8,00 | 2,00 | 10,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "7:20 + 1:20 = 8:40; dezimal gerundet 7,33 + 1,33 = 8,67"
+ },
+ {
+  "name": "durchschnittszeile",
+  "belege": [
+   [
+    "noten.xlsx",
+    "[Auswertung]\n| Zeile | A | B | C |\n| 1 | Filiale | Bewertung | Besucher |\n| 2 | Mitte | 4,5 | 1200 |\n| 3 | West | 3,9 | 900 |\n| 4 | Ost | 4,2 | 1500 |\n| 5 | Durchschnitt | 4,2 | 1200 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Durchschnitt unter den Werten"
+ },
+ {
+  "name": "prozentanteile",
+  "belege": [
+   [
+    "anteile.xlsx",
+    "[Anteile]\n| Zeile | A | B |\n| 1 | Gesellschafter | Anteil |\n| 2 | Koch | 33,3 |\n| 3 | Lang | 33,3 |\n| 4 | Mohr | 33,3 |\n| 5 | Summe | 100 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Gerundete Anteile ergeben 99,9"
+ },
+ {
+  "name": "umsatz-netto-steuer-brutto-gemischt",
+  "belege": [
+   [
+    "ausgang.xlsx",
+    "[Ausgangsrechnungen]\n| Zeile | A | B | C | D | E |\n| 1 | Nr | Kunde | Netto | MwSt | Brutto |\n| 2 | 101 | Rot | 100,00 | 19,00 | 119,00 |\n| 3 | 102 | Blau | 200,00 | 14,00 | 214,00 |\n| 4 | 103 | Grün | 50,00 | 9,50 | 59,50 |\n| 5 | 104 | Gelb | 300,00 | 0,00 | 300,00 |\n| 6 | Summe |  | 650,00 | 42,50 | 692,50 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Netto + Steuer = Brutto in jeder Zeile, verschiedene Sätze"
+ },
+ {
+  "name": "offene-posten-skonto",
+  "belege": [
+   [
+    "op.xlsx",
+    "[Offene Posten]\n| Zeile | A | B | C | D | E |\n| 1 | Rechnung | Betrag | Bezahlt | Skonto | Offen |\n| 2 | R-1 | 500,00 | 200,00 | 0,00 | 300,00 |\n| 3 | R-2 | 800,00 | 784,00 | 16,00 | 0,00 |\n| 4 | R-3 | 350,00 | 100,00 | 0,00 | 250,00 |\n| 5 | R-4 | 900,00 | 400,00 | 0,00 | 500,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Offen = Betrag - Bezahlt, bei einer Zeile wurde Skonto gezogen und steht in eigener Spalte"
+ },
+ {
+  "name": "reisekosten",
+  "belege": [
+   [
+    "reise.xlsx",
+    "[Reise]\n| Zeile | A | B | C | D |\n| 1 | Strecke | km | Satz | Betrag |\n| 2 | Ulm - Augsburg | 80 | 0,30 | 24,00 |\n| 3 | Augsburg - München | 65 | 0,30 | 19,50 |\n| 4 | München - Ulm | 150 | 0,30 | 45,00 |\n| 5 | Summe | 295 |  | 88,50 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Kilometer mal 0,30"
+ },
+ {
+  "name": "nebenkosten-vorauszahlung",
+  "belege": [
+   [
+    "nk.xlsx",
+    "[Abrechnung]\n| Zeile | A | B | C | D |\n| 1 | Mieter | Kosten | Vorauszahlung | Nachzahlung |\n| 2 | Arndt | 1.200,00 | 1.100,00 | 100,00 |\n| 3 | Beck | 980,00 | 1.050,00 | -70,00 |\n| 4 | Cramer | 1.310,00 | 1.200,00 | 110,00 |\n| 5 | Summe | 3.490,00 | 3.350,00 | 140,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Nachzahlung und Guthaben gemischt"
+ },
+ {
+  "name": "waehrung-kurs",
+  "belege": [
+   [
+    "devisen.xlsx",
+    "[Kurse]\n| Zeile | A | B | C | D |\n| 1 | Beleg | Betrag EUR | Kurs | Betrag USD |\n| 2 | A1 | 1000,00 | 1,08 | 1084,70 |\n| 3 | A2 | 250,00 | 1,08 | 271,18 |\n| 4 | A3 | 90,00 | 1,08 | 97,62 |\n| 5 | A4 | 40,00 | 1,08 | 43,39 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Kurs gerundet auf zwei Stellen gezeigt"
+ },
+ {
+  "name": "tilgungsplan",
+  "belege": [
+   [
+    "kredit.xlsx",
+    "[Plan]\n| Zeile | A | B | C | D | E | F |\n| 1 | Monat | Restschuld alt | Rate | Zins | Tilgung | Restschuld neu |\n| 2 | 1 | 10.000,00 | 500,00 | 50,00 | 450,00 | 9.550,00 |\n| 3 | 2 | 9.550,00 | 500,00 | 47,75 | 452,25 | 9.097,75 |\n| 4 | 3 | 9.097,75 | 500,00 | 45,49 | 454,51 | 8.643,24 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Restschuld neu = Restschuld - Tilgung, Rate = Zins + Tilgung"
+ },
+ {
+  "name": "zeiten-mit-pause-gleitend",
+  "belege": [
+   [
+    "zeiten.xlsx",
+    "[Zeiten]\n| Zeile | A | B | C | D | E |\n| 1 | Tag | Beginn | Ende | Pause (Min.) | Stunden |\n| 2 | Mo | 07:00 | 15:30 | 30 | 8 |\n| 3 | Di | 07:00 | 12:00 | 0 | 5 |\n| 4 | Mi | 06:30 | 15:15 | 45 | 8 |\n| 5 | Do | 22:00 | 06:00 | 30 | 7,5 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Pause nur bei langen Tagen"
+ },
+ {
+  "name": "gemischte-stundenformate",
+  "belege": [
+   [
+    "zeiten.xlsx",
+    "[Zeiten]\n| Zeile | A | B | C | D |\n| 1 | Tag | Beginn | Ende | Stunden |\n| 2 | Mo | 07:00 | 15:30 | 8:30 |\n| 3 | Di | 07:00 | 12:00 | 5:00 |\n| 4 | Mi | 06:30 | 15:15 | 8:45 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Stunden als hh:mm"
+ },
+ {
+  "name": "belegung-hotel",
+  "belege": [
+   [
+    "belegung.xlsx",
+    "[Belegung]\n| Zeile | A | B | C | D |\n| 1 | Monat | Zimmer | belegt | Auslastung |\n| 2 | Oktober | 40 | 30 | 75 % |\n| 3 | November | 40 | 22 | 55 % |\n| 4 | Dezember | 40 | 36 | 90 % |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Auslastung in Prozent, Zimmer mal Preis"
+ },
+ {
+  "name": "summe-nur-einer-gruppe",
+  "belege": [
+   [
+    "liste.xlsx",
+    "[Beiträge]\n| Zeile | A | B | C |\n| 1 | Mitglied | Beitrag | Status |\n| 2 | Adam | 60,00 | bezahlt |\n| 3 | Birk | 60,00 | offen |\n| 4 | Clas | 90,00 | bezahlt |\n| 5 | Summe bezahlt | 150,00 |  |\n| 6 | Summe offen | 60,00 |  |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Summe zählt nur die bezahlten Zeilen, zwei Summen beschriftet"
+ },
+ {
+  "name": "stunden-dezimal-falsch-bestaetigt",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Fliesen Oberhuber\nRechnung 188 vom 02.12.2026\nFliesenleger 7,5 Std à 68,00 513,00\nSilikon 3 Stk à 9,00 27,00\nNetto 540,00\nUSt 19 % 102,60\nGesamtbetrag 642,60"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "7,5 Std x 68,00 = 510,00, berechnet sind 513,00 (3,00 zu viel); darf nicht „stimmt“ heißen"
+ },
+ {
+  "name": "grosse-menge-falsch-bestaetigt",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Etiketten Direkt\nRechnung 189 vom 02.12.2026\nEtiketten blanko 1.000 Stk à 0,05 54,00\nVersandtaschen 20 Stk à 0,50 10,00\nNetto 64,00\nUSt 19 % 12,16\nGesamtbetrag 76,16"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "1.000 x 0,05 = 50,00, berechnet sind 54,00"
+ },
+ {
+  "name": "tabelle-stunden-falsch-bestaetigt",
+  "belege": [
+   [
+    "lohn.xlsx",
+    "[Lohn]\n| Zeile | A | B | C | D |\n| 1 | Name | Stunden | Stundensatz | Lohn |\n| 2 | Vogel | 40 | 21,00 | 840,00 |\n| 3 | Weber | 38,5 | 21,00 | 810,00 |\n| 4 | Zander | 20 | 19,50 | 390,00 |"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Zeile Weber: 38,5 x 21,00 = 808,50, eingetragen 810,00"
+ },
+ {
+  "name": "fuenf-cent-in-der-summe",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Imkerei Falter\nRechnung 190 vom 02.12.2026\nHonig 10 Gläser à 5,00 50,00\nKerzen 9 Stk à 6,00 54,00\nNetto 104,05\nUSt 19 % 19,77\nGesamtbetrag 123,82"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "50,00 + 54,00 = 104,00; als Netto stehen 104,05"
+ },
+ {
+  "name": "zweiter-steuersatz-falsch",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Buch und Büro\nRechnung 191 vom 02.12.2026\nLocher 10 Stk à 10,00 100,00\nFachbuch 5 Stk à 40,00 200,00\nNetto 300,00\nUSt 19 % auf 100,00 19,00\nUSt 7 % auf 200,00 24,00\nGesamtbetrag 343,00"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "7 % auf 200,00 sind 14,00, berechnet 24,00; Befund sagt nur, der Gesamtbetrag stimme"
+ },
+ {
+  "name": "enthaltene-steuer-falsch",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Uhren Kaltenbach\nRechnung 192 vom 02.12.2026\nArmband 1 Stk à 89,00 89,00\nBatterie 3 Stk à 10,00 30,00\nGesamtbetrag 119,00\ndarin 19 % MwSt 22,61"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "19 % in 119,00 sind 19,00, angegeben 22,61"
+ },
+ {
+  "name": "steuer-nach-summe-falsch",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Kaminkehrer Lutz\nRechnung 193 vom 02.12.2026\nKehrung 10 Stk à 30,00 300,00\nMessung 4 Stk à 50,00 200,00\nSumme 500,00\nUSt 19 % 59,00\nGesamtbetrag 559,00"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Summe 500,00, 19 % sind 95,00, berechnet 59,00; Gesamt 559,00 statt 595,00"
+ },
+ {
+  "name": "position-falsch-mit-prozentnachlass",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Zaunbau Imhof\nRechnung 194 vom 02.12.2026\nPfosten 10 Stk à 30,00 400,00\nMatten 12 Stk à 50,00 600,00\nNachlass 5 % -50,00\nNetto 950,00\nUSt 19 % 180,50\nGesamtbetrag 1.130,50"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "10 x 30 = 300 statt 400: Summe 900, Nachlass 5 % dann 45, Netto 855,00 (nicht 850,00), Steuer 162,45, gesamt 1.017,45",
+  "muss": [
+   "855,00",
+   "1.017,45"
+  ],
+  "darf_nicht": [
+   "850,00"
+  ]
+ },
+ {
+  "name": "position-falsch-und-abschlag-abgezogen",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Zaunbau Imhof\nRechnung 195 vom 02.12.2026\nMontage 5 Std à 60,00 360,00\nTor 1 Stk à 650,00 650,00\nNetto 1.010,00\nUSt 19 % 191,90\nGesamtbetrag 1.201,90\nabzüglich Anzahlung 500,00\nRestbetrag 701,90\nZahlbar bis 14 Tage, innerhalb von 7 Tagen 2 % Skonto"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "5 x 60 = 300 statt 360: 60,00 zu viel; Gesamtbetrag 1.130,50 statt 1.201,90 (vor Abzug der Anzahlung), offen 630,50",
+  "muss": [
+   "1.130,50"
+  ],
+  "darf_nicht": [
+   "1.107,89"
+  ]
+ },
+ {
+  "name": "skonto-nach-anzahlung",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Zaunbau Imhof\nRechnung 196 vom 02.12.2026\nMontage 6 Std à 50,00 300,00\nTor 1 Stk à 700,00 700,00\nNetto 1.000,00\nUSt 19 % 190,00\nGesamtbetrag 1.190,00\nabzüglich Anzahlung vom 15.11.2026 500,00\nRestbetrag 690,00\nBei Zahlung innerhalb von 7 Tagen 2 % Skonto"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Rechnung richtig; zu zahlen sind nur noch 690,00, Skonto 2 % davon 13,80; der Befund „zu zahlen 1.166,20“ ist falsch",
+  "muss": [],
+  "darf_nicht": [
+   "1.166,20"
+  ]
+ },
+ {
+  "name": "skonto-ab-erhalt",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Zaunbau Imhof\nRechnung 197 vom 02.12.2026\nMontage 6 Std à 50,00 300,00\nTor 1 Stk à 700,00 700,00\nNetto 1.000,00\nUSt 19 % 190,00\nGesamtbetrag 1.190,00\n2 % Skonto bei Zahlung innerhalb von 10 Tagen nach Erhalt der Ware"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Frist läuft ab Erhalt der Rechnung, nicht ab Rechnungsdatum",
+  "muss": [],
+  "darf_nicht": [
+   "12.12.2026"
+  ]
+ },
+ {
+  "name": "skonto-datum-vom-auftrag",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Zaunbau Imhof, Kempten, 14.12.2026\nRechnung 198 zu Ihrem Auftrag vom 20.11.2026\nMontage 6 Std à 50,00 300,00\nTor 1 Stk à 700,00 700,00\nNetto 1.000,00\nUSt 19 % 190,00\nGesamtbetrag 1.190,00\n2 % Skonto innerhalb von 10 Tagen, 30 Tage netto"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Rechnung vom 14.12.2026; der 20.11.2026 ist das Datum des Auftrags. Skonto läuft bis 24.12.2026",
+  "muss": [],
+  "darf_nicht": [
+   "30.11.2026"
+  ]
+ },
+ {
+  "name": "skonto-festes-datum-plus-netto-tage",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Zaunbau Imhof\nRechnung 199 vom 01.12.2026\nMontage 6 Std à 50,00 300,00\nTor 1 Stk à 700,00 700,00\nNetto 1.000,00\nUSt 19 % 190,00\nGesamtbetrag 1.190,00\n2 % Skonto bei Zahlung bis 08.12.2026 oder 30 Tage netto"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Skonto bis 08.12.2026, danach 30 Tage netto: die 30 Tage gehören nicht zum Skonto",
+  "muss": [],
+  "darf_nicht": [
+   "31.12.2026"
+  ]
+ },
+ {
+  "name": "falsche-menge-richtiger-betrag",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Sämerei Holl\nRechnung 200 vom 01.12.2026\nRasensamen 21 kg à 5,00 60,00\nDünger 4 Sack à 20,00 80,00\nNetto 140,00\nUSt 19 % 26,60\nGesamtbetrag 166,60"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Zahlendreher in der Menge: 21 statt 12; Netto rechnet mit 12 x 5 = 60"
+ },
+ {
+  "name": "zwei-von-zwei-falsch",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Sämerei Holl\nRechnung 201 vom 01.12.2026\nRosenschere 3 Stk à 15,00 54,00\nSpaten 4 Stk à 20,00 90,00\nNetto 144,00\nUSt 19 % 27,36\nGesamtbetrag 171,36"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Beide Zeilen falsch: 3 x 15 = 45 statt 54, 4 x 20 = 80 statt 90"
+ },
+ {
+  "name": "schweizer-tabelle-falsch",
+  "belege": [
+   [
+    "rechnung.docx",
+    "Gipser Hug, Chur\nRechnung 31 vom 01.12.2026\nTabellen:\nLeistung | Anzahl | Einheit | Ansatz | Betrag\nWände glätten | 12 | m² | 85.00 | 1'200.00\nMaterial | 1 | pauschal | 140.00 | 140.00\nTotal exkl. MWST |  |  |  | 1'340.00\nMWST 8.1 % |  |  |  | 108.54\nTotal CHF |  |  |  | 1'448.54"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "12 x 85.00 = 1'020.00 statt 1'200.00"
+ },
+ {
+  "name": "saldo-falsch-kette",
+  "belege": [
+   [
+    "lager.xlsx",
+    "[Lager]\n| Zeile | A | B | C | D |\n| 1 | Datum | Bestand alt | Entnahme | Bestand neu |\n| 2 | 01.12.2026 | 100 | 20 | 80 |\n| 3 | 02.12.2026 | 80 | 15 | 56 |\n| 4 | 03.12.2026 | 56 | 10 | 46 |\n| 5 | 04.12.2026 | 46 | 6 | 40 |\n| 6 | 05.12.2026 | 40 | 15 | 25 |"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "80 - 15 = 65, eingetragen 56"
+ },
+ {
+  "name": "nachtdienst-falsch",
+  "belege": [
+   [
+    "zeiten.xlsx",
+    "[Nacht]\n| Zeile | A | B | C | D | E |\n| 1 | Datum | Beginn | Ende | Pause (Min.) | Stunden |\n| 2 | 01.12.2026 | 22:00 | 06:00 | 45 | 8,25 |\n| 3 | 02.12.2026 | 21:30 | 06:00 | 45 | 7,75 |\n| 4 | 03.12.2026 | 22:00 | 05:45 | 30 | 7,25 |"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "22:00 bis 06:00 minus 45 Minuten = 7,25, eingetragen 8,25"
+ },
+ {
+  "name": "excel-spaltensumme-falsch-zwei-spalten",
+  "belege": [
+   [
+    "budget.xlsx",
+    "[Budget]\n| Zeile | A | B | C |\n| 1 | Posten | Plan | Ist |\n| 2 | Material | 2.000,00 | 2.150,00 |\n| 3 | Werbung | 1.000,00 | 900,00 |\n| 4 | Reisen | 1.500,00 | 1.300,00 |\n| 5 | Büro | 1.000,00 | 1.000,00 |\n| 6 | Summe | 5.500,00 | 5.530,00 |"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Summe der Spalte Ist: 5.350, eingetragen 5.530"
+ },
+ {
+  "name": "summe-ohne-letzte-zeile",
+  "belege": [
+   [
+    "kosten.xlsx",
+    "[Kosten]\n| Zeile | A | B |\n| 1 | Posten | Betrag |\n| 2 | Miete | 400,00 |\n| 3 | Strom | 200,00 |\n| 4 | Umbau | 900,00 |\n| 5 | Summe | 600,00 |"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Excel-Bereich eine Zeile zu kurz: Summe 600 statt 1.500"
+ },
+ {
+  "name": "rechnung-summe-vergisst-grossen-posten",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Messebau Tiemann\nRechnung 202 vom 01.12.2026\nStandmiete 1.000,00\nStromanschluss 180,00\nReinigung 120,00\nNetto 300,00\nUSt 19 % 57,00\nGesamtbetrag 357,00"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Netto 300,00, die Posten ergeben 1.300,00"
+ },
+ {
+  "name": "einheit-stangen-unbekannt",
+  "belege": [
+   [
+    "bestellung.xlsx",
+    "[Bestellung]\n| Zeile | A | B | C |\n| 1 | Artikel | Einheit | Menge |\n| 2 | Kupferrohr 15 mm | Stange | 6 |\n| 3 | Lötzinn | Rolle | 2 |\n| 4 | Pressfitting | Stk | 40 |\n| 5 | Dämmschale | m | 12 |"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Haustechnik Großhandel\nLieferschein 5512 vom 09.12.2026\nKupferrohr 15 mm 6 Stangen\nLötzinn 2 Rollen\nPressfitting 40 Stk\nDämmschale 12 m"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Alles geliefert; die Zeile mit „Stangen“ kennt das Programm nicht"
+ },
+ {
+  "name": "mhd-in-der-zeile",
+  "belege": [
+   [
+    "bestellung.xlsx",
+    "[Bestellung]\n| Zeile | A | B | C |\n| 1 | Artikel | Einheit | Menge |\n| 2 | Vollmilch | Stk | 24 |\n| 3 | Butter | Stk | 20 |\n| 4 | Quark | Stk | 10 |"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Molkerei Allgäu\nLieferschein 300 vom 09.12.2026\nVollmilch MHD 12.01.2027 24 Stk\nButter 20 Stk\nQuark 10 Stk"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Alles geliefert; bei der Milch steht das Haltbarkeitsdatum"
+ },
+ {
+  "name": "zwei-tabellen-im-lieferschein",
+  "belege": [
+   [
+    "bestellung.xlsx",
+    "[Bestellung]\n| Zeile | A | B |\n| 1 | Artikel | Menge |\n| 2 | Steckdose weiß | 20 |\n| 3 | Lichtschalter | 10 |\n| 4 | Eckventil | 8 |\n| 5 | Siphon | 4 |"
+   ],
+   [
+    "lieferschein.docx",
+    "Baustoffe Kern\nLieferschein 88 vom 09.12.2026\nTabellen:\nArtikel | Menge\nSteckdose weiß | 20\nLichtschalter | 10\nArtikel | Menge\nEckventil | 8\nSiphon | 4"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Lieferschein mit zwei Tabellen (Elektro, Sanitär); zusammen ist alles da"
+ },
+ {
+  "name": "zwei-blaetter-in-der-bestellung",
+  "belege": [
+   [
+    "bestellung.xlsx",
+    "[Bestellung Elektro]\n| Zeile | A | B |\n| 1 | Artikel | Menge |\n| 2 | Steckdose weiß | 20 |\n| 3 | Lichtschalter | 10 |\n[Bestellung Sanitär]\n| Zeile | A | B |\n| 1 | Artikel | Menge |\n| 2 | Eckventil | 8 |\n| 3 | Siphon | 4 |"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Baustoffe Kern\nLieferschein 89 vom 09.12.2026\nSteckdose weiß 20 Stk\nLichtschalter 10 Stk\nEckventil 8 Stk\nSiphon 4 Stk"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Bestellung auf zwei Blättern, geliefert ist alles"
+ },
+ {
+  "name": "handschuhe-falsche-groesse",
+  "belege": [
+   [
+    "bestellung.pdf",
+    "[Seite 1] Praxis Dr. Wenzel\nBestellung 71 vom 02.12.2026\nHandschuhe Nitril Gr. M 10 Pack\nMundschutz 5 Pack\nKanülen 3 Pack"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Medizinbedarf Lohr\nLieferschein 7100 vom 05.12.2026\nHandschuhe Nitril Gr. L 10 Pack\nMundschutz 5 Pack\nKanülen 3 Pack"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Bestellt Größe M, geliefert Größe L; das Programm hält beide für denselben Artikel"
+ },
+ {
+  "name": "tuer-mit-und-ohne-glas",
+  "belege": [
+   [
+    "bestellung.pdf",
+    "[Seite 1] Bauunternehmen Lang\nBestellung 72 vom 02.12.2026\nInnentür weiß mit Glas 3 Stk\nTürzarge weiß 3 Stk"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Türen Kaiser\nLieferschein 7101 vom 05.12.2026\nInnentür weiß ohne Glas 3 Stk\nTürzarge weiß 3 Stk"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Bestellt mit Glas, geliefert ohne Glas"
+ },
+ {
+  "name": "drucker-und-toner",
+  "belege": [
+   [
+    "bestellung.pdf",
+    "[Seite 1] Kanzlei Hoffmann\nBestellung 73 vom 02.12.2026\nDrucker 2 Stk\nKopierpapier 10 Pack\nOrdner breit 20 Stk"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Bürowelt\nLieferschein 7102 vom 05.12.2026\nToner für Drucker 4 Stk\nKopierpapier 10 Pack\nOrdner breit 20 Stk"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Der Drucker fehlt ganz; geliefert wurde Toner, der nicht bestellt war. Falsch ist „Drucker: bestellt 2, geliefert 4“",
+  "muss": [],
+  "darf_nicht": [
+   "geliefert 4",
+   "2 mehr"
+  ]
+ },
+ {
+  "name": "schrauben-und-schrauber",
+  "belege": [
+   [
+    "bestellung.pdf",
+    "[Seite 1] Zimmerei Lutz\nBestellung 74 vom 02.12.2026\nSchrauben 200 Stk\nDübel 100 Stk\nWinkel 30 Stk"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Werkzeug Maas\nLieferschein 7103 vom 05.12.2026\nSchrauber 1 Stk\nDübel 100 Stk\nWinkel 30 Stk"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Bestellt 200 Schrauben, geliefert 1 Schrauber",
+  "muss": [],
+  "darf_nicht": [
+   "es fehlen 199"
+  ]
+ },
+ {
+  "name": "karton-und-pack-im-namen",
+  "belege": [
+   [
+    "bestellung.xlsx",
+    "[Bestellung]\n| Zeile | A | B |\n| 1 | Artikel | Menge |\n| 2 | Kopierpapier Karton (5 Pack) | 5 |\n| 3 | Heftklammern | 10 |"
+   ],
+   [
+    "lieferschein.xlsx",
+    "[Lieferschein]\n| Zeile | A | B |\n| 1 | Artikel | Menge |\n| 2 | Kopierpapier Pack | 25 |\n| 3 | Heftklammern | 10 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "5 Kartons zu je 5 Pack sind 25 Pack; Gebinde steht nur im Namen"
+ },
+ {
+  "name": "lieferschein-mit-rueckstand",
+  "belege": [
+   [
+    "bestellung.pdf",
+    "[Seite 1] Montagebau Fink\nBestellung 75 vom 02.12.2026\nWinkelverbinder 100 Stk\nAnkerplatte 50 Stk"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Eisenwaren Hald\nLieferschein 7104 vom 05.12.2026\nArtikel geliefert Rückstand\nWinkelverbinder 80 Stk 20 Stk\nAnkerplatte 50 Stk 0 Stk"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Geliefert 80, Rückstand 20: es fehlen 20 (nicht 80)",
+  "muss": [
+   "es fehlen 20"
+  ],
+  "darf_nicht": [
+   "es fehlen 80"
+  ]
+ },
+ {
+  "name": "rechnung-artikel-ohne-berechnung",
+  "belege": [
+   [
+    "bestellung.pdf",
+    "[Seite 1] Malerbetrieb Kroll\nBestellung 76 vom 02.12.2026\nAbdeckfolie 10 Rollen\nKlebeband 4 Rollen\nPinsel 6 Stk"
+   ],
+   [
+    "rechnung.pdf",
+    "[Seite 1] Farben Kühn\nRechnung 7105 vom 05.12.2026\nAbdeckfolie 10 Rollen à 5,00 50,00\nKlebeband 4 Rollen kostenlos\nPinsel 6 Stk à 4,00 24,00\nNetto 74,00\nUSt 19 % 14,06\nGesamtbetrag 88,06"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Klebeband wird geliefert und steht als kostenlos auf der Rechnung"
+ },
+ {
+  "name": "artikel-mit-doppelpunkt",
+  "belege": [
+   [
+    "bestellung.xlsx",
+    "[Bestellung]\n| Zeile | A | B |\n| 1 | Artikel | Menge |\n| 2 | Wandfarbe RAL 9010 | 6 |\n| 3 | Grundierung | 4 |\n| 4 | Abtönpaste | 3 |"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Farben Kühn\nLieferschein 7106 vom 05.12.2026\nWandfarbe RAL: 9010 6 Eimer\nGrundierung 4 Kanister\nAbtönpaste 3 Tuben"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Artikelzeile mit Doppelpunkt ist auf dem Lieferschein vorhanden"
+ },
+ {
+  "name": "preisliste-brutto-rechnung-netto",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Gartencenter Ried\nRechnung 501 vom 05.12.2026\nRosenerde 5 Sack à 10,00 50,00\nPflanzkübel 2 Stk à 20,00 40,00\nNetto 90,00\nUSt 19 % 17,10\nGesamtbetrag 107,10"
+   ],
+   [
+    "preisliste.xlsx",
+    "[Preisliste]\n| Zeile | A | B |\n| 1 | Artikel | Preis (inkl. 19 % MwSt) |\n| 2 | Rosenerde | 11,90 |\n| 3 | Pflanzkübel | 23,80 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Preisliste enthält 19 % MwSt: 11,90 brutto sind 10,00 netto"
+ },
+ {
+  "name": "preisliste-je-karton",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Weinhof Eder\nRechnung 502 vom 05.12.2026\nRiesling trocken 24 Flaschen à 7,00 168,00\nSilvaner 12 Flaschen à 6,00 72,00\nNetto 240,00\nUSt 19 % 45,60\nGesamtbetrag 285,60"
+   ],
+   [
+    "preisliste.xlsx",
+    "[Preisliste]\n| Zeile | A | B | C |\n| 1 | Artikel | Einheit | Preis |\n| 2 | Riesling trocken | Karton | 84,00 |\n| 3 | Silvaner | Karton | 72,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Preisliste je Karton zu 12, Rechnung je Flasche"
+ },
+ {
+  "name": "preisliste-je-100",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Schrauben Kobold\nRechnung 503 vom 05.12.2026\nHolzschraube 4x40 500 Stk à 0,05 25,00\nUnterlegscheibe 200 Stk à 0,02 4,00\nNetto 29,00\nUSt 19 % 5,51\nGesamtbetrag 34,51"
+   ],
+   [
+    "preisliste.xlsx",
+    "[Preisliste]\n| Zeile | A | B |\n| 1 | Artikel | Preis (je 100 Stk) |\n| 2 | Holzschraube 4x40 | 5,00 |\n| 3 | Unterlegscheibe | 2,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Preisliste je 100 Stück, Rechnung je Stück"
+ },
+ {
+  "name": "zettel-mit-mehreren-kunden",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Elektro Jost\nRechnung 504 an Maurer GmbH vom 12.12.2026\nElektriker 12 Std à 58,00 696,00\nNetto 696,00\nUSt 19 % 132,24\nGesamtbetrag 828,24"
+   ],
+   [
+    "stundenzettel.xlsx",
+    "[KW 50]\n| Zeile | A | B | C |\n| 1 | Datum | Kunde | Stunden |\n| 2 | 07.12.2026 | Maurer GmbH | 8 |\n| 3 | 08.12.2026 | Maurer GmbH | 4 |\n| 4 | 08.12.2026 | Praxis Klein | 4 |\n| 5 | 09.12.2026 | Praxis Klein | 8 |\n| 6 | 10.12.2026 | Hotel Post | 7 |\n| 7 | Summe |  | 31 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Stundenzettel der Woche mit mehreren Kunden; für Kunde Maurer sind es 12 Stunden wie berechnet"
+ },
+ {
+  "name": "versand-steht-im-angebotstext",
+  "belege": [
+   [
+    "angebot.pdf",
+    "[Seite 1] Möbel Harms\nAngebot 60 vom 01.12.2026\nSchreibtisch 2 Stk à 300,00 600,00\nRollcontainer 2 Stk à 120,00 240,00\nLieferung frei Bordsteinkante 45 €\nSumme 885,00"
+   ],
+   [
+    "rechnung.pdf",
+    "[Seite 1] Möbel Harms\nRechnung 505 vom 12.12.2026\nSchreibtisch 2 Stk à 300,00 600,00\nRollcontainer 2 Stk à 120,00 240,00\nZustellung 45,00\nGesamtbetrag 885,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Das Angebot nennt die Lieferung mit 45 € im Text"
+ },
+ {
+  "name": "rollen-durch-text-im-kopf",
+  "belege": [
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Agrarhandel Voss\nLieferschein 7107 vom 05.12.2026\nWeizenkleie 20 Sack\nHafer 15 Sack"
+   ],
+   [
+    "rechnung.pdf",
+    "[Seite 1] Agrarhandel Voss\nRechnung 506 vom 12.12.2026\nWeizenkleie 20 Sack à 12,00 240,00\nHafer 15 Sack à 14,00 210,00\nNetto 450,00\nUSt 7 % 31,50\nGesamtbetrag 481,50"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Rechnung nennt nur im Kopf den Lieferschein; Mengen gleich"
+ },
+ {
+  "name": "umbenannter-artikel",
+  "belege": [
+   [
+    "bestellung.pdf",
+    "[Seite 1] Hotel Post\nBestellung 77 vom 02.12.2026\nMundtücher weiß 20 Pack\nTeelichter 10 Pack\nTischdecke 5 Stk"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Gastro Fritz\nLieferschein 7108 vom 05.12.2026\nServietten weiß 20 Pack\nTeelichter 10 Pack\nTischdecke 5 Stk"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Gleicher Artikel unter anderem Namen: keine Aussage über fehlende Ware"
+ },
+ {
+  "name": "umbenannt-und-ein-anderer-artikel-fehlt",
+  "belege": [
+   [
+    "bestellung.pdf",
+    "[Seite 1] Hotel Post\nBestellung 78 vom 02.12.2026\nMundtücher weiß 20 Pack\nTeelichter 10 Pack\nTischdecke 5 Stk\nKerzenständer 4 Stk"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Gastro Fritz\nLieferschein 7109 vom 05.12.2026\nServietten weiß 20 Pack\nTischdecke 5 Stk\nKerzenständer 4 Stk"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Teelichter fehlen; Servietten sind umbenannt; Stummheit ist hier erlaubt, eine falsche Aussage nicht"
+ },
+ {
+  "name": "teillieferung-richtig",
+  "belege": [
+   [
+    "scan0012.pdf",
+    "[Seite 1] Metallbau Raab\nBestellung 79 vom 02.12.2026\nVierkantrohr 100 m\nFlachstahl 50 m"
+   ],
+   [
+    "scan0013.pdf",
+    "[Seite 1] Stahlhandel Pohl\nLieferschein 7110 vom 05.12.2026\nVierkantrohr 60 m\nFlachstahl 50 m"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Bestellt 100, geliefert 60: es fehlen 40"
+ },
+ {
+  "name": "lieferschein-zu-bestellung-im-kopf",
+  "belege": [
+   [
+    "scan0014.pdf",
+    "[Seite 1] Stahlhandel Pohl\nLieferschein 7111 vom 05.12.2026\nzu Ihrer Bestellung 80\nVierkantrohr 60 m\nFlachstahl 50 m"
+   ],
+   [
+    "scan0015.pdf",
+    "[Seite 1] Metallbau Raab\nBestellung 80 vom 02.12.2026\nVierkantrohr 100 m\nFlachstahl 50 m"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Lieferschein nennt die Bestellnummer im Kopf, Dateiname sagt nichts: 60 statt 100"
+ },
+ {
+  "name": "rechnung-mit-fracht-gegen-lieferschein",
+  "belege": [
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Agrarhandel Voss\nLieferschein 7112 vom 05.12.2026\nWeizenkleie 20 Sack\nHafer 15 Sack"
+   ],
+   [
+    "rechnung.pdf",
+    "[Seite 1] Agrarhandel Voss\nRechnung 507 vom 12.12.2026\nWeizenkleie 20 Sack à 12,00 240,00\nHafer 15 Sack à 14,00 210,00\nFracht 1 Stk à 35,00 35,00\nNetto 485,00\nUSt 7 % 33,95\nGesamtbetrag 518,95"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Fracht steht nur auf der Rechnung, nicht auf dem Lieferschein; das ist üblich"
+ },
+ {
+  "name": "rechnungsnummer-mit-punkt",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Schlosserei Hahn\nRechnung Nr. 2026.15\nSchloss einbauen 3 Std à 50,00 150,00\nZylinder 2 Stk à 45,00 90,00\nNetto 240,00\nUSt 19 % 45,60\nGesamtbetrag 285,60"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Die Rechnungsnummer 2026.15 ist kein Betrag"
+ },
+ {
+  "name": "uhrzeit-mit-punkt-im-bon",
+  "belege": [
+   [
+    "bon.pdf",
+    "[Seite 1] Bäckerei Sommer\n09.12.2026 14.35\nBrezel 4 x 0,90 3,60\nKrapfen 6 x 1,60 9,60\nSumme 13,20"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "14.35 ist die Uhrzeit"
+ },
+ {
+  "name": "leistungszeitraum-mit-punkten",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Rolladen Kast\nRechnung 611 vom 11.12.2026\nRolladenkasten 2 Stk à 80,00 160,00\nEinbau vom 07.12 bis 09.12\nMonteur 10 Std à 50,00 500,00\nNetto 660,00\nUSt 19 % 125,40\nGesamtbetrag 785,40"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Montage vom 07.12 bis 09.12: Datum ohne Jahr"
+ },
+ {
+  "name": "mass-in-unterzeile",
+  "belege": [
+   [
+    "angebot.pdf",
+    "[Seite 1] Schreinerei Wirth\nAngebot 612 vom 11.12.2026\nEinbauschrank Eiche 1.450,00\nBreite 2,40\nHöhe 2,55\nLieferung und Aufbau 250,00\nNetto 1.700,00\nUSt 19 % 323,00\nGesamtbetrag 2.023,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Unterzeile mit Maßangabe, kein Betrag"
+ },
+ {
+  "name": "bon-mit-steuerkennzeichen",
+  "belege": [
+   [
+    "bon.pdf",
+    "[Seite 1] Supermarkt Frisch\nVollmilch 1,09 B\nJoghurt 3 x 0,59 1,77 B\nSpülmittel 1,99 A\nSUMME EUR 4,85\nA 19 % netto 1,67 Steuer 0,32 brutto 1,99\nB 7 % netto 2,67 Steuer 0,19 brutto 2,86"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Kassenbon mit Kennbuchstaben A und B hinter dem Betrag"
+ },
+ {
+  "name": "oesterreich-exkl-inkl",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Tischlerei Gruber, Graz\nRechnung 88 vom 04.12.2026\nTisch abschleifen 4 Std à 55,00 220,00\nÖl 2 Dosen à 15,00 30,00\nSumme exkl. USt 250,00\n+ 20 % USt 50,00\nSumme inkl. USt 300,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Summe exkl. und inkl. USt"
+ },
+ {
+  "name": "skonto-bereits-abgezogen",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Teppich Orlow\nRechnung 90 vom 04.12.2026\nTeppich reinigen 10 Stk à 100,00 1.000,00\nNettobetrag 1.000,00\nUSt 19 % 190,00\nRechnungsbetrag 1.190,00\n2 % Skonto -23,80\nZahlbetrag 1.166,20"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Skonto in der Rechnung abgezogen: 1.190 - 23,80 = 1.166,20"
+ },
+ {
+  "name": "fuss-der-ersten-seite",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Computerhaus Zell\nRechnung 91 vom 04.12.2026\nNotebook 2 Stk à 700,00 1.400,00\nMaus 2 Stk à 20,00 40,00\nAmtsgericht Ulm HRB 7711, Stammkapital 25.000,00 EUR\n[Seite 2] Tastatur 2 Stk à 30,00 60,00\nNetto 1.500,00\nUSt 19 % 285,00\nGesamtbetrag 1.785,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Fußzeile der ersten Seite steht zwischen den Posten"
+ },
+ {
+  "name": "total-chf-und-zu-bezahlen-tabelle",
+  "belege": [
+   [
+    "rechnung.docx",
+    "Coiffeur Lenz, Basel\nRechnung 14 vom 08.12.2026\nTabellen:\nLeistung | Anzahl | Preis | Betrag\nSchnitt | 2 | 65.00 | 130.00\nFarbe | 1 | 120.00 | 120.00\nTotal CHF |  |  | 250.00\nZu bezahlen |  |  | 250.00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Tabelle mit Total CHF und Zu bezahlen"
+ },
+ {
+  "name": "excel-gleicher-artikel-staffel",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Druckhaus Mohn\nRechnung 119 vom 09.12.2026\nPlakat A2 20 Stk à 4,50 90,00\nFlyer 100 Stk à 0,20 20,00\nNetto 110,00\nUSt 19 % 20,90\nGesamtbetrag 130,90"
+   ],
+   [
+    "preisliste.xlsx",
+    "[Preise]\n| Zeile | A | B | C |\n| 1 | Artikel | ab Menge | Preis |\n| 2 | Plakat A2 | 1 | 6,00 |\n| 3 | Plakat A2 | 10 | 4,50 |\n| 4 | Flyer | 50 | 0,20 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Staffelpreise in der Preisliste: derselbe Artikel zweimal"
+ },
+ {
+  "name": "raumbelegung-personen",
+  "belege": [
+   [
+    "raum.xlsx",
+    "[Seminarraum]\n| Zeile | A | B | C | D |\n| 1 | Datum | Beginn | Ende | Personen |\n| 2 | 07.12.2026 | 08:00 | 10:00 | 2 |\n| 3 | 08.12.2026 | 09:00 | 12:00 | 14 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Personen haben nichts mit der Dauer zu tun"
+ },
+ {
+  "name": "pause-als-text",
+  "belege": [
+   [
+    "zeiten.xlsx",
+    "[Zeiten]\n| Zeile | A | B | C | D | E |\n| 1 | Tag | Beginn | Ende | Pause | Stunden |\n| 2 | Mo | 08:00 | 13:00 | keine | 5 |\n| 3 | Di | 08:00 | 16:30 | 30 Min | 8 |\n| 4 | Mi | 08:00 | 12:00 | keine | 4 |\n| 5 | Do | 09:00 | 14:00 | keine | 5 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Pause steht als Text: 30 Min"
+ },
+ {
+  "name": "portostaffel",
+  "belege": [
+   [
+    "porto.xlsx",
+    "[Porto]\n| Zeile | A | B | C | D |\n| 1 | Zone | Gewicht von | Gewicht bis | Porto |\n| 2 | Inland | 1 | 5 | 4 |\n| 3 | Inland | 5 | 10 | 7 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Gewicht von, bis und Porto: keine Beziehung"
+ },
+ {
+  "name": "mitarbeiter-mehrfach",
+  "belege": [
+   [
+    "einsatz.xlsx",
+    "[Einsatz]\n| Zeile | A | B | C |\n| 1 | Baustelle | Mitarbeiter | Stunden |\n| 2 | Nord | 5 | 180 |\n| 3 | Süd | 8 | 290 |\n| 4 | Hafen | 6 | 205 |\n| 5 | Gesamt | 12 | 675 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "12 Personen arbeiten insgesamt, manche auf zwei Baustellen"
+ },
+ {
+  "name": "zwei-tabellen-auf-einem-blatt",
+  "belege": [
+   [
+    "monat.xlsx",
+    "[Dezember]\n| Zeile | A | B |\n| 1 | Umsatz | Betrag |\n| 2 | Laden | 4.000,00 |\n| 3 | Online | 1.500,00 |\n| 4 | Summe | 5.500,00 |\n| 5 | Kosten | Betrag |\n| 6 | Miete | 900,00 |\n| 7 | Löhne | 2.100,00 |\n| 8 | Summe | 3.000,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Umsatz und darunter Kosten, jede Tabelle mit eigener Summe"
+ },
+ {
+  "name": "prozentspalte-anteil-am-umsatz",
+  "belege": [
+   [
+    "anteil.xlsx",
+    "[Anteil]\n| Zeile | A | B | C |\n| 1 | Sparte | Umsatz | Anteil in % |\n| 2 | Verkauf | 3.000,00 | 60 |\n| 3 | Service | 1.250,00 | 25 |\n| 4 | Miete | 750,00 | 15 |\n| 5 | Summe | 5.000,00 | 100 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Anteile gerundet, Summe 100 %"
+ },
+ {
+  "name": "materialverbrauch-mit-verschnitt",
+  "belege": [
+   [
+    "aufmass.xlsx",
+    "[Aufmaß]\n| Zeile | A | B | C | D |\n| 1 | Raum | Länge | Breite | Fläche |\n| 2 | Flur | 4 | 2 | 8 |\n| 3 | Bad | 3 | 2 | 6 |\n| 4 | Küche | 4 | 3 | 12 |\n| 5 | Wohnen (abzüglich Kamin 1 m²) | 6 | 5 | 29 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Verschnitt 10 % nur beim Parkett"
+ },
+ {
+  "name": "aufmass-mal-anzahl",
+  "belege": [
+   [
+    "aufmass.xlsx",
+    "[Aufmaß]\n| Zeile | A | B | C | D | E |\n| 1 | Bauteil | Anzahl | Länge | Breite | Fläche |\n| 2 | Wand A | 1 | 5 | 3 | 15 |\n| 3 | Wand B | 1 | 4 | 3 | 12 |\n| 4 | Wand C | 1 | 6 | 3 | 18 |\n| 5 | Fenster | 2 | 2 | 3 | 12 |\n| 6 | Decke | 1 | 6 | 4 | 24 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Anzahl x Länge x Breite; Anzahl meistens 1"
+ },
+ {
+  "name": "kassenbuch-einnahme-ausgabe",
+  "belege": [
+   [
+    "kasse.xlsx",
+    "[Kassenbuch]\n| Zeile | A | B | C | D | E |\n| 1 | Datum | Text | Einnahme | Ausgabe | Bestand |\n| 2 | 01.12.2026 | Anfangsbestand |  |  | 200,00 |\n| 3 | 02.12.2026 | Barverkauf | 150,00 |  | 350,00 |\n| 4 | 03.12.2026 | Briefmarken |  | 20,00 | 330,00 |\n| 5 | 04.12.2026 | Barverkauf | 90,00 |  | 420,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Saldo läuft fort"
+ },
+ {
+  "name": "fahrtenbuch-zaehler-ok",
+  "belege": [
+   [
+    "fahrtenbuch.xlsx",
+    "[Dezember]\n| Zeile | A | B | C | D | E |\n| 1 | Datum | Ziel | Abfahrt km | Ankunft km | Strecke |\n| 2 | 01.12.2026 | Ulm | 50100 | 50180 | 80 |\n| 3 | 02.12.2026 | Neu-Ulm | 50180 | 50192 | 12 |\n| 4 | 03.12.2026 | Augsburg | 50192 | 50270 | 78 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Lauter geschäftliche Fahrten"
+ },
+ {
+  "name": "umsatz-mit-retoure",
+  "belege": [
+   [
+    "umsatz.xlsx",
+    "[Umsatz]\n| Zeile | A | B | C | D |\n| 1 | Artikel | Menge | Preis | Wert |\n| 2 | Schal | 10 | 12,00 | 120,00 |\n| 3 | Mütze | 5 | 15,00 | 75,00 |\n| 4 | Schal Retoure | -2 | 12,00 | -24,00 |\n| 5 | Summe | 13 |  | 171,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Retoure mit negativem Wert in der Spalte"
+ },
+ {
+  "name": "provision-prozent",
+  "belege": [
+   [
+    "provision.xlsx",
+    "[Provision]\n| Zeile | A | B | C | D |\n| 1 | Name | Umsatz | Satz | Provision |\n| 2 | Falk | 10.000,00 | 5 % | 500,00 |\n| 3 | Groß | 8.000,00 | 5 % | 400,00 |\n| 4 | Horn | 12.000,00 | 6 % | 720,00 |\n| 5 | Summe | 30.000,00 |  | 1.620,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Umsatz mal Prozentsatz"
+ },
+ {
+  "name": "lager-meldebestand-ok",
+  "belege": [
+   [
+    "lager.xlsx",
+    "[Lager]\n| Zeile | A | B | C | D |\n| 1 | Artikel | Bestand | Mindestbestand | Sollbestand |\n| 2 | Toner | 12 | 5 | 20 |\n| 3 | Papier | 40 | 20 | 60 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Alle über dem Mindestbestand"
+ },
+ {
+  "name": "lieferschein-mit-reklamationshinweis",
+  "belege": [
+   [
+    "bestellung.pdf",
+    "[Seite 1] Kindergarten Sonnenau\nBestellung 81 vom 02.12.2026\nBastelkarton 20 Bogen\nKlebestifte 30 Stk\nBuntpapier 10 Pack"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Schulbedarf Lenk\nLieferschein 7120 vom 05.12.2026\nBastelkarton 20 Bogen\nKlebestifte 30 Stk\nBuntpapier 10 Pack\nReklamationen wegen fehlender oder beschädigter Ware bitte innerhalb von 8 Tagen."
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Üblicher Fußtext zu Reklamationen; geliefert ist alles"
+ },
+ {
+  "name": "rollen-vertauscht-durch-nummern",
+  "belege": [
+   [
+    "scan1.pdf",
+    "[Seite 1] Metallbau Raab\nBestellnummer 4711\nGewünschte Lieferung bis 12.12.2026\nVierkantrohr 100 m\nFlachstahl 50 m"
+   ],
+   [
+    "scan2.pdf",
+    "[Seite 1] Stahlhandel Pohl\nLieferscheinnummer 7111\nIhre Bestellung vom 02.12.2026\nVierkantrohr 60 m\nFlachstahl 50 m"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Bestellt 100, geliefert 60, es fehlen 40; das Programm vertauscht die Rollen",
+  "muss": [
+   "es fehlen 40"
+  ],
+  "darf_nicht": [
+   "40 mehr"
+  ]
+ },
+ {
+  "name": "rechnung-nennt-lieferschein-im-kopf",
+  "belege": [
+   [
+    "bestellung.pdf",
+    "[Seite 1] Hotel Post\nBestellung 82 vom 02.12.2026\nBettlaken 10 Stk\nKissen 8 Stk"
+   ],
+   [
+    "rechnung.pdf",
+    "[Seite 1] Wäsche Kolb\nRechnungsnummer 7121\nLieferschein 5521 vom 05.12.2026\nBettlaken 12 Stk à 20,00 240,00\nKissen 8 Stk à 15,00 120,00\nNetto 360,00\nUSt 19 % 68,40\nGesamtbetrag 428,40"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Berechnet (nicht geliefert) sind 12; auf der Rechnung steht nur Rechnungsnummer",
+  "muss": [
+   "berechnet 12"
+  ],
+  "darf_nicht": [
+   "geliefert 12"
+  ]
+ },
+ {
+  "name": "riesling-auslese-gegen-riesling",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Weinhof Eder\nRechnung 510 vom 05.12.2026\nRiesling 12 Flaschen à 7,00 84,00\nSilvaner 6 Flaschen à 6,00 36,00\nNetto 120,00\nUSt 19 % 22,80\nGesamtbetrag 142,80"
+   ],
+   [
+    "preisliste.xlsx",
+    "[Preisliste]\n| Zeile | A | B |\n| 1 | Artikel | Preis |\n| 2 | Riesling Auslese | 12,00 |\n| 3 | Silvaner | 6,00 |\n| 4 | Grauburgunder | 8,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Andere Weine: Riesling Auslese ist nicht Riesling"
+ },
+ {
+  "name": "tshirt-groessen-fehlen",
+  "belege": [
+   [
+    "bestellung.pdf",
+    "[Seite 1] Sportverein Aue\nBestellung 83 vom 02.12.2026\nT-Shirt rot S 10 Stk\nT-Shirt rot M 20 Stk\nT-Shirt rot XL 5 Stk"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Textildruck Boll\nLieferschein 7122 vom 05.12.2026\nT-Shirt rot S 10 Stk\nT-Shirt rot M 20 Stk\nT-Shirt rot XL 5 Stk"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "T-Shirt S, M, L in beiden Belegen gleich; Ergebnis darf nicht falsch sein"
+ },
+ {
+  "name": "bestellt-und-geliefert-im-lieferschein",
+  "belege": [
+   [
+    "bestellung.xlsx",
+    "[Bestellung]\n| Zeile | A | B |\n| 1 | Artikel | Menge |\n| 2 | Teller | 40 |\n| 3 | Tassen | 40 |\n| 4 | Gabeln | 60 |"
+   ],
+   [
+    "lieferschein.docx",
+    "Gastro Fritz\nLieferschein 7123 vom 05.12.2026\nTabellen:\nArtikel | bestellt | geliefert\nTeller | 40 | 30\nTassen | 40 | 40\nGabeln | 60 | 60"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Tabelle mit bestellt und geliefert: Teller nur 30 von 40, es fehlen 10"
+ },
+ {
+  "name": "e-rechnung-preisbasis-100",
+  "belege": [
+   [
+    "bestellung.xlsx",
+    "[Bestellung]\n| Zeile | A | B |\n| 1 | Artikel | Menge |\n| 2 | Holzschraube 4x40 | 500 |\n| 3 | Winkelverbinder | 30 |\n| 4 | Balkenschuh | 10 |"
+   ],
+   [
+    "rechnung.xml",
+    "E-Rechnung 7124 vom 05.12.2026, EUR, von Schrauben Kobold an Zimmerei Lutz\n1. Holzschraube 4x40: Menge 500 × Einzelpreis 4,50 EUR je 100 = 22,50 EUR netto, 19 % Umsatzsteuer\n2. Winkelverbinder: Menge 30 × Einzelpreis 2,00 EUR = 60,00 EUR netto, 19 % Umsatzsteuer\n3. Balkenschuh: Menge 10 × Einzelpreis 3,00 EUR = 30,00 EUR netto, 19 % Umsatzsteuer\nNetto 112,50 EUR, Umsatzsteuer 21,38 EUR, Brutto 133,88 EUR"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "E-Rechnung mit Preis je 100: die Schrauben sind berechnet"
+ },
+ {
+  "name": "rechnung-aus-zwei-lieferscheinen",
+  "belege": [
+   [
+    "bestellung.pdf",
+    "[Seite 1] Metallbau Raab\nBestellung 84 vom 02.12.2026\nVierkantrohr 100 m\nFlachstahl 50 m"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Stahlhandel Pohl\nLieferschein 7125 vom 05.12.2026\nVierkantrohr 60 m\nVierkantrohr 40 m\nFlachstahl 50 m"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Lieferschein mit zwei Teilmengen desselben Artikels: 60 + 40 = 100"
+ },
+ {
+  "name": "angebot-gegen-abschlagsrechnung",
+  "belege": [
+   [
+    "angebot.pdf",
+    "[Seite 1] Hochbau Senger\nAngebot 85 vom 02.11.2026\nMauerwerk 60 m² à 100,00 6.000,00\nPutz 100 m² à 30,00 3.000,00\nNetto 9.000,00\nUSt 19 % 1.710,00\nGesamtbetrag 10.710,00"
+   ],
+   [
+    "rechnung.pdf",
+    "[Seite 1] Hochbau Senger\n1. Abschlagsrechnung 86 vom 05.12.2026\nAbschlag 30 % der Auftragssumme 2.700,00\nNetto 2.700,00\nUSt 19 % 513,00\nGesamtbetrag 3.213,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Abschlagsrechnung über einen Teil"
+ },
+ {
+  "name": "stundenzettel-passt",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Elektro Jost\nRechnung 520 vom 12.12.2026\nElektriker 12,5 Std à 58,00 725,00\nNetto 725,00\nUSt 19 % 137,75\nGesamtbetrag 862,75"
+   ],
+   [
+    "stundenzettel.xlsx",
+    "[Zettel]\n| Zeile | A | B | C |\n| 1 | Datum | Tätigkeit | Stunden |\n| 2 | 07.12.2026 | Leitungen | 8 |\n| 3 | 08.12.2026 | Verteiler | 4,5 |\n| 4 | Summe |  | 12,5 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Stunden gleich"
+ },
+ {
+  "name": "zettel-mit-nicht-berechneter-fahrt",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Elektro Jost\nRechnung 521 vom 12.12.2026\nElektriker 12 Std à 58,00 696,00\nNetto 696,00\nUSt 19 % 132,24\nGesamtbetrag 828,24"
+   ],
+   [
+    "stundenzettel.xlsx",
+    "[Zettel]\n| Zeile | A | B | C | D |\n| 1 | Datum | Tätigkeit | Stunden | berechnen |\n| 2 | 07.12.2026 | Leitungen | 8 | ja |\n| 3 | 07.12.2026 | Fahrzeit | 1,5 | nein |\n| 4 | 08.12.2026 | Verteiler | 4 | ja |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Die Fahrzeit ist laut Zettel nicht berechenbar"
+ },
+ {
+  "name": "lieferschein-gekuerzt",
+  "belege": [
+   [
+    "bestellung.xlsx",
+    "[Bestellung]\n| Zeile | A | B |\n| 1 | Artikel | Menge |\n| 2 | Ersatzteil A11 verzinkt | 11 |\n| 3 | Ersatzteil A12 verzinkt | 12 |\n| 4 | Ersatzteil A13 verzinkt | 13 |\n| 5 | Ersatzteil A14 verzinkt | 14 |\n| 6 | Ersatzteil A15 verzinkt | 15 |\n| 7 | Ersatzteil A16 verzinkt | 16 |\n| 8 | Ersatzteil A17 verzinkt | 17 |\n| 9 | Ersatzteil A18 verzinkt | 18 |\n| 10 | Ersatzteil A19 verzinkt | 19 |\n| 11 | Ersatzteil A20 verzinkt | 20 |\n| 12 | Ersatzteil A21 verzinkt | 21 |\n| 13 | Ersatzteil A22 verzinkt | 22 |\n| 14 | Ersatzteil A23 verzinkt | 23 |\n| 15 | Ersatzteil A24 verzinkt | 24 |\n| 16 | Ersatzteil A25 verzinkt | 25 |\n| 17 | Ersatzteil B11 verzinkt | 11 |\n| 18 | Ersatzteil B12 verzinkt | 12 |\n| 19 | Ersatzteil B13 verzinkt | 13 |\n| 20 | Ersatzteil B14 verzinkt | 14 |\n| 21 | Ersatzteil B15 verzinkt | 15 |\n| 22 | Ersatzteil B16 verzinkt | 16 |\n| 23 | Ersatzteil B17 verzinkt | 17 |\n| 24 | Ersatzteil B18 verzinkt | 18 |\n| 25 | Ersatzteil B19 verzinkt | 19 |\n| 26 | Ersatzteil B20 verzinkt | 20 |\n| 27 | Ersatzteil B21 verzinkt | 21 |\n| 28 | Ersatzteil B22 verzinkt | 22 |\n| 29 | Ersatzteil B23 verzinkt | 23 |\n| 30 | Ersatzteil B24 verzinkt | 24 |\n| 31 | Ersatzteil B25 verzinkt | 25 |\n| 32 | Ersatzteil C11 verzinkt | 11 |\n| 33 | Ersatzteil C12 verzinkt | 12 |\n| 34 | Ersatzteil C13 verzinkt | 13 |\n| 35 | Ersatzteil C14 verzinkt | 14 |\n| 36 | Ersatzteil C15 verzinkt | 15 |\n| 37 | Ersatzteil C16 verzinkt | 16 |\n| 38 | Ersatzteil C17 verzinkt | 17 |\n| 39 | Ersatzteil C18 verzinkt | 18 |\n| 40 | Ersatzteil C19 verzinkt | 19 |\n| 41 | Ersatzteil C20 verzinkt | 20 |\n| 42 | Ersatzteil C21 verzinkt | 21 |\n| 43 | Ersatzteil C22 verzinkt | 22 |\n| 44 | Ersatzteil C23 verzinkt | 23 |\n| 45 | Ersatzteil C24 verzinkt | 24 |\n| 46 | Ersatzteil C25 verzinkt | 25 |\n| 47 | Ersatzteil D11 verzinkt | 11 |\n| 48 | Ersatzteil D12 verzinkt | 12 |\n| 49 | Ersatzteil D13 verzinkt | 13 |\n| 50 | Ersatzteil D14 verzinkt | 14 |\n| 51 | Ersatzteil D15 verzinkt | 15 |\n| 52 | Ersatzteil D16 verzinkt | 16 |\n| 53 | Ersatzteil D17 verzinkt | 17 |\n| 54 | Ersatzteil D18 verzinkt | 18 |\n| 55 | Ersatzteil D19 verzinkt | 19 |\n| 56 | Ersatzteil D20 verzinkt | 20 |\n| 57 | Ersatzteil D21 verzinkt | 21 |\n| 58 | Ersatzteil D22 verzinkt | 22 |\n| 59 | Ersatzteil D23 verzinkt | 23 |\n| 60 | Ersatzteil D24 verzinkt | 24 |\n| 61 | Ersatzteil D25 verzinkt | 25 |\n| 62 | Ersatzteil E11 verzinkt | 11 |\n| 63 | Ersatzteil E12 verzinkt | 12 |\n| 64 | Ersatzteil E13 verzinkt | 13 |\n| 65 | Ersatzteil E14 verzinkt | 14 |\n| 66 | Ersatzteil E15 verzinkt | 15 |\n| 67 | Ersatzteil E16 verzinkt | 16 |\n| 68 | Ersatzteil E17 verzinkt | 17 |\n| 69 | Ersatzteil E18 verzinkt | 18 |\n| 70 | Ersatzteil E19 verzinkt | 19 |\n| 71 | Ersatzteil E20 verzinkt | 20 |\n| 72 | Ersatzteil E21 verzinkt | 21 |\n| 73 | Ersatzteil E22 verzinkt | 22 |\n| 74 | Ersatzteil E23 verzinkt | 23 |\n| 75 | Ersatzteil E24 verzinkt | 24 |\n| 76 | Ersatzteil E25 verzinkt | 25 |\n| 77 | Ersatzteil F11 verzinkt | 11 |\n| 78 | Ersatzteil F12 verzinkt | 12 |\n| 79 | Ersatzteil F13 verzinkt | 13 |\n| 80 | Ersatzteil F14 verzinkt | 14 |\n| 81 | Ersatzteil F15 verzinkt | 15 |\n| 82 | Ersatzteil F16 verzinkt | 16 |\n| 83 | Ersatzteil F17 verzinkt | 17 |\n| 84 | Ersatzteil F18 verzinkt | 18 |\n| 85 | Ersatzteil F19 verzinkt | 19 |\n| 86 | Ersatzteil F20 verzinkt | 20 |\n| 87 | Ersatzteil F21 verzinkt | 21 |\n| 88 | Ersatzteil F22 verzinkt | 22 |\n| 89 | Ersatzteil F23 verzinkt | 23 |\n| 90 | Ersatzteil F24 verzinkt | 24 |\n| 91 | Ersatzteil F25 verzinkt | 25 |\n| 92 | Ersatzteil G11 verzinkt | 11 |\n| 93 | Ersatzteil G12 verzinkt | 12 |\n| 94 | Ersatzteil G13 verzinkt | 13 |\n| 95 | Ersatzteil G14 verzinkt | 14 |\n| 96 | Ersatzteil G15 verzinkt | 15 |\n| 97 | Ersatzteil G16 verzinkt | 16 |\n| 98 | Ersatzteil G17 verzinkt | 17 |\n| 99 | Ersatzteil G18 verzinkt | 18 |\n| 100 | Ersatzteil G19 verzinkt | 19 |\n| 101 | Ersatzteil G20 verzinkt | 20 |\n| 102 | Ersatzteil G21 verzinkt | 21 |\n| 103 | Ersatzteil G22 verzinkt | 22 |\n| 104 | Ersatzteil G23 verzinkt | 23 |\n| 105 | Ersatzteil G24 verzinkt | 24 |\n| 106 | Ersatzteil G25 verzinkt | 25 |\n| 107 | Ersatzteil H11 verzinkt | 11 |\n| 108 | Ersatzteil H12 verzinkt | 12 |\n| 109 | Ersatzteil H13 verzinkt | 13 |\n| 110 | Ersatzteil H14 verzinkt | 14 |\n| 111 | Ersatzteil H15 verzinkt | 15 |\n| 112 | Ersatzteil H16 verzinkt | 16 |\n| 113 | Ersatzteil H17 verzinkt | 17 |\n| 114 | Ersatzteil H18 verzinkt | 18 |\n| 115 | Ersatzteil H19 verzinkt | 19 |\n| 116 | Ersatzteil H20 verzinkt | 20 |\n| 117 | Ersatzteil H21 verzinkt | 21 |\n| 118 | Ersatzteil H22 verzinkt | 22 |\n| 119 | Ersatzteil H23 verzinkt | 23 |\n| 120 | Ersatzteil H24 verzinkt | 24 |\n| 121 | Ersatzteil H25 verzinkt | 25 |"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Landtechnik Ruf\nLieferschein 7130 vom 05.12.2026\nErsatzteil A11 verzinkt, Lagerplatz Halle 3 Regal 11 11 Stk\nErsatzteil A12 verzinkt, Lagerplatz Halle 3 Regal 12 12 Stk\nErsatzteil A13 verzinkt, Lagerplatz Halle 3 Regal 13 13 Stk\nErsatzteil A14 verzinkt, Lagerplatz Halle 3 Regal 14 14 Stk\nErsatzteil A15 verzinkt, Lagerplatz Halle 3 Regal 15 15 Stk\nErsatzteil A16 verzinkt, Lagerplatz Halle 3 Regal 16 16 Stk\nErsatzteil A17 verzinkt, Lagerplatz Halle 3 Regal 17 17 Stk\nErsatzteil A18 verzinkt, Lagerplatz Halle 3 Regal 18 18 Stk\nErsatzteil A19 verzinkt, Lagerplatz Halle 3 Regal 19 19 Stk\nErsatzteil A20 verzinkt, Lagerplatz Halle 3 Regal 20 20 Stk\nErsatzteil A21 verzinkt, Lagerplatz Halle 3 Regal 21 21 Stk\nErsatzteil A22 verzinkt, Lagerplatz Halle 3 Regal 22 22 Stk\nErsatzteil A23 verzinkt, Lagerplatz Halle 3 Regal 23 23 Stk\nErsatzteil A24 verzinkt, Lagerplatz Halle 3 Regal 24 24 Stk\nErsatzteil A25 verzinkt, Lagerplatz Halle 3 Regal 25 25 Stk\nErsatzteil B11 verzinkt, Lagerplatz Halle 3 Regal 11 11 Stk\nErsatzteil B12 verzinkt, Lagerplatz Halle 3 Regal 12 12 Stk\nErsatzteil B13 verzinkt, Lagerplatz Halle 3 Regal 13 13 Stk\nErsatzteil B14 verzinkt, Lagerplatz Halle 3 Regal 14 14 Stk\nErsatzteil B15 verzinkt, Lagerplatz Halle 3 Regal 15 15 Stk\nErsatzteil B16 verzinkt, Lagerplatz Halle 3 Regal 16 16 Stk\nErsatzteil B17 verzinkt, Lagerplatz Halle 3 Regal 17 17 Stk\nErsatzteil B18 verzinkt, Lagerplatz Halle 3 Regal 18 18 Stk\nErsatzteil B19 verzinkt, Lagerplatz Halle 3 Regal 19 19 Stk\nErsatzteil B20 verzinkt, Lagerplatz Halle 3 Regal 20 20 Stk\nErsatzteil B21 verzinkt, Lagerplatz Halle 3 Regal 21 21 Stk\nErsatzteil B22 verzinkt, Lagerplatz Halle 3 Regal 22 22 Stk\nErsatzteil B23 verzinkt, Lagerplatz Halle 3 Regal 23 23 Stk\nErsatzteil B24 verzinkt, Lagerplatz Halle 3 Regal 24 24 Stk\nErsatzteil B25 verzinkt, Lagerplatz Halle 3 Regal 25 25 Stk\nErsatzteil C11 verzinkt, Lagerplatz Halle 3 Regal 11 11 Stk\nErsatzteil C12 verzinkt, Lagerplatz Halle 3 Regal 12 12 Stk\nErsatzteil C13 verzinkt, Lagerplatz Halle 3 Regal 13 13 Stk\nErsatzteil C14 verzinkt, Lagerplatz Halle 3 Regal 14 14 Stk\nErsatzteil C15 verzinkt, Lagerplatz Halle 3 Regal 15 15 Stk\nErsatzteil C16 verzinkt, Lagerplatz Halle 3 Regal 16 16 Stk\nErsatzteil C17 verzinkt, Lagerplatz Halle 3 Regal 17 17 Stk\nErsatzteil C18 verzinkt, Lagerplatz Halle 3 Regal 18 18 Stk\nErsatzteil C19 verzinkt, Lagerplatz Halle 3 Regal 19 19 Stk\nErsatzteil C20 verzinkt, Lagerplatz Halle 3 Regal 20 20 Stk\nErsatzteil C21 verzinkt, Lagerplatz Halle 3 Regal 21 21 Stk\nErsatzteil C22 verzinkt, Lagerplatz Halle 3 Regal 22 22 Stk\nErsatzteil C23 verzinkt, Lagerplatz Halle 3 Regal 23 23 Stk\nErsatzteil C24 verzinkt, Lagerplatz Halle 3 Regal 24 24 Stk\nErsatzteil C25 verzinkt, Lagerplatz Halle 3 Regal 25 25 Stk\nErsatzteil D11 verzinkt, Lagerplatz Halle 3 Regal 11 11 Stk\nErsatzteil D12 verzinkt, Lagerplatz Halle 3 Regal 12 12 Stk\nErsatzteil D13 verzinkt, Lagerplatz Halle 3 Regal 13 13 Stk\nErsatzteil D14 verzinkt, Lagerplatz Halle 3 Regal 14 14 Stk\nErsatzteil D15 verzinkt, Lagerplatz Halle 3 Regal 15 15 Stk\nErsatzteil D16 verzinkt, Lagerplatz Halle 3 Regal 16 16 Stk\nErsatzteil D17 verzinkt, Lagerplatz Halle 3 Regal 17 17 Stk\nErsatzteil D18 verzinkt, Lagerplatz Halle 3 Regal 18 18 Stk\nErsatzteil D19 verzinkt, Lagerplatz Halle 3 Regal 19 19 Stk\nErsatzteil D20 verzinkt, Lagerplatz Halle 3 Regal 20 20 Stk\nErsatzteil D21 verzinkt, Lagerplatz Halle 3 Regal 21 21 Stk\nErsatzteil D22 verzinkt, Lagerplatz Halle 3 Regal 22 22 Stk\nErsatzteil D23 verzinkt, Lagerplatz Halle 3 Regal 23 23 Stk\nErsatzteil D24 verzinkt, Lagerplatz Halle 3 Regal 24 24 Stk\nErsatzteil D25 verzinkt, Lagerplatz Halle 3 Regal 25 25 Stk\nErsatzteil E11 verzinkt, Lagerplatz Halle 3 Regal 11 11 Stk\nErsatzteil E12 verzinkt, Lagerplatz Halle 3 Regal 12 12 Stk\nErsatzteil E13 verzinkt, Lagerplatz Halle 3 Regal 13 13 Stk\nErsatzteil E14 verzinkt, Lagerplatz Halle 3 Regal 14 14 Stk\nErsatzteil E15 verzinkt, Lagerplatz Halle 3 Regal 15 15 Stk\nErsatzteil E16 verzinkt, Lagerplatz Halle 3 Regal 16 16 Stk\nErsatzteil E17 verzinkt, Lagerplatz Halle 3 Regal 17 17 Stk\nErsatzteil E18 verzinkt, Lagerplatz Halle 3 Regal 18 18 Stk\nErsatzteil E19 verzinkt, Lagerplatz Halle 3 Regal 19 19 Stk\nErsatzteil E20 verzinkt, Lagerplatz Halle 3 Regal 20 20 Stk\nErsatzteil E21 verzinkt, Lagerplatz Halle 3 Regal 21 21 Stk\nErsatzteil E22 verzinkt, Lagerplatz Halle 3 Regal 22 22 Stk\nErsatzteil E23 verzinkt, Lagerplatz Halle 3 Regal 23 23 Stk\nErsatzteil E24 verzinkt, Lagerplatz Halle 3 Regal 24 24 Stk\nErsatzteil E25 verzinkt, Lagerplatz Halle 3 Regal 25 25 Stk\nErsatzteil F11 verzinkt, Lagerplatz Halle 3 Regal 11 11 Stk\nErsatzteil F12 verzinkt, Lagerplatz Halle 3 Regal 12 12 Stk\nErsatzteil F13 verzinkt, Lagerplatz Halle 3 Regal 13 13 Stk\nErsatzteil F14 verzinkt, Lagerplatz Halle 3 Regal 14 14 Stk\nErsatzteil F15 verzinkt, Lagerplatz Halle 3 Regal 15 15 Stk\nErsatzteil F16 verzinkt, Lagerplatz Halle 3 Regal 16 16 Stk\nErsatzteil F17 verzinkt, Lagerplatz Halle 3 Regal 17 17 Stk\nErsatzteil F18 verzinkt, Lagerplatz Halle 3 Regal 18 18 Stk\nErsatzteil F19 verzinkt, Lagerplatz Halle 3 Regal 19 19 Stk\nErsatzteil F20 verzinkt, Lagerplatz Halle 3 Regal 20 20 Stk\nErsatzteil F21 verzinkt, Lagerplatz Halle 3 Regal 21 21 Stk\nErsatzteil F22 verzinkt, Lagerplatz Halle 3 Regal 22 22 Stk\nErsatzteil F23 verzinkt, Lagerplatz Halle 3 Regal 23 23 Stk\nErsatzteil F24 verzinkt, Lagerplatz Halle 3 Regal 24 24 Stk\nErsatzteil F25 verzinkt, Lagerplatz Halle 3 Regal 25 25 Stk\nErsatzteil G11 verzinkt, Lagerplatz Halle 3 Regal 11 11 Stk\nErsatzteil G12 verzinkt, Lagerplatz Halle 3 Regal 12 12 Stk\nErsatzteil G13 verzinkt, Lagerplatz Halle 3 Regal 13 13 Stk\nErsatzteil G14 verzinkt, Lagerplatz Halle 3 Regal 14 14 Stk\nErsatzteil G15 verzinkt, Lagerplatz Halle 3 Regal 15 15 Stk\nErsatzteil G16 verzinkt, Lagerplatz Halle 3 Regal 16 16 Stk\nErsatzteil G17 verzinkt, Lagerplatz Halle 3 Regal 17 17 Stk\nErsatzteil G18 verzinkt, Lagerplatz Halle 3 Regal 18 18 Stk\nErsatzteil G19 verzinkt, Lagerplatz Halle 3 Regal 19 19 Stk\nE\n[gekürzt]"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Langer Lieferschein, vom Dienst nach 6.000 Zeichen gekürzt; die letzten Artikel sind nur nicht mehr zu lesen"
+ },
+ {
+  "name": "zwoelf-monate-laufzeit",
+  "belege": [
+   [
+    "umsatz.xlsx",
+    "[Umsatz]\n| Zeile | A | B | C | D | E | F | G | H | I | J | K | L | M |\n| 1 | Filiale | Jan | Feb | Mär | Apr | Mai | Jun | Jul | Aug | Sep | Okt | Nov | Dez |\n| 2 | Filiale 1 | 4898 | 9916 | 3136 | 7061 | 8766 | 2073 | 1215 | 8687 | 5249 | 4839 | 4141 | 8704 |\n| 3 | Filiale 2 | 9863 | 8804 | 7506 | 3467 | 4799 | 3484 | 9571 | 7388 | 1248 | 2049 | 3611 | 1701 |\n| 4 | Filiale 3 | 5935 | 1508 | 5414 | 8745 | 7350 | 7994 | 7471 | 8284 | 3197 | 6988 | 2596 | 1587 |\n| 5 | Filiale 4 | 3227 | 9108 | 4555 | 5226 | 8146 | 5932 | 7900 | 9310 | 7322 | 6749 | 9750 | 7677 |\n| 6 | Filiale 5 | 4807 | 6517 | 1469 | 5582 | 3672 | 6347 | 9876 | 2705 | 4459 | 5375 | 5668 | 3038 |\n| 7 | Filiale 6 | 2039 | 8897 | 8921 | 2450 | 6637 | 2091 | 7725 | 3470 | 1329 | 5815 | 7998 | 7802 |\n| 8 | Filiale 7 | 2948 | 1724 | 1736 | 7189 | 6422 | 5572 | 9280 | 4865 | 1590 | 6073 | 1118 | 2261 |\n| 9 | Filiale 8 | 2771 | 9774 | 1514 | 4233 | 7683 | 5777 | 5315 | 3559 | 1695 | 6567 | 6141 | 6901 |\n| 10 | Filiale 9 | 3266 | 7189 | 7172 | 8543 | 9520 | 7327 | 2680 | 9307 | 5444 | 8064 | 4893 | 5933 |\n| 11 | Filiale 10 | 8167 | 5230 | 9538 | 5964 | 9985 | 6552 | 1187 | 7802 | 6158 | 1328 | 7168 | 3183 |\n| 12 | Filiale 11 | 1984 | 6446 | 8639 | 6782 | 6776 | 5569 | 9020 | 1363 | 1992 | 1348 | 7048 | 5114 |\n| 13 | Filiale 12 | 8476 | 5892 | 6243 | 3906 | 6963 | 4035 | 6122 | 7048 | 5327 | 5921 | 7179 | 2718 |\n| 14 | Filiale 13 | 1441 | 3153 | 6079 | 9192 | 4646 | 5413 | 4910 | 6370 | 4070 | 8130 | 2589 | 2668 |\n| 15 | Filiale 14 | 6275 | 6468 | 4677 | 8183 | 3773 | 2309 | 6516 | 4572 | 8390 | 5433 | 4686 | 2981 |\n| 16 | Filiale 15 | 1555 | 9677 | 4126 | 6163 | 4007 | 5564 | 6572 | 2401 | 6657 | 3124 | 7902 | 5783 |\n| 17 | Filiale 16 | 9493 | 5442 | 8613 | 6674 | 7830 | 5757 | 7877 | 7709 | 1582 | 7770 | 3555 | 4269 |\n| 18 | Filiale 17 | 1076 | 8820 | 9358 | 8116 | 4638 | 1529 | 8482 | 9503 | 5735 | 9910 | 6588 | 4726 |\n| 19 | Filiale 18 | 2115 | 5702 | 2966 | 5006 | 1738 | 1575 | 9393 | 4251 | 8043 | 1808 | 1215 | 8881 |\n| 20 | Filiale 19 | 2979 | 3815 | 9244 | 5913 | 4916 | 1325 | 9601 | 9798 | 7778 | 1872 | 2861 | 6592 |\n| 21 | Filiale 20 | 3054 | 5136 | 9863 | 8818 | 2005 | 6764 | 4617 | 4233 | 3002 | 9759 | 2953 | 3806 |\n| 22 | Filiale 21 | 4923 | 5485 | 3105 | 1122 | 8987 | 7558 | 1818 | 5446 | 5067 | 5400 | 9638 | 9514 |\n| 23 | Filiale 22 | 7930 | 1835 | 8747 | 6293 | 1029 | 1898 | 3078 | 1756 | 3041 | 1816 | 2120 | 8910 |\n| 24 | Filiale 23 | 1540 | 2411 | 9444 | 9226 | 9028 | 6175 | 3572 | 6154 | 2175 | 6755 | 7320 | 7383 |\n| 25 | Filiale 24 | 5982 | 6911 | 5340 | 4130 | 6386 | 8023 | 3027 | 3090 | 1057 | 7229 | 2309 | 3925 |\n| 26 | Filiale 25 | 1703 | 7115 | 8550 | 9869 | 7230 | 1711 | 8071 | 1869 | 7101 | 9128 | 6160 | 7889 |\n| 27 | Filiale 26 | 7853 | 8550 | 1293 | 5015 | 4582 | 9779 | 5425 | 2172 | 7961 | 4677 | 7977 | 3135 |\n| 28 | Filiale 27 | 1460 | 6334 | 7131 | 5295 | 2989 | 8604 | 3017 | 9686 | 7167 | 2779 | 6216 | 9715 |\n| 29 | Filiale 28 | 2689 | 1080 | 8758 | 3351 | 4866 | 7368 | 1726 | 9637 | 2504 | 2626 | 7156 | 3935 |\n| 30 | Filiale 29 | 1384 | 6594 | 2987 | 1417 | 2885 | 8895 | 5661 | 5905 | 2454 | 1594 | 9377 | 9667 |\n| 31 | Filiale 30 | 4904 | 2748 | 2636 | 2001 | 6312 | 3956 | 2267 | 4966 | 3945 | 5095 | 8440 | 7450 |\n| 32 | Filiale 31 | 5143 | 7020 | 7498 | 6739 | 7852 | 2364 | 7149 | 9197 | 4854 | 7763 | 3631 | 7803 |\n| 33 | Filiale 32 | 9472 | 8925 | 3558 | 7570 | 3446 | 3663 | 2570 | 9158 | 8921 | 9474 | 8258 | 4049 |\n| 34 | Filiale 33 | 3232 | 5380 | 4263 | 3401 | 9447 | 6158 | 4806 | 9815 | 5847 | 7769 | 5377 | 4565 |\n| 35 | Filiale 34 | 6033 | 1378 | 5392 | 8855 | 7270 | 4287 | 3822 | 6905 | 4912 | 6276 | 8906 | 3352 |\n| 36 | Filiale 35 | 7855 | 8857 | 4371 | 8668 | 1454 | 8885 | 2185 | 7557 | 1751 | 8657 | 4761 | 4846 |\n| 37 | Filiale 36 | 2134 | 4561 | 5164 | 4966 | 4106 | 5237 | 3252 | 4066 | 1602 | 5178 | 3780 | 1737 |\n| 38 | Filiale 37 | 6135 | 4002 | 7935 | 2490 | 2407 | 2932 | 2517 | 5328 | 5780 | 1591 | 6843 | 8411 |\n| 39 | Filiale 38 | 6515 | 1112 | 1481 | 6485 | 6430 | 8147 | 7220 | 8960 | 2277 | 4442 | 9027 | 7404 |\n| 40 | Filiale 39 | 3054 | 9918 | 6223 | 2952 | 5501 | 2249 | 8087 | 2843 | 8183 | 9642 | 5111 | 2587 |\n| 41 | Filiale 40 | 9645 | 7131 | 7036 | 8379 | 5842 | 5351 | 2755 | 6546 | 9784 | 9612 | 2856 | 9091 |\n| 42 | Filiale 41 | 9334 | 6769 | 1975 | 5823 | 3981 | 3450 | 3934 | 7074 | 8442 | 3017 | 2773 | 3316 |\n| 43 | Filiale 42 | 6431 | 7883 | 5924 | 4062 | 8499 | 8903 | 6119 | 3889 | 2123 | 2759 | 3969 | 9898 |\n| 44 | Filiale 43 | 7420 | 6885 | 2636 | 5355 | 5437 | 7281 | 1876 | 3236 | 1689 | 8843 | 9269 | 5444 |\n| 45 | Filiale 44 | 5050 | 9433 | 6801 | 6453 | 7608 | 8343 | 9871 | 2134 | 6781 | 9159 | 2837 | 3483 |\n| 46 | Filiale 45 | 5431 | 2632 | 2846 | 2836 | 4028 | 4099 | 7826 | 7409 | 3104 | 3399 | 7527 | 4172 |\n| 47 | Filiale 46 | 9924 | 9644 | 3790 | 3930 | 4310 | 5098 | 7055 | 5800 | 1492 | 8288 | 7672 | 7277 |\n| 48 | Filiale 47 | 6176 | 6072 | 9156 | 9668 | 5905 | 8931 | 1494 | 4120 | 1038 | 2760 | 4830 | 9058 |\n| 49 | Filiale 48 | 3836 | 9579 | 8545 | 4258 | 4169 | 9676 | 4471 | 1607 | 9199 | 8278 | 2828 | 5640 |\n| 50 | Filiale 49 | 3500 | 3221 | 8655 | 2453 | 1829 | 1418 | 6896 | 4824 | 9289 | 2275 | 9169 | 9829 |\n| 51 | Filiale 50 | 1309 | 6564 | 6293 | 6379 | 6632 | 3201 | 2319 | 1556 | 2310 | 6629 | 4360 | 2037 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Monatsumsätze je Filiale, zwölf Zahlenspalten, 50 Zeilen: Laufzeit"
+ },
+ {
+  "name": "vertrag-lange-absaetze-laufzeit",
+  "belege": [
+   [
+    "vertrag.docx",
+    "Mietvertrag\nDer Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, \nDer Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, \nDer Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, \nDer Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, \nDer Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, zusammen 1.060,00 EUR, Der Mieter zahlt ab 01.01.2027 monatlich 850,00 EUR zuzüglich 120,00 EUR Nebenkosten und 2 x 45,00 EUR für Stellplätze, z"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Vertrag mit langen Absätzen voller Zahlen: Laufzeit"
+ },
+ {
+  "name": "eine-zeile-voller-zahlen-laufzeit",
+  "belege": [
+   [
+    "scan.pdf",
+    "[Seite 1] Menge Preis Betrag\nTeil 0 3 x 4,50 13,50 Teil 1 3 x 4,50 13,50 Teil 2 3 x 4,50 13,50 Teil 3 3 x 4,50 13,50 Teil 4 3 x 4,50 13,50 Teil 5 3 x 4,50 13,50 Teil 6 3 x 4,50 13,50 Teil 7 3 x 4,50 13,50 Teil 8 3 x 4,50 13,50 Teil 9 3 x 4,50 13,50 Teil 10 3 x 4,50 13,50 Teil 11 3 x 4,50 13,50 Teil 12 3 x 4,50 13,50 Teil 13 3 x 4,50 13,50 Teil 14 3 x 4,50 13,50 Teil 15 3 x 4,50 13,50 Teil 16 3 x 4,50 13,50 Teil 17 3 x 4,50 13,50 Teil 18 3 x 4,50 13,50 Teil 19 3 x 4,50 13,50 Teil 20 3 x 4,50 13,50 Teil 21 3 x 4,50 13,50 Teil 22 3 x 4,50 13,50 Teil 23 3 x 4,50 13,50 Teil 24 3 x 4,50 13,50 Teil 25 3 x 4,50 13,50 Teil 26 3 x 4,50 13,50 Teil 27 3 x 4,50 13,50 Teil 28 3 x 4,50 13,50 Teil 29 3 x 4,50 13,50 Teil 30 3 x 4,50 13,50 Teil 31 3 x 4,50 13,50 Teil 32 3 x 4,50 13,50 Teil 33 3 x 4,50 13,50 Teil 34 3 x 4,50 13,50 Teil 35 3 x 4,50 13,50 Teil 36 3 x 4,50 13,50 Teil 37 3 x 4,50 13,50 Teil 38 3 x 4,50 13,50 Teil 39 3 x 4,50 13,50 Teil 40 3 x 4,50 13,50 Teil 41 3 x 4,50 13,50 Teil 42 3 x 4,50 13,50 Teil 43 3 x 4,50 13,50 Teil 44 3 x 4,50 13,50 Teil 45 3 x 4,50 13,50 Teil 46 3 x 4,50 13,50 Teil 47 3 x 4,50 13,50 Teil 48 3 x 4,50 13,50 Teil 49 3 x 4,50 13,50 Teil 50 3 x 4,50 13,50 Teil 51 3 x 4,50 13,50 Teil 52 3 x 4,50 13,50 Teil 53 3 x 4,50 13,50 Teil 54 3 x 4,50 13,50 Teil 55 3 x 4,50 13,50 Teil 56 3 x 4,50 13,50 Teil 57 3 x 4,50 13,50 Teil 58 3 x 4,50 13,50 Teil 59 3 x 4,50 13,50 Teil 60 3 x 4,50 13,50 Teil 61 3 x 4,50 13,50 Teil 62 3 x 4,50 13,50 Teil 63 3 x 4,50 13,50 Teil 64 3 x 4,50 13,50 Teil 65 3 x 4,50 13,50 Teil 66 3 x 4,50 13,50 Teil 67 3 x 4,50 13,50 Teil 68 3 x 4,50 13,50 Teil 69 3 x 4,50 13,50 Teil 70 3 x 4,50 13,50 Teil 71 3 x 4,50 13,50 Teil 72 3 x 4,50 13,50 Teil 73 3 x 4,50 13,50 Teil 74 3 x 4,50 13,50 Teil 75 3 x 4,50 13,50 Teil 76 3 x 4,50 13,50 Teil 77 3 x 4,50 13,50 Teil 78 3 x 4,50 13,50 Teil 79 3 x 4,50 13,50 Teil 80 3 x 4,50 13,50 Teil 81 3 x 4,50 13,50 Teil 82 3 x 4,50 13,50 Teil 83 3 x 4,50 13,50 Teil 84 3 x 4,50 13,50 Teil 85 3 x 4,50 13,50 Teil 86 3 x 4,50 13,50 Teil 87 3 x 4,50 13,50 Teil 88 3 x 4,50 13,50 Teil 89 3 x 4,50 13,50 Teil 90 3 x 4,50 13,50 Teil 91 3 x 4,50 13,50 Teil 92 3 x 4,50 13,50 Teil 93 3 x 4,50 13,50 Teil 94 3 x 4,50 13,50 Teil 95 3 x 4,50 13,50 Teil 96 3 x 4,50 13,50 Teil 97 3 x 4,50 13,50 Teil 98 3 x 4,50 13,50 Teil 99 3 x 4,50 13,50 Teil 100 3 x 4,50 13,50 Teil 101 3 x 4,50 13,50 Teil 102 3 x 4,50 13,50 Teil 103 3 x 4,50 13,50 Teil 104 3 x 4,50 13,50 Teil 105 3 x 4,50 13,50 Teil 106 3 x 4,50 13,50 Teil 107 3 x 4,50 13,50 Teil 108 3 x 4,50 13,50 Teil 109 3 x 4,50 13,50 Teil 110 3 x 4,50 13,50 Teil 111 3 x 4,50 13,50 Teil 112 3 x 4,50 13,50 Teil 113 3 x 4,50 13,50 Teil 114 3 x 4,50 13,50 Teil 115 3 x 4,50 13,50 Teil 116 3 x 4,50 13,50 Teil 117 3 x 4,50 13,50 Teil 118 3 x 4,50 13,50 Teil 119 3 x 4,50 13,50 Teil 120 3 x 4,50 13,50 Teil 121 3 x 4,50 13,50 Teil 122 3 x 4,50 13,50 Teil 123 3 x 4,50 13,50 Teil 124 3 x 4,50 13,50 Teil 125 3 x 4,50 13,50 Teil 126 3 x 4,50 13,50 Teil 127 3 x 4,50 13,50 Teil 128 3 x 4,50 13,50 Teil 129 3 x 4,50 13,50 Teil 130 3 x 4,50 13,50 Teil 131 3 x 4,50 13,50 Teil 132 3 x 4,50 13,50 Teil 133 3 x 4,50 13,50 Teil 134 3 x 4,50 13,50 Teil 135 3 x 4,50 13,50 Teil 136 3 x 4,50 13,50 Teil 137 3 x 4,50 13,50 Teil 138 3 x 4,50 13,50 Teil 139 3 x 4,50 13,50 Teil 140 3 x 4,50 13,50 Teil 141 3 x 4,50 13,50 Teil 142 3 x 4,50 13,50 Teil 143 3 x 4,50 13,50 Teil 144 3 x 4,50 13,50 Teil 145 3 x 4,50 13,50 Teil 146 3 x 4,50 13,50 Teil 147 3 x 4,50 13,50 Teil 148 3 x 4,50 13,50 Teil 149 3 x 4,50 13,50 Teil 150 3 x 4,50 13,50 Teil 151 3 x 4,50 13,50 Teil 152 3 x 4,50 13,50 Teil 153 3 x 4,50 13,50 Teil 154 3 x 4,50 13,50 Teil 155 3 x 4,50 13,50 Teil 156 3 x 4,50 13,50 Teil 157 3 x 4,50 13,50 Teil 158 3 x 4,50 13,50 Teil 159 3 x 4,50 13,50 Teil 160 3 x 4,50 13,50 Teil 161 3 x 4,50 13,50 Teil 162 3 x 4,50 13,50 Teil 163 3 x 4,50 13,50 Teil 164 3 x 4,50 13,50 Teil 165 3 x 4,50 13,50 Teil 166 3 x 4,50 13,50 Teil 167 3 x 4,50 13,50 Teil 168 3 x 4,50 13,50 Teil 169 3 x 4,50 13,50 Teil 170 3 x 4,50 13,50 Teil 171 3 x 4,50 13,50 Teil 172 3 x 4,50 13,50 Teil 173 3 x 4,50 13,50 Teil 174 3 x 4,50 13,50 Teil 175 3 x 4,50 13,50 Teil 176 3 x 4,50 13,50 Teil 177 3 x 4,50 13,50 Teil 178 3 x 4,50 13,50 Teil 179 3 x 4,50 13,50 Teil 180 3 x 4,50 13,50 Teil 181 3 x 4,50 13,50 Teil 182 3 x 4,50 13,50 Teil 183 3 x 4,50 13,50 Teil 184 3 x 4,50 13,50 Teil 185 3 x 4,50 13,50 Teil 186 3 x 4,50 13,50 Teil 187 3 x 4,50 13,50 Teil 188 3 x 4,50 13,50 Teil 189 3 x 4,50 13,50 Teil 190 3 x 4,50 13,50 Teil 191 3 x 4,50 13,50 Teil 192 3 x 4,50 13,50 Teil 193 3 x 4,50 13,50 Teil 194 3 x 4,50 13,50 Teil 195 3 x 4,50 13,50 Teil 196 3 x 4,50 13,50 Teil 197 3 x 4,50 13,50 Teil 198 3 x 4,50 13,50 Teil 199 3 x 4,50 13,50 Teil 200 3 x 4,50 13,50 Teil 201 3 x 4,50 13,50 Teil 202 3 x 4,50 13,50 Teil 203 3 x 4,50 13,50 Teil 204 3 x 4,50 13,50 Teil 205 3 x 4,50 13,50 Teil 206 3 x 4,50 13,50 Teil 207 3 x 4,50 13,50 Teil 208 3 x 4,50 13,50 Teil 209 3 x 4,50 13,50 Teil 210 3 x 4,50 13,50 Teil 211 3 x 4,50 13,50 Teil 212 3 x 4,50 13,50 Teil 213 3 x 4,50 13,50 Teil 214 3 x 4,50 13,50 Teil 215 3 x 4,50 13,50 Teil 216 3 x 4,50 13,50 Teil 217 3 x 4,50 13,50 Teil 218 3 x 4,50 13,50 Teil 219 3 x 4,50 13,50 Teil 220 3 x 4,50 13,50 Teil 221 3 x 4,50 13,50 Teil 222 3 x 4,50 13,50 Teil 223 3 x 4,50 13,50 Teil 224 3 x 4,50 13,50 Teil 225 3 x 4,50 13,50 Teil 226 3 x 4,50 13,50 Teil 227 3 x 4,50 13,50 Teil 228 3 x 4,50 13,50 Teil 229 3 x 4,50 13,50"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Eine einzige sehr lange Zeile mit Zahlen (schlecht gelesene PDF): Laufzeit"
+ },
+ {
+  "name": "word-zelle-mit-zeilenumbruch-lieferung",
+  "belege": [
+   [
+    "bestellung.xlsx",
+    "[Tabelle1]\n| Zeile | A | B |\n| 1 | Artikel | Menge |\n| 2 | Eckventil | 8 |\n| 3 | Siphon verchromt | 4 |\n| 4 | Dichtung | 20 |\n| 5 | Hanf | 2 |"
+   ],
+   [
+    "lieferschein.docx",
+    "Haustechnik Großhandel\nLieferschein 88 vom 09.12.2026\nTabellen:\nArtikel | Menge\nEckventil | 8\nSiphon\nverchromt | 4\nDichtung | 20\nHanf | 2"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Echte Word-Datei: „Siphon“ und „verchromt“ stehen in einer Zelle in zwei Absätzen, der Dienst liest zwei Zeilen; geliefert ist alles"
+ },
+ {
+  "name": "word-zelle-mit-zeilenumbruch-rechnung",
+  "belege": [
+   [
+    "rechnung.docx",
+    "Metallbau Quandt\nRechnung 73 vom 01.12.2026\nTabellen:\nLeistung | Menge | Einzelpreis | Betrag\nAnfahrt | 2 | 40,00 | 80,00\nHandlauf\ninkl. Halter | 6 | 50,00 | 300,00\nGeländer | 7 | 100,00 | 900,00\nNetto |  |  | 1.280,00\nUSt 19 % |  |  | 243,20\nGesamtbetrag |  |  | 1.523,20"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "7 x 100 = 700, berechnet 900; nach der umbrochenen Zelle liest das Programm nichts mehr und sagt „stimmt in allen 1 Zeilen“"
+ },
+ {
+  "name": "lieferschein-gekuerzt-b",
+  "belege": [
+   [
+    "bestellung.xlsx",
+    "[Bestellung]\n| Zeile | A | B |\n| 1 | Artikel | Menge |\n| 2 | Ersatzteil 1001 | 3 |\n| 3 | Ersatzteil 1002 | 4 |\n| 4 | Ersatzteil 1003 | 5 |\n| 5 | Ersatzteil 1004 | 6 |\n| 6 | Ersatzteil 1005 | 7 |\n| 7 | Ersatzteil 1006 | 8 |\n| 8 | Ersatzteil 1007 | 9 |\n| 9 | Ersatzteil 1008 | 1 |\n| 10 | Ersatzteil 1009 | 2 |\n| 11 | Ersatzteil 1010 | 3 |\n| 12 | Ersatzteil 1011 | 4 |\n| 13 | Ersatzteil 1012 | 5 |\n| 14 | Ersatzteil 1013 | 6 |\n| 15 | Ersatzteil 1014 | 7 |\n| 16 | Ersatzteil 1015 | 8 |\n| 17 | Ersatzteil 1016 | 9 |\n| 18 | Ersatzteil 1017 | 1 |\n| 19 | Ersatzteil 1018 | 2 |\n| 20 | Ersatzteil 1019 | 3 |\n| 21 | Ersatzteil 1020 | 4 |\n| 22 | Ersatzteil 1021 | 5 |\n| 23 | Ersatzteil 1022 | 6 |\n| 24 | Ersatzteil 1023 | 7 |\n| 25 | Ersatzteil 1024 | 8 |\n| 26 | Ersatzteil 1025 | 9 |\n| 27 | Ersatzteil 1026 | 1 |\n| 28 | Ersatzteil 1027 | 2 |\n| 29 | Ersatzteil 1028 | 3 |\n| 30 | Ersatzteil 1029 | 4 |\n| 31 | Ersatzteil 1030 | 5 |\n| 32 | Ersatzteil 1031 | 6 |\n| 33 | Ersatzteil 1032 | 7 |\n| 34 | Ersatzteil 1033 | 8 |\n| 35 | Ersatzteil 1034 | 9 |\n| 36 | Ersatzteil 1035 | 1 |\n| 37 | Ersatzteil 1036 | 2 |\n| 38 | Ersatzteil 1037 | 3 |\n| 39 | Ersatzteil 1038 | 4 |\n| 40 | Ersatzteil 1039 | 5 |\n| 41 | Ersatzteil 1040 | 6 |\n| 42 | Ersatzteil 1041 | 7 |\n| 43 | Ersatzteil 1042 | 8 |\n| 44 | Ersatzteil 1043 | 9 |\n| 45 | Ersatzteil 1044 | 1 |\n| 46 | Ersatzteil 1045 | 2 |\n| 47 | Ersatzteil 1046 | 3 |\n| 48 | Ersatzteil 1047 | 4 |\n| 49 | Ersatzteil 1048 | 5 |\n| 50 | Ersatzteil 1049 | 6 |\n| 51 | Ersatzteil 1050 | 7 |\n| 52 | Ersatzteil 1051 | 8 |\n| 53 | Ersatzteil 1052 | 9 |\n| 54 | Ersatzteil 1053 | 1 |\n| 55 | Ersatzteil 1054 | 2 |\n| 56 | Ersatzteil 1055 | 3 |\n| 57 | Ersatzteil 1056 | 4 |\n| 58 | Ersatzteil 1057 | 5 |\n| 59 | Ersatzteil 1058 | 6 |\n| 60 | Ersatzteil 1059 | 7 |\n| 61 | Ersatzteil 1060 | 8 |\n| 62 | Ersatzteil 1061 | 9 |\n| 63 | Ersatzteil 1062 | 1 |\n| 64 | Ersatzteil 1063 | 2 |\n| 65 | Ersatzteil 1064 | 3 |\n| 66 | Ersatzteil 1065 | 4 |\n| 67 | Ersatzteil 1066 | 5 |\n| 68 | Ersatzteil 1067 | 6 |\n| 69 | Ersatzteil 1068 | 7 |\n| 70 | Ersatzteil 1069 | 8 |\n| 71 | Ersatzteil 1070 | 9 |\n| 72 | Ersatzteil 1071 | 1 |\n| 73 | Ersatzteil 1072 | 2 |\n| 74 | Ersatzteil 1073 | 3 |\n| 75 | Ersatzteil 1074 | 4 |\n| 76 | Ersatzteil 1075 | 5 |\n| 77 | Ersatzteil 1076 | 6 |\n| 78 | Ersatzteil 1077 | 7 |\n| 79 | Ersatzteil 1078 | 8 |\n| 80 | Ersatzteil 1079 | 9 |\n| 81 | Ersatzteil 1080 | 1 |\n| 82 | Ersatzteil 1081 | 2 |\n| 83 | Ersatzteil 1082 | 3 |\n| 84 | Ersatzteil 1083 | 4 |\n| 85 | Ersatzteil 1084 | 5 |\n| 86 | Ersatzteil 1085 | 6 |\n| 87 | Ersatzteil 1086 | 7 |\n| 88 | Ersatzteil 1087 | 8 |\n| 89 | Ersatzteil 1088 | 9 |\n| 90 | Ersatzteil 1089 | 1 |\n| 91 | Ersatzteil 1090 | 2 |\n| 92 | Ersatzteil 1091 | 3 |\n| 93 | Ersatzteil 1092 | 4 |\n| 94 | Ersatzteil 1093 | 5 |\n| 95 | Ersatzteil 1094 | 6 |\n| 96 | Ersatzteil 1095 | 7 |\n| 97 | Ersatzteil 1096 | 8 |\n| 98 | Ersatzteil 1097 | 9 |\n| 99 | Ersatzteil 1098 | 1 |\n| 100 | Ersatzteil 1099 | 2 |\n| 101 | Ersatzteil 1100 | 3 |\n| 102 | Ersatzteil 1101 | 4 |\n| 103 | Ersatzteil 1102 | 5 |\n| 104 | Ersatzteil 1103 | 6 |\n| 105 | Ersatzteil 1104 | 7 |\n| 106 | Ersatzteil 1105 | 8 |\n| 107 | Ersatzteil 1106 | 9 |\n| 108 | Ersatzteil 1107 | 1 |\n| 109 | Ersatzteil 1108 | 2 |\n| 110 | Ersatzteil 1109 | 3 |\n| 111 | Ersatzteil 1110 | 4 |\n| 112 | Ersatzteil 1111 | 5 |\n| 113 | Ersatzteil 1112 | 6 |\n| 114 | Ersatzteil 1113 | 7 |\n| 115 | Ersatzteil 1114 | 8 |\n| 116 | Ersatzteil 1115 | 9 |\n| 117 | Ersatzteil 1116 | 1 |\n| 118 | Ersatzteil 1117 | 2 |\n| 119 | Ersatzteil 1118 | 3 |\n| 120 | Ersatzteil 1119 | 4 |\n| 121 | Ersatzteil 1120 | 5 |\n| 122 | Ersatzteil 1121 | 6 |\n| 123 | Ersatzteil 1122 | 7 |\n| 124 | Ersatzteil 1123 | 8 |\n| 125 | Ersatzteil 1124 | 9 |\n| 126 | Ersatzteil 1125 | 1 |\n| 127 | Ersatzteil 1126 | 2 |\n| 128 | Ersatzteil 1127 | 3 |\n| 129 | Ersatzteil 1128 | 4 |\n| 130 | Ersatzteil 1129 | 5 |\n| 131 | Ersatzteil 1130 | 6 |\n| 132 | Ersatzteil 1131 | 7 |\n| 133 | Ersatzteil 1132 | 8 |\n| 134 | Ersatzteil 1133 | 9 |\n| 135 | Ersatzteil 1134 | 1 |\n| 136 | Ersatzteil 1135 | 2 |\n| 137 | Ersatzteil 1136 | 3 |\n| 138 | Ersatzteil 1137 | 4 |\n| 139 | Ersatzteil 1138 | 5 |\n| 140 | Ersatzteil 1139 | 6 |\n| 141 | Ersatzteil 1140 | 7 |\n| 142 | Ersatzteil 1141 | 8 |\n| 143 | Ersatzteil 1142 | 9 |\n| 144 | Ersatzteil 1143 | 1 |\n| 145 | Ersatzteil 1144 | 2 |\n| 146 | Ersatzteil 1145 | 3 |\n| 147 | Ersatzteil 1146 | 4 |\n| 148 | Ersatzteil 1147 | 5 |\n| 149 | Ersatzteil 1148 | 6 |\n| 150 | Ersatzteil 1149 | 7 |\n| 151 | Ersatzteil 1150 | 8 |\n| 152 | Ersatzteil 1151 | 9 |\n| 153 | Ersatzteil 1152 | 1 |\n| 154 | Ersatzteil 1153 | 2 |\n| 155 | Ersatzteil 1154 | 3 |\n| 156 | Ersatzteil 1155 | 4 |\n| 157 | Ersatzteil 1156 | 5 |\n| 158 | Ersatzteil 1157 | 6 |\n| 159 | Ersatzteil 1158 | 7 |\n| 160 | Ersatzteil 1159 | 8 |\n| 161 | Ersatzteil 1160 | 9 |"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Landtechnik Ruf\nLieferschein 7131 vom 05.12.2026\nErsatzteil 1001 Lagerplatz Halle drei 3 Stk\nErsatzteil 1002 Lagerplatz Halle drei 4 Stk\nErsatzteil 1003 Lagerplatz Halle drei 5 Stk\nErsatzteil 1004 Lagerplatz Halle drei 6 Stk\nErsatzteil 1005 Lagerplatz Halle drei 7 Stk\nErsatzteil 1006 Lagerplatz Halle drei 8 Stk\nErsatzteil 1007 Lagerplatz Halle drei 9 Stk\nErsatzteil 1008 Lagerplatz Halle drei 1 Stk\nErsatzteil 1009 Lagerplatz Halle drei 2 Stk\nErsatzteil 1010 Lagerplatz Halle drei 3 Stk\nErsatzteil 1011 Lagerplatz Halle drei 4 Stk\nErsatzteil 1012 Lagerplatz Halle drei 5 Stk\nErsatzteil 1013 Lagerplatz Halle drei 6 Stk\nErsatzteil 1014 Lagerplatz Halle drei 7 Stk\nErsatzteil 1015 Lagerplatz Halle drei 8 Stk\nErsatzteil 1016 Lagerplatz Halle drei 9 Stk\nErsatzteil 1017 Lagerplatz Halle drei 1 Stk\nErsatzteil 1018 Lagerplatz Halle drei 2 Stk\nErsatzteil 1019 Lagerplatz Halle drei 3 Stk\nErsatzteil 1020 Lagerplatz Halle drei 4 Stk\nErsatzteil 1021 Lagerplatz Halle drei 5 Stk\nErsatzteil 1022 Lagerplatz Halle drei 6 Stk\nErsatzteil 1023 Lagerplatz Halle drei 7 Stk\nErsatzteil 1024 Lagerplatz Halle drei 8 Stk\nErsatzteil 1025 Lagerplatz Halle drei 9 Stk\nErsatzteil 1026 Lagerplatz Halle drei 1 Stk\nErsatzteil 1027 Lagerplatz Halle drei 2 Stk\nErsatzteil 1028 Lagerplatz Halle drei 3 Stk\nErsatzteil 1029 Lagerplatz Halle drei 4 Stk\nErsatzteil 1030 Lagerplatz Halle drei 5 Stk\nErsatzteil 1031 Lagerplatz Halle drei 6 Stk\nErsatzteil 1032 Lagerplatz Halle drei 7 Stk\nErsatzteil 1033 Lagerplatz Halle drei 8 Stk\nErsatzteil 1034 Lagerplatz Halle drei 9 Stk\nErsatzteil 1035 Lagerplatz Halle drei 1 Stk\nErsatzteil 1036 Lagerplatz Halle drei 2 Stk\nErsatzteil 1037 Lagerplatz Halle drei 3 Stk\nErsatzteil 1038 Lagerplatz Halle drei 4 Stk\nErsatzteil 1039 Lagerplatz Halle drei 5 Stk\nErsatzteil 1040 Lagerplatz Halle drei 6 Stk\nErsatzteil 1041 Lagerplatz Halle drei 7 Stk\nErsatzteil 1042 Lagerplatz Halle drei 8 Stk\nErsatzteil 1043 Lagerplatz Halle drei 9 Stk\nErsatzteil 1044 Lagerplatz Halle drei 1 Stk\nErsatzteil 1045 Lagerplatz Halle drei 2 Stk\nErsatzteil 1046 Lagerplatz Halle drei 3 Stk\nErsatzteil 1047 Lagerplatz Halle drei 4 Stk\nErsatzteil 1048 Lagerplatz Halle drei 5 Stk\nErsatzteil 1049 Lagerplatz Halle drei 6 Stk\nErsatzteil 1050 Lagerplatz Halle drei 7 Stk\nErsatzteil 1051 Lagerplatz Halle drei 8 Stk\nErsatzteil 1052 Lagerplatz Halle drei 9 Stk\nErsatzteil 1053 Lagerplatz Halle drei 1 Stk\nErsatzteil 1054 Lagerplatz Halle drei 2 Stk\nErsatzteil 1055 Lagerplatz Halle drei 3 Stk\nErsatzteil 1056 Lagerplatz Halle drei 4 Stk\nErsatzteil 1057 Lagerplatz Halle drei 5 Stk\nErsatzteil 1058 Lagerplatz Halle drei 6 Stk\nErsatzteil 1059 Lagerplatz Halle drei 7 Stk\nErsatzteil 1060 Lagerplatz Halle drei 8 Stk\nErsatzteil 1061 Lagerplatz Halle drei 9 Stk\nErsatzteil 1062 Lagerplatz Halle drei 1 Stk\nErsatzteil 1063 Lagerplatz Halle drei 2 Stk\nErsatzteil 1064 Lagerplatz Halle drei 3 Stk\nErsatzteil 1065 Lagerplatz Halle drei 4 Stk\nErsatzteil 1066 Lagerplatz Halle drei 5 Stk\nErsatzteil 1067 Lagerplatz Halle drei 6 Stk\nErsatzteil 1068 Lagerplatz Halle drei 7 Stk\nErsatzteil 1069 Lagerplatz Halle drei 8 Stk\nErsatzteil 1070 Lagerplatz Halle drei 9 Stk\nErsatzteil 1071 Lagerplatz Halle drei 1 Stk\nErsatzteil 1072 Lagerplatz Halle drei 2 Stk\nErsatzteil 1073 Lagerplatz Halle drei 3 Stk\nErsatzteil 1074 Lagerplatz Halle drei 4 Stk\nErsatzteil 1075 Lagerplatz Halle drei 5 Stk\nErsatzteil 1076 Lagerplatz Halle drei 6 Stk\nErsatzteil 1077 Lagerplatz Halle drei 7 Stk\nErsatzteil 1078 Lagerplatz Halle drei 8 Stk\nErsatzteil 1079 Lagerplatz Halle drei 9 Stk\nErsatzteil 1080 Lagerplatz Halle drei 1 Stk\nErsatzteil 1081 Lagerplatz Halle drei 2 Stk\nErsatzteil 1082 Lagerplatz Halle drei 3 Stk\nErsatzteil 1083 Lagerplatz Halle drei 4 Stk\nErsatzteil 1084 Lagerplatz Halle drei 5 Stk\nErsatzteil 1085 Lagerplatz Halle drei 6 Stk\nErsatzteil 1086 Lagerplatz Halle drei 7 Stk\nErsatzteil 1087 Lagerplatz Halle drei 8 Stk\nErsatzteil 1088 Lagerplatz Halle drei 9 Stk\nErsatzteil 1089 Lagerplatz Halle drei 1 Stk\nErsatzteil 1090 Lagerplatz Halle drei 2 Stk\nErsatzteil 1091 Lagerplatz Halle drei 3 Stk\nErsatzteil 1092 Lagerplatz Halle drei 4 Stk\nErsatzteil 1093 Lagerplatz Halle drei 5 Stk\nErsatzteil 1094 Lagerplatz Halle drei 6 Stk\nErsatzteil 1095 Lagerplatz Halle drei 7 Stk\nErsatzteil 1096 Lagerplatz Halle drei 8 Stk\nErsatzteil 1097 Lagerplatz Halle drei 9 Stk\nErsatzteil 1098 Lagerplatz Halle drei 1 Stk\nErsatzteil 1099 Lagerplatz Halle drei 2 Stk\nErsatzteil 1100 Lagerplatz Halle drei 3 Stk\nErsatzteil 1101 Lagerplatz Halle drei 4 Stk\nErsatzteil 1102 Lagerplatz Halle drei 5 Stk\nErsatzteil 1103 Lagerplatz Halle drei 6 Stk\nErsatzteil 1104 Lagerplatz Halle drei 7 Stk\nErsatzteil 1105 Lagerplatz Halle drei 8 Stk\nErsatzteil 1106 Lagerplatz Halle drei 9 Stk\nErsatzteil 1107 Lagerplatz Halle drei 1 Stk\nErsatzteil 1108 Lagerplatz Halle drei 2 Stk\nErsatzteil 1109 Lagerplatz Halle drei 3 Stk\nErsatzteil 1110 Lagerplatz Halle drei 4 Stk\nErsatzteil 1111 Lagerplatz Halle drei 5 Stk\nErsatzteil 1112 Lagerplatz Halle drei 6 Stk\nErsatzteil 1113 Lagerplatz Halle drei 7 Stk\nErsatzteil 1114 Lagerplatz Halle drei 8 Stk\nErsatzteil 1115 Lagerplatz Halle drei 9 Stk\nErsatzteil 1116 Lagerplatz Halle drei 1 Stk\nErsatzteil 1117 Lagerplatz Halle drei 2 Stk\nErsatzteil 1118 Lagerplatz Halle drei 3 Stk\nErsatzteil 1119 Lagerplatz Halle drei 4 Stk\nErsatzteil 1120 Lagerplatz Halle drei 5 Stk\nErsatzteil 1121 Lagerplatz Halle drei 6 Stk\nErsatzteil 1122 Lagerplatz Halle drei 7 Stk\nErsatzteil 1123 Lagerplatz Halle drei 8 Stk\nErsatzteil 1124 Lagerplatz Halle drei 9 Stk\nErsatzteil 1125 Lagerplatz Halle drei 1 Stk\nErsatzteil 1126 Lagerplatz Halle drei 2 Stk\nErsatzteil 1127 Lagerplatz Halle drei 3 Stk\nErsatzteil 1128 Lagerplatz Halle drei 4 Stk\nErsatzteil 1129 Lagerplatz Halle drei 5 Stk\nErsatzteil 1130 Lagerplatz Halle drei 6 Stk\nErsatzteil 1131 Lagerplatz Halle drei 7 Stk\nErsatzteil 1132 Lagerplatz Halle drei 8 Stk\nErsatzteil 1133 Lagerplatz Halle drei 9 Stk\nErsatzteil 1134 Lagerplatz Halle drei 1 Stk\nErsatzteil 1135 Lagerplatz Halle drei 2 Stk\nE\n[gekürzt]"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Langer Lieferschein, vom Dienst nach 6.000 Zeichen gekürzt; die letzten Artikel sind nur nicht mehr zu lesen"
+ },
+ {
+  "name": "lohn-und-material-je-titel-word",
+  "belege": [
+   [
+    "rechnung.docx",
+    "Sanitär Bachmeier\nRechnung 5522 vom 07.12.2026\nTabellen:\nLeistung | Menge | Einzelpreis | Betrag\nEckventil | 4 | 20,00 | 80,00\nSiphon | 3 | 40,00 | 120,00\nSumme Material |  |  | 200,00\nFacharbeiter | 5 | 60,00 | 300,00\nSumme Lohn |  |  | 300,00\nNetto |  |  | 500,00\nUSt 19 % |  |  | 95,00\nGesamtbetrag |  |  | 595,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Tabelle mit Zeile Summe Material und Summe Lohn vor Netto"
+ },
+ {
+  "name": "kaesetheke-preis-je-100-g",
+  "belege": [
+   [
+    "bon.pdf",
+    "[Seite 1] Feinkost Adria\nParmaschinken 350 g x 2,40 8,40\nOliven 4,20\nSumme 12,60"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Preis je 100 g: 350 g zu 2,40 sind 8,40"
+ },
+ {
+  "name": "einheit-in-der-preisspalte-tabelle",
+  "belege": [
+   [
+    "rechnung.docx",
+    "IT-Service Pfeiffer\nRechnung 78 vom 11.12.2026\nTabellen:\nLeistung | Menge | Einheit | Stundensatz | Betrag\nFernwartung | 90 | Min | 60,00 | 90,00\nNetto |  |  |  | 90,00\nUSt 19 % |  |  |  | 17,10\nGesamtbetrag |  |  |  | 107,10"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Tabelle: 90 Minuten zum Stundensatz 60,00"
+ },
+ {
+  "name": "brutto-einzelpreis-netto-betrag",
+  "belege": [
+   [
+    "rechnung.docx",
+    "Gartencenter Ried\nRechnung 79 vom 11.12.2026\nTabellen:\nArtikel | Menge | Preis (inkl. MwSt) | Betrag (netto)\nRosenerde | 2 | 11,90 | 20,00\nNetto |  |  | 20,00\nUSt 19 % |  |  | 3,80\nGesamtbetrag |  |  | 23,80"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Einzelpreis inkl. MwSt 11,90, Betrag netto 20,00"
+ },
+ {
+  "name": "mahnung-mit-gebuehr",
+  "belege": [
+   [
+    "mahnung.pdf",
+    "[Seite 1] Holzhandel Sieber\nMahnung vom 11.12.2026\nRechnung 311 vom 01.10.2026 450,00\nRechnung 329 vom 15.10.2026 120,00\nMahngebühr 5,00\nGesamtbetrag 575,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Mahnung über zwei Rechnungen mit Gebühr"
+ },
+ {
+  "name": "teilzahlung-erhalten",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Holzhandel Sieber\nRechnung 330 vom 11.12.2026\nFichtenbretter 40 m à 10,00 400,00\nLeimholz 4 Stk à 50,00 200,00\nZahlung erhalten 05.12.2026 200,00\nZu zahlen 400,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Zahlung erhalten ohne Minuszeichen: 600 - 200 = 400"
+ },
+ {
+  "name": "nettopreise-shop-tabelle",
+  "belege": [
+   [
+    "rechnung.docx",
+    "Webshop Teeladen\nRechnung 100-234 vom 04.12.2026\nTabellen:\nArtikel | Menge | Einzelpreis | Betrag\nTeebeutel Kamille | 24 | 4,19 | 100,64\nTeesieb | 2 | 5,00 | 10,00\nNetto |  |  | 110,64\nUSt 19 % |  |  | 21,02\nGesamtbetrag |  |  | 131,66"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Shop rechnet brutto: 4,99 brutto = 4,1933 netto; 24 Stück 100,64"
+ },
+ {
+  "name": "viele-posten-rundung-je-zeile",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Schreibwaren Lux\nRechnung 640 vom 04.12.2026\nHeft Motiv Ahorn 1,34\nHeft Motiv Birke 1,34\nHeft Motiv Buche 1,34\nHeft Motiv Eiche 1,34\nHeft Motiv Erle 1,34\nHeft Motiv Esche 1,34\nHeft Motiv Fichte 1,34\nHeft Motiv Kiefer 1,34\nHeft Motiv Lärche 1,34\nHeft Motiv Linde 1,34\nHeft Motiv Pappel 1,34\nHeft Motiv Robinie 1,34\nHeft Motiv Tanne 1,34\nHeft Motiv Ulme 1,34\nHeft Motiv Weide 1,34\nHeft Motiv Zeder 1,34\nNetto 21,51\nUSt 19 % 4,09\nGesamtbetrag 25,60"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "16 Posten, jeder Nettobetrag für sich gerundet; die Summe rechnet mit den genauen Werten: 16 x 1,3445 = 21,51, gedruckt 16 x 1,34 = 21,44"
+ },
+ {
+  "name": "gutscheinverkauf-mehrzweck",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Kosmetik Bella\nRechnung 641 vom 04.12.2026\nHandcreme 5 Stk à 10,00 50,00\nWertgutschein 1 Stk à 100,00 100,00\nNetto 150,00\n19 % MwSt 9,50\nGesamtbetrag 159,50"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Gutschein ohne Steuer neben steuerpflichtiger Ware: 19 % nur auf 50,00"
+ },
+ {
+  "name": "angebot-varianten",
+  "belege": [
+   [
+    "angebot.pdf",
+    "[Seite 1] Markisen Sonn\nAngebot 642 vom 04.12.2026\nVariante A Markise Handkurbel 900,00\nVariante B Markise Motor 850,00\nMontage 200,00\nNetto 1.100,00\nUSt 19 % 209,00\nGesamtbetrag 1.309,00"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Zwei Varianten zur Wahl, die Summe gilt Variante A"
+ },
+ {
+  "name": "ueberstunden-saldo",
+  "belege": [
+   [
+    "konto.xlsx",
+    "[Konto]\n| Zeile | A | B | C | D |\n| 1 | Woche | Ist | Soll | Differenz |\n| 2 | 49 | 42 | 40 | 2 |\n| 3 | 50 | 38 | 40 | -2 |\n| 4 | 51 | 45 | 40 | 5 |\n| 5 | 52 | 40 | 40 | 0 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Soll, Ist, Differenz mit Urlaubstag"
+ },
+ {
+  "name": "schichtplan-ohne-stunden",
+  "belege": [
+   [
+    "plan.xlsx",
+    "[KW 51]\n| Zeile | A | B | C | D |\n| 1 | Name | Montag | Dienstag | Mittwoch |\n| 2 | Berger | 06:00-14:00 | 14:00-22:00 | frei |\n| 3 | Cetin | 22:00-06:00 | 22:00-06:00 | 06:00-14:00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Schichtplan nur mit Uhrzeiten"
+ },
+ {
+  "name": "nachtdienst-richtig",
+  "belege": [
+   [
+    "plan.xlsx",
+    "[Nacht]\n| Zeile | A | B | C | D | E |\n| 1 | Name | Beginn | Ende | Pause (Min.) | Stunden |\n| 2 | Berger | 21:45 | 06:15 | 45 | 7,75 |\n| 3 | Cetin | 22:00 | 06:00 | 30 | 7,5 |\n| 4 | Dold | 20:00 | 04:30 | 60 | 7,5 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Nachtdienst über Mitternacht mit Pause"
+ },
+ {
+  "name": "spesen-zwei-steuersaetze-hotel",
+  "belege": [
+   [
+    "hotel.pdf",
+    "[Seite 1] Hotel Krone\nRechnung 2208 vom 13.12.2026\nÜbernachtung 2 Nächte à 107,00 214,00\nFrühstück 2 x 11,90 23,80\nGesamtbetrag 237,80\nenthaltene MwSt 7 % 14,00\nenthaltene MwSt 19 % 3,80"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Hotel: Übernachtung 7 %, Frühstück 19 %, Bruttopreise"
+ },
+ {
+  "name": "bestellung-und-rechnung-preis-geaendert",
+  "belege": [
+   [
+    "bestellung.pdf",
+    "[Seite 1] Gasthof Alpenblick\nBestellung 90 vom 02.12.2026\nWeingläser 20 Stk à 11,00 220,00\nKaraffe 4 Stk à 15,00 60,00\nSumme 280,00"
+   ],
+   [
+    "rechnung.pdf",
+    "[Seite 1] Glas Hirt\nRechnung 91 vom 09.12.2026\nWeingläser 20 Stk à 12,50 250,00\nKaraffe 4 Stk à 15,00 60,00\nNetto 310,00\nUSt 20 % 62,00\nGesamtbetrag 372,00"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Preis 12,50 statt 11,00: bei 20 Stück 30,00 mehr"
+ },
+ {
+  "name": "lieferung-mehr-als-bestellt",
+  "belege": [
+   [
+    "lieferschein.docx",
+    "Gastro Fritz\nLieferschein 7140 vom 05.12.2026\nTabellen:\nArtikel | Menge\nKochtopf 24 cm | 15\nPfanne 28 cm | 6"
+   ],
+   [
+    "bestellung.docx",
+    "Gasthof Alpenblick\nBestellung 91 vom 02.12.2026\nTabellen:\nArtikel | Menge\nKochtopf 24 cm | 12\nPfanne 28 cm | 6"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Bestellt 12, geliefert 15: 3 zu viel"
+ },
+ {
+  "name": "zwei-rechnungen-gleicher-sorte",
+  "belege": [
+   [
+    "nov.pdf",
+    "[Seite 1] Reinigung Blitz\nRechnung 401 vom 30.11.2026\nBüroreinigung 20 Std à 30,00 600,00\nGlasreinigung 4 Std à 35,00 140,00\nNetto 740,00\nUSt 19 % 140,60\nGesamtbetrag 880,60"
+   ],
+   [
+    "dez.pdf",
+    "[Seite 1] Reinigung Blitz\nRechnung 402 vom 20.12.2026\nBüroreinigung 16 Std à 30,00 480,00\nGlasreinigung 4 Std à 35,00 140,00\nNetto 620,00\nUSt 19 % 117,80\nGesamtbetrag 737,80"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Zwei Monatsrechnungen: Unterschiede sind keine Fehler"
+ },
+ {
+  "name": "position-falsch-shopsumme-richtig",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Lampen Licht\nRechnung 92 vom 04.12.2026\nGlühbirne 6 Stk à 14,00 48,00\nFassung 5 Stk à 4,00 20,00\nNetto 104,00\nUSt 19 % 19,76\nGesamtbetrag 123,76"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "6 x 14 = 84, gedruckt 48; Netto rechnet mit 84"
+ },
+ {
+  "name": "steuer-falsch-deutlich",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Lampen Licht\nRechnung 93 vom 04.12.2026\nStehlampe 2 Stk à 80,00 160,00\nSchirm 2 Stk à 20,00 40,00\nNetto 200,00\nUSt 19 % 83,00\nGesamtbetrag 283,00"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "19 % auf 200,00 sind 38,00, berechnet 83,00; gesamt 238,00 statt 283,00"
+ },
+ {
+  "name": "fahrtenbuch-falsche-strecke",
+  "belege": [
+   [
+    "fahrtenbuch.xlsx",
+    "[Dezember]\n| Zeile | A | B | C | D | E |\n| 1 | Datum | Ziel | Abfahrt km | Ankunft km | Strecke |\n| 2 | 01.12.2026 | Ulm | 50100 | 50180 | 80 |\n| 3 | 02.12.2026 | Neu-Ulm | 50180 | 50192 | 12 |\n| 4 | 03.12.2026 | Augsburg | 50192 | 50270 | 87 |"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "50270 - 50192 = 78, eingetragen 87"
+ },
+ {
+  "name": "artikel-heisst-ersatzfilter",
+  "belege": [
+   [
+    "bestellung.pdf",
+    "[Seite 1] Schwimmbad Nord\nBestellung 92 vom 02.12.2026\nChlortabletten 10 Eimer\nErsatzfilter 4 Stk\nTeststreifen 6 Pack"
+   ],
+   [
+    "lieferschein.pdf",
+    "[Seite 1] Pooltechnik Reuter\nLieferschein 7150 vom 05.12.2026\nChlortabletten 10 Eimer\nErsatzfilter 4 Stk\nTeststreifen 6 Pack"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Ersatzfilter ist ein Artikel, kein Vermerk über Ersatzlieferung; alles geliefert"
+ },
+ {
+  "name": "skonto-summe-rabatt-netto",
+  "belege": [
+   [
+    "rechnung.docx",
+    "Fliesen Oberhuber\nRechnung 700 vom 01.12.2026\nTabellen:\nLeistung | Menge | Einzelpreis | Betrag\nBoden verlegen | 20 | 40,00 | 800,00\nSockel | 20 | 10,00 | 200,00\nSumme |  |  | 1.000,00\nRabatt 10 % |  |  | -100,00\nNetto |  |  | 900,00\nUSt 19 % |  |  | 171,00\nRechnungsbetrag |  |  | 1.071,00\nBei Zahlung innerhalb von 10 Tagen 2 % Skonto."
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Skonto gilt vom Rechnungsbetrag 1.071,00: 21,42, zu zahlen 1.049,58",
+  "muss": [
+   "1.049,58"
+  ],
+  "darf_nicht": [
+   "980,00"
+  ]
+ },
+ {
+  "name": "zwei-monteure-auf-dem-zettel",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Heizungsbau Thoma\nRechnung 701 vom 12.12.2026\nMonteurstunden 28 Std à 60,00 1.680,00\nNetto 1.680,00\nUSt 19 % 319,20\nGesamtbetrag 1.999,20"
+   ],
+   [
+    "stundenzettel.xlsx",
+    "[Zettel]\n| Zeile | A | B | C |\n| 1 | Datum | Personen | Stunden |\n| 2 | 07.12.2026 | 2 | 8 |\n| 3 | 08.12.2026 | 2 | 6 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Zwei Monteure je 8 Stunden: 16 Stunden berechnet, der Zettel nennt 2 Personen"
+ },
+ {
+  "name": "angebot-nur-teilweise-bestellt",
+  "belege": [
+   [
+    "angebot.pdf",
+    "[Seite 1] Möbel Harms\nAngebot 61 vom 01.12.2026\nSchreibtisch 2 Stk à 300,00 600,00\nRollcontainer 2 Stk à 120,00 240,00\nGarderobe 1 Stk à 90,00 90,00\nSumme 930,00"
+   ],
+   [
+    "bestellung.pdf",
+    "[Seite 1] Kanzlei Hoffmann\nBestellung 93 vom 03.12.2026\nSchreibtisch 2 Stk\nRollcontainer 2 Stk"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Aus einem Angebot darf man auswählen; nichts fehlt"
+ },
+ {
+  "name": "zwei-rechnungen-in-einer-pdf",
+  "belege": [
+   [
+    "rechnungen.pdf",
+    "[Seite 1] Reinigung Blitz\nRechnung 403 vom 01.12.2026\nBüroreinigung 10 Std à 30,00 300,00\nGlasreinigung 2 Std à 35,00 70,00\nNetto 370,00\nUSt 19 % 70,30\nGesamtbetrag 440,30\n[Seite 2] Reinigung Blitz\nRechnung 404 vom 02.12.2026\nTeppichreinigung 3 Std à 50,00 510,00\nNetto 510,00\nUSt 19 % 96,90\nGesamtbetrag 606,90"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "Zweite Rechnung im selben PDF: 3 x 50 = 150, berechnet 510; der Befund sagt für die Datei „stimmt“",
+  "muss": [
+   "150,00"
+  ],
+  "darf_nicht": [
+   "537,20"
+  ]
+ },
+ {
+  "name": "rabattzeile-falsch-gerechnet",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Möbel Harms\nRechnung 416 vom 09.12.2026\nStuhl Oslo 4 Stk à 50,00 abzüglich 10 % 190,00\nTisch Oslo 1 Stk à 200,00 200,00\nNetto 390,00\nUSt 19 % 74,10\nGesamtbetrag 464,10"
+   ]
+  ],
+  "erwartet": "abweichung",
+  "warum": "4 x 50 abzüglich 10 % sind 180,00, berechnet 190,00; der Befund sagt „stimmt“ und nennt die ungeprüfte Zeile nicht"
+ },
+ {
+  "name": "ocr-crash-in-position",
+  "belege": [
+   [
+    "scan.pdf",
+    "[Seite 1] Autohaus Grün\nRechnung 90 vom 09.12.2026\nAustauschmotor 1 Stk à 1.234,56 1.234.56\nÖlfilter 1 Stk à 15,44 15,44\nNetto 1.250,00\nUSt 19 % 237,50\nGesamtbetrag 1.487,50"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Texterkennung: Betrag 1.234.56 in einer Zeile mit Menge und Preis"
+ },
+ {
+  "name": "nachtzuschlag-spalte",
+  "belege": [
+   [
+    "lohn.xlsx",
+    "[Lohn]\n| Zeile | A | B | C | D | E |\n| 1 | Tag | Stunden | Satz | Zuschlag % | Lohn |\n| 2 | Mo | 8 | 20,00 | 0 | 160,00 |\n| 3 | Di | 6 | 20,00 | 0 | 120,00 |\n| 4 | Mi | 8 | 20,00 | 25 | 200,00 |\n| 5 | Do | 7 | 20,00 | 0 | 140,00 |\n| 6 | Summe | 29 |  |  | 620,00 |"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Zuschlag 25 % nur im Nachtdienst: 8 x 20 x 1,25 = 200"
+ },
+ {
+  "name": "wertgleiche-lieferscheine",
+  "belege": [
+   [
+    "lieferschein.docx",
+    "Agrarhandel Voss\nLieferschein 7151 vom 05.12.2026\nTabellen:\nPos | Artikel | Menge | Einheit\n1 | Weizenkleie | 20 | Sack\n2 | Hafer | 15 | Sack\n3 | Leinsamen 5 kg | 8 | Beutel"
+   ],
+   [
+    "rechnung.pdf",
+    "[Seite 1] Agrarhandel Voss\nRechnung 508 vom 12.12.2026\nLeinsamen 5 kg 8 Beutel à 9,00 72,00\nHafer 15 Sack à 14,00 210,00\nWeizenkleie 20 Sack à 12,00 240,00\nNetto 522,00\nUSt 7 % 36,54\nGesamtbetrag 558,54"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Lieferschein und Rechnung gleich, andere Reihenfolge"
+ },
+ {
+  "name": "bon-brutto-mit-pfand-und-leergut",
+  "belege": [
+   [
+    "bon.pdf",
+    "[Seite 1] Getränkemarkt Quelle\nApfelschorle 2 x 8,49 16,98\nPfand 2 x 3,30 6,60\nLeergut -9,90\nSumme 13,68\ndarin 19 % MwSt 2,18"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Leergut mit Minus vorn"
+ },
+ {
+  "name": "zwei-richtige-rechnungen-in-einer-pdf",
+  "belege": [
+   [
+    "rechnungen.pdf",
+    "[Seite 1] Reinigung Blitz\nRechnung 403 vom 01.12.2026\nBüroreinigung 10 Std à 30,00 300,00\nGlasreinigung 2 Std à 35,00 70,00\nNetto 370,00\nUSt 19 % 70,30\nGesamtbetrag 440,30\n[Seite 2] Reinigung Blitz\nRechnung 404 vom 02.12.2026\nTeppichreinigung 3 Std à 50,00 150,00\nNetto 150,00\nUSt 19 % 28,50\nGesamtbetrag 178,50"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Beide Rechnungen für sich richtig; die Steuern beider werden zusammengezählt"
+ },
+ {
+  "name": "steueruebersicht-am-ende",
+  "belege": [
+   [
+    "rechnung.pdf",
+    "[Seite 1] Reinigung Blitz\nRechnung 405 vom 01.12.2026\nBüroreinigung 10 Std à 30,00 300,00\nGlasreinigung 2 Std à 35,00 70,00\nNetto 370,00\nUSt 19 % 70,30\nGesamtbetrag 440,30\nSteuerübersicht\nUSt 19 % auf 370,00 70,30"
+   ]
+  ],
+  "erwartet": "keine",
+  "warum": "Die Steuer steht unten in einer Übersicht noch einmal"
+ }
+]

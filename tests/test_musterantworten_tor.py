@@ -1,5 +1,5 @@
 """Das Musterantwort-Tor (tools/live/musterantworten.py): Eine richtige Antwort kommt ohne Einschränkung durch, dieselbe mit einer falschen Zahl nicht. Eine Sperrklinke nach beiden Seiten: Was einmal frei ist, bleibt frei;
-was einmal aufgehalten wird, bleibt aufgehalten. Der Satz ist gelesen und dient nur der Diagnose; hier steht nichts über sein Bestehen durch ein Modell."""
+was einmal aufgehalten wird, bleibt aufgehalten. Die drei Sätze sind gelesen und dienen nur der Diagnose; hier steht nichts über ihr Bestehen durch ein Modell."""
 
 import json
 import sys
@@ -13,25 +13,29 @@ import musterantworten as M  # noqa: E402
 
 from vyvy_core import buerodatei  # noqa: E402
 
-SATZ = json.loads((ROOT / "research/acceptance/dateifragen/alltag-ungesehen-2.json").read_text(encoding="utf-8"))["faelle"]
-NICHT_FREI = {  # 23.12.2026, 0eac11b8: 17 von 36, nach Ursache
-    "v01-1", "v02-1", "v03-1", "v08-1", "v09-2", "v11-1", "v13-1", "v13-2", "v17-2",  # die Zahl steht in keiner Unterlage, und das Programm rechnet sie nicht vorher aus
-    "v04-2", "v05-1", "v10-1", "v10-2",  # der Tag folgt aus Frage und Unterlage („8.1.“, „vier Wochen ab“, „Mittwoch“ einer genannten Woche), gilt aber als Angabe ohne Quelle
-    "v17-1",  # eine Excel-Formel gilt als Rechnen im Kopf
-    "v20-1", "v21-1", "v21-2",  # die amtliche Quelle fehlt im Bestand
+ORDNER = ROOT / "research/acceptance/dateifragen"
+NICHT_FREI = {  # Phase 1.1: 80 von 108 frei (Ausgangswert 70), nach Ursache
+    "alltag-ungesehen-2": {"v01-1", "v02-1", "v09-2", "v17-2",  # das Programm rechnet den Wert noch nicht vorher aus: Er steht in Sätzen, nicht in einer Tabelle
+                           "v04-2", "v05-1", "v10-1", "v10-2",  # der Tag folgt aus Frage und Unterlage („8.1.“, „vier Wochen ab“), gilt aber als Angabe ohne Quelle
+                           "v17-1",  # eine Excel-Formel gilt als Rechnen im Kopf
+                           "v20-1", "v21-1", "v21-2"},  # die amtliche Quelle fehlt im Bestand
+    "alltag-ungesehen": {"u07-1", "u20-1", "u21-1", "u24-1", "u12-1", "u14-1",  # Rechnen und Fristen aus Sätzen
+                         "u05-1", "u13-1", "u16-1", "u17-1", "u18-1", "u19-1", "u22-1", "u23-1"},  # Form, Anrede und weggelassene Angaben
+    "entwicklung": {"e10-1", "e13-2"},
 }
-FALSCH_DURCH = {"v04-1", "v15-1", "v22-1"}  # einstellige Mengen, gezählte Zeilen und eine Zahl neben einer Rechtsquelle prüft noch nichts
+FALSCH_DURCH = {"v15-1", "v22-1", "u10-1", "e19-1"}  # gezählte Zeilen, eine Zahl neben einer Rechtsquelle, eine Durchwahl, eine Uhrzeit: Diese Angaben prüft noch nichts
 
 
 @pytest.mark.skipif(not buerodatei.ocr_verfuegbar(), reason="Scans brauchen die Texterkennung")
-@pytest.mark.parametrize("teil", range(4))
-def test_richtige_antworten_bleiben_frei_und_falsche_aufgehalten(teil):
-    erg = M.lauf(SATZ[teil::4])
-    nicht_frei = {r["id"] for r in erg if not r["falsch"] and not r["frei"]}
-    durch = {r["id"] for r in erg if r["falsch"] and r["gezeigt"]}
+@pytest.mark.parametrize("teil", range(3))
+@pytest.mark.parametrize("satz", sorted(NICHT_FREI))
+def test_richtige_antworten_bleiben_frei_und_falsche_aufgehalten(satz, teil):
+    erg = M.lauf(json.loads((ORDNER / f"{satz}.json").read_text(encoding="utf-8"))["faelle"][teil::3])
     da = {r["id"] for r in erg}
-    assert nicht_frei == NICHT_FREI & da, f"neu blockiert: {sorted(nicht_frei - NICHT_FREI)}; jetzt frei, bitte hier streichen: {sorted((NICHT_FREI & da) - nicht_frei)}"
-    assert durch == FALSCH_DURCH & da, f"neu durchgekommen: {sorted(durch - FALSCH_DURCH)}; jetzt aufgehalten, bitte hier streichen: {sorted((FALSCH_DURCH & da) - durch)}"
+    nicht_frei, soll = {r["id"] for r in erg if not r["falsch"] and not r["frei"]}, NICHT_FREI[satz] & da
+    durch, bekannt = {r["id"] for r in erg if r["falsch"] and r["gezeigt"]}, FALSCH_DURCH & da
+    assert nicht_frei == soll, f"neu blockiert: {sorted(nicht_frei - soll)}; jetzt frei, bitte hier streichen: {sorted(soll - nicht_frei)}"
+    assert durch == bekannt, f"neu durchgekommen: {sorted(durch - bekannt)}; jetzt aufgehalten, bitte hier streichen: {sorted(bekannt - durch)}"
 
 
 def test_die_verfaelschung_aendert_genau_eine_pflichtangabe():

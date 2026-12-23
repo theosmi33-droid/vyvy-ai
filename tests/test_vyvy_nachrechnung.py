@@ -3,6 +3,7 @@
 import datetime as dt
 import json
 import sys
+import time
 from decimal import Decimal as D
 from pathlib import Path
 from types import SimpleNamespace
@@ -52,7 +53,7 @@ def test_eine_falsche_position_mit_allem_was_daraus_folgt():
 
 def test_stimmt_alles_sagt_es_das_und_nur_was_geprueft_ist():
     b, = _ein(RECHNUNG.replace("220,00", "222,00").replace("692,00", "694,00").replace("131,48", "131,86").replace("823,48", "825,86"))
-    assert b.stimmt and "2 Positionen (Menge × Einzelpreis), Summe der Positionen 694,00, 19 % Steuer, Gesamtbetrag" in b.text
+    assert b.stimmt and "2 Positionen (Menge × Einzelpreis), Netto 694,00, 19 % Steuer 131,86, Gesamtbetrag 825,86" in b.text
 
 
 @pytest.mark.parametrize("zeile", ["Handlauf Edelstahl 4 m x 55,50 abzüglich 10 %   199,80", "Schrauben 400 Stk à 5,50 je 100   22,00", "Handlauf wahlweise Messing 4 m x 80,00   220,00", "Kleinteile laut Liste   220,00"])
@@ -93,7 +94,46 @@ def test_zwei_verschiedene_belege_und_umbenannte_artikel_ergeben_nichts():
     anderes = "[Seite 1] Lieferschein 7\n3 Stück Bürostuhl\n2 Stück Rollcontainer"
     assert N.vergleiche([("b.xlsx", BESTELLT), ("l.pdf", anderes)]) == []
     umbenannt = GELIEFERT + "\n30 Stück Leuchter Messing"
-    assert not [b for b in N.vergleiche([("b.xlsx", BESTELLT), ("l.pdf", umbenannt)]) if "Kerzenhalter" in b.text]
+    b, = N.vergleiche([("b.xlsx", BESTELLT), ("l.pdf", umbenannt)])
+    assert "Nicht sicher zuzuordnen, bitte ansehen: Kerzenhalter (bestellt 30), Leuchter Messing (geliefert 30)" in b.text and set(b.offen) == {"Kerzenhalter", "Leuchter Messing"} and "steht nicht in" not in b.text
+
+
+ANGRIFF = json.loads((Path(__file__).parent / "daten/nachrechnung_angriff.json").read_text(encoding="utf-8"))
+
+
+def _alle(belege):
+    return [b for n, t in belege for b in N.pruefe(n, t)] + N.vergleiche([tuple(b) for b in belege])
+
+
+@pytest.mark.parametrize("fall", [f for f in ANGRIFF if f["erwartet"] == "keine"], ids=lambda f: f["name"])
+def test_ein_richtiger_beleg_wird_nie_beanstandet(fall):
+    """175 richtige Belege eines unabhängigen Angriffs (23.12.2026); die erste Fassung beanstandete 106 davon."""
+    befunde = _alle(fall["belege"])
+    assert not [b.text for b in befunde if not b.stimmt], fall["warum"]
+    assert not [x for x in fall.get("darf_nicht", []) if any(x in b.text for b in befunde)]
+
+
+def test_echte_fehler_desselben_angriffs_ohne_falsche_bestaetigung():
+    """36 Belege mit einem echten Fehler. Schweigen ist erlaubt, „stimmt“ nicht."""
+    erkannt = 0
+    for f in (f for f in ANGRIFF if f["erwartet"] == "abweichung"):
+        befunde = _alle(f["belege"])
+        gemeldet = any(not b.stimmt for b in befunde)
+        erkannt += gemeldet
+        assert gemeldet or not [b.text for b in befunde if b.thema == "beleg"], f["name"]
+        if gemeldet:
+            assert all(any(x in b.text for b in befunde) for x in f.get("muss", [])) and not any(x in b.text for b in befunde for x in f.get("darf_nicht", [])), f["name"]
+    assert erkannt >= 22
+
+
+def test_keine_datei_haelt_den_dienst_auf():
+    viele = K.Wuerfel(3).blatt("Umsatz", [[f"Sp{i}" for i in range(10)], *([str((i * 37 + j * 11) % 997) for j in range(10)] for i in range(150))])
+    t0 = time.process_time()
+    N.pruefe("umsatz.xlsx", viele)
+    assert time.process_time() - t0 < 3
+    for kaputt in ("Getriebe 1.234.56\nÖlwechsel 65,44\nNetto 1.300,00", "| Zeile | A |\n| 1 |", "Netto\n19 %\n,,,", RECHNUNG[::-1]):
+        N.pruefe("x.pdf", kaputt)
+        N.vergleiche([("x.pdf", kaputt), ("y.pdf", RECHNUNG)])
 
 
 # ---------------------------------------------------------------- die Antwort dagegen
