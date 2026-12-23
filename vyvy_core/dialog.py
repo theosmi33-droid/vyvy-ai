@@ -38,6 +38,17 @@ _FRAGE = re.compile(r"(?i)\?|^\W*(?:wann|wo|was|welche\w*|wie|wer|zeig|sag|nenn|
 MODI = ("zentral", "ergaenzend", "aus")
 _ZAHLUNGSPLAN = re.compile(r"(?i)\b(?:soll|sollen|muss|müssen|muessen|wird|werden|kann|können|koennen)\b[^.?!]*\b(?:bezahlt|gezahlt|überwiesen|ueberwiesen|beglichen)\s+(?:werden|sein)\b")  # beschreibt, was andere zahlen; „Überweise …“ ist der Auftrag, den Vyvy ablehnt
 
+_WILL_TEXT = re.compile(r"(?i)\b(?:schreibe?|formuliere?|verfasse?|entwirf|antworte|beantworte)\b|\b(?:bitte|kannst|könntest|magst|würdest)\b[^.?!]*\b(?:schreiben|formulieren|verfassen|aufsetzen|antworten|beantworten)\b")
+_WILL_AUSFUEHREN = re.compile(r"(?i)^\W*(?:bitte\s+)?(?:aufgabe|to-?do|notiz|notiere|merk|nicht\s+vergessen|überweis|bezahl|buch|bestell|lösch|storniere)\w*|\berinner\w*\s+(?:mich|uns)\b|\b(?:mich|uns)\s+(?:\w+\s+){0,4}erinner|\btrag\w*\b[^.?!]*\bein\b|\bleg\w*\b[^.?!]*\ban\b")
+
+
+def _will_text(utterance: str) -> bool:
+    """Verlangt die Person einen Text („dem mit der ältesten bitte eine freundliche Erinnerung schreiben“, „antworte ihm, dass das geht“)? Am Satzanfang oder mittendrin; eine Aufgabe für später („Erinnere mich …“, „Aufgabe: Brief
+    schreiben“) und eine Ausführung („Überweise …“) sind keiner. Nur die Worte der Person zählen, nicht die mitgeschickte Nachricht (Messung 23.12.2026: beide Aufträge kamen als „Das kann ich nicht ausführen“ zurück)."""
+    worte = utterance.split("\n\n„")[0]
+    return bool(_SCHREIBT.match(worte)) or (bool(_WILL_TEXT.search(worte)) and not _WILL_AUSFUEHREN.search(worte))
+
+
 @dataclass(frozen=True)
 class Regel:
     """Eine Zeile der Wegetabelle: wenn `gilt` zutrifft, ersetzt `modus` den Modus (und `nur_system` hält den Kern ganz heraus, wenn es True ist). Die erste zutreffende Zeile entscheidet."""
@@ -49,7 +60,7 @@ class Regel:
 
 
 WEGE: tuple[Regel, ...] = (
-    Regel("aufgabe_oder_ausfuehrung", lambda a, u, m, s: m != "aus" and not _SCHREIBT.match(u) and (bool(T.reminder_intent(u)) or T.action_intent(_ZAHLUNGSPLAN.sub(" ", u)) == "nicht_unterstuetzt"), "aus", True),  # a task to create, a note, a mail to send or an entry: the router explains honestly that it does not carry out
+    Regel("aufgabe_oder_ausfuehrung", lambda a, u, m, s: m != "aus" and not _will_text(u) and (bool(T.reminder_intent(u)) or T.action_intent(_ZAHLUNGSPLAN.sub(" ", u)) == "nicht_unterstuetzt"), "aus", True),  # a task to create, a note, a mail to send or an entry: the router explains honestly that it does not carry out
     Regel("werkzeug_nennt_der_wortlaut", lambda a, u, m, s: m != "aus" and not s and getattr(a, "buero_sink", None) is None and (T.fast_route(u, a.today()) or {}).get("tool") in T.TOOLS, "aus", True),  # the words alone name the tool (calendar of a day, overdue tasks, hours): the established path, no model; with office files in the conversation "Was ist überfällig?" means the list in them
     Regel("eigene_daten", lambda a, u, m, s: m == "zentral" and not s and bool(_EIGENE_DATEN_FRAGE.search(u)) and bool(_FRAGE.search(u)) and not _SCHREIBT.match(u), "ergaenzend"),  # the person's own stored data: looked up by the router first; a text to write about them stays with the solver
 )
@@ -235,6 +246,8 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
         else:
             rolle = antwortpruefung.rollenzeile(utterance, auswahl)
             utterance = f"{utterance}\n\n{rolle}\n\n„{auswahl}“" if rolle else f"{utterance}\n\n„{auswahl}“"  # als Teil der Frage bleibt die Zeile im Gespräch, auch für „halt, doch nicht absagen“
+    elif rolle := antwortpruefung.rolle_gilt_weiter(utterance, verlauf):  # „halt, doch nicht absagen“: Wer an wen schreibt, steht wieder direkt an der Frage
+        utterance = f"{utterance}\n\n{rolle}"
     if not assistant.user_turns and (frueher := [str(m["content"]) for m in verlauf if m.get("role") == "user"]):  # the purpose check reads the person's earlier words ("Wer von ihnen ist am geeignetsten?" after
         assistant.user_turns = frueher[-6:]  # three applicants): a new assistant per call (product) knows them only from the conversation (18.12.2026: refused by the router path, answered by the core)
     vorher = list(assistant.user_turns)

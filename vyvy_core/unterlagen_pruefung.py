@@ -685,6 +685,8 @@ def befunde(anfrage: str, pool: str, heute: str, land: str = "", gespraech: str 
         out += tag
     out += ratenplan(anfrage, heute)
     person, nachricht = _mitgeschickt(anfrage)
+    if [e["id"] for e in A.rechtseintraege(anfrage, land)] == ["at-kuendigung-arbeit"]:
+        out += T.ende_nach_oesterreichischem_recht(person, heute)
     if nachricht:  # „Bis wann müssen wir zahlen?“ zu einer mitgeschickten Rechnung oder Nachricht
         out += T.zeilen(person, nachricht, heute)
     if _VERTRAGSFRAGE.search(anfrage) or (TERMIN_FRAGE.search(anfrage) and _VERTRAGSFRAGE.search(gespraech + "\n" + pool)):  # a date question about a contract the material or the conversation names

@@ -279,7 +279,7 @@ def test_ein_brief_mit_sehr_vielen_erfundenen_terminen_wird_angehalten():
 
 
 @pytest.mark.parametrize("frage,satz", [
-    ("Schreib Frau Lohr, dass wir uns um 10 Uhr treffen.", "wir treffen uns um 10:00 Uhr."), ("Schreib Frau Lohr, wir sind von 8 bis 12 Uhr da.", "wir sind von 8:00 bis 12:00 Uhr da."), ("Schreib Frau Lohr, dass ich morgen komme.", "ich komme morgen, am 24.12.2026."),
+    ("Schreib Frau Lohr, dass wir uns um 10 Uhr treffen.", "wir treffen uns um 10:00 Uhr."), ("Schreib Frau Lohr: Treffen am Dienstag um 10.", "wir treffen uns um 10:00 Uhr."), ("Schreib Frau Lohr, wir sind von 8 bis 12 Uhr da.", "wir sind von 8:00 bis 12:00 Uhr da."), ("Schreib Frau Lohr, dass ich morgen komme.", "ich komme morgen, am 24.12.2026."),
     ("Schreib Frau Lohr, sie soll binnen einer Woche antworten.", "bitte antworten Sie innerhalb von 7 Tagen."), ("Schreib Frau Lohr: Feier am 18.12.2027, Anmeldung bis 1.12.", "bitte melden Sie sich bis 01.12.2027 an."), ("Schreib Frau Lohr eine Frist bis 15.1.", "bitte antworten Sie bis zum 15.01.2027.")])
 def test_dieselbe_angabe_anders_geschrieben_bekommt_keine_klammer(frage, satz):
     lauf = K.Lauf(frage, "2026-12-23")

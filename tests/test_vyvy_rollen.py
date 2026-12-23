@@ -54,3 +54,12 @@ def test_bei_mehrdeutigem_ihm_steht_nur_das_sichere_da():
     assert zeile == f"{ZEILE})"
     lauf = K.Lauf(f"Sag ihm ab\n\n{zeile}\n\n„{NACHRICHT}“", "2026-12-23")
     assert P.rollen_vertauscht("Sehr geehrter Herr Lohse,\n\nder Termin entfällt.\n\nFreundliche Grüße\nTheres Imhof", lauf) == []
+
+
+def test_die_rollen_stehen_auch_an_der_folgefrage():
+    erste = _lauf().anfrage
+    verlauf = [{"role": "user", "content": erste}, {"role": "assistant", "content": "Sehr geehrte Frau Imhof, …"}]
+    assert P.rolle_gilt_weiter("halt, doch nicht zusagen, der Herr Kofler und ich kommen später", verlauf).startswith(ZEILE)
+    assert "Beide siezen sich" in erste
+    for anderes in ("Schreib Frau Beck eine Einladung", "Wann war der Termin?", "Was kostet das?", "Halt, schreib das lieber an Frau Beck"):
+        assert P.rolle_gilt_weiter(anderes, verlauf) == "", anderes

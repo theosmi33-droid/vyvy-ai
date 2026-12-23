@@ -171,3 +171,12 @@ def test_betrag_minus_bezahlt_gleich_offen_ist_in_ordnung():
 def test_ein_fester_tag_des_ereignisses_wird_erkannt(zeile):
     wort = "Kurs" if zeile.startswith("Kurs") else "Seminar"
     assert "Montag, 15.02.2027" in T.zeilen("Bis wann können wir absagen?", f"{zeile}\nAbsage bis 4 Wochen vor dem {wort}", HEUTE)[0]
+
+
+def test_das_ende_nach_oesterreichischem_recht():
+    from vyvy_core import unterlagen_pruefung as U
+
+    frage = "ich bin angestellte in graz, im vertrag steht nix besonderes. wenn ich am 14. jänner kündige, bis wann muss ich arbeiten?"
+    assert any("ist der letzte Tag Sonntag, 28.02.2027" in z for z in U.befunde(frage, "", HEUTE, "AT"))
+    for anders in ("ich bin angestellte in köln. wenn ich am 14. jänner kündige, bis wann muss ich arbeiten?", "unsere angestellte in graz kündigt am 14. jänner, bis wann?", "ich bin angestellte in graz in der probezeit und kündige am 14. jänner"):
+        assert not any("nach dieser Vorschrift" in z for z in U.befunde(anders, "", HEUTE))

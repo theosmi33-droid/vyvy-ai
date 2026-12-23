@@ -112,7 +112,8 @@
    "wenn": [
     [
      "kleinbetragsrechnung",
-     "kleinbetrag"
+     "kleinbetrag",
+     "vorsteuer\\w*"
     ]
    ],
    "text": "Kleinbetragsrechnung in Deutschland (§ 33 UStDV): eine Rechnung, deren Gesamtbetrag 250 Euro nicht übersteigt; sie braucht weniger Pflichtangaben.",
@@ -255,7 +256,8 @@
     [
      "rechnungsangabe\\w*",
      "rechnungspflichtangabe\\w*",
-     "pflichtangabe\\w*"
+     "pflichtangabe\\w*",
+     "vorsteuer\\w*"
     ]
    ],
    "text": "Pflichtangaben einer Rechnung in Deutschland (§ 14 Abs. 4 Satz 1 UStG): vollständiger Name und Anschrift des leistenden Unternehmers und des Leistungsempfängers; Steuernummer oder Umsatzsteuer-Identifikationsnummer des leistenden Unternehmers; Ausstellungsdatum; fortlaufende Rechnungsnummer; Menge und handelsübliche Bezeichnung der Leistung; Zeitpunkt der Lieferung oder Leistung; Entgelt nach Steuersätzen und Steuerbefreiungen aufgeschlüsselt samt vorab vereinbarter Minderungen; Steuersatz und Steuerbetrag oder bei Befreiung ein Hinweis darauf; in den Fällen des § 14b Abs. 1 Satz 5 UStG ein Hinweis auf die Aufbewahrungspflicht des Empfängers; bei Ausstellung durch den Empfänger die Angabe „Gutschrift“. Bei Rechnungen bis 250 Euro gilt § 33 UStDV.",

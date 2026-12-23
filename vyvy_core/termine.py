@@ -241,7 +241,7 @@ _KUENDIGUNGSWORTE = set(("die der das den dem des eine einer eines ein und künd
 _ANDERE_BINDUNG = re.compile(r"(?i)\berstmal|\bfrühestens|\bmindest\w*(?:laufzeit|dauer|vertragsdauer)|\bbefrist|\bverzicht|\blaufzeit|\bläuft\b|\bverlänger|\bbis\s+zum\s+\d|\w*laufzeit|\bmietdauer|\bmietzeit|\bendet\b|\bende\s+am\b|\bgeschlossen|\bfest\s+(?:bis|abgeschlossen)|\bbis\b|\bsperrfrist|\bbindung|\bmindest|\bkeine\s+(?:kündigung|beendigung)|\bausgeschlossen|\bvertragsende|\bvertragsdauer|\bfeste\w*\s+dauer|\bunkündbar")
 _PROBEZEIT = re.compile(r"(?i)\bprobezeit\b")
 _BEGINN = re.compile(r"(?i)\b(?:beginn\w*|eintritt\w*|vertragsbeginn|ab(?:\s+dem)?|seit(?:\s+dem)?|anstellung\s+(?:ab|per)|per)\b\D{0,25}$")
-_EIGENE_KUENDIGUNG = re.compile(r"(?i)\b(?:ich|wir)\b[^?!]{0,60}\b(?:kündige[n]?|kuendige[n]?)\b|\b(?:kündige[n]?|kuendige[n]?)\s+(?:ich|wir)\b|\b(?:kündigung|kuendigung)\s+(?:geb|überreich|abgeb|einreich)\w*")
+_EIGENE_KUENDIGUNG = re.compile(r"(?i)\b(?:ich|wir)\b[^?!]{0,60}\b(?:kündige[n]?|kuendige[n]?)\b|\b(?:kündige[n]?|kuendige[n]?)\s+(?:ich|wir)\b|\b(?:ich|wir)\b[^?!]{0,80}\b(?:kündigung|kuendigung)\s+(?:geb|überreich|abgeb|einreich)\w*")
 _VORBEI_ODER_ANDERS = re.compile(r"(?i)\bgekündigt|\bgekuendigt|\bprobezeit|\bdoch\s+nicht|\bnicht\b|\b(?:chef\w*|arbeitgeber\w*|vermieter\w*|mieter\w*|firma|mitarbeiter\w*)\s+(?:mir\s+|uns\s+|mich\s+)?(?:kündig|kuendig)|\bangefangen|\b(?:zum|per|auf\s+den|bis\s+zum)\s+\d")
 
 
@@ -316,6 +316,14 @@ def ende_nach_kuendigung(anfrage: str, unterlagen: str, heute: str) -> list[str]
     if len(enden) != 1:
         return []
     return [f"Vertragsende (vom Programm gerechnet): Geht die Kündigung spätestens am {tage[-1].strftime('%d.%m.%Y')} zu, endet der Vertrag mit der Frist von {_dauer(n, einheit, True)} zum {'Quartalsende' if quartal else 'Monatsende'} am {_tag(enden.pop())}."]
+
+
+def ende_nach_oesterreichischem_recht(anfrage: str, heute: str) -> list[str]:
+    """§ 20 Abs. 4 AngG, § 1159 Abs. 4 ABGB: Kündigt die Dienstnehmerin selbst, ein Monat zum Monatsletzten. Nur für „ich kündige am …“ einer Angestellten oder eines Arbeiters; was im Vertrag steht, geht vor, und das sagt die Zeile."""
+    if not re.search(r"(?i)\b(?:angestellte\w*|arbeitnehmer\w*|dienstnehmer\w*|arbeiter\w*)\b", anfrage) or re.search(r"(?i)\b(?:unser\w*|mitarbeiter\w*|befrist\w*|lehrling\w*|probezeit|probemonat)\b", anfrage) or not (tage := _tage_der_kuendigung(re.sub(r"(?i)\bnicht\w*|\bnix\b", " ", anfrage), heute)):
+        return []
+    enden = {_monatsende(verschoben(t, 1, "monat", False)) for t in tage}
+    return [f"Ende des Dienstverhältnisses nach dieser Vorschrift (vom Programm gerechnet): Geht die Kündigung spätestens am {tage[-1].strftime('%d.%m.%Y')} zu und ist nichts anderes vereinbart, ist der letzte Tag {_tag(enden.pop())}."] if len(enden) == 1 else []
 
 
 # ---------------------------------------------------------------- wiederkehrende Termine

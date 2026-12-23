@@ -486,3 +486,16 @@ def test_auch_die_rueckkehr_zur_ersten_menge_gilt():
 def test_ohne_korrektur_bleibt_die_reihenfolge_der_rechnungen():
     zwei = ("Und wie viel wäre es bei zwei Positionen?", ["r1", "2*45"], ["r2", "90*1.19"], "Bei zwei Positionen wären es 107,10 Euro brutto.")
     assert "107,10 Euro" in _angebot(NEUN, zwei, MAIL)[-1]
+
+
+@pytest.mark.parametrize("auftrag", ["dem ältesten Kunden bitte eine freundliche Erinnerung schreiben, bis 8.1. soll das Geld da sein", "antworte ihm, dass das geht, und mach den Plan dazu", "Verschiebe den Termin auf den 21.1. und schreib ihm das", "kannst du ihr bis morgen eine Mahnung schreiben"])
+def test_ein_schreibauftrag_mitten_im_satz_geht_an_das_modell(auftrag):
+    chat, n = _modell("Gern, hier ist der Text.")
+    nachricht = "Kann ich die Rechnung später bezahlen? Bitte überweisen Sie mir sonst etwas."
+    a = dialog.antworte(_assistent(chat), acc.ANNA, auftrag, acc.CATALOG, modus="zentral", auswahl=nachricht)
+    assert a.trace["weg_regel"] != "aufgabe_oder_ausfuehrung" and n["kern"] >= 1
+
+
+@pytest.mark.parametrize("auftrag", ["Erinnere mich am 14.12. daran, den Brief zu schreiben", "Aufgabe: Angebot schreiben bis Freitag", "Überweise Herrn Beck 500 Euro und schreib ihm das", "Trag den Termin morgen um 10 Uhr ein"])
+def test_eine_aufgabe_oder_ausfuehrung_bleibt_beim_festen_weg(auftrag):
+    assert dialog.waehle_weg(_assistent(_modell("x")[0]), auftrag, "zentral", False)[2] == "aufgabe_oder_ausfuehrung"

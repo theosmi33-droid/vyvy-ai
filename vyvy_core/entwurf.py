@@ -234,6 +234,7 @@ class _Quellen:
         self.jahre = {t[:4] for t in self.tage} | {str(heute.year), str(heute.year + 1)}
         self.monate = {mo for mo in termine.MONATE.values() if any(int(t[5:7]) == mo for t in self.tage)} | {n for w, n in termine.MONATE.items() if re.search(rf"(?i)\b{w}\b", alles)}
         self.zeiten = {f"{int(a)}:{b or '00'}" for a, b in re.findall(r"(?i)(?<![\d.,:])(\d{1,2})(?:[:.](\d{2}))?\s*(?:uhr|h)\b", alles)} | {f"{int(a)}:{b}" for a, b in re.findall(r"(?<![\d.,:])(\d{1,2}):(\d{2})(?!\d)", alles)}
+        self.zeiten |= {f"{int(a)}:{b or '00'}" for a, b in re.findall(r"(?i)\bum\s+(\d{1,2})(?:[:.](\d{2}))?(?!\d|[.,]\d|\s*(?:€|euro|prozent|%|tage|wochen|personen))", alles)}  # „am Dienstag um 10“
         self.zeiten |= {f"{int(a)}:{b or '00'}" for a, b in re.findall(rf"(?i)(?<![\d.,:])(\d{{1,2}})(?:[:.](\d{{2}}))?(?={_BIS_UHR})", alles)}
         dauern = alles + "\n" + re.sub(r"(?i)\beine[rnms]?\s+(?=woche)", "1 ", alles)
         for n, einheit in re.findall(r"(?i)\b(\d{1,2})\s+(woche|tag)", dauern):  # „binnen einer Woche“ sind 7 Tage

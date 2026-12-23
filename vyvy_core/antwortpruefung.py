@@ -352,9 +352,21 @@ def rollenzeile(frage: str, nachricht: str) -> str:
     rest = frage.replace(ich[0], " ") if ich else frage
     if re.search(rf"(?i)\b{re.escape(_nachname(angeredet))}\b", rest) or any(_nachname(absender) not in (m[1] or m[2]).lower() for m in _JEMAND.finditer(rest)):
         return ""
+    siezen = f" und kommt von {angeredet}. Beide siezen sich, also Nachname statt Vorname" if re.match(r"(?:Herr|Frau)", angeredet) and re.search(r"\b(?:Sie|Ihnen|Ihre?[nmrs]?)\b", nachricht) else f" und kommt von {angeredet}"
     if nur_fest:
         return f"(Die mitgeschickte Nachricht hat {absender} an {angeredet} gerichtet.)"
-    return f"(Die mitgeschickte Nachricht hat {absender} an {angeredet} gerichtet. {angeredet} ist die Person, für die du schreibst; dein Text geht an {absender}.)"
+    return f"(Die mitgeschickte Nachricht hat {absender} an {angeredet} gerichtet. {angeredet} ist die Person, für die du schreibst; dein Text geht an {absender}{siezen}.)"
+
+
+def rolle_gilt_weiter(frage: str, verlauf: list) -> str:
+    """Die Rollenzeile aus einer der letzten beiden Fragen, wenn die neue Nachricht dieselbe Antwort ändert („halt, doch nicht absagen, wir kommen zu zweit“) und niemand anderen als Empfänger nennt. Sonst leer."""
+    if not re.search(r"(?i)^\W*(?:halt|stopp?|nein|doch|moment|ach|oh|und|aber|bitte|noch|nicht|lieber|mach|schreib)\b|\bdoch\b|\bstatt\b|\blieber\b|\bsondern\b", frage) or re.search(r"(?i)\bschreib\w*\s+(?:\w+\s+){0,3}eine?n?\b", frage) or frage.rstrip().endswith("?"):
+        return ""
+    for m in [x for x in verlauf if x.get("role") == "user"][-2:][::-1]:
+        if zeile := re.search(r"\(Die mitgeschickte Nachricht hat [^()\n]+ ist die Person, für die du schreibst; [^()\n]+\)", str(m.get("content") or "")):
+            absender = _ROLLENZEILE.search(zeile[0])[1]
+            return "" if any(_nachname(absender) not in x[1].lower() for x in _AN_JEMAND.finditer(frage)) else zeile[0]
+    return ""
 
 
 def rollen_vertauscht(text: str, lauf) -> list[str]:
