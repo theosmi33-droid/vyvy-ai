@@ -487,6 +487,10 @@ def markiere_brief(antwort: str, kern: dict, frage: str, mit_datei: bool = False
     return "\n\n".join([text.strip(), SCHLUSS + (" In der Datei stehen diese Stellen ohne Klammer." if mit_datei else "")])
 
 
+_FUND = re.compile(r"Gefunden habe ich:\n[\s\S]*\d")  # die Auskunft des Kerns mit dem, was seine Werkzeuge gelesen haben
+_DATEINAME = re.compile(r"[^\s„“\"]+\.(?:pdf|docx?|xlsx?|xlsm|csv|xml|txt|eml|jpe?g|png|tiff?)\b", re.I)
+
+
 def zeige(text: str, kern: dict, frage: str, rechtsquellen: list | None = None) -> tuple[str, str] | None:
     """(was die Person sieht, „gezeigt“ oder „angehalten“) zum letzten beanstandeten Text des Kerns; None, wenn es bei seiner Auskunft bleibt."""
     entwurf = (kern.get("zeiten") or {}).get("entwurf") or {}
@@ -504,6 +508,8 @@ def zeige(text: str, kern: dict, frage: str, rechtsquellen: list | None = None) 
         return None
     if schreiben and any(geld for _, _, geld in stellen):
         return ANGEHALTEN + (f"\n\n{text[text.index('Gerechnet habe ich'):]}" if "Gerechnet habe ich" in text else ""), "angehalten"
+    if not schreiben and stellen and _FUND.search(text) and not re.search(r"\d", _DATEINAME.sub("", "".join(c for i, c in enumerate(roh) if not any(a <= i < b for a, b, _ in stellen)))):
+        return None  # eine Auskunft, in der keine einzige Zahl belegt ist, hilft niemandem: Dann steht da, was das Programm in der Datei gefunden hat
     marken = [(a, b, "nicht geprüft") for a, b, _ in stellen]
     worte = [(m.start(), m.end(), "steht nicht im Auftrag") for u in umstaende for m in re.finditer(rf"\b{re.escape(u)}\b", roh)]
     if not (marken or worte):

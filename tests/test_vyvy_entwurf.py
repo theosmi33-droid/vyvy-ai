@@ -391,3 +391,21 @@ def test_ein_roher_werkzeugaufruf_ist_kein_entwurf():
 
 def test_eine_rechtsauskunft_wird_nicht_als_entwurf_gezeigt_auch_wenn_die_frage_von_einer_mahnung_spricht():
     assert _zeige("Sie verjährt am 31.12.2026.", "wir haben noch ne rechnung offen, wann verjährt die, und reicht es wenn wir heut ne mahnung schicken?", recht=[{"id": "de-verjaehrung"}]) is None
+
+
+FUND = "Dazu habe ich keine geprüfte Antwort. Gefunden habe ich:\n- Rechnungsnummer: 4817\nGesamtbetrag 1.309,00 Euro"
+
+
+def _zeige_mit_fund(roh: str, *falsch: str, frage: str = "Lies die Datei beleg-1.pdf und nenne mir Nummer und Betrag.", fund: str = FUND):
+    stellen = [(roh.index(f), roh.index(f) + len(f), "Euro" in f) for f in falsch]
+    return entwurf.zeige(fund, {"probleme": ["Angaben ohne Quelle: 1.190,00 Euro"], "zeiten": {"entwurf": {"text": roh, "stellen": stellen}}}, frage)
+
+
+def test_ist_in_einer_auskunft_keine_zahl_belegt_steht_da_was_das_programm_gefunden_hat():
+    """Seit dem Nachmittag des 23.12.2026 kam hier die erfundene Nummer mit Klammer; aufgefallen am Lasttest, den die Cloud ohne Texterkennung übersprang."""
+    assert _zeige_mit_fund("Rechnungsnummer 4807, Gesamtbetrag 1.190,00 Euro.", "4807", "1.190,00 Euro") is None
+    assert _zeige_mit_fund("beleg-1.pdf: Rechnungsnummer 4807.", "4807") is None
+    teils = _zeige_mit_fund("Rechnungsnummer 4817, Gesamtbetrag 1.190,00 Euro.", "1.190,00 Euro")
+    assert teils is not None and "Rechnungsnummer 4817, Gesamtbetrag [nicht geprüft: 1.190,00 Euro]" in teils[0]
+    ohne_fund = _zeige_mit_fund("Rechnungsnummer 4807.", "4807", fund="Dazu habe ich keine geprüfte Antwort.")
+    assert ohne_fund is not None and "[nicht geprüft: 4807]" in ohne_fund[0]
