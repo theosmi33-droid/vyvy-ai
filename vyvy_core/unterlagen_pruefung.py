@@ -460,7 +460,7 @@ def _klarer_beginn(text: str, beginn: dt.date) -> bool:
     unerklaert = _ANZAHL_RATEN.sub(" ", _GELDANGABE.sub(" ", re.sub(r"(?i)\bum\s+\d{1,2}(?:[:.]\d{2})?(?:\s*uhr)?|\b(?:am|zum)\s+\d{1,2}\.", " ", ohne)))
     if re.search(r"\d", re.sub(r"(?i)\balle\s+\d+\s+\w+|\bin\s+\d+\s+raten", " ", unerklaert)):  # „zu je 250“, „hat 300 davon überwiesen“
         return False
-    return bool(satz) and not T._DATUM.search(ohne) and andere <= {beginn.day} and not re.search(rf"(?i)\b(?:{'|'.join(_MONATSNAMEN)})\b|\bmitte\b|monatsmitte|\bfällt\b|\bferien|\w+ferien\b|\bausgenommen|\bnicht\s+am\b|\bausnahme", ohne) \
+    return bool(satz) and not T._DATUM.search(ohne) and andere <= {beginn.day} and not re.search(rf"(?i)\b(?:{'|'.join(_MONATSNAMEN)})\b|\bmitte\b|monatsmitte|\bfällt\b|\bferien|\w+ferien\b|\bstatt\b|\blieber\b|\bhälfte|\b(?:überwiesen|bezahlt|gezahlt|beglichen)\b(?!\s+werden)|\bspäter\b|\bfrüher\b|\bverschieb|\bverschob|\b(?:der|die|den)\s+(?:zweite|dritte|vierte|fünfte|sechste|letzte)|\bausgenommen|\bnicht\s+am\b|\bausnahme", ohne) \
         and (letzter or not re.search(r"(?i)monatsende|monatsletzt|ultimo|ende\s+(?:des|jedes)\s+monats", ohne))
 
 

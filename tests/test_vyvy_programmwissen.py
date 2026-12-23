@@ -123,7 +123,8 @@ def test_raten_und_termine_aus_kurzen_worten():
     "Ab 1.2. 900 Euro in 3 Raten, jeweils zum 15.", "Ab 1.2. 900 Euro in 3 Raten, jeweils zum Monatsende", "Ab 1.2. 900 Euro in 3 Raten, jeweils zur Monatsmitte", "Vertrag ab 1.12.2026. 900 Euro in 3 Raten, die Raten beginnen im März",
     "Die Miete ab 1.1.2027 ist klar. Mein Mieter schuldet 900 Euro in 3 Raten.", "ab 23.2. wöchentlich, insgesamt 8 mal, am 30.3. fällt es aus", "ab 23.2. wöchentlich, insgesamt 8 mal, nicht in den Osterferien", "Ab 15.11. zahlt Frau Beck 6 Raten zu je 50 Euro", "1 200 Euro in 4 Raten ab 1.2.",
     "Die Miete ab 1.1.2027. Mein Mieter schuldet 900 Euro in 3 Raten", "Die Ware kommt ab 1.2.2027. Den Kaufpreis von 900 Euro zahlt er in 3 Raten.", "900 Euro in 3 Raten ab 1.2. zu je 250 und der Rest am Schluss", "900 Euro in 3 Raten ab 1.2., er hat 300 davon überwiesen",
-    "Ab 1.2. arbeitet er wieder und zahlt 900 Euro in 3 Raten",
+    "Ab 1.2. arbeitet er wieder und zahlt 900 Euro in 3 Raten", "900 Euro in 3 Raten ab 1.2., eine hat er überwiesen", "900 Euro in 3 Raten ab 1.2., Frau Beck zahlt die Hälfte", "Statt 900 Euro in 3 Raten ab 1.2. lieber alles auf einmal",
+    "ab 12.1. alle zwei Wochen insgesamt 6 mal, der dritte Termin eine Woche später",
     *(f"Teil den Betrag bitte in 4 gleiche Raten ab 1.2.\n\n„{n}“" for n in ("Rechnungsbetrag: EUR 1.250,00 / Versandkosten 12 Euro", "Rechnungssumme CHF 1'250.00, Mahnspesen 20 Franken", "Die Rechnung über 1.250 Euro haben wir halb bezahlt", "Von der Rechnung über 1.250 Euro ist die Hälfte überwiesen",
                                                                             "Auf die Rechnung wurden 1.250 Euro überwiesen", "Rechnung über 1.250 Euro. Ich ziehe 100 ab.", "Die Rechnung über 1.250 Euro ist zu hoch, richtig wären 1100"))])
 def test_ein_unklarer_ratenplan_wird_nicht_gerechnet(frage):
