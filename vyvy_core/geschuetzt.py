@@ -19,8 +19,9 @@ ROLLEN = ("gesamt_brutto", "gesamt_netto", "steuer", "vorher_gesamt_brutto", "vo
 _KLAMMER = re.compile(r"\{(\w+)\}")
 _STEUERBEZUG = re.compile(r"(?i)umsatzsteuer|mehrwertsteuer|\bmwst\b|\bust\b|\bbrutto\b|\bnetto\b")
 _FRANKEN = re.compile(r"(?i)\bchf\b|franken|\bsfr\b")
-_FRUEHER = re.compile(r"(?i)\b(?:vorher|zuvor|bisher\w*|ursprünglich\w*|früher\w*|frueher\w*|alt\w*|statt|anstatt|anstelle|ersetzt|korrigiert\w*|nicht\s+mehr|erste[mnrs]?\s+entwurf)\b")
-_BEDEUTUNG_WORT = {"brutto": r"\bbrutto\b|inklusive\s+(?:mehrwertsteuer|mwst|umsatzsteuer)|inkl\.?\s*(?:mwst|ust)", "netto": r"\bnetto\b|ohne\s+(?:mehrwertsteuer|mwst|umsatzsteuer)|exklusive\s+(?:mehrwertsteuer|mwst)"}
+_FRUEHER = re.compile(r"(?i)\b(?:vorher|zuvor|bisher\w*|ursprünglich\w*|früher\w*|frueher\w*|vorherig\w*|alt\w*|statt|anstatt|anstelle|ersetzt|korrigiert\w*|nicht\s+mehr|erste[mnrs]?\s+entwurf)\b")
+_ZUSAMMEN = r"(?:(?:gesamt|rechnungs|end)?(?:betr[aä]g\w*|preis\w*|summe\w*))?"  # „Bruttobetrag“, „Nettosumme“; „Bruttolohn“ hat mit Umsatzsteuer nichts zu tun
+_BEDEUTUNG_WORT = {"brutto": rf"\bbrutto{_ZUSAMMEN}\b|" + r"inklusive\s+(?:mehrwertsteuer|mwst|umsatzsteuer)|inkl\.?\s*(?:mwst|ust)", "netto": rf"\bnetto{_ZUSAMMEN}\b|" + r"ohne\s+(?:mehrwertsteuer|mwst|umsatzsteuer)|exklusive\s+(?:mehrwertsteuer|mwst)"}
 _WAEHRUNG_NACH = re.compile(r"^\s*(€|eur\b|euro\b|chf\b|fr\.|franken\b)", re.I)
 
 

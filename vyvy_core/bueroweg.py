@@ -393,7 +393,11 @@ def _kuerze(t: str) -> str:
 
 def _rechnung(r: B.Rechnung) -> str:
     kopf = f"E-Rechnung {r.nummer} vom {r.datum.strftime('%d.%m.%Y')}, {r.waehrung}, von {r.verkaeufer.name} an {r.kaeufer.name}"
-    zeilen = [f"{i}. {p.bezeichnung}: {p.menge:f} × {G.zeige(p.einzelpreis)}{'' if p.je == 1 else f' je {p.je.normalize():f}'} = {G.zeige(p.netto)} netto, {p.satz:f} % Umsatzsteuer" for i, p in enumerate(r.positionen, 1)]
+    def zahl(x: Decimal) -> str:
+        return f"{x.normalize():f}".replace(".", ",")
+
+    zeilen = [f"{i}. {p.bezeichnung}: Menge {zahl(p.menge)} × Einzelpreis {G.zeige(p.einzelpreis)} {r.waehrung}{'' if p.je == 1 else f' je {zahl(p.je)}'} = {G.zeige(p.netto)} {r.waehrung} netto, {zahl(p.satz)} % Umsatzsteuer"
+              for i, p in enumerate(r.positionen, 1)]
     return "\n".join([kopf, *zeilen, _summen_text(r.summen())])
 
 
