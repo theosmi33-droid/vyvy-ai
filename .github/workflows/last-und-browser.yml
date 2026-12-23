@@ -279,6 +279,7 @@ jobs:
               python tools/live/dateifragen.py lauf --satz "research/acceptance/dateifragen/$SATZ.json" --teil "$TEIL" --out "aus/$SATZ-$stufe-$KONTEXT.json"
             fi
           done
+          grep -hE 'prompt eval time|       eval time|checkpoint|forcing full prompt|n_past = |n_tokens = |restored|cached' "$HOME/vyvy-live/logs/modell.log" | cut -c1-240 > aus/serverzeiten.txt || true  # nur Zahlen je Aufruf: gelesene und geschriebene Token, wiederverwendeter Anfang
           { grep -m1 'model name' /proc/cpuinfo; grep -ho 'Rechenkern: .*' "$HOME"/vyvy-live/logs/*.log | tail -n 1
             echo "Kontext $KONTEXT je Platz"; grep -E 'VmHWM|RssAnon|RssFile|VmSwap' "/proc/$(cat "$HOME/vyvy-live/modell.pid")/status"; grep -hiE 'buffer size|n_ctx' "$HOME/vyvy-live/logs/modell.log" | head -n 20 || true; free -m; } | tee aus/rechner.txt
       - name: Zahlen
