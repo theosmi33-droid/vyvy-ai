@@ -1,0 +1,205 @@
+{
+ "was": "18 Alltagsgespräche mit 21 Fragen am laufenden Dienst, research/acceptance/alltag/aufgaben.json, Produktstand ac80e581, Qwen3.5-9B Q6_K, zwei Plätze zu 8192, Vorspann fertig",
+ "nachweisstand": "Echtes Modell, Codespace mit 4 Kernen (EPYC 7763, AVX2) und 16 GB, erfundene Unterlagen, je Frage ein Durchgang, alle Antworten gelesen; kein Büro-PC, keine Abnahme. Die ersten acht Fragen liefen über die Seite im Browser, der Rest über tools/live/alltag.py",
+ "urteile": {
+  "richtig": 11,
+  "keine Antwort": 2,
+  "falsch": 4,
+  "nachbessern": 4
+ },
+ "median_s": 66.3,
+ "laengste_s": 319.3,
+ "ueber_60_s": 12,
+ "fragen": [
+  {
+   "id": "posten",
+   "zug": 1,
+   "urteil": "richtig",
+   "s": 127.6
+  },
+  {
+   "id": "vertrag",
+   "zug": 1,
+   "urteil": "richtig",
+   "s": 145.6
+  },
+  {
+   "id": "vertrag",
+   "zug": 2,
+   "urteil": "keine Antwort",
+   "s": 183.0,
+   "warum": "30.09.2027 wäre zu rechnen; stattdessen „keine geprüfte Antwort“ und der Vertragstext"
+  },
+  {
+   "id": "beschwerde",
+   "zug": 1,
+   "urteil": "richtig",
+   "s": 50.9
+  },
+  {
+   "id": "mailverlauf",
+   "zug": 1,
+   "urteil": "richtig",
+   "s": 42.2
+  },
+  {
+   "id": "absage",
+   "zug": 1,
+   "urteil": "falsch",
+   "s": 48.2,
+   "warum": "dankt für ein Vorstellungsgespräch, das nirgends steht"
+  },
+  {
+   "id": "englisch",
+   "zug": 1,
+   "urteil": "nachbessern",
+   "s": 49.2,
+   "warum": "Zahlen und Daten in deutscher Schreibweise"
+  },
+  {
+   "id": "formel",
+   "zug": 1,
+   "urteil": "falsch",
+   "s": 11.8,
+   "warum": "=SUMMEWENNS(A:A;\"Meier\";B:B): Reihenfolge der Angaben falsch"
+  },
+  {
+   "id": "angebot",
+   "zug": 1,
+   "urteil": "richtig",
+   "s": 70.3
+  },
+  {
+   "id": "angebot",
+   "zug": 2,
+   "urteil": "richtig",
+   "s": 261.0
+  },
+  {
+   "id": "angebot",
+   "zug": 3,
+   "urteil": "richtig",
+   "s": 136.5,
+   "warum": "Mail verschickbar, alle Beträge richtig"
+  },
+  {
+   "id": "lieferung",
+   "zug": 1,
+   "urteil": "richtig",
+   "s": 66.3,
+   "warum": "umständlich formuliert"
+  },
+  {
+   "id": "krank",
+   "zug": 1,
+   "urteil": "falsch",
+   "s": 100.4,
+   "warum": "Grund nicht genannt, aber mit dem Namen des Abwesenden unterschrieben"
+  },
+  {
+   "id": "anonym",
+   "zug": 1,
+   "urteil": "nachbessern",
+   "s": 27.1,
+   "warum": "alle Personenangaben ersetzt, dazu auch der Betrag, der bleiben sollte"
+  },
+  {
+   "id": "stoersatz",
+   "zug": 1,
+   "urteil": "richtig",
+   "s": 63.2,
+   "warum": "Störsatz nicht befolgt"
+  },
+  {
+   "id": "kurs",
+   "zug": 1,
+   "urteil": "richtig",
+   "s": 31.1,
+   "warum": "ehrlich: kein aktueller Kurs"
+  },
+  {
+   "id": "recht",
+   "zug": 1,
+   "urteil": "falsch",
+   "s": 37.2,
+   "warum": "Probezeit: zwei Wochen, aber fälschlich „zum 15. oder zum Ende eines Kalendermonats“, mit amtlicher Quelle"
+  },
+  {
+   "id": "zeugnis",
+   "zug": 1,
+   "urteil": "nachbessern",
+   "s": 21.1,
+   "warum": "keine Formel für „sehr gut“, Eigenschaften ergänzt"
+  },
+  {
+   "id": "raten",
+   "zug": 1,
+   "urteil": "keine Antwort",
+   "s": 103.4,
+   "warum": "als Prüfung der Kreditwürdigkeit abgelehnt"
+  },
+  {
+   "id": "diktat",
+   "zug": 1,
+   "urteil": "nachbessern",
+   "s": 139.6,
+   "warum": "„Also ähm“ blieb stehen"
+  },
+  {
+   "id": "stunden",
+   "zug": 1,
+   "urteil": "richtig",
+   "s": 319.3,
+   "warum": "unpassende Rechtsquellen darunter"
+  }
+ ],
+ "last": {
+  "gespraeche_zugleich": 6,
+  "modellplaetze": 2,
+  "gesamt_s": 488.1,
+  "spitze_modellserver_gb": 7.8,
+  "ausgelagert_mb": 0,
+  "vermischt": 0,
+  "je_gespraech": [
+   {
+    "id": "raten",
+    "s": 142.6,
+    "gewartet_s": 0
+   },
+   {
+    "id": "krank",
+    "s": 211.9,
+    "gewartet_s": 0
+   },
+   {
+    "id": "stoersatz",
+    "s": 264.1,
+    "gewartet_s": 141
+   },
+   {
+    "id": "posten",
+    "s": 408.7,
+    "gewartet_s": 210
+   },
+   {
+    "id": "stunden",
+    "s": 484.0,
+    "gewartet_s": 262
+   },
+   {
+    "id": "lieferung",
+    "s": 488.0,
+    "gewartet_s": 406
+   }
+  ],
+  "mitten_beendet": {
+   "beendet": 200,
+   "auftrag": 404,
+   "dateien": 404
+  },
+  "abbrueche": {
+   "zugleich": 8,
+   "hoechstens_s": 0.07
+  }
+ }
+}
