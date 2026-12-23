@@ -122,6 +122,9 @@ RECHTSBESTAND = Path(__file__).resolve().parent.parent / "core" / "rechtsbestand
 _LAND_NAME = {"DE": "Deutschland", "AT": "Österreich", "CH": "Schweiz"}
 
 
+_EIGENER_ORT = re.compile(r"(?i)\b(?:ich\s+(?:bin|arbeite|wohne)|bin|wir\s+(?:sind|sitzen|arbeiten)|(?:unser|mein)\w*\s+(?:büro|firma|kanzlei|betrieb|sitz))\b[^.?!\n]{0,60}\bin\b(?!\s+(?:\w+\s+)?(?:urlaub|ferien))")  # „Ich bin Angestellte in Wien“: Das gilt für jede Rechtsfrage danach, „Ich fahre nach Wien“ nicht
+
+
 def rechtseintraege(anfrage: str, land: str = "") -> list[dict]:
     """The checked statements of law a request touches (core/rechtsbestand.json): an entry counts when the request holds a word of each of its groups. With a country (named or the region)
     only that country's entries and the European ones; without one the only country named in a message about the SAME matter (`anfrage` can hold the messages before: „bin in Wien angestellt und will kündigen“, then „und wenn der Chef
@@ -135,7 +138,8 @@ def rechtseintraege(anfrage: str, land: str = "") -> list[dict]:
     for e in json.loads(RECHTSBESTAND.read_text(encoding="utf-8"))["eintraege"]:
         if not all(any(re.search(r"(?<!\w)(?:" + w + ")", low) for w in gruppe) for gruppe in e["wenn"]):  # at the start of a word (18.12.2026: „erstelle“ hit „stelle“, „Jobcenter“ hit „job“)
             continue
-        gemeint = land or suche.rechtsraum("\n".join(z for z in zeilen if any(re.search(r"(?<!\w)(?:" + w + ")", z.lower()) for w in e["wenn"][0])))
+        gleiche_sache = [z for z in zeilen if all(any(re.search(r"(?<!\w)(?:" + w + ")", z.lower()) for w in gruppe) for gruppe in e["wenn"]) or _EIGENER_ORT.search(z)]
+        gemeint = land or suche.rechtsraum("\n".join(gleiche_sache))
         if gemeint and e["land"] and e["land"] != gemeint:
             continue
         out.append(e)

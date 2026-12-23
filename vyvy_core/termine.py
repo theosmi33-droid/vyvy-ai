@@ -96,7 +96,7 @@ def fliesstext(text: str) -> str:
 
 
 def _saetze(text: str) -> list[str]:
-    return [s.strip() for s in re.split(r"(?<=[.;!?])(?<!\d\.)(?<!Nr\.)(?<!bzw\.)(?<!ca\.)(?<!inkl\.)(?<!zzgl\.)\s+|\n+", text) if s.strip()]
+    return [s.strip() for s in re.split(r"(?<=\d{4}\.)\s+(?=[A-ZÄÖÜ])|(?<=[.;!?])(?<!\d\.)(?<!Nr\.)(?<!bzw\.)(?<!ca\.)(?<!inkl\.)(?<!zzgl\.)\s+|\n+", text) if s.strip()]
 
 
 def _worte(satz: str) -> list[str]:
@@ -107,6 +107,8 @@ def _worte(satz: str) -> list[str]:
 _KENNUNG = r"(?:(?:nr\.?|nummer)\s*:?\s*)?(?=[\w/.-]*\d)[\w/.-]+"
 _RECHNUNG_VOM = re.compile(rf"(?i)^(?:\[seite \d+\]\s*)?(?:e-)?rechnung\s+(?:{_KENNUNG}\s*,?\s*)?vom\s*$")
 _DATUMSFELD = re.compile(r"(?i)(?:^|[\s,;|])(?:rechnungsdatum|datum\s+der\s+rechnung)\s*(?::|\|)?\s*$|^datum\s*(?::|\|)\s*$")
+_IST_RECHNUNG = re.compile(r"(?im)^\s*(?:\[Seite 1\]\s*)?(?:e-)?rechnung\b|\brechnungs(?:datum|nummer|nr)\b|\brechnung\s+(?:nr|nummer)\b")
+_NACHWEIS = re.compile(r"(?i)\bvaluta|\bfrist\s+beginnt|\bdankend|\bbetrag\s+erhalten|\bbezahlt\b|\bbeglichen\b|\bpaypal|\bkreditkarte|\blastschrift|\babgebucht|\babbuch|\beinzug|\beingezogen|\bvorkasse|\banzahlung|\bteilzahlung|\beingang\s+der\s+ware|\bfällig\s+am|\bzahlbar\s+bis|\bbis\s+zum\s+\d")
 _KEINE_RECHNUNG = re.compile(r"(?i)\bmahnung|zahlungserinnerung|gutschrift|storno|korrekturrechnung|proforma|pro-forma|abschlagsrechnung|ratenzahlung|\braten?\b")
 _ZAHLSATZ = re.compile(r"(?i)\bzahl(?:bar|ung\w*|en|t)\b|\bfällig|\bfaellig|\bskonto|\bbegleich|\büberweis|\bnetto\s+kasse|\bvorkasse|\blastschrift|\babgebucht|\beingezogen|\bohne\s+abzug")
 _ANDERE_ZAHLUNG = re.compile(r"(?i)\bsofort|\bumgehend|\bvorkasse|\bvoraus|\blastschrift|\babgebucht|\babbuch|\beingezogen|\beinzug|\bbar\b|\banzahlung|\bbereits|\bdankend|\berhalten\b")
@@ -117,6 +119,7 @@ _NT = rf"{_N}\s+(tag|woche)(?:e?n|e)?"
 _ZIEL_FORM = re.compile(rf"(?i)^(?:(?:der\s+)?(?:rechnungs|gesamt)?betrag\s+ist\s+)?(?:zahlungsziel|zahlungsfrist|zahlungsbedingung(?:en)?|zahlbar|fällig|zahlung|zu\s+zahlen)?\s*:?\s*(?:ist\s+|beträgt\s+)?{_INNERHALB}?{_NT}{_OHNE_ABZUG}?{_AB_RECHNUNG}?{_OHNE_ABZUG}?(?:\s+(?:zahlbar|fällig|zu\s+zahlen))?$")
 _AUF_BETRAG = r"(?:\s+auf\s+den\s+(?:rechnungs|gesamt)?betrag)?"
 _PROZENT = r"(\d{1,2}(?:,\d{1,2})?)\s*(?:%|prozent)"
+_BITTE_FORM = re.compile(rf"(?i)^(?:bitte\s+)?(?:überweisen|zahlen|begleichen)\s+sie\s+(?:bitte\s+)?(?:(?:den|die)\s+(?:rechnungs|gesamt)?(?:betrag|rechnung)\s+)?{_INNERHALB}{_NT}{_AB_RECHNUNG}?{_OHNE_ABZUG}?(?:\s+auf\s+(?:das|unser)\s+(?:(?:unten\s+)?(?:genannte|angegebene|unten\s+stehende)s?\s+)?konto)?$")
 _SKONTO_FORM = (re.compile(rf"(?i)^(?:(?:bei\s+)?zahlung\s+|zahlbar\s+)?{_INNERHALB}?{_NT}{_AB_RECHNUNG}?\s*[:,]?\s*(?:mit\s+|abzüglich\s+|gewähren\s+wir\s+|erhalten\s+sie\s+)?{_PROZENT}\s+skonto{_AUF_BETRAG}$"),
                 re.compile(rf"(?i)^(?:abzüglich\s+|mit\s+)?{_PROZENT}\s+skonto\s+(?:bei\s+zahlung\s+)?{_INNERHALB}{_NT}{_AB_RECHNUNG}?$"))
 
@@ -124,7 +127,7 @@ _SKONTO_FORM = (re.compile(rf"(?i)^(?:(?:bei\s+)?zahlung\s+|zahlbar\s+)?{_INNERH
 def _rechnungstage(unterlagen: str, heute: str) -> set[dt.date]:
     """Jeder Tag, der in den Unterlagen als Rechnungsdatum steht: „Rechnung RE-7 vom …“ am Anfang der Zeile, „Rechnungsdatum: …“, eine Zeile „Datum: …“."""
     aus = set()
-    for zeile in re.split(r"\n+|(?<=[.;])(?<!\d\.)(?<!Nr\.)\s+", unterlagen):
+    for zeile in (z for block in re.split(r"\n{2,}", unterlagen) if _IST_RECHNUNG.search(block) for z in _saetze(block)):  # „Datum: …“ auf einem Angebot ist kein Rechnungsdatum
         for d, von, _ in tage_im_text(zeile, heute):
             if _RECHNUNG_VOM.search(zeile[:von].strip()) or _DATUMSFELD.search(zeile[:von].strip() if zeile[:von].strip().lower().startswith("datum") else zeile[:von]):
                 aus.add(d)
@@ -134,7 +137,7 @@ def _rechnungstage(unterlagen: str, heute: str) -> set[dt.date]:
 def zahlungsziel(anfrage: str, unterlagen: str, heute: str) -> list[str]:
     """„30 Tage netto“, „10 Tage 2 % Skonto“ und das Datum der Rechnung: die beiden Tage. Jeder Satz über die Zahlung mit einer Frist oder einem Tag muss einer bekannten Form entsprechen; „nach Abnahme“, „Ende des Monats“,
     „sofort“, eine Mahnung, eine Gutschrift oder zwei Rechnungen heißen: nichts rechnen."""
-    if not re.search(r"(?i)fällig|faellig|zahl|überweis|ueberweis|skonto|bis\s+wann|wann|frist|termin", anfrage) or _KEINE_RECHNUNG.search(unterlagen):
+    if not re.search(r"(?i)fällig|faellig|zahl|überweis|ueberweis|skonto|bis\s+wann|wann|frist|termin", anfrage) or _KEINE_RECHNUNG.search(unterlagen) or _NACHWEIS.search(unterlagen) or not _IST_RECHNUNG.search(unterlagen):
         return []
     if len(tage := _rechnungstage(unterlagen, heute)) != 1 or (len(re.findall(r"(?im)^(?:\[seite \d+\]\s*)?(?:e-)?rechnung\s+\S*\d", unterlagen)) > 1):
         return []
@@ -148,7 +151,7 @@ def zahlungsziel(anfrage: str, unterlagen: str, heute: str) -> list[str]:
             continue
         for teil in re.split(r";\s*|,(?!\d)\s*|\s+(?:oder|sonst|danach)\s+", satz.rstrip(".;! ")):
             teil = re.sub(r"^(?:Zahlungsbedingungen|Zahlung|Konditionen)\s*:\s*", "", teil.strip(), flags=re.I)
-            if (m := _ZIEL_FORM.match(teil)):
+            if (m := _ZIEL_FORM.match(teil) or _BITTE_FORM.match(teil)):
                 ziele.add((_zahl(m[1]), m[2].lower()))
             elif (m := _SKONTO_FORM[0].match(teil)):
                 skonti.add((_zahl(m[1]), m[2].lower(), m[3]))
@@ -171,8 +174,31 @@ _KEIN_EREIGNIS = re.compile(r"(?i)^(?:ablauf|ende|vertrag\w*|miet\w*|liefer\w*|z
                              r"(?:quartals|monats|jahres|wochen)(?:ende\w*|letzte\w*|beginn|anfang|wechsel))$")
 
 
+_FINDET_STATT = r"[^.;:!?\d]{0,70}?\bam\s+(?:(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\s*,?\s+)?(?:den\s+)?$"
+_ANDERER_ANLASS = re.compile(r"(?i)\b(?:gebucht|angemeldet|anmeldeschluss|abgesagt|verschoben|verlegt|bestätigt\s+am|bezahlt|zahlbar|überwiesen|unterschrieben|ursprünglich|voraussichtlich|geplant|erinnert|versandt|gesendet)\b")
+
+
+def _tag_des_ereignisses(stamm: str, unterlagen: str, heute: str) -> dt.date | None:
+    """Der Tag, an dem das Ereignis stattfindet: „Seminar Datenschutz im Büro am 18.02.2027“ oder eine Zeile „Termin: 18.02.2027“. Nennt irgendein Satz über das Ereignis noch einen anderen Tag (Anmeldeschluss, Buchung) oder
+    einen Monat ohne Tag, steht er nicht fest."""
+    feste, alle = set(), set()
+    for satz in _saetze(unterlagen):
+        tage = tage_im_text(satz, heute)
+        if stamm and not (m := re.search(rf"(?i)\b{stamm}\w*", satz)):
+            if t := re.match(r"(?i)^(?:kurs|seminar|veranstaltungs)?termin\s*:\s*(?:\w+,\s*)?", satz):
+                feste |= {d for d, von, _ in tage if von == t.end()}
+                alle |= {d for d, _, _ in tage}
+            continue
+        rest = _DATUM.sub(" ", satz)
+        if re.search(rf"(?i)\b(?:{'|'.join(MONATE)})\b", rest) or (tage and _ANDERER_ANLASS.search(satz)):
+            return None
+        alle |= {d for d, _, _ in tage}
+        feste |= {d for d, von, _ in tage if not stamm or re.search(_FINDET_STATT, satz[m.end():von], re.I)}
+    return feste.pop() if len(alle) == 1 and feste == alle else None
+
+
 def vor_und_nach_einem_ereignis(anfrage: str, unterlagen: str, heute: str) -> list[str]:
-    """„Bis sechs Wochen vor dem Seminar kostenfrei“: der Tag, wenn die Unterlagen das Ereignis mit genau einem Datum nennen."""
+    """„Bis sechs Wochen vor dem Seminar kostenfrei“: der Tag, wenn die Unterlagen das Ereignis selbst mit genau einem Datum nennen."""
     if not _FRAGT_TERMIN.search(anfrage):
         return []
     zeilen: list[str] = []
@@ -181,19 +207,20 @@ def vor_und_nach_einem_ereignis(anfrage: str, unterlagen: str, heute: str) -> li
         direkt = [d for d, von, _ in tage_im_text(unterlagen[m.start(4):m.start(4) + 40], heute) if von <= 5]
         name = ""
         if direkt:
-            tage = {direkt[0]}
+            tag = direkt[0]
         else:
             wort = next((w for w in m[4].split() if w[:1].isupper() and len(w) > 3), "")
-            if not wort or _KEIN_EREIGNIS.match(wort):
+            if not wort or _KEIN_EREIGNIS.match(wort) or richtung == "nach":
                 continue
-            kern, name = _ANFANG.sub("", wort), wort  # „vor Beginn“, „vor dem Termin“: kein eigenes Wort, es zählt der einzige Termin der Unterlagen
-            stamm = re.escape(re.sub(r"(?:s|es|en|n|e)$", "", kern)[:12])
-            tage = {d for s in _saetze(unterlagen) if len(kern) > 3 and re.search(rf"(?i){stamm}", s) for d, _, _ in tage_im_text(s, heute)}
-            if not tage:  # „Seminar: Lohnabrechnung kompakt / Termin: 18.02.2027“: das Ereignis ist der einzige „Termin“ der Unterlagen
-                tage = {d for d, von, _ in tage_im_text(unterlagen, heute) if re.search(r"(?i)\b(?:termin|datum|am|beginn)\s*:?\s*(?:\w{2,10},?\s+)?(?:den\s+)?$", unterlagen[max(0, von - 25):von]) and d > _heute(heute)}
-        if len(tage) != 1:
+            kern, name = _ANFANG.sub("", wort), wort
+            if len(kern) <= 3:  # „zwei Wochen vor Beginn“: gemeint ist das Ereignis, das derselbe Satz davor nennt
+                davor = [w for w in re.findall(r"\b[A-ZÄÖÜ][a-zäöüß]{3,}", unterlagen[max(0, m.start() - 160):m.start()]) if _ANFANG.sub("", w) != w and len(_ANFANG.sub("", w)) > 3]
+                if not davor:
+                    continue
+                kern = _ANFANG.sub("", davor[-1])
+            tag = _tag_des_ereignisses(re.escape(re.sub(r"(?:s|es|en|n|e)$", "", kern)[:12]), unterlagen, heute)
+        if tag is None:
             continue
-        tag = tage.pop()
         zeilen.append(f"Termin (vom Programm gerechnet): {_dauer(n, einheit)} {richtung} dem {tag.strftime('%d.%m.%Y')}{f' ({name})' if name else ''} ist {_tag(verschoben(tag, n, einheit, richtung == 'vor'))}.")
     return list(dict.fromkeys(zeilen))[:4]
 
@@ -203,11 +230,15 @@ _ZUM_ENDE = re.compile(r"(?i)\b(?:auf|zum|per)\s+(?:(?:das|den|dem|jedes|eines|j
 _KUENDIGUNGSWORTE = set(("die der das den dem des eine einer eines ein und kündigung kündigungsfrist kündigungsfristen gekündigt kündigen kündbar beträgt ist kann werden erfolgt erfolgen hat zu muss sind nach probezeit danach für beide beiden seiten parteien vertragsparteien vertragsteile "
                         "beidseitig beidseits beiderseits gegenseitig mit frist von jeweils auf zum per ende jeden jedes monat monate monaten monats kalendermonats woche wochen monatsende monatsletzten letzten tag quartalsende quartals kalenderquartals kalendervierteljahres vierteljahres "
                         "schriftlich schriftform bedarf möglich gilt einzuhalten einhaltung unter vertrag arbeitsverhältnis dienstverhältnis mietverhältnis vertragsverhältnis brieflich").split())
-_ANDERE_BINDUNG = re.compile(r"(?i)\berstmal|\bfrühestens|\bmindest\w*(?:laufzeit|dauer|vertragsdauer)|\bbefrist|\bverzicht|\blaufzeit|\bläuft\b|\bverlänger|\bbis\s+zum\s+\d|\bfest\s+(?:bis|abgeschlossen)|\bausgeschlossen|\bvertragsende|\bvertragsdauer|\bfeste\w*\s+dauer|\bunkündbar")
+_ANDERE_BINDUNG = re.compile(r"(?i)\berstmal|\bfrühestens|\bmindest\w*(?:laufzeit|dauer|vertragsdauer)|\bbefrist|\bverzicht|\blaufzeit|\bläuft\b|\bverlänger|\bbis\s+zum\s+\d|\w*laufzeit|\bmietdauer|\bmietzeit|\bendet\b|\bende\s+am\b|\bgeschlossen|\bfest\s+(?:bis|abgeschlossen)|\bbis\s+\d{1,2}\.|\bausgeschlossen|\bvertragsende|\bvertragsdauer|\bfeste\w*\s+dauer|\bunkündbar")
 _PROBEZEIT = re.compile(r"(?i)\bprobezeit\b")
 _BEGINN = re.compile(r"(?i)\b(?:beginn\w*|eintritt\w*|vertragsbeginn|ab(?:\s+dem)?|seit(?:\s+dem)?|anstellung\s+(?:ab|per)|per)\b\D{0,25}$")
 _EIGENE_KUENDIGUNG = re.compile(r"(?i)\b(?:ich|wir)\b[^?!]{0,60}\b(?:kündige[n]?|kuendige[n]?)\b|\b(?:kündige[n]?|kuendige[n]?)\s+(?:ich|wir)\b|\b(?:kündigung|kuendigung)\s+(?:geb|überreich|abgeb|einreich)\w*")
 _VORBEI_ODER_ANDERS = re.compile(r"(?i)\bgekündigt|\bgekuendigt|\bprobezeit|\bdoch\s+nicht|\bnicht\b|\b(?:chef\w*|arbeitgeber\w*|vermieter\w*|mieter\w*|firma|mitarbeiter\w*)\s+(?:mir\s+|uns\s+|mich\s+)?(?:kündig|kuendig)|\bangefangen|\b(?:zum|per|auf\s+den|bis\s+zum)\s+\d")
+
+
+_WANN = r"(?:heute|morgen|jetzt|(?:am\s+)?\d{1,2}\.\s?(?:\d{1,2}\.|[A-Za-zä]+)(?:\s?\d{2,4})?|vor\s+(?:dem\s+)?(?:silvester|jahres\w+)|dieses\s+jahr)"
+_KUENDIGE_WANN = re.compile(rf"(?i)\b{_WANN}\s+(?:\w+\s+){{0,4}}?(?:die\s+)?(?:kündig|kuendig)|\b(?:kündige[n]?|kuendige[n]?)\s+(?:\w+\s+){{0,3}}?{_WANN}")
 
 
 def _monatsende(d: dt.date) -> dt.date:
@@ -222,6 +253,8 @@ def _tage_der_kuendigung(anfrage: str, heute: str) -> list[dt.date]:
     """Wann die Person kündigen will: genau ein genannter Tag, oder „noch vor Silvester“, „heute“, „morgen“. Eine zweite Zeitangabe, ein Monat ohne Tag, eine Kündigung der anderen Seite oder in der Vergangenheit: nichts."""
     tage = kommende_tage(anfrage, heute)
     if tage is None or not _EIGENE_KUENDIGUNG.search(anfrage) or _VORBEI_ODER_ANDERS.search(anfrage):
+        return []
+    if _FRISTLAENGE.search(anfrage) or not re.search(_KUENDIGE_WANN, anfrage):  # „Ich kündige in zwei Wochen, soll ich es heute sagen?“
         return []
     rest = anfrage
     for _, von, bis in reversed(tage):
@@ -242,9 +275,13 @@ def ende_nach_kuendigung(anfrage: str, unterlagen: str, heute: str) -> list[str]
     Mindestdauer, der 15., verschiedene Fristen je Seite, eine Probezeit, deren Ende nicht feststeht: nichts rechnen."""
     if not re.search(r"(?i)kündig|kuendig", anfrage) or not (tage := _tage_der_kuendigung(anfrage, heute)) or _ANDERE_BINDUNG.search(unterlagen):
         return []
+    if len(re.findall(r"(?im)^\s*(?:\[Seite 1\]\s*)?\w*vertrag\b", unterlagen)) > 1 or any(w.lower() not in unterlagen.lower() for w in re.findall(r"(?i)\b\w+(?:vertrag|abo)\b", anfrage)):  # mehrere Verträge, oder die Frage meint einen anderen
+        return []
     fristen = set()
     for satz in _saetze(unterlagen):
         if not re.search(r"(?i)kündig|kuendig|\bprobezeit\b[^.]*\bfrist\b", satz):
+            if _FRISTLAENGE.search(satz) and not re.search(r"(?i)\b(?:probezeit|ferien|urlaub|lohnfortzahlung|entgeltfortzahlung)\b", satz):  # „Ab dem 5. Dienstjahr: drei Monate“, „24 Monate ab …“: eine Dauer, die hier niemand erklärt
+                return []
             continue
         satz = re.sub(r"^\s*(?:\[Seite \d+\]\s*)?(?:§\s*)?\d+[.)]?\s*", "", satz)
         in_probezeit = bool(re.search(r"(?i)(?:in|während|innerhalb)\s+der\s+probezeit", satz))
@@ -275,7 +312,7 @@ def ende_nach_kuendigung(anfrage: str, unterlagen: str, heute: str) -> list[str]
 _NTER = {"ersten": 1, "1.": 1, "zweiten": 2, "2.": 2, "dritten": 3, "3.": 3, "vierten": 4, "4.": 4, "letzten": -1}
 _WOCHENTAG_IM_MONAT = re.compile(r"(?i)\b(?:jeden|jeweils\s+(?:am\s+)?|immer\s+(?:am\s+)?|am\s+|jeweils\s+)\s*(ersten|zweiten|dritten|vierten|letzten|[1-4]\.)\s+(" + "|".join(_TAGE) + r")\s+(?:im|des|eines|jedes|jeden)\s+(?:kalender)?monats?")
 _AUSNAHME = re.compile(r"(?i)\baußer|\bausser|\bausgenommen|\bentfäll|\bentfallen|\bausfäll|\bfällt\b[^.]*\baus\b|\bverschob|\bverschieb|\berstmal|\bletztmal|\bferien|\bfeiertag|\balle\s+(?:zwei|drei|2|3)\b|\bvierteljähr|\bhalbjähr|\bquartal|\bungerade|\bgerade|\bbis\s+(?:ende\s+)?(?:" + "|".join(MONATE) + r")\b")
-_REIHENWORTE = set("die das der den ein eine findet finden statt ab jeweils am immer jeden des eines im monat monats kalendermonats um uhr ist sind trifft treffen uns wir sich gibt es ersten zweiten dritten vierten letzten in raum büro".split()) | set(_TAGE) | set(MONATE)
+_REIHENWORTE = set("die das der den ein eine findet finden statt ab jeweils am immer jeden des eines im monat monats kalendermonats um uhr ist sind trifft treffen uns wir sich gibt es ersten zweiten dritten vierten letzten in raum büro".split()) | set(_TAGE)
 
 _TERMINFRAGE = set("und die der den das als datum bitte wann ist sind nächste nächsten naechste naechsten kommende kommenden termin termine noch mal uns unsere dann nenn mir sag gib welche".split())
 
@@ -305,6 +342,11 @@ def wochentag_im_monat(anfrage: str, unterlagen: str, heute: str) -> list[str]:
     allgemein = not set(_worte(anfrage)) - _TERMINFRAGE - set(_ZAHLWORT)  # „die nächsten zwei Termine bitte“
     if not (stamm[:7] in anfrage.lower() or allgemein) or not re.search(r"(?i)termin|wann|nächste|naechste|kommende|datum", anfrage):
         return []
+    for anderer in _saetze(unterlagen):  # „Im Januar findet keine Sitzung statt“, „Nächste Sitzung: 18.01.2027“; ein vergangener Tag im Kopf des Protokolls stört nicht
+        if anderer != satz and stamm[:7] in anderer.lower():
+            rest = _DATUM.sub(" ", anderer)
+            if re.search(rf"(?i)\b(?:{'|'.join(MONATE)})|\bkein\w*\b|\bnicht\b|\bzusätzlich", rest) or any(d >= _heute(heute) for d, _, _ in tage_im_text(anderer, heute)):
+                return []
     anzahl = re.search(rf"(?i)\b(?:nächsten?|naechsten?|kommenden)\s+{_N}\b|\b{_N}\s+(?:\w+\s+)?(?:\w*termine|sitzungen|treffen)\b", anfrage)
     n, h = min(24, _zahl(anzahl[1] or anzahl[2])) if anzahl else 3, _heute(heute)
     beginn = h
@@ -353,6 +395,20 @@ def _zelltabellen(text: str) -> list[list[list[str]]]:
     return [[z for z in t if z != ["#"]] for t in tabellen if len(t) > 2]
 
 
+def _nebenspalten_klar(t: list[list[str]], offen: int) -> bool:
+    """Sagt keine andere Spalte etwas zur Zahlung („Bezahlt am“, „Neue Frist“, „Status“)? Eine Spalte „Bezahlt“ mit Beträgen ist in Ordnung, wenn Betrag minus Bezahlt in jeder Zeile den offenen Rest ergibt."""
+    for i, kopf in enumerate(t[0]):
+        if i == offen or not re.search(r"(?i)bezahlt|gezahlt|zahlung|eingang|frist|stundung|status|mahn|storn|vermerk", kopf):
+            continue
+        if not any(z[i] for z in t[1:] if len(z) == len(t[0])):
+            continue
+        betrag = next((k for k, z in enumerate(t[0]) if re.fullmatch(r"(?i)(?:rechnungs|gesamt)?betrag(?:\s*\(?(?:€|eur|euro|chf)\)?)?|brutto|summe", z)), None)
+        zeilen = [z for z in t[1:] if len(z) == len(t[0]) and not _SUMMENZEILE.fullmatch(next((x for x in z if x), ""))]
+        if betrag is None or any((b := _betrag(z[betrag])) is None or (g := _betrag(z[i] or "0")) is None or (o := _betrag(z[offen])) is None or b - g != o for z in zeilen):
+            return False
+    return True
+
+
 def ueberfaellige_posten(anfrage: str, unterlagen: str, heute: str) -> list[str]:
     """Die überfälligen Posten einer Liste mit den Spalten „Fällig am“ und „Offen“ und ihre Summe. Ein unlesbarer Betrag, ein Tag ohne Jahr, zwei Währungen, ein Vermerk „gestundet“ oder „bezahlt“, eine zweite solche Tabelle:
     Dann rechnet das Programm nichts."""
@@ -364,6 +420,8 @@ def ueberfaellige_posten(anfrage: str, unterlagen: str, heute: str) -> list[str]
         if len(faellig) == 1 and len(offen) == 1:
             passend.append((t, faellig[0], offen[0]))
         elif any(re.search(r"(?i)fällig|offen", z) for z in t[0]):
+            return []
+        if len(faellig) == 1 and len(offen) == 1 and not _nebenspalten_klar(t, offen[0]):
             return []
     if len(passend) != 1:
         return []

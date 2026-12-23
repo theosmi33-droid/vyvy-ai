@@ -400,10 +400,10 @@ _RHYTHMUS = ((r"vierteljähr|vierteljaehr|quartalsrate", ("monat", 3)), (r"halbj
 _ANDERER_RHYTHMUS = re.compile(r"(?i)quartal|vierteljahr|halbjahr|jedes\s+jahr|pro\s+jahr|zweit|zweimonat|abstand|tägig|taegig|jede\w*\s+(?:woche|tag)|pro\s+woche|(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s?\b[^.?!]*\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s?\b")
 _N = r"(\d{1,2}|" + "|".join(sorted(_ZAHL_WORT, key=len, reverse=True)) + r")"
 _ANZAHL_RATEN = re.compile(rf"(?i)\b{_N}\s+(?:gleich\w*\s+|monatlich\w*\s+|jährlich\w*\s+|wöchentlich\w*\s+|vierteljährlich\w*\s+|halbjährlich\w*\s+){{0,2}}((?:monats|wochen|quartals|jahres|teil)?(?:raten|zahlungen|beträgen?)|termine\w*)\b")
-_BETRAG_R = r"(?<!\d\s)(\d{1,3}(?:[.'’]\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(€|euro?\b|chf\b|franken\b)"
+_BETRAG_R = r"(?<!\D\d\s)(?<!\D\d\d\s)(?<!\D\d\d\d\s)(?<!^\d\s)(?<!^\d\d\s)(?<!^\d\d\d\s)(\d{1,3}(?:[.'’]\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(€|euro?\b|chf\b|franken\b)"
 _GESAMTBETRAG = re.compile(rf"(?i)(?<![\d.,'’]){_BETRAG_R}(?:(?!\bje\b|\bjeweils\b|\bpro\b|\bmonatlich\b)[^.;?!]){{0,60}}?\bin\s+{_N}\s+(?:\w+\s+){{0,2}}?\w*(?:raten|zahlungen|beträgen)\b")
 _BETRAG_JE_RATE = re.compile(rf"(?i)(?:\braten\s+(?:zu|von|à|mit)\s+(?:je\s+|jeweils\s+)?|\bjeweils\s+|\bje\s+|\brate\s+(?:beträgt|von|ist|zu)\s+|\bmonatlich\s+){_BETRAG_R}|(?<![\d.,'’]){_BETRAG_R}\s+(?:je|pro)\s+(?:rate|monat|woche)\b|(?<![\d.,'’]){_BETRAG_R}\s+monatlich\b")
-_KEIN_EINFACHER_PLAN = re.compile(rf"(?i)%|prozent|\b{_N}\s*(?:bis|oder|-|–)\s*{_N}\s+(?:\w+\s+)?\w*(?:raten|zahlungen|termine)|zuzüglich|zzgl|\bplus\b|umsatzsteuer|mwst|doppelt|halb\s+so|außer\b|ausser\b|entfällt|ausfällt|\bnichts?\b|\bpause|rückstand|frühestens|\b(?:zwei|drei|vier|2|3)\s?-?mal|halbe\s+jahr|(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s?\b[^.?!]*\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)|anzahl|zins|\bletzte\w*|\bübrig\w*|\bverzug|\boffen\w*|\bbereits\b|\bschon\b|\b{_N}\s+(?:von|der)\s+(?:\w+\s+)?{_N}\b|\bder\s+{_N}\s+\w*raten\b|\btage\s+(?:nach|vor)\b|\bwochen\s+(?:nach|vor)\b|kündig|kuendig|\b(?:monatlich|wöchentlich|jährlich|halbjährlich|vierteljährlich)\s+{_N}\s+termine")
+_KEIN_EINFACHER_PLAN = re.compile(rf"(?i)%|prozent|\b{_N}\s*(?:bis|oder|-|–)\s*{_N}\s+(?:\w+\s+)?\w*(?:raten|zahlungen|termine)|zuzüglich|zzgl|\bplus\b|umsatzsteuer|mwst|doppelt|halb\s+so|außer\b|ausser\b|entfällt|ausfällt|\bnichts?\b|\bpause|rückstand|frühestens|\b(?:zwei|drei|vier|2|3)\s?-?mal|halbe\s+jahr|(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s?\b[^.?!]*\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)|anzahl|zins|\bletzte\w*|\bübrig\w*|\bverzug|\brest\b|\boffen\w*|\bbereits\b|\bschon\b|\b{_N}\s+(?:von|der)\s+(?:\w+\s+)?{_N}\b|\bder\s+{_N}\s+\w*raten\b|\btage\s+(?:nach|vor)\b|\bwochen\s+(?:nach|vor)\b|kündig|kuendig|\b(?:monatlich|wöchentlich|jährlich|halbjährlich|vierteljährlich)\s+{_N}\s+termine")
 
 
 _MITGESCHICKT = re.compile(r"(?s)^(.*?)\n\n„(.*)“\s*$")
@@ -441,6 +441,8 @@ def _betrag_der_nachricht(person: str, nachricht: str) -> str:
     if len(betraege := list(_GELDANGABE.finditer(nachricht))) != 1 or not re.search(r"(?i)\bgleich\w*", person) or _GELDANGABE.search(person) or _SCHON_ETWAS_GEZAHLT.search(nachricht):
         return ""
     m = betraege[0]
+    if re.search(r"\d{2}", T._DATUM.sub(" ", nachricht[:m.start()] + " " + nachricht[m.end():])):  # „Ich ziehe 100 ab“, „richtig wären 1100“: eine Zahl ohne Währung, die niemand erklärt
+        return ""
     davor, danach = nachricht[max(0, m.start() - 80):m.start()], nachricht[m.end():m.end() + 25]
     if not re.fullmatch(_BETRAG_R, m[0], re.I) or not re.search(r"(?i)rechnung|forderung|betrag|summe|kaufpreis|honorar", davor) or re.search(r"(?i)\b(?:je|pro|jeweils|höchstens|maximal|monatlich|rate\w*)\s*(?:von\s*)?$", davor) or re.search(r"(?i)^\s*(?:je|pro|im|monatlich|netto)\b", danach):
         return ""
@@ -453,6 +455,11 @@ def _klarer_beginn(text: str, beginn: dt.date) -> bool:
     ohne = text.replace(beginn.strftime("%d.%m.%Y"), " ")
     andere = {int(t) for t in re.findall(r"(?i)\b(?:zum|am|des|jeden)\s+(\d{1,2})\.(?!\s?\d)", ohne)}
     letzter = beginn == beginn + relativedelta(day=31)
+    if satz and not re.search(rf"(?i)(?:rate\w*|zahlung\w*|termin\w*|beträge\w*)\b[^.?!]{{0,60}}?{re.escape(beginn.strftime('%d.%m.%Y'))}|{re.escape(beginn.strftime('%d.%m.%Y'))}\s*,?\s*(?:{_GELDANGABE.pattern.removeprefix('(?i)')}|\d+\s|in\s|je\s|jeweils\s|alle\s|jeden\s|monatlich|wöchentlich|vierteljährlich|halbjährlich|jährlich|immer\s|zahl\w*\s)", satz[0]):
+        return False  # „Ab 1.2. arbeitet er wieder und zahlt 900 Euro in 3 Raten“: Der Tag gehört zu etwas anderem
+    unerklaert = _ANZAHL_RATEN.sub(" ", _GELDANGABE.sub(" ", re.sub(r"(?i)\bum\s+\d{1,2}(?:[:.]\d{2})?(?:\s*uhr)?|\b(?:am|zum)\s+\d{1,2}\.", " ", ohne)))
+    if re.search(r"\d", re.sub(r"(?i)\balle\s+\d+\s+\w+|\bin\s+\d+\s+raten", " ", unerklaert)):  # „zu je 250“, „hat 300 davon überwiesen“
+        return False
     return bool(satz) and not T._DATUM.search(ohne) and andere <= {beginn.day} and not re.search(rf"(?i)\b(?:{'|'.join(_MONATSNAMEN)})\b|\bmitte\b|monatsmitte|\bfällt\b|\bferien|\w+ferien\b|\bausgenommen|\bnicht\s+am\b|\bausnahme", ohne) \
         and (letzter or not re.search(r"(?i)monatsende|monatsletzt|ultimo|ende\s+(?:des|jedes)\s+monats", ohne))
 

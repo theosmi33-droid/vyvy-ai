@@ -319,7 +319,7 @@ def beanstande(text: str, werte: dict, lauf) -> list[str]:
 
 # ---------------------------------------------------------------- wer an wen schreibt
 _ANTWORT_VERLANGT = re.compile(r"(?i)\b(?:antworte|beantworte|absagen?|zusagen?|abzusagen|zuzusagen|bestätigen?|reagiere)\b|\bschreib\w*\b[^.?!\n]{0,40}\bzurück\b|\bsag\w*\b[^.?!\n]{0,40}\b(?:ab|zu)\b|\blehn\w*\b[^.?!\n]{0,40}\bab\b|\bnimm\b[^.?!\n]{0,40}\ban\b")
-_EIGENE_NACHRICHT = re.compile(r"(?i)\b(?:hab(?:e)?\s+ich|ich\s+hab(?:e)?|wir\s+haben|haben\s+wir)\b[^.?!\n]*\b(?:geschickt|geschrieben|gesendet|gemailt|verschickt)\b|\bzurückgeschrieben\b|\bfür\s+mich\b|\bmeine[rn]?\s+(?:mail|nachricht)\b|\bwarte\b")
+_EIGENE_NACHRICHT = re.compile(r"(?i)\b(?:hab(?:e)?\s+ich|ich\s+hab(?:e)?|wir\s+haben|haben\s+wir)\b[^.?!\n]*\b(?:geschickt|geschrieben|gesendet|gemailt|verschickt)\b|\bzurückgeschrieben\b|\bfür\s+mich\b|\bmeine[rn]?\s+(?:mail|nachricht)\b|\bwarte\b|\bnicht\s+geantwortet\b|\b(?:so|das)\s+(?:schicken|senden|rausschicken|abschicken)\b|\bnochmals?\b|\bnoch\s+mal\b")
 _WEITERGELEITET = re.compile(r"(?im)^\s*(?:-{3,}|_{3,}|>|von:|an:|gesendet:|from:|betreff:.*\n.*von:)|\bursprüngliche\s+nachricht\b|\bweitergeleitet|\bschrieb\s*:")
 _PERSONENNAME = r"(?:(?:Dr\.|Prof\.|Mag\.|Ing\.|DI|Dipl\.-Ing\.)\s+)*(?:[A-ZÄÖÜ]\.\s*|[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)?[ ]+){0,2}[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)?"
 _GEZEICHNET = re.compile(rf"(?:\b(?:Gr(?:ü|ue|u)(?:ß|ss)e?n?|[Dd]ank\s+im\s+Voraus|MfG|VG|LG)\b[ ]*[,.!]?\s*|\b[Dd]ank[ ]*[,.!]?[ ]*\n\s*)({_PERSONENNAME})(?=\s*(?:[,\n(/|–-]|$))")
@@ -342,6 +342,8 @@ def rollenzeile(frage: str, nachricht: str) -> str:
     if len(unten) != 1 or len(oben) != 1 or not _ANTWORT_VERLANGT.search(frage) or _EIGENE_NACHRICHT.search(frage) or _WEITERGELEITET.search(nachricht) or nachricht[unten[0].end():].count("\n") > 6:
         return ""
     absender, angeredet = " ".join(unten[0][1].split()), " ".join(oben[0][1].split())
+    if re.search(r"(?i)\b(?:ihm|ihn|er)\b", frage) and angeredet.startswith("Herr") or re.search(r"(?i)\b(?:ihr|sie)\b", frage) and angeredet.startswith("Frau"):  # „Sag ihm ab“ zu einer Nachricht an Herrn Lohse: Er ist der Empfänger
+        return ""
     if _KEINE_PERSON.search(absender) or _KEINE_PERSON.search(angeredet) or _nachname(absender) == _nachname(angeredet):
         return ""
     ich = re.search(r"(?i)\b(?:ich\s+bin|mein\s+name\s+ist|ich\s+heiße)\s+(?:(?:der|die|das)\s+)?((?:[\wäöüß.-]+\s*){1,3})", frage)
@@ -360,7 +362,7 @@ def rollen_vertauscht(text: str, lauf) -> list[str]:
     if not zeilen:
         return []
     absender, person = zeilen[-1]
-    if not _ROLLENZEILE.search(lauf.anfrage) and ("\n\n„" in lauf.anfrage or any(_nachname(absender) not in m[1].lower() for m in _AN_JEMAND.finditer(lauf.anfrage))):
+    if not _ROLLENZEILE.search(lauf.anfrage) and ("\n\n„" in lauf.anfrage or re.search(r"(?i)\bschreib\w*\s+(?:\w+\s+){0,3}eine?n?\b|\bunterschrieben\s+von\b", lauf.anfrage) or any(_nachname(absender) not in m[1].lower() for m in _AN_JEMAND.finditer(lauf.anfrage))):
         return []
     aus, oben, unten = [], _ANGEREDET.search(text), _gezeichnet(text)
     if oben and _nachname(oben[1]) == _nachname(person):

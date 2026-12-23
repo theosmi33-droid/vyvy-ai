@@ -110,3 +110,54 @@ def test_eine_unklare_liste_wird_nicht_summiert(liste):
 def test_ein_kunde_der_total_heisst_ist_keine_summenzeile():
     z = T.zeilen("Was ist überfällig?", _liste(("Fällig am", "Kunde", "Offen"), ("01.12.2026", "Total Deutschland GmbH", "500"), ("01.11.2026", "Gesamtverband Bau e.V.", "400"), ("", "Summe", "900")), HEUTE)
     assert "Gesamtverband Bau e.V.: offen 400,00" in z[0] and "Zusammen 900,00 in 2 Posten" in z[0]
+
+
+EIN_MONAT = "Mietvertrag\nDie Kündigungsfrist beträgt für beide Seiten einen Monat zum Monatsende."
+
+
+@pytest.mark.parametrize("satz", ["Vertragslaufzeit: 24 Monate ab 01.06.2026", "Erstlaufzeit 12 Monate", "Mietdauer: 3 Jahre", "Mietzeit 01.06.2026 bis 31.05.2029", "Der Vertrag endet am 31.12.2028.", "Der Vertrag wird auf drei Jahre geschlossen.",
+                                  "Ab dem 5. Dienstjahr: drei Monate zum Monatsende.", "Nach zwei Jahren Betriebszugehörigkeit gelten zwei Monate zum Monatsende.", "Für den Arbeitgeber gelten drei Monate.", "Stromvertrag\nLaufende Belieferung"])
+def test_eine_bindung_in_einem_anderen_satz_verhindert_das_kuendigungsende(satz):
+    assert T.zeilen("Wenn ich heute kündige, wann ist Schluss?", EIN_MONAT, HEUTE) and T.zeilen("Wenn ich heute kündige, wann ist Schluss?", f"{EIN_MONAT}\n{satz}", HEUTE) == []
+
+
+@pytest.mark.parametrize("frage", ["Ich kündige in zwei Wochen, soll ich es heute schon sagen und wann ist Schluss?", "Ich kündige nach dem Urlaub, heute will ich nur wissen, wann Schluss ist", "Wenn ich heute den Stromvertrag kündige, wann ist Schluss?"])
+def test_heute_ist_nicht_immer_der_tag_der_kuendigung(frage):
+    assert T.zeilen(frage, EIN_MONAT, HEUTE) == []
+
+
+@pytest.mark.parametrize("unterlagen", [
+    "Buchungsbestätigung vom 10.12.2026 für die Reise nach Rom.\nStornierung bis 30 Tage vor der Reise kostenlos", "Anmeldeschluss für das Seminar: 15.01.2027\nStornierung bis 4 Wochen vor dem Seminar", "Kursgebühr zahlbar bis 15.01.2027\nAbsage bis 2 Wochen vor dem Kurs",
+    "Geburtsdatum: 12.03.1990\nMeldung 8 Wochen nach der Geburt", "Anmeldung vom 10.12.2026. Das Seminar findet im März statt.\nAbsage bis 4 Wochen vor dem Seminar", "Seminar am 18.02.2027, Anmeldeschluss Seminar 15.01.2027\nAbsage bis 4 Wochen vor dem Seminar"])
+def test_nur_der_tag_an_dem_es_stattfindet_zaehlt(unterlagen):
+    assert T.zeilen("Bis wann können wir absagen?", unterlagen, HEUTE) == []
+
+
+@pytest.mark.parametrize("unterlagen", [
+    "Angebot Nr. 5\nDatum: 09.12.2026\n30 Tage netto", "Auftragsbestätigung\nDatum: 09.12.2026\n30 Tage netto", "Lieferschein 7\nDatum: 09.12.2026\n30 Tage netto", R + "Valuta: 01.02.2027\n30 Tage netto", R + "30 Tage netto. Die Frist beginnt mit dem Eingang der Ware.",
+    R + "Zahlbar in 14 Tagen\nBetrag dankend erhalten.", R + "Zahlbar in 14 Tagen\nBezahlt mit PayPal.", R + "Zahlbar in 14 Tagen\nper Kreditkarte beglichen"])
+def test_keine_rechnung_oder_schon_bezahlt_heisst_kein_zahlungsziel(unterlagen):
+    assert T.zeilen(ZAHLEN, unterlagen, HEUTE) == []
+
+
+@pytest.mark.parametrize("unterlagen", ["Rechnung RE-77\nRechnungsdatum: 09.12.2026. Zahlbar innerhalb von 14 Tagen.", R + "Bitte überweisen Sie den Betrag innerhalb von 14 Tagen.", R + "Bitte zahlen Sie innerhalb von 14 Tagen ohne Abzug.",
+                                        R + "Bitte überweisen Sie den Rechnungsbetrag innerhalb von 14 Tagen ohne Abzug auf das unten genannte Konto.", "Rechnung\nDatum: 09.12.2026\nZahlbar binnen 14 Tagen netto"])
+def test_gewoehnliche_zahlungssaetze_werden_gerechnet(unterlagen):
+    assert "Mittwoch, 23.12.2026" in T.zeilen(ZAHLEN, unterlagen, HEUTE)[0]
+
+
+@pytest.mark.parametrize("zusatz", ["Im Januar findet keine Sitzung statt.", "Die Januarsitzung ist am 11.01.2027.", "Nächste Sitzung: 18.01.2027"])
+def test_ein_anderer_satz_zur_sitzung_verhindert_die_reihe(zusatz):
+    regel = "Sitzungen jeweils am ersten Montag im Monat."
+    assert "04.01.2027" in T.zeilen(REIHE, regel, HEUTE)[0] and T.zeilen(REIHE, f"{regel}\n{zusatz}", HEUTE) == []
+    assert T.zeilen(REIHE, "Sitzungen im März, Juni, September, Dezember jeweils am ersten Montag im Monat.", HEUTE) == []
+
+
+@pytest.mark.parametrize("kopf,wert", [("Bezahlt am", "10.12.2026"), ("Bezahlt", "ja"), ("Neue Frist", "31.01.2027"), ("Zahlung", "500"), ("Status", "in Klärung")])
+def test_eine_spalte_ueber_die_zahlung_verhindert_die_summe(kopf, wert):
+    assert T.zeilen("Was ist überfällig?", _liste(("Kunde", kopf, "Fällig am", "Offen"), ("Holzer", wert, "01.12.2026", "500"), ("Auer", "", "01.11.2026", "400")), HEUTE) == []
+
+
+def test_betrag_minus_bezahlt_gleich_offen_ist_in_ordnung():
+    z = T.zeilen("Was ist überfällig?", _liste(("Kunde", "Betrag", "Bezahlt", "Fällig am", "Offen"), ("Holzer", "700", "200", "01.12.2026", "500"), ("Auer", "400", "0", "01.11.2026", "400")), HEUTE)
+    assert "Zusammen 900,00 in 2 Posten" in z[0]
