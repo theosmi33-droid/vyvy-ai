@@ -457,7 +457,7 @@ class Dienst:
             auftrag = GD.auftrag_mit_dateinamen(auftrag, vorhanden)
             text = BW.werkzeug_aufruf(ordner, auftrag)
             voll = text
-            wissen = GD.vom_programm(ordner, auftrag, f"{frage}\n{auswahl}", text, dt.date.today().isoformat())
+            wissen = GD.vom_programm(ordner, auftrag, f"{frage}\n{auswahl}", text, heute().isoformat())
             anteil = max(1500, lesemenge // max(1, len(GD.vorab(frage, vorhanden)) if self.dateihilfe == "lesen" else 1))
             if self.dateihilfe == "lesen" and len(text) > anteil:  # mehrere Dateien teilen sich den Platz im Gespräch: gekürzt mit Hinweis statt „zu lang“
                 text = text[:anteil].removesuffix(BW.GEKUERZT) + BW.GEKUERZT
@@ -465,7 +465,7 @@ class Dienst:
             if "_lesen" in auftrag and voll not in texte:
                 texte.append(voll)
                 if len(texte) >= len(GD.vorab(frage, vorhanden)):  # erst wenn alle Dateien der Frage gelesen sind
-                    wissen += GD.termine_vom_programm(frage, vorige[0] if vorige else "", texte, dt.date.today().isoformat())
+                    wissen += GD.termine_vom_programm(frage, vorige[0] if vorige else "", texte, heute().isoformat())
             text += wissen  # nach dem Kürzen: Was das Programm gerechnet hat, geht nie verloren
             gelesen.append(len(text))
             return text

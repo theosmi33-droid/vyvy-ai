@@ -1,0 +1,102 @@
+"""Was erst aus Frage und Dateien zusammen folgt, rechnet der Dienst, bevor das Modell antwortet. Eigene Dateien; der Modellserver ist der Ersatz aus test_vyvy_dienst, heute ist der 23.12.2026."""
+
+import datetime as dt
+import io
+import json
+
+import docx
+import openpyxl
+import pytest
+from test_vyvy_dienst import modell  # noqa: F401
+from test_vyvy_programmwissen import _frage, _lade, _mit_dienst
+
+from vyvy_core import dienst as D
+from vyvy_core import entwurf
+
+
+@pytest.fixture(autouse=True)
+def _heute(monkeypatch):
+    monkeypatch.setattr(D, "heute", lambda: dt.date(2026, 12, 23))
+
+
+def _docx(*absaetze):
+    d, b = docx.Document(), io.BytesIO()
+    for z in absaetze:
+        d.add_paragraph(z)
+    d.save(b)
+    return b.getvalue()
+
+
+def _xlsx(*zeilen):
+    w, b = openpyxl.Workbook(), io.BytesIO()
+    for z in zeilen:
+        w.active.append(z)
+    w.save(b)
+    return b.getvalue()
+
+
+RECHNUNG = _docx("Rechnung RG-77 vom 02.12.2026", "Lieferung 6 Regale, Gesamtbetrag 1.310,00 EUR")
+BESTELLUNG = _docx("Auftragsbestätigung AB-12 vom 20.11.2026", "Zahlungsziel: 21 Tage ab Rechnungsdatum")
+
+
+def _gelesen(modell):  # noqa: F811
+    return json.dumps(modell.bodies, ensure_ascii=False)
+
+
+def test_das_zahlungsziel_steht_in_der_einen_das_rechnungsdatum_in_der_anderen_datei(modell, tmp_path):  # noqa: F811
+    def ablauf(url, s):
+        _lade(url, s, "rechnung.docx", RECHNUNG)
+        _lade(url, s, "bestellung.docx", BESTELLUNG)
+        _frage(url, s, "Bis wann müssen wir das zahlen?")
+
+    _mit_dienst(modell, tmp_path, ablauf, nativ=True)
+    text = _gelesen(modell)
+    assert "21 Tage ab Rechnungsdatum 02.12.2026 ist Mittwoch, 23.12.2026" in text and text.count("Zahlungsziel (vom Programm gerechnet)") == 1
+
+
+def test_die_folgefrage_meint_den_tag_aus_der_frage_davor(modell, tmp_path):  # noqa: F811
+    vertrag = _docx("Mietvertrag Lager", "Beide Seiten kündigen mit einer Frist von zwei Monaten zum Ende eines Monats.")
+
+    def ablauf(url, s):
+        _lade(url, s, "lager.docx", vertrag)
+        _frage(url, s, "Wenn wir am 11. Januar kündigen, wann sind wir raus?")
+        modell.bodies.clear()
+        _frage(url, s, "Dann schreib das bitte dem Vermieter.")
+
+    _mit_dienst(modell, tmp_path, ablauf, nativ=True)
+    assert "Mittwoch, 31.03.2027" in _gelesen(modell)
+
+
+@pytest.mark.parametrize("frage", ["Was ist davon überfällig und wie viel ist das zusammen?", "Was ist überfällig?"])
+def test_ueberfaellige_posten_einer_liste_mit_summe(modell, tmp_path, frage):  # noqa: F811
+    liste = _xlsx(["Nr", "Kunde", "Offen", "Fällig"], ["R1", "Holzer", 210.5, "15.12.2026"], ["R2", "Beck", 99, "05.01.2027"], ["R3", "Auer", 1300, "01.11.2026"], ["R4", "Cordes", 0, "01.10.2026"])
+
+    def ablauf(url, s):
+        _lade(url, s, "posten.xlsx", liste)
+        _frage(url, s, frage)
+
+    _mit_dienst(modell, tmp_path, ablauf, nativ=True)
+    text = _gelesen(modell).replace("\\n", " ")
+    assert "R3, Auer: offen 1.300,00, fällig am 01.11.2026; R1, Holzer: offen 210,50, fällig am 15.12.2026. Zusammen 1.510,50 in 2 Posten." in text and "Cordes: offen" not in text
+
+
+def test_der_entwurf_kommt_ueber_den_dienst_mit_markierter_stelle(modell, tmp_path):  # noqa: F811
+    modell.antwort_text = "Die Lieferung mit 6 Regalen kommt am 19.04.2027."
+
+    def ablauf(url, s):
+        return _frage(url, s, "Fass zusammen: Die Lieferung mit 6 Regalen kommt im April.")
+
+    d = _mit_dienst(modell, tmp_path, ablauf)
+    assert d["status"] == "partial" and d["text"] == f"Die Lieferung mit 6 Regalen kommt am [nicht geprüft: 19.04.2027].\n\n{entwurf.SCHLUSS}"
+
+
+def test_die_rollen_der_mitgeschickten_nachricht_erreichen_das_modell_auch_in_der_folgefrage(modell, tmp_path):  # noqa: F811
+    nachricht = "Hallo Frau Brandl,\nkommen Sie am 14.01. zur Abnahme?\nGrüße\nTheres Imhof, Bauleitung"
+
+    def ablauf(url, s):
+        _frage(url, s, "sag ihr bitte ab", auswahl=nachricht)
+        modell.bodies.clear()
+        _frage(url, s, "halt, doch zusagen!")
+
+    _mit_dienst(modell, tmp_path, ablauf)
+    assert "Theres Imhof an Frau Brandl gerichtet" in _gelesen(modell)

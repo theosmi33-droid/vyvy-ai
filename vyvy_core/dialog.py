@@ -49,7 +49,7 @@ class Regel:
 
 WEGE: tuple[Regel, ...] = (
     Regel("aufgabe_oder_ausfuehrung", lambda a, u, m, s: m != "aus" and not _SCHREIBT.match(u) and (bool(T.reminder_intent(u)) or T.action_intent(_ZAHLUNGSPLAN.sub(" ", u)) == "nicht_unterstuetzt"), "aus", True),  # a task to create, a note, a mail to send or an entry: the router explains honestly that it does not carry out
-    Regel("werkzeug_nennt_der_wortlaut", lambda a, u, m, s: m != "aus" and not s and (T.fast_route(u, a.today()) or {}).get("tool") in T.TOOLS, "aus", True),  # the words alone name the tool (calendar of a day, overdue tasks, hours): the established path, no model
+    Regel("werkzeug_nennt_der_wortlaut", lambda a, u, m, s: m != "aus" and not s and getattr(a, "buero_sink", None) is None and (T.fast_route(u, a.today()) or {}).get("tool") in T.TOOLS, "aus", True),  # the words alone name the tool (calendar of a day, overdue tasks, hours): the established path, no model; with office files in the conversation "Was ist überfällig?" means the list in them
     Regel("eigene_daten", lambda a, u, m, s: m == "zentral" and not s and bool(_EIGENE_DATEN_FRAGE.search(u)) and bool(_FRAGE.search(u)) and not _SCHREIBT.match(u), "ergaenzend"),  # the person's own stored data: looked up by the router first; a text to write about them stays with the solver
 )
 
