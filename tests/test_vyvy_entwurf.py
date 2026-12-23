@@ -60,7 +60,7 @@ def test_in_einem_entwurf_ist_auch_eine_einstellige_angabe_markiert():
 def test_was_markiert_war_belegt_die_naechste_antwort_nicht():
     """Die erste Antwort zeigt einen ungeprüften Betrag markiert; „Schreib ihr das“ macht daraus keinen geprüften."""
     frage, _ = _gespraech("Die 12 Stühle kosten zusammen 1.384,20 Euro.", "Sehr geehrte Frau Lohr,\n\ndie 12 Stühle kosten 1.384,20 Euro.\n\nMit freundlichen Grüßen\n[Name]")
-    erste = frage("Fass das Angebot für Frau Lohr zusammen: 12 Stühle.")
+    erste = frage("Fass das zusammen: 12 Stühle.")
     assert "[nicht geprüft: 1.384,20 Euro]" in erste.text
     zweite = frage("Schreib ihr das bitte.")
     assert zweite.trace["entwurf"] == "angehalten" and "1.384,20" not in zweite.text
@@ -69,7 +69,7 @@ def test_was_markiert_war_belegt_die_naechste_antwort_nicht():
 def test_bestaetigt_die_person_den_betrag_ist_er_belegt():
     brief = "Sehr geehrte Frau Lohr,\n\ndie 12 Stühle kosten 1.384,20 Euro.\n\nMit freundlichen Grüßen\n[Name]"
     frage, _ = _gespraech("Die 12 Stühle kosten zusammen 1.384,20 Euro.", brief)
-    frage("Fass das Angebot für Frau Lohr zusammen: 12 Stühle.")
+    frage("Fass das zusammen: 12 Stühle.")
     a = frage("Die 1.384,20 Euro stimmen. Schreib ihr das bitte.")
     assert a.status == "answered" and a.text == brief
 
@@ -172,3 +172,50 @@ def test_ein_erfundenes_gespraech_steht_markiert_da():
 def test_ein_gekuerzter_verlauf_macht_aus_der_markierung_keine_quelle():
     lauf = K.Lauf("Schreib ihr das.", "2026-12-23", kontext="Es kostet [nicht geprüft: 1.384,20 Euro")
     assert V.angaben_ohne_quelle("Es kostet 1.384,20 Euro.", lauf) == ["Angaben ohne Quelle: 1.384,20"] and not V.angaben_ohne_quelle("Es kostet [nicht geprüft: 1.384,20 Euro].", lauf)
+
+
+BRIEF = "Sehr geehrte Frau Lohr,\n\n{}\n\nMit freundlichen Grüßen\n[Name]"
+
+
+@pytest.mark.parametrize("frage,satz", [
+    ("Schreib Frau Lohr eine Zahlungserinnerung.", "bitte überweisen Sie 1.384,20 Euro."), ("Schreib Frau Lohr eine freundliche Mahnung.", "wir berechnen 40 Euro Mahngebühr."), ("Schreib Frau Lohr, dass die 12 Stühle fertig sind.", "die Stühle kosten zusammen 1.200 Euro."),
+    ("Schreib Frau Lohr eine Mahnung über 85 Euro.", "bitte zahlen Sie 85 Euro und 170 Euro Schadenersatz."), ("Schreib Frau Lohr, dass die 12 Stühle fertig sind.", "der Preis beträgt 5 Euro je Stuhl."), ("Schreib Frau Lohr, dass die 12 Stühle fertig sind.", "sie kosten eintausenddreihundert Euro."),
+    ("Schreib Frau Lohr eine Mahnung zur Rechnung 118 vom 15.11.2026.", "offen ist der Betrag von 118 Euro."), ("Schreib Frau Lohr eine Mahnung zur Rechnung 118 vom 15.11.2026.", "die Mahngebühr beträgt 15 Euro."), ("Schreib Frau Lohr, die Lieferung geht an den Ring 25 um 14:30 Uhr.", "die Anfahrt kostet 25 Euro."),
+    ("Schreib Frau Lohr, dass die 12 Stühle fertig sind.", "sie kosten 12 Euro je Stuhl."), ("Schreib Frau Lohr, dass die 12 Stühle fertig sind.", "das kostet neunzig €."), ("Schreib Frau Lohr, dass die 12 Stühle fertig sind.", "der Preis ist 9 pro Stuhl."),
+    ("Schreib Frau Lohr, dass die 12 Stühle fertig sind.", "das macht zwölf fünfzig."), ("Schreib Frau Lohr, dass die 12 Stühle fertig sind.", "das sind 2 Mio. Euro.")])
+@pytest.mark.parametrize("art", ["wissen", "daten"])
+def test_ein_erfundener_betrag_in_einem_brief_kommt_nie_durch(frage, satz, art):
+    """Auch wenn die Frage keine Zahl nennt und das Modell seine Antwort „Wissen“ nennt: Der Kern prüfte dann nichts."""
+    a = _gespraech(BRIEF.format(satz), art=art)[0](frage)
+    assert a.status == "partial" and a.trace.get("entwurf") != "gezeigt" and satz not in a.text, a.text
+
+
+@pytest.mark.parametrize("frage,satz", [
+    ("Schreib Frau Lohr eine Zahlungserinnerung über 1250.", "bitte überweisen Sie 1.250,00 Euro."), ("Schreib Frau Lohr: 3 Stunden Beratung zu 180 Franken.", "für 3 Stunden Beratung berechnen wir 540 Franken."), ("Schreib Frau Lohr eine Mahnung über 85 Euro plus 5 Euro Gebühr.", "zusammen sind das 90 Euro."),
+    ("Schreib Frau Lohr: 500 Euro netto plus 19 Prozent Umsatzsteuer.", "der Gesamtbetrag ist 595,00 Euro, davon 95 Euro Umsatzsteuer."), ("Schreib Frau Lohr, dass zweihundert Euro offen sind.", "es sind noch 200 Euro offen."), ("Schreib Frau Lohr, sie soll 200 Euro in Halle 14 zahlen, Auftrag 4711.", "bitte zahlen Sie die 200 Euro in Halle 14, Auftrag 4711."),
+    ("Schreib Frau Lohr eine Zahlungserinnerung.", "bitte überweisen Sie [Betrag].")])
+def test_ein_belegter_betrag_in_einem_brief_geht_durch(frage, satz):
+    lauf = K.Lauf(frage, "2026-12-23")
+    assert entwurf.ungepruefter_betrag(BRIEF.format(satz), lauf) == []
+
+
+def test_eine_erfundene_frist_im_brief_steht_in_klammern_auch_wenn_der_kern_sie_durchliess():
+    a = _gespraech(BRIEF.format("bitte antworten Sie innerhalb von 14 Tagen, in Halle 7, 1010 Wien."), art="wissen")[0]("Schreib Frau Lohr, sie soll sich melden.")
+    assert a.status == "partial" and "innerhalb von [nicht geprüft: 14 Tagen], in Halle 7, [nicht geprüft: 1010] Wien." in a.text and entwurf.SCHLUSS in a.text
+
+
+def test_das_datumswerkzeug_belegt_keinen_erfundenen_tag():
+    offen = [{"aktion": "datum", "args": ["17.03.2027"]}, {"aktion": "antwort", "art": "daten", "text": BRIEF.format("die Lieferung ist am 17.03.2027.")}]
+    d = NichtVerbundeneDaten()
+    a = Assistant(Scripted(lambda msgs, schema=None, **k: json.dumps({"args": [], "text": "", **(offen.pop(0) if len(offen) > 1 else offen[0])})), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY)
+    z = dialog.antworte(a, acc.ANNA, "Schreib Frau Lohr, dass die Lieferung kommt.", LEER, modus="zentral", web=False, verlauf=[], frist=60.0)
+    assert "am [nicht geprüft: 17.03.2027]." in z.text, z.text
+
+
+@pytest.mark.parametrize("frage", ["Welchen Satz kann ich Frau Lohr dazu schicken?", "Und als Text für WhatsApp?", "Zeig mir ein Angebot für Frau Lohr über 12 Stühle", "Kannst du mir den Text für das Angebot geben?"])
+def test_ein_text_zum_weitergeben_ist_keine_auskunft(frage):
+    assert _zeige(BETRAG, frage)[1] == "angehalten"
+
+
+def test_zahlwoerter():
+    assert [entwurf._wortzahl(w) for w in ("zweihundert", "eintausenddreihundert", "fünfundvierzig", "tausendzweihundertfünfzig", "hundert", "zwölf", "Hundert", "Verstand", "Wochenende", "tausendmal")] == [200, 1300, 45, 1250, 100, 12, 100, None, None, None]

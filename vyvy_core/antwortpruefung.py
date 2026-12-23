@@ -311,7 +311,9 @@ def ungeprueft_uebernommen(text: str, lauf) -> list[str]:
 
 
 def beanstande(text: str, werte: dict, lauf) -> list[str]:
-    return ungeprueft_uebernommen(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + rollen_vertauscht(text, lauf) + formeln(text)
+    from . import entwurf
+
+    return ungeprueft_uebernommen(text, lauf) + entwurf.ungepruefter_betrag(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + rollen_vertauscht(text, lauf) + formeln(text)
 
 
 # ---------------------------------------------------------------- wer an wen schreibt
