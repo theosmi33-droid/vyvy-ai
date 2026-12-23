@@ -46,20 +46,32 @@ def _ist_zu_lang(e: urllib.error.HTTPError) -> bool:
         return False
 
 
-def _post_abbrechbar(url: str, body: bytes, timeout: float, abbruch: threading.Event) -> bytes:
-    """POST an den Modellserver, der sich jederzeit abbrechen lässt: der Abbruch schließt die Verbindung, llama-server sieht das Ende und hört auf zu rechnen (CPU und Slot sind frei)."""
-    if abbruch.is_set():
+def _post_abbrechbar(url: str, body: bytes, timeout: float, abbruch: threading.Event | None, zeile: Callable[[bytes], None] | None = None) -> bytes:
+    """POST an den Modellserver, der sich jederzeit abbrechen lässt: der Abbruch schließt die Verbindung, llama-server sieht das Ende und hört auf zu rechnen (CPU und Slot sind frei).
+    `zeile` bekommt jede Zeile, sobald sie da ist (fortlaufende Antwort); `timeout` gilt dann für die ganze Antwort, denn die Frist der Verbindung beginnt mit jeder Zeile neu."""
+    if abbruch is not None and abbruch.is_set():
         raise Abgebrochen("abgebrochen")
     u = urllib.parse.urlsplit(url)
     conn = http.client.HTTPConnection(u.hostname, u.port or 80, timeout=timeout)
     erg: dict = {}
+    leitung: list[socket.socket] = []  # gemerkt, weil http.client sie nach dem Kopf der Antwort vergessen kann: Ohne sie ließe sich eine laufende Antwort nicht abbrechen
     fertig = threading.Event()
+    ende = time.monotonic() + timeout
 
     def lauf() -> None:
         try:
+            conn.connect()
+            leitung.append(conn.sock)
             conn.request("POST", u.path or "/", body=body, headers={"Content-Type": "application/json"})
             r = conn.getresponse()
-            daten = r.read()
+            if zeile is None or r.status >= 400:
+                daten = r.read()
+            else:
+                teile = []
+                while (z := r.readline()):
+                    teile.append(z)
+                    zeile(z)
+                daten = b"".join(teile)
             if r.status >= 400:
                 raise urllib.error.HTTPError(url, r.status, r.reason, r.headers, io.BytesIO(daten))
             erg["daten"] = daten
@@ -68,21 +80,73 @@ def _post_abbrechbar(url: str, body: bytes, timeout: float, abbruch: threading.E
         finally:
             fertig.set()
 
+    def schliesse() -> None:
+        try:
+            for s in leitung:
+                s.shutdown(socket.SHUT_RDWR)
+        except OSError:
+            pass
+        conn.close()
+
     threading.Thread(target=lauf, daemon=True).start()
     while not fertig.wait(0.1):
-        if abbruch.is_set():
-            try:
-                if conn.sock is not None:
-                    conn.sock.shutdown(socket.SHUT_RDWR)
-            except OSError:
-                pass
-            conn.close()
+        if abbruch is not None and abbruch.is_set():
+            schliesse()
             raise Abgebrochen("abgebrochen")
-    if abbruch.is_set() and "fehler" in erg:
+        if zeile is not None and time.monotonic() > ende:
+            schliesse()
+            raise TimeoutError("Zeitgrenze des Modellaufrufs")
+    if abbruch is not None and abbruch.is_set() and "fehler" in erg:
         raise Abgebrochen("abgebrochen")
     if "fehler" in erg:
         raise erg["fehler"]
     return erg["daten"]
+
+
+class _Mitleser:
+    """Setzt die fortlaufende Antwort des Modellservers (Server-Sent Events, OpenAI-Format) zu demselben Dokument zusammen, das er sonst am Ende schickt; `bei_text` bekommt den bisherigen Text nach jedem Stück."""
+
+    def __init__(self, bei_text: Callable[[str], None]) -> None:
+        self.bei_text, self.text, self.denken, self.aufrufe, self.grund, self.rest, self.fehler, self.ganz, self.gesehen = bei_text, "", "", {}, None, {}, None, False, False
+
+    def zeile(self, z: bytes) -> None:
+        z = z.strip()
+        if not z.startswith(b"data:"):
+            if z.startswith(b"error:"):
+                self.fehler = z[6:].decode("utf-8", "replace")
+            return
+        self.gesehen = True
+        inhalt = z[5:].strip()
+        if inhalt == b"[DONE]":
+            self.ganz = True
+            return
+        try:
+            doc = json.loads(inhalt)
+        except ValueError:
+            self.fehler = "unlesbare Zeile"
+            return
+        if doc.get("error"):
+            self.fehler = str(doc["error"])
+            return
+        self.rest.update({k: doc[k] for k in ("usage", "timings") if isinstance(doc.get(k), dict)})
+        for c in doc.get("choices") or []:
+            self.grund = c.get("finish_reason") or self.grund
+            d = c.get("delta") or {}
+            self.denken += d.get("reasoning_content") or ""
+            for a in d.get("tool_calls") or []:
+                ziel, f = self.aufrufe.setdefault(a.get("index", 0), {"name": "", "arguments": ""}), a.get("function") or {}
+                ziel["name"] += f.get("name") or ""
+                ziel["arguments"] += f.get("arguments") or ""
+            if d.get("content"):
+                self.text += d["content"]
+                self.bei_text(self.text)
+
+    def dokument(self, daten: bytes) -> dict:
+        if not self.gesehen and self.fehler is None:  # ein Server, der alles am Ende schickt
+            return json.loads(daten)
+        if self.fehler is not None or not self.ganz or self.grund is None:  # mitten im Text abgerissen: nie als fertige Antwort weitergeben
+            raise ConnectionError(f"Die Antwort des Modellservers ist unvollständig: {self.fehler or 'Verbindung beendet'}"[:300])
+        return {**self.rest, "choices": [{"finish_reason": self.grund, "message": {"content": self.text, "reasoning_content": self.denken, "tool_calls": [{"function": a} for _, a in sorted(self.aufrufe.items())]}}]}
 
 
 class Chat(Protocol):
@@ -101,6 +165,8 @@ def nur_lokal(url: str) -> str:
 
 
 class LlamaServer:
+    liest_mit = True  # `complete(bei_text=…)` geht: Der Text ist schon zu sehen, während das Modell schreibt
+
     def __init__(self, url: str = "http://127.0.0.1:8080", timeout: int = 600, template_kwargs: dict | None = None) -> None:
         self.url, self.timeout = nur_lokal(url).rstrip("/"), timeout
         self.reset_error = ""
@@ -184,7 +250,8 @@ class LlamaServer:
         self.reset_error = ""
         return True
 
-    def complete(self, messages, *, schema=None, max_tokens=300, grammar=None, timeout=None, tools=None, slot: int | None = None, cache: bool = True, abbruch: threading.Event | None = None) -> Completion:
+    def complete(self, messages, *, schema=None, max_tokens=300, grammar=None, timeout=None, tools=None, slot: int | None = None, cache: bool = True, abbruch: threading.Event | None = None,
+                 bei_text: Callable[[str], None] | None = None) -> Completion:
         body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0, "seed": 1, "cache_prompt": bool(cache), "chat_template_kwargs": self.template_kwargs}
         if slot is not None:
             body["id_slot"] = int(slot)  # the request runs in THIS slot only (a tenant's slot, vyvy_core/slot_broker.py)
@@ -197,7 +264,11 @@ class LlamaServer:
         req = urllib.request.Request(self.url + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
         t0 = time.time()
         try:
-            if abbruch is not None:  # abortable: the service closes the connection, the server stops computing
+            if bei_text is not None:
+                mit = _Mitleser(bei_text)
+                daten = _post_abbrechbar(self.url + "/v1/chat/completions", json.dumps({**body, "stream": True, "stream_options": {"include_usage": True}}).encode(), timeout or self.timeout, abbruch, mit.zeile)
+                doc = mit.dokument(daten)
+            elif abbruch is not None:  # abortable: the service closes the connection, the server stops computing
                 doc = json.loads(_post_abbrechbar(self.url + "/v1/chat/completions", json.dumps(body).encode(), timeout or self.timeout, abbruch))
             else:
                 with urllib.request.urlopen(req, timeout=timeout or self.timeout) as r:  # an enforceable limit: the socket gives up after `timeout` seconds without data

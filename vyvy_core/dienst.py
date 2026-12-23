@@ -10,7 +10,7 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   POST /v1/antwort            {"frage": "...", "auswahl": "..."} mit Kopf X-Vyvy-Sitzung; Antwort {"text", "status", "abgeschnitten", "hinweise", ...} (synchron: nur für kurze Aufgaben und Programme ohne Zeitgrenze davor);
                               "abgeschnitten": true = der Text endet an der Längengrenze und ist nie "answered"; 413 mit "grund": "zu_lang" = die Eingabe ist zu groß für das Modell, Wiederholen hilft nicht
   POST /v1/auftrag            dieselbe Frage als Auftrag: sofort 202 {"auftrag": "<Kennung>", "status": "wartet"}; höchstens ein laufender Auftrag je Sitzung (sonst 409); sind alle Modellplätze belegt, wartet er der Reihe nach (Status „wartet“ mit der Stelle); für Proxys mit Zeitgrenze (100 s) und lange Antworten ohne GPU
-  GET  /v1/auftrag/<id>       Status im Klartext {"status": wartet|denkt|liest_dateien|rechnet|prueft|fertig|fehler|abgebrochen, "text", "sekunden"}; bei fertig {"ergebnis": {wie /v1/antwort}}, bei fehler {"code", "fehler", "grund"};
+  GET  /v1/auftrag/<id>       Status im Klartext {"status": wartet|denkt|liest_dateien|rechnet|prueft|fertig|fehler|abgebrochen, "text", "sekunden"}; bei fertig {"ergebnis": {wie /v1/antwort}}, bei fehler {"code", "fehler", "grund"}; solange er läuft, wahlweise {"vorab": {"gerechnet": [Zeilen des Programms], "entwurf": Text des Modells, Zahlen verdeckt}} (vyvy_core/vorschau.py);
                               ein Endergebnis wird einmal ausgeliefert und danach vergessen. Wer länger als --verwaist Sekunden nicht abfragt (Tab geschlossen), dessen Auftrag bricht der Dienst ab
   DELETE /v1/auftrag/<id>     bricht den Auftrag ab: die Verbindung zum Modellserver wird geschlossen, der Slot ist sofort frei; Aufträge leben nur im Arbeitsspeicher und enden mit dem Gespräch
   GET  /v1/datei/<name>       eine Datei der Sitzung (hochgeladen oder erzeugt; nur diese Sitzung)
@@ -54,7 +54,7 @@ from . import bueroweg as BW
 from . import quellenpflicht as QP
 from . import kern as K
 from . import schnellweg as SW
-from . import antwortpruefung, belegabgleich, buerodatei, dateien, dialog, faktenkarte, model_pack, vorspann
+from . import antwortpruefung, belegabgleich, buerodatei, dateien, dialog, faktenkarte, model_pack, vorschau, vorspann
 from . import entwurf
 from . import gespraechsdateien as GD
 from . import unterlagen_pruefung as U
@@ -187,7 +187,7 @@ class _MerkeUeberlast:
     unterscheiden können."""
 
     def __init__(self, chat) -> None:
-        self._chat, self.abbruch = chat, None
+        self._chat, self.abbruch, self.mitlesen = chat, None, None  # mitlesen: bekommt den Text, während das Modell ihn schreibt (vyvy_core/vorschau.py)
         self.neuer_zug()
 
     def neuer_zug(self, dateien: list[str] | None = None, vorab: list[tuple[str, dict]] | None = None) -> None:
@@ -198,6 +198,8 @@ class _MerkeUeberlast:
     def complete(self, nachrichten, *a, **k):
         if self.abbruch is not None:  # ein Auftrag läuft: seine Anfrage an das Modell lässt sich abbrechen
             k["abbruch"] = self.abbruch
+        if self.mitlesen is not None and not (k.get("schema") or k.get("grammar")) and getattr(self._chat, "liest_mit", False):  # ein Schritt in festem Format ist kein Text für die Person
+            k["bei_text"] = self.mitlesen
         self.gekuerzt = False
         if self._zeile and GD.WERKZEUG in str(nachrichten[0].get("content")):  # der Kern mit dem Dateiwerkzeug, nicht die Bearbeitung eines markierten Textes
             if self._stelle is None:  # im ersten Schritt des Zuges steht die Frage der Person am Ende; danach kommen nur Schritte dazu
@@ -252,6 +254,8 @@ class _Auftrag:
         self.kennung, self.status, self.text, self.t0, self.zuletzt, self.fertig_um = kennung, "wartet", "Ich warte auf einen freien Platz", jetzt, jetzt, None
         self.abbruch = threading.Event()
         self.code, self.doc, self.faden = 0, None, None
+        self.gerechnet: list[str] = []  # was das Programm schon weiß, solange das Modell noch schreibt
+        self.entwurf = ""  # was das Modell bisher geschrieben hat; die Person sieht es nur über vorschau.verdeckt
 
 
 def _status_aus(m: dict) -> tuple[str, str] | None:
@@ -269,6 +273,8 @@ def _status_aus(m: dict) -> tuple[str, str] | None:
         return "liest_dateien", "Ich lese Ihre Dateien"
     if art == "pruefen":
         return "prueft", text
+    if art == "entwurf":
+        return "denkt", "Ich schreibe die Antwort"
     return None
 
 
@@ -456,6 +462,13 @@ class Dienst:
         vorige: list[str] = []  # die letzte Frage der Person davor
         lesemenge = self.lesemenge
 
+        def aus_der_frage() -> list[str]:
+            return [z for z in U.befunde(frage + (f"\n\n„{auswahl.strip()}“" if auswahl.strip() else ""), "", heute().isoformat()) if "vom Programm gerechnet" in z]
+
+        def zeige_gerechnetes() -> None:
+            if melde is not None and (zeilen := list(dict.fromkeys([*gerechnet, *aus_der_frage()]))):
+                melde({"art": "gerechnet", "zeilen": zeilen})
+
         def buero(auftrag: str) -> str:
             auftrag = GD.auftrag_mit_dateinamen(auftrag, vorhanden)
             text = BW.werkzeug_aufruf(ordner, auftrag)
@@ -471,6 +484,7 @@ class Dienst:
                 if not auswahl.strip() and erwartet and set(texte) == {GD.anzeigenamen(vorhanden).get(n, n) for n in erwartet}:  # genau die Dateien der Frage, einmal
                     wissen += GD.termine_vom_programm(frage, vorige[0] if vorige else "", list(texte.values()), heute().isoformat())
             gerechnet.extend(z.removeprefix("Vom Programm geprüft: ") for z in wissen.split("\n") if z.strip())
+            zeige_gerechnetes()
             text += wissen  # nach dem Kürzen: Was das Programm gerechnet hat, geht nie verloren
             gelesen.append(len(text))
             return text
@@ -494,11 +508,13 @@ class Dienst:
             a.datei_sink = lambda art, name, inhalt: dateien.erzeuge(art, name, inhalt, ordner)
             a.buero_sink = buero if vorhanden else None  # the tool exists only when the person put office files into the conversation
             a.dienst_chat.abbruch = abbruch
+            if melde is not None and not QP.pruefe(frage, "", vorige[0] if vorige else "").quellen:  # zu einer Rechtsfrage gibt es keinen ungeprüften Entwurf
+                a.dienst_chat.mitlesen = lambda text: melde({"art": "entwurf", "text": text})
             a.nativ_verlauf = self.nativ  # im Weg N bekommt das Modell seine früheren Schritte als eigene Funktionsaufrufe zurück (vyvy_core/nativ_verlauf.py)
             try:
                 antwort = dialog.antworte(a, self.who, frage, self.katalog, web=False, verlauf=a.dienst_verlauf, frist=self.frist_s, auswahl=auswahl, nativ=self.nativ, abbruch=abbruch, melde=melde)
             finally:
-                a.dienst_chat.abbruch = None
+                a.dienst_chat.abbruch = a.dienst_chat.mitlesen = None
             gespraech = 0 if antwort.trace.get("modus") == "aus" else sum(len(m["content"]) for m in a.dienst_verlauf[:bisher][-8:])  # beim Bearbeiten eines markierten Textes liest das Modell das Gespräch nicht mit
             platz = {"text": len(frage) + len(auswahl), "datei": sum(gelesen), "gespraech": gespraech}
             neu_geschrieben = antwort.trace.get("modus") != "aus" and not antwort.trace.get("dateien")  # eine Bearbeitung des eigenen Textes behält den Namen; in einer schon erzeugten Datei stünde ein anderer als in der Anzeige
@@ -508,7 +524,7 @@ class Dienst:
                     a.dienst_verlauf[-1]["content"] = antwortpruefung.unterschrift(a.dienst_verlauf[-1]["content"], frage, auswahl)
             fehler = _fehler_des_zuges(antwort, a.dienst_chat, max(platz, key=platz.get))
             if (fehler is not None and fehler[0] == 502) or (fehler is None and antwort.status == "partial" and not antwort.trace.get("abgeschnitten")):
-                zeilen = list(dict.fromkeys([*gerechnet, *(z for z in U.befunde(frage + (f"\n\n„{auswahl.strip()}“" if auswahl.strip() else ""), "", heute().isoformat()) if "vom Programm gerechnet" in z)]))
+                zeilen = list(dict.fromkeys([*gerechnet, *aus_der_frage()]))
                 if zeilen:
                     unbrauchbar = fehler is not None or antwort.trace.get("entwurf") != "gezeigt"
                     antwort.text = "\n".join(["Einen geprüften Text hat die KI dazu nicht geliefert. Das Programm hat gerechnet:" if unbrauchbar else f"{antwort.text}\n\nDas Programm hat dazu gerechnet:", *(f"- {z}" for z in zeilen)])
@@ -522,6 +538,7 @@ class Dienst:
             hinweise = [UNVOLLSTAENDIG] if antwort.trace.get("abgeschnitten") else [BEARBEITUNG_ZU_LANG] if antwort.status == "fallback" and a.dienst_chat.gekuerzt else []
             return antwort, fehler, [*hinweise, *BW.hinweise_der_frage(ordner)]
 
+        zeige_gerechnetes()
         self._warte_auf_karten(sitzung, abbruch, melde)
         vorher = set(BW.liste(ordner))
         with self._lock:
@@ -609,7 +626,13 @@ class Dienst:
         def melde(m: dict) -> None:
             neu = _status_aus(m)
             with self._lock_a:
-                if neu is not None and a.status in AKTIV and not a.abbruch.is_set():
+                if a.status not in AKTIV or a.abbruch.is_set():
+                    return
+                if m.get("art") == "gerechnet":
+                    a.gerechnet = list(m["zeilen"])
+                elif m.get("art") == "entwurf":
+                    a.entwurf = m["text"]
+                if neu is not None:
                     a.status, a.text = neu
 
         with self._lock_a:
@@ -626,7 +649,7 @@ class Dienst:
                 a.status, a.text, a.doc = "fertig", "Die Antwort ist unvollständig." if doc.get("abgeschnitten") else "Fertig.", doc
             else:
                 a.status, a.text, a.code, a.doc = "fehler", "Der Auftrag ist fehlgeschlagen.", code, doc
-            a.fertig_um = self._uhr()
+            a.fertig_um, a.entwurf, a.gerechnet = self._uhr(), "", []
 
     def auftrag_abfragen(self, sitzung: str, kennung: str) -> tuple[int, dict]:
         with self._lock_a:
@@ -636,6 +659,8 @@ class Dienst:
             jetzt = self._uhr()
             a.zuletzt = jetzt
             doc = {"status": a.status, "text": a.text, "sekunden": round(jetzt - a.t0, 1)}
+            if a.status in AKTIV and (vorab := {k: v for k, v in (("gerechnet", a.gerechnet), ("entwurf", vorschau.verdeckt(a.entwurf))) if v}):
+                doc["vorab"] = vorab
             if a.status == "fertig":
                 doc["ergebnis"] = a.doc
             elif a.status == "fehler":

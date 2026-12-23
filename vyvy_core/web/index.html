@@ -17,6 +17,9 @@
   #verlauf li.frage { background: #e8eef1; border-color: #b9c6cd; }
   #verlauf li.fehler { border-color: var(--fehler); color: var(--fehler); }
   #verlauf li.hinweis { border-color: var(--marke); color: var(--text); background: #eef5f6; }
+  #verlauf li.entwurf { border-style: dashed; color: var(--leise); user-select: none; }
+  #verlauf li.entwurf strong { display: block; margin-bottom: .5rem; font-size: .85rem; }
+  .verdeckt { display: inline-block; width: 3.5em; height: .8em; border-radius: 2px; background: var(--linie); vertical-align: baseline; }
   #verlauf .meta { display: block; margin-top: .5rem; font-size: .85rem; color: var(--leise); }
   label { display: block; font-weight: 600; margin: 0 0 .25rem; }
   textarea, input[type=password] { width: 100%; font: inherit; padding: .5rem .75rem; border: 1px solid var(--linie); border-radius: 4px; background: var(--flaeche); color: var(--text); }
@@ -454,6 +457,30 @@ async function auftragStarten(frage, auswahl) {
   if (!r.ok) throw satz(d.fehler || "Der Dienst hat nicht geantwortet.");
   return d.auftrag;
 }
+const vorab = { gerechnet: null, entwurf: null, stand: "" };
+function zeigeVorab(v) {  // was schon da ist, während das Modell noch arbeitet
+  const stand = JSON.stringify(v || {});
+  if (stand === vorab.stand) return;
+  vorab.stand = stand;
+  if (v && v.gerechnet) {
+    vorab.gerechnet = vorab.gerechnet || eintrag("hinweis", "");
+    vorab.gerechnet.textContent = "Vom Programm gerechnet, die Antwort folgt:\n" + v.gerechnet.map((z) => "– " + z).join("\n");
+  }
+  if (v && v.entwurf) {
+    if (!vorab.entwurf) { vorab.entwurf = eintrag("entwurf", ""); vorab.entwurf.setAttribute("aria-hidden", "true"); }  // vorgelesen wird erst die geprüfte Antwort
+    const titel = document.createElement("strong");
+    titel.textContent = "Entwurf. Zahlen und Termine erscheinen nach der Prüfung.";
+    vorab.entwurf.replaceChildren(titel);
+    v.entwurf.split("█").forEach((stueck, i) => {
+      if (i) { const feld = document.createElement("span"); feld.className = "verdeckt"; vorab.entwurf.appendChild(feld); }
+      vorab.entwurf.appendChild(document.createTextNode(stueck));
+    });
+  }
+}
+function raeumeVorab() {
+  for (const teil of ["gerechnet", "entwurf"]) { if (vorab[teil]) vorab[teil].remove(); vorab[teil] = null; }
+  vorab.stand = "";
+}
 async function abfragenBis(kennung, mein) {
   let fehlversuche = 0, warten = 200;
   for (;;) {
@@ -468,6 +495,8 @@ async function abfragenBis(kennung, mein) {
     if (r.status === 404) throw satz("Der Auftrag ist nicht mehr da: der Dienst wurde neu gestartet oder das Gespräch ist beendet. Bitte die Frage noch einmal senden.");
     if (!r.ok) throw satz(d.fehler || "Der Dienst hat nicht geantwortet.");
     status.textContent = d.text; dauer.textContent = Math.round(d.sekunden) + " s";
+    zeigeVorab(d.vorab);
+    if (d.vorab && d.vorab.entwurf) warten = 350;  // solange geschrieben wird, alle 0,7 s
     if (d.status === "fertig" || d.status === "fehler" || d.status === "abgebrochen") return d;
   }
 }
@@ -478,6 +507,7 @@ async function verarbeiten(kennung) {
   abbrechen.onclick = async () => { abbrechen.disabled = true; status.textContent = "Ich breche ab …"; await fetch("/v1/auftrag/" + encodeURIComponent(kennung), { method: "DELETE", headers: kopf() }).catch(() => {}); };
   try {
     const d = await abfragenBis(kennung, mein);
+    raeumeVorab();
     if (d === null) return;
     if (d.status === "abgebrochen") { eintrag("hinweis", "Der Auftrag wurde abgebrochen. Ihre Dateien und Ihre Frage sind noch da."); }
     else if (d.status === "fehler") { eintrag("fehler", d.fehler || "Der Dienst hat nicht geantwortet."); await dateiliste().catch(() => {}); }  // vor dem Fehler kann schon eine Datei entstanden sein
@@ -491,7 +521,7 @@ async function verarbeiten(kennung) {
       gesendet = {};
       await dateiliste();
     }
-  } catch (e) { if (mein === epoche) eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); }
+  } catch (e) { raeumeVorab(); if (mein === epoche) eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); }
   if (mein === epoche) { sessionStorage.removeItem("vyvy_auftrag"); status.textContent = ""; laeuft(false); }
 }
 const AUSWAHL_HOECHSTENS = 20000, zulang = document.getElementById("zulang");
@@ -542,7 +572,7 @@ document.getElementById("schnellformular").addEventListener("submit", async (ev)
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal versuchen."); }
 });
 document.getElementById("neu").addEventListener("click", async () => {
-  epoche += 1; laeuft(false); sessionStorage.removeItem("vyvy_auftrag"); zulang.hidden = true;
+  epoche += 1; laeuft(false); raeumeVorab(); sessionStorage.removeItem("vyvy_auftrag"); zulang.hidden = true;
   if (sitzung) { await fetch("/v1/sitzung", { method: "DELETE", headers: kopf() }).catch(() => {}); }
   sitzung = ""; sessionStorage.removeItem("vyvy_sitzung"); verlauf.replaceChildren(); document.getElementById("dateiliste").replaceChildren(); abgleichliste([]); document.getElementById("formular").reset(); document.getElementById("schnellformular").reset(); aktion.dispatchEvent(new Event("change")); status.textContent = "Neues Gespräch.";
 });
