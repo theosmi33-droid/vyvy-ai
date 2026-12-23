@@ -29,7 +29,6 @@ from typing import Callable
 from . import gedaechtnis as G
 from . import angaben as A
 from . import antwortpruefung, dateien, entwurf, startkontext, verify
-from . import zahlformat as Z
 from . import tools as T
 from .router import Answer, Assistant
 
@@ -184,13 +183,14 @@ def _unklare_korrektur(utterance: str, verlauf: list) -> bool:
     return any(m.get("rechenlog") for m in verlauf) and not _reine_korrektur(utterance, verlauf) and bool(_korrektur(utterance, verlauf)[0].rechenlog)
 
 
-_AENDERT = re.compile(r"(?i)\bohne\s+(?:umsatzsteuer|mehrwertsteuer|mwst|ust|steuer)|\bkleinunternehmer|\bsteuerfrei|\bermäßigt|\bhalbier|\bverdoppel|\bhälfte|\bfür\s+die\s+schweiz|\b(?:in|nach|für)\s+(?:der\s+|die\s+)?(?:schweiz|österreich|deutschland)\b|\brabatt|\bnachlass|\bgratis|\bkostenlos|\bzusätzlich|\bweitere|\bweniger|\bstatt\b|\bdoch\s+(?:nur|kein|mehr)")
+_AENDERT = re.compile(r"(?i)\bohne\s+(?:umsatzsteuer|mehrwertsteuer|mwst|ust|steuer)|\bkleinunternehmer|\bsteuerfrei|\bermäßigt|\bhalbier|\bverdoppel|\bhälfte|\bfür\s+die\s+schweiz|\b(?:in|nach|für)\s+(?:der\s+|die\s+)?(?:schweiz|österreich|deutschland)\b|\brabatt|\bnachlass|\bgratis|\bkostenlos|\bzusätzlich|\bweitere|\bweniger|\bstatt\b|\bdoch\s+(?:nur|kein|mehr|ohne)|\bohne\s+(?!anrede|gruß|betreff|namen|floskel|weitere)[a-zäöüß]{3,}|\b(?:höheren?|niedrigeren?|anderen?)\s+\w*satz|\bvergiss|\bneues\s+angebot|\bdoppelt|\bfäll(?:t|en)\b[^.?!]*\bweg\b|\bdazu\s*[.!?]?$|\bkomm(?:t|en)\b[^.?!]*\bdazu\b")
 _KEIN_WERT = re.compile(rf"(?i)\b{_ZAHL}\s+(?:tage?n?|wochen?|monate?n?|uhr|sätze\w*|zeilen|absätze\w*|punkte\w*|stichpunkte\w*)\b|\b\d{{1,2}}\.\s?\d{{1,2}}\.(?:\s?\d{{2,4}})?|\b\d{{1,2}}[:.]\d{{2}}\s*uhr|\beine?[nrms]?\b")
 
 
 def _nennt_neues(utterance: str) -> bool:
     """Nennt die Nachricht eine Zahl, die kein Tag, keine Frist und kein „eine Mail“ ist, oder ändert sie die Rechnung ohne Zahl („ohne Umsatzsteuer“, „halbier das“)? Dann gelten die früheren Beträge nicht einfach weiter."""
-    return bool(_AENDERT.search(utterance) or _NENNT_ZAHL.search(_KEIN_WERT.sub(" ", utterance)))
+    rest = utterance if re.search(r"(?i)\bkoste|\bwie\s+viel|\bwas\s+macht", utterance) else _KEIN_WERT.sub(" ", utterance)  # „Was kostet das bei zwei Monaten?“
+    return bool(_AENDERT.search(utterance) or _NENNT_ZAHL.search(rest))
 
 
 def _fuer_den_kern(utterance: str, verlauf: list) -> list:
@@ -209,7 +209,7 @@ def _entwurf_statt_ablehnung(a: Answer, utterance: str) -> Answer:
     if gezeigt is None and a.status == "answered" and (brief := entwurf.markiere_brief(a.text, kern, utterance, bool(a.trace.get("dateien")))):
         gezeigt, a.status = (brief, "gezeigt"), "partial"
     offen = (kern.get("zeiten") or {}).pop("entwurf", None) or {}
-    a.trace["unbelegt"] = sorted({str(w) for von, bis, geld in offen.get("stellen") or [] if geld for w in Z.zahlen(offen["text"][von:bis])})
+    a.trace["unbelegt"] = offen.get("unbelegt") or []
     if gezeigt is not None:
         a.text, a.trace["entwurf"] = gezeigt
         a.status = "answered" if gezeigt[1] == "belegt" else a.status
@@ -243,6 +243,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     nur_system, modus, regel = waehle_weg(assistant, utterance, modus, nur_system)
     erinnerung = startkontext.zusammenfuehren(start, gedaechtnis.erinnere(who, utterance) if (gedaechtnis is not None and lernen) else None, utterance)  # the prepared session context (host, first start) and, with consent, the memory
     z, versucht = None, False
+    entwurf.NUR_NEUES.set(_nennt_neues(utterance) and any(m.get("rechenlog") for m in verlauf))
     entwurf.UNBELEGT.set(frozenset(Decimal(w) for m in verlauf for w in m.get("unbelegt") or []))
     if modus == "zentral" and not nur_system:
         z = assistant.kern(who, utterance, catalog, web, erinnerung, True, nativ, abbruch, _fuer_den_kern(utterance, verlauf), melde, frist=frist)

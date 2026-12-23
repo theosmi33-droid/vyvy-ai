@@ -109,7 +109,7 @@ _RECHNUNG_VOM = re.compile(rf"(?i)^(?:\[seite \d+\]\s*)?(?:e-)?rechnung\s+(?:{_K
 _DATUMSFELD = re.compile(r"(?i)(?:^|[\s,;|])(?:rechnungsdatum|datum\s+der\s+rechnung)\s*(?::|\|)?\s*$|^datum\s*(?::|\|)\s*$")
 _IST_RECHNUNG = re.compile(r"(?im)^\s*(?:\[Seite 1\]\s*)?(?:e-)?rechnung\b|\brechnungs(?:nummer|nr)\b|\brechnung\s+(?:nr|nummer)\b|\brechnungsdatum\s*[:|]?\s*\d")
 _ANDERES_BLATT = re.compile(r"(?im)^\s*(?:\[Seite 1\]\s*)?(?:angebot|offerte|kostenvoranschlag|auftragsbestätigung|bestellbestätigung|bestellung|lieferschein|vertrag|preisliste)\b")
-_NACHWEIS = re.compile(r"(?i)\bvaluta|\bfrist\s+beginnt|\bdankend|\bbetrag\s+erhalten|\bbezahlt\b|\bbeglichen\b|\bpaypal|\bkreditkarte|\blastschrift|\babgebucht|\babbuch|\beinzug|\beingezogen|\bvorkasse|\banzahlung|\bteilzahlung|\beingang\s+der\s+ware|\bfällig\s+am|\bzahlbar\s+bis|\bbis\s+zum\s+\d|\baufschub|\bstundung|\bgestundet|\btelefonat|\babweichend|\bänderung|\boffener?\s+(?:betrag|rest)\w*\s*:?\s*0,00|\bzu\s+zahlen\s*:?\s*0,00")
+_NACHWEIS = re.compile(r"(?i)\bvaluta|\bfrist\s+beginnt|\bdankend|\berhalten\b|\bbereits\b|\brestbetrag|\bverlängert|\bbezahlt\b|\bbeglichen\b|\bpaypal|\bkreditkarte|\blastschrift|\babgebucht|\babbuch|\beinzug|\beingezogen|\bvorkasse|\banzahlung|\bteilzahlung|\beingang\s+der\s+ware|\bfällig\s+am|\bzahlbar\s+bis|\bbis\s+zum\s+\d|\baufschub|\bstundung|\bgestundet|\btelefonat|\babweichend|\bänderung|\boffener?\s+(?:betrag|rest)\w*\s*:?\s*0,00|\bzu\s+zahlen\s*:?\s*0,00")
 _KEINE_RECHNUNG = re.compile(r"(?i)\bmahnung|zahlungserinnerung|gutschrift|storno|korrekturrechnung|proforma|pro-forma|abschlagsrechnung|ratenzahlung|\braten?\b")
 _ZAHLSATZ = re.compile(r"(?i)\bzahl(?:bar|ung\w*|en|t)\b|\bfällig|\bfaellig|\bskonto|\bbegleich|\büberweis|\bnetto\s+kasse|\bvorkasse|\blastschrift|\babgebucht|\beingezogen|\bohne\s+abzug")
 _ANDERE_ZAHLUNG = re.compile(r"(?i)\bsofort|\bumgehend|\bvorkasse|\bvoraus|\blastschrift|\babgebucht|\babbuch|\beingezogen|\beinzug|\bbar\b|\banzahlung|\bbereits|\bdankend|\berhalten\b")
@@ -176,23 +176,24 @@ _KEIN_EREIGNIS = re.compile(r"(?i)^(?:ablauf|ende|vertrag\w*|miet\w*|liefer\w*|z
 
 
 _VOR_EREIGNIS = re.compile(r"(?i)^(?:(?:anmeldebestätigung|buchungsbestätigung|bestätigung|teilnahmebestätigung|einladung|teilnahme)\s+)?(?:(?:für|zu|zum|zur|an)\s+)?(?:(?:das|der|die|den|dem|unser\w*|ihr\w*|ein\w*)\s+)*$")
-_BIS_ZUM_TAG = re.compile(r"(?:\s+(?:im|in|der|die|das|den|dem|für|und|zum|zur|des|von|mit|findet|ist|wird|beginnt|startet|(?-i:[A-ZÄÖÜ])[\wäöüß-]*|\d{2}))*\s*,?\s+am\s+(?:(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\s*,?\s+)?(?:den\s+)?$", re.I)
-_NACH_TAG = re.compile(r"(?i)^\s*(?:[.,;]|$|in\b|im\b|um\b|von\b|ab\b|statt\b|\()")
+_BIS_ZUM_TAG = re.compile(r"(?:\s+(?:im|in|der|die|das|den|dem|für|zum|zur|des|von|findet|ist|wird|beginnt|startet|(?-i:[A-ZÄÖÜ])[\wäöüß-]*|\d{2}))*\s*,?\s+am\s+(?:(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)\s*,?\s+)?(?:den\s+)?$", re.I)
+_NACH_TAG = re.compile(r"(?i)^\s*(?:[.,;]|$|in\b|im\b|um\b|von\b|ab\b|statt\b)")
 _VERLEGT = re.compile(r"(?i)\bverlegt|\bverschob|\bverschieb|\bneuer\s+termin|\bersatztermin|\babgesagt|\bfällt\s+aus|\bentfällt|\bterminänderung")
 
 
 def _tag_des_ereignisses(stamm: str, unterlagen: str, heute: str) -> dt.date | None:
     """Der Tag, an dem das Ereignis stattfindet: „Seminar Datenschutz im Büro am 18.02.2027“ oder eine Zeile „Termin: 18.02.2027“. Nennt irgendein Satz über das Ereignis noch einen anderen Tag (Anmeldeschluss, Buchung) oder
     einen Monat ohne Tag, steht er nicht fest."""
-    feste, alle = set(), set()
+    feste, alle, zeile_davor = set(), set(), ""
     if _VERLEGT.search(unterlagen):
         return None
     for satz in _saetze(unterlagen):
         satz = re.sub(r"^\[Seite \d+\]\s*", "", satz)
-        tage, m = tage_im_text(satz, heute), re.search(rf"(?i)\b\w*{stamm}(?:s|es|en|e|n)?\b", satz) if stamm else None
+        tage, m = tage_im_text(satz, heute), re.search(rf"(?i)\b{stamm}(?:s|es|en|e|n)?\b", satz) if stamm else None
+        davor, zeile_davor = zeile_davor, satz
         if m is None:
-            if t := re.match(r"(?i)^(?:kurs|seminar|veranstaltungs)?termin\s*:\s*(?:\w+,\s*)?", satz):
-                feste |= {d for d, von, _ in tage if von == t.end()}
+            if t := re.match(r"(?i)^(?:kurs|seminar|veranstaltungs)?termin\s*:\s*(?:\w+,\s*)?", satz):  # „Kurs: Excel“ und in der nächsten Zeile „Termin: 18.02.2027“
+                feste |= {d for d, von, bis in tage if von == t.end() and stamm and re.match(rf"(?i){stamm}", davor) and not satz[bis:].strip(" .")}
                 alle |= {d for d, _, _ in tage}
             elif stamm and re.search(rf"(?i){stamm}", satz):  # „Seminarunterlagen kommen am …“
                 alle |= {d for d, _, _ in tage}
@@ -384,6 +385,8 @@ _WAEHRUNG = re.compile(r"(?i)€|\beur\b|\beuro\b|\bchf\b|\bfranken\b|\bfr\.|\$|
 
 def _betrag(zelle: str) -> Decimal | None:
     z = re.sub(r"(?i)\s|€|eur|chf|fr\.|['’]", "", zelle)
+    if re.fullmatch(r"-?\d+\.\d{2}", z):  # Schweizer Schreibweise: 1'351.25
+        return Decimal(z)
     if not re.fullmatch(r"-?(?:\d{1,3}(?:\.\d{3})+|\d+)(?:,\d{1,2})?", z):
         return None
     return Decimal(z.replace(".", "").replace(",", "."))

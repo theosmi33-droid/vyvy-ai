@@ -300,3 +300,68 @@ def test_ein_richtiges_angebot_ueber_tausend_euro_wird_nicht_abgelehnt(satz):
     a = Assistant(Scripted(lambda msgs, schema=None, **k: json.dumps({"args": [], "text": "", **(offen.pop(0) if len(offen) > 1 else offen[0])})), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY)
     z = dialog.antworte(a, acc.ANNA, f"Schreib Frau Lohr ein Angebot über {netto} Euro netto plus 20 Prozent Umsatzsteuer.", LEER, modus="zentral", web=False, verlauf=[], frist=60.0)
     assert z.status == "answered" and satz in z.text, z.text
+
+
+# ---- letzte Gegenprobe, 23.12.2026
+@pytest.mark.parametrize("frage,satz", [
+    ("Schreib Frau Lohr, dass die Miete von 850 auf 890 Euro steigt.", "die Miete steigt von 850 Euro auf 890 Euro."), ("Schreib Frau Lohr, es kostet zwischen 300 und 400 Euro.", "es kostet zwischen 300 Euro und 400 Euro."), ("Schreib Frau Lohr, sie schuldet uns noch 480.", "offen sind noch 480,00 Euro."),
+    ("Schreib Frau Lohr: 480 offen seit november", "480 Euro sind seit November offen."), ("Schreib Frau Lohr, sie bekommt 50 zurück", "Sie bekommen 50 Euro zurück."), ("Schreib Frau Lohr: 200 Anzahlung, 640 bei Lieferung", "die Anzahlung ist 200 Euro, bei Lieferung zahlen Sie 640 Euro."),
+    ("Schreib Frau Lohr eine Mahnung: 480 Euro + 10 Mahnspesen", "offen sind 480 Euro und 10 Euro Mahnspesen, zusammen 490 Euro."), ("Schreib Frau Lohr, unser Stundensatz 95 gilt weiter", "der Stundensatz ist 95 Euro."), ("Schreib Frau Lohr, höchstens 1.600", "wir zahlen höchstens 1.600 Euro."),
+    ("Schreib Frau Lohr: 1200 statt 1350", "der Preis ist 1.200 Euro statt 1.350 Euro."), ("Schreib Frau Lohr: Stuhl 45, Tisch 180, Lampe 60 Euro", "der Stuhl kostet 45 Euro, der Tisch 180 Euro, die Lampe 60 Euro.")])
+def test_ein_betrag_der_person_ohne_waehrung_geht_durch(frage, satz):
+    assert entwurf.ungepruefter_betrag(BRIEF.format(satz), K.Lauf(frage, "2026-12-23")) == []
+
+
+def _tab(kopf, *zeilen):
+    return "\n".join(["[Blatt1]", "| Zeile | " + " | ".join("ABCDEFG"[:len(kopf)]) + " |", *(f"| {i} | " + " | ".join(z) + " |" for i, z in enumerate((kopf, *zeilen), 1))])
+
+
+POSTEN = _tab(("Kunde", "Ort", "Rechnung", "Fällig", "Status", "Offen"), ("Beck", "Wien", "R-101", "01.11.2026", "offen", "1260"), ("Auer", "Graz", "R-102", "02.12.2026", "offen", "1300"), ("Cordes", "Linz", "R-103", "09.12.2026", "bezahlt", "0"), ("Summe", "", "", "", "", "2560"))
+LAGER = _tab(("Artikel", "Bestand", "Preis"), ("Stuhl", "12", "45"), ("Schrank", "4", "310"), ("Korb", "30", "8"))
+
+
+@pytest.mark.parametrize("satz", ["offen sind 1.260 Euro, fällig war der 01.11.2026.", "1.260 Euro ist noch offen.", "Wien, 23.12.2026: bitte zahlen Sie 1.260 Euro.", "offener Betrag: 1.260,00", "in Summe sind 2.560 Euro offen."])
+@pytest.mark.parametrize("liste", [POSTEN, POSTEN.replace("Cordes", "Lohr")])
+def test_der_betrag_eines_anderen_kunden_kommt_nie_durch(satz, liste):
+    assert _mit_liste("Schreib Frau Lohr eine Mahnung.", satz, liste)
+
+
+@pytest.mark.parametrize("frage,satz,liste", [
+    ("Schreib Frau Lohr die Preise.", "Stühle kosten je 45 Euro, Schränke 310 Euro, Körbe 8 Euro.", LAGER), ("Schreib Beck eine Mahnung.", "offen sind 1.260,00 Euro.", POSTEN), ("Schreib dem Chef, wie viel insgesamt offen ist.", "insgesamt sind 2.560 Euro offen.", POSTEN),
+    ("Schreib Beck eine Mahnung.", "offen sind 1.260 Euro.", POSTEN.replace("| Offen |", "| Forderung |")), ("Schreib Frau Lohr den Betrag.", "die Beratung kostet CHF 1'351.25.", _tab(("Position", "CHF"), ("Beratung", "1'351.25"), ("Reise", "80.00")))])
+def test_der_betrag_aus_der_gemeinten_zeile_geht_durch(frage, satz, liste):
+    assert _mit_liste(frage, satz, liste) == []
+
+
+@pytest.mark.parametrize("kopf,wert,satz", [("Kostenstelle", "480", "das sind 480 Euro."), ("USt-Satz %", "20", "20 Euro Mahngebühr."), ("Stunden gesamt", "41", "der Stundenlohn ist 41 Euro.")])
+def test_eine_spalte_ohne_geld_belegt_keinen_betrag(kopf, wert, satz):
+    assert _mit_liste("Schreib Beck kurz.", satz, _tab(("Kunde", kopf), ("Beck", wert), ("Auer", "7")))
+
+
+def test_tag_ohne_jahr_meint_den_kommenden():
+    lauf = K.Lauf("Schreib Frau Lohr eine Mahnung über 480 Euro, bis 15.1.", "2026-12-23")
+    assert entwurf._pruefe(BRIEF.format("bitte zahlen Sie 480 Euro bis zum 15.01.2027."), lauf) == ([], "")
+    assert entwurf._pruefe(BRIEF.format("bitte zahlen Sie 480 Euro bis zum 15.01.2026."), lauf)[0]
+    war = K.Lauf("Schreib Frau Lohr, die Rechnung war am 1.12. fällig.", "2026-12-23")
+    assert entwurf._pruefe(BRIEF.format("die Rechnung war am 01.12.2026 fällig."), war) == ([], "")
+
+
+@pytest.mark.parametrize("antwort,satz", [("Üblich sind fünf Prozent oder 40 Euro.", "die Mahngebühr beträgt 40 Euro."), ("Das kostet zwischen hundert und 250 Euro.", "das kostet 250 Euro."), ("Das kostet hundert Euro.", "das kostet 100 Euro.")])
+def test_auch_neben_einem_betrag_in_worten_wird_die_schaetzung_gemerkt(antwort, satz):
+    frage, verlauf = _gespraech(antwort, BRIEF.format(satz), art="wissen")
+    frage("Was ist als Mahngebühr üblich?")
+    assert satz not in frage("Schreib Frau Lohr eine Mahnung.").text
+
+
+def test_ein_gesetzestext_ist_keine_geldquelle():
+    lauf = K.Lauf("Schreib Frau Lohr eine Mahnung, sie ist im Verzug.", "2026-12-23")
+    lauf.daten += "\nGeprüfte Rechtsquelle (§ 288 BGB): Pauschale 40 Euro, nicht bei Verbrauchern."
+    assert entwurf.ungepruefter_betrag(BRIEF.format("dazu kommt eine Pauschale von 40 Euro."), lauf)
+
+
+def test_menge_mal_gesamtpreis_ist_kein_betrag():
+    assert entwurf.ungepruefter_betrag(BRIEF.format("zusammen 5.760 Euro."), K.Lauf("Schreib Frau Lohr: 12 Stühle für zusammen 480 Euro.", "2026-12-23"))
+
+
+def test_ein_erfundener_monat_steht_in_klammern():
+    assert "[nicht geprüft: März 2027]" in _zeige("Die 48 Stühle kommen im März 2027.")[0] and "März 2027 " in _zeige("Die 48 Stühle kommen im März 2027 an.", "Fass zusammen: Lieferung im März.")[0]

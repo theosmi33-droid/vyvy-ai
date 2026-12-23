@@ -458,9 +458,11 @@ def test_ein_rabatt_ist_nie_der_neue_grundbetrag(satz, falsch):
     assert falsch not in "".join(texte), texte
 
 
-@pytest.mark.parametrize("auftrag", ["Schreib Frau Sommer das Angebot, es sind jetzt aber sieben Positionen.", "Schreib Frau Sommer das Angebot, aber ohne Umsatzsteuer."])
+@pytest.mark.parametrize("auftrag", ["Schreib Frau Sommer das Angebot, es sind jetzt aber sieben Positionen.", "Schreib Frau Sommer das Angebot, aber ohne Umsatzsteuer.", "Schreib Frau Sommer, dass es nur sieben Positionen sind, mit dem Gesamtbetrag.", "Schreib Frau Sommer das Angebot, die Montage fällt weg."])
 def test_eine_aenderung_im_schreibauftrag_schuetzt_den_alten_betrag_nicht(auftrag):
     assert "481,95" not in _angebot(NEUN, (auftrag, BRIEF_AN, BRIEF_AN, BRIEF_AN))[1]
+    ausgeschrieben = BRIEF_AN.replace("{gesamt_brutto}", "481,95")
+    assert "481,95" not in _angebot(NEUN, (auftrag, *[ausgeschrieben] * 3))[1]
 
 
 def test_der_auftrag_fuer_einen_zweiten_kunden_bekommt_nicht_die_betraege_des_ersten():
@@ -469,7 +471,7 @@ def test_der_auftrag_fuer_einen_zweiten_kunden_bekommt_nicht_die_betraege_des_er
     assert texte[1] == brief
 
 
-@pytest.mark.parametrize("satz", ["Er ist Kleinunternehmer, also ohne Umsatzsteuer.", "Doch für die Schweiz.", "Halbier das.", "Rechne das nochmal mit dem ermäßigten Satz."])
+@pytest.mark.parametrize("satz", ["Er ist Kleinunternehmer, also ohne Umsatzsteuer.", "Doch für die Schweiz.", "Halbier das.", "Rechne das nochmal mit dem ermäßigten Satz.", "Bitte doch ohne Montage.", "Nimm den höheren Steuersatz.", "Vergiss das, es kommt ein neues Angebot.", "Was kostet das bei zwei Monaten?"])
 def test_eine_aenderung_ohne_zahl_beendet_die_geltung_der_alten_betraege(satz):
     texte = _angebot(NEUN, (satz, *["Gut, das ändere ich."] * 3), ("Schreib dazu eine kurze Mail.", BRIEF_AN, BRIEF_AN, BRIEF_AN))
     assert "481,95" not in texte[2], texte

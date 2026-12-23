@@ -433,7 +433,7 @@ def _tage_mit_jahr(text: str, heute: str) -> str:
 
 
 _GELDANGABE = re.compile(r"(?i)(?:(?:€|\beuro?\b|\bchf\b|\bfranken\b|\bfr\.)\s*)?(?<![\d.,'’])\d{1,3}(?:[.'’ \u00a0\u202f]\d{3})+(?:[.,]\d{1,2})?(?!\d)(?:\s*(?:€|euro?\b|chf\b|franken\b))?|(?:€|\beuro?\b|\bchf\b|\bfranken\b|\bfr\.)\s*\d+(?:[.,]\d{1,2})?|(?<![\d.,'’])\d+(?:[.,]\d{1,2})?\s*(?:€|euro?\b|chf\b|franken\b)|(?<![\d.,'’])\d+,\d{2}(?!\d)")
-_SCHON_ETWAS_GEZAHLT = re.compile(r"(?i)%|prozent|zzgl|zuzüglich|\brest\w*|anzahl|bereits|\bschon\b|skonto|zins|gutschrift|umsatzsteuer|mwst|\bhalb(?!e[sn]?\s+jahr)|hälfte|\büberwiesen|\bge?zahlt\b|\bbezahlt\b|\bbeglichen|\bteil(?:betrag|zahlung)|spesen|gebühr|versand|porto|mahn")
+_SCHON_ETWAS_GEZAHLT = re.compile(r"(?i)%|prozent|zzgl|zuzüglich|\brest\w*|anzahl|bereits|\bschon\b|skonto|zins|gutschrift|umsatzsteuer|mwst|\bhalb(?!e[sn]?\s+jahr)|hälfte|\büberwiesen|\bge?zahlt\b|\bbezahlt\b|\bbeglichen|\bteil(?:betrag|zahlung)|spesen|gebühr|versand|porto|mahn|\bzahle\s+nur\b|\bnur\s+\d")
 
 
 def _betrag_der_nachricht(person: str, nachricht: str) -> str:

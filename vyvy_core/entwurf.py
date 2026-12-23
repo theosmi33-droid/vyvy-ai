@@ -16,6 +16,7 @@ from __future__ import annotations
 import copy
 import datetime as dt
 import re
+from collections import Counter
 from contextvars import ContextVar
 from decimal import ROUND_HALF_UP, Decimal
 
@@ -39,7 +40,7 @@ ANGEHALTEN = "Diesen Text zeige ich nicht: Ein Geldbetrag darin steht weder in I
 ZU_VIELE = "Diesen Text zeige ich nicht: Er enthält zu viele Angaben, die weder in Ihrer Frage noch in Ihren Dateien stehen. Nennen Sie mir die Tage, Fristen und Nummern, dann schreibe ich ihn neu."
 
 _WAEHRUNG = r"(?:€|(?:euro?|chf|franken|rappen|cent)\b|fr\.)"
-_ANDERE_EINHEIT = r"(?:%|(?:prozent|uhr|h|tage?n?|wochen?|monate?n?|jahre?n?|stunden?|std|minuten?|min|stück|personen|mitarbeiter\w*|gäste|seiten|mal|km|kg|liter|quadratmeter|qm|m²|m|raten?|stühle|geräte|positionen)\b)"
+_ANDERE_EINHEIT = r"(?:%|(?:prozent|uhr|h|tage?n?|wochen?|monate?n?|jahre?n?|stunden?|std|minuten?|min|stück|personen|mitarbeiter\w*|gäste|seiten|mal|km|kg|liter|quadratmeter|qm|m²|m|raten?|stühle|geräte|positionen|cm|mm|kwh|kw|gb|mb|grad|gramm|g|tonnen|t|kilometer|meter|mann|leute|kisten|paletten|teile)\b)"
 _BIS_UHR = r"(?:\s?(?:–|-|bis|und|oder)\s?\d{1,2}(?:[:.]\d{2})?\s?uhr\b)"
 _GROESSE = r"(?:Mio|Mrd|Tsd|Millionen|Tausend)\.?\s?"
 _MIT_EINHEIT = re.compile(rf"\s?(?:(?:{_GROESSE})?{_WAEHRUNG}|{_ANDERE_EINHEIT})|{_BIS_UHR}", re.I)
@@ -52,7 +53,7 @@ _FORMEL = re.compile(r"=[A-ZÄÖÜ][A-ZÄÖÜ.]*\([^\n]*\)")
 _ZAHLWORT = r"(?:\w*(?:zwanzig|dreißig|dreissig|vierzig|fünfzig|sechzig|siebzig|achtzig|neunzig|hundert|tausend|million)\w*|zehn|elf|zwölf|\w+zehn|ein|eine[nr]?|zwei|drei|vier|fünf|sechs|sieben|acht|neun)"
 _IN_WORTEN = re.compile(rf"\b{_ZAHLWORT}\s*(?:(?:Euro|EUR|Franken|CHF|Cent|Rappen|Prozent)\b|€|%)|\b(?!jahr|\w*fach|\w*mal\b)\w*(?:hundert|tausend)\w*\b|\b(?:zehn|elf|zwölf|\w+zehn|\w+(?:zig|ßig))\s+(?:zehn|zwanzig|dreißig|vierzig|fünfzig|sechzig|siebzig|achtzig|neunzig)\b|\b(?:ersten?|zweiten?|dritten?|vierten?|fünften?|sechsten?|siebten?|achten?|neunten?|zehnten?|elften?|zwölften?|\w+zehnten?|\w+(?:zig|ßig)sten?)\s+(?:Januar|Jänner|Februar|Feber|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b", re.I)
 _SPANNE_DAVOR = re.compile(r"(?<![\d.,])\d{1,2}\.(?:\d{1,2}\.)?\s?(?:–|-|/|bis|und|oder)\s?(?:zum\s+)?$")
-_KENNWORT = re.compile(r"(?i)(?:\b(?:rechnung|nr|nummer|auftrag\w*|bestellung|angebot|offerte|vertrag\w*|kunde\w*|ring|gasse|platz|weg|str|straße|strasse|halle|raum|zimmer|büro|tor|tisch|top|tür|stiege|stock|haus|kw|seite|position|pos|punkt|artikel|\w*nummer|\w*nr|zählerstand|tel|telefon|fax|mobil|rückfragen|zeile|spalte|version|baujahr|modell|typ)|\w+(?:straße|strasse|str|weg|gasse|platz|allee|ring))\.?\s*(?:nr\.?|nummer)?\s*:?\s*$")
+_KENNWORT = re.compile(r"(?i)(?:\b(?:rechnung|nr|nummer|auftrag\w*|bestellung|angebot|offerte|vertrag\w*|kunde\w*|ring|gasse|platz|weg|str|straße|strasse|halle|raum|zimmer|büro|tor|top|tür|stiege|stock|haus|kw|seite|position|pos|punkt|artikel|\w*nummer|\w*nr|zählerstand|tel|telefon|fax|mobil|rückfragen|zeile|spalte|version|baujahr|modell|typ)|\w+(?:straße|strasse|str|weg|gasse|platz|allee|ring))\.?\s*(?:nr\.?|nummer)?\s*:?\s*$")
 _PREISWORT = re.compile(r"(?i)\b(?:\w*preis\w*|kost\w+|\w*betrag\w*|\w*gebühr\w*|summe\w*|zahl(?:en|ung|bar)\w*|überweis\w*|brutto|netto|gesamt\w*|pauschal\w*|honorar\w*|rabatt|nachlass|anzahlung|miete|\w*spesen|schadenersatz)\b[^.\n\d|]{0,25}$")
 _HAUPTWORT = re.compile(r"\s+(?!Euro|EUR|CHF|Franken|Netto|Brutto|Mio|Tsd)[A-ZÄÖÜ][a-zäöüß]{2,}")
 
@@ -97,40 +98,63 @@ def _in_ziffern(text: str, ab: int = 13) -> str:
     return re.sub(r"[A-Za-zÄÖÜäöüß]{4,}", lambda m: str(w) if (w := _wortzahl(m[0])) is not None and w >= ab else m[0], text)
 
 
+NUR_NEUES: ContextVar[bool] = ContextVar("nur_neues", default=False)  # die Nachricht ändert die Sache („aber ohne Umsatzsteuer“): Beträge früherer Antworten belegen in diesem Zug nichts
 UNBELEGT: ContextVar[frozenset] = ContextVar("unbelegt", default=frozenset())  # Beträge, die eine frühere Antwort des Modells ohne Quelle nannte („ein Bürostuhl kostet etwa 250 Euro“); dialog.antworte setzt sie je Zug
 
-_GELDWORT = re.compile(r"(?i)\b(?:\w*preis\w*|kost\w+|\w*betrag\w*|\w*gebühr\w*|summe\w*|zahl(?:en|ung|bar)\w*|überweis\w*|brutto|netto|pauschal\w*|honorar\w*|rabatt|nachlass|anzahlung|miete|spesen|schulde\w*|offen|über|à|je|zu|für|um|plus|zuzüglich|zzgl)\.?\s+(?:nur\s+|noch\s+|rund\s+|etwa\s+|ca\.?\s+|von\s+|ist\s+|sind\s+|beträgt\s+|:\s*)?$")
-_NACH_GELD = re.compile(r"(?i)\s*(?:$|[.,;:!?)\n]|(?:netto|brutto|plus|und|zzgl|zuzüglich|inkl|inklusive|für|bis|am|zum|an|pro|je|mit|offen|insgesamt|im|in|von|abzüglich|minus|aus|ist|sind|ab)\b)")
-_GELDSPALTE = re.compile(r"(?i)betrag|preis|summe|offen|netto|brutto|gesamt|kosten|umsatz|ansatz|honorar|miete|lohn|gehalt|gebühr|total|\beur\b|€|\bchf\b|steuer|mwst|ust")
+_NACH_GELD = re.compile(r"(?i)\s*(?:$|[,;:!?)\n+]|\.(?!\s*[a-zäöü\d])|(?:netto|brutto|plus|und|oder|zzgl|zuzüglich|inkl|inklusive|für|bis|am|zum|an|auf|bei|pro|je|mit|ohne|offen\w*|insgesamt|zusammen|im|in|von|vom|ab|abzüglich|minus|aus|ist|sind|war|waren|zurück|statt|seit|noch|mehr|weniger|schuldig|fällig|überweis\w*|zahl\w*|bezahl\w*|bekomm\w*|gutschreib\w*|"
+                        r"anzahlung|mahnspesen|spesen|mahngebühr\w*|gebühr\w*|rabatt|nachlass|versand\w*|porto|kaution|miete|skonto|trinkgeld|vorschuss|rest\w*)\b)")
+_JE_STUECK_DAVOR = re.compile(r"(?i)(?:\b(?:je|jeweils|à|zu|zum\s+preis\s+von|pro\s+\w+)|\w*satz)\s*(?:von\s+|:\s*)?$")
+_JE_STUECK_DANACH = re.compile(rf"(?i)\s?{_WAEHRUNG}?\s*(?:netto\s+|brutto\s+)?(?:je\b|pro\b|/|das\s+stück|die\s+stunde|der\s+stück)")
+_KEINE_GELDSPALTE = re.compile(r"(?i)stelle|satz|%|stunden|gruppe|menge|anzahl|nummer|\bnr\b|datum|fällig|status|tage")
+_GELDSPALTE = re.compile(r"(?i)forderung|saldo|\bvk\b|\bek\b|\bwert\b|\brate\b|guthaben|pauschale|betrag|preis|summe|offen|netto|brutto|gesamt|kosten|umsatz|ansatz|honorar|miete|lohn|gehalt|gebühr|total|\beur\b|€|\bchf\b|steuer|mwst|ust")
 
 
 def _geldzahlen(text: str, heute: str, person: bool = False) -> set[Decimal]:
-    """Die Zahlen einer Quelle, die ausdrücklich Geld sind: mit Währung oder zwei Nachkommastellen, in den Worten der Person auch nach einem Preiswort („Zahlungserinnerung über 1250“). „Rechnung 118 vom 15.11.“, „Kundennummer 480“,
-    „38,5 Stunden“ und „12 Stühle“ sind keines."""
+    """Die Zahlen einer Quelle, die Geld sind: mit Währung oder zwei Nachkommastellen, in den Worten der Person auch ohne („sie schuldet uns noch 480“, „200 Anzahlung“), solange nichts anderes dabeisteht. „Rechnung 118 vom
+    15.11.“, „Kundennummer 480“, „38,5 Stunden“ und „12 Stühle“ sind keines."""
     tage, aus = [(a, b) for _, a, b in termine.tage_im_text(text, heute)], set()
     for m in Z.ZAHL.finditer(text):
         wert, danach, davor = Z.parse(m.group(0)), text[m.end():m.end() + 40], text[max(0, m.start() - 40):m.start()]
         if wert is None or any(a <= m.start() < b for a, b in tage) or re.search(r"[\w/:]$", davor):
             continue
         waehrung = re.match(rf"\s?{_WAEHRUNG}|,-|\.-", danach, re.I) or re.search(rf"{_WAEHRUNG}\s?$", davor, re.I)
-        if waehrung or not _KEIN_GELD.match(danach) and not re.match(r"[\w/:]", danach) and (re.search(r",\d{2}$", m.group(0)) or person and _GELDWORT.search(davor) and not _KENNWORT.search(davor) and _NACH_GELD.match(danach)):
+        if waehrung or not _KEIN_GELD.match(danach) and not re.match(r"[\w/:]", danach) and (re.search(r",\d{2}$", m.group(0)) or person and not _KENNWORT.search(davor) and (_NACH_GELD.match(danach) or re.search(r"(?i)(?:preis|satz|kosten|gebühr|miete|honorar)\s+(?:von\s+|ist\s+)?$", davor))):
             aus.add(wert)
     return aus
 
 
-def _tabellenzeilen(text: str) -> list[tuple[set[Decimal], str]]:
-    """(Beträge der Geldspalten, übrige Zellen) jeder Zeile der gelesenen Tabellen. Mengen, Zeilennummern und Kundennummern sind keine Beträge."""
+_KEIN_NAME = re.compile(r"(?i)\bort\b|stadt|land|status|datum|fällig|zahlung|notiz|bemerkung|kategorie|art\b|typ")
+
+
+def _falte(t: str) -> str:
+    return t.lower().translate(str.maketrans("äöü", "aou")).replace("ß", "ss")
+
+
+def _tabellenzeilen(text: str) -> list[tuple[set[Decimal], set[str]]]:
+    """(Beträge der Geldspalten, kennzeichnende Wörter) jeder Zeile der gelesenen Tabellen. Mengen, Zeilennummern und Kundennummern sind keine Beträge. Ein Wort kennzeichnet eine Zeile, wenn es in höchstens einem Drittel der
+    Zeilen vorkommt; Ort, Status und Tage zählen nicht. Eine Summenzeile hat nur das Wort „summe“."""
     aus = []
     for t in termine._zelltabellen(text):
-        spalten = [i for i, z in enumerate(t[0]) if _GELDSPALTE.search(z)]
+        spalten = [i for i, z in enumerate(t[0]) if _GELDSPALTE.search(z) and not _KEINE_GELDSPALTE.search(z)]
+        namen = [i for i, z in enumerate(t[0]) if i not in spalten and not _KEIN_NAME.search(z)]
+        zeilen = []
         for zeile in t[1:]:
-            geld = {w for i in spalten if i < len(zeile) and (w := termine._betrag(zeile[i])) is not None}
-            aus.append((geld, " ".join(z for i, z in enumerate(zeile) if i not in spalten and re.search(r"[A-Za-zÄÖÜäöüß]{3}|[A-Za-z/-]\d|\d[/-]|\d{4}", z))))
+            geld = {_cent(w) for i in spalten if i < len(zeile) and (w := termine._betrag(zeile[i])) is not None}
+            if termine._SUMMENZEILE.fullmatch(next((z for z in zeile if z), "")):
+                zeilen.append((geld, {"summe"}))
+                continue
+            zellen = " ".join(_falte(zeile[i]) for i in namen if i < len(zeile) and not termine._DATUM.fullmatch(zeile[i]))
+            zeilen.append((geld, {w for w in re.findall(r"[\w/-]*\d[\w/-]*[a-z\d]|[a-z]{3,}", zellen) if len(w) > 2 and not re.fullmatch(r"(?:19|20)\d\d|\d{1,3}", w)}))
+        haeufig = Counter(w for _, worte in zeilen for w in worte)
+        aus += [(geld, {w for w in worte if w == "summe" or haeufig[w] <= max(1, len(zeilen) // 3)}) for geld, worte in zeilen]
     return aus
 
 
 def _cent(x: Decimal) -> Decimal:
     return Decimal(x).quantize(Decimal("0.01"), ROUND_HALF_UP)
+
+
+_VERGANGEN = re.compile(r"(?i)\b(?:war|waren|wurde|wurden|seit|vom|kam|kamen|hatte|hatten|hat|habe|haben|gewesen|letzte[nrms]?|ging|bezahlt|geliefert|gekauft|bestellt|überfällig|vergangene[nrms]?)\b")
 
 
 class _Quellen:
@@ -152,14 +176,16 @@ class _Quellen:
         person = f"{person}\n{_in_ziffern(person)}\n{A.zahlwoerter(person)}"
         anfang = f"{lauf.kontext}\n{lauf.anfrage}".strip()
         rest = lauf.daten[len(anfang):] if lauf.daten.startswith(anfang) else lauf.daten
-        rest = "\n".join(z for z in V.ohne_ungeprueftes(rest).split("\n") if not re.match(r"\s*\w+ = ", z))  # „preis = 12*100 = 1.200“ ist das Ergebnis einer Rechnung, keine Quelle
+        rest = "\n".join(z for z in V.ohne_ungeprueftes(rest).split("\n") if not re.match(r"\s*\w+ = |\s*Geprüfte Rechtsquelle", z))  # „preis = 12*100 = 1.200“ ist das Ergebnis einer Rechnung, keine Quelle
         selbst = _geldzahlen(person, self.heute, person=True)
-        gezaehlt = _in_ziffern(person, ab=2)
+        gezaehlt = _in_ziffern(lauf.anfrage if NUR_NEUES.get() else person, ab=2)  # „es sind jetzt aber sieben“: Mit der alten Menge wird nicht mehr gerechnet
         mengen = {Decimal(n) for n in re.findall(r"(?<![\d.,/-])(\d{1,3})\s+(?:[a-zäöüß]{3,}\s+){0,2}?(?:(?i:stück|stk|std|stunden|positionen|nächte|tage|monate|personen|mal)\b|(?!Prozent|Euro|Franken|Uhr)[A-ZÄÖÜ][a-zäöüß]{2,})", gezaehlt)} | {Decimal(n) for n in re.findall(r"(?<![\d.,/-])(\d{1,3})\s*[x×à]\s", gezaehlt)}
+        einzeln = {w for m in Z.ZAHL.finditer(person) if (w := Z.parse(m.group(0))) in selbst and (_JE_STUECK_DAVOR.search(re.sub(rf"(?i){_WAEHRUNG}\s?$", "", person[max(0, m.start() - 40):m.start()])) or _JE_STUECK_DANACH.match(person[m.end():m.end() + 40]))}
+        produkte = {a * n for a in einzeln for n in mengen}  # „12 Stühle für zusammen 480 Euro“ ergibt nicht 5.760
         self.zeilen = _tabellenzeilen(rest)
         dateien = _geldzahlen(rest, self.heute) | {w for g, _ in self.zeilen for w in g}
-        gespraech = _geldzahlen(V.ohne_ungeprueftes(lauf.kontext), self.heute) - UNBELEGT.get()
-        gerechnet, namen, bekannt = set(), set(), selbst | dateien | gespraech | {a * n for a in selbst for n in mengen}
+        gespraech = set() if NUR_NEUES.get() else _geldzahlen(V.ohne_ungeprueftes(lauf.kontext), self.heute) - UNBELEGT.get()
+        gerechnet, namen, bekannt = set(), set(), selbst | dateien | gespraech | produkte
         for x in lauf.rechenlog:  # „rechne(preis, 12*100)“ macht aus einer Stückzahl keinen Preis: Eine Rechnung ist nur ein Betrag, wenn einer hineingeht
             if len(x) < 3 or not x[1]:
                 continue
@@ -175,7 +201,7 @@ class _Quellen:
                 gerechnet |= {*paar, paar[1] - paar[0]}
         saetze = [Decimal(x.replace(",", ".")) / 100 for x in A.PROZENTSATZ.findall(f"{person}\n{rest}")]
         saetze = [p for p in saetze if 0 < p <= 1]
-        frei = {_cent(x) for x in selbst | gerechnet | {a * n for a in selbst for n in mengen} if x}
+        frei = {_cent(x) for x in selbst | gerechnet | produkte if x}
         self.geld = {_cent(x) for x in selbst | dateien | gespraech} | frei | {_cent(a * f) for a in frei for p in saetze for f in (p, 1 + p, 1 - p, 1 / (1 + p), p / (1 + p))} | {x.quantize(Decimal(1), ROUND_HALF_UP) for x in map(Decimal, gerechnet) if abs(x) >= 10}
         if len(frei) <= 10:  # Summe und Unterschied der wenigen Beträge, um die es geht; bei einer Liste mit 25 Beträgen ergäbe sich so fast jede runde Zahl
             self.geld |= {_cent(abs(a + v * b)) for a in frei for b in frei if a < b for v in (1, -1)}
@@ -183,14 +209,30 @@ class _Quellen:
 
     def _zeit(self, alles: str, lauf) -> None:
         heute = dt.date.fromisoformat(self.heute)
-        tage = termine.tage_im_text(alles, self.heute)
         probe = copy.copy(lauf)
         probe.daten, probe.kontext = alles, ""
-        self.tage = {d.isoformat() for d, _, _ in tage} | V.daten_nachgerechnet(probe) | {self.heute}
-        self.tage |= {d.isoformat() for d in T.date_cues(f"{getattr(lauf, 'menschlich', '')}\n{lauf.anfrage}", heute)}  # „morgen“, „nächsten Montag“
-        self.tag_und_monat = {t[5:] for t in self.tage}
+        fest, offen = set(), []
+        for t, mo, jahr, von, _ in termine._alle_tage(alles, self.heute):
+            try:
+                if jahr:
+                    fest.add(dt.date(int(jahr) + (2000 if len(jahr) == 2 else 0), mo, t))
+                else:
+                    offen.append((t, mo, alles[alles.rfind("\n", 0, von) + 1:alles.find("\n", von) if "\n" in alles[von:] else len(alles)]))
+            except ValueError:
+                continue
+        for t, mo, zeile in offen:  # „bis 15.1.“ meint den nächsten; einen vergangenen nur, wenn von Vergangenem die Rede ist; vor einem festen Tag („Feier am 18.12.2027, Anmeldung bis 1.12.“) auch den kurz davor
+            for jahr in (heute.year - 1, heute.year, heute.year + 1, *{f.year for f in fest}):
+                try:
+                    d = dt.date(jahr, mo, t)
+                except ValueError:
+                    continue
+                if heute <= d <= heute + dt.timedelta(days=365) or (heute - dt.timedelta(days=365) <= d < heute and _VERGANGEN.search(zeile)) or any(0 <= (f - d).days <= 120 for f in fest if f > heute):
+                    fest.add(d)
+        self.tage = {d.isoformat() for d in fest} | V.daten_nachgerechnet(probe) | {self.heute}
+        self.tage |= {d.isoformat() for d in T.date_cues(f"{getattr(lauf, 'menschlich', '')}\n{lauf.anfrage}", heute) if d >= heute}  # „morgen“, „nächsten Montag“
+        self.tag_und_monat = {t[5:] for t in self.tage} | {f"{mo:02d}-{t:02d}" for t, mo, _ in offen}
         self.jahre = {t[:4] for t in self.tage} | {str(heute.year), str(heute.year + 1)}
-        self.ohne_jahr = {d.isoformat()[5:] for d, von, bis in tage if not V._dates(alles[von:bis])}
+        self.monate = {mo for mo in termine.MONATE.values() if any(int(t[5:7]) == mo for t in self.tage)} | {n for w, n in termine.MONATE.items() if re.search(rf"(?i)\b{w}\b", alles)}
         self.zeiten = {f"{int(a)}:{b or '00'}" for a, b in re.findall(r"(?i)(?<![\d.,:])(\d{1,2})(?:[:.](\d{2}))?\s*(?:uhr|h)\b", alles)} | {f"{int(a)}:{b}" for a, b in re.findall(r"(?<![\d.,:])(\d{1,2}):(\d{2})(?!\d)", alles)}
         self.zeiten |= {f"{int(a)}:{b or '00'}" for a, b in re.findall(rf"(?i)(?<![\d.,:])(\d{{1,2}})(?:[:.](\d{{2}}))?(?={_BIS_UHR})", alles)}
         dauern = alles + "\n" + re.sub(r"(?i)\beine[rnms]?\s+(?=woche)", "1 ", alles)
@@ -220,13 +262,13 @@ class _Quellen:
         return wert is not None and (wert.quantize(Decimal("0.01"), ROUND_HALF_UP) in self.geld if geld else wert in self.zahlen)
 
 
-def _pruefe(text: str, lauf) -> tuple[list[tuple[int, int, bool]], str]:
+def _pruefe(text: str, lauf, trotzdem: bool = False) -> tuple[list[tuple[int, int, bool]], str]:
     """(Anfang, Ende, ist ein Geldbetrag) jeder unbelegten Angabe; dazu der Grund, aus dem der Text gar nicht gezeigt werden darf, oder leer."""
     q = _Quellen(lauf)
     belegt = [(m.start(), m.end()) for m in V.UNGEPRUEFT.finditer(text)]  # schon markiert
-    if any(not q.hat_wort(m[0]) for m in _IBAN.finditer(text)):
+    if not trotzdem and any(not q.hat_wort(m[0]) for m in _IBAN.finditer(text)):
         return [], "Bankverbindung"
-    if any(not q.hat_wort(m[0]) and not ((w := Z.zahlen(_in_ziffern(m[0])) or Z.zahlen(A.zahlwoerter(m[0]))) and set(w) <= (q.geld if re.search(rf"(?i){_WAEHRUNG}", m[0]) else q.zahlen)) for m in _IN_WORTEN.finditer(text)):
+    if not trotzdem and any(not q.hat_wort(m[0]) and not ((w := Z.zahlen(_in_ziffern(m[0])) or Z.zahlen(A.zahlwoerter(m[0]))) and set(w) <= (q.geld if re.search(rf"(?i){_WAEHRUNG}", m[0]) else q.zahlen)) for m in _IN_WORTEN.finditer(text)):
         return [], IN_WORTEN
     for m in _FORMEL.finditer(text):
         if any(w not in q.zahlen and abs(w) > 1 for z in re.findall(r"(?<![A-Za-z$\d])\d+(?:,\d+)?(?!\d)", m[0]) if (w := Z.parse(z)) is not None):
@@ -238,12 +280,17 @@ def _pruefe(text: str, lauf) -> tuple[list[tuple[int, int, bool]], str]:
             continue
         davor = _SPANNE_DAVOR.search(text[:von])
         ohne_jahr = not V._dates(text[von:bis])
-        ok = d.isoformat()[5:] in q.tag_und_monat if ohne_jahr else d.isoformat() in q.tage or (d.isoformat()[5:] in q.ohne_jahr and str(d.year) in q.jahre)
+        ok = d.isoformat()[5:] in q.tag_und_monat if ohne_jahr else d.isoformat() in q.tage
         if davor and not q.hat_wort(text[davor.start():bis]):
             von, ok = davor.start(), False
         belegt.append((von, bis))
         if not ok:
             aus.append((von, bis, False))
+    for m in re.finditer(rf"\b({'|'.join(termine.MONATE)})\s+20\d\d\b", text, re.I):  # „im März 2027“
+        if not any(a <= m.start() < b for a, b in belegt):
+            belegt.append((m.start(), m.end()))
+            if termine.MONATE[m[1].lower()] not in q.monate:
+                aus.append((m.start(), m.end(), False))
     for m in _STUECK.finditer(text):
         von, bis = m.start(), m.end()
         stueck = m[0].rstrip(".,:!?") if not re.search(r"[,.][-–]$", m[0]) else m[0]
@@ -282,7 +329,9 @@ def merke(text: str, lauf) -> None:
     if (zeiten := getattr(lauf, "zeiten", None)) is None:
         return
     stellen, sperre = _pruefe(text, lauf)
-    zeiten["entwurf"] = {"text": text, "stellen": stellen, "sperre": sperre}
+    ohne_quelle = _pruefe(text, lauf, trotzdem=True)[0] if sperre else stellen
+    in_worten = {str(w) for m in _IN_WORTEN.finditer(text) for w in Z.zahlen(_in_ziffern(m[0]))} if sperre else set()
+    zeiten["entwurf"] = {"text": text, "stellen": stellen, "sperre": sperre, "unbelegt": sorted(in_worten | {str(w) for a, b, geld in ohne_quelle if geld for w in Z.zahlen(text[a:b])})}
 
 
 def ist_brief(text: str, frage: str) -> bool:
@@ -297,15 +346,25 @@ def ist_schreiben(text: str, frage: str) -> bool:
 
 
 def _aus_fremder_zeile(text: str, lauf) -> str:
-    """„Schreib Frau Lohr eine Mahnung“ mit dem Betrag, der in der Liste bei Beck steht: Ein Betrag, den nur eine Tabellenzeile belegt, braucht im Brief oder in der Frage auch etwas aus dieser Zeile (Name, Rechnungsnummer, Ware)."""
+    """„Schreib Frau Lohr eine Mahnung“ mit dem Betrag, der in der Liste bei Beck steht. Nennt die Person etwas aus der Liste (Lohr), zählen nur diese Zeilen; sonst muss der Brief selbst die Zeile nennen (Name, Rechnungsnummer,
+    Ware). Eine Gesamtsumme nur, wenn die Person nach ihr fragt."""
     q = _Quellen(lauf)
-    umfeld = f"{lauf.anfrage}\n{text}".lower()
+    if not q.nur_tabelle:
+        return ""
+    worte_in = lambda t: {_falte(w) for w in re.findall(r"[\w/-]*\d[\w/-]*|[^\W\d_]{3,}", t)}  # noqa: E731
+    frage, brief = worte_in(lauf.anfrage), worte_in(text)
+    trifft = lambda worte, da: any(d == w or (len(w) > 3 and w.isalpha() and d.startswith(w[:max(4, len(w) - 2)])) for w in worte for d in da)  # noqa: E731 – „Stuhl“ trifft „Stühle“
+    summe = re.search(r"(?i)\binsgesamt|\bzusammen|\bsumme|\bgesamt|\balle\b", lauf.anfrage)
+    genannt = [z for z in q.zeilen if z[1] != {"summe"} and trifft(z[1], frage)]
     for m in Z.ZAHL.finditer(text):
         w = Z.parse(m.group(0))
-        if w is None or _cent(w) not in q.nur_tabelle or not (re.match(rf"\s?{_WAEHRUNG}", text[m.end():], re.I) or re.search(rf"{_WAEHRUNG}\s?$", text[:m.start()], re.I)):
+        if w is None or _cent(w) not in q.nur_tabelle:
             continue
-        worte = [x for g, rest in q.zeilen if _cent(w) in {_cent(y) for y in g} for x in re.findall(r"[\w/-]*\d[\w/-]*|[a-zäöüß]{4,}", rest.lower()) if len(x) > 2]
-        if worte and not any(x in umfeld for x in worte):
+        geld = re.match(rf"\s?{_WAEHRUNG}", text[m.end():], re.I) or re.search(rf"{_WAEHRUNG}\s?$", text[:m.start()], re.I) or re.search(r"[.,]\d{2}$", m.group(0)) or _PREISWORT.search(text[max(0, m.start() - 45):m.start()])
+        zeilen = [z for z in q.zeilen if _cent(w) in z[0]]
+        if not geld or not zeilen or any(not z[1] for z in zeilen):
+            continue
+        if not any((z[1] == {"summe"} and summe) or (z in genannt if genannt else z[1] != {"summe"} and trifft(z[1], brief)) for z in zeilen):
             return m.group(0)
     return ""
 
