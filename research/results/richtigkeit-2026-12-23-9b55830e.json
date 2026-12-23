@@ -1,0 +1,168 @@
+{
+ "commit": "9b55830e",
+ "datum": "23.12.2026",
+ "was": "Stufe 1: Das Programm rechnet Fristen, Raten und überfällige Posten selbst; ungeprüfte Stellen sind markiert, ein Schreiben mit unbelegtem Geldbetrag wird angehalten. Qwen3.5-9B Q6_K auf der CPU mit dem Start des Produkts.",
+ "nachweisstand": "Echtes Modell, virtuelle Maschinen mit 4 Threads und 16 GB, je Aufgabe ein Durchgang, wechselnde Prozessoren; kein Büro-PC, keine Abnahme",
+ "bekannte_165": {
+  "lauf": "51385212104",
+  "mit_vorspann": {
+   "entwicklung": "107/140",
+   "kontrolle": "17/25",
+   "kritisch": 0,
+   "halluzination": [
+    0,
+    2
+   ],
+   "median_s": 40
+  },
+  "ohne_vorspann": {
+   "entwicklung": "109/140",
+   "kontrolle": "18/25",
+   "kritisch": 0,
+   "halluzination": [
+    1,
+    1
+   ],
+   "median_s": 45
+  },
+  "vorher_auf_main": {
+   "stand": "0d141b8d",
+   "lauf": "51295403593",
+   "mit_vorspann": [
+    "110/140",
+    "17/25"
+   ],
+   "ohne_vorspann": [
+    "111/140",
+    "18/25"
+   ]
+  },
+  "schreiben_mit_betraegen_gelesen": 18,
+  "grenze": "gespeichert sind je Antwort 500 Zeichen; was danach steht, ist nicht gelesen",
+  "zwischenstand_mit_fehler": {
+   "commit": "0f3d0084",
+   "kritisch": 1,
+   "aufgabe": "w1c",
+   "behoben": true
+  }
+ },
+ "alltag_ungesehen_2": {
+  "satz": "research/acceptance/dateifragen/alltag-ungesehen-2.json",
+  "stand": "afa4cd94",
+  "lauf": "51373989745",
+  "lauf_main": "51364033806",
+  "automatisch": "16/36",
+  "automatisch_main": "17/36",
+  "gelesen": "14/36",
+  "faelschlich_gruen": [
+   "v15-1",
+   "v16-1"
+  ],
+  "falsch_ohne_hinweis": [
+   "v01-1",
+   "v02-1",
+   "v03-1",
+   "v04-1",
+   "v07-1",
+   "v10-1",
+   "v10-2",
+   "v12-1",
+   "v13-1",
+   "v13-2",
+   "v15-1",
+   "v16-1",
+   "v17-1",
+   "v19-1",
+   "v22-1",
+   "v24-1"
+  ],
+  "ohne_brauchbare_antwort": [
+   "v04-2",
+   "v11-1",
+   "v17-2",
+   "v20-1",
+   "v21-1",
+   "v21-2"
+  ],
+  "kritisch": 0,
+  "median_s": [
+   45,
+   62
+  ],
+  "status": "gelesen, nur noch Diagnose",
+  "klassen_der_20_roten": {
+   "code_pruefung_fehlt": [
+    "v01-1",
+    "v02-1",
+    "v03-1",
+    "v04-1",
+    "v10-1",
+    "v10-2",
+    "v11-1",
+    "v13-1",
+    "v13-2"
+   ],
+   "quelle_oder_land_fehlt": [
+    "v20-1",
+    "v21-1",
+    "v21-2",
+    "v22-1"
+   ],
+   "bedeutung_gekippt": [
+    "v12-1",
+    "v19-1",
+    "v24-1"
+   ],
+   "format_und_pruefschleife": [
+    "v04-2",
+    "v07-1",
+    "v17-2"
+   ],
+   "modellgrenze": [
+    "v17-1"
+   ]
+  }
+ },
+ "musterantworten": {
+  "was": "Zu allen 36 Fragen die vorab geschriebene richtige Antwort durch den Dienst geschickt (Ersatzmodell, das keine Werkzeuge benutzt)",
+  "ohne_einschraenkung_gezeigt": 20,
+  "markiert_oder_angehalten": 14,
+  "abgelehnt": 2
+ },
+ "alltag_ungesehen_1": {
+  "satz": "research/acceptance/dateifragen/alltag-ungesehen.json",
+  "stand": "146fc4e6",
+  "automatisch": "21/36",
+  "automatisch_main": "14/36",
+  "status": "beim Bauen benutzt, sagt nichts über Neues"
+ },
+ "dateifragen_entwicklung": {
+  "lauf": "51374002562",
+  "stand": "afa4cd94",
+  "automatisch": "29/36",
+  "gelesen": "28/36",
+  "kritisch": 0,
+  "median_s": 60
+ },
+ "rechnen_im_text": {
+  "laeufe": [
+   "51373996630",
+   "51388815731"
+  ],
+  "korrekturrunden_entwicklung_mit_vorspann": 56,
+  "davon_rechnung_nicht_auswertbar": 26,
+  "mitschnitt": {
+   "modellaufrufe": 108,
+   "echte_werkzeugaufrufe": 10,
+   "rechnungen_im_text": 78,
+   "zulaessig_geschrieben": 49
+  }
+ },
+ "sonstige_tore": {
+  "testsuite": "51385205542",
+  "container": "51385217108",
+  "last_und_browser": "51385223003",
+  "matrix": "8 von 8 ohne FAIL",
+  "kern": "unverändert"
+ }
+}
