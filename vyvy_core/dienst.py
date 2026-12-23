@@ -488,7 +488,8 @@ class Dienst:
                 a.dienst_chat.abbruch = None
             gespraech = 0 if antwort.trace.get("modus") == "aus" else sum(len(m["content"]) for m in a.dienst_verlauf[:bisher][-8:])  # beim Bearbeiten eines markierten Textes liest das Modell das Gespräch nicht mit
             platz = {"text": len(frage) + len(auswahl), "datei": sum(gelesen), "gespraech": gespraech}
-            if (text := antwortpruefung.unterschrift(antwort.text, frage, auswahl)) != antwort.text:
+            neu_geschrieben = antwort.trace.get("modus") != "aus" and not antwort.trace.get("dateien")  # eine Bearbeitung des eigenen Textes behält den Namen; in einer schon erzeugten Datei stünde ein anderer als in der Anzeige
+            if neu_geschrieben and (text := antwortpruefung.unterschrift(antwort.text, frage, auswahl)) != antwort.text:
                 antwort.text = text
                 if len(a.dienst_verlauf) > bisher and a.dienst_verlauf[-1].get("role") == "assistant":
                     a.dienst_verlauf[-1]["content"] = antwortpruefung.unterschrift(a.dienst_verlauf[-1]["content"], frage, auswahl)
@@ -523,14 +524,14 @@ class Dienst:
 
     @staticmethod
     def _mit_rechtsquellen(ans: Answer, rq: list[dict], frage: str, abgeschnitten: bool, mit_dateien: bool) -> str:
-        """Eine Rechtsfrage bekommt den geprüften Wortlaut vor der Antwort des Modells; berührt eine andere Antwort das Recht, stehen die Quellen darunter; sonst gehören sie nicht hin (ein Stundenzettel ist keine
-        Rechtsfrage). Ein Schreiben bleibt frei davon: Es geht an andere."""
-        if not rq or ans.trace.get("tool") == "text_edit" or not (ans.status in ("answered", "written") or abgeschnitten) or antwortpruefung.ist_schreiben(ans.text, frage):
+        """Eine klare Rechtsfrage bekommt den geprüften Wortlaut vor der Antwort des Modells, sonst stehen die Quellen darunter. Sie fehlen nur, wo sie nichts zu suchen haben: unter einem Schreiben an andere und unter der
+        Auswertung einer eigenen Datei, die kein Recht anspricht (ein Stundenzettel)."""
+        if not rq or ans.trace.get("tool") == "text_edit" or not (ans.status in ("answered", "written") or abgeschnitten):
             return ans.text
-        rechtsfrage = QP.rechtsfrage(frage, rq, mit_dateien)
-        if rechtsfrage and (wort := QP.wortlaut(rq)):
+        if QP.rechtsfrage(frage, rq, mit_dateien) and (wort := QP.wortlaut(rq)):
             return f"{wort}\n\nEinordnung der KI, bitte am Wortlaut prüfen:\n{ans.text}"
-        return f"{ans.text}\n\n{QP.fusszeile(rq)}" if rechtsfrage or re.search(r"§|\bArt\.\s*\d|(?i:gesetz|rechtlich|vorgeschrieben|zulässig|unzulässig)", ans.text) else ans.text
+        ueberfluessig = antwortpruefung.ist_schreiben(ans.text, frage) or (mit_dateien and not QP.thema(frage) and not re.search(r"§|\bArt\.\s*\d|(?i:gesetz|rechtlich|vorgeschrieben|zulässig|erlaubt)", f"{ans.text} {frage}"))
+        return ans.text if ueberfluessig else f"{ans.text}\n\n{QP.fusszeile(rq)}"
 
     def _warte_auf_karten(self, sitzung: str, abbruch: threading.Event | None, melde, hoechstens: float = 60.0) -> None:
         """Liest das Programm noch eine Datei des Gesprächs (Texterkennung), wartet die Frage darauf: Sonst wüsste das Modell nichts von ihr und läse sie ein zweites Mal."""

@@ -95,17 +95,24 @@ def fuer_antwort(p: Pruefung) -> list[dict]:
     return [{"id": q.id, "land": q.land, "quelle": q.quelle, "stand": q.stand} for q in p.quellen]
 
 
-_FRAGT_NACH_REGEL = re.compile(r"(?i)\b(?:darf|dürfen|duerfen|muss|müssen|muessen|erlaubt|zulässig|zulaessig|verpflichtet|pflicht\w*|anspruch|vorgeschrieben|stehe?n?t?\s+(?:\w+\s+){1,8}?zu|rechtlich\w*|gesetz\w*)\b")
-
+_REGELWORT = (r"(?:kündigungsfrist|kuendigungsfrist|probezeit|verzugszins|mindesturlaub|urlaubsanspruch|entgeltfortzahlung|lohnfortzahlung|aufbewahr|kleinunternehmer|ruhezeit|höchstarbeitszeit|ruhepause|pause|mindestlohn|gewährleistung|"
+              r"verjährung|widerruf|mahnpauschale|steuersatz|kündig|kuendig)")
+_FRAGT_NACH_REGEL = re.compile(
+    rf"(?i)\b(?:darf|dürfen|duerfen|erlaubt|zulässig|zulaessig|verpflichtet|vorgeschrieben|gesetzlich\w*|rechtlich\w*|anspruch)\b|\bsteh(?:t|en)\s+(?:\w+\s+){{1,8}}?zu\b|"
+    rf"\b(?:wie\s+(?:lang\w*|hoch|viel\w*)|welche\w*|mit\s+welcher|was\s+(?:gilt|ist))\b[^?.!]{{0,60}}{_REGELWORT}|{_REGELWORT}\w*[^?.!]{{0,40}}\b(?:wie\s+lang\w*|wie\s+hoch|wie\s+viel\w*)")
+_BEARBEITET = re.compile(r"(?i)\b(?:übersetz|uebersetz|kürz|kuerz|fass|zusammenfass|korrigier|formulier|schreib|verfass|entwirf|erstell|umschreib|glätt|rechne|berechne)\w*")
+_EIGENE_ZAHLEN = re.compile(r"(?i)\b(?:hat|habe|haben|hatte|sind|waren|gearbeitet|geleistet)\b[^?.!]{0,40}\d|\d[^?.!]{0,40}\b(?:gearbeitet|geleistet|genommen)\b")
 _EIGENES_DOKUMENT = re.compile(r"(?i)\b(?:laut|im|(?:in|aus|nach)\s+(?:dem|der|unserem|unserer|meinem|meiner|diesem|dieser|ihrem|ihrer)|(?:unser|mein|dies|ihr)\w*)\s+(?:\w*vertrag|\w*rechnung|angebot|dokument|datei|bescheid|schreiben|protokoll|unterlagen)\w*")
 
 
 def rechtsfrage(anfrage: str, quellen: list[dict], mit_unterlagen: bool = False) -> bool:
-    """Fragt die Person nach einer Regel (und nicht nach einer Rechnung oder nach ihrem eigenen Dokument)? Der Bestand trifft schon auf Wörter wie „Arbeitszeit“ zu; ein Stundenzettel ist aber keine Rechtsfrage."""
-    d = _daten()
-    if thema(anfrage) or any(rx.search(anfrage) for rx in d["_gesetz"]):
+    """Fragt die Person klar nach einer Regel, und nicht nach einer Rechnung, einem Text oder ihrem eigenen Dokument? Nur dann steht der geprüfte Wortlaut vor der Antwort. Der Bestand trifft schon auf Wörter wie
+    „Arbeitszeit“ zu; im Zweifel bleibt es bei der Quellenzeile darunter."""
+    if _BEARBEITET.search(anfrage) or _EIGENE_ZAHLEN.search(anfrage) or not quellen:
+        return False
+    if thema(anfrage) or any(rx.search(anfrage) for rx in _daten()["_gesetz"]):
         return True
-    return bool(quellen) and not mit_unterlagen and not _EIGENES_DOKUMENT.search(anfrage) and bool(_FRAGT_NACH_REGEL.search(anfrage))
+    return not mit_unterlagen and not _EIGENES_DOKUMENT.search(anfrage) and bool(_FRAGT_NACH_REGEL.search(anfrage))
 
 
 def wortlaut(quellen: list[dict], hoechstens: int = 3) -> str:

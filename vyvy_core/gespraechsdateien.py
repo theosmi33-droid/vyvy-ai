@@ -104,7 +104,7 @@ def vom_programm(ordner: Path, auftrag: str, frage: str, text: str, heute: str) 
         if doc["aktion"] == "xlsx_lesen":
             zeilen += [p["text"] for p in excelpruefung.pruefe(ordner / str(doc.get("datei")))["pruefungen"] if not p["ok"]]
         else:
-            zeilen += U.vertragsfristen(text, heute) if U.fristfrage(frage, text) else []
+            zeilen += U.fristen_einer_datei(text, heute) if U.fristfrage(frage, text) else []
     except (OSError, ValueError, LookupError, ArithmeticError):  # das Lesen ist gelungen, die Zugabe nicht: dann fehlt nur sie
         return ""
     return "".join(f"\nVom Programm geprüft: {z}" for z in zeilen[:4])

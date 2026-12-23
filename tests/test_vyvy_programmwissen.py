@@ -74,10 +74,18 @@ def test_eine_rechtsfrage_beginnt_mit_dem_geprueften_wortlaut(modell, tmp_path):
     assert "Österreich" not in r["text"] and "OR, Fedlex" not in r["text"]
 
 
-def test_ohne_rechtsfrage_steht_keine_rechtsquelle_darunter(modell, tmp_path):  # noqa: F811
+def test_unter_der_auswertung_eines_stundenzettels_steht_keine_rechtsquelle(modell, tmp_path):  # noqa: F811
     modell.antwort_text = "Anna liegt mit 41 Stunden darüber."
-    r = _mit_dienst(modell, tmp_path, lambda url, s: _frage(url, s, "Anna hat 41 Stunden Arbeitszeit, Ben 38 Stunden Arbeitszeit. Wer hat mehr gearbeitet?"))
-    assert "Quelle:" not in r["text"], r["text"]
+    w, b = openpyxl.Workbook(), io.BytesIO()
+    for z in (["Name", "Stunden"], ["Anna", 41], ["Ben", 38]):
+        w.active.append(z)
+    w.save(b)
+
+    def ablauf(url, s):
+        _lade(url, s, "zettel.xlsx", b.getvalue())
+        return _frage(url, s, "Wie viele Stunden Arbeitszeit hat jeder, und wer liegt über 40 Stunden?")
+
+    assert "Quelle:" not in _mit_dienst(modell, tmp_path, ablauf)["text"]
 
 
 def test_was_eine_rechtsfrage_ist():
