@@ -221,6 +221,8 @@ def pruefen(text: str, werte: dict[str, Wert], lauf) -> list[str]:
 
     if lauf is not None:
         entwurf.merke(text, lauf)
+        lauf.werte = [({f for f in formen if re.fullmatch(r"\d{1,3}\.\d{3}", f)} | {f.replace(".", "") for f in formen if re.fullmatch(r"\d{1,3}\.\d{3}", f)}, tag) if re.search(r"netto|brutto", str(tag)) and any(re.fullmatch(r"\d{1,3}\.\d{3}", f) for f in formen) else (formen, tag)
+                      for formen, tag in lauf.werte]  # „1.080“ ist tausendachtzig: Der Kern las auch 1,08 und 1 und fand die 1 in jedem „1.296“ wieder („ist brutto, der Satz sagt aber das Gegenteil“)
     probleme = antwortpruefung.beanstande(text, werte, lauf) if lauf is not None else []  # was das Programm darüber hinaus sicher weiß: genannte Summen und Unterschiede, erfundene Gespräche, Aufbau einer Excel-Formel
     if not werte:
         return probleme

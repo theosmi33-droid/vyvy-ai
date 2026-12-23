@@ -87,7 +87,9 @@
      "beschäftig",
      "jobs?\\b",
      "stelle",
-     "arbeitgeber"
+     "arbeitgeber",
+     "mitarbeiter",
+     "arbeiter"
     ]
    ],
    "text": "Kündigungsfrist im Arbeitsverhältnis in Deutschland (§ 622 BGB): Grundfrist vier Wochen zum 15. oder zum Ende eines Kalendermonats (Abs. 1); in einer vereinbarten Probezeit von höchstens sechs Monaten zwei Wochen (Abs. 3); für Kündigungen durch den Arbeitgeber verlängert sie sich mit der Dauer der Beschäftigung (Abs. 2).",
@@ -358,7 +360,9 @@
      "beschäftig",
      "jobs?\\b",
      "stelle",
-     "arbeitgeber"
+     "arbeitgeber",
+     "mitarbeiter",
+     "arbeiter"
     ]
    ],
    "text": "Kündigung des Arbeitsverhältnisses in der Schweiz: Probezeit ist der erste Monat, in ihr gilt eine Kündigungsfrist von sieben Tagen; schriftlich, durch Normalarbeitsvertrag oder Gesamtarbeitsvertrag kann abgewichen werden, die Probezeit darf aber höchstens drei Monate betragen (Art. 335b OR). Nach der Probezeit beträgt die Kündigungsfrist im ersten Dienstjahr einen Monat, im zweiten bis neunten Dienstjahr zwei Monate und danach drei Monate, jeweils auf das Monatsende; sie kann schriftlich, durch Normalarbeitsvertrag oder Gesamtarbeitsvertrag geändert werden, eine Frist unter einem Monat aber nur im ersten Dienstjahr und nur durch Gesamtarbeitsvertrag (Art. 335c OR).",

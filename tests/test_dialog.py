@@ -353,7 +353,7 @@ def _angebot(*zuege):
 
     a, verlauf, texte = _assistent(Scripted(chat)), [], []
     for frage, *schritte in zuege:
-        offen[:] = [{"aktion": "rechne", "args": x} if isinstance(x, list) else {"aktion": "antwort", "text": x} for x in schritte]
+        offen[:] = [x if isinstance(x, dict) else {"aktion": "rechne", "args": x} if isinstance(x, list) else {"aktion": "antwort", "text": x} for x in schritte]
         texte.append(dialog.antworte(a, acc.ANNA, frage, acc.CATALOG, modus="zentral", verlauf=verlauf).text)
     return texte
 
@@ -447,6 +447,32 @@ def test_der_fruehere_betrag_darf_im_brief_als_frueherer_stehen():
     brief = "Sehr geehrte Frau Sommer,\n\nder Gesamtbetrag brutto beträgt 589,05 Euro, ursprünglich waren es 481,95 Euro.\n\nMit freundlichen Grüßen\n[Name]"
     texte = _angebot(NEUN, ("Korrektur: zwei Positionen kommen dazu.", ["r3", "11*45"], ["r4", "495*1.19"], "Der Gesamtbetrag brutto beträgt 589,05 Euro."), (MAIL[0], brief))
     assert texte[2] == brief
+
+
+TAUSEND = ("Rechnung über 1000 Euro netto plus 19 Prozent Umsatzsteuer, wie viel ist das brutto?", {"aktion": "prozent", "args": ["aufschlag", "1000", "19", "brutto"]}, "Das sind 1.190,00 Euro brutto.")
+
+
+@pytest.mark.parametrize("satz,falsch", [("Korrektur: 50 Euro Rabatt.", "59,50"), ("Und mit 20 Euro Versand?", "23,80"), ("Korrektur: es waren 200 Euro Nachlass", "238,00"), ("Korrektur: Versand 30 Euro", "35,70")])
+def test_ein_rabatt_ist_nie_der_neue_grundbetrag(satz, falsch):
+    texte = _angebot(TAUSEND, (satz, *["Das weiß ich nicht genau."] * 3), ("Schreib dazu eine kurze Mail.", BRIEF_AN, BRIEF_AN, BRIEF_AN))
+    assert falsch not in "".join(texte), texte
+
+
+@pytest.mark.parametrize("auftrag", ["Schreib Frau Sommer das Angebot, es sind jetzt aber sieben Positionen.", "Schreib Frau Sommer das Angebot, aber ohne Umsatzsteuer."])
+def test_eine_aenderung_im_schreibauftrag_schuetzt_den_alten_betrag_nicht(auftrag):
+    assert "481,95" not in _angebot(NEUN, (auftrag, BRIEF_AN, BRIEF_AN, BRIEF_AN))[1]
+
+
+def test_der_auftrag_fuer_einen_zweiten_kunden_bekommt_nicht_die_betraege_des_ersten():
+    brief = "Sehr geehrter Herr Beck,\n\ndrei Tische kosten netto 300,00 Euro, zuzüglich 57,00 Euro Umsatzsteuer, brutto 357,00 Euro.\n\nMit freundlichen Grüßen\n[Name]"
+    texte = _angebot(NEUN, ("Schreib Herrn Beck ein Angebot über drei Tische zu je 100 Euro netto plus 19 Prozent Umsatzsteuer.", ["netto", "3*100"], ["brutto", "300*1.19"], brief))
+    assert texte[1] == brief
+
+
+@pytest.mark.parametrize("satz", ["Er ist Kleinunternehmer, also ohne Umsatzsteuer.", "Doch für die Schweiz.", "Halbier das.", "Rechne das nochmal mit dem ermäßigten Satz."])
+def test_eine_aenderung_ohne_zahl_beendet_die_geltung_der_alten_betraege(satz):
+    texte = _angebot(NEUN, (satz, *["Gut, das ändere ich."] * 3), ("Schreib dazu eine kurze Mail.", BRIEF_AN, BRIEF_AN, BRIEF_AN))
+    assert "481,95" not in texte[2], texte
 
 
 def test_auch_die_rueckkehr_zur_ersten_menge_gilt():

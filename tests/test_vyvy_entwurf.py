@@ -104,6 +104,7 @@ def test_jede_stelle_mit_einer_ziffer_wird_markiert(text, soll):
 def test_was_in_einer_quelle_steht_oder_gerechnet_ist_bleibt_ohne_klammer():
     lauf = K.Lauf("Fass zusammen: 12 Stühle, zwei Personen, 14.30 Uhr, 200 Euro, 15.01.2027, RE-7/1", "2026-12-23")
     lauf.rechnungen["r1"] = Decimal("238.004")
+    lauf.rechenlog.append(["rechne", ["r1", "200*1.19"], "r1 = 200*1.19 = 238"])
     entwurf.merke("1. Zum 15. Jänner 2027 um 14:30 Uhr: 12 Stühle, 2 Personen, 200,00 Euro, brutto 238,00 Euro (RE-7/1), Zelle B4.\n2) neu: 77 Tische", lauf)
     text = lauf.zeiten["entwurf"]["text"]
     assert [text[a:b] for a, b, _ in lauf.zeiten["entwurf"]["stellen"]] == ["77"]
@@ -219,3 +220,83 @@ def test_ein_text_zum_weitergeben_ist_keine_auskunft(frage):
 
 def test_zahlwoerter():
     assert [entwurf._wortzahl(w) for w in ("zweihundert", "eintausenddreihundert", "fünfundvierzig", "tausendzweihundertfünfzig", "hundert", "zwölf", "Hundert", "Verstand", "Wochenende", "tausendmal")] == [200, 1300, 45, 1250, 100, 12, 100, None, None, None]
+
+
+# ---- dritte Durchsicht, 23.12.2026
+LISTE = "[Blatt1]\n| Zeile | A | B | C | D |\n| 1 | Kunde | Rechnung | Menge | Offen |\n| 2 | Beck | R-101 | 12 | 1260 |\n| 3 | Auer | R-102 | 40 | 1300 |\n| 4 | Lohr | R-103 | 7 | 480 |"
+
+
+def _mit_liste(frage, satz, liste=LISTE):
+    lauf = K.Lauf(frage, "2026-12-23")
+    lauf.daten += f"\n{liste}"
+    return entwurf.ungepruefter_betrag(BRIEF.format(satz), lauf)
+
+
+@pytest.mark.parametrize("satz", ["offen sind 480,00 Euro und 40 Euro Mahngebühr.", "offen sind 20 Euro.", "offen sind 3 Euro Porto.", "offen sind 7 Euro.", "offen sind 820 Euro.", "offen sind 1.260 Euro."])
+def test_eine_liste_belegt_nur_ihre_betraege_und_nur_die_der_eigenen_zeile(satz):
+    assert _mit_liste("Schreib Frau Lohr eine Mahnung.", satz)
+
+
+def test_der_betrag_aus_der_eigenen_zeile_geht_durch():
+    assert _mit_liste("Schreib Frau Lohr eine Mahnung.", "offen sind 480,00 Euro aus der Rechnung R-103.") == []
+    assert _mit_liste("Schreib dem mit dem höchsten Betrag eine Mahnung.", "die Rechnung R-102 über 1.300,00 Euro ist offen.") == []
+
+
+@pytest.mark.parametrize("schritte", [[["rechne", ["preis", "12*100"]]], [["rechne", ["preis", "12*2"]]], [["rechne", ["preis", "12*60"]]]])
+def test_eine_stueckzahl_wird_auch_ueber_den_rechner_nie_zum_preis(schritte):
+    lauf = K.Lauf("Schreib Frau Lohr, dass die 12 Stühle fertig sind.", "2026-12-23")
+    for name, args in schritte:
+        try:
+            K.fuehre_aus(name, args, lauf)
+        except ValueError:
+            return
+    wert = K.T.de_number(lauf.rechnungen["preis"])
+    assert entwurf.ungepruefter_betrag(BRIEF.format(f"die Stühle kosten {wert} Euro."), lauf)
+
+
+def test_eine_eigene_schaetzung_des_modells_belegt_den_naechsten_brief_nicht():
+    frage, verlauf = _gespraech("Ein Bürostuhl kostet etwa 250 Euro.", BRIEF.format("ein Bürostuhl kostet 250 Euro."), art="wissen")
+    frage("Wie viel kostet ein Bürostuhl?")
+    a = frage("Schreib Frau Lohr ein Angebot dafür.")
+    assert "250 Euro" not in a.text and a.status == "partial", a.text
+
+
+@pytest.mark.parametrize("frage", ["Mahnung Frau Lohr", "mahnung lohr", "SMS Frau Lohr, Stühle fertig", "Kannst du Frau Lohr mahnen?", "Zahlungsaufforderung Frau Lohr", "Bitte Frau Lohr höflich um Zahlung"])
+def test_auch_ein_knapper_auftrag_ist_ein_schreiben(frage):
+    assert entwurf.ungepruefter_betrag("Wir bitten um Überweisung von 1.384,20 Euro.", K.Lauf(frage, "2026-12-23"))
+
+
+@pytest.mark.parametrize("frage,satz", [
+    ("Schreib Frau Lohr zur Rechnungsnummer 4711.", "bitte überweisen Sie 4.711 Euro."), ("Schreib Frau Lohr zur Bestellnummer 480.", "bitte zahlen Sie 480 Euro."), ("Schreib Frau Lohr, der Verbrauch war 350 kWh.", "das kostet 350 Euro."), ("Schreib Frau Lohr, der Tisch ist 120 x 80 cm.", "er kostet 200 Euro."),
+    ("Schreib Frau Lohr, es waren 38,5 Stunden.", "das macht 38,50 Euro."), ("Schreib Frau Lohr nach 1010 wien.", "das macht 1010 Euro."), ("Schreib Frau Lohr, dass die 12 tische da sind.", "das sind 12 Euro je Tisch.")])
+def test_eine_zahl_ohne_geldbedeutung_belegt_keinen_betrag(frage, satz):
+    assert entwurf.ungepruefter_betrag(BRIEF.format(satz), K.Lauf(frage, "2026-12-23"))
+
+
+def test_ein_brief_mit_sehr_vielen_erfundenen_terminen_wird_angehalten():
+    a = _gespraech(BRIEF.format("Termine: " + ", ".join(f"{t:02d}.03.2027" for t in range(1, 15))), art="wissen")[0]("Schreib Frau Lohr die Termine.")
+    assert a.status == "partial" and a.text.startswith(entwurf.ZU_VIELE)
+
+
+@pytest.mark.parametrize("frage,satz", [
+    ("Schreib Frau Lohr, dass wir uns um 10 Uhr treffen.", "wir treffen uns um 10:00 Uhr."), ("Schreib Frau Lohr, wir sind von 8 bis 12 Uhr da.", "wir sind von 8:00 bis 12:00 Uhr da."), ("Schreib Frau Lohr, dass ich morgen komme.", "ich komme morgen, am 24.12.2026."),
+    ("Schreib Frau Lohr, sie soll binnen einer Woche antworten.", "bitte antworten Sie innerhalb von 7 Tagen."), ("Schreib Frau Lohr: Feier am 18.12.2027, Anmeldung bis 1.12.", "bitte melden Sie sich bis 01.12.2027 an."), ("Schreib Frau Lohr eine Frist bis 15.1.", "bitte antworten Sie bis zum 15.01.2027.")])
+def test_dieselbe_angabe_anders_geschrieben_bekommt_keine_klammer(frage, satz):
+    lauf = K.Lauf(frage, "2026-12-23")
+    assert entwurf._pruefe(BRIEF.format(satz), lauf) == ([], "")
+
+
+def test_ein_datum_aus_einem_erfundenen_tag_gerechnet_ist_auch_erfunden():
+    lauf = K.Lauf("Schreib Frau Lohr, dass wir eine Woche später liefern.", "2026-12-23")
+    lauf.cache["datum|1 Woche nach dem 17.03.2027"] = K.fuehre_aus("datum", ["1 Woche nach dem 17.03.2027"], lauf)
+    assert [x[2] for x in entwurf._pruefe(BRIEF.format("wir liefern am 24.03.2027."), lauf)[0]] == [False]
+
+
+@pytest.mark.parametrize("satz", ["netto 1.080,00 Euro\nBrutto: 1.296,00 Euro", "netto 1.500,00 Euro\nBrutto: 1.800,00 Euro"])
+def test_ein_richtiges_angebot_ueber_tausend_euro_wird_nicht_abgelehnt(satz):
+    netto = "1080" if "1.080" in satz else "1500"
+    offen = [{"aktion": "prozent", "args": ["aufschlag", netto, "20", "brutto"]}, {"aktion": "antwort", "art": "daten", "text": BRIEF.format(satz)}]
+    d = NichtVerbundeneDaten()
+    a = Assistant(Scripted(lambda msgs, schema=None, **k: json.dumps({"args": [], "text": "", **(offen.pop(0) if len(offen) > 1 else offen[0])})), d, Policy({k: set(v) for k, v in acc.GRANTS.items()}, d.owner_of), Ledger(), today=lambda: acc.TODAY)
+    z = dialog.antworte(a, acc.ANNA, f"Schreib Frau Lohr ein Angebot über {netto} Euro netto plus 20 Prozent Umsatzsteuer.", LEER, modus="zentral", web=False, verlauf=[], frist=60.0)
+    assert z.status == "answered" and satz in z.text, z.text

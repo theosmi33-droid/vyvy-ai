@@ -28,7 +28,8 @@ from typing import Callable
 
 from . import gedaechtnis as G
 from . import angaben as A
-from . import antwortpruefung, dateien, startkontext, verify
+from . import antwortpruefung, dateien, entwurf, startkontext, verify
+from . import zahlformat as Z
 from . import tools as T
 from .router import Answer, Assistant
 
@@ -170,7 +171,7 @@ def _betraege_nach_dem_zug(utterance: str, verlauf: list, rechenlog: list | None
     neue Zahl), oder wenn sie genau eine ersetzt und das Programm das nachgerechnet hat. Sonst bleiben sie nur als Text im Gespräch: Durchsicht 23.12.2026, das Angebot für Frau Sommer stand im Brief an Herrn Beck."""
     bekannt = {str(x[2]) for m in verlauf for x in m.get("rechenlog") or [] if len(x) > 2}
     neues = [x for x in rechenlog or [] if len(x) > 2 and str(x[2]) not in bekannt]
-    if geschuetzt_war or not (neues or (_NENNT_ZAHL.search(utterance) and not antwortpruefung._SCHREIBEN.search(utterance))):
+    if geschuetzt_war or not (neues or _nennt_neues(utterance)):
         return geltende_zuletzt(utterance, verlauf, rechenlog) if geschuetzt_war else rechenlog
     aus = geltende_zuletzt(utterance, verlauf, rechenlog)
     for m in verlauf:
@@ -180,7 +181,16 @@ def _betraege_nach_dem_zug(utterance: str, verlauf: list, rechenlog: list | None
 
 
 def _unklare_korrektur(utterance: str, verlauf: list) -> bool:
-    return any(m.get("rechenlog") for m in verlauf) and not _reine_korrektur(utterance, verlauf) and bool(_korrektur(utterance, verlauf)[0].neu_vom_programm)
+    return any(m.get("rechenlog") for m in verlauf) and not _reine_korrektur(utterance, verlauf) and bool(_korrektur(utterance, verlauf)[0].rechenlog)
+
+
+_AENDERT = re.compile(r"(?i)\bohne\s+(?:umsatzsteuer|mehrwertsteuer|mwst|ust|steuer)|\bkleinunternehmer|\bsteuerfrei|\bermäßigt|\bhalbier|\bverdoppel|\bhälfte|\bfür\s+die\s+schweiz|\b(?:in|nach|für)\s+(?:der\s+|die\s+)?(?:schweiz|österreich|deutschland)\b|\brabatt|\bnachlass|\bgratis|\bkostenlos|\bzusätzlich|\bweitere|\bweniger|\bstatt\b|\bdoch\s+(?:nur|kein|mehr)")
+_KEIN_WERT = re.compile(rf"(?i)\b{_ZAHL}\s+(?:tage?n?|wochen?|monate?n?|uhr|sätze\w*|zeilen|absätze\w*|punkte\w*|stichpunkte\w*)\b|\b\d{{1,2}}\.\s?\d{{1,2}}\.(?:\s?\d{{2,4}})?|\b\d{{1,2}}[:.]\d{{2}}\s*uhr|\beine?[nrms]?\b")
+
+
+def _nennt_neues(utterance: str) -> bool:
+    """Nennt die Nachricht eine Zahl, die kein Tag, keine Frist und kein „eine Mail“ ist, oder ändert sie die Rechnung ohne Zahl („ohne Umsatzsteuer“, „halbier das“)? Dann gelten die früheren Beträge nicht einfach weiter."""
+    return bool(_AENDERT.search(utterance) or _NENNT_ZAHL.search(_KEIN_WERT.sub(" ", utterance)))
 
 
 def _fuer_den_kern(utterance: str, verlauf: list) -> list:
@@ -188,21 +198,21 @@ def _fuer_den_kern(utterance: str, verlauf: list) -> list:
     Nachricht mehr ändert als eine Zahl. „Mach daraus eine Word-Datei“ schreibt die vorige Antwort dagegen genau so, wie sie dastand."""
     if dateien.umwandlung(utterance, verlauf):
         return verlauf
-    unklar = _unklare_korrektur(utterance, verlauf)
+    unklar = _unklare_korrektur(utterance, verlauf) or (_nennt_neues(utterance) and bool(antwortpruefung._SCHREIBEN.search(utterance)))  # „Schreib Herrn Beck ein Angebot über drei Tische“: Das Angebot davor geht es nichts an
     return [{**{k: v for k, v in m.items() if not (unklar and k == "rechenlog")}, "content": verify.ohne_ungeprueftes(str(m.get("content") or ""))} for m in verlauf]
 
 
 def _entwurf_statt_ablehnung(a: Answer, utterance: str) -> Answer:
     """Fand der Kern keine geprüfte Antwort, sieht die Person seinen letzten Text mit markierten Stellen (vyvy_core/entwurf.py); der Status bleibt „partial“."""
-    from . import entwurf
-
     kern = a.trace.get("kern") or {}
     gezeigt = entwurf.zeige(a.text, kern, utterance, a.trace.get("rechtsquellen")) if a.status == "partial" and not (a.trace.get("abgeschnitten") or a.trace.get("zu_lang")) else None
     if gezeigt is None and a.status == "answered" and (brief := entwurf.markiere_brief(a.text, kern, utterance, bool(a.trace.get("dateien")))):
         gezeigt, a.status = (brief, "gezeigt"), "partial"
-    (kern.get("zeiten") or {}).pop("entwurf", None)
+    offen = (kern.get("zeiten") or {}).pop("entwurf", None) or {}
+    a.trace["unbelegt"] = sorted({str(w) for von, bis, geld in offen.get("stellen") or [] if geld for w in Z.zahlen(offen["text"][von:bis])})
     if gezeigt is not None:
         a.text, a.trace["entwurf"] = gezeigt
+        a.status = "answered" if gezeigt[1] == "belegt" else a.status
     return a
 
 
@@ -233,6 +243,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     nur_system, modus, regel = waehle_weg(assistant, utterance, modus, nur_system)
     erinnerung = startkontext.zusammenfuehren(start, gedaechtnis.erinnere(who, utterance) if (gedaechtnis is not None and lernen) else None, utterance)  # the prepared session context (host, first start) and, with consent, the memory
     z, versucht = None, False
+    entwurf.UNBELEGT.set(frozenset(Decimal(w) for m in verlauf for w in m.get("unbelegt") or []))
     if modus == "zentral" and not nur_system:
         z = assistant.kern(who, utterance, catalog, web, erinnerung, True, nativ, abbruch, _fuer_den_kern(utterance, verlauf), melde, frist=frist)
         versucht = z is not None
@@ -261,7 +272,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     rechenlog = (a.trace.get("kern") or {}).get("rechenlog") if a.trace.get("tool") == "kern" else None  # the calculations of this answer: a correction of one figure repeats them (kern.rechenkorrektur)
     rein = _reine_korrektur(utterance, verlauf) and bool(_korrektur(utterance, verlauf)[0].rechenlog)  # das Programm hat die frühere Rechnung mit der neuen Zahl wiederholt
     rechenlog = _betraege_nach_dem_zug(utterance, verlauf, rechenlog, rein)
-    verlauf.extend([{"role": "user", "content": utterance}, {"role": "assistant", "content": a.text, **({"rechenlog": rechenlog} if rechenlog else {})}])  # the whole answer: "Mach daraus eine Word-Datei" writes it; the solver itself gives the model only the first 800 characters
+    verlauf.extend([{"role": "user", "content": utterance}, {"role": "assistant", "content": a.text, **({"unbelegt": u} if (u := a.trace.pop("unbelegt", None)) else {}), **({"rechenlog": rechenlog} if rechenlog else {})}])  # the whole answer: "Mach daraus eine Word-Datei" writes it; the solver itself gives the model only the first 800 characters
     a.trace["kern_versucht"] = versucht
     a.trace["modus"] = modus
     a.trace["weg_regel"] = regel
