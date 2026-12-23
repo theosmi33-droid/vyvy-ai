@@ -127,7 +127,7 @@ def _pruefe(text: str, lauf) -> tuple[list[tuple[int, int, bool]], str]:
         geld = bool(rein) and not jahr and not _KEIN_GELD.match(danach) and "%" not in stueck and ":" not in stueck
         if e := _MIT_EINHEIT.match(danach):
             bis += 0 if re.match(_BIS_UHR, danach, re.I) else e.end()
-        if (v := re.search(rf"(?<![\d,.–-])(?<![\d,.–-]\s){_WAEHRUNG}\s?$", text[:von], re.I)) and not any(a < von and v.start() < b for a, b, _ in aus):
+        if (v := re.search(rf"(?<!\d)(?<!\d\s){_WAEHRUNG}\s?$", text[:von], re.I)) and not any(a < von and v.start() < b for a, b, _ in aus):
             von = v.start()
         aus.append((von, bis, geld))
     return sorted(aus), ""

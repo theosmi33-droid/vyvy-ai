@@ -110,12 +110,27 @@ def vom_programm(ordner: Path, auftrag: str, frage: str, text: str, heute: str) 
     return "".join(f"\nVom Programm geprüft: {z}" for z in zeilen[:4])
 
 
+_FOLGT_DARAUS = re.compile(r"(?i)^\W*(?:(?:ok(?:ay)?|gut|super|danke|ja|dann|und|jetzt|bitte)\W+)*(?:schreib|formulier|verfass|entwirf|mach|setz)\w*\b")
+
+
 def termine_vom_programm(frage: str, vorige: str, texte: list[str], heute: str) -> str:
     """Termine und Fristen, die erst aus Frage und Dateien zusammen folgen (vyvy_core/termine.py): das Zahlungsziel aus der Bestellung mit dem Datum der Rechnung, „noch vor Silvester“ mit der Kündigungsfrist des
-    Vertrags. Alle Texte des Zuges zusammen, damit eine zweite Rechnung das Ergebnis verhindert statt es zu verdoppeln. Eine Folgefrage („dann schreib sie mir“) meint den Tag aus der Frage davor."""
-    unterlagen = "\n\n".join(texte)
-    zeilen = termine.zeilen(frage, unterlagen, heute) or (termine.zeilen(f"{vorige}\n{frage}", unterlagen, heute) if vorige else [])
+    Vertrags. Alle Texte des Zuges zusammen, damit eine zweite Rechnung das Ergebnis verhindert statt es zu verdoppeln. Ein Schreibauftrag, der nur auf die Frage davor verweist („dann schreib sie mir“), meint den Tag aus ihr;
+    nennt er selbst eine Zeit, eine Bedingung oder jemand anderen, gilt die Frage davor nicht."""
+    unterlagen = "\n\n".join(dict.fromkeys(texte))
+    zeilen = termine.zeilen(frage, unterlagen, heute)
+    if not zeilen and vorige and _FOLGT_DARAUS.search(frage) and not re.search(r"\d|(?i:\b(?:wenn|falls|doch|statt|nicht|erst|sondern)\b)", frage) and not termine._ZEITWORT.search(frage):
+        zeilen = termine.zeilen(vorige, unterlagen, heute)
     return "".join(f"\nVom Programm geprüft: {z}" for z in zeilen)
+
+
+def gelesene_datei(auftrag: str) -> str:
+    """Der Name der Datei, die dieser Auftrag liest; leer bei jedem anderen Auftrag."""
+    try:
+        doc = json.loads(auftrag)
+    except ValueError:
+        return ""
+    return str(doc.get("datei") or "") if isinstance(doc, dict) and str(doc.get("aktion", "")).endswith("_lesen") else ""
 
 
 def auftrag_mit_dateinamen(auftrag: str, namen: list[str]) -> str:

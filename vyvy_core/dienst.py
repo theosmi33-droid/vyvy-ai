@@ -449,7 +449,7 @@ class Dienst:
 
         vorhanden: list[str] = []  # die Dateien des Gesprächs, wenn der Zug beginnt
         gelesen = []  # wie viele Zeichen das Modell in diesem Zug aus Dateien bekam
-        texte: list[str] = []  # was gelesen wurde, ungekürzt: Termine folgen oft erst aus zwei Dateien zusammen
+        texte: dict[str, str] = {}  # was gelesen wurde, ungekürzt: Termine folgen oft erst aus zwei Dateien zusammen
         vorige: list[str] = []  # die letzte Frage der Person davor
         lesemenge = self.lesemenge
 
@@ -462,10 +462,11 @@ class Dienst:
             if self.dateihilfe == "lesen" and len(text) > anteil:  # mehrere Dateien teilen sich den Platz im Gespräch: gekürzt mit Hinweis statt „zu lang“
                 text = text[:anteil].removesuffix(BW.GEKUERZT) + BW.GEKUERZT
                 buerodatei.merke_hinweise(ordner, ["Ihre Dateien sind zusammen zu lang für eine Frage: Gelesen wurde jeweils der Anfang. Fragen Sie nach einer einzelnen Datei, wenn etwas fehlt."])
-            if "_lesen" in auftrag and voll not in texte:
-                texte.append(voll)
-                if len(texte) >= len(GD.vorab(frage, vorhanden)):  # erst wenn alle Dateien der Frage gelesen sind
-                    wissen += GD.termine_vom_programm(frage, vorige[0] if vorige else "", texte, heute().isoformat())
+            erwartet = {json.loads(x["auftrag"])["datei"] for _, x in GD.vorab(frage, vorhanden)}  # leer, wenn das Modell unter vielen Dateien selbst wählt: Dann fehlt vielleicht eine, und nichts wird gerechnet
+            if (datei := GD.gelesene_datei(auftrag)) and datei not in texte:
+                texte[datei] = voll
+                if not auswahl.strip() and erwartet and set(texte) == {GD.anzeigenamen(vorhanden).get(n, n) for n in erwartet}:  # genau die Dateien der Frage, einmal
+                    wissen += GD.termine_vom_programm(frage, vorige[0] if vorige else "", list(texte.values()), heute().isoformat())
             text += wissen  # nach dem Kürzen: Was das Programm gerechnet hat, geht nie verloren
             gelesen.append(len(text))
             return text

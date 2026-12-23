@@ -400,7 +400,7 @@ _RHYTHMUS = ((r"vierteljähr|vierteljaehr|quartalsrate", ("monat", 3)), (r"halbj
 _ANDERER_RHYTHMUS = re.compile(r"(?i)quartal|vierteljahr|halbjahr|jedes\s+jahr|pro\s+jahr|zweit|zweimonat|abstand|tägig|taegig|jede\w*\s+(?:woche|tag)|pro\s+woche|(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s?\b[^.?!]*\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s?\b")
 _N = r"(\d{1,2}|" + "|".join(sorted(_ZAHL_WORT, key=len, reverse=True)) + r")"
 _ANZAHL_RATEN = re.compile(rf"(?i)\b{_N}\s+(?:gleich\w*\s+|monatlich\w*\s+|jährlich\w*\s+|wöchentlich\w*\s+|vierteljährlich\w*\s+|halbjährlich\w*\s+){{0,2}}((?:monats|wochen|quartals|jahres|teil)?(?:raten|zahlungen|beträgen?)|termine\w*)\b")
-_BETRAG_R = r"(\d{1,3}(?:[.'’]\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(€|euro?\b|chf\b|franken\b)"
+_BETRAG_R = r"(?<!\d\s)(\d{1,3}(?:[.'’]\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(€|euro?\b|chf\b|franken\b)"
 _GESAMTBETRAG = re.compile(rf"(?i)(?<![\d.,'’]){_BETRAG_R}(?:(?!\bje\b|\bjeweils\b|\bpro\b|\bmonatlich\b)[^.;?!]){{0,60}}?\bin\s+{_N}\s+(?:\w+\s+){{0,2}}?\w*(?:raten|zahlungen|beträgen)\b")
 _BETRAG_JE_RATE = re.compile(rf"(?i)(?:\braten\s+(?:zu|von|à|mit)\s+(?:je\s+|jeweils\s+)?|\bjeweils\s+|\bje\s+|\brate\s+(?:beträgt|von|ist|zu)\s+|\bmonatlich\s+){_BETRAG_R}|(?<![\d.,'’]){_BETRAG_R}\s+(?:je|pro)\s+(?:rate|monat|woche)\b|(?<![\d.,'’]){_BETRAG_R}\s+monatlich\b")
 _KEIN_EINFACHER_PLAN = re.compile(rf"(?i)%|prozent|\b{_N}\s*(?:bis|oder|-|–)\s*{_N}\s+(?:\w+\s+)?\w*(?:raten|zahlungen|termine)|zuzüglich|zzgl|\bplus\b|umsatzsteuer|mwst|doppelt|halb\s+so|außer\b|ausser\b|entfällt|ausfällt|\bnichts?\b|\bpause|rückstand|frühestens|\b(?:zwei|drei|vier|2|3)\s?-?mal|halbe\s+jahr|(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)s?\b[^.?!]*\b(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)|anzahl|zins|\bletzte\w*|\bübrig\w*|\bverzug|\boffen\w*|\bbereits\b|\bschon\b|\b{_N}\s+(?:von|der)\s+(?:\w+\s+)?{_N}\b|\bder\s+{_N}\s+\w*raten\b|\btage\s+(?:nach|vor)\b|\bwochen\s+(?:nach|vor)\b|kündig|kuendig|\b(?:monatlich|wöchentlich|jährlich|halbjährlich|vierteljährlich)\s+{_N}\s+termine")
@@ -420,26 +420,41 @@ def _mitgeschickt(anfrage: str) -> tuple[str, str]:
 
 
 def _tage_mit_jahr(text: str, heute: str) -> str:
-    """„ab 12.1.“ und „ab Jänner, immer am 20.“ mit dem Jahr, das gemeint ist: der nächste solche Tag."""
+    """„ab 12.1.“ und „ab Jänner, immer am 20.“ mit dem Jahr, das gemeint ist: der nächste solche Tag. Leer, wenn einer nicht eindeutig ist („ab 15.11. zahlt sie“ im Dezember)."""
     h = dt.date.fromisoformat(heute)
     if (m := _AB_MONAT.search(text)) and not (_MONATSNAMEN[m[1].lower()] == h.month and not m[2]):
         monat = _MONATSNAMEN[m[1].lower()]
         text = f"{text[:m.start()]}ab {int(m[3]):02d}.{monat:02d}.{m[2] or h.year + (monat < h.month)} monatlich{text[m.end():]}"
-    for d, von, bis in reversed(T.tage_im_text(text, heute, kuenftig=True)):
+    if (tage := T.kommende_tage(text, heute)) is None:
+        return ""
+    for d, von, bis in reversed(tage):
         text = text[:von] + d.strftime("%d.%m.%Y") + (" " if bis < len(text) and text[bis].isalnum() else "") + text[bis:]
     return text
 
 
+_GELDANGABE = re.compile(r"(?i)(?:(?:€|\beuro?\b|\bchf\b|\bfranken\b|\bfr\.)\s*)?(?<![\d.,'’])\d{1,3}(?:[.'’ \u00a0\u202f]\d{3})+(?:[.,]\d{1,2})?(?!\d)(?:\s*(?:€|euro?\b|chf\b|franken\b))?|(?:€|\beuro?\b|\bchf\b|\bfranken\b|\bfr\.)\s*\d+(?:[.,]\d{1,2})?|(?<![\d.,'’])\d+(?:[.,]\d{1,2})?\s*(?:€|euro?\b|chf\b|franken\b)|(?<![\d.,'’])\d+,\d{2}(?!\d)")
+_SCHON_ETWAS_GEZAHLT = re.compile(r"(?i)%|prozent|zzgl|zuzüglich|\brest\w*|anzahl|bereits|\bschon\b|skonto|zins|gutschrift|umsatzsteuer|mwst|\bhalb(?!e[sn]?\s+jahr)|hälfte|\büberwiesen|\bge?zahlt\b|\bbezahlt\b|\bbeglichen|\bteil(?:betrag|zahlung)|spesen|gebühr|versand|porto|mahn")
+
+
 def _betrag_der_nachricht(person: str, nachricht: str) -> str:
     """„X Euro in N Raten“ aus der mitgeschickten Nachricht, wenn sie genau einen Betrag nennt, der eine Rechnung oder Forderung ist, und die Person gleiche Raten will. Sonst leer."""
-    betraege = list(re.finditer(rf"(?i)(?<![\d.,'’]){_BETRAG_R}", nachricht))
-    if len({m[0] for m in betraege}) != 1 or not re.search(r"(?i)\bgleich\w*", person) or re.search(rf"(?i)(?<![\d.,'’]){_BETRAG_R}", person):
+    if len(betraege := list(_GELDANGABE.finditer(nachricht))) != 1 or not re.search(r"(?i)\bgleich\w*", person) or _GELDANGABE.search(person) or _SCHON_ETWAS_GEZAHLT.search(nachricht):
         return ""
     m = betraege[0]
     davor, danach = nachricht[max(0, m.start() - 80):m.start()], nachricht[m.end():m.end() + 25]
-    if not re.search(r"(?i)rechnung|forderung|betrag|summe|kaufpreis|honorar", davor) or re.search(r"(?i)\b(?:je|pro|jeweils|höchstens|maximal|monatlich|rate\w*)\s*(?:von\s*)?$", davor) or re.search(r"(?i)^\s*(?:je|pro|im|monatlich|netto)\b", danach):
+    if not re.fullmatch(_BETRAG_R, m[0], re.I) or not re.search(r"(?i)rechnung|forderung|betrag|summe|kaufpreis|honorar", davor) or re.search(r"(?i)\b(?:je|pro|jeweils|höchstens|maximal|monatlich|rate\w*)\s*(?:von\s*)?$", davor) or re.search(r"(?i)^\s*(?:je|pro|im|monatlich|netto)\b", danach):
         return ""
-    return "" if re.search(r"(?i)%|prozent|zzgl|zuzüglich|\brest\w*|anzahl|bereits|\bschon\b|skonto|zins|gutschrift|umsatzsteuer|mwst", nachricht) else m[0]
+    return m[0]
+
+
+def _klarer_beginn(text: str, beginn: dt.date) -> bool:
+    """Gehört der genannte Tag wirklich zu den Raten oder Terminen? Er steht im selben Satz, ist der einzige Tag, und nichts sagt etwas anderes: kein zweiter Tag („jeweils zum 15.“), kein Monat ohne Tag, keine Ausnahme."""
+    satz = [x for x in T._saetze(text) if beginn.strftime("%d.%m.%Y") in x and (_ANZAHL_RATEN.search(x) or re.search(r"(?i)\brate", x))]
+    ohne = text.replace(beginn.strftime("%d.%m.%Y"), " ")
+    andere = {int(t) for t in re.findall(r"(?i)\b(?:zum|am|des|jeden)\s+(\d{1,2})\.(?!\s?\d)", ohne)}
+    letzter = beginn == beginn + relativedelta(day=31)
+    return bool(satz) and not T._DATUM.search(ohne) and andere <= {beginn.day} and not re.search(rf"(?i)\b(?:{'|'.join(_MONATSNAMEN)})\b|\bmitte\b|monatsmitte|\bfällt\b|\bferien|\w+ferien\b|\bausgenommen|\bnicht\s+am\b|\bausnahme", ohne) \
+        and (letzter or not re.search(r"(?i)monatsende|monatsletzt|ultimo|ende\s+(?:des|jedes)\s+monats", ohne))
 
 
 def ratenplan(anfrage: str, heute: str = "") -> list[str]:
@@ -449,6 +464,7 @@ def ratenplan(anfrage: str, heute: str = "") -> list[str]:
     auf_montag = bool(_WOCHENENDE.search(person))
     text = _MAL.sub(lambda m: f"{m[1] or m[2]} Termine", _WOCHENENDE.sub("", person))
     text = _daten_in_ziffern(_tage_mit_jahr(text, heute) if heute else text)
+    person_text = text
     if not RATEN_FRAGE.search(text) or _KEIN_EINFACHER_PLAN.search(text) or re.search(r"(?i)wochenende|feiertag|werktag", text):
         return []
     treffer = list(_ANZAHL_RATEN.finditer(text))
@@ -459,6 +475,8 @@ def ratenplan(anfrage: str, heute: str = "") -> list[str]:
     try:
         beginn = dt.date(int(erste[0][2]), int(erste[0][1]), int(erste[0][0]))
     except ValueError:
+        return []
+    if not _klarer_beginn(person_text, beginn):
         return []
     raten = not any(w.startswith("termin") for w in worte)
     rhythmen = {r for rx, r in _RHYTHMUS if re.search(rx, text, re.I)}
