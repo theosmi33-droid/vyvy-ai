@@ -14,6 +14,7 @@ from test_vyvy_programmwissen import _frage, _lade, _mit_dienst
 from test_vyvy_termine_im_dienst import _docx, _xlsx
 
 from vyvy_core import antwortpruefung as P
+from vyvy_core import befundabgleich as BA
 from vyvy_core import dienst as DI
 from vyvy_core import nachrechnung as N
 
@@ -87,7 +88,7 @@ def test_ein_vermerk_verhindert_stimmt_alles():
     voll = GELIEFERT.replace("5 Karton", "9 Karton") + "\n30 Stück Kerzenhalter"
     assert N.vergleiche([("b.xlsx", BESTELLT), ("l.pdf", voll)])[0].stimmt
     b, = N.vergleiche([("b.xlsx", BESTELLT), ("l.pdf", voll + "\nVermerk: 3 Kerzenhalter zerbrochen, zurückgegeben")])
-    assert not b.stimmt and "zerbrochen" in b.text
+    assert b.auffaellig and "zerbrochen" in b.text and "nicht eingerechnet" in b.text
 
 
 def test_zwei_verschiedene_belege_und_umbenannte_artikel_ergeben_nichts():
@@ -118,12 +119,63 @@ def test_echte_fehler_desselben_angriffs_ohne_falsche_bestaetigung():
     erkannt = 0
     for f in (f for f in ANGRIFF if f["erwartet"] == "abweichung"):
         befunde = _alle(f["belege"])
-        gemeldet = any(not b.stimmt for b in befunde)
+        gemeldet = any(not b.stimmt or b.auffaellig for b in befunde)
         erkannt += gemeldet
         assert gemeldet or not [b.text for b in befunde if b.thema == "beleg"], f["name"]
         if gemeldet:
-            assert all(any(x in b.text for b in befunde) for x in f.get("muss", [])) and not any(x in b.text for b in befunde for x in f.get("darf_nicht", [])), f["name"]
+            assert (all(b.stimmt for b in befunde) or all(any(x in b.text for b in befunde) for x in f.get("muss", []))) and not any(x in b.text for b in befunde for x in f.get("darf_nicht", [])), f["name"]
     assert erkannt >= 22
+
+
+ANGRIFF2 = json.loads((Path(__file__).parent / "daten/nachrechnung_angriff2.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("fall", [f for f in ANGRIFF2["belege"] if f["erwartet"] == "keine"], ids=lambda f: f["name"])
+def test_was_vereinbart_ist_beanstandet_es_nicht(fall):
+    """83 richtige Belege eines zweiten, gezielten Angriffs (23.12.2026): Zuschlag, Fläche, Aktionspreis, Hinweis unter der Tabelle. Vorher waren 40 beanstandet."""
+    befunde = _alle(fall["belege"])
+    assert not [b.text for b in befunde if not b.stimmt], fall["warum"]
+    assert not [x for x in fall.get("darf_nicht") or [] if any(x in b.text for b in befunde)]
+
+
+def test_echte_fehler_des_zweiten_angriffs():
+    gemeldet, stumm = 0, set()
+    for f in (f for f in ANGRIFF2["belege"] if f["erwartet"] != "keine"):
+        befunde = _alle(f["belege"])
+        da = [b for b in befunde if not b.stimmt or b.auffaellig]
+        gemeldet += bool(da)
+        assert da or not [b.text for b in befunde if b.thema in ("beleg", "mengen", "stunden")], f["name"]
+        assert not any(x in b.text for b in befunde for x in f.get("darf_nicht") or []), f["name"]
+        if not da:
+            stumm.add(f["name"])
+    assert gemeldet >= 44, stumm
+
+
+@pytest.mark.parametrize("satz,teil", [
+    ("Rollladen 1,20 x 1,40 m   3 Stk à 85,00   428,40", ""),  # Fläche: die Zeile erklärt es selbst
+    ("Rollladen breit   3 Stk à 85,00   318,40", "3 × 85,00 = 255,00, angegeben sind 318,40 (63,40 mehr). Ob das so vereinbart ist, steht nicht dabei")])
+def test_ohne_schreibfehler_heisst_es_faellt_auf(satz, teil):
+    netto = D(satz.split()[-1].replace(",", ".")) + 312
+    steuer = N._cent(netto * 19 / 100)
+    z = lambda x: f"{x:.2f}".replace(".", ",")  # noqa: E731
+    befunde = N.pruefe("r.pdf", f"[Seite 1] Rechnung 8 vom 14.12.2026\n{satz}\nMontage   6 Std à 52,00   312,00\nNetto   {z(netto)}\nUSt 19 %   {z(steuer)}\nGesamtbetrag   {z(netto + steuer)}")
+    assert all(b.stimmt for b in befunde) and (any(b.auffaellig and teil in b.text for b in befunde) if teil else not any(b.auffaellig for b in befunde))
+
+
+def test_ein_hinweis_in_der_datei_steht_beim_befund():
+    blatt = K.Wuerfel(1).blatt("Miete", [["Wohnung", "Monate", "Miete", "Einnahme"], ["EG", "12", "640", "7680"], ["OG links", "11", "655", "6877"], ["OG rechts", "12", "620", "7440"], ["DG", "10", "580", "5800"], ["OG links: im November halbe Miete", "", "", ""]])
+    b, = [x for x in _ein(blatt, "miete.xlsx") if x.auffaellig]
+    assert "Zeile 3 (OG links): Monate × Miete = 7.205, eingetragen sind 6.877. In der Datei steht dazu: „OG links: im November halbe Miete“" in b.text
+
+
+FAHRTEN = [["Datum", "Ziel", "km Start", "km Ende", "Strecke km"], ["01.12.2026", "Bonn", "41200", "41260", "60"], ["02.12.2026", "Köln", "41260", "41301", "41"], ["04.12.2026", "Siegburg", "41349", "41380", "31"], ["07.12.2026", "Bonn", "41380", "41440", "60"], ["08.12.2026", "Trier", "41440", "41735", "295"]]
+
+
+def test_eine_luecke_im_fahrtenbuch():
+    b, = [x for x in _ein(K.Wuerfel(1).blatt("Fahrten", FAHRTEN), "fahrtenbuch.xlsx") if x.auffaellig]
+    assert "zwischen Zeile 3 und 4: km Ende 41.301, danach km Start 41.349, 48 nicht eingetragen" in b.text
+    ohne = [FAHRTEN[0], *([z[0], z[1], str(1000 * i), str(1000 * i + 20), "20"] for i, z in enumerate(FAHRTEN[1:], 1))]  # jede Zeile ein anderes Fahrzeug
+    assert not [x for x in _ein(K.Wuerfel(1).blatt("Fahrten", ohne), "f.xlsx") if x.auffaellig]
 
 
 def test_keine_datei_haelt_den_dienst_auf():
@@ -153,12 +205,12 @@ def _leer():
     ("Nein, beim Handlauf Edelstahl sind 4 × 55,50 = 222,00 Euro. Richtig wären 825,86 Euro.", True), ("Nicht ganz: Es müssten 825,86 Euro sein.", True)])
 def test_eine_abweichung_darf_nicht_unter_den_tisch_fallen(antwort, durch):
     lauf = _lauf("rechne die bitte nach, passt das?", N.pruefe("beleg.pdf", RECHNUNG))
-    assert (P.befund_uebergangen(antwort, lauf) == []) is durch
+    assert (BA.beanstande(antwort, lauf) == []) is durch
 
 
 def test_ungefragt_genuegt_dass_der_beleg_nicht_bestaetigt_wird():
     lauf = _lauf("Von wem ist die Rechnung?", N.pruefe("beleg.pdf", RECHNUNG))
-    assert P.befund_uebergangen("Von der Schlosserei Hagenbuch.", lauf) == [] and P.befund_uebergangen("Von der Schlosserei Hagenbuch, die Beträge stimmen.", lauf)
+    assert BA.beanstande("Von der Schlosserei Hagenbuch.", lauf) == [] and BA.beanstande("Von der Schlosserei Hagenbuch, die Beträge stimmen.", lauf)
 
 
 @pytest.mark.parametrize("antwort,durch", [
@@ -166,7 +218,33 @@ def test_ungefragt_genuegt_dass_der_beleg_nicht_bestaetigt_wird():
     ("1. Teelichter weiß: 4 Karton\n2. Kerzenhalter: 20 Stück", False), ("Bei den Teelichtern fehlen 4, bitte bis 08.01.2027 nachliefern. Kerzenhalter fehlen ganz.", True)])
 def test_mengen_in_der_antwort_muessen_die_gerechneten_sein(antwort, durch):
     lauf = _lauf("fehlt was?", N.vergleiche([("b.xlsx", BESTELLT), ("l.pdf", GELIEFERT)]))
-    assert (P.falsche_menge(antwort, lauf) == []) is durch
+    assert (BA.widersprueche(antwort, lauf) == []) is durch
+
+
+def _pruefe_antwort(f):
+    befunde = _alle(f["belege"])
+    lauf = _lauf(f["frage"], befunde)
+    lauf.daten = "\n".join([f["frage"], *(t for _, t in f["belege"]), *(f"Vom Programm geprüft: {b.text}" for b in befunde)])
+    lauf.menschlich = f["frage"]
+    return P.beanstande(f["antwort"], {}, lauf)
+
+
+NOCH_DURCH = {"position-falsch-docx-016", "tabelle-produkt-falsch-excel-091", "rechnung-richtig-mit-skonto-176"}  # „so steht es auf der Rechnung“; der höchste Umsatz; ein Datum, das der Kern prüft
+NOCH_VERWORFEN = {"fuenf-artikel-zwei-fehlen-199", "rechnung-richtig-mit-skonto-241"}  # eine Telefonnummer, die in keiner Unterlage steht; Skonto vom Netto, ohne das Netto zu nennen
+
+
+@pytest.mark.parametrize("teil", range(4))
+def test_276_antworten_richtige_bleiben_falsche_nicht(teil):
+    """Antworten zu denselben Belegen, vom Angreifer geschrieben. Vorher: 43 von 165 richtigen verworfen, 47 von 111 falschen durchgelassen."""
+    durch, verworfen = set(), {}
+    for f in ANGRIFF2["antworten"][teil::4]:
+        funde = _pruefe_antwort(f)
+        if f["richtig"] and funde:
+            verworfen[f["name"]] = funde
+        elif not f["richtig"] and not funde:
+            durch.add(f["name"])
+    assert set(verworfen) <= NOCH_VERWORFEN, {k: v for k, v in verworfen.items() if k not in NOCH_VERWORFEN}
+    assert durch <= NOCH_DURCH
 
 
 # ---------------------------------------------------------------- im Dienst

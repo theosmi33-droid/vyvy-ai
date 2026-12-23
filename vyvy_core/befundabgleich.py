@@ -1,0 +1,263 @@
+"""Hält die Antwort des Modells an das, was das Programm in diesem Zug an Belegen, Tabellen und Mengen nachgerechnet hat (vyvy_core/nachrechnung.py).
+
+Verglichen werden Aussagen, keine Formulierungen. Eine Aussage besteht aus dem, was sie nennt (ein Artikel, eine Zeile, der ganze Beleg), ihren Zahlen und ihrer Richtung (zu viel, zu wenig, in Ordnung). Beanstandet wird:
+
+  1. auf eine Prüffrage fehlt die Abweichung, oder der Beleg wird trotz einer Abweichung bestätigt
+  2. eine Zahl steht beim falschen Artikel, bestellt und geliefert sind vertauscht, oder die Richtung ist falsch („zu billig“ statt zu teuer)
+  3. etwas gilt als falsch, was das Programm nachgerechnet und richtig gefunden hat
+
+Wer nur nach den Schrauben fragt, muss nicht hören, dass Dübel fehlen. Eine richtige Antwort zurückzuweisen kostet den Nutzer eine Minute, eine falsche durchzulassen kostet ihn Geld; im Zweifel bleibt die Antwort stehen, wenn sie die
+Abweichung wenigstens nennt."""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+from decimal import Decimal
+
+from . import nachrechnung as N
+from . import tools as T
+
+D = Decimal
+_ZAHL = r"\d{1,3}(?:[.']\d{3})+(?:[.,]\d{1,2})?|\d+(?:[.,]\d{1,2})?"
+_VIEL = re.compile(r"(?i)\bzu\s?(?:viel|hoch|teuer)\b|\bmehr\b|\bhöher\b|\bteurer\b|\büberhöht|\büberzählig")
+_WENIG = re.compile(r"(?i)\bfehl(?:t|en|te|ten|end\w*|menge\w*)\b|\bzu\s?(?:wenig|niedrig|gering|billig)\b|\bweniger\b|\bniedriger\b|\bgünstiger\b|\bbilliger\b")
+_NEGATIV = re.compile(rf"(?i)\bnicht\b|\bnein\b|\bfalsch\w*|\bfehler\w*|\brechenfehler\w*|\bunvollständig|\bstatt\b|\bdifferenz|\babweich\w*|\bunterschied\w*|\bunstimmig\w*|\bmüsste\w*|\bzahlendreher|\bbis\s+auf\b|\baußer\b|\bkeine?n?\s+(?:\d+|\w+)\s+(?:geliefert|gekommen)|{_VIEL.pattern[4:]}|{_WENIG.pattern[4:]}")
+_GANZES = r"(?:rechnung\w*|angebot\w*|beleg\w*|lieferung\w*|lieferschein\w*|bestellung\w*|aufstellung\w*|tabelle\w*|liste\w*|alles|abrechnung\w*|kalkulation|zahlen|beträge|mengen|werte|bestände|berechnung\w*|sie|das|es)"
+_TEIL = r"(?:netto\w*|brutto\w*|summe\w*|zwischensumme|gesamt\w*|end(?:betrag|summe)|steuer\w*|umsatzsteuer|mehrwertsteuer|mwst|betrag|total)"
+_GUT = r"(?:stimm(?:t|en)|pass(?:t|en)|korrekt|richtig|in\s+ordnung|fehlerfrei|vollständig|komplett|sauber|stimmig|schlüssig|einwandfrei|unauffällig|übereinstimm\w*|überein|aufgeht|geht\s+auf)"
+_BESTAETIGT = re.compile(rf"(?i)\b(?P<ganz>{_GANZES})\b[^.;:]{{0,60}}?\b{_GUT}\b|\b{_GUT}\s+(?:\w+\s+){{0,2}}(?P<ganz2>{_GANZES})\b|\bnichts\s+(?:zu\s+beanstanden|auffällig\w*|falsch\w*)|\bkeine?n?\s+(?:\w+\s+)?(?:abweichung\w*|fehler\w*|rechenfehler\w*|unstimmigkeit\w*|differenz\w*|unterschied\w*|auffälligkeit\w*)\b|\bfehlt\s+nichts\b|\balles\s+(?:da|geliefert|gekommen|stimmig)\b")
+_TEIL_BESTAETIGT = re.compile(rf"(?i)\b(?P<teil>{_TEIL})\b[^.;:]{{0,40}}?\b{_GUT}\b")
+_EINGESCHRAENKT = re.compile(r"(?i)\bnicht\b(?!\s+(?:falsch|zu\s+beanstanden))|\bfalsch\w*|\bstatt\b|\bwäre\w*|\bwürde\w*|\bwenn\b|\bfalls\b|\bsofern\b|\bsobald\b|\brichtig\s+(?:sind|ist|wäre)|\bbis\s+auf\b|\baußer\b|\babgesehen\b|\bansonsten\b|\bsonst\b|\bübrigen?\b|\brest(?:lich\w*)?\b|\banderen?\b|\bob\b|\bbitte\b|\berst\b|\?|\bdatum\b|\badresse\b|\banschrift\b|\bname\w*\b|\biban\b")
+_JA = re.compile(r"(?i)\W*(?:ja|passt|stimmt|korrekt|richtig|genau|jawohl|alles\s+\w+)\b(?!\s*,?\s*(?:aber|nicht|bis|außer))")
+_FALSCH_GERECHNET = re.compile(rf"(?i)\brechenfehler|\bverrechnet\b|\bfalsch\s+(?:addiert|gerechnet|berechnet|zusammengerechnet|zusammengezählt|multipliziert|summiert|ausgerechnet)|\b(?:multiplikation|addition|rechnung|{_TEIL})\b[^.;]{{0,40}}\b(?:stimmt|stimmen|passt|passen)\s+(?:\w+\s+)?nicht\b|\b(?:stimmt|passt)\s+(?:etwas|die\s+(?:multiplikation|addition|rechnung|summe|steuer))\s+nicht|"
+                               rf"\b(?:rechnung|{_TEIL})\b[^.;]{{0,40}}\b(?:zu\s+(?:hoch|niedrig)|falsch)\b|\b(?:rechnung|{_TEIL})\b[^.;]{{0,25}}\bmüsste\w*\b|\bmüsste\w*\b[^.;]{{0,40}}(?:€|\beuro\b|\bchf\b|\bfranken\b)")
+_VERNEINT = re.compile(r"(?i)\bkeine?n?\b|\bnichts\b|\bnicht\s+(?:falsch|zu\s+(?:hoch|niedrig|viel|wenig))|\bob\b|\bfalls\b|\bwenn\b|\?")
+_BEMAENGELT = re.compile(rf"(?i){_VIEL.pattern[4:]}|{_WENIG.pattern[4:]}|\bnicht\s*[:.,;]|\bnicht\s+(?:geliefert|gekommen|da|dabei|vollständig|richtig|mitgeliefert)|\b(?:stimmt|stimmen|passt|passen)\s+(?:\w+\s+)?nicht|\bfalsch\b|\bbis\s+auf\b|\baußer\b|\bmüsste\w*")
+_FALSCHE_ZEILE = re.compile(r"(?i)\bnicht\s*[:.,;]|\b(?:stimmt|stimmen|passt|passen)\s+(?:\w+\s+)?nicht|\bfalsch\b|\bmüsste\w*")
+_KENNUNG = re.compile(r"(?i)(?:lieferschein|rechnung|bestellung|auftrag|angebot|beleg|\bnr|nummer|\bvom|\bam|\bbis|\bbis\s+zum|\bzum|\btel\w*|unter|kw|zeile|position|pos)\.?\s*(?:nr\.?|nummer)?\s*:?\s*$")
+_MENGE = re.compile(rf"(?<![\w.,/§'-])({_ZAHL})(?![\d%]|[.,']\d|\s*(?:%|€|(?:euro?|chf|franken|uhr|prozent|tage?n?|wochen?|monate?n?|jahre?n?|artikel\w*|position\w*|sorten?|dinge|sachen|chargen?|lieferungen|teile?n?|mal|belege|rechnungen|punkte|fehler|abweichungen|unterschiede)\b|\.\s?(?:\d|[A-ZÄÖÜ][a-zä]+\b)))", re.I)
+_WOCHENTAG = {"mo": "montag", "di": "dienstag", "mi": "mittwoch", "do": "donnerstag", "fr": "freitag", "sa": "samstag", "so": "sonntag"}
+_TATEN = {"bestellt": r"bestellt\w*", "geliefert": r"geliefert\w*|gekommen|angekommen|erhalten|bekommen", "berechnet": r"berechnet\w*|abgerechnet|in\s+rechnung|auf\s+der\s+rechnung", "angeboten": r"angeboten\w*|im\s+angebot", "beauftragt": r"beauftragt\w*|im\s+auftrag", "aufgeschrieben": r"aufgeschrieben|auf\s+dem\s+zettel|eingetragen|notiert"}
+
+
+_KEIN_SATZANFANG = r"(?:Januar|Jänner|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember|Stock|Etage|Obergeschoss|Quartal|Halbjahr|Rate|Mahnung|Woche)\b"
+
+
+@dataclass(frozen=True)
+class _Satz:
+    text: str
+    worte: frozenset[str]
+    zahlen: frozenset[Decimal]
+
+
+def _saetze(text: str) -> list[_Satz]:
+    from . import entwurf
+    from .antwortpruefung import _saetze as teile
+
+    ohne_marken = re.sub(r"(?m)^\s*(?:[-–•*]|\d{1,2}[.)])\s+", "", text.replace("**", ""))
+    ohne_marken = re.sub(r"\b(Gr|Stk|Std|Art|Pos|Nr|Fa|St)\.\s", r"\1 ", ohne_marken)
+    aus = []
+    for s in (x for t in teile(ohne_marken) for x in re.split(rf"(?<=\d\.)\s+(?=(?!{_KEIN_SATZANFANG})[A-ZÄÖÜ][a-zäöüß]+\s)", t)):  # „… 50, 12 und 200. Es fehlen …“
+        s = re.sub(rf"\b(?:eine?|einen)\b(?=\s+{N._EINHEITEN}(?![a-zäöüß]))", "1", entwurf._in_ziffern(s, ab=2))  # „fehlt eine Stunde“, aber nicht „eine Gutschrift“
+        aus.append(_Satz(s, _worte(s), frozenset(T.numbers_in_text(s) | T.numbers_in_text(s.replace("'", "").replace("’", "")))))
+    return aus
+
+
+_KLEIN = {"zwei": 2, "drei": 3, "vier": 4, "fünf": 5, "sechs": 6, "sieben": 7, "acht": 8, "neun": 9, "zehn": 10, "elf": 11, "zwölf": 12}
+
+
+def _worte(text: str) -> frozenset[str]:
+    w = N.worte(text)
+    return w | {k for k, tag in _WOCHENTAG.items() if tag in w}
+
+
+def _gleich(a: str, b: str) -> bool:
+    """„dübel“ und „dübeln“, „schaum“ und „montageschaum“, „kerzenhalter“ und „halter“."""
+    return a == b or len(min(a, b, key=len)) >= 5 and not a[0].isdigit() and (a.startswith(b) or b.startswith(a) or a.endswith(b) or b.endswith(a))
+
+
+def _treffer(satz: frozenset[str], punkte: list[N.Punkt]) -> tuple[list[N.Punkt], list[N.Punkt]]:
+    """Welche Artikel oder Zeilen der Satz sicher nennt, und welche vielleicht. „Teelichter rot“ meint nicht „Teelichter weiß“; „Teelichter“ allein kann beide meinen."""
+    namen = {p.name: {w for w in _worte(p.name) if len(w) > 1 or w.isdigit()} for p in punkte if p.name}
+    sicher, vielleicht = [], []
+    for p in punkte:
+        if not (eigene := namen.get(p.name)):
+            continue
+        da = {w for w in eigene if any(_gleich(w, x) for x in satz)}
+        if not da or not any(not w[0].isdigit() for w in da) and da != eigene:
+            continue
+        fremd = set().union(*(w for n, w in namen.items() if n != p.name))
+        nur_hier = {w for w in da if not w[0].isdigit() and not any(_gleich(w, x) for x in fremd)}
+        besser = any(n != p.name and len({w for w in andere if any(_gleich(w, x) for x in satz)}) > len(da) for n, andere in namen.items() if andere & eigene)
+        (sicher if nur_hier or da == eigene and not besser else vielleicht if not besser else []).append(p)
+    return sicher, vielleicht
+
+
+def _frage(lauf) -> str:
+    """Die Worte der Person ohne den mitgeschickten Text und ohne das, was das Programm dazuschrieb."""
+    return re.sub(r"(?m)^\(.*(?:geprüft|gerichtet).*\)$", "", lauf.anfrage.split("\n\n„")[0])
+
+
+def _unterschied(p: N.Punkt) -> Decimal | None:
+    return None if p.soll is None or p.ist is None else p.ist - p.soll
+
+
+def _werte(p: N.Punkt) -> set[Decimal]:
+    return {*p.zahlen, *(x for x in (p.soll, p.ist) if x is not None), *({abs(_unterschied(p))} if _unterschied(p) is not None else set())}
+
+
+def uebergangen(text: str, lauf) -> list[str]:
+    """Die Abweichung fehlt auf eine Prüffrage, oder die Antwort bestätigt den Beleg trotzdem."""
+    from .antwortpruefung import ist_schreiben
+
+    alle = N.AKTUELL.get()
+    offen = [b for b in alle if (not b.stimmt or b.auffaellig) and b.punkte]
+    if not offen and not any(b.offen for b in alle):
+        return []
+    saetze, frage, funde = _saetze(text), _frage(lauf), []
+    ganze_worte, zahlen = frozenset().union(*(s.worte for s in saetze)), frozenset().union(*(s.zahlen for s in saetze))
+    prueft = N.fragt_nach_pruefung(frage) and not ist_schreiben(text, lauf.anfrage)
+    negativ = any(_NEGATIV.search(s.text) and not (_BESTAETIGT.search(s.text) and not _EINGESCHRAENKT.search(s.text)) for s in saetze)
+    teile = [t for s in saetze for t in re.split(r"[,;](?!\d)|\s(?:und|aber|jedoch)\s", s.text)]
+    bestaetigt = any(_BESTAETIGT.search(t) and not _EINGESCHRAENKT.search(t) for t in teile)
+    ja = bool(saetze) and prueft and _JA.match(saetze[0].text) is not None and not negativ
+    if (bestaetigt or ja) and not negativ:
+        funde += [f"Nicht alles ließ sich zuordnen: {b.text} Sage das dazu" for b in alle if b.offen and not _treffer(ganze_worte, [N.Punkt(n, ()) for n in b.offen])[0] and not _treffer(ganze_worte, [N.Punkt(n, ()) for n in b.offen])[1]]
+    gemeint = _worte(frage)
+    for b in offen:
+        punkte = [*b.punkte, *b.gleich]
+        sicher, vielleicht = _treffer(ganze_worte, punkte)
+        fehlt = [p for p in b.punkte if p not in sicher and p not in vielleicht and not (_unterschied(p) is not None and {p.soll, abs(_unterschied(p))} & zahlen) and p.zahlen[0] not in zahlen]
+        gefragt = _treffer(gemeint, punkte)[0]
+        nur_andere = bool(gefragt) and not any(p in b.punkte for p in gefragt)  # „Sind die Schrauben da?“, es fehlen aber Dübel
+        teil_falsch = any(m["teil"].lower()[:5] in b.punkte[0].taten[1].lower() for t in teile if (m := _TEIL_BESTAETIGT.search(t)) and not _EINGESCHRAENKT.search(t) and b.punkte[0].taten[1])
+        if b.auffaellig:
+            if (bestaetigt or ja) and not negativ and not nur_andere and not any({p.soll, abs(_unterschied(p) or 0)} & zahlen for p in b.punkte if p.soll is not None):
+                funde.append(f"Dem Programm ist etwas aufgefallen, das in der Antwort fehlt: {b.text} Erwähne es")
+        elif (bestaetigt and not (negativ and not fehlt) or ja) and not nur_andere and (b.thema != "bestand" or re.search(r"(?i)nachbestell|auffüll|bestell", frage)) or teil_falsch:
+            funde.append(f"Das Programm hat nachgerechnet und eine Abweichung gefunden, der Beleg ist also nicht in Ordnung: {b.text} Nenne sie und bestätige den Beleg nicht")
+        elif prueft and fehlt and b.thema != "bestand" and not nur_andere and not (len(b.punkte) == 1 and negativ and not sicher):
+            ueber_summe = b.thema == "preise" and any(x.thema == "gesamt" and _zahlen_im(x.text) & zahlen for x in alle)  # „Wie viel teurer ist es geworden?“ beantwortet der Unterschied der Gesamtbeträge
+            if not ueber_summe:
+                funde.append(f"Das Programm hat nachgerechnet und eine Abweichung gefunden, die in der Antwort fehlt: {b.text} Nenne sie und bestätige den Beleg nicht")
+    return list(dict.fromkeys(funde))[:2]
+
+
+def _zahlen_im(text: str) -> set[Decimal]:
+    return {x for m in re.finditer(_ZAHL, text) if (x := N._zahl(m[0])) is not None}
+
+
+def _verben(satz: str, p: N.Punkt) -> list[tuple[int, str, object]]:
+    """Zahlen und Verben des Satzes der Reihe nach, um zu sehen, welche Zahl zu „bestellt“ und welche zu „geliefert“ gehört."""
+    aus = [(m.start(), "N", N._zahl(m[1])) for m in re.finditer(rf"(?<![\w.,])({_ZAHL})(?![\d])", satz) if N._zahl(m[1]) in (p.soll, p.ist)]
+    for k, tat in enumerate(p.taten):
+        if tat in _TATEN:
+            aus += [(m.start(), "V", k) for m in re.finditer(rf"(?i)\b(?:{_TATEN[tat]})", satz)]
+    return sorted(aus, key=lambda x: x[0])
+
+
+def widersprueche(text: str, lauf) -> list[str]:
+    """Zahlen beim falschen Artikel, vertauschte Mengen, die falsche Richtung."""
+    funde, saetze = [], _saetze(text)
+    frage = _frage(lauf)
+    frei = T.numbers_in_text(frage) | {x for m in re.finditer(r"\b(?:zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)\b", frage) if (x := D(_KLEIN[m[0].lower()]))}
+    daten = T.numbers_in_text(lauf.daten) if lauf.daten else set()
+    for b in N.AKTUELL.get():
+        punkte = [*b.punkte, *b.gleich]
+        fehler = lambda was, b=b: funde.append(f"{was} Das passt nicht zu dem, was das Programm gerechnet hat: {b.text}")  # noqa: E731
+        if b.thema == "stunden":
+            for s in saetze:
+                for m in re.finditer(rf"(?i)(?<![\w.,])({_ZAHL})\s*(?:stunden?|std\.?|h)\b(\s+(?:zu\s?viel|zu\s?wenig|mehr|weniger))?", s.text):
+                    x = N._zahl(m[1])
+                    if not b.punkte and m[2] and "zu" in m[2].lower() and not _VERNEINT.search(s.text):
+                        fehler(f"„{m[0].strip()}“:")
+                    if x in frei or not b.punkte and m[2]:
+                        continue
+                    if m[2] and x not in b.punkte[0].zahlen[:1] or not m[2] and x not in daten and x not in {w for p in punkte for w in _werte(p)}:
+                        fehler(f"„{m[0].strip()}“:")
+        for s in saetze:
+            sicher, vielleicht = _treffer(s.worte, punkte)
+            falsche = [p for p in sicher if p in b.punkte]
+            eigene = falsche or [p for p in vielleicht if p in b.punkte]
+            gemeint = eigene[0] if len(eigene) == 1 else b.punkte[0] if len(b.punkte) == 1 and not sicher and not vielleicht and b.thema in ("stunden", "beleg", "tabelle") and len([x for x in N.AKTUELL.get() if x.punkte]) == 1 else None
+            if b.punkte and gemeint is not None and _unterschied(gemeint):
+                p, d = gemeint, _unterschied(gemeint)
+                # „richtig wären 220,00“ nennt die gedruckte Zahl statt der gerechneten
+                richtig = {p.soll, *p.zahlen[:1], abs(d)} | {w for m in re.finditer(rf"({_ZAHL}) statt|gerundet ({_ZAHL})", b.text) if (w := N._zahl(m[1] or m[2])) is not None}
+                if b.thema in ("beleg", "tabelle", "stunden") and (m := re.search(rf"(?i)\b(?:müsste\w*|richtig\s+(?:wären?|sind|ist)|korrekt\s+(?:wären?|sind|ist)|sollte\w*)\b[^\d.;]{{0,45}}(?<![A-Za-z\d.,])({_ZAHL})", s.text)) and (x := N._zahl(m[1])) is not None and x not in richtig and x not in frei and not b.auffaellig and not re.match(r"\s*(?:position|zeile|artikel)", s.text[m.end():], re.I):
+                    fehler(f"„{m[0].strip()}“:")
+                    continue
+                umgekehrt = bool(re.search(r"(?i)\b(?:mehr|weniger|höher|niedriger)\b,?\s+als\b[^.;]{0,40}\b(?:" + (_TATEN.get(p.taten[1]) or r"berechnet|angegeben|eingetragen|gedruckt|dasteht|steht") + r")\b", s.text))  # „die Rechnung ergibt 2 Euro mehr, als Sie berechnet haben“
+                teil = re.sub(r"(?i)\bals\s+(?:\w+\s+){0,3}(?:bestellt|geliefert|berechnet|angeboten|aufgeschrieben)\b|\bals\s+(?:im|in|auf)\s+\w+(?:\s+\w+)?", "", s.text)
+                teile = [t for t in re.split(r"[;:](?!\d)|,(?!\d)(?=\s*(?:dafür|dagegen|aber|bei)\b)", teil)]
+                for t in teile:
+                    if _VERNEINT.search(t):
+                        continue
+                    viel, wenig = bool(_VIEL.search(t)), bool(_WENIG.search(t))
+                    if b.thema in ("beleg", "tabelle") and not re.search(r"(?i)\bzu\s?(?:viel|wenig|hoch|niedrig|teuer|billig|gering)|\bfehl", t) and re.search(r"(?i)\bstatt\b|\brichtig|\bwäre|\bmüsste|\bdamit\b|\bkorrigiert", s.text):  # „richtig sind 435 statt 453 km, also 9,00 Euro weniger“ vergleicht mit dem, was dasteht
+                        continue
+                    if viel == wenig:
+                        continue
+                    da = [bool(p.taten[k] in _TATEN and re.search(rf"(?i)\b(?:{_TATEN[p.taten[k]]})", t)) for k in (0, 1)]
+                    fehlt = bool(re.search(r"(?i)\bfehl", t))
+                    gegen = umgekehrt or da[0] and not da[1] or fehlt and p.taten[0] == "geliefert" or fehlt and p.taten[1] == "berechnet" and p.taten[0] in ("geliefert", "aufgeschrieben")  # „10 zu wenig geliefert“ sagt dasselbe wie „10 zu viel berechnet“
+                    if (d > 0) == (wenig if not gegen else viel) and len(_treffer(_worte(t), punkte)[0]) <= 1:
+                        fehler(f"„{t.strip()[:90]}“ hat die falsche Richtung.")
+                        break
+                folge = _verben(s.text, p)
+                arten = "".join(a for _, a, _ in folge)
+                if arten in ("NVNV", "VNVN") and {folge[0][2], folge[1][2], folge[2][2], folge[3][2]} >= {p.soll, p.ist, 0, 1} - ({0} & {p.soll}):
+                    paar = [(folge[0], folge[1]), (folge[2], folge[3])]
+                    if any((n[2] if n[1] == "N" else v[2]) != (p.soll, p.ist)[v[2] if v[1] == "V" else n[2]] for n, v in paar):
+                        fehler(f"„{s.text.strip()[:90]}“ vertauscht die beiden Zahlen.")
+            # Zahlen beim falschen Artikel
+            if b.thema in ("mengen", "bestand", "preise") and (sicher or vielleicht):
+                namen = {p.name for p in [*sicher, *vielleicht]}
+                erlaubt = {x for bb in N.AKTUELL.get() for p in [*bb.punkte, *bb.gleich] if p.name in namen for x in _werte(p)} | {x for p in [*sicher, *vielleicht] for x in _werte(p)} | {x for p in punkte for x in T.numbers_in_text(p.name)} | frei
+                for m in _MENGE.finditer(s.text):
+                    x = N._zahl(m[1])
+                    if x is None or _KENNUNG.search(s.text[: m.start()]) or b.thema == "preise":
+                        continue
+                    if x not in erlaubt:
+                        fehler(f"Die Menge {m[1]}:")
+                        break
+                    if len(sicher) == 1 and not vielleicht and sicher[0] in b.punkte and b.thema == "mengen" and x != abs(_unterschied(sicher[0]) or 0) and re.search(r"(?i)\bfehl\w*\s+(?:(?:noch|uns|also|hier|immer)\s+)*$", s.text[: m.start()]):
+                        fehler(f"Es fehlen nicht {m[1]}.")
+                        break
+                    if b.thema == "bestand" and not any(x in T.numbers_in_text(p.name) for p in sicher) and len(sicher) >= 1 and re.search(r"(?i)nachbestell|bestell|auffüll|einkauf", frage) and not re.search(r"(?i)bestand|vorhanden|lager|mindest|minimum|\bsoll|maximum|\bvon\b|\bauf\b|\bstatt\b|\bnoch\b|\bnur\b|\bda\b|\bsind\b", s.text):
+                        am_artikel = [p for p in sicher if p in b.punkte]
+                        if am_artikel and not any(x in {(p.soll - p.ist) if p.soll is not None else None, *p.zahlen[:2]} for p in am_artikel):
+                            fehler(f"Nachzubestellen sind nicht {m[1]}.")
+                            break
+                if b.thema == "preise" and falsche and (m := re.search(rf"({_ZAHL})\s*(?:€|euro|chf|franken)[^.;]{{0,25}}\b(?:mehr|teurer|weniger|billiger|günstiger)\b", s.text, re.I)) and N._zahl(m[1]) not in {*_werte(falsche[0]), *_zahlen_im(b.text)}:
+                    fehler(f"„{m[0]}“:")
+            # etwas Richtiges gilt als falsch
+            if b.thema in ("mengen", "bestand") and _WENIG.search(s.text) and not _VERNEINT.search(s.text):
+                for t in re.split(r",(?!\d)|;|\s(?:und|sowie|aber|dafür)\s", s.text) if b.thema == "mengen" else [s.text]:
+                    da = _treffer(_worte(t), punkte)[0]
+                    x = next((N._zahl(m[1]) for m in _MENGE.finditer(t)), None)
+                    if da and x is not None and all(p in b.gleich for p in da) and not re.search(rf"(?i)\b{_GUT}\b|\bda\b|gekommen|geliefert|\bmehr\b", t.replace(" da fehl", " ")) and (b.thema == "mengen" or x != abs(_unterschied(da[0]) or 0)):
+                        fehler(f"Von {da[0].name} fehlt nichts." if b.thema == "mengen" else f"{da[0].name} liegt nicht unter dem Mindestbestand.")
+                        break
+            if sicher and not falsche and all(p in b.gleich for p in sicher) and (_BEMAENGELT if b.thema in ("mengen", "preise") else _FALSCHE_ZEILE).search(s.text) and not _VERNEINT.search(s.text) and not vielleicht and b.thema != "bestand" and not any(_treffer(s.worte, list(x.punkte))[0] for x in N.AKTUELL.get() if x is not b):
+                fehler(f"Bei {sicher[0].name} ist nichts zu beanstanden.")
+    return list(dict.fromkeys(funde))[:2]
+
+
+def zu_unrecht_beanstandet(text: str, lauf) -> list[str]:
+    """Alles Nachgerechnete stimmt, die Antwort findet trotzdem einen Rechenfehler."""
+    alle = N.AKTUELL.get()
+    belege = [b for b in alle if b.thema in ("beleg", "tabelle") and " stimmt" in b.text]
+    if not belege or any(not b.stimmt or b.auffaellig or b.offen for b in alle):
+        return []
+    for s in _saetze(text):
+        if (m := _FALSCH_GERECHNET.search(s.text)) and not _VERNEINT.search(s.text):
+            return [f"„{m[0].strip()[:90]}“: Das Programm hat nachgerechnet und keinen Rechenfehler gefunden: {belege[-1].text}"]
+    return []
+
+
+def beanstande(text: str, lauf) -> list[str]:
+    if not N.AKTUELL.get():
+        return []
+    return uebergangen(text, lauf) + widersprueche(text, lauf) + zu_unrecht_beanstandet(text, lauf)

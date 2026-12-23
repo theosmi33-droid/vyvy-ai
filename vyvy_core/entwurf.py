@@ -381,33 +381,57 @@ def _aus_fremder_zeile(text: str, lauf) -> str:
     return ""
 
 
-def _im_satz_gerechnet(text: str, stelle: int, lauf, q: _Quellen) -> set[Decimal]:
-    """Was aus den belegten Zahlen desselben Satzes folgt: „66.450 Euro Umsatz minus 41.530 Euro Kosten ergeben 24.920 Euro“, „60,00 Euro netto (71,40 Euro brutto)“. Die Zahlen, aus denen es folgt, stehen dann daneben."""
-    satz, ende = "", 0
-    for s in P._saetze(text):
-        ende = text.index(s, ende) + len(s)
-        if ende > stelle:
-            satz = s
-            break
-    da = {w for w in Z.zahlen(satz) if w in q.zahlen or _cent(w) in q.geld}
-    if not 1 <= len(da) <= 8:
-        return set()
+_UNGEFAEHR = re.compile(r"(?i)\b(?:rund|etwa|ca\.?|circa|ungefähr|knapp|gut|fast)\s*(?:€|eur|chf)?\s*$")
+
+
+def _im_text_gerechnet(text: str, lauf, q: _Quellen) -> set[Decimal]:
+    """Was die Antwort vor den Augen der Person ausrechnet: „14 Stunden zu 50,00 Euro sind 700,00 Euro, dazu 40,00 Euro Anfahrt, zusammen 740,00 Euro netto“. Jede Zahl muss aus zwei belegten Zahlen desselben oder des vorigen
+    Satzes, der Frage oder der genannten Zeile folgen; was so belegt ist, belegt die nächste. „rund 22 Euro“ darf gerundet sein."""
     saetze = {w / 100 for x in A.PROZENTSATZ.findall(f"{lauf.anfrage}\n{lauf.daten}") if 0 < (w := Decimal(x.replace(",", "."))) < 100}
-    eins = {_cent(f(a, b)) for a in da for b in da if a != b for f in (lambda x, y: x + y, lambda x, y: abs(x - y), lambda x, y: x * y)}
-    return eins | {_cent(x * f) for x in eins | da for p in saetze for f in (p, 1 + p, 1 - p)}
+    frage = {w for w in Z.zahlen(lauf.anfrage.split("\n\n„")[0]) if w}
+    befund = {w for b in nachrechnung.AKTUELL.get() for p in [*b.punkte, *b.gleich] for w in (*p.zahlen, p.soll, p.ist) if w}
+    allerwelt = nachrechnung.worte("Euro Franken netto brutto insgesamt gesamt Summe Betrag Steuer Umsatzsteuer Mehrwertsteuer Rechnung Angebot Zeile Datum Stück Stunden Menge Preis Einzelpreis")
+    zeilen = [(nachrechnung._kernworte(z) - allerwelt, {w for w in Z.zahlen(z) if w}) for z in lauf.daten.split("\n") if re.search(r"\d", z) and len(z) < 160 and "Vom Programm geprüft" not in z]
+    folgt, davor = set(), set()
+    for satz in P._saetze(text.replace("**", "")):
+        kern = nachrechnung._kernworte(satz)
+        da = {w for w in Z.zahlen(satz) if w and (w in q.zahlen or _cent(w) in q.geld or w in befund)}
+        eigene = [w for m in Z.ZAHL.finditer(satz) if (w := Z.parse(m.group(0))) is not None]
+        nah = set(da)
+        for _ in range(3):
+            basis = nah | davor | (frage if len(frage) <= 6 else set())
+            genannte = [ws for ks, ws in zeilen if ks & kern and len(ws) <= 5] if len(basis) <= 6 and basis else []  # die Zeile des genannten Artikels, aber nur zusammen mit einer Zahl, die schon dasteht
+            basis |= genannte[0] if len(genannte) == 1 else set()
+            if not 1 <= len(basis) <= 16:
+                break
+            eins = {_cent(f(a, b)) for a in basis for b in basis if a != b for f in (lambda x, y: x + y, lambda x, y: abs(x - y), lambda x, y: x * y)}
+            alle = eins | {_cent(x * f) for x in basis | {_cent(abs(a - b)) for a in basis for b in basis if a != b} for p in saetze for f in (p, 1 + p, 1 - p)}
+            neu = {w for w in eigene if _cent(w) in alle} - nah
+            for m in Z.ZAHL.finditer(satz):
+                if (w := Z.parse(m.group(0))) is not None and w not in nah and _UNGEFAEHR.search(satz[: m.start()]) and any(abs(x - w) < 1 for x in alle | basis | q.geld):
+                    neu.add(w)
+            if not neu:
+                break
+            nah |= neu
+            folgt |= neu
+        davor = nah if len(nah) <= 8 else set()
+    return folgt
 
 
 def ungepruefter_betrag(text: str, lauf) -> list[str]:
     """Ein Schreiben nennt einen Geldbetrag, den weder die Person noch ihre Unterlagen noch eine Rechnung hergeben. Der Kern übersah das, wenn die Frage keine Zahl enthielt („Schreib Frau Lohr eine Zahlungserinnerung“ →
     „bitte überweisen Sie 1.384,20 Euro“, als geprüft gezeigt; Durchsicht 23.12.2026)."""
     brief = ist_schreiben(text, lauf.anfrage)
-    if not brief and not nachrechnung.AKTUELL.get():
+    if nachrechnung.AKTUELL.get():
+        brief = brief and ist_brief(text, lauf.anfrage)  # „schau mal, ob die Umsätze passen“ ist eine Frage, auch ohne Fragezeichen
+    elif not brief:
         return []
     stellen, sperre = _pruefe(text, lauf)
     if not brief:  # eine Auskunft über Belege, die das Programm nachgerechnet hat: Dort genügt es nicht, dass eine Zahl zufällig aus zwei anderen folgt („6 Stück à 48,00 sind 388,00“)
         q, quelle = _Quellen(lauf), V.ohne_ungeprueftes(f"{lauf.kontext}\n{lauf.anfrage}\n{lauf.daten}")
         als_zahl = {w for m in re.finditer(r"(?<![\w/.,'-])(?!0\d)\d[\d.,']*\d|(?<![\w/.,'-])\d(?!\d)", quelle) if not re.match(r"[\w/-]", quelle[m.end():m.end() + 1]) and (w := nachrechnung._zahl(m[0].rstrip(".,"))) is not None}  # „39750“ in einer Spalte, nicht die 388 aus „2026/0388“
-        offen = list(dict.fromkeys(text[a:b] for a, b, geld in stellen if geld and not set(Z.zahlen(text[a:b])) <= als_zahl | _im_satz_gerechnet(text, a, lauf, q)))
+        als_zahl |= _im_text_gerechnet(text, lauf, q) | {w for x in nachrechnung.AKTUELL.get() for p in [*x.punkte, *x.gleich] for w in (*p.zahlen, p.soll, p.ist) if w is not None}
+        offen = list(dict.fromkeys(text[a:b] for a, b, geld in stellen if geld and not set(Z.zahlen(text[a:b])) <= als_zahl))
         return [f"Angaben ohne Quelle: {', '.join(offen[:4])}. Nenne nur Beträge aus der Anfrage, den Unterlagen, der Nachrechnung des Programms oder einer eigenen Rechnung mit dem Werkzeug"] if offen else []
     if fremd := _aus_fremder_zeile(text, lauf):
         return [f"Der Betrag {fremd} steht in der Datei bei jemand anderem: nenne nur Beträge aus der Zeile, um die es geht, oder schreibe [Betrag]"]

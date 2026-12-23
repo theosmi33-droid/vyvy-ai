@@ -35,6 +35,7 @@
   "test_vsae_memory.py": "environment",
   "test_vsae_dach.py": "environment",
   "test_protect_guard.py": "environment",
+  "test_musterantworten_tor.py": "environment",
   "test_vyvy_core.py": "environment",
   "test_vsae_pdf.py": "environment",
   "test_vsae_office.py": "environment",

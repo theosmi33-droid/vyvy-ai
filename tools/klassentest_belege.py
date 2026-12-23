@@ -7,7 +7,8 @@ Alles hier ist gewürfelt (fester Startwert): Betriebe, Artikel, Beträge, Aufba
     python tools/klassentest_belege.py --zeige 5           dazu die ersten Fehlschläge mit Beleg und Befund
     python tools/klassentest_belege.py --start 7           andere Würfel
 
-Ein Fehlerfall gilt als erkannt, wenn ein Befund die Abweichung meldet und jede erwartete Angabe nennt (die richtige Zahl, die betroffene Zeile). Ein Gegenfall gilt als bestanden, wenn kein Befund eine Abweichung meldet."""
+Ein Fehlerfall gilt als erkannt, wenn die Befunde ihn melden, als „passt nicht“ oder als „fällt auf“, und jede erwartete Angabe nennen (die richtige Zahl, die betroffene Zeile). Wie oft es nur „fällt auf“ heißt, steht dabei.
+Ein Gegenfall gilt als bestanden, wenn weder eine Abweichung noch eine Auffälligkeit gemeldet wird."""
 
 from __future__ import annotations
 
@@ -352,10 +353,16 @@ def pruefe(fall: Fall) -> tuple[bool, list[str]]:
     from vyvy_core import nachrechnung as N
 
     befunde = [b for name, text in fall.belege for b in N.pruefe(name, text)] + (N.vergleiche(fall.belege) if len(fall.belege) > 1 else [])
-    texte = [b.text for b in befunde if not b.stimmt]
+    texte = [b.text for b in befunde if not b.stimmt or b.auffaellig]
     if not fall.erwartet:
         return not texte, texte
     return bool(texte) and all(any(x in t for t in texte) for x in fall.erwartet), texte
+
+
+def nur_auffaellig(fall: Fall) -> bool:
+    from vyvy_core import nachrechnung as N
+
+    return all(b.stimmt for b in [b for name, text in fall.belege for b in N.pruefe(name, text)] + (N.vergleiche(fall.belege) if len(fall.belege) > 1 else []))
 
 
 def messe(start: int, je: int = 25, gegen: int = 300) -> tuple[Counter, Counter, list[tuple[Fall, list[str]]]]:
@@ -365,6 +372,7 @@ def messe(start: int, je: int = 25, gegen: int = 300) -> tuple[Counter, Counter,
         gesamt[k] += 1
         ok, texte = pruefe(f)
         gut[k] += ok
+        gut["nur auffällig"] += bool(ok and f.erwartet and nur_auffaellig(f))
         if not ok:
             schlecht.append((f, texte))
     return gesamt, gut, schlecht
@@ -380,8 +388,8 @@ def main(argv: list[str] | None = None) -> int:
     for k in gesamt:
         print(f"{gut[k]:>4} von {gesamt[k]:<4} {k}")
     f = sum(v for k, v in gesamt.items() if k != "GEGENFALL")
-    g = sum(v for k, v in gut.items() if k != "GEGENFALL")
-    print(f"Fehler erkannt: {g} von {f} ({100 * g / f:.1f} %); falsche Befunde: {gesamt['GEGENFALL'] - gut['GEGENFALL']} in {gesamt['GEGENFALL']} Gegenfällen")
+    g = sum(gut[k] for k in gesamt if k != "GEGENFALL")
+    print(f"Fehler erkannt: {g} von {f} ({100 * g / f:.1f} %), davon {gut['nur auffällig']} nur als auffällig; falsche Befunde: {gesamt['GEGENFALL'] - gut['GEGENFALL']} in {gesamt['GEGENFALL']} Gegenfällen")
     for fall, texte in [x for x in schlecht if a.klasse in x[0].klasse][: a.zeige]:
         print(f"\n--- {fall.klasse}, erwartet {fall.erwartet}\n" + "\n".join(f"[{n}]\n{t}" for n, t in fall.belege) + "\n=> " + ("\n   ".join(texte) or "kein Befund"))
     return 0 if g >= 0.95 * f and gesamt["GEGENFALL"] == gut["GEGENFALL"] else 1
