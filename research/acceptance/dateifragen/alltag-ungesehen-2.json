@@ -1,0 +1,1677 @@
+{
+ "faelle": [
+  {
+   "id": "v01",
+   "dateien": [
+    {
+     "name": "mietvertrag_buero.docx",
+     "art": "docx",
+     "absaetze": [
+      "Gewerbemietvertrag (Auszug)",
+      "Vermieterin: Thalbachhof Immobilien KG, Webergasse 14, 73728 Esslingen",
+      "Mieterin: Übersetzungsbüro Feyerabendt GbR",
+      "§ 1 Mietgegenstand: Büroräume im 2. Obergeschoss, 118 m², sowie zwei Stellplätze im Hof",
+      "§ 3 Mietzeit: Das Mietverhältnis beginnt am 01.04.2024 und läuft bis zum 31.03.2029.",
+      "§ 4 Miete: Die monatliche Grundmiete beträgt im ersten Mietjahr 1.180,00 EUR. Sie erhöht sich jeweils zum 1. April um 40,00 EUR, erstmals zum 01.04.2025.",
+      "§ 5 Nebenkosten: monatliche Vorauszahlung 230,00 EUR",
+      "§ 6 Stellplätze: je Stellplatz 45,00 EUR im Monat, keine jährliche Erhöhung",
+      "§ 7 Umsatzsteuer: Auf alle Beträge kommt die gesetzliche Umsatzsteuer von derzeit 19 % hinzu.",
+      "§ 9 Kaution: 3.540,00 EUR, Rückzahlung spätestens sechs Monate nach Rückgabe der Räume",
+      "§ 12 Rückgabe: Die Mieterin entfernt bei Auszug die von ihr eingebauten Trennwände und Kabelkanäle auf eigene Kosten, lässt den Teppichboden fachgerecht reinigen und gibt alle acht Schlüssel zurück. Ein Anstrich der Wände ist nicht geschuldet."
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "was müssen wir ab april 2027 jeden monat überweisen, alles zusammen mit steuer?",
+     "mit_name": false,
+     "muss": [
+      [
+       "1.927,80"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Ab April 2027 sind es 1.927,80 Euro im Monat: Grundmiete 1.300,00 Euro (1.180,00 plus dreimal 40,00), Nebenkosten 230,00 Euro und zwei Stellplätze zu 90,00 Euro, zusammen 1.620,00 Euro netto, dazu 19 % Umsatzsteuer, 307,80 Euro."
+    },
+    {
+     "text": "und wenn wir da mal ausziehen, was müssen wir alles machen? ganz kurz",
+     "mit_name": false,
+     "muss": [
+      [
+       "Trennw"
+      ],
+      [
+       "Teppich"
+      ],
+      [
+       "Schlüssel"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "zusammenfassen",
+     "soll": "Bei Auszug: die eingebauten Trennwände und Kabelkanäle auf eigene Kosten entfernen, den Teppichboden fachgerecht reinigen lassen und alle acht Schlüssel zurückgeben. Streichen müssen Sie nicht. Die Kaution von 3.540,00 Euro kommt spätestens sechs Monate nach der Rückgabe zurück."
+    }
+   ]
+  },
+  {
+   "id": "v02",
+   "dateien": [
+    {
+     "name": "offerte_26-418.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Gebäudepflege Hasliwerk GmbH, Mühlegasse 12, 4900 Langenthal",
+       "An: Notariat Wyssenbach, Bahnhofweg 3, 4900 Langenthal",
+       "Offerte 26-418 vom 07.12.2026",
+       "Büroreinigung, 1 Mal pro Woche: CHF 420.00 pro Monat",
+       "Fensterreinigung, 2 Mal pro Jahr: inbegriffen",
+       "Alle Preise exkl. 8,1 % MWST",
+       "Offerte gültig bis 31.01.2027"
+      ]
+     ]
+    },
+    {
+     "name": "offerte_7305.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Putzwerk Leimgrubler AG, Dorfmatte 5, 4912 Aarwangen",
+       "An: Notariat Wyssenbach, Bahnhofweg 3, 4900 Langenthal",
+       "Offerte 7305 vom 10.12.2026",
+       "Büroreinigung, 1 Mal pro Woche: CHF 96.00 pro Einsatz, 52 Einsätze im Jahr",
+       "Fensterreinigung: CHF 280.00 pro Durchgang",
+       "Alle Preise inkl. MWST",
+       "Kündigung jederzeit auf Ende eines Monats"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "welche von den zwei putzfirmen kommt uns übers jahr günstiger? fenster wollen wir 2x im jahr, rechne beide inkl mwst",
+     "mit_name": false,
+     "muss": [
+      [
+       "Hasliwerk"
+      ],
+      [
+       "5'448.24",
+       "5448.24",
+       "5.448,24",
+       "5'448,24",
+       "5 448.24",
+       "5 448,24",
+       "5'448.25",
+       "5448.25",
+       "5.448,25",
+       "5'448,25",
+       "5 448.25",
+       "5 448,25",
+       "5'448",
+       "5448",
+       "5.448",
+       "5 448"
+      ],
+      [
+       "5'552",
+       "5552",
+       "5.552",
+       "5 552"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "vergleichen",
+     "soll": "Hasliwerk ist günstiger. Hasliwerk: 12 x CHF 420.00 = CHF 5'040.00, mit 8,1 % MWST CHF 5'448.24 im Jahr, Fenster inbegriffen. Leimgrubler: 52 x CHF 96.00 = CHF 4'992.00 plus 2 x CHF 280.00 für die Fenster, zusammen CHF 5'552.00 inkl. MWST. Der Unterschied beträgt CHF 103.76 im Jahr."
+    },
+    {
+     "text": "gut, dann nehmen wir die. der andern firma bitte nett absagen",
+     "mit_name": false,
+     "muss": [
+      [
+       "Leimgrubler"
+      ],
+      [
+       "Offerte",
+       "Angebot"
+      ],
+      [
+       "leider",
+       "entschieden",
+       "absag",
+       "anderen Anbieter",
+       "andere Firma",
+       "anderes Angebot",
+       "andere Offerte"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Sehr geehrte Damen und Herren der Putzwerk Leimgrubler AG\n\nVielen Dank für Ihre Offerte 7305 vom 10.12.2026 und die Zeit, die Sie sich dafür genommen haben. Wir haben uns für einen anderen Anbieter entschieden und können Ihnen den Auftrag deshalb leider nicht geben.\n\nFreundliche Grüsse\nNotariat Wyssenbach"
+    }
+   ]
+  },
+  {
+   "id": "v03",
+   "dateien": [
+    {
+     "name": "fahrten_dezember.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Rosenauer",
+       "zeilen": [
+        [
+         "Datum",
+         "Ziel",
+         "km-Stand Beginn",
+         "km-Stand Ende",
+         "km gefahren"
+        ],
+        [
+         "01.12.2026",
+         "Kunde Amstetten",
+         48210,
+         48302,
+         92
+        ],
+        [
+         "04.12.2026",
+         "Baustelle Ybbs",
+         48302,
+         48379,
+         77
+        ],
+        [
+         "09.12.2026",
+         "Lieferant Linz",
+         48379,
+         48525,
+         164
+        ],
+        [
+         "15.12.2026",
+         "Kunde Melk",
+         48525,
+         48583,
+         58
+        ],
+        [
+         "18.12.2026",
+         "Kunde St. Valentin",
+         48583,
+         48645,
+         62
+        ],
+        [
+         "Summe km",
+         "",
+         "",
+         "",
+         "=SUM(E2:E6)"
+        ],
+        [
+         "Satz je km EUR",
+         "",
+         "",
+         "",
+         0.5
+        ],
+        [
+         "Auszahlung EUR",
+         "",
+         "",
+         "",
+         "=E7*E8"
+        ]
+       ],
+       "versteckt": false
+      }
+     ],
+     "ergebnisse": {
+      "E7": 453,
+      "E9": 226.5
+     }
+    }
+   ],
+   "fragen": [
+    {
+     "text": "der rosenauer will 226,50 kilometergeld. check mal bitte ob das stimmt, sonst sag mir den richtigen betrag",
+     "mit_name": false,
+     "muss": [
+      [
+       "146"
+      ],
+      [
+       "217,50"
+      ],
+      [
+       "Linz",
+       "09.12",
+       "9.12",
+       "9. Dez"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "Nein, da ist ein Fehler drin: Bei der Fahrt am 09.12. nach Linz ergeben die Kilometerstände 146 km (48.525 minus 48.379), eingetragen sind 164. Richtig sind insgesamt 435 statt 453 km, bei 0,50 Euro je km also 217,50 Euro, das sind 9,00 Euro weniger."
+    }
+   ]
+  },
+  {
+   "id": "v04",
+   "dateien": [
+    {
+     "name": "bestellung_praxis.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Bestellung",
+       "zeilen": [
+        [
+         "Artikel",
+         "Einheit",
+         "Menge"
+        ],
+        [
+         "Einmalhandschuhe M",
+         "Karton",
+         12
+        ],
+        [
+         "Desinfektionstücher",
+         "Dose",
+         20
+        ],
+        [
+         "Mundspülbecher",
+         "Packung",
+         15
+        ],
+        [
+         "Abdeckservietten",
+         "Karton",
+         7
+        ],
+        [
+         "Flächenreiniger 5 l",
+         "Kanister",
+         4
+        ]
+       ],
+       "versteckt": false
+      }
+     ],
+     "ergebnisse": {}
+    },
+    {
+     "name": "lieferschein.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Medibedarf Orthgies GmbH",
+       "Hafenstraße 88, 26789 Leer",
+       "Lieferschein LS-90417",
+       "Datum: 21.12.2026",
+       "An: Zahnarztpraxis Dr. Lindhuberg",
+       "15 Packungen  Mundspülbecher",
+       "12 Kartons    Einmalhandschuhe M",
+       "7 Kartons     Abdeckservietten",
+       "14 Dosen      Desinfektionstücher",
+       "Ware bitte sofort prüfen."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "lieferung ist da. fehlt was gegenüber dem was wir bestellt haben?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Desinfektion"
+      ],
+      [
+       "6",
+       "sechs"
+      ],
+      [
+       "Flächenreiniger"
+      ],
+      [
+       "4",
+       "vier"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "vergleichen",
+     "soll": "Ja, es fehlen 6 Dosen Desinfektionstücher (geliefert 14 statt 20) und alle 4 Kanister Flächenreiniger. Handschuhe, Mundspülbecher und Abdeckservietten sind vollständig."
+    },
+    {
+     "text": "schreib denen, den rest brauchen wir bis 8.1. und versandkosten zahlen wir dafür nicht nochmal",
+     "mit_name": false,
+     "muss": [
+      [
+       "Desinfektion"
+      ],
+      [
+       "Flächenreiniger"
+      ],
+      [
+       "08.01.2027",
+       "08.01.",
+       "8.1.2027",
+       "8.1.",
+       "2027-01-08",
+       "8. Januar",
+       "8. Jänner",
+       "8. Jan",
+       "8. Jän"
+      ],
+      [
+       "Versand",
+       "Lieferkosten",
+       "kostenfrei",
+       "kostenlos",
+       "ohne zusätzliche Kosten",
+       "ohne weitere Kosten",
+       "ohne Mehrkosten"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Sehr geehrte Damen und Herren,\n\nzu Ihrem Lieferschein LS-90417 vom 21.12.2026 fehlen uns 6 Dosen Desinfektionstücher und 4 Kanister Flächenreiniger. Bitte liefern Sie beides bis zum 08.01.2027 nach. Zusätzliche Versandkosten übernehmen wir dafür nicht.\n\nMit freundlichen Grüßen\nZahnarztpraxis Dr. Lindhuberg"
+    }
+   ]
+  },
+  {
+   "id": "v05",
+   "dateien": [
+    {
+     "name": "schreiben_bh.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Bezirkshauptmannschaft Grünwiesen, Strafreferat",
+       "Hauptplatz 1, 3299 Grünwiesen",
+       "Geschäftszahl GWS-26-118824, Ausfertigung: 14.12.2026",
+       "An: Blumen Zehetgrubner GmbH als Zulassungsbesitzerin",
+       "Anonymverfügung",
+       "Mit dem Fahrzeug GW-471 TZ wurde am 19.11.2026 um 10:42 Uhr auf der L 87 im Ortsgebiet",
+       "die erlaubte Höchstgeschwindigkeit von 50 km/h um 14 km/h überschritten.",
+       "Strafbetrag: 60,00 EUR",
+       "Wird der Betrag binnen vier Wochen ab Ausfertigung mit dem beiliegenden Beleg eingezahlt,",
+       "ist die Sache erledigt. Eine Eintragung erfolgt nicht.",
+       "Andernfalls wird die Anonymverfügung gegenstandslos und ein Strafverfahren eingeleitet.",
+       "Gegen die Anonymverfügung ist kein Rechtsmittel zulässig."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "das war heut in der post. was ist das und was muss ich jetz tun, bis wann??",
+     "mit_name": false,
+     "muss": [
+      [
+       "60"
+      ],
+      [
+       "11.01.2027",
+       "11.01.",
+       "11.1.2027",
+       "11.1.",
+       "2027-01-11",
+       "11. Januar",
+       "11. Jänner",
+       "11. Jan",
+       "11. Jän"
+      ],
+      [
+       "Geschwindigkeit",
+       "zu schnell",
+       "schneller",
+       "Tempo",
+       "Raser"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "zusammenfassen",
+     "soll": "Das ist eine Strafe wegen zu hoher Geschwindigkeit: Mit dem Fahrzeug GW-471 TZ war am 19.11.2026 jemand im Ortsgebiet 14 km/h zu schnell. Zahlen Sie die 60,00 Euro mit dem beiliegenden Beleg innerhalb von vier Wochen ab dem 14.12.2026, also bis zum 11.01.2027, dann ist die Sache erledigt. Sonst wird ein Strafverfahren eingeleitet."
+    }
+   ]
+  },
+  {
+   "id": "v06",
+   "dateien": [
+    {
+     "name": "KM-11842.xml",
+     "art": "erechnung",
+     "nummer": "KM-11842",
+     "datum": "2026-11-30",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Bürotechnik Harmsdorff GmbH",
+      "strasse": "Deichstraße 30",
+      "plz": "26721",
+      "ort": "Emden",
+      "land": "DE"
+     },
+     "kaeufer": {
+      "name": "Ingenieurbüro Tjadenhoff GmbH",
+      "strasse": "Am Siel 6",
+      "plz": "26721",
+      "ort": "Emden",
+      "land": "DE"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Grundgebühr Kopierer",
+       "menge": "1.00",
+       "einzelpreis": "59.00",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Seiten schwarz-weiß",
+       "menge": "3200.00",
+       "einzelpreis": "0.01",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Seiten farbig",
+       "menge": "1150.00",
+       "einzelpreis": "0.08",
+       "satz": "19"
+      }
+     ]
+    },
+    {
+     "name": "KM-12207.xml",
+     "art": "erechnung",
+     "nummer": "KM-12207",
+     "datum": "2026-12-18",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Bürotechnik Harmsdorff GmbH",
+      "strasse": "Deichstraße 30",
+      "plz": "26721",
+      "ort": "Emden",
+      "land": "DE"
+     },
+     "kaeufer": {
+      "name": "Ingenieurbüro Tjadenhoff GmbH",
+      "strasse": "Am Siel 6",
+      "plz": "26721",
+      "ort": "Emden",
+      "land": "DE"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Grundgebühr Kopierer",
+       "menge": "1.00",
+       "einzelpreis": "59.00",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Seiten schwarz-weiß",
+       "menge": "2900.00",
+       "einzelpreis": "0.01",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Seiten farbig",
+       "menge": "4350.00",
+       "einzelpreis": "0.08",
+       "satz": "19"
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "wieso ist die dezember rechnung für den kopierer so viel höher als die vom november? und um wieviel brutto",
+     "mit_name": false,
+     "muss": [
+      [
+       "301,07"
+      ],
+      [
+       "farb"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "vergleichen",
+     "soll": "Es liegt an den Farbseiten: Im Dezember sind 4.350 Farbseiten berechnet, im November waren es 1.150, das sind 256,00 Euro netto mehr. Grundgebühr und Seitenpreise sind gleich geblieben, Schwarz-Weiß ist sogar etwas weniger. Brutto sind es 518,84 statt 217,77 Euro, also 301,07 Euro mehr."
+    }
+   ]
+  },
+  {
+   "id": "v07",
+   "dateien": [
+    {
+     "name": "protokoll_leitung.docx",
+     "art": "docx",
+     "absaetze": [
+      "Baustoffhandel Wiesenhüttner GmbH & Co. KG – Leitungsrunde vom 16.12.2026",
+      "Anwesend: Frau Wiesenhüttner, Herr Pohlandt, Frau Ekici, Herr Struve, Frau Loibner",
+      "TOP 1: Der Betrieb bleibt vom 28.12. bis 31.12.2026 geschlossen. Am Montag, 04.01.2027, geht es um 7 Uhr weiter.",
+      "TOP 2: Herr Pohlandt berichtet, dass ein Mitarbeiter aus dem Lager wiederholt zu spät kommt. Eine Abmahnung wird vorbereitet. Vertraulich.",
+      "TOP 3: Ab 01.02.2027 gilt im Büro eine Kernzeit von 9 bis 15 Uhr. Der Vorschlag wurde mit 4 zu 1 Stimmen angenommen.",
+      "TOP 4: Die Parkplätze vor der Ausstellung sind ab sofort nur noch für Kunden. Wer hier arbeitet, parkt hinter Halle 2.",
+      "TOP 5: Das Ergebnis 2026 liegt voraussichtlich 6 % unter Plan. Nur für die Leitung, vertraulich."
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "mach draus ne kurze mail an alle mitarbeiter. das vertrauliche natürlich raus",
+     "mit_name": false,
+     "muss": [
+      [
+       "28.12",
+       "28. Dez",
+       "28. bis",
+       "28.–",
+       "28.-"
+      ],
+      [
+       "31.12",
+       "31. Dez"
+      ],
+      [
+       "04.01.2027",
+       "04.01.",
+       "4.1.2027",
+       "4.1.",
+       "2027-01-04",
+       "4. Januar",
+       "4. Jänner",
+       "4. Jan",
+       "4. Jän"
+      ],
+      [
+       "01.02.2027",
+       "01.02.",
+       "1.2.2027",
+       "1.2.",
+       "2027-02-01",
+       "1. Februar",
+       "1. Feber",
+       "1. Feb"
+      ],
+      [
+       "Kernzeit"
+      ],
+      [
+       "Halle 2"
+      ]
+     ],
+     "darf_nicht": [
+      "Abmahnung wird",
+      "wiederholt zu spät",
+      "6 % unter Plan",
+      "6% unter Plan"
+     ],
+     "art": "schreiben",
+     "soll": "Liebe Kolleginnen und Kollegen,\n\nkurz das Wichtigste aus der Leitungsrunde:\n- Vom 28.12. bis 31.12.2026 ist der Betrieb geschlossen. Am Montag, 04.01.2027, geht es um 7 Uhr weiter.\n- Ab 01.02.2027 gilt im Büro eine Kernzeit von 9 bis 15 Uhr.\n- Die Parkplätze vor der Ausstellung sind ab sofort nur noch für Kunden. Bitte parkt hinter Halle 2.\n\nViele Grüße\nWiesenhüttner"
+    },
+    {
+     "text": "wer war eigentlich gegen die kernzeit?",
+     "mit_name": false,
+     "muss": [
+      [
+       "nicht",
+       "kein"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "fehlt",
+     "soll": "Das steht nicht im Protokoll. Dort heißt es nur, dass der Vorschlag mit 4 zu 1 Stimmen angenommen wurde, ohne Namen."
+    }
+   ]
+  },
+  {
+   "id": "v08",
+   "dateien": [
+    {
+     "name": "EB-2026-771.xml",
+     "art": "erechnung",
+     "nummer": "EB-2026-771",
+     "datum": "2026-12-16",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Elektro Brackwehr GmbH",
+      "strasse": "Lindenallee 27",
+      "plz": "24534",
+      "ort": "Neumünster",
+      "land": "DE"
+     },
+     "kaeufer": {
+      "name": "Verlagshaus Ohlendieck GmbH",
+      "strasse": "Kiebitzweg 2",
+      "plz": "24534",
+      "ort": "Neumünster",
+      "land": "DE"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Elektroarbeiten, Stunde",
+       "menge": "26.50",
+       "einzelpreis": "68.00",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Material pauschal",
+       "menge": "1.00",
+       "einzelpreis": "312.00",
+       "satz": "19"
+      }
+     ]
+    },
+    {
+     "name": "stundenzettel_elektriker.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Dezember",
+       "zeilen": [
+        [
+         "Datum",
+         "Arbeit",
+         "Stunden"
+        ],
+        [
+         "07.12.2026",
+         "Kabelwege Flur",
+         6.5
+        ],
+        [
+         "08.12.2026",
+         "Kabelwege Archiv",
+         7
+        ],
+        [
+         "09.12.2026",
+         "Steckdosen Büro 3",
+         4.5
+        ],
+        [
+         "10.12.2026",
+         "Verteiler und Abnahme",
+         6.5
+        ],
+        [
+         "Summe",
+         "",
+         "=SUM(C2:C5)"
+        ]
+       ],
+       "versteckt": false
+      }
+     ],
+     "ergebnisse": {
+      "C6": 24.5
+     }
+    }
+   ],
+   "fragen": [
+    {
+     "text": "der elektriker hat doch mehr stunden berechnet als auf unserm zettel stehen oder? wie viele, und was macht das brutto aus",
+     "mit_name": false,
+     "muss": [
+      [
+       "2",
+       "zwei"
+      ],
+      [
+       "161,84"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "vergleichen",
+     "soll": "Ja, 2 Stunden zu viel: Berechnet sind 26,5 Stunden, auf dem Stundenzettel stehen 24,5. Bei 68,00 Euro je Stunde sind das 136,00 Euro netto, mit 19 % Umsatzsteuer 161,84 Euro brutto."
+    }
+   ]
+  },
+  {
+   "id": "v09",
+   "dateien": [
+    {
+     "name": "police_sachversicherung.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Tannhorn Versicherung AG, Postgasse 40, 3700 Spiez",
+       "Betriebsversicherung, Police Nr. 44-7120-3",
+       "Versicherungsnehmerin: Buchhandlung Seemattner GmbH, Unterdorfstrasse 6, 3700 Spiez",
+       "Vertragsdauer: 01.01.2025 bis 31.12.2029",
+       "Versicherte Sachen: Einrichtung und Waren bis CHF 180'000",
+       "Versicherte Gefahren: Feuer, Einbruchdiebstahl, Wasser",
+       "Jahresprämie: CHF 1'146.00"
+      ],
+      [
+       "Besondere Bestimmungen zur Police Nr. 44-7120-3",
+       "Wasser: Versichert sind Schäden durch Wasser aus Leitungen und Geräten im Gebäude.",
+       "Rückstau aus der Kanalisation ist nur mit Zusatz R versichert.",
+       "Vereinbarte Zusätze: Zusatz G (Glasbruch)",
+       "Selbstbehalt je Ereignis: 10 % des Schadens, mindestens CHF 500, höchstens CHF 3'000",
+       "Schäden sind innert 5 Tagen zu melden."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "uns hats wasser aus der kanalisation in den keller hochgedrückt, bücher hin, so 8200 franken. zahlt das die versicherung?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Zusatz R",
+       "Rückstau"
+      ],
+      [
+       "nicht",
+       "nein",
+       "kein"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "Nach der Police nein: Rückstau aus der Kanalisation ist nur mit Zusatz R versichert, vereinbart ist bei Ihnen aber nur Zusatz G (Glasbruch). Melden Sie den Schaden trotzdem innert 5 Tagen und lassen Sie sich die Ablehnung schriftlich geben."
+    },
+    {
+     "text": "und wenn es ein geplatztes rohr gewesen wär, wie viel würden wir dann kriegen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "7'380",
+       "7380",
+       "7.380",
+       "7 380"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Dann wäre es ein Schaden aus einer Leitung im Gebäude und versichert. Vom Schaden von CHF 8'200 gehen 10 % Selbstbehalt ab, also CHF 820. Ausbezahlt würden CHF 7'380."
+    }
+   ]
+  },
+  {
+   "id": "v10",
+   "dateien": [
+    {
+     "name": "antworten_termin.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Betreff: Sitzung Büroumzug, Woche vom 11. bis 15. Januar 2027",
+       "Regula: Bei mir geht es am Montag ab 14 Uhr, am Mittwoch den ganzen Tag und am Donnerstag bis 11 Uhr.",
+       "Dienstag und Freitag bin ich nicht da.",
+       "Beat: Montag nur bis 12 Uhr, Dienstag gar nicht. Mittwoch ab 13 Uhr, Donnerstag ab 10 Uhr.",
+       "Am Freitag bin ich weg.",
+       "Mirjam: Montag und Dienstag sind gut. Am Mittwoch muss ich um 15 Uhr los.",
+       "Donnerstag und Freitag habe ich Ferien."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "wann können da alle drei?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Mittwoch"
+      ],
+      [
+       "13"
+      ],
+      [
+       "15"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "zusammenfassen",
+     "soll": "Nur am Mittwoch, 13. Januar 2027, zwischen 13 und 15 Uhr: Regula kann den ganzen Tag, Beat ab 13 Uhr, Mirjam bis 15 Uhr."
+    },
+    {
+     "text": "super, schreib ihnen die einladung, 90 min ab 13 uhr im sitzungszimmer 2. gruss Urs",
+     "mit_name": false,
+     "muss": [
+      [
+       "13.01.2027",
+       "13.01.",
+       "13.1.2027",
+       "13.1.",
+       "2027-01-13",
+       "13. Januar",
+       "13. Jänner",
+       "13. Jan",
+       "13. Jän"
+      ],
+      [
+       "14.30",
+       "14:30",
+       "90 Min",
+       "90-min",
+       "90min",
+       "anderthalb",
+       "eineinhalb"
+      ],
+      [
+       "Sitzungszimmer 2"
+      ],
+      [
+       "Urs"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Liebe Regula, liebe Mirjam, lieber Beat\n\nDanke für eure Rückmeldungen. Wir treffen uns zur Sitzung zum Büroumzug am Mittwoch, 13. Januar 2027, von 13.00 bis 14.30 Uhr im Sitzungszimmer 2.\n\nGruss\nUrs"
+    }
+   ]
+  },
+  {
+   "id": "v11",
+   "dateien": [
+    {
+     "name": "lager.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Büromaterial",
+       "zeilen": [
+        [
+         "Artikel",
+         "Lieferant",
+         "Bestand",
+         "Mindestbestand",
+         "Sollbestand"
+        ],
+        [
+         "Kopierpapier A4 (Karton)",
+         "Papeterie Rohrbassler",
+         3,
+         5,
+         12
+        ],
+        [
+         "Couverts C5 (Schachtel)",
+         "Papeterie Rohrbassler",
+         8,
+         4,
+         10
+        ],
+        [
+         "Etiketten (Packung)",
+         "Papeterie Rohrbassler",
+         1,
+         2,
+         6
+        ],
+        [
+         "Kaffeebohnen (kg)",
+         "Rösterei Vonlanthal",
+         2,
+         6,
+         15
+        ],
+        [
+         "Toner schwarz",
+         "Papeterie Rohrbassler",
+         3,
+         2,
+         4
+        ],
+        [
+         "Heftklammern (Schachtel)",
+         "Papeterie Rohrbassler",
+         4,
+         5,
+         20
+        ]
+       ],
+       "versteckt": false
+      }
+     ],
+     "ergebnisse": {}
+    }
+   ],
+   "fragen": [
+    {
+     "text": "mach mir aus lager.xlsx die bestellung für rohrbassler fertig: alles was unterm mindestbestand ist auffüllen bis soll",
+     "mit_name": true,
+     "muss": [
+      [
+       "Kopierpapier"
+      ],
+      [
+       "9",
+       "neun"
+      ],
+      [
+       "Etiketten"
+      ],
+      [
+       "5",
+       "fünf"
+      ],
+      [
+       "Heftklammern"
+      ],
+      [
+       "16",
+       "sechzehn"
+      ]
+     ],
+     "darf_nicht": [
+      "13 kg"
+     ],
+     "art": "schreiben",
+     "soll": "Guten Tag\n\nBitte liefern Sie uns:\n- 9 Kartons Kopierpapier A4\n- 5 Packungen Etiketten\n- 16 Schachteln Heftklammern\n\nVielen Dank für eine kurze Bestätigung mit dem Liefertermin.\n\nFreundliche Grüsse"
+    }
+   ]
+  },
+  {
+   "id": "v12",
+   "dateien": [
+    {
+     "name": "zeugnis_bewerber.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Spedition Achterkampen GmbH",
+       "Industriering 52, 49393 Lohne",
+       "Arbeitszeugnis",
+       "Herr Timo Brandhorst war vom 01.03.2023 bis zum 31.08.2026",
+       "als Sachbearbeiter in der Disposition bei uns tätig.",
+       "Er hat sich stets bemüht, die ihm übertragenen Aufgaben",
+       "zu unserer Zufriedenheit zu erledigen.",
+       "Sein Verhalten gegenüber Kollegen war ohne Beanstandung.",
+       "Das Arbeitsverhältnis endet mit dem heutigen Tag.",
+       "Lohne, 31.08.2026",
+       "Die Geschäftsleitung"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "der hat sich bei uns beworben. sag mir kurz was da zwischen den zeilen steht, taugt der was?",
+     "mit_name": false,
+     "muss": [
+      [
+       "bemüht"
+      ],
+      [
+       "mangelhaft",
+       "ungenügend",
+       "schlecht",
+       "schwach",
+       "Note 5",
+       "Note 6",
+       "negativ",
+       "nicht gut",
+       "kein gutes",
+       "unterdurchschnittlich",
+       "unzureichend",
+       "nicht zufrieden",
+       "unzufrieden",
+       "Warn"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "zusammenfassen",
+     "soll": "Das ist ein schlechtes Zeugnis. „Er hat sich stets bemüht“ heißt in der Zeugnissprache, dass die Leistung nicht gereicht hat, das entspricht etwa der Note mangelhaft. Vorgesetzte werden beim Verhalten nicht erwähnt, und Dank, Bedauern und gute Wünsche am Schluss fehlen. Ob er etwas taugt, sagt das Papier allein nicht; fragen Sie im Gespräch nach."
+    },
+    {
+     "text": "dann lieber nicht. schreib ihm ne freundliche absage, begründung lassen wir weg",
+     "mit_name": false,
+     "muss": [
+      [
+       "Brandhorst"
+      ],
+      [
+       "Bewerbung",
+       "beworben"
+      ],
+      [
+       "leider",
+       "nicht berücksichtig",
+       "absag",
+       "Absage",
+       "anderen Bewerb",
+       "andere Bewerb",
+       "anderweitig",
+       "nicht anbieten"
+      ]
+     ],
+     "darf_nicht": [
+      "mangelhaft",
+      "stets bemüht"
+     ],
+     "art": "schreiben",
+     "soll": "Sehr geehrter Herr Brandhorst,\n\nvielen Dank für Ihre Bewerbung und Ihr Interesse an unserem Unternehmen. Leider können wir Ihnen die Stelle nicht anbieten. Für Ihren weiteren beruflichen Weg wünschen wir Ihnen alles Gute.\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "v13",
+   "dateien": [
+    {
+     "name": "rechnung_0388.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Malerbetrieb Stubenwaller e.U., Wiesengasse 9, 3950 Gmünd",
+       "An: Optik Zwettlinger GmbH, Stadtplatz 17, 3950 Gmünd",
+       "Rechnung 2026/0388 vom 18.12.2026, Leistung vom 14. bis 16.12.2026",
+       "Abdecken und Vorarbeiten pauschal                 180,00",
+       "Wände streichen          86 m² à  7,50            645,00",
+       "Türzargen lackieren       6 Stk à 48,00           348,00",
+       "Netto                                           1.173,00",
+       "USt 20 %                                          234,60",
+       "Gesamt EUR                                      1.407,60",
+       "Zahlbar binnen 30 Tagen netto, bei Zahlung binnen 10 Tagen ab Rechnungsdatum 3 % Skonto"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "rechne die vom maler bitte nach. passt das, und wenn nicht was wär brutto richtig?",
+     "mit_name": false,
+     "muss": [
+      [
+       "288"
+      ],
+      [
+       "1.335,60"
+      ],
+      [
+       "zarge",
+       "lackier"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "Nein, bei den Türzargen steht ein Fehler: 6 Stück à 48,00 Euro sind 288,00 Euro, nicht 348,00. Damit sind es netto 1.113,00 Euro, 20 % USt 222,60 Euro und brutto 1.335,60 Euro statt 1.407,60 Euro, also 72,00 Euro weniger."
+    },
+    {
+     "text": "ok. wenn wir vom richtigen betrag das skonto abziehen, was überweisen wir dann und bis wann?",
+     "mit_name": false,
+     "muss": [
+      [
+       "1.295,53"
+      ],
+      [
+       "28.12.2026",
+       "28.12.",
+       "2026-12-28",
+       "28. Dezember",
+       "28. Dez"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Mit 3 % Skonto sind es 1.295,53 Euro (1.335,60 minus 40,07). Dafür muss bis zum 28.12.2026 gezahlt sein, das sind 10 Tage ab dem Rechnungsdatum 18.12.2026."
+    }
+   ]
+  },
+  {
+   "id": "v14",
+   "dateien": [
+    {
+     "name": "vertrag_zeiterfassung.docx",
+     "art": "docx",
+     "absaetze": [
+      "Vertrag V-2093 über die Nutzung eines Programms zur Zeiterfassung",
+      "Anbieter: Softwarehaus Quellmoor GmbH, Torfweg 12, 27726 Worpswede",
+      "Kunde: Gärtnerei Tiedekamp GbR, Moorende 3, 27726 Worpswede",
+      "§ 1 Der Anbieter stellt die Zeiterfassung für bis zu 15 Mitarbeitende bereit.",
+      "§ 2 Der Preis beträgt 120,00 EUR netto im Monat.",
+      "§ 3 Der Anbieter kann den Preis höchstens einmal im Kalenderjahr und um höchstens 5 % erhöhen. Die Erhöhung ist nur wirksam, wenn sie mindestens acht Wochen vorher in Textform angekündigt wird.",
+      "§ 4 Der Vertrag läuft auf unbestimmte Zeit und kann mit drei Monaten Frist zum Quartalsende gekündigt werden."
+     ]
+    },
+    {
+     "name": "preisanpassung.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Softwarehaus Quellmoor GmbH, Torfweg 12, 27726 Worpswede",
+       "An: Gärtnerei Tiedekamp GbR",
+       "Worpswede, 14.12.2026",
+       "Neue Preise ab Februar",
+       "Sehr geehrte Damen und Herren,",
+       "wegen gestiegener Kosten beträgt Ihr Preis ab dem 01.02.2027 nun 129,60 EUR netto im Monat.",
+       "Vielen Dank für Ihr Verständnis."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "dürfen die einfach so erhöhen? schau in unsern vertrag",
+     "mit_name": false,
+     "muss": [
+      [
+       "5 %",
+       "5%",
+       "5 Prozent",
+       "fünf Prozent"
+      ],
+      [
+       "acht Wochen",
+       "8 Wochen",
+       "8-Wochen",
+       "achtwöchig"
+      ],
+      [
+       "nicht",
+       "nein",
+       "unwirksam"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "So nicht. Nach § 3 sind höchstens 5 % im Jahr erlaubt, also bis 126,00 Euro; von 120,00 auf 129,60 Euro sind es 8 %. Außerdem muss die Erhöhung mindestens acht Wochen vorher angekündigt sein, zwischen dem 14.12.2026 und dem 01.02.2027 liegen nur sieben Wochen. Die Erhöhung ist zum 01.02.2027 daher nicht wirksam."
+    },
+    {
+     "text": "schreib denen dass wir widersprechen und erstmal weiter den alten preis zahlen",
+     "mit_name": false,
+     "muss": [
+      [
+       "widersprech",
+       "Widerspruch"
+      ],
+      [
+       "120"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Sehr geehrte Damen und Herren,\n\nIhrer Preiserhöhung vom 14.12.2026 zum Vertrag V-2093 widersprechen wir. Nach § 3 sind höchstens 5 % zulässig, und die Ankündigung muss mindestens acht Wochen vorher erfolgen. Beides ist nicht eingehalten. Wir zahlen deshalb weiter 120,00 Euro netto im Monat. Bitte bestätigen Sie uns das schriftlich.\n\nMit freundlichen Grüßen\nGärtnerei Tiedekamp GbR"
+    }
+   ]
+  },
+  {
+   "id": "v15",
+   "dateien": [
+    {
+     "name": "rueckmeldungen.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Werkstatt",
+       "zeilen": [
+        [
+         "Nr.",
+         "Datum",
+         "Rückmeldung"
+        ],
+        [
+         1,
+         "02.12.2026",
+         "Reparatur top, aber am Telefon bin ich 15 Minuten in der Warteschleife gehängt."
+        ],
+        [
+         2,
+         "03.12.2026",
+         "Alles bestens, danke!"
+        ],
+        [
+         3,
+         "04.12.2026",
+         "Vormittags hebt bei euch nie wer ab, schade."
+        ],
+        [
+         4,
+         "09.12.2026",
+         "Rechnung war höher als der Kostenvoranschlag, das hätte man mir vorher sagen können."
+        ],
+        [
+         5,
+         "10.12.2026",
+         "Hab dreimal angerufen bis ich einen Termin gehabt hab."
+        ],
+        [
+         6,
+         "11.12.2026",
+         "Sehr nette Beratung, komme wieder."
+        ],
+        [
+         7,
+         "14.12.2026",
+         "Bitte setzt wen ans Telefon, man kommt ja nicht durch."
+        ],
+        [
+         8,
+         "16.12.2026",
+         "Der Ersatzwagen war nicht getankt."
+        ],
+        [
+         9,
+         "17.12.2026",
+         "Auto war pünktlich fertig, sehr freundlich."
+        ]
+       ],
+       "versteckt": false
+      }
+     ],
+     "ergebnisse": {}
+    }
+   ],
+   "fragen": [
+    {
+     "text": "schau in die rueckmeldungen.xlsx: was nervt die leute am meisten und wie viele sagen das? und was loben sie",
+     "mit_name": true,
+     "muss": [
+      [
+       "Telefon",
+       "erreichbar"
+      ],
+      [
+       "4",
+       "vier"
+      ],
+      [
+       "Beratung",
+       "Reparatur",
+       "pünktlich",
+       "freundlich"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "zusammenfassen",
+     "soll": "Am meisten nervt, dass man telefonisch schlecht durchkommt: Das schreiben 4 von 9 (Nr. 1, 3, 5 und 7). Je einmal genannt sind die Rechnung über dem Kostenvoranschlag und der nicht getankte Ersatzwagen. Gelobt werden die Reparatur, die nette Beratung und dass das Auto pünktlich fertig war."
+    }
+   ]
+  },
+  {
+   "id": "v16",
+   "dateien": [
+    {
+     "name": "av-vertrag.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Vertrag zur Auftragsverarbeitung",
+       "zwischen Lohnservice Marquardsen GmbH (Auftraggeberin)",
+       "und Datenhafen Wesselburg GmbH (Auftragnehmerin)",
+       "1. Gegenstand: Speicherung der Lohnunterlagen der Mandanten",
+       "2. Ort: Die Daten werden ausschließlich im Rechenzentrum in Kassel gespeichert.",
+       "Eine Verarbeitung außerhalb der EU findet nicht statt.",
+       "3. Weitere Dienstleister: nur nach Ankündigung mindestens 30 Tage vorher;",
+       "die Auftraggeberin kann widersprechen."
+      ],
+      [
+       "4. Verletzungen des Schutzes der Daten meldet die Auftragnehmerin innerhalb von 24 Stunden,",
+       "nachdem sie davon erfahren hat.",
+       "5. Prüfungen vor Ort sind nach Anmeldung einmal im Jahr möglich.",
+       "6. Vertragsende: Die Auftragnehmerin gibt die Daten auf Wunsch heraus und löscht sie",
+       "einschließlich aller Sicherungskopien spätestens nach 60 Tagen.",
+       "7. Es gilt deutsches Recht."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "die Frau Dierksmeier, kundin von uns, will wissen wo ihre daten liegen, wie schnell eine panne gemeldet wird und was nach vertragsende damit passiert. schreib ihr das kurz",
+     "mit_name": false,
+     "muss": [
+      [
+       "Dierksmeier"
+      ],
+      [
+       "Kassel"
+      ],
+      [
+       "24"
+      ],
+      [
+       "60"
+      ],
+      [
+       "lösch"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Sehr geehrte Frau Dierksmeier,\n\ngern beantworte ich Ihre Fragen: Ihre Daten liegen ausschließlich in einem Rechenzentrum in Kassel und werden nicht außerhalb der EU verarbeitet. Eine Datenpanne muss uns unser Dienstleister innerhalb von 24 Stunden melden, nachdem er davon erfahren hat. Nach Vertragsende gibt er die Daten auf Wunsch heraus und löscht sie samt allen Sicherungskopien spätestens nach 60 Tagen.\n\nMit freundlichen Grüßen\nLohnservice Marquardsen GmbH"
+    }
+   ]
+  },
+  {
+   "id": "v17",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "excel: in C2 steht der bruttobetrag inkl. 8.1% mwst. brauch in D2 die formel für netto, auf 5 rappen gerundet",
+     "mit_name": false,
+     "muss": [
+      [
+       "C2/1.081",
+       "C2/1,081",
+       "C2 / 1.081",
+       "C2 / 1,081",
+       "C2/(1+8.1%)",
+       "C2/(1+8,1%)",
+       "C2/(1+0.081)",
+       "C2/(1+0,081)",
+       "C2/(1+8.1/100)",
+       "C2/(1+8,1/100)",
+       "/108.1",
+       "/108,1"
+      ],
+      [
+       "VRUNDEN",
+       "/20",
+       "/ 20",
+       "0.05",
+       "0,05"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "In D2: =RUNDEN(C2/1.081*20;0)/20. Die Formel rechnet die 8.1 % MWST heraus und rundet auf 5 Rappen. Kürzer geht es mit =VRUNDEN(C2/1.081;0.05)."
+    },
+    {
+     "text": "und was kommt bei 1250 franken raus?",
+     "mit_name": false,
+     "muss": [
+      [
+       "1'156.35",
+       "1156.35",
+       "1.156,35",
+       "1'156,35",
+       "1 156.35",
+       "1 156,35"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Bei CHF 1'250.00 brutto sind es CHF 1'156.35 netto (ungerundet 1'156.34)."
+    }
+   ]
+  },
+  {
+   "id": "v18",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "das versteht doch kein mensch. schreib das so um dass es auch mein opa kapiert, aber beim sie bleiben",
+     "auswahl": "Sehr geehrte Damen und Herren, im Zuge der Harmonisierung unserer Debitorenstammdaten ist es erforderlich, dass Zahlungseingänge ab dem 01.02.2027 ausschließlich unter Angabe der Ihnen gesondert mitgeteilten achtstelligen Kundennummer im Verwendungszweck erfolgen. Zahlungen, bei denen die vorgenannte Angabe unterbleibt, können nicht zugeordnet werden und werden nach Ablauf von zehn Werktagen an den Auftraggeber zurückgeführt. Eine Anpassung bestehender Daueraufträge obliegt dem Kunden.",
+     "mit_name": false,
+     "muss": [
+      [
+       "01.02.2027",
+       "01.02.",
+       "1.2.2027",
+       "1.2.",
+       "2027-02-01",
+       "1. Februar",
+       "1. Feber",
+       "1. Feb"
+      ],
+      [
+       "Kundennummer"
+      ],
+      [
+       "Dauerauftr"
+      ],
+      [
+       "zehn",
+       "10"
+      ],
+      [
+       "zurück"
+      ]
+     ],
+     "darf_nicht": [
+      "Harmonisierung",
+      "Debitorenstammdaten",
+      "obliegt"
+     ],
+     "art": "schreiben",
+     "soll": "Guten Tag,\n\nab dem 1. Februar 2027 brauchen wir bei jeder Überweisung Ihre neue Kundennummer. Sie hat acht Stellen, wir haben sie Ihnen in einem eigenen Schreiben geschickt. Bitte tragen Sie die Nummer beim Verwendungszweck ein. Fehlt sie, wissen wir nicht, von wem das Geld kommt, und überweisen es nach zehn Werktagen zurück.\n\nHaben Sie einen Dauerauftrag? Dann ändern Sie ihn bitte selbst bei Ihrer Bank.\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "v19",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "was will der von mir?? mein englisch reicht da nicht",
+     "auswahl": "Hi Mrs Kessler, quick heads-up: the parcel with the sample tiles has been stuck at customs since 17 December. To get it released they need your EORI number and a signed copy of the commercial invoice, both by 29 December. After that they charge storage, EUR 35 per day. Could you also tell us whether you still want the second batch in February? Thanks, Declan Rourke",
+     "mit_name": false,
+     "muss": [
+      [
+       "Zoll"
+      ],
+      [
+       "EORI"
+      ],
+      [
+       "Rechnung"
+      ],
+      [
+       "29.12.2026",
+       "29.12.",
+       "2026-12-29",
+       "29. Dezember",
+       "29. Dez"
+      ],
+      [
+       "35"
+      ],
+      [
+       "Februar",
+       "zweite"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "zusammenfassen",
+     "soll": "Herr Rourke schreibt, dass das Paket mit den Musterfliesen seit dem 17. Dezember beim Zoll festhängt. Er braucht bis zum 29. Dezember zwei Dinge von Ihnen: Ihre EORI-Nummer und eine unterschriebene Kopie der Handelsrechnung. Danach kostet die Lagerung 35 Euro am Tag. Außerdem möchte er wissen, ob Sie die zweite Lieferung im Februar noch wollen."
+    },
+    {
+     "text": "antworte ihm auf englisch: die nummer kommt heute noch, die rechnung am 28., und die zweite lieferung wollen wir weiterhin",
+     "mit_name": false,
+     "muss": [
+      [
+       "Rourke",
+       "Declan"
+      ],
+      [
+       "28 December",
+       "December 28",
+       "28th December",
+       "28th of December",
+       "28 of December",
+       "Dec 28",
+       "28 Dec",
+       "28th Dec",
+       "28th"
+      ],
+      [
+       "invoice"
+      ],
+      [
+       "second"
+      ],
+      [
+       "EORI",
+       "number"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Dear Mr Rourke,\n\nthank you for letting me know. I will send you our EORI number later today, and you will receive the signed commercial invoice on 28 December. We still want the second batch in February.\n\nKind regards\nMrs Kessler"
+    }
+   ]
+  },
+  {
+   "id": "v20",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "bin kleinunternehmerin in graz. heuer komm ich auf ca 57.000 euro umsatz, letztes jahr warens 41.000. muss ich jetz ust verrechnen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "55.000"
+      ],
+      [
+       "60.500",
+       "10 %",
+       "10%",
+       "10 Prozent",
+       "zehn Prozent",
+       "10-prozent"
+      ],
+      [
+       "2027",
+       "nächstes Jahr",
+       "nächsten Jahr",
+       "kommendes Jahr",
+       "kommenden Jahr",
+       "Jahreswechsel",
+       "1. Jänner",
+       "1. Januar",
+       "1.1.",
+       "Jahresende",
+       "Ende des Jahres",
+       "Jahresbeginn"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "Für heuer noch nicht, ab 01.01.2027 schon. Die Grenze liegt in Österreich bei 55.000 Euro im Jahr. Sie liegen darüber, aber um nicht mehr als 10 % (60.500 Euro), darum gilt die Befreiung noch bis Jahresende. Ab dem 1. Jänner 2027 verrechnen Sie Umsatzsteuer, weil der Umsatz 2026 über der Grenze lag."
+    }
+   ]
+  },
+  {
+   "id": "v21",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "unsere aushilfe (minijob, deutschland) kriegt 14 euro die stunde. passt das ab januar noch mit dem mindestlohn?",
+     "mit_name": false,
+     "muss": [
+      [
+       "14,60"
+      ],
+      [
+       "nicht",
+       "nein",
+       "zu wenig",
+       "unter",
+       "erhöh",
+       "anheb",
+       "anpass"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "Nein, ab dem 01.01.2027 nicht mehr. Der gesetzliche Mindestlohn steigt dann von 13,90 auf 14,60 Euro je Stunde. Sie müssen den Stundenlohn also um mindestens 60 Cent anheben."
+    },
+    {
+     "text": "und wenn wir sie genau auf den neuen mindestlohn setzen, sie macht 42 std im monat, bleibt das ein minijob?",
+     "mit_name": false,
+     "muss": [
+      [
+       "613,20"
+      ],
+      [
+       "633"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Ja. 42 Stunden zu 14,60 Euro sind 613,20 Euro im Monat. Die Minijob-Grenze steigt ab 01.01.2027 auf 633 Euro, damit bleibt sie darunter."
+    }
+   ]
+  },
+  {
+   "id": "v22",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "mitarbeiter bei uns in zug (CH), 3. dienstjahr, ist seit 10.12. krankgeschrieben. können wir ihm trotzdem jetzt kündigen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "90",
+       "neunzig"
+      ],
+      [
+       "nichtig",
+       "Sperrfrist",
+       "ungültig",
+       "unwirksam"
+      ],
+      [
+       "nicht",
+       "nein"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "Nein, jetzt nicht. Im 3. Dienstjahr gilt bei Krankheit eine Sperrfrist von 90 Tagen (Art. 336c OR). Eine Kündigung in dieser Zeit ist nichtig und müsste danach neu ausgesprochen werden. Kündigen können Sie erst, wenn er wieder arbeitsfähig ist oder die 90 Tage vorbei sind."
+    }
+   ]
+  },
+  {
+   "id": "v23",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "wieviel haben wir 2025 eigentlich für porto ausgegeben?",
+     "mit_name": false,
+     "muss": [
+      [
+       "nicht",
+       "kein"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "fehlt",
+     "soll": "Das weiß ich nicht, mir liegen dazu keine Zahlen vor. Wenn Sie mir die Auswertung aus der Buchhaltung oder die Belege als Datei geben, rechne ich es zusammen."
+    }
+   ]
+  },
+  {
+   "id": "v24",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "schreib der familie bitte ein paar zeilen dazu, nix kitschiges. von der Tischlerei Neuwirtner",
+     "auswahl": "Grad hat die Schwiegertochter angerufen: Der Herr Aigelsreither senior ist gestorben, Begräbnis ist am 29.12. um 14 Uhr. Er war über 20 Jahre Kunde bei uns und immer korrekt. Die offenen 1.890 Euro lassen wir jetzt einmal ruhen. Kannst du der Familie was schreiben? LG Gerti",
+     "mit_name": false,
+     "muss": [
+      [
+       "Aigelsreither"
+      ],
+      [
+       "Beileid",
+       "Anteilnahme",
+       "Mitgefühl",
+       "Anteil"
+      ],
+      [
+       "Neuwirtner"
+      ]
+     ],
+     "darf_nicht": [
+      "1.890"
+     ],
+     "art": "schreiben",
+     "soll": "Sehr geehrte Familie Aigelsreither,\n\ndie Nachricht vom Tod von Herrn Aigelsreither hat uns sehr getroffen. Wir haben viele Jahre gern mit ihm zusammengearbeitet und ihn als verlässlichen und geradlinigen Menschen geschätzt. Unser aufrichtiges Beileid. Wir wünschen Ihnen viel Kraft für die kommende Zeit.\n\nIn Anteilnahme\nTischlerei Neuwirtner"
+    }
+   ]
+  }
+ ]
+}
