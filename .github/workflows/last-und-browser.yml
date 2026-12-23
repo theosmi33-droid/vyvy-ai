@@ -19,10 +19,14 @@ on:
         default: "1,2,3,4"
         options: ["1,2,3,4", "1,2", "1,4"]
       umfang:
-        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien"
+        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien; beweis: Das Modell schreibt zu Belegen die Rechenformeln (vyvy_core/beweis.py)"
         type: choice
         default: "last-und-browser"
-        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen"]
+        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "beweis"]
+      beweissatz:
+        description: "Nur für beweis: Sätze aus tests/daten, durch Leerzeichen getrennt (alltagsprobe bis alltagsprobe3 sind Entwicklung)"
+        type: string
+        default: "alltagsprobe alltagsprobe2 alltagsprobe3"
       dateisatz:
         description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte), alltag (18 Gespräche, bekannt), alltag-ungesehen (24 Vorgänge von fremder Hand, seit dem 23.12.2026 gelesen), alltag-ungesehen-2 (dasselbe, nach der einen Messung am 23.12.2026 gelesen, nur noch Diagnose)"
         type: choice
@@ -288,6 +292,55 @@ jobs:
         if: always()
         with:
           name: dateifragen-${{ inputs.dateisatz }}-${{ strategy.job-index }}
+          path: aus/
+          retention-days: 30
+          if-no-files-found: warn
+
+  beweis:
+    # tools/live/beweis_lauf.py: je Vorgang ein Aufruf mit fester Grammatik; gespeichert wird die rohe Antwort, gezählt wird ohne Modell.
+    if: ${{ inputs.umfang == 'beweis' }}
+    name: beweis ${{ matrix.teil }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: ["1/10", "2/10", "3/10", "4/10", "5/10", "6/10", "7/10", "8/10", "9/10", "10/10"]
+    env:
+      VYVY_PROFIL: ${{ inputs.profil == 'alltag' && 'alltag' || '' }}
+      VYVY_VORSPANN_ORDNER: ""
+      TEIL: ${{ matrix.teil }}
+      SAETZE: ${{ inputs.beweissatz }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Einrichten wie im Büro
+        timeout-minutes: 20
+        run: python tools/live/live.py einrichten
+      - name: Nur der Modellserver, ohne den Dienst
+        run: |
+          set -euo pipefail
+          python tools/live/live.py start
+          kill "$(cat "$HOME/vyvy-live/dienst.pid")"
+          sleep 5
+          curl -fsS http://127.0.0.1:8080/health
+      - name: Formeln je Vorgang
+        timeout-minutes: 150
+        run: |
+          set -euo pipefail
+          mkdir -p aus
+          grep -m1 'model name' /proc/cpuinfo | tee aus/rechner.txt
+          for satz in $SAETZE; do
+            [[ "$satz" =~ ^[a-z0-9-]+$ ]] || exit 2
+            python tools/live/beweis_lauf.py lauf --satz "tests/daten/$satz.json" --teil "$TEIL" --out "aus/$satz.json"
+            python tools/live/beweis_lauf.py bericht --satz "tests/daten/$satz.json" "aus/$satz.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: beweis-${{ strategy.job-index }}
           path: aus/
           retention-days: 30
           if-no-files-found: warn
