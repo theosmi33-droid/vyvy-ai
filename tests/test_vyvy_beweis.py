@@ -32,7 +32,7 @@ def test_die_beispiele_fuer_das_modell_sind_selbst_richtig(frage: str, antwort: 
     blatt = _aus_beispiel(frage)
     assert blatt.text == frage
     e = B.pruefe(blatt, json.loads(antwort)["regeln"])
-    assert e.status == "SICHER" and all(x.stimmt and not x.auffaellig for x in e.befunde), [x.text for x in e.befunde]
+    assert e.status == "SICHER" and all(x.stimmt and (not x.auffaellig or "Locher“ steht nur in" in x.text) for x in e.befunde), [x.text for x in e.befunde]
 
 
 @pytest.mark.parametrize("name, regeln, stuecke", [
@@ -61,7 +61,7 @@ def test_richtige_belege_stimmen() -> None:
 ])
 def test_falsch_verstandener_aufbau_wird_nie_zur_abweichung(regeln: list[str]) -> None:
     e = _pruefe("Bäckerei Lieferung Rechnung ok", *regeln)
-    assert e.status == "UNSICHER" and all(x.stimmt for x in e.befunde)
+    assert all(x.stimmt and not x.auffaellig for x in e.befunde), [x.text for x in e.befunde]
 
 
 def test_eine_zeile_mit_anderer_spaltenzahl_hat_keine_spalten() -> None:
@@ -75,3 +75,50 @@ def test_die_grammatik_laesst_nur_formeln_zu() -> None:
         regeln = json.loads(antwort)["regeln"]
         assert len(B.lies_regeln(regeln)) == len(regeln)
     assert B.lies_regeln(["Der Betrag ist 12,40 €"]) == []
+
+
+RECHNUNG = """Rechnung 17
+Pos | Artikel | Menge | Einh. | Preis | Betrag
+1 | Kette | 3 | Stk | 24,50 | 73,50
+2 | Schlauch 28 | 4 | Stk | 6,90 | 27,60
+3 | Reifen | 2 | Stk | 31,00 | 62,00
+4 | Klingel | 5 | Stk | 4,20 | {klingel}
+Netto | {netto}
+19 % MwSt. | {steuer}
+Gesamt | {gesamt}"""
+RICHTIG = {"klingel": "21,00", "netto": "184,10", "steuer": "34,98", "gesamt": "219,08"}
+REGELN = ["F3..F6 = C*E", "F7 = SUMME(F3:F6)", "F8 = 19%*F7", "F9 = F7+F8"]
+
+
+def _rechnung(regeln: list[str], **anders: str) -> B.Ergebnis:
+    return B.pruefe(B.nummeriere([("r.pdf", RECHNUNG.format(**{**RICHTIG, **anders}))]), regeln)
+
+
+@pytest.mark.parametrize("ersatz", [
+    {}, {0: "F3..F6 = B*D"}, {0: "E3..E6 = C*D"}, {0: "F3..F6 = C*E*(1-D%)"}, {0: "F3..F4 = C*E"}, {1: "F7 = SUMME(E3:E5)"}, {2: "F8 = F7*19/119"},
+])
+def test_verzaehlte_buchstaben_grenzen_und_steuerformen_berichtigt_das_programm(ersatz: dict[int, str]) -> None:
+    regeln = [ersatz.get(i, r) for i, r in enumerate(REGELN)]
+    e = _rechnung(regeln)
+    assert e.status == "SICHER" and all(x.stimmt and not x.auffaellig for x in e.befunde), (e.grund, [x.text for x in e.befunde])
+    falsch = _rechnung(regeln, klingel="12,00")
+    assert any(not x.stimmt and "21,00" in x.text and "12,00" in x.text for x in falsch.befunde), falsch
+
+
+@pytest.mark.parametrize("regel", ["F8 = F9*3", "F9 = F7+17", "F9 = F8", "F9 = F7-F8"])
+def test_eine_falsch_gemeinte_stelle_ist_kein_befund_und_keine_bestaetigung(regel: str) -> None:
+    e = _rechnung([*REGELN[:2], regel])
+    assert e.status == "UNSICHER" and not e.befunde, [x.text for x in e.befunde]
+
+
+def test_was_nur_auf_einem_beleg_steht_faellt_auf_und_andere_kennungen_auch() -> None:
+    a = "Bestellung\nNr. | Artikel | Menge\nT-1 | Toner cyan TN-240 | 2\nT-2 | Toner gelb TN-240 | 3\nT-3 | Toner schwarz TN-240 | 4\nT-9 | Papier | 7"
+    b = "Lieferschein\nNr. | Artikel | Geliefert\nT-1 | Toner cyan TN-240 | 2\nT-2 | Toner gelb TN-240 | 3\nT-4 | Toner schwarz TN-247 | 4"
+    e = B.pruefe(B.nummeriere([("b.pdf", a), ("l.pdf", b)]), ["C9 = C3", "C10 = C4", "C11 = C5"])
+    text = " ".join(x.text for x in e.befunde)
+    assert "„Papier“ steht nur in „b.pdf“" in text and "verschiedene Kennungen" in text and all(x.stimmt for x in e.befunde)
+
+
+def test_zwei_belege_ohne_vergleich_sind_nicht_bestaetigt() -> None:
+    e = B.pruefe(B.nummeriere([("r.pdf", RECHNUNG.format(**RICHTIG)), ("l.pdf", "Lieferschein\nKette 3 Stück")]), REGELN)
+    assert e.status == "UNSICHER" and "nicht miteinander verglichen" in e.grund

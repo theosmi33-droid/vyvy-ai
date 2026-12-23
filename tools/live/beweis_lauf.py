@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from collections import Counter
@@ -50,8 +51,6 @@ def regeln(roh: str) -> list[str]:
         r = json.loads(roh).get("regeln")
         return [x for x in r if isinstance(x, str)]
     except (ValueError, AttributeError, TypeError):  # abgeschnitten: was ganz dasteht, zählt
-        import re
-
         return re.findall(r'"([A-Z]\d{1,3}(?:\.\.[A-Z]\d{1,3})? = [^"]+)"', roh or "")
 
 
@@ -65,6 +64,10 @@ def werte(satz: list[dict], roh: dict[str, dict]) -> list[tuple[str, dict, B.Erg
         abw, auf = [x for x in e.befunde if not x.stimmt], [x for x in e.befunde if x.auffaellig]
         gut = [x for x in e.befunde if x.stimmt and not x.auffaellig]
         if f.get("fehler"):
+            text = " ".join(x.text for x in [*abw, *auf])
+            if (abw or auf) and f.get("muss") and not any(m in text or (z := re.sub(r"\D", "", m)) and z in re.sub(r"(?<=\d)[.,'’](?=\d)", "", text) for m in f["muss"]):
+                aus.append(("Fehler: anderes gemeldet", f, e, r))
+                continue
             art = "Fehler gemeldet" if abw else "Fehler: fällt auf" if auf else "Fehler: UNSICHER" if e.status == "UNSICHER" else "FEHLER BESTÄTIGT" if gut else "Fehler: stumm"
         else:
             art = "FEHLALARM" if abw else "richtig: fällt auf" if auf else "richtig: UNSICHER" if e.status == "UNSICHER" else "richtig: bestätigt"

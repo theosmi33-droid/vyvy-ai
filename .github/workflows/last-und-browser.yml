@@ -24,7 +24,7 @@ on:
         default: "last-und-browser"
         options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "beweis"]
       beweissatz:
-        description: "Nur für beweis: Sätze aus tests/daten, durch Leerzeichen getrennt (alltagsprobe bis alltagsprobe3 sind Entwicklung)"
+        description: "Nur für beweis: Sätze aus tests/daten, durch Leerzeichen getrennt (alltagsprobe bis alltagsprobe3 sind Entwicklung, alltagsprobe4 ist die Blindprobe vom 24.12.2026 und nach dem ersten Lauf verbraucht)"
         type: string
         default: "alltagsprobe alltagsprobe2 alltagsprobe3"
       dateisatz:
