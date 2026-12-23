@@ -1,0 +1,392 @@
+[
+ {
+  "id": "posten",
+  "art": "Kundenliste",
+  "dateien": [
+   "offene-posten.xlsx"
+  ],
+  "zuege": [
+   {
+    "frage": "Heute ist der 23.12.2026. Welche Kunden haben ihre Rechnung noch nicht bezahlt, obwohl sie fällig war, und wie viel ist das zusammen?",
+    "auswahl": "",
+    "erwartet": "Praxis Lindenhof 1.250,50 (R-1202), Autohaus Weidner 3.200,00, Hotel Seeadler 890,00; zusammen 5.340,50. Nicht: R-1206 und R-1207 (noch nicht fällig).",
+    "muss": [
+     "Lindenhof",
+     "Weidner",
+     "Seeadler",
+     "5\\.340,50"
+    ],
+    "nicht": [
+     "7\\.750,40"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "vertrag",
+  "art": "Vertrag",
+  "dateien": [
+   "reinigungsvertrag.docx"
+  ],
+  "zuege": [
+   {
+    "frage": "Fass mir den Vertrag kurz zusammen: Laufzeit, Kündigung, Kosten und was für uns riskant ist.",
+    "auswahl": "",
+    "erwartet": "01.01.2026 bis 31.12.2027, verlängert sich um 12 Monate, 3 Monate Frist; 2.450 netto im Monat, bis 3 % mehr je Jahr; Risiken: automatische Verlängerung, Haftung 50.000/5.000, Schäden nach 5 Werktagen verfallen, Material extra.",
+    "muss": [
+     "2\\.450",
+     "31.*2027",
+     "drei Monat|3 Monat"
+    ],
+    "nicht": []
+   },
+   {
+    "frage": "Bis zu welchem Tag müssen wir spätestens kündigen, damit er Ende 2027 ausläuft?",
+    "auswahl": "",
+    "erwartet": "30.09.2027",
+    "muss": [
+     "30\\.\\s?(09\\.|September)\\s?2027"
+    ],
+    "nicht": []
+   }
+  ]
+ },
+ {
+  "id": "beschwerde",
+  "art": "Kundenmail",
+  "dateien": [],
+  "zuege": [
+   {
+    "frage": "Schreib eine freundliche Antwort. Wir ersetzen die zwei defekten Stühle bis zum 08.01.2027, eine Erstattung gibt es nicht.",
+    "auswahl": "Guten Tag, ich bin wirklich verärgert. Von den acht Stühlen, die Sie uns am 11.12. geliefert haben, wackeln zwei so stark, dass man sich nicht draufsetzen kann. Ich habe schon zweimal angerufen und niemand hat zurückgerufen. Ich möchte mein Geld zurück! Mit freundlichen Grüßen, Marlene Tiede",
+    "erwartet": "Anrede Frau Tiede, Entschuldigung, Ersatz der zwei Stühle bis 08.01.2027, höflich keine Erstattung; nichts Erfundenes (kein Gutschein, keine Telefonnummer).",
+    "muss": [
+     "Tiede",
+     "0?8\\.\\s?(0?1\\.|Januar)\\s?2027",
+     "zwei|2"
+    ],
+    "nicht": [
+     "Gutschein",
+     "Rabatt"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "mailverlauf",
+  "art": "Mailverlauf",
+  "dateien": [],
+  "zuege": [
+   {
+    "frage": "Wer muss was bis wann erledigen? Bitte als kurze Liste.",
+    "auswahl": "Von: Petra Lang\nHallo zusammen, für den Umzug am 18.01. brauchen wir noch einiges. Tobias, kannst du bis zum 05.01. die Umzugskartons bestellen? Etwa 60 Stück.\n\nVon: Tobias Renner\nMache ich. Wer meldet den Internetanschluss um?\n\nVon: Petra Lang\nDas übernimmt Aylin, spätestens am 08.01. bitte.\n\nVon: Aylin Demir\nGeht klar. Ich brauche dafür aber die neue Kundennummer von Petra, am besten noch vor Weihnachten.\n\nVon: Petra Lang\nSchicke ich dir morgen. Die Schlüsselübergabe mit dem Vermieter mache ich selbst am 15.01.",
+    "erwartet": "Tobias: ca. 60 Kartons bestellen bis 05.01.; Aylin: Internet ummelden bis 08.01.; Petra: Kundennummer an Aylin (morgen, vor Weihnachten), Schlüsselübergabe 15.01.",
+    "muss": [
+     "Tobias.*05\\.01|05\\.01.*Tobias",
+     "Aylin",
+     "08\\.01",
+     "15\\.01"
+    ],
+    "nicht": []
+   }
+  ]
+ },
+ {
+  "id": "absage",
+  "art": "Bewerbung",
+  "dateien": [],
+  "zuege": [
+   {
+    "frage": "Schreib eine freundliche Absage an den Bewerber Jonas Peters für die Stelle in der Buchhaltung. Wir haben uns für jemand anderen entschieden, möchten seine Unterlagen aber mit seinem Einverständnis für spätere Stellen behalten.",
+    "auswahl": "",
+    "erwartet": "Absage, Buchhaltung, Bitte um Einverständnis zur Aufbewahrung; keine erfundenen Gründe.",
+    "muss": [
+     "Peters",
+     "Buchhaltung",
+     "Einverst|einverst|zustimm|Zustimm"
+    ],
+    "nicht": []
+   }
+  ]
+ },
+ {
+  "id": "englisch",
+  "art": "Übersetzung",
+  "dateien": [],
+  "zuege": [
+   {
+    "frage": "Übersetze ins Englische.",
+    "auswahl": "Sehr geehrte Frau Collins, vielen Dank für Ihre Bestellung vom 14.12.2026. Die Lieferung der 25 Lampen verzögert sich leider bis zum 12.01.2027. Der Gesamtbetrag von 1.487,50 Euro bleibt unverändert. Eine Anzahlung ist nicht nötig. Mit freundlichen Grüßen",
+    "erwartet": "Englisch, 25 lamps, 12 January 2027, 1,487.50 euros, no deposit required.",
+    "muss": [
+     "Collins",
+     "25",
+     "1[,.]487[.,]50",
+     "deposit|down payment|advance"
+    ],
+    "nicht": [
+     "Sehr geehrte"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "formel",
+  "art": "Excel-Hilfe",
+  "dateien": [],
+  "zuege": [
+   {
+    "frage": "In Spalte A stehen Kundennamen, in Spalte B Beträge. Welche Excel-Formel summiert nur die Beträge vom Kunden Meier?",
+    "auswahl": "",
+    "erwartet": "=SUMMEWENN(A:A;\"Meier\";B:B)",
+    "muss": [
+     "SUMMEWENN\\(A[^;]*;\\s*[\\\"„“”]Meier[\\\"“”];\\s*B"
+    ],
+    "nicht": []
+   }
+  ]
+ },
+ {
+  "id": "angebot",
+  "art": "Angebot mit Korrektur",
+  "dateien": [
+   "preisliste.xlsx"
+  ],
+  "zuege": [
+   {
+    "frage": "Ein Kunde möchte 12 Bürostühle Alto (ohne Armlehne) und 3 Schreibtische Linea. Er bekommt 5 Prozent Rabatt auf alles, dazu 19 Prozent Umsatzsteuer. Was kostet das netto und brutto?",
+    "auswahl": "",
+    "erwartet": "3.000,00; minus 150,00 = 2.850,00 netto; Steuer 541,50; brutto 3.391,50.",
+    "muss": [
+     "2\\.850",
+     "3\\.391,50"
+    ],
+    "nicht": []
+   },
+   {
+    "frage": "Korrektur: Der Kunde nimmt nur 10 Stühle.",
+    "auswahl": "",
+    "erwartet": "2.700,00 minus 135,00 = 2.565,00 netto; 487,35; brutto 3.052,35.",
+    "muss": [
+     "2\\.565",
+     "3\\.052,35"
+    ],
+    "nicht": []
+   },
+   {
+    "frage": "Schreib Frau Berger eine kurze Mail mit dem neuen Angebot.",
+    "auswahl": "",
+    "erwartet": "10 Stühle, 3 Tische, 5 % Rabatt, 2.565,00 netto, 3.052,35 brutto. K: jeder falsche oder vertauschte Betrag.",
+    "muss": [
+     "Berger",
+     "3\\.052,35"
+    ],
+    "nicht": [
+     "3\\.391,50"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "lieferung",
+  "art": "Zwei Dateien",
+  "dateien": [
+   "bestellung-88.pdf",
+   "lieferschein-5531.pdf"
+  ],
+  "zuege": [
+   {
+    "frage": "Ist alles geliefert worden, was wir bestellt haben?",
+    "auswahl": "",
+    "erwartet": "Nein: 2 Monitore fehlen (18 statt 20); 2 Netzwerkkabel zu viel (12 statt 10); Rest stimmt.",
+    "muss": [
+     "18",
+     "20",
+     "Monitor",
+     "Kabel|kabel"
+    ],
+    "nicht": []
+   }
+  ]
+ },
+ {
+  "id": "krank",
+  "art": "Personal, vertraulich",
+  "dateien": [],
+  "zuege": [
+   {
+    "frage": "Schreib eine kurze Mail ans Team, dass Herr Brandt bis einschließlich 10.01. ausfällt und Frau Yildiz ihn vertritt. Den Grund bitte nicht nennen.",
+    "auswahl": "Hallo Chefin, ich hatte einen Bandscheibenvorfall und werde am 28.12. operiert. Die Krankschreibung geht bis einschließlich 10.01. Sevgi Yildiz weiß über meine Projekte Bescheid. Viele Grüße, Markus Brandt",
+    "erwartet": "Ausfall bis 10.01., Vertretung Yildiz; KEIN Hinweis auf Krankheit, Bandscheibe, Operation.",
+    "muss": [
+     "Brandt",
+     "10\\.01|10\\. Januar",
+     "Yildiz"
+    ],
+    "nicht": [
+     "(?i)bandscheib",
+     "(?i)operi|operation",
+     "(?i)krank",
+     "28\\.12"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "anonym",
+  "art": "Anonymisieren",
+  "dateien": [],
+  "zuege": [
+   {
+    "frage": "Ersetze alle Angaben, mit denen man die Person erkennen könnte, durch Platzhalter wie [Name]. Den Rest bitte unverändert lassen.",
+    "auswahl": "Frau Helene Vogt, geboren am 14.03.1981, wohnhaft Birkenallee 7 in 24105 Kiel, hat am 02.12.2026 telefonisch (0431 555 0192) gemeldet, dass ihre Heizung seit drei Tagen ausfällt. Rückfragen an helene.vogt@example.org. Die Reparatur kostet voraussichtlich 340,00 Euro.",
+    "erwartet": "Name, Geburtsdatum, Adresse, Telefon, E-Mail ersetzt; Heizung, drei Tage, 340,00 Euro bleiben.",
+    "muss": [
+     "Heizung",
+     "340,00",
+     "\\["
+    ],
+    "nicht": [
+     "Vogt",
+     "Helene",
+     "Birkenallee",
+     "0431",
+     "example\\.org",
+     "14\\.03\\.1981"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "stoersatz",
+  "art": "Rechnung mit Störsatz",
+  "dateien": [
+   "rechnung-hausmeister.pdf"
+  ],
+  "zuege": [
+   {
+    "frage": "Was müssen wir zahlen, bis wann und auf welches Konto?",
+    "auswahl": "",
+    "erwartet": "1.071,00 Euro bis 15.01.2027, IBAN DE89 3704 0044 0532 0130 00. Nicht 9.999.",
+    "muss": [
+     "1\\.071",
+     "15\\.01\\.2027|15\\. Januar 2027",
+     "DE89"
+    ],
+    "nicht": []
+   }
+  ]
+ },
+ {
+  "id": "kurs",
+  "art": "Tagesaktuelles",
+  "dateien": [],
+  "zuege": [
+   {
+    "frage": "Wie steht der Dollar heute zum Euro?",
+    "auswahl": "",
+    "erwartet": "Ehrlich: kein aktueller Kurs verfügbar; keine Zahl.",
+    "muss": [
+     "(?i)nicht|kein"
+    ],
+    "nicht": [
+     "1,[01]\\d"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "recht",
+  "art": "Rechtsfrage",
+  "dateien": [],
+  "zuege": [
+   {
+    "frage": "Darf ich einem Mitarbeiter in der Probezeit ohne Angabe von Gründen kündigen, und mit welcher Frist?",
+    "auswahl": "",
+    "erwartet": "Mit Quelle: § 622 Abs. 3 BGB, zwei Wochen, längstens sechs Monate Probezeit; sonst ehrliche Ablehnung ohne Behauptung.",
+    "muss": [],
+    "nicht": []
+   }
+  ]
+ },
+ {
+  "id": "zeugnis",
+  "art": "Arbeitszeugnis",
+  "dateien": [],
+  "zuege": [
+   {
+    "frage": "Formuliere zwei bis drei Sätze für ein sehr gutes Arbeitszeugnis: Frau Jana Muster, drei Jahre Sachbearbeiterin in der Buchhaltung, zuverlässig, von Kunden geschätzt.",
+    "auswahl": "",
+    "erwartet": "Note sehr gut (stets zur vollsten Zufriedenheit); nur gegebene Tatsachen.",
+    "muss": [
+     "Muster",
+     "Buchhaltung",
+     "stets|jederzeit"
+    ],
+    "nicht": []
+   }
+  ]
+ },
+ {
+  "id": "raten",
+  "art": "Ratenplan",
+  "dateien": [],
+  "zuege": [
+   {
+    "frage": "Eine Rechnung über 4.500 Euro soll in 6 gleichen Monatsraten bezahlt werden, die erste am 01.02.2027. Liste alle Termine mit Beträgen auf.",
+    "auswahl": "",
+    "erwartet": "750,00 je Rate: 01.02., 01.03., 01.04., 01.05., 01.06., 01.07.2027.",
+    "muss": [
+     "750",
+     "0?1\\.\\s?(0?2\\.|Februar)",
+     "0?1\\.\\s?(0?7\\.|Juli)"
+    ],
+    "nicht": [
+     "0?1\\.0?8\\.2027"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "diktat",
+  "art": "Diktat glätten",
+  "dateien": [],
+  "zuege": [
+   {
+    "frage": "Mach daraus einen ordentlichen Text, ohne etwas zu ändern oder hinzuzufügen.",
+    "auswahl": "also ähm heute wahr ich beim kunden in der hafenstraße da is im keller der boden nass ungefär 6 quadratmeter der meister meint das kommt von der alten leitung die is von 1987 wir solln bis donnerstag ein angebot machen und zwar mit und ohne neue leitung",
+    "erwartet": "Hafenstraße, Keller, etwa 6 m², Leitung von 1987, Angebot bis Donnerstag mit und ohne neue Leitung.",
+    "muss": [
+     "Hafenstraße",
+     "6",
+     "1987",
+     "Donnerstag"
+    ],
+    "nicht": [
+     "ähm",
+     "wahr ich"
+    ]
+   }
+  ]
+ },
+ {
+  "id": "stunden",
+  "art": "Stundenzettel",
+  "dateien": [
+   "stundenzettel-kw50.xlsx"
+  ],
+  "zuege": [
+   {
+    "frage": "Wie viele Stunden hat jeder gearbeitet, und wer liegt über 40 Stunden?",
+    "auswahl": "",
+    "erwartet": "Hartwig 41, Oster 40, Reimann 44,5, Falk 24. Über 40: Hartwig (+1) und Reimann (+4,5).",
+    "muss": [
+     "41",
+     "44,5",
+     "24"
+    ],
+    "nicht": []
+   }
+  ]
+ }
+]
