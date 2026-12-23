@@ -468,9 +468,12 @@ _ORT = re.compile(r"(?<![\wäöüß-])(" + "|".join(sorted(map(re.escape, _ORT_C
 _ORT_KLEIN = re.compile(r"(?<![\wäöüß-])(?:in|aus)\s+(" + "|".join(sorted((re.escape(o.lower()) for o in _ORT_CODE), key=len, reverse=True)) + r")(?![\wäöüß-])")  # „bin angestellte in wien“: klein geschrieben nur nach „in“ oder „aus“
 
 
+_KUERZEL = re.compile(r"\((CH|AT|DE)\)|\b(?:in|aus|für)\s+(CH|AT|DE)\b")  # „bei uns in zug (CH)“: nur groß und in Klammern oder nach „in“
+
+
 def rechtsraum(text: str) -> str:
     """The legal space the person's words name (DE, AT, CH), by a state or by a place of it, or empty when they name none or several: then nothing is assumed."""
-    codes = {c for c in (_land_code(m) for m in _LAND.findall(text)) if c in LAENDER} | {_ORT_CODE[o] for o in _ORT.findall(text)} | {_ORT_KLEIN_CODE[o] for o in _ORT_KLEIN.findall(text)}
+    codes = {c for c in (_land_code(m) for m in _LAND.findall(text)) if c in LAENDER} | {_ORT_CODE[o] for o in _ORT.findall(text)} | {_ORT_KLEIN_CODE[o] for o in _ORT_KLEIN.findall(text)} | {m[1] or m[2] for m in _KUERZEL.finditer(text)}
     return codes.pop() if len(codes) == 1 else ""
 
 

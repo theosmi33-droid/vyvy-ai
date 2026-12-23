@@ -223,3 +223,12 @@ def test_auch_ein_mitarbeiter_in_wien_bekommt_oesterreichisches_recht():
 
 def test_der_eigene_ort_gilt_fuer_die_rechtsfrage_danach():
     assert [e["id"] for e in A.rechtseintraege("Ich bin Angestellte in Wien.\nWie lange ist die Kündigungsfrist für Angestellte?")] == ["at-kuendigung-arbeit"]
+
+
+@pytest.mark.parametrize("frage,land", [("mitarbeiterin bei uns in chur (CH), können wir ihr kündigen?", "CH"), ("Firma in AT, Mitarbeiter kündigt, welche Frist?", "AT"), ("unser lager (DE), arbeiter kündigt", "DE"), ("Variante (A) oder (D), der Mitarbeiter kündigt", ""), ("Position A oder D, der Mitarbeiter kündigt", "")])
+def test_das_laenderkuerzel_nennt_das_land(frage, land):
+    assert suche.rechtsraum(frage) == land
+
+
+def test_eine_ankuendigung_ist_keine_kuendigung():
+    assert A.rechtseintraege("Schreib eine Mail, die die Rechnung an unsere Mitarbeiter ankündigt.") == [] and A.rechtseintraege("Mitarbeiter in Wien kündigt")

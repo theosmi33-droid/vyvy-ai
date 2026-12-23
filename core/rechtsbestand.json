@@ -75,8 +75,8 @@
    "land": "DE",
    "wenn": [
     [
-     "\\w*kündig",
-     "\\w*kuendig"
+     "(?!\\w*ank(?:ü|ue)ndig)\\w*kündig",
+     "(?!\\w*ank(?:ü|ue)ndig)\\w*kuendig"
     ],
     [
      "angestellt",
@@ -350,8 +350,8 @@
    "land": "CH",
    "wenn": [
     [
-     "\\w*kündig",
-     "\\w*kuendig"
+     "(?!\\w*ank(?:ü|ue)ndig)\\w*kündig",
+     "(?!\\w*ank(?:ü|ue)ndig)\\w*kuendig"
     ],
     [
      "angestellt",
@@ -375,8 +375,8 @@
    "land": "AT",
    "wenn": [
     [
-     "\\w*kündig",
-     "\\w*kuendig"
+     "(?!\\w*ank(?:ü|ue)ndig)\\w*kündig",
+     "(?!\\w*ank(?:ü|ue)ndig)\\w*kuendig"
     ],
     [
      "angestellt",

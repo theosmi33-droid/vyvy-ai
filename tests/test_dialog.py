@@ -499,3 +499,17 @@ def test_ein_schreibauftrag_mitten_im_satz_geht_an_das_modell(auftrag):
 @pytest.mark.parametrize("auftrag", ["Erinnere mich am 14.12. daran, den Brief zu schreiben", "Aufgabe: Angebot schreiben bis Freitag", "Überweise Herrn Beck 500 Euro und schreib ihm das", "Neue Aufgabe: bitte Angebot schreiben bis Freitag", "Trag den Termin morgen um 10 Uhr ein"])
 def test_eine_aufgabe_oder_ausfuehrung_bleibt_beim_festen_weg(auftrag):
     assert dialog.waehle_weg(_assistent(_modell("x")[0]), auftrag, "zentral", False)[2] == "aufgabe_oder_ausfuehrung"
+
+
+TAG = [{"role": "user", "content": "Am Dienstag war ich von 9:10 bis 17:55 Uhr da, mit 35 Minuten Pause. Wie viele Minuten habe ich gearbeitet?"}, {"role": "assistant", "content": "490 Minuten.", "rechenlog": [["rechne", ["r3", "17*60+55 - 9*60-10 - 35"], "r3 = 17*60+55 - 9*60-10 - 35 = 490"]]}]
+
+
+@pytest.mark.parametrize("satz", ["Korrektur: die Pause hat 50 Minuten gedauert.", "Die Pause war 50 Minuten.", "Nein, die Pause dauerte doch 50 Minuten lang."])
+def test_die_korrektur_einer_genannten_sache_rechnet_das_programm_weiter(satz):
+    """Messung 23.12.2026 (w4b, c8b): Die Nachrechnung des Programms (475 Minuten) kam nicht mehr beim Modell an, es antwortete 440."""
+    assert dialog._reine_korrektur(satz, TAG) and any(m.get("rechenlog") for m in dialog._fuer_den_kern(satz, TAG))
+
+
+@pytest.mark.parametrize("satz", ["Korrektur: der Versand ist 30 Euro.", "Die Montage ist 50 Euro.", "Die Pause war 50 Minuten und ich kam um 9 Uhr."])
+def test_eine_neue_sache_ist_keine_korrektur(satz):
+    assert not dialog._reine_korrektur(satz, TAG)
