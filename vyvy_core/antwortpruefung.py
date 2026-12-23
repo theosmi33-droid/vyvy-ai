@@ -311,7 +311,50 @@ def ungeprueft_uebernommen(text: str, lauf) -> list[str]:
 
 
 def beanstande(text: str, werte: dict, lauf) -> list[str]:
-    return ungeprueft_uebernommen(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + formeln(text)
+    return ungeprueft_uebernommen(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + rollen_vertauscht(text, lauf) + formeln(text)
+
+
+# ---------------------------------------------------------------- wer an wen schreibt
+_ANTWORT_VERLANGT = re.compile(r"(?i)\b(?:antwort\w*|zurück\w*|absag\w*|zusag\w*|ablehn\w*|bestätig\w*|reagier\w*|sag\w*\b[^.?!\n]{0,40}\b(?:ab|zu)\b|lehn\w*\b[^.?!\n]{0,40}\bab\b|nehm\w*\b[^.?!\n]{0,40}\ban\b)")
+_PERSONENNAME = r"(?:(?:Dr\.|Prof\.|Mag\.|Ing\.|DI|Dipl\.-Ing\.)\s+)*(?:[A-ZÄÖÜ]\.\s*|[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)?[ ]+){0,2}[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)?"
+_GEZEICHNET = re.compile(rf"(?:\b(?:Gr(?:ü|ue|u)(?:ß|ss)e?n?|(?:[Mm]it\s+)?(?:bestem\s+|vielem\s+)?Dank(?:\s+im\s+Voraus)?|MfG|VG|LG)\b)[ ]*[,.!]?\s*(?:(?:Ihre?|Eure?|Deine?)\s+)?({_PERSONENNAME})(?=\s*(?:[,\n(/|–-]|$))")
+_ANGEREDET = re.compile(rf"(?m)^\W{{0,3}}(?:Sehr\s+geehrte[rs]?|Liebe[rs]?|Hallo|Guten\s+(?:Tag|Morgen|Abend)|Servus|Grüezi|Moin)[ ]+((?:(?:Herrn?|Frau)\s+)?{_PERSONENNAME})(?=\s*[,!\n])")
+_ROLLENZEILE = re.compile(r"\(Die mitgeschickte Nachricht hat ([^()\n]{2,60}?) an ([^()\n]{2,60}?) gerichtet\.")
+_KEINE_PERSON = re.compile(r"(?i)^(?:damen|herren|team|kollegen|kolleginnen|kundin|kunde|zusammen|alle|ihr\w*|euer|eure)\b")
+
+
+def _nachname(name: str) -> str:
+    return name.split()[-1].split("-")[-1].lower()
+
+
+def rollenzeile(frage: str, nachricht: str) -> str:
+    """Wer der mitgeschickten Nachricht schrieb und an wen: Das Modell redete sonst die Person selbst an und unterschrieb mit dem Namen des Empfängers (23.12.2026). Nur wenn die Person eine Antwort will und die Nachricht
+    beide Namen nennt; ein anderer Empfänger in der Frage oder die eigene Unterschrift unter der Nachricht: keine Zeile."""
+    unten, oben = list(_GEZEICHNET.finditer(nachricht)), _ANGEREDET.search(nachricht)
+    if not unten or oben is None or not _ANTWORT_VERLANGT.search(frage):
+        return ""
+    absender, angeredet = " ".join(unten[-1][1].split()), " ".join(oben[1].split())
+    if _KEINE_PERSON.search(absender) or _KEINE_PERSON.search(angeredet) or _nachname(absender) == _nachname(angeredet):
+        return ""
+    if re.search(rf"\b(?:ich\s+bin|mein\s+name\s+ist|ich\s+heiße)\b[^.?!\n]{{0,30}}\b{re.escape(_nachname(absender))}\b", frage, re.I):  # der eigene Text
+        return ""
+    if (an := re.search(r"\b[Aa]n\s+(?:(?:den|die|das|unsere?n?|meine?n?)\s+)?(?:(?:Herrn?|Frau)\s+)?([A-ZÄÖÜ][\wäöüß-]+)", frage)) and _nachname(an[1]) != _nachname(absender):
+        return ""
+    return f"(Die mitgeschickte Nachricht hat {absender} an {angeredet} gerichtet. {angeredet} ist die Person, für die du schreibst; dein Text geht an {absender}.)"
+
+
+def rollen_vertauscht(text: str, lauf) -> list[str]:
+    """Redet das Schreiben die Person selbst an, oder steht der Name des Empfängers darunter? Grundlage ist die Rollenzeile dieses Gesprächs; nennt die Person später jemand anderen, gilt sie nicht mehr."""
+    zeilen = _ROLLENZEILE.findall(f"{lauf.kontext}\n{lauf.anfrage}")
+    if not zeilen:
+        return []
+    absender, person = zeilen[-1]
+    aus, oben, unten = [], _ANGEREDET.search(text), list(_GEZEICHNET.finditer(text))
+    if oben and _nachname(oben[1]) == _nachname(person):
+        aus.append(f"Die Anrede nennt {person}, das ist die Person, für die du schreibst: Der Text geht an {absender}")
+    if unten and _nachname(unten[-1][1]) == _nachname(absender):
+        aus.append(f"Unter dem Text steht {absender}, dorthin geht er: unterschreibe für {person}")
+    return aus
 
 
 # ---------------------------------------------------------------- Unterschrift
@@ -339,6 +382,6 @@ def unterschrift(text: str, frage: str, auswahl: str = "") -> str:
         return text
     if re.search(rf"\b{nachname}\s+(?:möchte|will|bittet|soll\s+(?:zu|ab)sagen|lässt)\b", frage):  # „Frau Kern möchte Herrn Lohse zusagen“: Sie schreibt
         return text
-    fremder = _gezeichnet(auswahl) if auswahl else None
-    fremd = (fremder is not None and fremder[2].split()[-1] == name.split()[-1]) or re.search(rf"\b(?:[Hh]errn?|[Ff]rau|[Kk]olleg(?:e|en|in))\s+(?:Dr\.\s+|Prof\.\s+)?(?:[A-ZÄÖÜ][\wäöüß-]+\s+)?{nachname}\b", frage)
+    fremder = [m[1] for m in _GEZEICHNET.finditer(auswahl)]
+    fremd = (bool(fremder) and _nachname(fremder[-1]) == _nachname(name)) or re.search(rf"\b(?:[Hh]errn?|[Ff]rau|[Kk]olleg(?:e|en|in))\s+(?:Dr\.\s+|Prof\.\s+)?(?:[A-ZÄÖÜ][\wäöüß-]+\s+)?{nachname}\b", frage)
     return text[:von] + "[Ihr Name]" + text[bis:] if fremd else text

@@ -461,12 +461,16 @@ _ORTE = {  # places that name their state (written with a capital; names that ar
     "CH": "Zürich Bern Basel Genf Lausanne Luzern Winterthur Lugano Thun Chur Schaffhausen Fribourg Neuchâtel Aargau Thurgau Graubünden Wallis Tessin Appenzell Solothurn",
 }
 _ORT_CODE = {ort: code for code, orte in _ORTE.items() for ort in orte.split()}
+_ORT_KLEIN_CODE = {ort.lower(): code for ort, code in _ORT_CODE.items()}
 _ORT = re.compile(r"(?<![\wäöüß-])(" + "|".join(sorted(map(re.escape, _ORT_CODE), key=len, reverse=True)) + r")(?![\wäöüß])")
+
+
+_ORT_KLEIN = re.compile(r"(?<![\wäöüß-])(?:in|aus)\s+(" + "|".join(sorted((re.escape(o.lower()) for o in _ORT_CODE), key=len, reverse=True)) + r")(?![\wäöüß-])")  # „bin angestellte in wien“: klein geschrieben nur nach „in“ oder „aus“
 
 
 def rechtsraum(text: str) -> str:
     """The legal space the person's words name (DE, AT, CH), by a state or by a place of it, or empty when they name none or several: then nothing is assumed."""
-    codes = {c for c in (_land_code(m) for m in _LAND.findall(text)) if c in LAENDER} | {_ORT_CODE[o] for o in _ORT.findall(text)}
+    codes = {c for c in (_land_code(m) for m in _LAND.findall(text)) if c in LAENDER} | {_ORT_CODE[o] for o in _ORT.findall(text)} | {_ORT_KLEIN_CODE[o] for o in _ORT_KLEIN.findall(text)}
     return codes.pop() if len(codes) == 1 else ""
 
 

@@ -374,6 +374,26 @@ def test_der_alte_betrag_bleibt_als_frueherer_bekannt():
     assert "beträgt 374,85 Euro, vorher 481,95 Euro" in mail, mail
 
 
+def test_eine_verworfene_zwischenrechnung_wird_nie_zum_frueheren_betrag():
+    """Messung 23.12.2026 (Lauf 51328610511, w1c): Ein verworfener Versuch rechnete 684*1.19, das nächste Schreiben nannte 813,96 Euro als früheren Gesamtbetrag."""
+    verrechnet = (SIEBEN[0], ["r3", "7*45"], ["r4", "315*1.19"], ["r5", "7*45*2"], ["r6", "630*1.19"], "Bei sieben Positionen beträgt der Gesamtbetrag brutto 374,85 Euro.")
+    mail = _angebot(NEUN, verrechnet, (MAIL[0], "Sehr geehrte Frau Sommer,\n\nder Gesamtbetrag brutto beträgt {gesamt_brutto} Euro, vorher {vorher_gesamt_brutto} Euro.\n\nMit freundlichen Grüßen\n[Name]"))[-1]
+    assert "beträgt 374,85 Euro, vorher 481,95 Euro" in mail and "749,70" not in mail, mail
+
+
+def test_der_fruehere_betrag_bleibt_bekannt_wenn_er_mit_einer_benannten_groesse_gerechnet_war():
+    erst = (NEUN[0], ["netto_summe", "9*45"], ["brutto", "netto_summe*1.19"], "Der Gesamtbetrag brutto beträgt 481,95 Euro.")
+    mail = _angebot(erst, SIEBEN, (MAIL[0], "Sehr geehrte Frau Sommer,\n\nder Gesamtbetrag brutto beträgt {gesamt_brutto} Euro, vorher {vorher_gesamt_brutto} Euro.\n\nMit freundlichen Grüßen\n[Name]"))[-1]
+    assert "beträgt 374,85 Euro, vorher 481,95 Euro" in mail, mail
+
+
+def test_findet_das_modell_keine_antwort_auf_die_korrektur_zeigt_das_programm_seine_rechnung():
+    falsch = "Bei sieben Positionen sind es brutto 999,99 Euro."
+    texte = _angebot(NEUN, (SIEBEN[0], falsch, falsch, falsch), MAIL)
+    assert texte[1] == "Neu gerechnet vom Programm: netto 315,00 Euro, Umsatzsteuer 59,85 Euro, brutto 374,85 Euro. Vorher waren es netto 405,00 Euro und brutto 481,95 Euro."
+    assert "374,85 Euro" in texte[2] and "315,00 Euro" in texte[2], texte[2]
+
+
 def test_auch_die_rueckkehr_zur_ersten_menge_gilt():
     zurueck = ("Korrektur: es sind doch neun Positionen.", ["r3", "405*1.19"], ["r4", "315*1.19"], "Bei neun Positionen beträgt der Gesamtbetrag brutto 481,95 Euro. Zuletzt waren es 374,85 Euro brutto.")
     mail = _angebot(NEUN, SIEBEN, zurueck, MAIL)[-1]

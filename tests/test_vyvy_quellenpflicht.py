@@ -191,3 +191,21 @@ def test_rechnungen_werden_acht_jahre_aufbewahrt_und_die_ao_fristen_bleiben_dane
     ids = [q.id for q in Q.bestand("Wie lange muss ich Rechnungen aufbewahren?", "DE")]
     assert ids == ["de-aufbewahrung", "de-rechnungsaufbewahrung"]
     assert "acht Jahre" in Q.bestand("Wie lange muss ich Rechnungen aufbewahren?", "DE")[1].text
+
+
+# ---------------------------------------------------------------- nur das Recht des genannten Landes (23.12.2026: „bin angestellte in wien“ bekam § 622 BGB und das Schweizer OR)
+@pytest.mark.parametrize("frage,land,eintraege", [
+    ("ich bin in graz angestellt und will kündigen, welche frist hab ich?", "AT", ["at-kuendigung-arbeit"]), ("Komme aus zürich, wie kündige ich als Angestellter?", "CH", ["ch-kuendigung-arbeit"]),
+    ("Wir sitzen in Klagenfurt: Welche Kündigungsfrist gilt für unsere Arbeitnehmerin?", "AT", ["at-kuendigung-arbeit"])])
+def test_ein_ort_nennt_das_land_auch_klein_geschrieben(frage, land, eintraege):
+    assert suche.rechtsraum(frage) == land and [q.id for q in Q.bestand(frage, land)] == eintraege
+
+
+def test_klein_geschriebene_ortsnamen_ohne_in_oder_aus_nennen_kein_land():
+    assert suche.rechtsraum("der wels ist ein fisch, der kiel gehört zum schiff") == "" and suche.rechtsraum("in wien und in berlin") == ""
+
+
+def test_das_land_aus_der_frage_davor_gilt_weiter():
+    davor, danach = "bin angestellte in wien und will kündigen", "und wenn der arbeitgeber die kündigung ausspricht?"
+    assert [e["id"] for e in A.rechtseintraege(f"{davor}\n{danach}")] == ["at-kuendigung-arbeit"] == [q.id for q in Q.pruefe(danach, "", davor).quellen]
+    assert Q.pruefe(danach, "", davor).land == "AT" and {e["land"] for e in A.rechtseintraege("Kündigungsfrist für Angestellte")} == {"DE", "AT", "CH"}

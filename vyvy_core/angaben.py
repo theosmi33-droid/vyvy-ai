@@ -124,10 +124,13 @@ _LAND_NAME = {"DE": "Deutschland", "AT": "Österreich", "CH": "Schweiz"}
 
 def rechtseintraege(anfrage: str, land: str = "") -> list[dict]:
     """The checked statements of law a request touches (core/rechtsbestand.json): an entry counts when the request holds a word of each of its groups. With a country (named or the region)
-    only that country's entries and the European ones; without one every matching entry, each with its country named – the answer can give each rule, nothing is assumed."""
+    only that country's entries and the European ones; without one the only country the words name themselves (`anfrage` can hold the messages before: „bin in Wien angestellt … und wenn der Chef kündigt?“), else every
+    matching entry, each with its country named – the answer can give each rule, nothing is assumed."""
     import json
 
-    low = anfrage.lower()
+    from . import suche
+
+    land, low = land or suche.rechtsraum(anfrage), anfrage.lower()
     out = []
     for e in json.loads(RECHTSBESTAND.read_text(encoding="utf-8"))["eintraege"]:
         if not all(any(re.search(r"(?<!\w)(?:" + w + ")", low) for w in gruppe) for gruppe in e["wenn"]):  # at the start of a word (18.12.2026: „erstelle“ hit „stelle“, „Jobcenter“ hit „job“)

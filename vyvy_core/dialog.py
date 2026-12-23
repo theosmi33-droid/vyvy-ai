@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import Callable
 
 from . import gedaechtnis as G
-from . import startkontext
+from . import antwortpruefung, startkontext
 from . import tools as T
 from .router import Answer, Assistant
 
@@ -75,27 +75,56 @@ def standardweg(env=None) -> tuple[str, bool]:
     return modus, bool(cfg.get("rueckfall"))
 
 
+def _korrektur(utterance: str, verlauf: list):
+    """The program's own calculation of a correction, from the person's words and the conversation alone: a run whose `neu_vom_programm` holds the new amounts and whose `ersetzt` holds the replaced ones (empty when the
+    message corrects nothing the program can work out)."""
+    from . import kern
+
+    bisher = [m for m in verlauf if m.get("role") in ("user", "assistant") and m.get("content")][-8:]  # what the solver saw of the conversation
+    probe = kern.Lauf(utterance, "", kontext="\n".join(str(m["content"])[:800] for m in bisher))
+    kern.rechenkorrektur(utterance, bisher, probe)
+    return probe, bisher
+
+
 def geltende_zuletzt(utterance: str, verlauf: list, rechenlog: list | None) -> list | None:
     """The calculations of a turn in the order the conversation keeps them: after a correction the calculation with the corrected figure stands last. A later request ("Schreib eine Mail dazu") takes the LAST tax
     calculation as the valid amount (kern._werte_aus_verlauf). An answer to a correction often calculates the old amount once more to compare; the old amount then stood last and was set into the letter as the new
     one, the new one as the earlier (run 51083391608, 22.12.2026: 595 instead of 446,25 Euro). Which amount is valid is decided by the program's own calculation from the person's words (kern.rechenkorrektur),
-    not by the model. Without such a calculation nothing changes."""
+    not by the model. A tax calculation that is neither the new amount nor one the conversation already named comes from a refused attempt and is dropped (run 51328610511, 23.12.2026: 684*1.19 stood in the next letter
+    as the earlier total). Without such a calculation nothing changes."""
     if not rechenlog:
         return rechenlog
-    from . import geschuetzt, kern
+    from . import geschuetzt
 
-    bisher = [m for m in verlauf if m.get("role") in ("user", "assistant") and m.get("content")][-8:]  # what the solver saw of the conversation
+    probe, bisher = _korrektur(utterance, verlauf)
     bezug = "\n".join([*(str(m["content"])[:800] for m in bisher), utterance])
-    probe = kern.Lauf(utterance, "", kontext="\n".join(str(m["content"])[:800] for m in bisher))
-    kern.rechenkorrektur(utterance, bisher, probe)
 
     def brutto(x: list, lauf=None):
         nb = geschuetzt.netto_brutto(x, bezug, lauf.rechnungen if lauf else None) if x and len(x) >= 3 else None
         return nb and nb[1].quantize(Decimal("0.01"), ROUND_HALF_UP)
 
     neu = next((b for x in reversed(probe.rechenlog) if (b := brutto(x, probe)) is not None), None)
-    gilt = [neu is not None and brutto(x) == neu for x in rechenlog]
-    return [x for x, g in zip(rechenlog, gilt) if not g] + [x for x, g in zip(rechenlog, gilt) if g]
+    if neu is None:
+        return rechenlog
+    frueher = T.numbers_in_text("\n".join(z for m in bisher for z in (str(m["content"]), *(str(x[2]) for x in m.get("rechenlog") or [] if len(x) > 2))))  # auch das Ergebnis einer Rechnung mit benannter Größe („aufschlag von netto_summe“)
+    alte = [x for x in rechenlog if (b := brutto(x)) != neu and (b is None or b in frueher)]
+    return alte + ([x for x in rechenlog if brutto(x) == neu] or [x for x in probe.rechenlog if brutto(x, probe) == neu][-1:])
+
+
+def _korrektur_vom_programm(a: Answer, utterance: str, verlauf: list) -> Answer:
+    """The solver found no checked answer to a correction ("es sind sechs Positionen") that the program had worked out itself: the person gets the program's figures instead of a list of the attempts. Not for a text to write."""
+    if a.status != "partial" or antwortpruefung._SCHREIBEN.search(utterance) or not any(m.get("rechenlog") for m in verlauf):
+        return a
+    neu, alt = (p := _korrektur(utterance, verlauf)[0]).neu_vom_programm, p.ersetzt
+    if not {"gesamt_netto", "gesamt_brutto"} <= set(neu):
+        return a
+    from . import geschuetzt
+
+    zeige, w = antwortpruefung._zeige, "Franken" if geschuetzt.waehrung_von(f"{p.kontext}\n{utterance}") == "CHF" else "Euro"
+    a.text = (f"Neu gerechnet vom Programm: netto {zeige(neu['gesamt_netto'])} {w}, Umsatzsteuer {zeige(neu['gesamt_brutto'] - neu['gesamt_netto'])} {w}, brutto {zeige(neu['gesamt_brutto'])} {w}."
+              + (f" Vorher waren es netto {zeige(alt['gesamt_netto'])} {w} und brutto {zeige(alt['gesamt_brutto'])} {w}." if {"gesamt_netto", "gesamt_brutto"} <= set(alt) else ""))
+    a.status, a.trace["vom_programm"] = "answered", True
+    return a
 
 
 def _entwurf_statt_ablehnung(a: Answer, utterance: str, heute: str) -> Answer:
@@ -126,7 +155,8 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
         if T.text_edit_request(kombi) is not None:  # an editing instruction (reword, shorten, translate, tone, address, summarise): the established path with a data block, kept facts and the original shown on failure
             utterance, modus = kombi, "aus"
         else:
-            utterance = f"{utterance}\n\n„{auswahl}“"
+            rolle = antwortpruefung.rollenzeile(utterance, auswahl)
+            utterance = f"{utterance}\n\n{rolle}\n\n„{auswahl}“" if rolle else f"{utterance}\n\n„{auswahl}“"  # als Teil der Frage bleibt die Zeile im Gespräch, auch für „halt, doch nicht absagen“
     if not assistant.user_turns and (frueher := [str(m["content"]) for m in verlauf if m.get("role") == "user"]):  # the purpose check reads the person's earlier words ("Wer von ihnen ist am geeignetsten?" after
         assistant.user_turns = frueher[-6:]  # three applicants): a new assistant per call (product) knows them only from the conversation (18.12.2026: refused by the router path, answered by the core)
     vorher = list(assistant.user_turns)
@@ -157,7 +187,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
         assistant.history = assistant.history[:-1]  # the answer of the engine is not what the person sees: it must not become the "last answer" of a follow-up
         a = Answer("abstained", f"{fehlt} ist nicht verbunden, deshalb kann ich dazu nichts sagen.", trace={"route": {"tool": "none"}, "unconnected": fehlt})
     if a.trace.get("tool") == "kern":
-        a = _entwurf_statt_ablehnung(a, utterance, assistant.today().isoformat())
+        a = _entwurf_statt_ablehnung(_korrektur_vom_programm(a, utterance, verlauf), utterance, assistant.today().isoformat())
     if assistant.user_turns == vorher:  # the router did not run (the core answered, a memory command, the clock): the turn still counts for the next purpose check
         assistant.user_turns = (assistant.user_turns + [utterance])[-6:]
     rechenlog = (a.trace.get("kern") or {}).get("rechenlog") if a.trace.get("tool") == "kern" else None  # the calculations of this answer: a correction of one figure repeats them (kern.rechenkorrektur)
