@@ -18,7 +18,7 @@ def test_die_rollen_stehen_als_zeile_an_der_frage(frage, nachricht):
 
 @pytest.mark.parametrize("frage,nachricht", [
     ("Fass das zusammen.", NACHRICHT), ("Schreib eine Absage an den Elektriker Brandl.", NACHRICHT), ("ich bin Theres Imhof, antworte für mich kürzer", NACHRICHT), ("sag bitte ab", "Guten Tag,\nkommen Sie?\nGrüße\nTheres Imhof"),
-    ("Bestätige Herrn Lohse den Termin.", NACHRICHT), ("Herr Lohse hat mir zurückgeschrieben. Schreib ihm danke und bestätige.", NACHRICHT), ("ich bin die Theres, antworte mal für mich", NACHRICHT), ("Sag ihm ab", NACHRICHT), ("Er hat nicht geantwortet, sag den Termin ab", NACHRICHT), ("Bestätige den Termin nochmal", NACHRICHT), ("Kann ich das so schicken? Bestätige kurz", NACHRICHT), ("Ich habe das geschickt und warte noch auf eine Antwort", NACHRICHT),
+    ("Bestätige Herrn Lohse den Termin.", NACHRICHT), ("Herr Lohse hat mir zurückgeschrieben. Schreib ihm danke und bestätige.", NACHRICHT), ("ich bin die Theres, antworte mal für mich", NACHRICHT), ("Er hat nicht geantwortet, sag den Termin ab", NACHRICHT), ("Bestätige den Termin nochmal", NACHRICHT), ("Kann ich das so schicken? Bestätige kurz", NACHRICHT), ("Ich habe das geschickt und warte noch auf eine Antwort", NACHRICHT),
     ("Schreib dem Kunden Brandl eine Absage", NACHRICHT), ("Sag dem Hausmeister Brandl ab", NACHRICHT), ("antworte ihr", NACHRICHT + "\n\n-----Ursprüngliche Nachricht-----\nSehr geehrte Frau Imhof,\nja.\nGrüße\nJan Lohse"),
     ("sag bitte ab", "Sehr geehrte Damen und Herren,\nkommen Sie?\nGrüße\nTheres Imhof"), ("sag bitte ab", "Lieber Herr Lohse,\nkommen Sie?"), ("sag bitte ab", "Liebe Frau Imhof,\nkommst du?\nGrüße\nTheres Imhof")])
 def test_ohne_klare_rollen_keine_zeile(frage, nachricht):
@@ -47,3 +47,10 @@ def test_ein_richtiger_brief_wird_nie_beanstandet():
     assert P.rollen_vertauscht("Hallo Herr Lohse,\n\nMontag passt.\n\nGrüße\nTheres Imhof", neue) == []
     einladung = K.Lauf("Schreib eine Einladung, unterschrieben von Theres Imhof", "2026-12-23", kontext=_lauf().anfrage)
     assert P.rollen_vertauscht("Hallo Frau Beck,\n\nkommen Sie am Montag.\n\nGrüße\nTheres Imhof", einladung) == []
+
+
+def test_bei_mehrdeutigem_ihm_steht_nur_das_sichere_da():
+    zeile = P.rollenzeile("Sag ihm ab", NACHRICHT)
+    assert zeile == f"{ZEILE})"
+    lauf = K.Lauf(f"Sag ihm ab\n\n{zeile}\n\n„{NACHRICHT}“", "2026-12-23")
+    assert P.rollen_vertauscht("Sehr geehrter Herr Lohse,\n\nder Termin entfällt.\n\nFreundliche Grüße\nTheres Imhof", lauf) == []

@@ -324,7 +324,7 @@ _WEITERGELEITET = re.compile(r"(?im)^\s*(?:-{3,}|_{3,}|>|von:|an:|gesendet:|from
 _PERSONENNAME = r"(?:(?:Dr\.|Prof\.|Mag\.|Ing\.|DI|Dipl\.-Ing\.)\s+)*(?:[A-ZÄÖÜ]\.\s*|[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)?[ ]+){0,2}[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)?"
 _GEZEICHNET = re.compile(rf"(?:\b(?:Gr(?:ü|ue|u)(?:ß|ss)e?n?|[Dd]ank\s+im\s+Voraus|MfG|VG|LG)\b[ ]*[,.!]?\s*|\b[Dd]ank[ ]*[,.!]?[ ]*\n\s*)({_PERSONENNAME})(?=\s*(?:[,\n(/|–-]|$))")
 _ANGEREDET = re.compile(rf"(?m)^\W{{0,3}}(?:Sehr\s+geehrte[rs]?|Liebe[rs]?|Hallo|Guten\s+(?:Tag|Morgen|Abend)|Servus|Grüezi|Moin|Werte[rs]?)[ ]+((?:(?:Herrn?|Frau)\s+)?{_PERSONENNAME})(?=\s*[,!\n])")
-_ROLLENZEILE = re.compile(r"\(Die mitgeschickte Nachricht hat ([^()\n]{2,60}?) an ([^()\n]{2,60}?) gerichtet\.")
+_ROLLENZEILE = re.compile(r"\(Die mitgeschickte Nachricht hat ([^()\n]{2,60}?) an ([^()\n]{2,60}?) gerichtet\. \2 ist die Person")
 _KEINE_PERSON = re.compile(r"(?i)^(?:damen|herren|team|kollegen|kolleginnen|kundin|kunde|zusammen|alle|ihr\w*|euer|eure)\b")
 _JEMAND = re.compile(r"\b(?:[Hh]errn?|[Ff]rau|[Dd]em|[Dd]er)\s+(?:(?:Dr\.|Prof\.)\s+)?((?:[A-ZÄÖÜ][\wäöüß-]+[ ]*){1,3})|\b[Aa]n\s+(?:(?:den|die|das|unsere?n?|meine?n?)\s+)?((?:[A-ZÄÖÜ][\wäöüß-]+[ ]*){1,3})")
 
@@ -341,9 +341,9 @@ def rollenzeile(frage: str, nachricht: str) -> str:
     unten, oben = list(_GEZEICHNET.finditer(nachricht)), list(_ANGEREDET.finditer(nachricht))
     if len(unten) != 1 or len(oben) != 1 or not _ANTWORT_VERLANGT.search(frage) or _EIGENE_NACHRICHT.search(frage) or _WEITERGELEITET.search(nachricht) or nachricht[unten[0].end():].count("\n") > 6:
         return ""
-    absender, angeredet = " ".join(unten[0][1].split()), " ".join(oben[0][1].split())
-    if re.search(r"(?i)\b(?:ihm|ihn|er)\b", frage) and angeredet.startswith("Herr") or re.search(r"(?i)\b(?:ihr|sie)\b", frage) and angeredet.startswith("Frau"):  # „Sag ihm ab“ zu einer Nachricht an Herrn Lohse: Er ist der Empfänger
-        return ""
+    absender, angeredet, nur_fest = " ".join(unten[0][1].split()), " ".join(oben[0][1].split()), False
+    if re.search(r"(?i)\b(?:ihm|ihn|er)\b", frage) and angeredet.startswith("Herr") or re.search(r"(?i)\b(?:ihr|sie)\b", frage) and angeredet.startswith("Frau"):  # „Sag ihm ab“ zu einer Nachricht an Herrn Lohse: Meist ist er die Person selbst, vielleicht aber der Empfänger. Dann steht nur da, was sicher ist
+        nur_fest = True
     if _KEINE_PERSON.search(absender) or _KEINE_PERSON.search(angeredet) or _nachname(absender) == _nachname(angeredet):
         return ""
     ich = re.search(r"(?i)\b(?:ich\s+bin|mein\s+name\s+ist|ich\s+heiße)\s+(?:(?:der|die|das)\s+)?((?:[\wäöüß.-]+\s*){1,3})", frage)
@@ -352,6 +352,8 @@ def rollenzeile(frage: str, nachricht: str) -> str:
     rest = frage.replace(ich[0], " ") if ich else frage
     if re.search(rf"(?i)\b{re.escape(_nachname(angeredet))}\b", rest) or any(_nachname(absender) not in (m[1] or m[2]).lower() for m in _JEMAND.finditer(rest)):
         return ""
+    if nur_fest:
+        return f"(Die mitgeschickte Nachricht hat {absender} an {angeredet} gerichtet.)"
     return f"(Die mitgeschickte Nachricht hat {absender} an {angeredet} gerichtet. {angeredet} ist die Person, für die du schreibst; dein Text geht an {absender}.)"
 
 
