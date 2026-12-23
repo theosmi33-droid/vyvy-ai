@@ -24,10 +24,10 @@ on:
         default: "last-und-browser"
         options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen"]
       dateisatz:
-        description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte)"
+        description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte), alltag (18 Gespräche, bekannt), alltag-ungesehen (24 Vorgänge von fremder Hand, vor der ersten Messung nicht gelesen)"
         type: choice
         default: "entwicklung"
-        options: ["entwicklung", "kontrolle", "lang"]
+        options: ["entwicklung", "kontrolle", "lang", "alltag", "alltag-ungesehen"]
       dateihilfe:
         description: "Nur für dateifragen: was das Modell über die Dateien erfährt, nacheinander auf derselben Maschine"
         type: choice
@@ -273,13 +273,17 @@ jobs:
             for _ in $(seq 60); do kill -0 "$alt" 2>/dev/null || break; sleep 1; done  # solange er noch endet, hält er den Anschluss, und der neue Dienst bricht ab
             VYVY_DATEIHILFE="$stufe" python tools/live/live.py start
             python tools/live/lasttest.py bereit
-            python tools/live/dateifragen.py lauf --satz "research/acceptance/dateifragen/$SATZ.json" --teil "$TEIL" --out "aus/$SATZ-$stufe-$KONTEXT.json"
+            if [ "$SATZ" = alltag ]; then
+              python tools/live/alltag.py gespraeche --teil "$TEIL" --aus "aus/alltag.json"
+            else
+              python tools/live/dateifragen.py lauf --satz "research/acceptance/dateifragen/$SATZ.json" --teil "$TEIL" --out "aus/$SATZ-$stufe-$KONTEXT.json"
+            fi
           done
           { grep -m1 'model name' /proc/cpuinfo; grep -ho 'Rechenkern: .*' "$HOME"/vyvy-live/logs/*.log | tail -n 1
             echo "Kontext $KONTEXT je Platz"; grep -E 'VmHWM|RssAnon|RssFile|VmSwap' "/proc/$(cat "$HOME/vyvy-live/modell.pid")/status"; grep -hiE 'buffer size|n_ctx' "$HOME/vyvy-live/logs/modell.log" | head -n 20 || true; free -m; } | tee aus/rechner.txt
       - name: Zahlen
         if: always()
-        run: python tools/live/dateifragen.py bericht aus/*.json | tee -a "$GITHUB_STEP_SUMMARY"
+        run: if [ "$SATZ" != alltag ]; then python tools/live/dateifragen.py bericht aus/*.json | tee -a "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

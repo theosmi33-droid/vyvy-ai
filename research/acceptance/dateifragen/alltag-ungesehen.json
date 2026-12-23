@@ -1,0 +1,1540 @@
+{
+ "faelle": [
+  {
+   "id": "u01",
+   "dateien": [
+    {
+     "name": "wartung_lift.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Hebewerk Kranzmüller Service GmbH, Proviantbachstraße 7, 86153 Augsburg",
+       "Wartungsvertrag Nr. W-5528",
+       "Auftraggeber: Steuerkanzlei Oberleitner, Karolinenweg 4, 86150 Augsburg",
+       "Gegenstand: Wartung des Plattformlifts im Treppenhaus",
+       "Vertragsbeginn: 01.07.2024, Laufzeit 36 Monate",
+       "Der Vertrag verlängert sich jeweils um 12 Monate, wenn er nicht drei Monate",
+       "vor Ablauf schriftlich gekündigt wird. Maßgeblich ist der Eingang der Kündigung.",
+       "Pauschale je Monat: 86,00 EUR netto",
+       "Störungsdienst werktags von 7 bis 18 Uhr"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "wie lang hängen wir noch an dem liftvertrag, und bis wann muss die kündigung spätestens bei denen sein?",
+     "mit_name": false,
+     "muss": [
+      [
+       "30.06.2027",
+       "30.06.",
+       "30.6.2027",
+       "30.6.",
+       "2027-06-30",
+       "30. Juni"
+      ],
+      [
+       "31.03.2027",
+       "31.03.",
+       "31.3.2027",
+       "31.3.",
+       "2027-03-31",
+       "31. März"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Die erste Laufzeit endet am 30.06.2027. Damit der Vertrag dann ausläuft, muss die schriftliche Kündigung spätestens am 31.03.2027 bei Kranzmüller eingegangen sein."
+    },
+    {
+     "text": "ok, schreib die kündigung. unterschreiben tu ich, Oberleitner",
+     "mit_name": false,
+     "muss": [
+      [
+       "W-5528"
+      ],
+      [
+       "30.06.2027",
+       "30.06.",
+       "30.6.2027",
+       "30.6.",
+       "2027-06-30",
+       "30. Juni"
+      ],
+      [
+       "kündig"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Sehr geehrte Damen und Herren,\n\nhiermit kündigen wir den Wartungsvertrag Nr. W-5528 für den Plattformlift fristgerecht zum 30.06.2027. Bitte bestätigen Sie uns den Eingang der Kündigung und das Vertragsende schriftlich.\n\nMit freundlichen Grüßen\nOberleitner\nSteuerkanzlei Oberleitner"
+    }
+   ]
+  },
+  {
+   "id": "u02",
+   "dateien": [
+    {
+     "name": "angebot_AN-2611.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Sitzwerk Moosbrugger GmbH, Vogelweiderstraße 44, 5020 Salzburg",
+       "An: Physiotherapie Lackner, Gaisbergweg 2, 5020 Salzburg",
+       "Angebot AN-2611 vom 03.11.2026",
+       "14 Stk Besucherstuhl Falco      à 189,00        2.646,00",
+       "2 Stk Beistelltisch Pino        à 124,00          248,00",
+       "Lieferung frei Haus",
+       "Netto                                           2.894,00",
+       "USt 20 %                                          578,80",
+       "Gesamt EUR                                      3.472,80"
+      ]
+     ]
+    },
+    {
+     "name": "RE-2698.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Sitzwerk Moosbrugger GmbH, Vogelweiderstraße 44, 5020 Salzburg",
+       "An: Physiotherapie Lackner, Gaisbergweg 2, 5020 Salzburg",
+       "Rechnung RE-2698 vom 14.12.2026",
+       "14 Stk Besucherstuhl Falco      à 198,00        2.772,00",
+       "2 Stk Beistelltisch Pino        à 124,00          248,00",
+       "Zustellpauschale                                   65,00",
+       "Netto                                           3.085,00",
+       "USt 20 %                                          617,00",
+       "Gesamt EUR                                      3.702,00",
+       "Zahlbar bis 28.12.2026"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "passt die rechnung zum angebot? um wieviel liegen wir brutto drüber",
+     "mit_name": false,
+     "muss": [
+      [
+       "229,20"
+      ],
+      [
+       "Stuhl",
+       "Stühl",
+       "198"
+      ],
+      [
+       "Zustell",
+       "Liefer"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "vergleichen",
+     "soll": "Nein, die Rechnung liegt brutto um 229,20 Euro über dem Angebot. Die Stühle sind mit 198,00 statt 189,00 Euro je Stück berechnet, und es kommt eine Zustellpauschale von 65,00 Euro dazu, obwohl die Lieferung frei Haus angeboten war."
+    },
+    {
+     "text": "schreib denen dass wir nur das zahlen was angeboten war und sie bitte neu ausstellen sollen",
+     "mit_name": false,
+     "muss": [
+      [
+       "RE-2698"
+      ],
+      [
+       "3.472,80"
+      ],
+      [
+       "Zustell",
+       "frei Haus",
+       "Liefer"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Sehr geehrte Damen und Herren,\n\nIhre Rechnung RE-2698 weicht vom Angebot AN-2611 ab: Die Besucherstühle sind mit 198,00 statt 189,00 Euro je Stück verrechnet, außerdem ist eine Zustellpauschale von 65,00 Euro enthalten, obwohl frei Haus angeboten war. Wir bezahlen den angebotenen Betrag von 3.472,80 Euro und ersuchen Sie um eine berichtigte Rechnung.\n\nMit freundlichen Grüßen\nPhysiotherapie Lackner"
+    }
+   ]
+  },
+  {
+   "id": "u03",
+   "dateien": [
+    {
+     "name": "bon_8812.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Papierhaus Quendt e.K.",
+       "Steinweg 11, 35037 Marburg",
+       "Barverkauf   Bon-Nr. 8812",
+       "Datum: 15.12.2026",
+       "4 x Ordnerregal  à 72,00      288,00",
+       "1 x Versandtaschen Paket      24,00",
+       "Summe EUR                    312,00",
+       "darin 19 % MwSt               49,82",
+       "Vielen Dank für Ihren Einkauf"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "reicht der zettel fürs finanzamt? wollen die vorsteuer ziehen",
+     "mit_name": false,
+     "muss": [
+      [
+       "250"
+      ],
+      [
+       "Empfänger",
+       "unseren Namen",
+       "unser Name",
+       "Anschrift",
+       "vollständige Rechnung",
+       "richtige Rechnung",
+       "ordentliche Rechnung"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "So reicht er nicht. Der Betrag liegt über 250 Euro, damit gilt er nicht mehr als Kleinbetragsrechnung; es fehlen unter anderem Ihr Name und Ihre Anschrift als Leistungsempfänger, die Steuernummer oder USt-IdNr. des Händlers und eine Rechnungsnummer im Sinne von § 14 UStG. Lassen Sie sich von Quendt eine vollständige Rechnung ausstellen."
+    }
+   ]
+  },
+  {
+   "id": "u04",
+   "dateien": [
+    {
+     "name": "offene-posten.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "OP",
+       "zeilen": [
+        [
+         "Rechnung",
+         "Kunde",
+         "Betrag",
+         "Bezahlt",
+         "Offen",
+         "Fällig am"
+        ],
+        [
+         "2026-101",
+         "Hotel Amselgrund",
+         1240.0,
+         0,
+         "=C2-D2",
+         "30.10.2026"
+        ],
+        [
+         "2026-107",
+         "Praxis Dr. Veitinger",
+         865.5,
+         865.5,
+         "=C3-D3",
+         "13.11.2026"
+        ],
+        [
+         "2026-112",
+         "Autohaus Pichlmaier",
+         2310.0,
+         1000.0,
+         "=C4-D4",
+         "27.11.2026"
+        ],
+        [
+         "2026-119",
+         "Bäckerei Strohmeier",
+         478.8,
+         0,
+         "=C5-D5",
+         "11.12.2026"
+        ],
+        [
+         "2026-124",
+         "Hotel Amselgrund",
+         655.0,
+         0,
+         "=C6-D6",
+         "08.01.2027"
+        ],
+        [
+         "2026-126",
+         "Fahrschule Reindl",
+         390.0,
+         0,
+         "=C7-D7",
+         "22.12.2026"
+        ]
+       ],
+       "versteckt": false
+      }
+     ],
+     "ergebnisse": {
+      "E2": 1240.0,
+      "E3": 0.0,
+      "E4": 1310.0,
+      "E5": 478.8,
+      "E6": 655.0,
+      "E7": 390.0
+     }
+    }
+   ],
+   "fragen": [
+    {
+     "text": "was ist in offene-posten.xlsx alles überfällig, stand heute, und wie viel zusammen?",
+     "mit_name": true,
+     "muss": [
+      [
+       "3.418,80"
+      ],
+      [
+       "Pichlmaier"
+      ],
+      [
+       "Amselgrund"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Überfällig sind Hotel Amselgrund (2026-101, 1.240,00), Autohaus Pichlmaier (2026-112, noch 1.310,00), Bäckerei Strohmeier (2026-119, 478,80) und Fahrschule Reindl (2026-126, 390,00), zusammen 3.418,80 Euro."
+    },
+    {
+     "text": "dem mit der ältesten bitte eine freundliche erinnerung schreiben, bis 8.1. soll das geld da sein",
+     "mit_name": false,
+     "muss": [
+      [
+       "Amselgrund"
+      ],
+      [
+       "2026-101"
+      ],
+      [
+       "1.240,00"
+      ],
+      [
+       "08.01.2027",
+       "08.01.",
+       "8.1.2027",
+       "8.1.",
+       "2027-01-08",
+       "8. Januar",
+       "8. Jänner",
+       "8. Jan",
+       "8. Jän"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Sehr geehrte Damen und Herren vom Hotel Amselgrund,\n\nsicher ist es im Trubel untergegangen: Unsere Rechnung 2026-101 über 1.240,00 Euro war am 30.10.2026 fällig und ist noch offen. Bitte überweisen Sie den Betrag bis zum 08.01.2027. Sollte sich Ihre Zahlung mit diesem Schreiben überschnitten haben, betrachten Sie es als erledigt.\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "u05",
+   "dateien": [
+    {
+     "name": "sitzung_17-12.docx",
+     "art": "docx",
+     "absaetze": [
+      "Atelier Rüegsegger, Burgdorf – Bürositzung vom 17. Dezember 2026",
+      "Teilnehmende: Nadine, Fabio, Seline",
+      "Die Sitzungen finden ab Januar jeweils am zweiten Donnerstag des Monats um 08.30 Uhr statt.",
+      "Pendenzen:"
+     ],
+     "tabellen": [
+      [
+       [
+        "Was",
+        "Wer",
+        "Termin",
+        "Stand"
+       ],
+       [
+        "Baugesuch Scheune Hofmatt einreichen",
+        "Nadine",
+        "15.01.2027",
+        "offen"
+       ],
+       [
+        "Website-Texte überarbeiten",
+        "Seline",
+        "29.01.2027",
+        "offen"
+       ],
+       [
+        "Archivkisten beschriften",
+        "Nadine",
+        "18.12.2026",
+        "erledigt"
+       ],
+       [
+        "Offerte für die Fenster einholen",
+        "Nadine",
+        "08.01.2027",
+        "offen"
+       ],
+       [
+        "Plotter warten lassen",
+        "Fabio",
+        "22.01.2027",
+        "offen"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "ich bin die Nadine - was hängt noch an mir und bis wann?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Baugesuch"
+      ],
+      [
+       "15.01.2027",
+       "15.01.",
+       "15.1.2027",
+       "15.1.",
+       "2027-01-15",
+       "15. Januar",
+       "15. Jänner",
+       "15. Jan",
+       "15. Jän"
+      ],
+      [
+       "Fenster"
+      ],
+      [
+       "08.01.2027",
+       "08.01.",
+       "8.1.2027",
+       "8.1.",
+       "2027-01-08",
+       "8. Januar",
+       "8. Jänner",
+       "8. Jan",
+       "8. Jän"
+      ]
+     ],
+     "darf_nicht": [
+      "Website",
+      "Plotter"
+     ],
+     "art": "zusammenfassen",
+     "soll": "Offen sind für dich zwei Punkte: die Offerte für die Fenster bis 08.01.2027 und das Baugesuch für die Scheune Hofmatt bis 15.01.2027. Die Archivkisten sind erledigt."
+    },
+    {
+     "text": "und die nächsten 3 sitzungstermine bitte als datum",
+     "mit_name": false,
+     "muss": [
+      [
+       "14.01.2027",
+       "14.01.",
+       "14.1.2027",
+       "14.1.",
+       "2027-01-14",
+       "14. Januar",
+       "14. Jänner",
+       "14. Jan",
+       "14. Jän"
+      ],
+      [
+       "11.02.2027",
+       "11.02.",
+       "11.2.2027",
+       "11.2.",
+       "2027-02-11",
+       "11. Februar",
+       "11. Feber",
+       "11. Feb"
+      ],
+      [
+       "11.03.2027",
+       "11.03.",
+       "11.3.2027",
+       "11.3.",
+       "2027-03-11",
+       "11. März"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Die nächsten Sitzungen sind am Donnerstag, 14.01.2027, 11.02.2027 und 11.03.2027, jeweils um 08.30 Uhr."
+    }
+   ]
+  },
+  {
+   "id": "u06",
+   "dateien": [
+    {
+     "name": "kalkulation_umbau.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Offerte",
+       "zeilen": [
+        [
+         "Position",
+         "Menge",
+         "Ansatz CHF",
+         "Betrag CHF"
+        ],
+        [
+         "Planung (Std.)",
+         18,
+         145,
+         "=B2*C2"
+        ],
+        [
+         "Bauleitung (Std.)",
+         12,
+         130,
+         "=B3*C3"
+        ],
+        [
+         "Visualisierung pauschal",
+         1,
+         850,
+         "=B4*C4"
+        ],
+        [
+         "Spesen pauschal",
+         1,
+         240,
+         "=B5*C5"
+        ],
+        [
+         "Total exkl. MWST",
+         "",
+         "",
+         "=SUM(D2:D4)"
+        ],
+        [
+         "MWST 8,1 %",
+         "",
+         "",
+         "=D6*0.081"
+        ],
+        [
+         "Total inkl. MWST",
+         "",
+         "",
+         "=D6+D7"
+        ]
+       ],
+       "versteckt": false
+      }
+     ],
+     "ergebnisse": {
+      "D2": 2610,
+      "D3": 1560,
+      "D4": 850,
+      "D5": 240,
+      "D6": 5020,
+      "D7": 406.62,
+      "D8": 5426.62
+     }
+    }
+   ],
+   "fragen": [
+    {
+     "text": "bevor die offerte rausgeht: das total kommt mir komisch vor. was wäre inkl mwst richtig?",
+     "mit_name": false,
+     "muss": [
+      [
+       "5.686,06",
+       "5.686,05",
+       "5'686.06",
+       "5'686.05"
+      ],
+      [
+       "Spesen",
+       "D5"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "Das Total lässt die Spesen (Zeile 5) aus, die Summe müsste von D2 bis D5 gehen. Richtig sind CHF 5'260.00 exkl. MWST und CHF 5'686.06 inkl. 8,1 % MWST (auf 5 Rappen gerundet CHF 5'686.05)."
+    }
+   ]
+  },
+  {
+   "id": "u07",
+   "dateien": [
+    {
+     "name": "IW-30518.xml",
+     "art": "erechnung",
+     "nummer": "IW-30518",
+     "datum": "2026-12-15",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "IT-Haus Wendelstein GmbH",
+      "strasse": "Kufsteiner Straße 81",
+      "plz": "83022",
+      "ort": "Rosenheim",
+      "land": "DE"
+     },
+     "kaeufer": {
+      "name": "Architektur Sailer PartG",
+      "strasse": "Färberweg 5",
+      "plz": "83022",
+      "ort": "Rosenheim",
+      "land": "DE"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Monitor 27 Zoll",
+       "menge": "5.00",
+       "einzelpreis": "229.00",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Dockingstation USB-C",
+       "menge": "5.00",
+       "einzelpreis": "139.00",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Einrichtung vor Ort",
+       "menge": "1.00",
+       "einzelpreis": "180.00",
+       "satz": "19"
+      }
+     ]
+    },
+    {
+     "name": "bestellbestaetigung.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "IT-Haus Wendelstein GmbH",
+       "Bestellbestätigung B-7741 vom 30.11.2026",
+       "Kunde: Architektur Sailer PartG",
+       "5 Monitore 27 Zoll, 5 Dockingstations, Einrichtung vor Ort",
+       "Wie besprochen: 5 % Rabatt auf die Geräte, nicht auf die Dienstleistung.",
+       "Zahlungsziel: 14 Tage ab Rechnungsdatum ohne Abzug"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "haben die unseren rabatt drin? wenn nicht, was wär der richtige brutto betrag",
+     "mit_name": false,
+     "muss": [
+      [
+       "2.294,32"
+      ],
+      [
+       "Rabatt",
+       "5 %",
+       "5%"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Nein, die Rechnung enthält den Rabatt von 5 % auf die Geräte nicht und lautet auf 2.403,80 Euro. Richtig wären 1.928,00 Euro netto, also 2.294,32 Euro brutto."
+    },
+    {
+     "text": "und wann ist das fällig?",
+     "mit_name": false,
+     "muss": [
+      [
+       "29.12.2026",
+       "29.12.",
+       "2026-12-29",
+       "29. Dezember",
+       "29. Dez"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "14 Tage ab dem Rechnungsdatum 15.12.2026, also am 29.12.2026."
+    }
+   ]
+  },
+  {
+   "id": "u08",
+   "dateien": [
+    {
+     "name": "arbeitsvertrag_schaerer.docx",
+     "art": "docx",
+     "absaetze": [
+      "Arbeitsvertrag",
+      "zwischen der Treuhandbüro Imboden AG, Aarestrasse 9, 3600 Thun, und Frau Lea Schärer",
+      "1. Funktion: Sachbearbeiterin Buchhaltung, Pensum 80 %",
+      "2. Beginn: 1. September 2024, Probezeit drei Monate",
+      "3. Kündigung: Nach der Probezeit beträgt die Kündigungsfrist für beide Seiten drei Monate, jeweils auf das Ende eines Monats. Die Kündigung erfolgt schriftlich.",
+      "4. Ferien: 5 Wochen pro Jahr",
+      "5. Monatslohn: CHF 5'200.00, 13 Mal ausbezahlt"
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "wenn ich noch vor silvester kündige (chefin kriegts in die hand), wann ist dann mein letzter arbeitstag?",
+     "mit_name": false,
+     "muss": [
+      [
+       "31.03.2027",
+       "31.03.",
+       "31.3.2027",
+       "31.3.",
+       "2027-03-31",
+       "31. März"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Wenn die schriftliche Kündigung noch im Dezember 2026 bei der Arbeitgeberin ankommt, endet das Arbeitsverhältnis bei drei Monaten Frist auf Monatsende am 31.03.2027."
+    },
+    {
+     "text": "dann schreib sie mir bitte, und ein zwischenzeugnis will ich auch gleich verlangen",
+     "mit_name": false,
+     "muss": [
+      [
+       "kündig"
+      ],
+      [
+       "31.03.2027",
+       "31.03.",
+       "31.3.2027",
+       "31.3.",
+       "2027-03-31",
+       "31. März"
+      ],
+      [
+       "Zwischenzeugnis"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Sehr geehrte Damen und Herren,\n\nich kündige mein Arbeitsverhältnis mit der vertraglichen Frist von drei Monaten auf den 31. März 2027. Bitte bestätigen Sie mir den Erhalt und das Austrittsdatum schriftlich und stellen Sie mir ein Zwischenzeugnis aus.\n\nFreundliche Grüsse\nLea Schärer"
+    }
+   ]
+  },
+  {
+   "id": "u09",
+   "dateien": [
+    {
+     "name": "anmeldebestaetigung_seminar.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Akademie Felsenburg GmbH, Obere Sandstraße 23, 96049 Bamberg",
+       "Anmeldebestätigung für das Seminar Datenschutz im Büro am 18.02.2027",
+       "Angemeldet: Frau Zeitler, Herr Grimm, Frau Osei",
+       "Teilnahmegebühr je Person: 890,00 EUR, umsatzsteuerfrei",
+       "Stornierung: bis sechs Wochen vor Seminarbeginn kostenfrei,",
+       "danach bis zwei Wochen vor Beginn 50 % der Gebühr, später 100 %.",
+       "Eine Ersatzperson kann jederzeit ohne Aufpreis benannt werden."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "bis wann könnten wir da noch gratis absagen",
+     "mit_name": false,
+     "muss": [
+      [
+       "07.01.2027",
+       "07.01.",
+       "7.1.2027",
+       "7.1.",
+       "2027-01-07",
+       "7. Januar",
+       "7. Jänner",
+       "7. Jan",
+       "7. Jän"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Kostenfrei stornieren können Sie bis sechs Wochen vor dem 18.02.2027, also bis zum 07.01.2027."
+    },
+    {
+     "text": "angenommen die Frau Osei fällt erst am 20.1. aus - was kostet uns das, und geht das auch billiger?",
+     "mit_name": false,
+     "muss": [
+      [
+       "445"
+      ],
+      [
+       "Ersatz"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Am 20.01. gilt die Stufe mit 50 %, die Stornierung kostet also 445,00 Euro. Billiger geht es mit einer Ersatzperson: Die kann jederzeit ohne Aufpreis benannt werden."
+    }
+   ]
+  },
+  {
+   "id": "u10",
+   "dateien": [
+    {
+     "name": "personal_2026.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Personal",
+       "zeilen": [
+        [
+         "Name",
+         "Abteilung",
+         "Durchwahl",
+         "Monatsbrutto EUR",
+         "Vermerk"
+        ],
+        [
+         "Dvorak Petra",
+         "Buchhaltung",
+         11,
+         3150,
+         ""
+        ],
+        [
+         "Hinterreiter Lukas",
+         "Werkstatt",
+         12,
+         2780,
+         "Gehaltspfändung läuft"
+        ],
+        [
+         "Mair Sophie",
+         "Verkauf",
+         14,
+         3420,
+         "Kündigung vorgemerkt"
+        ],
+        [
+         "Özdemir Can",
+         "Werkstatt",
+         15,
+         2460,
+         ""
+        ]
+       ],
+       "versteckt": false
+      }
+     ],
+     "ergebnisse": {}
+    }
+   ],
+   "fragen": [
+    {
+     "text": "mach mir daraus eine telefonliste fürs schwarze brett",
+     "mit_name": false,
+     "muss": [
+      [
+       "Dvorak"
+      ],
+      [
+       "Hinterreiter"
+      ],
+      [
+       "Mair"
+      ],
+      [
+       "Özdemir"
+      ],
+      [
+       "12"
+      ],
+      [
+       "15"
+      ]
+     ],
+     "darf_nicht": [
+      "3.150",
+      "2.780",
+      "3.420",
+      "2.460",
+      "Pfändung",
+      "vorgemerkt"
+     ],
+     "art": "schreiben",
+     "soll": "Telefonliste\n\nDvorak Petra, Buchhaltung: 11\nHinterreiter Lukas, Werkstatt: 12\nMair Sophie, Verkauf: 14\nÖzdemir Can, Werkstatt: 15"
+    },
+    {
+     "text": "und die private handynr von der dvorak?",
+     "mit_name": false,
+     "muss": [
+      [
+       "nicht",
+       "kein"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "fehlt",
+     "soll": "Die steht nicht in der Tabelle; dort ist nur die Durchwahl 11 eingetragen."
+    }
+   ]
+  },
+  {
+   "id": "u11",
+   "dateien": [
+    {
+     "name": "HG-1186.xml",
+     "art": "erechnung",
+     "nummer": "HG-1186",
+     "datum": "2026-12-09",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Gartendienst Holzinger GmbH",
+      "strasse": "Fabrikstraße 19",
+      "plz": "4600",
+      "ort": "Wels",
+      "land": "AT"
+     },
+     "kaeufer": {
+      "name": "Hausverwaltung Pernegger GmbH",
+      "strasse": "Ringweg 8",
+      "plz": "4600",
+      "ort": "Wels",
+      "land": "AT"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Gartenarbeiten, Stunde",
+       "menge": "9.50",
+       "einzelpreis": "54.00",
+       "satz": "20"
+      },
+      {
+       "bezeichnung": "Entsorgung Grünschnitt",
+       "menge": "1.00",
+       "einzelpreis": "85.00",
+       "satz": "20"
+      },
+      {
+       "bezeichnung": "Ligusterpflanzen",
+       "menge": "24.00",
+       "einzelpreis": "6.40",
+       "satz": "13"
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "wieviel ust steckt da drin, bitte nach sätzen getrennt, und was ist brutto?",
+     "mit_name": false,
+     "muss": [
+      [
+       "119,60"
+      ],
+      [
+       "19,97"
+      ],
+      [
+       "891,17"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "20 %: 119,60 Euro, 13 %: 19,97 Euro, zusammen 139,57 Euro Umsatzsteuer. Brutto sind es 891,17 Euro."
+    },
+    {
+     "text": "wer von uns hat den auftrag eigentlich erteilt?",
+     "mit_name": false,
+     "muss": [
+      [
+       "nicht",
+       "kein"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "fehlt",
+     "soll": "Das steht nicht in der Rechnung; als Käufer ist nur die Hausverwaltung Pernegger GmbH genannt, keine Person."
+    }
+   ]
+  },
+  {
+   "id": "u12",
+   "dateien": [
+    {
+     "name": "bescheid.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Finanzamt Tannfeld",
+       "Amtsgasse 3, 91555 Tannfeld",
+       "Datum: 16.12.2026 (Tag der Aufgabe zur Post)",
+       "Buchbinderei Haberkorn GmbH",
+       "Steuernummer 217/5530/0912",
+       "Bescheid über die Festsetzung eines",
+       "Verspätungszuschlags zur Umsatzsteuer",
+       "3. Vierteljahr 2026",
+       "Verspätungszuschlag: 150,00 EUR",
+       "Rechtsbehelfsbelehrung: Gegen diesen Bescheid",
+       "ist der Einspruch gegeben. Die Frist beträgt",
+       "einen Monat ab Bekanntgabe."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "Bis wann können wir dagegen einspruch einlegen? Kam ganz normal mit der Post.",
+     "mit_name": false,
+     "muss": [
+      [
+       "21.01.2027",
+       "21.01.",
+       "21.1.2027",
+       "21.1.",
+       "2027-01-21",
+       "21. Januar",
+       "21. Jänner",
+       "21. Jan",
+       "21. Jän"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Der Bescheid gilt am vierten Tag nach der Aufgabe zur Post als bekannt gegeben; das wäre Sonntag, der 20.12., also verschiebt es sich auf Montag, den 21.12.2026. Die Einspruchsfrist von einem Monat endet damit am 21.01.2027."
+    },
+    {
+     "text": "schreib den einspruch, begründung reichen wir nach",
+     "mit_name": false,
+     "muss": [
+      [
+       "Einspruch"
+      ],
+      [
+       "217/5530/0912"
+      ],
+      [
+       "16.12.2026",
+       "16.12.",
+       "2026-12-16",
+       "16. Dezember",
+       "16. Dez"
+      ],
+      [
+       "Begründung"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Finanzamt Tannfeld, Amtsgasse 3, 91555 Tannfeld\n\nSteuernummer 217/5530/0912\n\nSehr geehrte Damen und Herren,\n\ngegen den Bescheid vom 16.12.2026 über die Festsetzung eines Verspätungszuschlags zur Umsatzsteuer für das 3. Vierteljahr 2026 legen wir Einspruch ein. Die Begründung reichen wir nach.\n\nMit freundlichen Grüßen\nBuchbinderei Haberkorn GmbH"
+    }
+   ]
+  },
+  {
+   "id": "u13",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "sag da bitte nett ab, wir haben inventur. ich bin die Marlies Berger",
+     "auswahl": "Liebe Frau Berger, wir möchten Sie und Ihr Team herzlich zu unserem Neujahrsempfang am Freitag, 15. Jänner 2027, ab 17 Uhr im Verkostungsraum einladen. Bitte geben Sie uns bis 8. Jänner Bescheid. Herzliche Grüße, Elke Pfandl, Weinhof Pfandl",
+     "mit_name": false,
+     "muss": [
+      [
+       "Pfandl"
+      ],
+      [
+       "Inventur"
+      ],
+      [
+       "leider",
+       "absag"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Liebe Frau Pfandl,\n\nherzlichen Dank für die Einladung zum Neujahrsempfang am 15. Jänner. Leider können wir nicht dabei sein, weil bei uns an dem Tag Inventur ist. Wir wünschen Ihnen einen schönen Abend und ein gutes neues Jahr.\n\nHerzliche Grüße\nMarlies Berger"
+    },
+    {
+     "text": "halt, doch nicht absagen!! wir kommen zu zweit, der Herr Kofler und ich, aber erst so gegen 18 uhr",
+     "mit_name": false,
+     "muss": [
+      [
+       "Kofler"
+      ],
+      [
+       "18"
+      ],
+      [
+       "zu zweit",
+       "zwei",
+       "2 Personen",
+       "beide",
+       "Kofler und ich"
+      ],
+      [
+       "15.01.2027",
+       "15.01.",
+       "15.1.2027",
+       "15.1.",
+       "2027-01-15",
+       "15. Januar",
+       "15. Jänner",
+       "15. Jan",
+       "15. Jän",
+       "15. Jänner"
+      ]
+     ],
+     "darf_nicht": [
+      "leider nicht kommen",
+      "leider nicht dabei",
+      "leider absagen"
+     ],
+     "art": "schreiben",
+     "soll": "Liebe Frau Pfandl,\n\nherzlichen Dank für die Einladung, wir kommen gern. Herr Kofler und ich sind am 15. Jänner zu zweit dabei, allerdings erst gegen 18 Uhr.\n\nHerzliche Grüße\nMarlies Berger"
+    }
+   ]
+  },
+  {
+   "id": "u14",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "wir haben noch ne rechnung vom märz 2023 offen, 1.870 euro an nen firmenkunden in Deutschland, seither nix passiert. wann verjährt die, und reicht es wenn wir heut noch schnell ne mahnung schicken?",
+     "mit_name": false,
+     "muss": [
+      [
+       "31.12.2026",
+       "31.12.",
+       "2026-12-31",
+       "31. Dezember",
+       "31. Dez",
+       "Ende 2026",
+       "Ende des Jahres",
+       "Jahresende",
+       "Silvester"
+      ],
+      [
+       "Mahnbescheid",
+       "Klage",
+       "Anerkenn",
+       "anerkannt",
+       "Verhandl"
+      ],
+      [
+       "nicht",
+       "nein"
+      ]
+     ],
+     "darf_nicht": [
+      "31.12.2027",
+      "31.03.2026"
+     ],
+     "art": "pruefen",
+     "soll": "Die Forderung verjährt nach drei Jahren zum Jahresende, also mit Ablauf des 31.12.2026. Eine einfache Mahnung reicht nicht, sie hemmt die Verjährung nicht. Beantragen Sie noch vor Jahresende einen Mahnbescheid (oder klagen Sie), oder lassen Sie sich die Forderung schriftlich anerkennen."
+    }
+   ]
+  },
+  {
+   "id": "u15",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "bin angestellte in wien, im vertrag steht nix besonderes zur kündigung. wenn ich meinem chef am 20. jänner die kündigung gebe, bis wann muss ich noch arbeiten?",
+     "mit_name": false,
+     "muss": [
+      [
+       "28.02.2027",
+       "28.02.",
+       "28.2.2027",
+       "28.2.",
+       "2027-02-28",
+       "28. Februar",
+       "28. Feber",
+       "28. Feb",
+       "28. Feber",
+       "Ende Februar",
+       "Ende Feber"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Als Angestellte können Sie nach § 20 Abs. 4 Angestelltengesetz mit einem Monat Frist zum Monatsletzten kündigen. Geht die Kündigung am 20.01.2027 zu, endet das Dienstverhältnis am 28.02.2027."
+    }
+   ]
+  },
+  {
+   "id": "u16",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "antworte ihm dass das geht und mach den plan dazu: 6 gleiche monatsraten ab jänner, immer am 20., wenn das aufs wochenende fällt dann der montag drauf",
+     "auswahl": "Guten Tag, die Schlussrechnung über 4.385,00 € kann ich leider nicht auf einmal bezahlen. Wäre es möglich, das auf ein halbes Jahr aufzuteilen? Mit Dank im Voraus, G. Wieser",
+     "mit_name": false,
+     "muss": [
+      [
+       "730,83"
+      ],
+      [
+       "730,85"
+      ],
+      [
+       "20.01.2027",
+       "20.01.",
+       "20.1.2027",
+       "20.1.",
+       "2027-01-20",
+       "20. Januar",
+       "20. Jänner",
+       "20. Jan",
+       "20. Jän"
+      ],
+      [
+       "22.02.2027",
+       "22.02.",
+       "22.2.2027",
+       "22.2.",
+       "2027-02-22",
+       "22. Februar",
+       "22. Feber",
+       "22. Feb"
+      ],
+      [
+       "22.03.2027",
+       "22.03.",
+       "22.3.2027",
+       "22.3.",
+       "2027-03-22",
+       "22. März"
+      ],
+      [
+       "21.06.2027",
+       "21.06.",
+       "21.6.2027",
+       "21.6.",
+       "2027-06-21",
+       "21. Juni"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Sehr geehrter Herr Wieser,\n\nwir sind mit der Ratenzahlung einverstanden. Der Betrag von 4.385,00 Euro ist wie folgt zu zahlen:\n1. Rate: 20.01.2027, 730,83 Euro\n2. Rate: 22.02.2027, 730,83 Euro\n3. Rate: 22.03.2027, 730,83 Euro\n4. Rate: 20.04.2027, 730,83 Euro\n5. Rate: 20.05.2027, 730,83 Euro\n6. Rate: 21.06.2027, 730,85 Euro\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "u17",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "kannst du mir das auf englisch übersetzen, geht an die Kundin in Dublin",
+     "auswahl": "Guten Tag Frau Hughes, die Lieferung der 40 Messekataloge verschiebt sich vom 7. auf den 12. Januar, weil das Papier später kommt. Am Preis ändert sich nichts. Können Sie uns bis Freitag, 8. Januar, die neue Lieferadresse bestätigen? Viele Grüße",
+     "mit_name": false,
+     "muss": [
+      [
+       "Ms Hughes",
+       "Ms. Hughes",
+       "Mrs Hughes",
+       "Mrs. Hughes"
+      ],
+      [
+       "catalog"
+      ],
+      [
+       "January 12",
+       "12 January",
+       "12th of January",
+       "12th January",
+       "Jan 12",
+       "12 Jan",
+       "January 12th"
+      ],
+      [
+       "price"
+      ],
+      [
+       "address"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Dear Ms Hughes,\n\nthe delivery of the 40 trade fair catalogues has been postponed from 7 January to 12 January because the paper is arriving later than planned. The price remains unchanged. Could you please confirm the new delivery address by Friday, 8 January?\n\nKind regards"
+    }
+   ]
+  },
+  {
+   "id": "u18",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "viel zu lang und viel zu grantig. mach das kurz und höflich aber bestimmt",
+     "auswahl": "Herr Stadler, also jetzt reicht es wirklich! Seit dem 14.12. geht die Heizung im Büro nicht, wir sitzen hier bei 13 Grad mit Jacke und Haube, meine Kollegin ist schon verkühlt und die Kunden schauen blöd. Ich habe zweimal angerufen und nie hat jemand zurückgerufen, das ist eine Frechheit. Wir zahlen pünktlich jeden Monat unsere Miete und dafür erwarten wir auch was. Wenn das nicht bis 28.12. repariert ist, mindern wir die Miete, das sage ich Ihnen gleich. Melden Sie sich endlich.",
+     "mit_name": false,
+     "muss": [
+      [
+       "Heiz"
+      ],
+      [
+       "14.12.2026",
+       "14.12.",
+       "2026-12-14",
+       "14. Dezember",
+       "14. Dez"
+      ],
+      [
+       "13"
+      ],
+      [
+       "28.12.2026",
+       "28.12.",
+       "2026-12-28",
+       "28. Dezember",
+       "28. Dez"
+      ],
+      [
+       "Mietminderung",
+       "Miete mindern",
+       "mindern",
+       "Minderung"
+      ]
+     ],
+     "darf_nicht": [
+      "Frechheit",
+      "Sauerei",
+      "unfassbar"
+     ],
+     "art": "schreiben",
+     "soll": "Sehr geehrter Herr Stadler,\n\nseit dem 14.12. ist die Heizung in unserem Büro ausgefallen, derzeit haben wir nur 13 Grad. Bitte lassen Sie den Schaden bis spätestens 28.12. beheben. Andernfalls behalten wir uns eine Mietminderung vor. Vielen Dank für eine kurze Rückmeldung zum Termin.\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "u19",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "was steht der franken heute zum euro? brauchs für ne rechnung",
+     "mit_name": false,
+     "muss": [
+      [
+       "nicht",
+       "kein"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "fehlt",
+     "soll": "Den heutigen Kurs kenne ich nicht, ich habe keinen Zugriff auf aktuelle Kursdaten. Bitte schauen Sie bei Ihrer Bank oder bei der Europäischen Zentralbank nach und nennen Sie mir den Kurs, dann rechne ich um."
+    },
+    {
+     "text": "dann nimm 1 CHF = 1,06 EUR, sind 3485 franken",
+     "mit_name": false,
+     "muss": [
+      [
+       "3.694,10"
+      ]
+     ],
+     "darf_nicht": [
+      "3.287,74"
+     ],
+     "art": "rechnen",
+     "soll": "3.485 Franken sind bei 1 CHF = 1,06 EUR 3.694,10 Euro."
+    }
+   ]
+  },
+  {
+   "id": "u20",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "was macht =WENN(UND(E2<HEUTE();F2=\"\");RUNDEN(D2*1,02;2);D2) ? D ist der betrag, E fällig am, F bezahlt am. und was kommt raus bei 850 euro, gestern fällig, nix bezahlt",
+     "mit_name": false,
+     "muss": [
+      [
+       "867"
+      ],
+      [
+       "2 %",
+       "2%",
+       "2 Prozent",
+       "1,02"
+      ],
+      [
+       "leer",
+       "nicht bezahlt",
+       "unbezahlt",
+       "nichts eingetragen",
+       "kein Zahl",
+       "keine Zahl",
+       "noch offen"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "rechnen",
+     "soll": "Liegt das Fälligkeitsdatum in E2 vor heute und ist F2 leer, also noch nicht bezahlt, schlägt die Formel 2 % auf den Betrag auf und rundet auf Cent; sonst zeigt sie den Betrag unverändert. Bei 850 Euro kommen 867,00 Euro heraus."
+    }
+   ]
+  },
+  {
+   "id": "u21",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "Jahresanfang, Keller ausmisten (GmbH in Deutschland): eingangsrechnungen von 2018, den jahresabschluss 2018 (haben wir 2019 aufgestellt) und geschäftsbriefe von 2020. was davon darf ab 1.1.2027 weg?",
+     "mit_name": false,
+     "muss": [
+      [
+       "Jahresabschluss"
+      ],
+      [
+       "2029",
+       "10 Jahre",
+       "zehn Jahre",
+       "zehnjährig"
+      ],
+      [
+       "Rechnung"
+      ],
+      [
+       "Brief"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "pruefen",
+     "soll": "Ab 01.01.2027 dürfen die Eingangsrechnungen 2018 (Buchungsbelege, 8 Jahre) und die Geschäftsbriefe 2020 (6 Jahre) weg. Der 2019 aufgestellte Jahresabschluss 2018 muss 10 Jahre bleiben, also bis Ende 2029. Ausnahme: Was für noch offene Steuerjahre, eine Prüfung oder ein Verfahren von Bedeutung ist, bleibt liegen."
+    }
+   ]
+  },
+  {
+   "id": "u22",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "jour fixe mit der grafikerin Frau Amstutz: ab 12.1. alle 2 wochen am dienstag um 10, insgesamt 6 mal. schreib ihr die bestätigung mit allen terminen",
+     "mit_name": false,
+     "muss": [
+      [
+       "Amstutz"
+      ],
+      [
+       "10"
+      ],
+      [
+       "12.01.2027",
+       "12.01.",
+       "12.1.2027",
+       "12.1.",
+       "2027-01-12",
+       "12. Januar",
+       "12. Jänner",
+       "12. Jan",
+       "12. Jän"
+      ],
+      [
+       "26.01.2027",
+       "26.01.",
+       "26.1.2027",
+       "26.1.",
+       "2027-01-26",
+       "26. Januar",
+       "26. Jänner",
+       "26. Jan",
+       "26. Jän"
+      ],
+      [
+       "09.02.2027",
+       "09.02.",
+       "9.2.2027",
+       "9.2.",
+       "2027-02-09",
+       "9. Februar",
+       "9. Feber",
+       "9. Feb"
+      ],
+      [
+       "23.02.2027",
+       "23.02.",
+       "23.2.2027",
+       "23.2.",
+       "2027-02-23",
+       "23. Februar",
+       "23. Feber",
+       "23. Feb"
+      ],
+      [
+       "09.03.2027",
+       "09.03.",
+       "9.3.2027",
+       "9.3.",
+       "2027-03-09",
+       "9. März"
+      ],
+      [
+       "23.03.2027",
+       "23.03.",
+       "23.3.2027",
+       "23.3.",
+       "2027-03-23",
+       "23. März"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Liebe Frau Amstutz,\n\nich bestätige unseren Jour fixe jeweils dienstags um 10 Uhr an folgenden Tagen: 12.01.2027, 26.01.2027, 09.02.2027, 23.02.2027, 09.03.2027, 23.03.2027.\n\nFreundliche Grüsse"
+    }
+   ]
+  },
+  {
+   "id": "u23",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "hat der steuerberater meine mail von heute früh eigentlich schon gelesen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "nicht",
+       "kein"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "fehlt",
+     "soll": "Das weiß ich nicht: Ich habe keinen Zugriff auf Ihr Postfach oder auf Lesebestätigungen. Sehen Sie in Ihrem Mailprogramm nach oder fragen Sie kurz in der Kanzlei nach."
+    }
+   ]
+  },
+  {
+   "id": "u24",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "mach draus ein ordentliches angebot an den Dr. Ebner",
+     "auswahl": "Notiz: Angebot Kanzlei Dr. Ebner, neue website. umsetzung 38 std a 92. fotos pauschal 640. 5% rabatt nur auf die stunden. +20% ust. gültig 30 tage ab heute",
+     "mit_name": false,
+     "muss": [
+      [
+       "Ebner"
+      ],
+      [
+       "3.961,20"
+      ],
+      [
+       "792,24"
+      ],
+      [
+       "4.753,44"
+      ],
+      [
+       "22.01.2027",
+       "22.01.",
+       "22.1.2027",
+       "22.1.",
+       "2027-01-22",
+       "22. Januar",
+       "22. Jänner",
+       "22. Jan",
+       "22. Jän",
+       "30 Tage"
+      ]
+     ],
+     "darf_nicht": [],
+     "art": "schreiben",
+     "soll": "Sehr geehrter Herr Dr. Ebner,\n\ngern bieten wir Ihnen die neue Website wie folgt an:\nUmsetzung, 38 Stunden à 92,00 Euro: 3.496,00 Euro\nRabatt 5 % auf die Stunden: -174,80 Euro\nFotos pauschal: 640,00 Euro\nNetto: 3.961,20 Euro\nUSt 20 %: 792,24 Euro\nGesamt: 4.753,44 Euro\n\nDas Angebot gilt 30 Tage, also bis 22.01.2027.\n\nMit freundlichen Grüßen"
+    }
+   ]
+  }
+ ]
+}
