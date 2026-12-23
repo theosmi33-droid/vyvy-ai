@@ -57,6 +57,7 @@ from . import schnellweg as SW
 from . import antwortpruefung, belegabgleich, buerodatei, dateien, dialog, faktenkarte, model_pack, vorspann
 from . import entwurf
 from . import gespraechsdateien as GD
+from . import nachrechnung as NR
 from . import unterlagen_pruefung as U
 from .auth import Identity, Ledger, Policy
 from .cloud_sessions import SessionRegistry
@@ -453,6 +454,7 @@ class Dienst:
         gelesen = []  # wie viele Zeichen das Modell in diesem Zug aus Dateien bekam
         texte: dict[str, str] = {}  # was gelesen wurde, ungekürzt: Termine folgen oft erst aus zwei Dateien zusammen
         gerechnet: list[str] = []  # was das Programm zu dieser Frage selbst gerechnet hat: Liefert das Modell keinen brauchbaren Text, sieht die Person wenigstens das
+        nachgerechnet: list[NR.Befund] = []  # was an den Belegen dieses Zuges stimmt und was nicht; die Prüfung der Antwort hält sich daran
         vorige: list[str] = []  # die letzte Frage der Person davor
         lesemenge = self.lesemenge
 
@@ -468,6 +470,10 @@ class Dienst:
             erwartet = {json.loads(x["auftrag"])["datei"] for _, x in GD.vorab(frage, vorhanden)}  # leer, wenn das Modell unter vielen Dateien selbst wählt: Dann fehlt vielleicht eine, und nichts wird gerechnet
             if (datei := GD.gelesene_datei(auftrag)) and datei not in texte:
                 texte[datei] = voll
+                befunde = NR.pruefe(datei, voll) + (NR.vergleiche(list(texte.items())) if erwartet and set(texte) == {GD.anzeigenamen(vorhanden).get(n, n) for n in erwartet} else [])
+                nachgerechnet.extend(befunde)
+                NR.AKTUELL.set(tuple(nachgerechnet))
+                wissen += "".join(f"\n{z}" for z in NR.zeilen(frage, befunde, wissen))
                 if not auswahl.strip() and erwartet and set(texte) == {GD.anzeigenamen(vorhanden).get(n, n) for n in erwartet}:  # genau die Dateien der Frage, einmal
                     wissen += GD.termine_vom_programm(frage, vorige[0] if vorige else "", list(texte.values()), heute().isoformat())
             gerechnet.extend(z.removeprefix("Vom Programm geprüft: ") for z in wissen.split("\n") if z.strip())
@@ -508,7 +514,7 @@ class Dienst:
                     a.dienst_verlauf[-1]["content"] = antwortpruefung.unterschrift(a.dienst_verlauf[-1]["content"], frage, auswahl)
             fehler = _fehler_des_zuges(antwort, a.dienst_chat, max(platz, key=platz.get))
             if (fehler is not None and fehler[0] == 502) or (fehler is None and antwort.status == "partial" and not antwort.trace.get("abgeschnitten")):
-                zeilen = list(dict.fromkeys([*gerechnet, *(z for z in U.befunde(frage + (f"\n\n„{auswahl.strip()}“" if auswahl.strip() else ""), "", heute().isoformat()) if "vom Programm gerechnet" in z)]))
+                zeilen = list(dict.fromkeys([*gerechnet, *(z.removeprefix("Vom Programm geprüft: ") for z in NR.zeilen(frage, list(NR.AKTUELL.get()))), *(z for z in U.befunde(frage + (f"\n\n„{auswahl.strip()}“" if auswahl.strip() else ""), "", heute().isoformat()) if "vom Programm gerechnet" in z)]))
                 if zeilen:
                     unbrauchbar = fehler is not None or antwort.trace.get("entwurf") != "gezeigt"
                     antwort.text = "\n".join(["Einen geprüften Text hat die KI dazu nicht geliefert. Das Programm hat gerechnet:" if unbrauchbar else f"{antwort.text}\n\nDas Programm hat dazu gerechnet:", *(f"- {z}" for z in zeilen)])

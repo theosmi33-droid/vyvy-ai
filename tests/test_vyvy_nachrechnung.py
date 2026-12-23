@@ -1,0 +1,180 @@
+"""Phase 1.1: Das Programm rechnet Belege, Tabellen und Mengen nach (vyvy_core/nachrechnung.py), und die Antwort hält sich daran (antwortpruefung, entwurf). Eigene Belege; heute ist der 23.12.2026."""
+
+import datetime as dt
+import json
+import sys
+from decimal import Decimal as D
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+from test_vyvy_dienst import modell  # noqa: F401
+from test_vyvy_programmwissen import _frage, _lade, _mit_dienst
+from test_vyvy_termine_im_dienst import _docx, _xlsx
+
+from vyvy_core import antwortpruefung as P
+from vyvy_core import dienst as DI
+from vyvy_core import nachrechnung as N
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import klassentest_belege as K  # noqa: E402
+
+RECHNUNG = """[Seite 1] Schlosserei Hagenbuch, Am Wehr 4
+Rechnung 5512 vom 14.12.2026
+Geländer nachschweißen        7 Std à 62,00     434,00
+Handlauf Edelstahl            4 m x 55,50       220,00
+Anfahrt                                          38,00
+Netto                                           692,00
+USt 19 %                                        131,48
+Gesamtbetrag                                    823,48
+Zahlbar binnen 30 Tagen netto, bei Zahlung innerhalb von 8 Tagen ab Rechnungsdatum 2 % Skonto."""
+
+
+@pytest.mark.parametrize("start", [20261223, 11, 12, 13])
+def test_klassentest_erkennt_95_prozent_und_beanstandet_keinen_gegenfall(start):
+    gesamt, gut, schlecht = K.messe(start, je=12, gegen=300)
+    fehler, erkannt = (sum(v for k, v in c.items() if k != "GEGENFALL") for c in (gesamt, gut))
+    assert gesamt["GEGENFALL"] == gut["GEGENFALL"] == 300, [(f.klasse, t) for f, t in schlecht if not f.erwartet][:2]
+    assert erkannt >= 0.95 * fehler and all(gut[k] >= 0.5 * gesamt[k] for k in gesamt)
+
+
+def _ein(text, name="beleg.pdf"):
+    return [b for b in N.pruefe(name, text) if b.thema != "skonto"]
+
+
+def test_eine_falsche_position_mit_allem_was_daraus_folgt():
+    b, = _ein(RECHNUNG)
+    assert not b.stimmt and "4 × 55,50 = 222,00, angegeben sind 220,00 (2,00 zu wenig)" in b.text
+    assert "Netto 694,00 statt 692,00; 19 % Steuer 131,86 statt 131,48; Gesamtbetrag 825,86 statt 823,48, Unterschied 2,38" in b.text
+    s, = [b for b in N.pruefe("beleg.pdf", RECHNUNG) if b.thema == "skonto"]
+    assert "Dienstag, 22.12.2026" in s.text and "zu zahlen 809,34" in s.text and "zu zahlen 807,01" in s.text
+
+
+def test_stimmt_alles_sagt_es_das_und_nur_was_geprueft_ist():
+    b, = _ein(RECHNUNG.replace("220,00", "222,00").replace("692,00", "694,00").replace("131,48", "131,86").replace("823,48", "825,86"))
+    assert b.stimmt and "2 Positionen (Menge × Einzelpreis), Summe der Positionen 694,00, 19 % Steuer, Gesamtbetrag" in b.text
+
+
+@pytest.mark.parametrize("zeile", ["Handlauf Edelstahl 4 m x 55,50 abzüglich 10 %   199,80", "Schrauben 400 Stk à 5,50 je 100   22,00", "Handlauf wahlweise Messing 4 m x 80,00   220,00", "Kleinteile laut Liste   220,00"])
+def test_was_es_nicht_versteht_beanstandet_es_nicht(zeile):
+    netto = 434 + 38 + {"H": 0}.get("", 0)
+    betrag = D(zeile.split()[-1].replace(",", "."))
+    text = RECHNUNG.replace("Handlauf Edelstahl            4 m x 55,50       220,00", zeile)
+    n = netto + betrag
+    s = N._cent(n * 19 / 100)
+    for alt, neu in (("692,00", n), ("131,48", s), ("823,48", n + s)):
+        text = text.replace(alt, f"{neu:.2f}".replace(".", ","))
+    assert not [b for b in _ein(text) if not b.stimmt]
+
+
+def test_eine_spalte_die_aus_zwei_anderen_folgt_und_ihre_summe():
+    text = K.Wuerfel(1).blatt("Wasser", [["Haus", "Stand alt", "Stand neu", "m³"], ["Nr. 3", "410", "455", "45"], ["Nr. 5", "120", "171", "15"], ["Nr. 7", "88", "102", "14"], ["Nr. 9", "300", "333", "33"], ["Summe", "", "", "107"], ["Preis je m³", "", "", "2,50"], ["Kosten", "", "", "267,50"]])
+    b = [x for x in _ein(text, "wasser.xlsx") if not x.stimmt]
+    assert len(b) == 1 and "Zeile 3 (Nr. 5): Stand neu minus Stand alt = 51, eingetragen sind 15" in b[0].text and "Summe 143 statt 107" in b[0].text and "Kosten 357,50 statt 267,50" in b[0].text
+
+
+BESTELLT = K.Wuerfel(1).blatt("Bestellung", [["Artikel", "Einheit", "Menge"], ["Teelichter weiß", "Karton", "9"], ["Tischdecke rund", "Stück", "24"], ["Kerzenhalter", "Stück", "30"]])
+GELIEFERT = "[Seite 1] Deko Ammerland\nLieferschein 118 vom 20.12.2026\n24 Stück Tischdecke rund\n5 Karton Teelichter weiß"
+
+
+def test_mengen_zweier_belege_auch_was_ganz_fehlt():
+    b, = N.vergleiche([("lieferschein.pdf", GELIEFERT), ("bestellung.xlsx", BESTELLT)])
+    assert not b.stimmt and "Teelichter weiß: bestellt 9 Karton, geliefert 5, es fehlen 4" in b.text and "Kerzenhalter: bestellt 30 Stück, steht nicht in Lieferschein" in b.text and "Gleich: Tischdecke rund" in b.text
+
+
+def test_ein_vermerk_verhindert_stimmt_alles():
+    voll = GELIEFERT.replace("5 Karton", "9 Karton") + "\n30 Stück Kerzenhalter"
+    assert N.vergleiche([("b.xlsx", BESTELLT), ("l.pdf", voll)])[0].stimmt
+    b, = N.vergleiche([("b.xlsx", BESTELLT), ("l.pdf", voll + "\nVermerk: 3 Kerzenhalter zerbrochen, zurückgegeben")])
+    assert not b.stimmt and "zerbrochen" in b.text
+
+
+def test_zwei_verschiedene_belege_und_umbenannte_artikel_ergeben_nichts():
+    anderes = "[Seite 1] Lieferschein 7\n3 Stück Bürostuhl\n2 Stück Rollcontainer"
+    assert N.vergleiche([("b.xlsx", BESTELLT), ("l.pdf", anderes)]) == []
+    umbenannt = GELIEFERT + "\n30 Stück Leuchter Messing"
+    assert not [b for b in N.vergleiche([("b.xlsx", BESTELLT), ("l.pdf", umbenannt)]) if "Kerzenhalter" in b.text]
+
+
+# ---------------------------------------------------------------- die Antwort dagegen
+def _lauf(frage, befunde):
+    N.AKTUELL.set(tuple(befunde))
+    return SimpleNamespace(anfrage=frage, kontext="", menschlich="", daten="\n".join(b.text for b in befunde), heute="2026-12-23", rechnungen={}, rechenlog=[], cache={}, prozente=[], genutzt=set())
+
+
+@pytest.fixture(autouse=True)
+def _leer():
+    yield
+    N.AKTUELL.set(())
+
+
+@pytest.mark.parametrize("antwort,durch", [
+    ("Die Rechnung stimmt: 692,00 plus 131,48 sind 823,48.", False), ("Ja, alles korrekt.", False), ("Der Gesamtbetrag ist 823,48 Euro.", False),
+    ("Nein, beim Handlauf Edelstahl sind 4 × 55,50 = 222,00 Euro. Richtig wären 825,86 Euro.", True), ("Nicht ganz: Es müssten 825,86 Euro sein.", True)])
+def test_eine_abweichung_darf_nicht_unter_den_tisch_fallen(antwort, durch):
+    lauf = _lauf("rechne die bitte nach, passt das?", N.pruefe("beleg.pdf", RECHNUNG))
+    assert (P.befund_uebergangen(antwort, lauf) == []) is durch
+
+
+def test_ungefragt_genuegt_dass_der_beleg_nicht_bestaetigt_wird():
+    lauf = _lauf("Von wem ist die Rechnung?", N.pruefe("beleg.pdf", RECHNUNG))
+    assert P.befund_uebergangen("Von der Schlosserei Hagenbuch.", lauf) == [] and P.befund_uebergangen("Von der Schlosserei Hagenbuch, die Beträge stimmen.", lauf)
+
+
+@pytest.mark.parametrize("antwort,durch", [
+    ("Es fehlen 4 Karton Teelichter und alle 30 Kerzenhalter.", True), ("Es fehlen 3 Karton Teelichter und alle 30 Kerzenhalter.", False), ("- Teelichter weiß: 4 Karton\n- Kerzenhalter: 30 Stück", True),
+    ("1. Teelichter weiß: 4 Karton\n2. Kerzenhalter: 20 Stück", False), ("Bei den Teelichtern fehlen 4, bitte bis 08.01.2027 nachliefern. Kerzenhalter fehlen ganz.", True)])
+def test_mengen_in_der_antwort_muessen_die_gerechneten_sein(antwort, durch):
+    lauf = _lauf("fehlt was?", N.vergleiche([("b.xlsx", BESTELLT), ("l.pdf", GELIEFERT)]))
+    assert (P.falsche_menge(antwort, lauf) == []) is durch
+
+
+# ---------------------------------------------------------------- im Dienst
+def test_das_modell_und_die_person_bekommen_die_abweichung(modell, tmp_path, monkeypatch):  # noqa: F811
+    monkeypatch.setattr(DI, "heute", lambda: dt.date(2026, 12, 23))
+    bestellt = _xlsx(["Artikel", "Einheit", "Menge"], ["Teelichter weiß", "Karton", 9], ["Tischdecke rund", "Stück", 24])
+    geliefert = _docx("Lieferschein 118 vom 20.12.2026", "24 Stück Tischdecke rund", "5 Karton Teelichter weiß")
+    modell.antwort_text = "Alles geliefert, es stimmt."
+    aus = {}
+
+    def ablauf(url, s):
+        _lade(url, s, "bestellung.xlsx", bestellt)
+        _lade(url, s, "lieferschein.docx", geliefert)
+        aus["doc"] = _frage(url, s, "ist alles da was wir bestellt haben?")
+
+    _mit_dienst(modell, tmp_path, ablauf, nativ=True)
+    gelesen = json.dumps(modell.bodies[0], ensure_ascii=False)
+    assert "Vom Programm geprüft: Mengen verglichen" in gelesen and "es fehlen 4" in gelesen
+    assert "Eine Abweichung gefunden" in json.dumps(modell.bodies[1], ensure_ascii=False).replace("eine Abweichung gefunden", "Eine Abweichung gefunden")
+
+
+def test_die_zweite_datei_ueber_ihr_wort():
+    from vyvy_core import gespraechsdateien as GD
+
+    namen = ["preisliste-2027.xlsx", "rechnung-ott.pdf", "vertrag.docx"]
+    da = [json.loads(x["auftrag"])["datei"] for _, x in GD.vorab("Stimmen die Preise in rechnung-ott.pdf mit unserer Preisliste überein?", namen)]
+    assert set(da) == {"preisliste-2027.xlsx", "rechnung-ott.pdf"}
+
+
+def test_ein_eingefuegter_text_wird_genauso_nachgerechnet(modell, tmp_path):  # noqa: F811
+    modell.antwort_text = "Beim Handlauf sind 4 × 55,50 Euro 222,00 Euro, nicht 220,00. Richtig wären 825,86 Euro."
+    _mit_dienst(modell, tmp_path, lambda url, s: _frage(url, s, "passt die so?", auswahl=RECHNUNG.removeprefix("[Seite 1] ")), nativ=True)
+    assert "(Vom Programm geprüft: Nachgerechnet in „mitgeschickter Text“, passt nicht: Position „Handlauf Edelstahl“" in json.dumps(modell.bodies[0], ensure_ascii=False)
+
+
+def test_scheitert_das_modell_steht_der_befund_da(modell, tmp_path):  # noqa: F811
+    modell.antwort_text, aus = "Ja, die Rechnung stimmt.", {}
+    _mit_dienst(modell, tmp_path, lambda url, s: aus.update(doc=_frage(url, s, "passt die so?", auswahl=RECHNUNG)), nativ=True)
+    text = json.dumps(aus["doc"], ensure_ascii=False)
+    assert "Das Programm hat gerechnet" in text and "825,86 statt 823,48" in text and "Ja, die Rechnung stimmt" not in text
+
+
+def test_ein_befund_gilt_nur_fuer_seinen_zug(modell, tmp_path):  # noqa: F811
+    def ablauf(url, s):
+        _frage(url, s, "passt die so?", auswahl=RECHNUNG)
+        modell.bodies.clear()
+        _frage(url, s, "Danke. Passt dir Dienstag oder ist Mittwoch besser?")
+
+    modell.antwort_text = "Dienstag passt."
+    _mit_dienst(modell, tmp_path, ablauf, nativ=True)
+    assert len(modell.bodies) == 1, "keine Korrektur wegen eines Befunds aus der Frage davor"

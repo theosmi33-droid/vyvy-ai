@@ -311,10 +311,65 @@ def ungeprueft_uebernommen(text: str, lauf) -> list[str]:
     return ["Angaben ohne Quelle: " + ", ".join(da)] if da else []
 
 
+# ---------------------------------------------------------------- was das Programm an den Belegen nachgerechnet hat
+_BESTAETIGT = re.compile(r"(?i)\b(?:stimm(?:t|en)|pass(?:t|en)|korrekt|richtig|in\s+ordnung|fehlerfrei|vollständig|komplett|übereinstimm\w*|überein)\b|\bkeine?\s+(?:\w+\s+)?(?:abweichung\w*|fehler|unstimmigkeit\w*|differenz\w*|unterschied\w*)\b|\bfehlt\s+nichts\b|\balles\s+(?:da|geliefert)\b")
+_EINGESCHRAENKT = re.compile(r"(?i)\b(?:nicht|falsch\w*|statt|wäre\w*|wenn|falls|sofern|richtig\s+(?:sind|ist)|nur)\b")
+
+
+def befund_uebergangen(text: str, lauf) -> list[str]:
+    """Das Programm hat an den Belegen eine Abweichung gerechnet, die Antwort bestätigt den Beleg trotzdem oder lässt sie auf eine Prüffrage weg. Gilt nur für das, was in diesem Zug
+    nachgerechnet wurde (vyvy_core/nachrechnung.py)."""
+    from . import nachrechnung as N
+
+    offen = [b for b in N.AKTUELL.get() if not b.stimmt and b.punkte and b.thema != "bestand"]
+    if not offen:
+        return []
+    zahlen, worte = T.numbers_in_text(text.replace("'", "").replace("’", "")) | T.numbers_in_text(text), N.worte(text)
+    genannt = lambda p: p.zahlen[0] in zahlen or N.nennt(worte, p.name) or len(set(p.zahlen) & zahlen) > 1  # noqa: E731
+    bestaetigt = any(_BESTAETIGT.search(s) and not _EINGESCHRAENKT.search(s) for s in _saetze(text.replace("*", "")))
+    prueft, funde = N.fragt_nach_pruefung(lauf.anfrage) and not ist_schreiben(text, lauf.anfrage), []
+    for b in offen:
+        folge = {x for m in re.finditer(r"([\d.,']+) statt|Unterschied (?:brutto )?([\d.,']+)", b.text) if (x := N._zahl((m[1] or m[2]).strip(".,"))) is not None}
+        fehlt = [p for p in b.punkte if not genannt(p)]
+        if fehlt and (prueft and not (len(b.punkte) == 1 and folge & zahlen) or bestaetigt and len(fehlt) == len(b.punkte) and not folge & zahlen):
+            funde.append(f"Das Programm hat nachgerechnet und eine Abweichung gefunden, die in der Antwort fehlt: {b.text} Nenne sie und bestätige den Beleg nicht")
+    return list(dict.fromkeys(funde))[:2]
+
+
+_MENGE_IM_SATZ = re.compile(rf"(?<![\w.,/§-])({_ZAHL})(?![\d%]|[.,]\d|\s*(?:%|€|(?:euro?|chf|franken|uhr|prozent|tage?n?|wochen?|monate?n?|jahre?n?|artikel\w*|position\w*|sorten?|dinge|sachen)\b|\.\s?(?:\d|[A-ZÄÖÜ][a-zä]+\b)))", re.I)
+
+
+def falsche_menge(text: str, lauf) -> list[str]:
+    """Eine Menge neben einem Artikel, den das Programm in Mengen oder Bestand nachgerechnet hat, muss dessen Ist, Soll oder Unterschied sein („es fehlen 7 Dosen“ statt 6, „1 Karton“ statt 9). Der Kern lässt Zahlen unter zehn
+    ungeprüft durch. Geprüft wird nur ein Satz oder eine Listenzeile, in der die Artikel klar sind und keine andere Zahl des Auftrags steht."""
+    from . import nachrechnung as N
+
+    funde = []
+    frei = T.numbers_in_text(lauf.anfrage)
+    for b in N.AKTUELL.get():
+        if b.thema == "stunden":
+            for m in re.finditer(rf"(?i)({_ZAHL})\s*(?:stunden?|std\.?|h)\s+(?:zu\s+viel|zu\s+wenig|mehr|weniger)\b", text):
+                if N._zahl(m[1]) not in {b.punkte[0].zahlen[0], *T.numbers_in_text(lauf.anfrage)}:
+                    funde.append(f"{m[0]} passt nicht zu dem, was das Programm gerechnet hat: {b.text}")
+        if b.thema not in ("mengen", "bestand") or not b.punkte:
+            continue
+        for satz in _saetze(re.sub(r"(?m)^\s*(?:[-–•*]|\d{1,2}[.)])\s+", "", text.replace("**", ""))):
+            worte = N.worte(satz)
+            da = [p for p in b.punkte if N.nennt(worte, p.name)]
+            if not da:
+                continue
+            auch = [p for p in b.punkte if any(len(w) > 3 for w in N.worte(p.name) & worte)]  # „Teelichter“ genügt für „Teelichter weiß“: Dann sind auch dessen Mengen erlaubt
+            erlaubt = {x for p in [*da, *auch] for x in p.zahlen} | {x for p in b.punkte for x in T.numbers_in_text(p.name)} | frei
+            falsch = [x for m in _MENGE_IM_SATZ.finditer(satz) if (x := N._zahl(m[1])) is not None and x not in erlaubt]
+            if falsch:
+                funde.append(f"Die Menge {T.de_number(falsch[0])} passt nicht zu dem, was das Programm gerechnet hat: {b.text}")
+    return list(dict.fromkeys(funde))[:2]
+
+
 def beanstande(text: str, werte: dict, lauf) -> list[str]:
     from . import entwurf
 
-    return ungeprueft_uebernommen(text, lauf) + entwurf.ungepruefter_betrag(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + rollen_vertauscht(text, lauf) + formeln(text)
+    return befund_uebergangen(text, lauf) + falsche_menge(text, lauf) + ungeprueft_uebernommen(text, lauf) + entwurf.ungepruefter_betrag(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + rollen_vertauscht(text, lauf) + formeln(text)
 
 
 # ---------------------------------------------------------------- wer an wen schreibt

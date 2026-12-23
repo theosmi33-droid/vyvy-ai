@@ -22,6 +22,7 @@ from decimal import ROUND_HALF_UP, Decimal
 
 from . import angaben as A
 from . import antwortpruefung as P
+from . import nachrechnung
 from . import quellenpflicht as QP
 from . import termine
 from . import tools as T
@@ -380,12 +381,34 @@ def _aus_fremder_zeile(text: str, lauf) -> str:
     return ""
 
 
+def _im_satz_gerechnet(text: str, stelle: int, lauf, q: _Quellen) -> set[Decimal]:
+    """Was aus den belegten Zahlen desselben Satzes folgt: „66.450 Euro Umsatz minus 41.530 Euro Kosten ergeben 24.920 Euro“, „60,00 Euro netto (71,40 Euro brutto)“. Die Zahlen, aus denen es folgt, stehen dann daneben."""
+    satz, ende = "", 0
+    for s in P._saetze(text):
+        ende = text.index(s, ende) + len(s)
+        if ende > stelle:
+            satz = s
+            break
+    da = {w for w in Z.zahlen(satz) if w in q.zahlen or _cent(w) in q.geld}
+    if not 1 <= len(da) <= 8:
+        return set()
+    saetze = {w / 100 for x in A.PROZENTSATZ.findall(f"{lauf.anfrage}\n{lauf.daten}") if 0 < (w := Decimal(x.replace(",", "."))) < 100}
+    eins = {_cent(f(a, b)) for a in da for b in da if a != b for f in (lambda x, y: x + y, lambda x, y: abs(x - y), lambda x, y: x * y)}
+    return eins | {_cent(x * f) for x in eins | da for p in saetze for f in (p, 1 + p, 1 - p)}
+
+
 def ungepruefter_betrag(text: str, lauf) -> list[str]:
     """Ein Schreiben nennt einen Geldbetrag, den weder die Person noch ihre Unterlagen noch eine Rechnung hergeben. Der Kern übersah das, wenn die Frage keine Zahl enthielt („Schreib Frau Lohr eine Zahlungserinnerung“ →
     „bitte überweisen Sie 1.384,20 Euro“, als geprüft gezeigt; Durchsicht 23.12.2026)."""
-    if not ist_schreiben(text, lauf.anfrage):
+    brief = ist_schreiben(text, lauf.anfrage)
+    if not brief and not nachrechnung.AKTUELL.get():
         return []
     stellen, sperre = _pruefe(text, lauf)
+    if not brief:  # eine Auskunft über Belege, die das Programm nachgerechnet hat: Dort genügt es nicht, dass eine Zahl zufällig aus zwei anderen folgt („6 Stück à 48,00 sind 388,00“)
+        q = _Quellen(lauf)
+        als_zahl = {w for m in re.finditer(r"(?<![\w/.,'-])(?!0\d)\d[\d.,']*\d|(?<![\w/.,'-])\d(?!\d)", q.text) if not re.match(r"[\w/-]", q.text[m.end():m.end() + 1]) and (w := nachrechnung._zahl(m[0].rstrip(".,"))) is not None}  # „39750“ in einer Spalte, nicht die 388 aus „2026/0388“
+        offen = list(dict.fromkeys(text[a:b] for a, b, geld in stellen if geld and not set(Z.zahlen(text[a:b])) <= als_zahl | _im_satz_gerechnet(text, a, lauf, q)))
+        return [f"Angaben ohne Quelle: {', '.join(offen[:4])}. Nenne nur Beträge aus der Anfrage, den Unterlagen, der Nachrechnung des Programms oder einer eigenen Rechnung mit dem Werkzeug"] if offen else []
     if fremd := _aus_fremder_zeile(text, lauf):
         return [f"Der Betrag {fremd} steht in der Datei bei jemand anderem: nenne nur Beträge aus der Zeile, um die es geht, oder schreibe [Betrag]"]
     offen = [x for a, b, geld in stellen if geld for x in [text[a:b]]]

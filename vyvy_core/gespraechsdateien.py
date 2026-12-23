@@ -81,6 +81,9 @@ def vorab(frage: str, namen: list[str]) -> list[tuple[str, dict]]:
     lesbar = {n: Path(n).suffix.lower() for n in anzeigenamen(namen) if Path(n).suffix.lower() in LESEN}
     echt, klein = anzeigenamen(namen), frage.casefold()
     genannt = [n for n in lesbar if echt[n].casefold() in klein or (len(Path(n).stem) > 4 and Path(echt[n]).stem.casefold() in klein)]
+    if genannt:  # „Stimmen die Preise in rechnung.pdf mit unserer Preisliste überein?“ nennt die zweite Datei mit ihrem Wort
+        worte = set(re.findall(r"[a-zäöüß]{5,}", klein))
+        genannt = [n for n in lesbar if n in genannt or set(re.findall(r"[a-zäöüß]{5,}", Path(echt[n]).stem.casefold())) & worte]
     ziel = genannt or list(lesbar)
     return [(WERKZEUG, {"auftrag": json.dumps({"aktion": LESEN[lesbar[n]], "datei": n}, ensure_ascii=False)}) for n in ziel] if len(ziel) <= MAX_VORAB else []
 
