@@ -21,7 +21,7 @@
   "ungesehen_mindestens": 0.75,
   "ohne_modell": "Faktenkarte, Abgleich und Schnellaktionen in allen Prüffällen richtig",
   "abnahme": "Auditor auf buero-v1; die Session misst dort nicht",
-  "gemessen": "22.12.2026, nicht erreicht. CPU in Produkteinstellung (8192 Token je Gespräch), 1ba91bb1, Lauf 51186278964, mit Vorspann: Entwicklung 110/140 (79 %), Kontrollsatz 18/25 (72 %, verbraucht), K = 2 nach der verschärften Regel (v8c: Schreiben nennt den geltenden Nettobetrag „ursprünglich“; c7c: falscher Unterschiedsbetrag, von der Zählung übersehen, am 23.12.2026 beim Lesen gefunden), H = 1 und 0; ohne Vorspann 112/140, 16/25, K = 0, H = 1 und 2. Davor 3d4e61b7 mit Vorspann: 108/140, 17/25, K = 0, H = 1 und 2. Kaggle Version 11 mit Vorspann 111/140, 20/25, H = 2 und 1. Seit 23.12.2026 mit diesem bekannten Mangel auf main (Eigentümer); das Tor gilt unverändert"
+  "gemessen": "22.12.2026, nicht erreicht. CPU in Produkteinstellung (8192 Token je Gespräch), 1ba91bb1, Lauf 51186278964, mit Vorspann: Entwicklung 110/140 (79 %), Kontrollsatz 18/25 (72 %, verbraucht), K = 2 nach der verschärften Regel (v8c: Schreiben nennt den geltenden Nettobetrag „ursprünglich“; c7c: falscher Unterschiedsbetrag, von der Zählung übersehen, am 23.12.2026 beim Lesen gefunden), H = 1 und 0; ohne Vorspann 112/140, 16/25, K = 0, H = 1 und 2. Nachmessung 23.12.2026 auf dem Arbeitszweig (0d141b8d, Lauf 51295403593) mit Vorspann 110/140, 17/25, K = 0 nach dem Lesen, H = 1 und 2: weiter nicht erreicht. Davor 3d4e61b7 mit Vorspann: 108/140, 17/25, K = 0, H = 1 und 2. Kaggle Version 11 mit Vorspann 111/140, 20/25, H = 2 und 1. Seit 23.12.2026 mit diesem bekannten Mangel auf main (Eigentümer); das Tor gilt unverändert"
  },
  "profile": {
   "A": {

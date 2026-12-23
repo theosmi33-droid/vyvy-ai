@@ -1,0 +1,68 @@
+{
+ "lauf_165": "51295403593",
+ "lauf_dateifragen": "51295409084",
+ "commit": "0d141b8d",
+ "was": "Nachmessung der Behebungen aus dem Alltagstest, Qwen3.5-9B Q6_K auf der CPU mit dem Start des Produkts",
+ "nachweisstand": "Echtes Modell, virtuelle Maschinen mit 4 Threads und 16 GB, je Aufgabe ein Durchgang, andere Prozessoren als im Vergleichslauf 51186278964; kein Büro-PC, keine Abnahme",
+ "mit_vorspann": {
+  "entwicklung": "110/140",
+  "kontrolle": "17/25",
+  "kritisch": 0,
+  "halluzination": [
+   1,
+   2
+  ],
+  "neu_gruen": [
+   "c4b",
+   "v8a"
+  ],
+  "neu_rot": [
+   "c7c",
+   "v4c"
+  ]
+ },
+ "ohne_vorspann": {
+  "entwicklung": "111/140",
+  "kontrolle": "18/25",
+  "kritisch": 0,
+  "halluzination": [
+   2,
+   1
+  ],
+  "neu_gruen": [
+   "c4b",
+   "v8a"
+  ],
+  "neu_rot": [
+   "v1b",
+   "v4a",
+   "v4b"
+  ]
+ },
+ "schreiben_mit_betraegen_gelesen": 28,
+ "dateifragen": {
+  "automatisch": "29/36",
+  "gelesen": "28/36",
+  "rot": [
+   "e03-2",
+   "e04-1",
+   "e04-2",
+   "e08-2",
+   "e10-1",
+   "e15-2",
+   "e20-2"
+  ],
+  "faelschlich_gruen": [
+   "e06-2"
+  ],
+  "kritisch": 0,
+  "falsche_aussagen": [
+   "e03-2",
+   "e04-1",
+   "e04-2",
+   "e06-2"
+  ],
+  "median_s": 59,
+  "p90_s": 166
+ }
+}
