@@ -23,6 +23,7 @@ def _aus_beispiel(text: str) -> B.Blatt:
             belege.append((z.split("(")[1][:-1], []))
         else:
             t = re.sub(r"\s*\[[A-Z]\] ", " | ", z.split(": ", 1)[1])
+            t = re.sub(r"(?<![A-Za-z])[A-Z]:(?=\d)", "", t)
             belege[-1][1].append(t.removeprefix(" | "))
     return B.nummeriere([(n, "\n".join(x)) for n, x in belege])
 
@@ -43,7 +44,7 @@ def test_die_beispiele_fuer_das_modell_sind_selbst_richtig(frage: str, antwort: 
 ])
 def test_ein_fehler_wird_an_seiner_stelle_gemeldet(name: str, regeln: list[str], stuecke: list[str]) -> None:
     e = _pruefe(name, *regeln)
-    text = " ".join(x.text for x in e.befunde if not x.stimmt)
+    text = " ".join(x.text for x in e.befunde if not x.stimmt or x.auffaellig)
     assert e.status == "SICHER" and all(s in text for s in stuecke), (e, [x.text for x in e.befunde])
 
 
@@ -66,7 +67,7 @@ def test_falsch_verstandener_aufbau_wird_nie_zur_abweichung(regeln: list[str]) -
 
 def test_eine_zeile_mit_anderer_spaltenzahl_hat_keine_spalten() -> None:
     b = B.nummeriere([("k.pdf", "Datum | Zweck | Ein | Aus | Stand\n01.03. | Porto |  | 12,40 | 107,60\n02.03. | Marken |  | 7,60 | 100,00\nSumme | 60,00 | 20,00 | ")])
-    assert b.wert("C", 4) is None and b.wert("Z", 4) == 20
+    assert b.wert("C", 4) is None and b.wert("Z", 4) == 20 and b.wert("Y", 4) == 60
 
 
 def test_die_grammatik_laesst_nur_formeln_zu() -> None:
@@ -122,3 +123,26 @@ def test_was_nur_auf_einem_beleg_steht_faellt_auf_und_andere_kennungen_auch() ->
 def test_zwei_belege_ohne_vergleich_sind_nicht_bestaetigt() -> None:
     e = B.pruefe(B.nummeriere([("r.pdf", RECHNUNG.format(**RICHTIG)), ("l.pdf", "Lieferschein\nKette 3 Stück")]), REGELN)
     assert e.status == "UNSICHER" and "nicht miteinander verglichen" in e.grund
+
+
+def test_jede_zahl_traegt_ihren_buchstaben() -> None:
+    b = B.nummeriere([("r.pdf", "Leistung | Menge × Satz | Betrag\nHaushalt | 7,75 Std. × 38,60 € | 299,15 €\nWege | 4 × 4,90 € | 19,60 €\nSumme | 318,75 €\ndarin 19 % MwSt. 50,89 EUR, netto 267,86 EUR\n12 Stk Fichte 150–175 cm 15,80 13% 189,60\nIBAN DE00 1234 5678 0000 1111 22 · Tel. 0941 000 25 44\nZahlbar bis 28.12.2026, Rechnung 26-0871")])
+    assert {k: str(b.wert(*k)) for k in (("B", 2), ("D", 2), ("C", 2), ("D", 3), ("Z", 4), ("Y", 5), ("Z", 5), ("A", 6), ("Y", 6), ("Z", 6))} == {
+        ("B", 2): "7.75", ("D", 2): "38.60", ("C", 2): "299.15", ("D", 3): "4.90", ("Z", 4): "318.75", ("Y", 5): "50.89", ("Z", 5): "267.86", ("A", 6): "12", ("Y", 6): "15.80", ("Z", 6): "189.60"}
+    assert not b.zahlen[7] and not b.zahlen[8] and "B:7,75 Std. × D:38,60 €" in b.text
+
+
+def test_ein_unterschied_zwischen_belegen_ist_ein_hinweis_und_nur_bei_gleicher_art() -> None:
+    a = "Angebot\nArtikel | Menge | Preis\nKette | 3 | 24,50\nReifen | 2 | 31,00\nSumme | 135,50"
+    c = "Rechnung\nArtikel | Menge | Preis\nKette | 5 | 24,50\nReifen | 2 | 31,00\nSumme | 184,50"
+    b = B.nummeriere([("a.pdf", a), ("r.pdf", c)])
+    e = B.pruefe(b, ["B8 = B3", "B9 = B4", "C8 = C3", "C9 = C4", "Z10 = Z5"])
+    assert [x.auffaellig for x in e.befunde] == [True] and "Kette" in e.befunde[0].text and "Summe" not in e.befunde[0].text
+    assert not [x for x in B.pruefe(b, ["B8 = C3"]).befunde if x.auffaellig]
+
+
+@pytest.mark.parametrize("regel, ist, meldet", [("Z7 = SUMME(F3:F6)", "163,10", True), ("Z7 = SUMME(F3:F6)", "148,10", True), ("Z7 = SUMME(F3:F6)", "97,33", False)])
+def test_eine_summe_faellt_nur_mit_einem_typischen_fehler_auf(regel: str, ist: str, meldet: bool) -> None:
+    """Fehlt ein Posten oder sind Ziffern vertauscht, steht es da; passt gar nichts zusammen, hat das Modell den Bereich falsch verstanden."""
+    e = _rechnung([REGELN[0], regel], netto=ist)
+    assert any(x.auffaellig or not x.stimmt for x in e.befunde) is meldet, (e.grund, [x.text for x in e.befunde])
