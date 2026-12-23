@@ -9,14 +9,16 @@ from __future__ import annotations
 
 import datetime as dt
 import re
-from decimal import Decimal, InvalidOperation
+from decimal import ROUND_DOWN, Decimal, InvalidOperation
 
 from dateutil.relativedelta import relativedelta
 
 from . import angaben as A
 
 PRUEF_FRAGE = re.compile(r"(?i)\b(?:prüf\w*|pruef\w*|plausib\w*|stimmt\w*|stimmig\w*|schlüssig\w*|schluessig\w*|konsistent\w*|nachvollziehbar\w*|richtig\w*|zulässig\w*|zulaessig\w*|erlaubt|eingehalten|rechtmäßig\w*|fehler\w*|fehlt|fehlen\w*|gleichzeitig|überschneid\w*|ueberschneid\w*|überlapp\w*|auffällig\w*|auffaellig\w*|unstimmig\w*|widerspr\w*|korrekt\w*|lücke\w*|luecke\w*|vollständig\w*|kontrollier\w*)\b")
-FRIST_FRAGE = re.compile(r"(?i)\b(?:kündig\w*|kuendig\w*|laufzeit\w*|vertragsende|vertragsablauf|verläng\w*|verlaeng\w*|frist\w*|wann\s+endet|läuft\s+\w*\s*aus)\b")
+_VERTRAGSFRAGE = re.compile(r"(?i)\b(?:kündig\w*|kuendig\w*|laufzeit\w*|vertragsende|vertragsablauf|verläng\w*|verlaeng\w*|frist\w*|wann\s+endet|läuft\s+\w*\s*aus)\b")
+RATEN_FRAGE = re.compile(r"(?i)\b(?:\w*rate[n]?|ratenplan\w*|ratenzahlung\w*|teilzahlung\w*|teilbeträge\w*|teilbetraege\w*|terminreihe\w*|(?:monatlich|vierteljährlich|vierteljaehrlich|wöchentlich|woechentlich)\w*|alle\s+(?:zwei|2|14)\s+(?:wochen|tage))\b")
+FRIST_FRAGE = re.compile(f"{_VERTRAGSFRAGE.pattern}|{RATEN_FRAGE.pattern.removeprefix('(?i)')}")  # danach fragt der Kern, ob das Programm ohne Unterlagen etwas zu rechnen hat
 TERMIN_FRAGE = re.compile(r"(?i)\b(?:bis\s+wann|bis\s+zu\s+welchem|wann\s+(?:muss|müssen|muessen|sollte|spätestens|spaetestens)|spätestens|spaetestens|letzte[rn]?\s+tag|deadline)\b")  # a question about a date that names no contract word itself (kontrast pair 04B, 18.12.2026: „Bis wann muss sie eingehen?“ about the notice in the clause)
 _ZAHL_WORT = A.ZAHLWORT | {"elf": 11, "zwölf": 12, "zwoelf": 12, "achtzehn": 18, "vierundzwanzig": 24, "sechsunddreißig": 36}
 
@@ -383,22 +385,74 @@ def _vorher(ende: dt.date, n: int, einheit: str) -> dt.date:
 _EINHEIT = {"tag": ("Tag", "Tage"), "woche": ("Woche", "Wochen"), "monat": ("Monat", "Monate"), "jahr": ("Jahr", "Jahre")}
 
 
+_MONATSNAMEN = {m: i for i, m in enumerate(("januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember"), 1)} | {"jänner": 1, "maerz": 3, "feber": 2}
+_DATUM_WORT = re.compile(r"(?i)\b(\d{1,2})\.\s*(" + "|".join(_MONATSNAMEN) + r")\s+(\d{4})\b")
+
+
+def _daten_in_ziffern(text: str) -> str:
+    return _DATUM_WORT.sub(lambda m: f"{int(m.group(1)):02d}.{_MONATSNAMEN[m.group(2).lower()]:02d}.{m.group(3)}", text)
+
+
+_RHYTHMUS = (("vierteljähr", ("monat", 3)), ("vierteljaehr", ("monat", 3)), ("quartal", ("monat", 3)), ("monat", ("monat", 1)), ("alle zwei wochen", ("tag", 14)), ("alle 2 wochen", ("tag", 14)), ("alle 14 tage", ("tag", 14)), ("vierzehntäg", ("tag", 14)),
+             ("wöchent", ("tag", 7)), ("woechent", ("tag", 7)), ("wochenrate", ("tag", 7)))
+_ANZAHL_RATEN = re.compile(r"(?i)\b(\d{1,3}|" + "|".join(sorted(_ZAHL_WORT, key=len, reverse=True)) + r")\s+(?:\w+\s+){0,2}?(?:\w*raten|teilzahlungen|teilbeträge\w*|teilbetraege\w*|termine\w*|zahlungen|abschläge\w*)\b")
+_BETRAG = re.compile(r"(?i)(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?)\s*(€|euro?\b|chf\b|franken\b)")
+
+
+def ratenplan(anfrage: str) -> list[str]:
+    """Alle Termine einer gleichmäßigen Reihe mit ihren Beträgen, wenn die Person Anzahl, ersten Tag und (bei Raten) genau einen Gesamtbetrag nennt; ohne genannten Rhythmus gilt „Rate“ als monatlich. Ein Rest auf den
+    Cent steht in der letzten Rate. Fehlt eine Angabe oder gibt es zwei Möglichkeiten, rechnet das Programm nichts."""
+    text = _daten_in_ziffern(anfrage)
+    if not RATEN_FRAGE.search(text):
+        return []
+    anzahlen = {_anzahl(m.group(1)) for m in _ANZAHL_RATEN.finditer(text)} - {None}
+    tage = list(dict.fromkeys(re.findall(r"\b(\d{1,2})\.(\d{1,2})\.(\d{4})\b", text)))
+    if len(anzahlen) != 1 or not 2 <= (n := anzahlen.pop()) <= 60:
+        return []
+    erste = re.search(r"(?i)\b(?:erste\w*|beginn\w*|start\w*|ab(?:\s+dem)?|los)\b[^.;?!\d]{0,40}(\d{1,2})\.(\d{1,2})\.(\d{4})", text)
+    if erste is None and len(tage) != 1:
+        return []
+    t, m, j = erste.groups() if erste else tage[0]
+    try:
+        beginn = dt.date(int(j), int(m), int(t))
+    except ValueError:
+        return []
+    einheit, schritt = next((r for w, r in _RHYTHMUS if w in text.lower()), ("monat", 1))
+    termine = [_plus_monate(beginn, schritt * i) if einheit == "monat" else beginn + dt.timedelta(days=schritt * i) for i in range(n)]
+    betraege = {(b, w.lower()) for b, w in _BETRAG.findall(text)}
+    if len(betraege) == 1 and re.search(r"(?i)rate|teil(?:zahlung|betr)", text):
+        zahl, waehrung = betraege.pop()
+        gesamt, name = _zahl(zahl), "Franken" if waehrung in ("chf", "franken") else "Euro"
+        je_rate = re.search(rf"(?i)(?:je|pro|à)\s+(?:rate\s+|monat\s+)?{re.escape(zahl)}|{re.escape(zahl)}\s*\S+\s+(?:je|pro|im)\s+(?:rate|monat)|raten\s+(?:zu|von|à)\s+(?:je\s+)?{re.escape(zahl)}", text)
+        if gesamt is None:
+            return []
+        rate = gesamt if je_rate else (gesamt / n).quantize(Decimal("0.01"), ROUND_DOWN)
+        letzte = gesamt if je_rate else gesamt - rate * (n - 1)
+        summe = rate * (n - 1) + letzte
+        zeilen = "; ".join(f"{d.strftime('%d.%m.%Y')}: {_de2(rate if i < n - 1 else letzte)} {name}" for i, d in enumerate(termine))
+        return [f"Ratenplan (vom Programm gerechnet): {n} Raten, zusammen {_de2(summe)} {name}: {zeilen}." + ("" if rate == letzte else " Die letzte Rate gleicht die Rundung aus.")]
+    if betraege and re.search(r"(?i)rate|teil(?:zahlung|betr)", text):
+        return []
+    return [f"Terminreihe (vom Programm gerechnet): {n} Termine: " + "; ".join(d.strftime("%d.%m.%Y") for d in termine) + "."]
+
+
 def vertragsfristen(text: str, heute: str) -> list[str]:
     """A contract's dates from its terms: start (a date next to "Beginn", "Lieferbeginn", "ab"), minimum term, notice period, renewal. The end of the term is the day before the same date N months
     later; notice "zum Ende" must arrive the notice period before that end. Without a start only the rule is given; nothing is guessed."""
+    text = _daten_in_ziffern(text)
     laufzeit = _dauer(text, r"mindest\w*laufzeit|vertragslaufzeit|laufzeit|endet")
     frist = _dauer(text, r"kündigungsfrist|frist\s+von|mit\s+einer\s+frist")
     vor = re.search(r"(?i)\b(\d{1,3}|" + "|".join(_ZAHL_WORT) + r")\s+(tag|woche|monat)\w*\s+vor\s+(?:dem\s+)?(?:ablauf|ende|laufzeitende|vertragsende)", text)
     vorn = re.search(r"(?i)\b(\d{1,3}|" + "|".join(_ZAHL_WORT) + r")\s+(tag|woche|monat)\w*\s+(?:kündigungsfrist|frist)", text)  # "vier Wochen Kündigungsfrist"
     frist = frist or next(((_anzahl(m.group(1)), m.group(2).lower()) for m in (vor, vorn) if m and _anzahl(m.group(1))), None)
-    ende_m = re.search(r"(?i)(?:endet|laufzeitende|ablauf|läuft\s+\w*\s*bis|vertragsende)\D{0,25}?(\d{1,2})\.(\d{1,2})\.(\d{4})", text)
+    ende_m = re.search(r"(?i)(?:endet|laufzeitende|ablauf|(?:läuft|laeuft|gilt|geschlossen|vereinbart|fest|befristet)\s+(?:\w+\s+){0,3}?bis|laufzeit\s+bis|vertragsende)\D{0,25}?(\d{1,2})\.(\d{1,2})\.(\d{4})", text)
     if frist and ende_m and not (laufzeit and re.search(r"(?i)(?:lieferbeginn|vertragsbeginn|beginn\w*|beginnt)\D{0,25}?\d{1,2}\.\d{1,2}\.\d{4}", text)):  # the end is given ("Laufzeitende 31.01.2028"): the last day counts back from it (kontrast pair 04)
         from .tools import WEEKDAYS
 
         ende = dt.date(int(ende_m.group(3)), int(ende_m.group(2)), int(ende_m.group(1)))
         fn, fein = frist
         letzt = _vorher(ende, fn, fein)
-        annahme = " (unter der genannten Annahme)" if re.search(r"(?i)\b(?:beispiel|angenommen|annahme|nimm|falls|wenn)\b", text) else ""
+        annahme = " (unter der genannten Annahme)" if re.search(r"(?i)\b(?:beispiel|angenommen|annahme|nimm|falls)\b|\bwenn\b(?!\s+(?:\w+\s+){1,3}?nicht\b)", text) else ""
         return [f"Vertragsfristen (vom Programm gerechnet{annahme}): Ende der Laufzeit {WEEKDAYS[ende.weekday()]}, {ende.strftime('%d.%m.%Y')}; Frist {fn} {_EINHEIT[fein][0 if fn == 1 else 1]} vor dem Ende; "
                 f"die Kündigung muss spätestens am {WEEKDAYS[letzt.weekday()]}, {letzt.strftime('%d.%m.%Y')} beim Anbieter zugehen (Zugang zählt, nicht das Absendedatum)."]
     if ende_m and not frist and re.search(r"(?i)vertrag|laufzeit|abo\b|mitgliedschaft|lizenz|miete|versicherung|kündig|kuendig", text):  # the end is known, the notice period is not (kontrast pair 12A, 18.12.2026: the answer calculated "kündigungsfrist = 31")
@@ -505,6 +559,11 @@ def arbeitstag(text: str, land: str = "") -> list[str]:
     return [" ".join(teile) + "."]
 
 
+def fristfrage(anfrage: str, unterlagen: str) -> bool:
+    """Fragt die Person nach Laufzeit oder Kündigung, oder nach einem Termin zu einem Vertrag?"""
+    return bool(_VERTRAGSFRAGE.search(anfrage) or (TERMIN_FRAGE.search(anfrage) and _VERTRAGSFRAGE.search(unterlagen)))
+
+
 def befunde(anfrage: str, pool: str, heute: str, land: str = "", gespraech: str = "") -> list[str]:
     """What the program checks for this request: the counters, working times and votes of the documents when the person asks for a check, the contract dates when the person asks about terms or
     notice. `land` is the legal space of the request or the person (DE, AT, CH), else the working time rules of all three are given."""
@@ -520,6 +579,7 @@ def befunde(anfrage: str, pool: str, heute: str, land: str = "", gespraech: str 
             out += aufgaben(titel, text)
     if ARBEITSTAG_FRAGE.search(gespraech + "\n" + anfrage) and (tag := arbeitstag(gespraech + "\n" + anfrage, land)):  # a follow-up about the same day ("Schreib der Personalabteilung ...") belongs to it
         out += tag
-    if FRIST_FRAGE.search(anfrage) or (TERMIN_FRAGE.search(anfrage) and FRIST_FRAGE.search(gespraech + "\n" + pool)):  # a date question about a contract the material or the conversation names
+    out += ratenplan(anfrage)
+    if _VERTRAGSFRAGE.search(anfrage) or (TERMIN_FRAGE.search(anfrage) and _VERTRAGSFRAGE.search(gespraech + "\n" + pool)):  # a date question about a contract the material or the conversation names
         out += vertragsfristen(gespraech + "\n" + anfrage + "\n" + pool, heute)  # an end date the person named before counts (kontrast pair 12B)
     return out

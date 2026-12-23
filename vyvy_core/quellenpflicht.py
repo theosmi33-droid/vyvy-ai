@@ -95,6 +95,27 @@ def fuer_antwort(p: Pruefung) -> list[dict]:
     return [{"id": q.id, "land": q.land, "quelle": q.quelle, "stand": q.stand} for q in p.quellen]
 
 
+_FRAGT_NACH_REGEL = re.compile(r"(?i)\b(?:darf|dürfen|duerfen|muss|müssen|muessen|erlaubt|zulässig|zulaessig|verpflichtet|pflicht\w*|anspruch|vorgeschrieben|stehe?n?t?\s+(?:\w+\s+){1,8}?zu|rechtlich\w*|gesetz\w*)\b")
+
+_EIGENES_DOKUMENT = re.compile(r"(?i)\b(?:laut|im|(?:in|aus|nach)\s+(?:dem|der|unserem|unserer|meinem|meiner|diesem|dieser|ihrem|ihrer)|(?:unser|mein|dies|ihr)\w*)\s+(?:\w*vertrag|\w*rechnung|angebot|dokument|datei|bescheid|schreiben|protokoll|unterlagen)\w*")
+
+
+def rechtsfrage(anfrage: str, quellen: list[dict], mit_unterlagen: bool = False) -> bool:
+    """Fragt die Person nach einer Regel (und nicht nach einer Rechnung oder nach ihrem eigenen Dokument)? Der Bestand trifft schon auf Wörter wie „Arbeitszeit“ zu; ein Stundenzettel ist aber keine Rechtsfrage."""
+    d = _daten()
+    if thema(anfrage) or any(rx.search(anfrage) for rx in d["_gesetz"]):
+        return True
+    return bool(quellen) and not mit_unterlagen and not _EIGENES_DOKUMENT.search(anfrage) and bool(_FRAGT_NACH_REGEL.search(anfrage))
+
+
+def wortlaut(quellen: list[dict], hoechstens: int = 3) -> str:
+    """Der geprüfte Text der Quellen, wie er im Bestand steht, höchstens `hoechstens` in der Reihenfolge des Bestands: Er steht vor der Antwort des Modells, weil dieses beim Umformulieren Absätze vermischen kann
+    (23.12.2026: „zwei Wochen zum 15. oder zum Ende eines Kalendermonats“ für die Probezeit)."""
+    texte = {e["id"]: e["text"] for e in json.loads(A.RECHTSBESTAND.read_text(encoding="utf-8"))["eintraege"]}
+    zeilen = [f"- {texte[q['id']]} ({q['quelle'].split(', gelesen')[0]}, Stand {q['stand']})" for q in [q for q in quellen if q["id"] in texte][:hoechstens]]
+    return "Geprüfter Wortlaut, nicht von der KI formuliert:\n" + "\n".join(zeilen) if zeilen else ""
+
+
 def fusszeile(quellen: list[dict]) -> str:
     """Eine Zeile für die Anzeige: „Quelle: § 622 BGB, gesetze-im-internet.de (Stand 18.12.2026)“; leer ohne Quellen."""
     if not quellen:

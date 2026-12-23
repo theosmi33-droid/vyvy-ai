@@ -17,7 +17,9 @@ import json
 import re
 from pathlib import Path
 
+from . import excelpruefung
 from . import kern as K
+from . import unterlagen_pruefung as U
 from . import verify as V
 
 STUFEN = ("lesen", "karte", "namen", "aus")  # lesen: das Programm liest vorab, dazu Namen und Karte; die übrigen nur für den Vergleich (tools/live/dateifragen.py): karte ohne Vorablesen, namen ohne Karte, aus wie bis zum 22.12.2026
@@ -86,6 +88,26 @@ def vorab(frage: str, namen: list[str]) -> list[tuple[str, dict]]:
 def ist_aufruf(text: str) -> bool:
     """Steht im Text ein Werkzeugaufruf statt einer Antwort? Eine Excel-Formel in geschweiften Klammern ist keiner."""
     return bool(_AUFRUF_ALS_TEXT.search(text or ""))
+
+
+def vom_programm(ordner: Path, auftrag: str, frage: str, text: str, heute: str) -> str:
+    """Was das Programm zu einer eben gelesenen Datei sicher weiß, als eigene Zeilen hinter ihrem Inhalt: die Mängel einer Excel-Tabelle mit dem richtigen Wert, die Fristen eines Vertrags, wenn danach gefragt ist. So
+    muss das Modell weder im Kopf addieren noch Monate zählen, und der Kern erkennt die Angaben als belegt (23.12.2026: „56.500“ statt 66.450; „keine geprüfte Antwort“ auf „bis wann kündigen?“)."""
+    try:
+        doc = json.loads(auftrag)
+    except ValueError:
+        return ""
+    if not isinstance(doc, dict) or not str(doc.get("aktion", "")).endswith("_lesen"):
+        return ""
+    zeilen: list[str] = []
+    try:
+        if doc["aktion"] == "xlsx_lesen":
+            zeilen += [p["text"] for p in excelpruefung.pruefe(ordner / str(doc.get("datei")))["pruefungen"] if not p["ok"]]
+        else:
+            zeilen += U.vertragsfristen(text, heute) if U.fristfrage(frage, text) else []
+    except (OSError, ValueError, LookupError, ArithmeticError):  # das Lesen ist gelungen, die Zugabe nicht: dann fehlt nur sie
+        return ""
+    return "".join(f"\nVom Programm geprüft: {z}" for z in zeilen[:4])
 
 
 def auftrag_mit_dateinamen(auftrag: str, namen: list[str]) -> str:

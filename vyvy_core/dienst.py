@@ -54,7 +54,7 @@ from . import bueroweg as BW
 from . import quellenpflicht as QP
 from . import kern as K
 from . import schnellweg as SW
-from . import belegabgleich, buerodatei, dateien, dialog, faktenkarte, model_pack, vorspann
+from . import antwortpruefung, belegabgleich, buerodatei, dateien, dialog, faktenkarte, model_pack, vorspann
 from . import gespraechsdateien as GD
 from .auth import Identity, Ledger, Policy
 from .cloud_sessions import SessionRegistry
@@ -452,11 +452,14 @@ class Dienst:
         lesemenge = self.lesemenge
 
         def buero(auftrag: str) -> str:
-            text = BW.werkzeug_aufruf(ordner, GD.auftrag_mit_dateinamen(auftrag, vorhanden))
+            auftrag = GD.auftrag_mit_dateinamen(auftrag, vorhanden)
+            text = BW.werkzeug_aufruf(ordner, auftrag)
+            wissen = GD.vom_programm(ordner, auftrag, f"{frage}\n{auswahl}", text, dt.date.today().isoformat())
             anteil = max(1500, lesemenge // max(1, len(GD.vorab(frage, vorhanden)) if self.dateihilfe == "lesen" else 1))
             if self.dateihilfe == "lesen" and len(text) > anteil:  # mehrere Dateien teilen sich den Platz im Gespräch: gekürzt mit Hinweis statt „zu lang“
                 text = text[:anteil].removesuffix(BW.GEKUERZT) + BW.GEKUERZT
                 buerodatei.merke_hinweise(ordner, ["Ihre Dateien sind zusammen zu lang für eine Frage: Gelesen wurde jeweils der Anfang. Fragen Sie nach einer einzelnen Datei, wenn etwas fehlt."])
+            text += wissen  # nach dem Kürzen: Was das Programm gerechnet hat, geht nie verloren
             gelesen.append(len(text))
             return text
 
@@ -485,6 +488,10 @@ class Dienst:
                 a.dienst_chat.abbruch = None
             gespraech = 0 if antwort.trace.get("modus") == "aus" else sum(len(m["content"]) for m in a.dienst_verlauf[:bisher][-8:])  # beim Bearbeiten eines markierten Textes liest das Modell das Gespräch nicht mit
             platz = {"text": len(frage) + len(auswahl), "datei": sum(gelesen), "gespraech": gespraech}
+            if (text := antwortpruefung.unterschrift(antwort.text, frage, auswahl)) != antwort.text:
+                antwort.text = text
+                if len(a.dienst_verlauf) > bisher and a.dienst_verlauf[-1].get("role") == "assistant":
+                    a.dienst_verlauf[-1]["content"] = antwortpruefung.unterschrift(a.dienst_verlauf[-1]["content"], frage, auswahl)
             fehler = _fehler_des_zuges(antwort, a.dienst_chat, max(platz, key=platz.get))
             if fehler is not None:
                 del a.dienst_verlauf[bisher:]  # sonst läse das Modell beim nächsten Mal eine unbeantwortete Frage, die vielleicht gerade zu lang war
@@ -511,8 +518,19 @@ class Dienst:
         if fehler is not None:
             return fehler
         rq, abgeschnitten = ans.trace.get("rechtsquellen") or [], bool(ans.trace.get("abgeschnitten"))
-        return 200, {"text": ans.text + (("\n\n" + QP.fusszeile(rq)) if rq and ans.trace.get("tool") != "text_edit" and (ans.status in ("answered", "written") or abgeschnitten) else ""), "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
+        return 200, {"text": self._mit_rechtsquellen(ans, rq, frage, abgeschnitten, bool(vorhanden)), "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
+
+    @staticmethod
+    def _mit_rechtsquellen(ans: Answer, rq: list[dict], frage: str, abgeschnitten: bool, mit_dateien: bool) -> str:
+        """Eine Rechtsfrage bekommt den geprüften Wortlaut vor der Antwort des Modells; berührt eine andere Antwort das Recht, stehen die Quellen darunter; sonst gehören sie nicht hin (ein Stundenzettel ist keine
+        Rechtsfrage). Ein Schreiben bleibt frei davon: Es geht an andere."""
+        if not rq or ans.trace.get("tool") == "text_edit" or not (ans.status in ("answered", "written") or abgeschnitten) or antwortpruefung.ist_schreiben(ans.text, frage):
+            return ans.text
+        rechtsfrage = QP.rechtsfrage(frage, rq, mit_dateien)
+        if rechtsfrage and (wort := QP.wortlaut(rq)):
+            return f"{wort}\n\nEinordnung der KI, bitte am Wortlaut prüfen:\n{ans.text}"
+        return f"{ans.text}\n\n{QP.fusszeile(rq)}" if rechtsfrage or re.search(r"§|\bArt\.\s*\d|(?i:gesetz|rechtlich|vorgeschrieben|zulässig|unzulässig)", ans.text) else ans.text
 
     def _warte_auf_karten(self, sitzung: str, abbruch: threading.Event | None, melde, hoechstens: float = 60.0) -> None:
         """Liest das Programm noch eine Datei des Gesprächs (Texterkennung), wartet die Frage darauf: Sonst wüsste das Modell nichts von ihr und läse sie ein zweites Mal."""

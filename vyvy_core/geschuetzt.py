@@ -217,9 +217,11 @@ def repariere(text: str, ersetzt: dict[str, Decimal], neu: dict[str, Decimal], w
 
 def pruefen(text: str, werte: dict[str, Wert], lauf) -> list[str]:
     """Der fertige Text gegen die Werte: ersetzter Betrag als aktueller, Bedeutung im Satz, Währung."""
+    from . import antwortpruefung
+
+    probleme = antwortpruefung.beanstande(text, werte, lauf) if lauf is not None else []  # was das Programm darüber hinaus sicher weiß: genannte Summen und Unterschiede, erfundene Gespräche, Aufbau einer Excel-Formel
     if not werte:
-        return []
-    probleme = []
+        return probleme
     aktuell = {zeige(w.betrag) for w in werte.values() if w.gilt}
     for satz in _saetze(text):
         for w in werte.values():

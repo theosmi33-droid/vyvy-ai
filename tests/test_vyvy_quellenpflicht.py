@@ -178,7 +178,7 @@ def test_mit_quelle_traegt_die_antwort_quelle_und_stand_im_text_und_als_feld(die
     code, d = frage(url, "Wie lang ist die gesetzliche Kündigungsfrist für einen Angestellten in Deutschland nach der Probezeit?")
     assert code == 200 and d["status"] == "answered" and modellaufrufe(anfragen) >= 1
     assert [q["id"] for q in d["rechtsquellen"]] == ["de-kuendigung-arbeit"] and d["rechtsquellen"][0]["stand"] == "18.12.2026"
-    assert d["text"].rstrip().endswith("(Stand 18.12.2026)") and "Quelle: § 622 BGB" in d["text"]
+    assert d["text"].startswith("Geprüfter Wortlaut") and "§ 622 BGB" in d["text"].split("Einordnung der KI")[0] and "Stand 18.12.2026" in d["text"]  # seit 23.12.2026 vor der Antwort des Modells
 
 
 def test_eine_frage_zum_eigenen_vertrag_geht_an_das_modell_ohne_quellenzeile(dienst):
