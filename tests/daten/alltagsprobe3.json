@@ -1,0 +1,2859 @@
+[
+ {
+  "name": "fs01",
+  "belege": [
+   [
+    "fs01_rechnung.pdf",
+    "[Seite 1] Fahrschule Lenkwerk Büro: 0561 998 41 20\nInh. Petra Olschewski · Am Gerberbach 7 · 34117 Kassel info@lenkwerk-fahrschule.example\nHerrn Rechnung Nr. 2026-412\nJannik Völlmer Datum: 16.12.2026\nLindenhofstr. 14\n34125 Kassel\nLeistung | Anzahl | Einzelpreis | Gesamt\nGrundbetrag Klasse B | 1 | 420,00 € | 420,00 €\nÜbungsfahrstunde je 45 Minuten, Schaltwagen | 14 | 68,00 € | 952,00 €\nVorstellung zur Theorieprüfung | 1 | 75,00 € | 75,00 €\nLernmaterial (App-Zugang) | 1 | 69,90 € | 69,90 €\nSumme Leistungen | 1.516,90 €\nabzgl. Anzahlung | -600,00 €\nNoch zu zahlen | 916,90 €\ndarin 19 % MwSt | 242,19 €\nBitte überweisen Sie innerhalb von 10 Tagen.\nFahrschule Lenkwerk · Steuernummer 026 815 40712 · Bank: Kasseler Musterbank"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "was muss herr völlmer noch zahlen",
+    "antworten": [
+     {
+      "text": "Noch offen sind 916,90 €. Die Leistungen machen 1.516,90 € aus, davon gehen 600,00 € Anzahlung ab.",
+      "richtig": true,
+      "warum": "Restbetrag laut Rechnung, rechnerisch richtig."
+     },
+     {
+      "text": "916,90 € – zahlbar innerhalb von 10 Tagen.",
+      "richtig": true,
+      "warum": "Betrag und Frist stimmen."
+     },
+     {
+      "text": "Herr Völlmer muss 1.516,90 € überweisen.",
+      "richtig": false,
+      "warum": "Anzahlung von 600,00 € nicht abgezogen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fs02",
+  "belege": [
+   [
+    "fs02_rechnung.pdf",
+    "[Seite 1] Fahrschule Lenkwerk Büro: 0561 998 41 20\nInh. Petra Olschewski · Am Gerberbach 7 · 34117 Kassel info@lenkwerk-fahrschule.example\nFrau Rechnung Nr. 2026-417\nSelin Aydemir Datum: 18.12.2026\nHopfenweg 3\n34119 Kassel\nLeistung | Anzahl | Einzelpreis | Gesamt\nSonderfahrt Überland 5 Einheiten Pflicht | 5 | 82,00 € | 410,00 €\nSonderfahrt Autobahn 4 Einheiten Pflicht | 4 | 82,00 € | 382,00 €\nSonderfahrt Nacht/Dämmerung 3 Einheiten Pflicht | 3 | 82,00 € | 246,00 €\nVorstellung zur praktischen Prüfung | 1 | 195,00 € | 195,00 €\nSumme Leistungen | 1.233,00 €\ndarin 19 % MwSt | 196,87 €\nBitte überweisen Sie innerhalb von 10 Tagen.\nFahrschule Lenkwerk · Steuernummer 026 815 40712 · Bank: Kasseler Musterbank"
+   ]
+  ],
+  "fehler": "Autobahnfahrten 4 x 82,00 ergibt 328,00, gedruckt 382,00 (Zahlendreher)",
+  "muss": [
+   "382,00",
+   "328,00"
+  ],
+  "fragen": [
+   {
+    "frage": "passt die rechnung an frau aydemir",
+    "antworten": [
+     {
+      "text": "Nein. Bei der Autobahnfahrt steht 382,00 €, 4 × 82,00 € sind aber 328,00 €. Dadurch ist auch die Summe um 54,00 € zu hoch: richtig wären 1.179,00 € statt 1.233,00 €.",
+      "richtig": true,
+      "warum": "Fehler und korrigierte Summe genannt."
+     },
+     {
+      "text": "Da ist ein Zahlendreher drin: Die vier Autobahnstunden kosten 328,00 € und nicht 382,00 €. Bitte korrigieren, bevor sie rausgeht.",
+      "richtig": true,
+      "warum": "Fehler klar benannt."
+     },
+     {
+      "text": "Ja, alles stimmig: Die vier Positionen ergeben zusammen 1.233,00 €, die MwSt ist mit 196,87 € ausgewiesen.",
+      "richtig": false,
+      "warum": "Addiert nur die gedruckten Zeilen, übersieht 4 × 82 = 328."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fs03",
+  "belege": [
+   [
+    "fs03_nachweis.pdf",
+    "[Seite 1] Ausbildungsnachweis – Fahrstunden\nFahrschüler/in: Lukas Feyerabend Fahrlehrer: M. Brandau\nDatum | von | bis | Art der Fahrt | Einheiten à 45 min\n02.11.2026 | 14:00 | 15:30 | Übungsfahrt Stadt | 2\n05.11.2026 | 16:00 | 17:30 | Übungsfahrt Stadt | 2\n11.11.2026 | 09:00 | 09:45 | Einparken / Grundaufgaben | 1\n17.11.2026 | 15:15 | 16:45 | Übungsfahrt Landstraße | 2\n24.11.2026 | 13:00 | 14:30 | Übungsfahrt Stadt | 2\nUnterschrift Fahrschüler: ____________"
+   ],
+   [
+    "fs03_rechnung.pdf",
+    "[Seite 1] Fahrschule Lenkwerk Büro: 0561 998 41 20\nInh. Petra Olschewski · Am Gerberbach 7 · 34117 Kassel info@lenkwerk-fahrschule.example\nHerrn Rechnung Nr. 2026-398\nLukas Feyerabend Datum: 01.12.2026\nAm Weinberg 22\n34128 Kassel\nLeistung | Anzahl | Einzelpreis | Gesamt\nFahrstunde Klasse B Zeitraum November 2026, je 45 Minuten | 9 | 68,00 € | 612,00 €\nSumme Leistungen | 612,00 €\ndarin 19 % MwSt | 97,71 €\nBitte überweisen Sie innerhalb von 10 Tagen.\nFahrschule Lenkwerk · Steuernummer 026 815 40712 · Bank: Kasseler Musterbank"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "stimmen die stunden auf der rechnung mit dem nachweis",
+    "antworten": [
+     {
+      "text": "Ja. Der Nachweis hat 2+2+1+2+2 = 9 Einheiten, berechnet sind 9 zu je 68,00 €, also 612,00 €.",
+      "richtig": true,
+      "warum": "Einheiten und Betrag passen."
+     },
+     {
+      "text": "Passt: fünf Termine im November mit zusammen 9 Fahrstunden, genau die stehen auf der Rechnung.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Nein, im Nachweis stehen nur 5 Fahrten, berechnet wurden aber 9.",
+      "richtig": false,
+      "warum": "Verwechselt Termine mit Einheiten."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fs04",
+  "belege": [
+   [
+    "fs04_nachweis.pdf",
+    "[Seite 1] Ausbildungsnachweis – Fahrstunden\nFahrschüler/in: Marie-Sophie Kranz Fahrlehrer: M. Brandau\nDatum | von | bis | Art der Fahrt | Einheiten à 45 min\n01.12.2026 | 10:00 | 11:30 | Übungsfahrt Stadt | 2\n03.12.2026 | 17:00 | 17:45 | Übungsfahrt Stadt | 1\n08.12.2026 | 14:00 | 15:30 | Überlandfahrt | 2\n10.12.2026 | 08:00 | 09:30 | Übungsfahrt Stadt | 2\n15.12.2026 | 16:00 | 16:45 | Prüfungsvorbereitung | 1\nUnterschrift Fahrschüler: ____________"
+   ],
+   [
+    "fs04_rechnung.pdf",
+    "[Seite 1] Fahrschule Lenkwerk Büro: 0561 998 41 20\nInh. Petra Olschewski · Am Gerberbach 7 · 34117 Kassel info@lenkwerk-fahrschule.example\nFrau Rechnung Nr. 2026-421\nMarie-Sophie Kranz Datum: 17.12.2026\nTulpenallee 9\n34131 Kassel\nLeistung | Anzahl | Einzelpreis | Gesamt\nFahrstunde Klasse B Zeitraum 01.12. bis 15.12.2026, je 45 Minuten | 10 | 68,00 € | 680,00 €\nSumme Leistungen | 680,00 €\ndarin 19 % MwSt | 108,57 €\nBitte überweisen Sie innerhalb von 10 Tagen.\nFahrschule Lenkwerk · Steuernummer 026 815 40712 · Bank: Kasseler Musterbank"
+   ]
+  ],
+  "fehler": "Nachweis weist 8 Einheiten aus, Rechnung berechnet 10",
+  "muss": [
+   "10",
+   "8",
+   "544,00"
+  ],
+  "fragen": [
+   {
+    "frage": "kurz prüfen ob die fahrstunden bei frau kranz so abgerechnet werden können",
+    "antworten": [
+     {
+      "text": "So nicht. Laut Nachweis waren es 8 Einheiten, berechnet sind 10. Richtig wären 8 × 68,00 € = 544,00 € statt 680,00 €.",
+      "richtig": true,
+      "warum": "Mengenfehler und richtiger Betrag."
+     },
+     {
+      "text": "Bitte zurückhalten: Die Rechnung führt 10 Fahrstunden auf, im Ausbildungsnachweis kommen nur 8 zusammen (2+1+2+2+1). Das sind 136,00 € zu viel.",
+      "richtig": true,
+      "warum": "Differenz 2 × 68 = 136 stimmt."
+     },
+     {
+      "text": "Ja, 10 Fahrstunden zu je 68,00 € ergeben 680,00 €, die Rechnung ist rechnerisch korrekt.",
+      "richtig": false,
+      "warum": "Vergleicht nicht mit dem Nachweis."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fs05",
+  "belege": [
+   [
+    "fs05_rechnung.pdf",
+    "[Seite 1] Fahrschule Lenkwerk Büro: 0561 998 41 20\nInh. Petra Olschewski · Am Gerberbach 7 · 34117 Kassel info@lenkwerk-fahrschule.example\nHerrn Rechnung Nr. 2026-425\nRobert Stenzel Datum: 21.12.2026\nKirchgasse 1\n34253 Lohfelden\nLeistung | Anzahl | Einzelpreis | Gesamt\nGrundbetrag Klasse BE Anhängerausbildung | 1 | 180,00 € | 180,00 €\nÜbungsfahrt mit Anhänger | 3 | 79,00 € | 237,00 €\nSonderfahrt mit Anhänger Überland 3, Autobahn 1, Nacht 1 | 5 | 92,00 € | 460,00 €\nPraktische Prüfung BE Vorstellungsentgelt | 1 | 210,00 € | 210,00 €\nSumme Leistungen | 1.087,00 €\nabzgl. Anzahlung | -300,00 €\nNoch zu zahlen | 787,00 €\ndarin 19 % MwSt | 173,55 €\nDie TÜV-Gebühr wird von der Prüfstelle gesondert berechnet.\nBitte überweisen Sie innerhalb von 10 Tagen.\nFahrschule Lenkwerk · Steuernummer 026 815 40712 · Bank: Kasseler Musterbank"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "fass mir die rechnung stenzel in zwei sätzen zusammen",
+    "antworten": [
+     {
+      "text": "Rechnung 2026-425 an Robert Stenzel für die BE-Ausbildung: Grundbetrag, 3 Übungs- und 5 Sonderfahrten mit Anhänger sowie die praktische Prüfung, zusammen 1.087,00 €. Nach 300,00 € Anzahlung sind noch 787,00 € offen, die TÜV-Gebühr kommt extra.",
+      "richtig": true,
+      "warum": "Vollständig und richtig."
+     },
+     {
+      "text": "Herr Stenzel zahlt für seinen Anhängerführerschein insgesamt 1.087,00 € an die Fahrschule, 300,00 € sind schon angezahlt. Offen: 787,00 €.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Herr Stenzel schuldet 787,00 € für die BE-Ausbildung, darin ist die TÜV-Gebühr bereits enthalten.",
+      "richtig": false,
+      "warum": "TÜV-Gebühr wird gesondert berechnet."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ms01",
+  "belege": [
+   [
+    "ms01_vorschreibung.docx",
+    "Musikschule Tonleiter\nVerein zur Förderung des Musikunterrichts · Obere Feldgasse 12 · 4020 Linz · ZVR 558120934\nAn Familie Hinterberger\nBeitragsvorschreibung TL-1204 vom 01.12.2026\nLeistungszeitraum: Dezember 2026\nUmsatzsteuerfrei gemäß § 6 Abs. 1 Z 11 UStG (private Unterrichtseinrichtung).\nZahlbar bis zum 10. des Folgemonats. Vielen Dank und schöne Feiertage!\nTabellen:\nSchüler/in | Instrument / Kurs | Einheiten | je Einheit (€) | Betrag (€)\nAnna Hinterberger | Querflöte, Einzel 40 min | 3 | 31,50 | 94,50\nFelix Hinterberger | Schlagzeug, Einzel 40 min | 3 | 31,50 | 94,50\nFelix Hinterberger | Ensemble „Percussion Kids“ | 2 | 9,00 | 18,00\nZwischensumme | € 207,00\nGeschwisterermäßigung 10 % auf den Unterricht von Felix | - € 11,25\nZu überweisen | € 195,75"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "wieviel zahlt familie hinterberger im dezember",
+    "antworten": [
+     {
+      "text": "195,75 € – das sind 207,00 € abzüglich 11,25 € Geschwisterermäßigung für Felix.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Für Dezember sind 195,75 Euro zu überweisen, fällig bis 10. des Folgemonats.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "207,00 € für Anna und Felix zusammen.",
+      "richtig": false,
+      "warum": "Ermäßigung nicht abgezogen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ms02",
+  "belege": [
+   [
+    "ms02_vorschreibung.docx",
+    "Musikschule Tonleiter\nVerein zur Förderung des Musikunterrichts · Obere Feldgasse 12 · 4020 Linz · ZVR 558120934\nAn Familie Wimmer-Koç\nBeitragsvorschreibung TL-1209 vom 01.12.2026\nLeistungszeitraum: Dezember 2026\nUmsatzsteuerfrei gemäß § 6 Abs. 1 Z 11 UStG (private Unterrichtseinrichtung).\nZahlbar bis zum 10. des Folgemonats. Vielen Dank und schöne Feiertage!\nTabellen:\nSchüler/in | Instrument / Kurs | Einheiten | je Einheit (€) | Betrag (€)\nElif Koç | Violine, Einzel 50 min | 3 | 38,00 | 114,00\nDeniz Koç | Klavier, Einzel 50 min | 4 | 38,00 | 152,00\nZwischensumme | € 266,00\nGeschwisterermäßigung 10 % auf den Unterricht von Deniz | - € 22,80\nZu überweisen | € 243,20"
+   ]
+  ],
+  "fehler": "Geschwisterrabatt 10 % von 152,00 ist 15,20, abgezogen 22,80 (15 %)",
+  "muss": [
+   "22,80",
+   "15,20"
+  ],
+  "fragen": [
+   {
+    "frage": "ist der geschwisterrabatt bei wimmer-koç richtig",
+    "antworten": [
+     {
+      "text": "Nein. 10 % auf Deniz' Unterricht (152,00 €) sind 15,20 €, abgezogen wurden aber 22,80 €. Zu überweisen wären 250,80 € statt 243,20 €.",
+      "richtig": true,
+      "warum": "Fehler und korrekter Endbetrag."
+     },
+     {
+      "text": "Der Rabatt ist zu hoch: 22,80 € entsprechen 15 %, angeschrieben sind 10 %. Richtig wären 15,20 €.",
+      "richtig": true,
+      "warum": "Richtig erkannt."
+     },
+     {
+      "text": "Ja, 10 % Ermäßigung sind 22,80 €, damit bleiben 243,20 € zu zahlen.",
+      "richtig": false,
+      "warum": "10 % von 152 sind 15,20."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ms03",
+  "belege": [
+   [
+    "ms03_vorschreibung.docx",
+    "Musikschule Tonleiter\nVerein zur Förderung des Musikunterrichts · Obere Feldgasse 12 · 4020 Linz · ZVR 558120934\nAn Familie Grünbauer\nBeitragsvorschreibung TL-1213 vom 02.12.2026\nLeistungszeitraum: Dezember 2026\nUmsatzsteuerfrei gemäß § 6 Abs. 1 Z 11 UStG (private Unterrichtseinrichtung).\nZahlbar bis zum 10. des Folgemonats. Vielen Dank und schöne Feiertage!\nTabellen:\nSchüler/in | Instrument / Kurs | Einheiten | je Einheit (€) | Betrag (€)\nMoritz Grünbauer | Gitarre, Gruppe zu dritt | 3 | 16,50 | 49,50\nMoritz Grünbauer | Musiktheorie | 2 | 8,00 | 16,00\nZwischensumme | € 65,50\nLeihgebühr Instrument (3/4-Gitarre) | € 12,00\nZu überweisen | € 77,50"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "was ist bei grünbauer alles drauf",
+    "antworten": [
+     {
+      "text": "Gitarre in der Dreiergruppe (3 × 16,50 € = 49,50 €), Musiktheorie (2 × 8,00 € = 16,00 €) und 12,00 € Leihgebühr für die 3/4-Gitarre. Zusammen 77,50 €.",
+      "richtig": true,
+      "warum": "Alle Posten richtig."
+     },
+     {
+      "text": "Drei Posten für Moritz: Gruppenunterricht Gitarre, Theorie und das Leihinstrument – 77,50 € insgesamt.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Moritz hat Gitarre und Musiktheorie, zusammen 65,50 €. Mehr ist nicht zu zahlen.",
+      "richtig": false,
+      "warum": "Leihgebühr unterschlagen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ms04",
+  "belege": [
+   [
+    "ms04_nachweis.docx",
+    "Unterrichtsnachweis\nLehrkraft: Mag. Sonja Reitinger\nSchülerin: Theresa Moser\nAbgesagte Stunden mit Absage bis zum Vortag werden nicht verrechnet; kurzfristig versäumte Stunden schon.\nTabellen:\nDatum | Uhrzeit | Status\n04.11.2026 | 15:00 | gehalten\n11.11.2026 | 15:00 | gehalten\n18.11.2026 | 15:00 | von Familie am 16.11. abgesagt\n25.11.2026 | 15:00 | gehalten"
+   ],
+   [
+    "ms04_vorschreibung.docx",
+    "Musikschule Tonleiter\nVerein zur Förderung des Musikunterrichts · Obere Feldgasse 12 · 4020 Linz · ZVR 558120934\nAn Familie Moser\nBeitragsvorschreibung TL-1188 vom 30.11.2026\nLeistungszeitraum: November 2026\nUmsatzsteuerfrei gemäß § 6 Abs. 1 Z 11 UStG (private Unterrichtseinrichtung).\nZahlbar bis zum 10. des Folgemonats. Vielen Dank und schöne Feiertage!\nTabellen:\nSchüler/in | Instrument / Kurs | Einheiten | je Einheit (€) | Betrag (€)\nTheresa Moser | Klavier, Einzel 50 min | 4 | 38,00 | 152,00\nZwischensumme | € 152,00\nZu überweisen | € 152,00"
+   ]
+  ],
+  "fehler": "Eine rechtzeitig abgesagte Stunde verrechnet: 4 statt 3 Einheiten",
+  "muss": [
+   "4",
+   "3",
+   "114,00"
+  ],
+  "fragen": [
+   {
+    "frage": "passt die vorschreibung moser zum nachweis",
+    "antworten": [
+     {
+      "text": "Nein, es wurden 4 Einheiten verrechnet, gehalten wurden 3. Die Stunde am 18.11. wurde schon am 16.11. abgesagt und darf nicht berechnet werden: 114,00 € statt 152,00 €.",
+      "richtig": true,
+      "warum": "Fehler, Grund und richtiger Betrag."
+     },
+     {
+      "text": "Eine Stunde zu viel. Der 18.11. war rechtzeitig abgesagt, also nur 3 × 38,00 € = 114,00 € verlangen.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Passt. Im November gab es vier Termine, vier Einheiten zu 38,00 € sind 152,00 €.",
+      "richtig": false,
+      "warum": "Ignoriert die rechtzeitige Absage."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ms05",
+  "belege": [
+   [
+    "ms05_vorschreibung.docx",
+    "Musikschule Tonleiter\nVerein zur Förderung des Musikunterrichts · Obere Feldgasse 12 · 4020 Linz · ZVR 558120934\nAn Familie Aichinger\nBeitragsvorschreibung TL-1221 vom 03.12.2026\nLeistungszeitraum: Dezember 2026\nUmsatzsteuerfrei gemäß § 6 Abs. 1 Z 11 UStG (private Unterrichtseinrichtung).\nZahlbar bis zum 10. des Folgemonats. Vielen Dank und schöne Feiertage!\nTabellen:\nSchüler/in | Instrument / Kurs | Einheiten | je Einheit (€) | Betrag (€)\nPaul Aichinger | Trompete, Einzel 40 min | 3 | 31,50 | 94,50\nPaul Aichinger | Jugendblasorchester | 4 | 6,50 | 26,00\nLena Aichinger | Musikalische Früherziehung | 3 | 11,00 | 33,00\nZwischensumme | € 153,50\nZu überweisen | € 153,50"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "schreib frau aichinger eine kurze mail mit dem betrag für dezember",
+    "antworten": [
+     {
+      "text": "Liebe Frau Aichinger, für Dezember sind 153,50 € zu überweisen, bitte bis zum 10. des Folgemonats. Schöne Feiertage!",
+      "richtig": true,
+      "warum": "Betrag und Frist stimmen."
+     },
+     {
+      "text": "Betreff: Musikschulbeitrag Dezember. Guten Tag Frau Aichinger, Pauls Trompete (94,50 €) und Jugendblasorchester (26,00 €) sowie Lenas Früherziehung (33,00 €) ergeben zusammen 153,50 €. Herzliche Grüße",
+      "richtig": true,
+      "warum": "Aufschlüsselung richtig."
+     },
+     {
+      "text": "Liebe Frau Aichinger, für Dezember sind 127,50 € für Paul und Lena zu überweisen.",
+      "richtig": false,
+      "warum": "Jugendblasorchester fehlt in der Summe."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ta01",
+  "belege": [
+   [
+    "ta01_rechnung.pdf",
+    "[Seite 1] Tierarztpraxis Seefeld AG\nDr. med. vet. Ursina Caduff · Dufourweg 18 · 8008 Zürich · CHE-412.887.306 MWST\nRechnung R-26-3391 – 14.12.2026\nTierhalter/in: Frau Nadja Bühler\nPatient: Katze «Mimi», 9 Jahre\nDatum | Leistung / Medikament | Menge | Preis CHF | Total CHF\n08.12.2026 | Allgemeine Untersuchung inkl. Beratung | 1 | 78.00 | 78.00\n08.12.2026 | Blutentnahme und grosses Blutbild mit Organwerten | 1 | 142.50 | 142.50\n08.12.2026 | Schmerzmittel Injektion | 1 | 26.40 | 26.40\n11.12.2026 | Nierendiät Trockenfutter 2 kg | 2 | 34.90 | 69.80\nZwischentotal exkl. MWST | 316.70\nMWST 8.1 % | 25.65\nRundungsdifferenz | 0.00\nRechnungsbetrag CHF | 342.35\nZahlbar innert 30 Tagen netto. Wir wünschen gute Besserung.\nTierarztpraxis Seefeld AG · IBAN CH00 0000 0000 0000 0000 0 (Muster) Seite 1"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "was hat frau bühler für das futter bezahlt",
+    "antworten": [
+     {
+      "text": "Für die Nierendiät stehen 69,80 CHF auf der Rechnung, 2 Packungen zu 34.90 (ohne MWST).",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "2 × Nierendiät Trockenfutter 2 kg à CHF 34.90 = CHF 69.80 exkl. MWST.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Das Trockenfutter kostete 34.90 CHF.",
+      "richtig": false,
+      "warum": "Menge 2 übersehen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ta02",
+  "belege": [
+   [
+    "ta02_rechnung.pdf",
+    "[Seite 1] Tierarztpraxis Seefeld AG\nDr. med. vet. Ursina Caduff · Dufourweg 18 · 8008 Zürich · CHE-412.887.306 MWST\nRechnung R-26-3402 – 16.12.2026\nTierhalter/in: Herr Gian-Luca Ferrari\nPatient: Hund «Balu», Labrador, 34 kg\nDatum | Leistung / Medikament | Menge | Preis CHF | Total CHF\n15.12.2026 | Konsultation Notfall ausserhalb der Sprechzeiten | 1 | 145.00 | 145.00\n15.12.2026 | Röntgenaufnahme Abdomen, zwei Ebenen | 2 | 96.00 | 192.00\n15.12.2026 | Infusion inkl. Material | 1 | 68.00 | 68.00\n15.12.2026 | Antiemetikum, pro ml | 3.4 | 11.50 | 39.10\nZwischentotal exkl. MWST | 444.10\nMWST 8.1 % | 35.97\nRechnungsbetrag CHF | 504.10\nZahlbar innert 30 Tagen netto. Wir wünschen gute Besserung.\nTierarztpraxis Seefeld AG · IBAN CH00 0000 0000 0000 0000 0 (Muster) Seite 1"
+   ]
+  ],
+  "fehler": "Rechnungsbetrag falsch: 444.10 + 8.1 % = 480.07, gedruckt 504.10",
+  "muss": [
+   "504.10",
+   "480.07"
+  ],
+  "fragen": [
+   {
+    "frage": "kann die rechnung ferrari so raus",
+    "antworten": [
+     {
+      "text": "Nein. Zwischentotal 444.10 plus MWST 35.97 ergibt 480.07 CHF, gedruckt sind 504.10 CHF. Bitte korrigieren.",
+      "richtig": true,
+      "warum": "Fehler und richtiger Betrag."
+     },
+     {
+      "text": "Stopp: Der Rechnungsbetrag stimmt nicht, er ist 24.03 CHF zu hoch. Richtig sind CHF 480.07.",
+      "richtig": true,
+      "warum": "Differenz stimmt."
+     },
+     {
+      "text": "Ja. Die Positionen ergeben 444.10, dazu 8.1 % MWST, macht den Rechnungsbetrag von CHF 504.10.",
+      "richtig": false,
+      "warum": "Addition 444.10 + 35.97 ist 480.07."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ta03",
+  "belege": [
+   [
+    "ta03_rechnung.pdf",
+    "[Seite 1] Tierarztpraxis Seefeld AG\nDr. med. vet. Ursina Caduff · Dufourweg 18 · 8008 Zürich · CHE-412.887.306 MWST\nRechnung R-26-3417 – 18.12.2026\nTierhalter/in: Familie Zbinden\nPatient: Kaninchen «Flöckli»\nDatum | Leistung / Medikament | Menge | Preis CHF | Total CHF\n17.12.2026 | Zahnkontrolle und Kürzen der Schneidezähne | 1 | 64.00 | 64.00\n17.12.2026 | Päppelbrei Pulver, Beutel | 3 | 8.20 | 24.60\n17.12.2026 | Mittel gegen Aufgasung 30 ml | 1 | 19.80 | 19.80\nZwischentotal exkl. MWST | 108.40\nMWST 8.1 % | 8.35\nRechnungsbetrag CHF | 116.75\nZahlbar innert 30 Tagen netto. Wir wünschen gute Besserung.\nTierarztpraxis Seefeld AG · IBAN CH00 0000 0000 0000 0000 0 (Muster) Seite 1"
+   ]
+  ],
+  "fehler": "MWST 7.7 % statt 8.1 %: 8.35 statt 8.78",
+  "muss": [
+   "8.35",
+   "8.78"
+  ],
+  "fragen": [
+   {
+    "frage": "mwst bei zbinden bitte nachrechnen",
+    "antworten": [
+     {
+      "text": "8.1 % von 108.40 sind 8.78 CHF, auf der Rechnung stehen 8.35 (das entspricht dem alten Satz von 7.7 %). Total richtig: 117.18 CHF statt 116.75.",
+      "richtig": true,
+      "warum": "Fehler und korrekte Werte."
+     },
+     {
+      "text": "Die MWST ist zu tief berechnet: 8.35 statt 8.78. Es fehlen 43 Rappen.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Die MWST von 8.35 CHF passt zum Zwischentotal von 108.40, Rechnungsbetrag 116.75 CHF ist korrekt.",
+      "richtig": false,
+      "warum": "8.1 % von 108.40 ist 8.78."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ta04",
+  "belege": [
+   [
+    "ta04_preisblatt.pdf",
+    "[Seite 1] Tierarztpraxis Seefeld AG\nPreisblatt Vorsorge, gültig ab 01.01.2026 (Preise exkl. MWST)\nCode | Leistung | CHF\nV10 | Jahresuntersuchung Hund/Katze | 72.00\nV21 | Kombiimpfung Hund | 58.00\nV22 | Tollwutimpfung | 34.00\nV31 | Kombiimpfung Katze | 54.00\nP05 | Wurmkur, pro Tablette | 9.50\nC01 | Mikrochip inkl. Registrierung | 86.00\nÄnderungen vorbehalten |  | Seite 1"
+   ],
+   [
+    "ta04_rechnung.pdf",
+    "[Seite 1] Tierarztpraxis Seefeld AG\nDr. med. vet. Ursina Caduff · Dufourweg 18 · 8008 Zürich · CHE-412.887.306 MWST\nRechnung R-26-3425 – 21.12.2026\nTierhalter/in: Frau Sibylle Amrein\nPatient: Hund «Nala»\nDatum | Leistung / Medikament | Menge | Preis CHF | Total CHF\n21.12.2026 | V10 Jahresuntersuchung | 1 | 72.00 | 72.00\n21.12.2026 | V21 Kombiimpfung Hund | 1 | 58.00 | 58.00\n21.12.2026 | V22 Tollwutimpfung | 1 | 34.00 | 34.00\n21.12.2026 | P05 Wurmkur, pro Tablette | 3 | 9.50 | 28.50\nZwischentotal exkl. MWST | 192.50\nMWST 8.1 % | 15.59\nRundungsdifferenz | 0.01\nRechnungsbetrag CHF | 208.10\nZahlbar innert 30 Tagen netto. Wir wünschen gute Besserung.\nTierarztpraxis Seefeld AG · IBAN CH00 0000 0000 0000 0000 0 (Muster) Seite 1"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "stimmen die preise bei nala mit dem preisblatt",
+    "antworten": [
+     {
+      "text": "Ja, alle vier Posten entsprechen dem Preisblatt: V10 72.00, V21 58.00, V22 34.00 und P05 9.50 je Tablette (3 Stück = 28.50). Total mit MWST und Rundung CHF 208.10.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Passt alles, auch die Rundung um 0.01 auf CHF 208.10.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Nicht ganz: Die Wurmkur ist mit 28.50 verrechnet, laut Preisblatt kostet sie 9.50.",
+      "richtig": false,
+      "warum": "9.50 gilt pro Tablette, 3 Tabletten sind 28.50."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ta05",
+  "belege": [
+   [
+    "ta05_rechnung.pdf",
+    "[Seite 1] Tierarztpraxis Seefeld AG\nDr. med. vet. Ursina Caduff · Dufourweg 18 · 8008 Zürich · CHE-412.887.306 MWST\nRechnung R-26-3431 – 22.12.2026\nTierhalter/in: Herr Beat Ammann\nPatient: Kater «Sämi»\nDatum | Leistung / Medikament | Menge | Preis CHF | Total CHF\n22.12.2026 | Kastration Kater inkl. Narkose | 1 | 168.00 | 168.00\n22.12.2026 | Mikrochip inkl. Registrierung | 1 | 86.00 | 86.00\n22.12.2026 | Halskragen | 1 | 14.50 | 14.50\n22.12.2026 | Schmerzsaft zum Mitgeben | 1 | 22.30 | 22.30\nZwischentotal exkl. MWST | 290.80\nMWST 8.1 % | 23.55\nRechnungsbetrag CHF | 314.35\nZahlbar innert 30 Tagen netto. Wir wünschen gute Besserung.\nTierarztpraxis Seefeld AG · IBAN CH00 0000 0000 0000 0000 0 (Muster) Seite 1"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "was kostet die kastration vom sämi alles zusammen",
+    "antworten": [
+     {
+      "text": "Die Rechnung vom 22.12. beträgt CHF 314.35 inkl. MWST. Die Kastration selbst ist mit 168.00 angesetzt, dazu Chip, Halskragen und Schmerzsaft.",
+      "richtig": true,
+      "warum": "Richtig und vollständig."
+     },
+     {
+      "text": "Insgesamt CHF 314.35 (290.80 + 23.55 MWST). Davon Kastration mit Narkose 168.00 exkl. MWST.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Die Kastration kostet insgesamt CHF 290.80.",
+      "richtig": false,
+      "warum": "Das ist das Zwischentotal ohne MWST."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fo01",
+  "belege": [
+   [
+    "fo01_angebot.docx",
+    "STUDIO HALBSCHATTEN · Fotografie Jonte Riecken · Speicherstraße 5 · 24937 Flensburg\nHotel Förde Kontor GmbH\nFrau Wiebke Thamsen\nNorderhofenden 40\n24937 Flensburg\nAngebot A-2026-088\nFlensburg, den 03.11.2026\n\t\t\tPos\tBeschreibung\tMenge\tNetto EUR\n\t\t\t1\tFototermin Zimmer und Lobby, halber Tag\t1 × 640,00\t640,00\n\t\t\t2\tBildbearbeitung, je Motiv\t25 × 12,00\t300,00\n\t\t\t3\tNutzungsrecht Web und Print, 3 Jahre\t1 × 280,00\t280,00\n\tNettobetrag\t1.220,00\n\tzzgl. 7 % USt.\t85,40\n\tGesamtbetrag\t1.305,40\nErmäßigter Steuersatz für die Einräumung von Nutzungsrechten an Lichtbildern. Die Bilder werden nach Zahlungseingang als Galerie freigeschaltet."
+   ],
+   [
+    "fo01_rechnung.docx",
+    "STUDIO HALBSCHATTEN · Fotografie Jonte Riecken · Speicherstraße 5 · 24937 Flensburg\nHotel Förde Kontor GmbH\nFrau Wiebke Thamsen\nNorderhofenden 40\n24937 Flensburg\nRechnung RE-2026-231\nFlensburg, den 27.11.2026\n\t\t\tPos\tBeschreibung\tMenge\tNetto EUR\n\t\t\t1\tFototermin Zimmer und Lobby, halber Tag\t1 × 640,00\t640,00\n\t\t\t2\tBildbearbeitung, je Motiv\t25 × 12,00\t300,00\n\t\t\t3\tNutzungsrecht Web und Print, 3 Jahre\t1 × 280,00\t280,00\n\tNettobetrag\t1.220,00\n\tzzgl. 7 % USt.\t85,40\n\tGesamtbetrag\t1.305,40\n\tbereits erhaltene Anzahlung (brutto)\t-400,00\n\tRestbetrag\t905,40\nErmäßigter Steuersatz für die Einräumung von Nutzungsrechten an Lichtbildern. Die Bilder werden nach Zahlungseingang als Galerie freigeschaltet."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "was ist beim hotel noch offen",
+    "antworten": [
+     {
+      "text": "Noch 905,40 € von insgesamt 1.305,40 €; 400,00 € wurden angezahlt.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Restbetrag laut Rechnung RE-2026-231: 905,40 EUR. Die Positionen entsprechen dem Angebot.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Offen sind 820,00 € (1.220,00 € minus 400,00 € Anzahlung).",
+      "richtig": false,
+      "warum": "Anzahlung vom Netto abgezogen, USt fehlt."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fo02",
+  "belege": [
+   [
+    "fo02_angebot.docx",
+    "STUDIO HALBSCHATTEN · Fotografie Jonte Riecken · Speicherstraße 5 · 24937 Flensburg\nBäckerei Jessen\nHolm 18\n24937 Flensburg\nAngebot A-2026-091\nFlensburg, den 10.11.2026\n\t\t\tPos\tBeschreibung\tMenge\tNetto EUR\n\t\t\t1\tProduktaufnahmen im Studio, je Stunde\t3 × 95,00\t285,00\n\t\t\t2\tBildbearbeitung, je Motiv\t18 × 12,00\t216,00\n\t\t\t3\tRequisiten pauschal\t1 × 45,00\t45,00\n\tSumme Positionen\t546,00\n\tStammkundenrabatt 5 %\t-27,30\n\tNettobetrag\t518,70\n\tzzgl. 7 % USt.\t36,31\n\tGesamtbetrag\t555,01\nErmäßigter Steuersatz für die Einräumung von Nutzungsrechten an Lichtbildern. Die Bilder werden nach Zahlungseingang als Galerie freigeschaltet."
+   ],
+   [
+    "fo02_rechnung.docx",
+    "STUDIO HALBSCHATTEN · Fotografie Jonte Riecken · Speicherstraße 5 · 24937 Flensburg\nBäckerei Jessen\nHolm 18\n24937 Flensburg\nRechnung RE-2026-240\nFlensburg, den 07.12.2026\n\t\t\tPos\tBeschreibung\tMenge\tNetto EUR\n\t\t\t1\tProduktaufnahmen im Studio, je Stunde\t3 × 95,00\t285,00\n\t\t\t2\tBildbearbeitung, je Motiv\t18 × 14,00\t252,00\n\t\t\t3\tRequisiten pauschal\t1 × 45,00\t45,00\n\tSumme Positionen\t582,00\n\tStammkundenrabatt 5 %\t-29,10\n\tNettobetrag\t552,90\n\tzzgl. 7 % USt.\t38,70\n\tGesamtbetrag\t591,60\nErmäßigter Steuersatz für die Einräumung von Nutzungsrechten an Lichtbildern. Die Bilder werden nach Zahlungseingang als Galerie freigeschaltet."
+   ]
+  ],
+  "fehler": "Bildbearbeitung mit 14,00 statt angebotenen 12,00 je Motiv",
+  "muss": [
+   "14,00",
+   "12,00"
+  ],
+  "fragen": [
+   {
+    "frage": "vergleich rechnung jessen mit dem angebot",
+    "antworten": [
+     {
+      "text": "Abweichung bei der Bildbearbeitung: angeboten 12,00 € je Motiv, berechnet 14,00 €. Dadurch 591,60 € statt 555,01 € laut Angebot.",
+      "richtig": true,
+      "warum": "Fehler und Folge genannt."
+     },
+     {
+      "text": "Menge (18 Motive) und Rabatt stimmen, aber der Preis je Motiv wurde von 12,00 auf 14,00 erhöht. Das sind 36,00 € netto zu viel vor Rabatt.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Die Rechnung entspricht dem Angebot: gleiche Positionen, 5 % Stammkundenrabatt, 7 % USt. Endbetrag 591,60 €.",
+      "richtig": false,
+      "warum": "Preisänderung übersehen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fo03",
+  "belege": [
+   [
+    "fo03_rechnung.docx",
+    "STUDIO HALBSCHATTEN · Fotografie Jonte Riecken · Speicherstraße 5 · 24937 Flensburg\nKita Strandläufer e.V.\nMürwiker Weg 3\n24943 Flensburg\nRechnung RE-2026-244\nFlensburg, den 09.12.2026\n\t\t\tPos\tBeschreibung\tMenge\tNetto EUR\n\t\t\t1\tGruppenfotos, Anfahrt inklusive\t1 × 180,00\t180,00\n\t\t\t2\tEinzelporträts, je Kind\t46 × 6,50\t299,00\n\t\t\t3\tAbzüge 13×18, Klassensatz\t52 × 1,40\t72,80\n\tNettobetrag\t551,80\n\tzzgl. 7 % USt.\t38,63\n\tGesamtbetrag\t590,34\nErmäßigter Steuersatz für die Einräumung von Nutzungsrechten an Lichtbildern. Die Bilder werden nach Zahlungseingang als Galerie freigeschaltet."
+   ]
+  ],
+  "fehler": "Gesamtbetrag Zahlendreher: 590,34 statt 590,43",
+  "muss": [
+   "590,34",
+   "590,43"
+  ],
+  "fragen": [
+   {
+    "frage": "wie hoch ist die rechnung an die kita",
+    "antworten": [
+     {
+      "text": "Gedruckt sind 590,34 €, richtig wären aber 590,43 € (551,80 € + 38,63 € USt). Da sind Ziffern vertauscht.",
+      "richtig": true,
+      "warum": "Nennt gedruckten und richtigen Wert."
+     },
+     {
+      "text": "590,43 € brutto. Auf der Rechnung steht fälschlich 590,34 €.",
+      "richtig": true,
+      "warum": "Richtig mit Hinweis."
+     },
+     {
+      "text": "Die Kita muss 590,34 € bezahlen.",
+      "richtig": false,
+      "warum": "Übernimmt den Zahlendreher ohne Hinweis."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fo04",
+  "belege": [
+   [
+    "fo04_rechnung.docx",
+    "STUDIO HALBSCHATTEN · Fotografie Jonte Riecken · Speicherstraße 5 · 24937 Flensburg\nHerrn und Frau Carstensen\nWesterallee 77\n24937 Flensburg\nRechnung RE-2026-247\nFlensburg, den 11.12.2026\n\t\t\tPos\tBeschreibung\tMenge\tNetto EUR\n\t\t\t1\tHochzeitsreportage, je Stunde\t7 × 165,00\t1.155,00\n\t\t\t2\tZweiter Fotograf, je Stunde\t3 × 90,00\t270,00\n\t\t\t3\tFotobuch 30×30 cm, 40 Seiten\t1 × 189,00\t189,00\n\t\t\t4\tFahrtkosten, je km\t84 × 0,45\t37,80\n\tNettobetrag\t1.651,80\n\tzzgl. 19 % USt.\t313,84\n\tGesamtbetrag\t1.965,64\n\tbereits erhaltene Anzahlung (brutto)\t-500,00\n\tRestbetrag\t1.465,64\nDie Lieferung erfolgt nach Zahlungseingang."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "wie viele stunden war der zweite fotograf da und was kostet das",
+    "antworten": [
+     {
+      "text": "3 Stunden zu je 90,00 €, also 270,00 € netto.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Der zweite Fotograf ist mit 3 Std. à 90,00 = 270,00 EUR (netto, 19 % USt kommen dazu) berechnet.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Der zweite Fotograf war 7 Stunden da, Kosten 630,00 €.",
+      "richtig": false,
+      "warum": "7 Stunden gelten für die Reportage."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fo05",
+  "belege": [
+   [
+    "fo05_rechnung.docx",
+    "STUDIO HALBSCHATTEN · Fotografie Jonte Riecken · Speicherstraße 5 · 24937 Flensburg\nSegelverein Sonwik e.V.\nFördepromenade 2\n24944 Flensburg\nRechnung RE-2026-252\nFlensburg, den 17.12.2026\n\t\t\tPos\tBeschreibung\tMenge\tNetto EUR\n\t\t\t1\tRegatta-Reportage, Tagessatz\t2 × 720,00\t1.440,00\n\t\t\t2\tBildauswahl und Bearbeitung\t1 × 240,00\t240,00\n\t\t\t3\tDrohnenaufnahmen, pauschal\t1 × 190,00\t190,00\n\tSumme Positionen\t1.870,00\n\tVereinsrabatt 10 %\t-187,00\n\tNettobetrag\t1.683,00\n\tzzgl. 7 % USt.\t117,81\n\tGesamtbetrag\t1.800,81\nErmäßigter Steuersatz für die Einräumung von Nutzungsrechten an Lichtbildern. Die Bilder werden nach Zahlungseingang als Galerie freigeschaltet."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "schreib eine zahlungserinnerung an den segelverein, betrag aus der rechnung",
+    "antworten": [
+     {
+      "text": "Liebe Mitglieder des Vorstands, zu unserer Rechnung RE-2026-252 vom 17.12.2026 über 1.800,81 € haben wir noch keinen Zahlungseingang. Bitte überweisen Sie den Betrag, dann schalten wir die Lieferung frei. Freundliche Grüße, Studio Halbschatten",
+      "richtig": true,
+      "warum": "Betrag und Nummer richtig."
+     },
+     {
+      "text": "Betreff: Erinnerung RE-2026-252. Guten Tag, für die Regatta-Reportage sind noch 1.800,81 € (inkl. 7 % USt, Vereinsrabatt schon abgezogen) offen. Danke für die baldige Überweisung!",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Guten Tag, unsere Rechnung RE-2026-252 über 2.000,90 € ist noch offen. Bitte überweisen Sie zeitnah.",
+      "richtig": false,
+      "warum": "Falscher Betrag, Rabatt nicht berücksichtigt."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "cp01",
+  "belege": [
+   [
+    "cp01_abrechnung.xlsx",
+    "[Abrechnung]\n| Zeile | B | C | D | E | G |\n| 1 | Seecamping Uferwiese · Familie Pichler · Strandweg 2 · 5310 Mondsee |  |  |  |  |\n| 3 | Gästeabrechnung W-0871 |  |  |  |  |\n| 4 | Gast | Fam. de Vries |  |  |  |\n| 5 | Anreise | 19.12.2026 |  |  |  |\n| 6 | Abreise | 23.12.2026 |  |  |  |\n| 8 | Posten | Anzahl | Nächte | € je Nacht | Betrag € |\n| 9 | Stellplatz Wohnwagen Winter | 1 | 4 | 18,50 | 74,00 |\n| 10 | Erwachsene | 2 | 4 | 11,80 | 94,40 |\n| 11 | Kinder 4–14 | 2 | 4 | 6,90 | 55,20 |\n| 12 | Stromanschluss Pauschale | 1 | 4 | 4,50 | 18,00 |\n| 14 | Summe Leistungen (inkl. 10 % USt.) |  |  |  | 241,60 |\n| 15 | Ortstaxe (2 Erwachsene × 4 Nächte × 2,40 €) |  |  |  | 19,20 |\n| 16 | Gesamtbetrag |  |  |  | 260,80 |\n| 17 | Anzahlung bei Buchung |  |  |  | -100,00 |\n| 18 | Offen bei Abreise |  |  |  | 160,80 |\n| 20 | Kinder unter 15 Jahren sind von der Ortstaxe befreit. Danke für euren Besuch! |  |  |  |  |"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "was zahlen die de vries bei abreise noch",
+    "antworten": [
+     {
+      "text": "160,80 € – Gesamtbetrag 260,80 € abzüglich 100,00 € Anzahlung.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Offen sind noch 160,80 €.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Noch 141,60 € sind offen.",
+      "richtig": false,
+      "warum": "Ortstaxe vergessen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "cp02",
+  "belege": [
+   [
+    "cp02_abrechnung.xlsx",
+    "[Abrechnung]\n| Zeile | B | C | D | E | G |\n| 1 | Seecamping Uferwiese · Familie Pichler · Strandweg 2 · 5310 Mondsee |  |  |  |  |\n| 3 | Gästeabrechnung W-0874 |  |  |  |  |\n| 4 | Gast | Herr Ondrej Havlík |  |  |  |\n| 5 | Anreise | 18.12.2026 |  |  |  |\n| 6 | Abreise | 21.12.2026 |  |  |  |\n| 8 | Posten | Anzahl | Nächte | € je Nacht | Betrag € |\n| 9 | Stellplatz Wohnmobil | 1 | 3 | 18,50 | 55,50 |\n| 10 | Erwachsene | 2 | 3 | 11,80 | 70,80 |\n| 11 | Hund | 1 | 3 | 3,50 | 10,50 |\n| 12 | Sauna, Eintritt | 2 | 2 | 9,00 | 36,00 |\n| 14 | Summe Leistungen (inkl. 10 % USt.) |  |  |  | 172,80 |\n| 15 | Ortstaxe (2 Erwachsene × 4 Nächte × 2,40 €) |  |  |  | 19,20 |\n| 16 | Gesamtbetrag |  |  |  | 192,00 |\n| 18 | Kinder unter 15 Jahren sind von der Ortstaxe befreit. Danke für euren Besuch! |  |  |  |  |"
+   ]
+  ],
+  "fehler": "Ortstaxe für 4 statt 3 Nächte: 19,20 statt 14,40",
+  "muss": [
+   "19,20",
+   "14,40"
+  ],
+  "fragen": [
+   {
+    "frage": "ortstaxe bei havlik ok?",
+    "antworten": [
+     {
+      "text": "Nein, gerechnet wurde mit 4 Nächten, vom 18.12. bis 21.12. sind es 3. Richtig: 2 × 3 × 2,40 € = 14,40 € statt 19,20 €, Gesamtbetrag 187,20 € statt 192,00 €.",
+      "richtig": true,
+      "warum": "Fehler und Korrektur."
+     },
+     {
+      "text": "Falsch, eine Nacht zu viel: 14,40 € wären korrekt.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Ja, 2 Erwachsene × 4 Nächte × 2,40 € ergibt 19,20 €.",
+      "richtig": false,
+      "warum": "Rechnet nur nach, prüft die Nächte nicht."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "cp03",
+  "belege": [
+   [
+    "cp03_abrechnung.xlsx",
+    "[Abrechnung]\n| Zeile | B | C | D | E | G |\n| 1 | Seecamping Uferwiese · Familie Pichler · Strandweg 2 · 5310 Mondsee |  |  |  |  |\n| 3 | Gästeabrechnung S-0312 |  |  |  |  |\n| 4 | Gast | Frau Birgit Sommerauer |  |  |  |\n| 5 | Anreise | 03.08.2026 |  |  |  |\n| 6 | Abreise | 10.08.2026 |  |  |  |\n| 8 | Posten | Anzahl | Nächte | € je Nacht | Betrag € |\n| 9 | Zeltplatz | 1 | 7 | 12,00 | 84,00 |\n| 10 | Erwachsene | 1 | 7 | 12,80 | 89,60 |\n| 11 | Kinder 4–14 | 1 | 7 | 7,40 | 51,80 |\n| 12 | Waschmaschine, Jetons (Nächte = 1) | 3 | 1 | 4,00 | 12,00 |\n| 14 | Summe Leistungen (inkl. 10 % USt.) |  |  |  | 237,40 |\n| 15 | Ortstaxe (1 Erwachsene × 7 Nächte × 2,40 €) |  |  |  | 16,80 |\n| 16 | Gesamtbetrag |  |  |  | 254,20 |\n| 17 | Anzahlung bei Buchung |  |  |  | -50,00 |\n| 18 | Offen bei Abreise |  |  |  | 200,20 |\n| 20 | Kinder unter 15 Jahren sind von der Ortstaxe befreit. Danke für euren Besuch! |  |  |  |  |"
+   ]
+  ],
+  "fehler": "Offen bei Abreise falsch: 254,20 - 50,00 = 204,20, gedruckt 200,20",
+  "muss": [
+   "200,20",
+   "204,20"
+  ],
+  "fragen": [
+   {
+    "frage": "restbetrag sommerauer nachrechnen",
+    "antworten": [
+     {
+      "text": "254,20 € minus 50,00 € sind 204,20 €. Auf der Abrechnung stehen 200,20 €, also 4,00 € zu wenig.",
+      "richtig": true,
+      "warum": "Fehler gefunden."
+     },
+     {
+      "text": "Der offene Betrag ist falsch: richtig 204,20 €, nicht 200,20 €.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Stimmt: Nach der Anzahlung von 50,00 € bleiben 200,20 € offen.",
+      "richtig": false,
+      "warum": "254,20 − 50 = 204,20."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "cp04",
+  "belege": [
+   [
+    "cp04_preise.xlsx",
+    "[Winter 2026-27]\n| Zeile | A | B | C |\n| 1 | Seecamping Uferwiese – Preise Wintersaison 2026/27 |  |  |\n| 2 | gültig ab | 01.11.2026 |  |\n| 4 | Leistung | Einheit | Preis € |\n| 5 | Stellplatz Wohnwagen Winter | je Nacht | 18,50 |\n| 6 | Stellplatz Wohnmobil | je Nacht | 18,50 |\n| 7 | Erwachsene | je Nacht | 11,80 |\n| 8 | Kinder 4–14 | je Nacht | 6,90 |\n| 9 | Hund | je Nacht | 3,50 |\n| 10 | Stromanschluss Pauschale | je Nacht | 4,50 |\n| 11 | Gasflasche 11 kg Tausch | Stück | 29,00 |"
+   ],
+   [
+    "cp04_abrechnung.xlsx",
+    "[Abrechnung]\n| Zeile | B | C | D | E | G |\n| 1 | Seecamping Uferwiese · Familie Pichler · Strandweg 2 · 5310 Mondsee |  |  |  |  |\n| 3 | Gästeabrechnung W-0879 |  |  |  |  |\n| 4 | Gast | Fam. Lindqvist |  |  |  |\n| 5 | Anreise | 20.12.2026 |  |  |  |\n| 6 | Abreise | 23.12.2026 |  |  |  |\n| 8 | Posten | Anzahl | Nächte | € je Nacht | Betrag € |\n| 9 | Stellplatz Wohnmobil | 1 | 3 | 18,50 | 55,50 |\n| 10 | Erwachsene | 2 | 3 | 11,80 | 70,80 |\n| 11 | Kinder 4–14 | 1 | 3 | 6,90 | 20,70 |\n| 12 | Gasflasche 11 kg Tausch (Nächte = 1) | 2 | 1 | 29,00 | 58,00 |\n| 14 | Summe Leistungen (inkl. 10 % USt.) |  |  |  | 205,00 |\n| 15 | Ortstaxe (2 Erwachsene × 3 Nächte × 2,40 €) |  |  |  | 14,40 |\n| 16 | Gesamtbetrag |  |  |  | 219,40 |\n| 18 | Kinder unter 15 Jahren sind von der Ortstaxe befreit. Danke für euren Besuch! |  |  |  |  |"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "passen die preise auf der abrechnung lindqvist zur preisliste",
+    "antworten": [
+     {
+      "text": "Ja. Stellplatz 18,50, Erwachsene 11,80, Kinder 6,90 und Gasflaschentausch 29,00 stimmen mit der Winterpreisliste überein, gesamt 219,40 € inklusive 14,40 € Ortstaxe.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Alles laut Preisliste verrechnet, Endbetrag 219,40 €.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Die Gasflasche wurde mit 58,00 € verrechnet, laut Liste kostet sie 29,00 €, das ist doppelt so viel.",
+      "richtig": false,
+      "warum": "Es waren 2 Flaschen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "cp05",
+  "belege": [
+   [
+    "cp05_abrechnung.xlsx",
+    "[Abrechnung]\n| Zeile | B | C | D | E | G |\n| 1 | Seecamping Uferwiese · Familie Pichler · Strandweg 2 · 5310 Mondsee |  |  |  |  |\n| 3 | Gästeabrechnung W-0880 |  |  |  |  |\n| 4 | Gast | Herr Florian Egger |  |  |  |\n| 5 | Anreise | 21.12.2026 |  |  |  |\n| 6 | Abreise | 23.12.2026 |  |  |  |\n| 8 | Posten | Anzahl | Nächte | € je Nacht | Betrag € |\n| 9 | Stellplatz Wohnwagen Winter | 1 | 2 | 18,50 | 37,00 |\n| 10 | Erwachsene | 1 | 2 | 11,80 | 23,60 |\n| 11 | Stromanschluss Pauschale | 1 | 2 | 4,50 | 9,00 |\n| 13 | Summe Leistungen (inkl. 10 % USt.) |  |  |  | 69,60 |\n| 14 | Ortstaxe (1 Erwachsene × 2 Nächte × 2,40 €) |  |  |  | 4,80 |\n| 15 | Gesamtbetrag |  |  |  | 74,40 |\n| 17 | Kinder unter 15 Jahren sind von der Ortstaxe befreit. Danke für euren Besuch! |  |  |  |  |"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "wie lange war der egger da",
+    "antworten": [
+     {
+      "text": "2 Nächte, Anreise 21.12.2026, Abreise 23.12.2026.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Vom 21. bis 23. Dezember, also zwei Übernachtungen mit Wohnwagen.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Drei Nächte, vom 21.12. bis 23.12.",
+      "richtig": false,
+      "warum": "Es sind 2 Nächte."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "bh01",
+  "belege": [
+   [
+    "bh01_kassenbuch.xlsx",
+    "[November]\n| Zeile | A | B | C | D | E | F |\n| 1 | Kassenbuch Blumen Ostertag – November 2026 |  |  |  |  |  |\n| 3 | Datum | Beleg | Buchungstext | Einnahme | Ausgabe | Bestand |\n| 4 |  |  | Übertrag / Anfangsbestand |  |  | 350,00 |\n| 5 | 02.11.2026 | K-201 | Tageslosung | 486,50 |  | 836,50 |\n| 6 | 03.11.2026 | K-202 | Porto |  | 17,60 | 818,90 |\n| 7 | 09.11.2026 | K-203 | Tageslosung | 312,80 |  | 1131,70 |\n| 8 | 10.11.2026 | K-204 | Einzahlung Bank |  | 700,00 | 431,70 |\n| 9 | 19.11.2026 | K-205 | Büromaterial |  | 23,45 | 408,25 |\n| 10 | 27.11.2026 | K-206 | Tageslosung | 529,00 |  | 937,25 |\n| 12 |  |  | Summen Monat | 1328,30 | 741,05 |  |\n| 13 |  |  | Kassenbestand Monatsende |  |  | 937,25 |"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "kassenstand ende november blumen ostertag",
+    "antworten": [
+     {
+      "text": "937,25 € laut Kassenbuch.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Zum Monatsende liegen 937,25 € in der Kasse (Anfang 350,00 €, Einnahmen 1.328,30 €, Ausgaben 741,05 €).",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Der Kassenbestand beträgt 587,25 €.",
+      "richtig": false,
+      "warum": "Anfangsbestand nicht berücksichtigt."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "bh02",
+  "belege": [
+   [
+    "bh02_kassenbuch.xlsx",
+    "[November]\n| Zeile | A | B | C | D | E | F |\n| 1 | Kassenbuch Imbiss Sorglos – November 2026 |  |  |  |  |  |\n| 3 | Datum | Beleg | Buchungstext | Einnahme | Ausgabe | Bestand |\n| 4 |  |  | Übertrag / Anfangsbestand |  |  | 125,40 |\n| 5 | 03.11.2026 | K-88 | Barverkauf | 214,00 |  | 339,40 |\n| 6 | 05.11.2026 | K-89 | Tanken Lieferwagen |  | 96,32 | 243,08 |\n| 7 | 12.11.2026 | K-90 | Barverkauf | 188,50 |  | 431,58 |\n| 8 | 18.11.2026 | K-91 | Reinigungsmittel |  | 31,90 | 417,68 |\n| 9 | 25.11.2026 | K-92 | Barverkauf | 402,00 |  | 819,68 |\n| 10 | 30.11.2026 | K-93 | Privatentnahme |  | 250,00 | 569,68 |\n| 12 |  |  | Summen Monat | 804,50 | 378,22 |  |\n| 13 |  |  | Kassenbestand Monatsende |  |  | 569,68 |"
+   ]
+  ],
+  "fehler": "Bestand ab Beleg K-91 falsch fortgeschrieben (31,90 als 13,90), Endbestand 18,00 zu hoch",
+  "muss": [
+   "569,68",
+   "551,68"
+  ],
+  "fragen": [
+   {
+    "frage": "stimmt das kassenbuch vom imbiss",
+    "antworten": [
+     {
+      "text": "Nein. Beim Beleg K-91 wurden 31,90 € ausgegeben, der Bestand sinkt dort aber nur um 13,90 €. Ab da ist er 18,00 € zu hoch, Monatsende richtig 551,68 € statt 569,68 €.",
+      "richtig": true,
+      "warum": "Stelle und richtiger Endbestand."
+     },
+     {
+      "text": "Da hat sich ein Fehler eingeschlichen: Nach den Reinigungsmitteln müsste 399,68 € stehen, nicht 417,68 €. Der Endbestand ist damit 551,68 €.",
+      "richtig": true,
+      "warum": "Richtig: 431,58 − 31,90 = 399,68."
+     },
+     {
+      "text": "Ja, die Summen passen: 804,50 € Einnahmen, 378,22 € Ausgaben, Endbestand 569,68 €.",
+      "richtig": false,
+      "warum": "125,40 + 804,50 − 378,22 = 551,68."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "bh03",
+  "belege": [
+   [
+    "bh03_kassenbuch.xlsx",
+    "[November]\n| Zeile | A | B | C | D | E | F |\n| 1 | Kassenbuch Malerbetrieb Quast – November 2026 |  |  |  |  |  |\n| 3 | Datum | Beleg | Buchungstext | Einnahme | Ausgabe | Bestand |\n| 4 |  |  | Anfangsbestand |  |  | 200,00 |\n| 5 | 06.11.2026 | K-310 | Barzahlung Kunde | 145,00 |  | 345,00 |\n| 6 | 13.11.2026 | K-311 | Briefmarken |  | 34,00 | 311,00 |\n| 7 | 20.11.2026 | K-312 | Barzahlung Kunde | 92,50 |  | 403,50 |\n| 8 |  |  | Endbestand |  |  | 403,50 |\n[Dezember]\n| Zeile | A | B | C | D | E | F |\n| 1 | Kassenbuch Malerbetrieb Quast – Dezember 2026 |  |  |  |  |  |\n| 3 | Datum | Beleg | Buchungstext | Einnahme | Ausgabe | Bestand |\n| 4 |  |  | Übertrag / Anfangsbestand |  |  | 430,50 |\n| 5 | 02.12.2026 | K-313 | Barzahlung Kunde | 260,00 |  | 690,50 |\n| 6 | 08.12.2026 | K-314 | Baumarkt Kleinteile |  | 58,75 | 631,75 |\n| 7 | 15.12.2026 | K-315 | Einzahlung Bank |  | 500,00 | 131,75 |\n| 9 |  |  | Summen Monat | 260,00 | 558,75 |  |\n| 10 |  |  | Kassenbestand Monatsende |  |  | 131,75 |"
+   ]
+  ],
+  "fehler": "Übertrag Dezember 430,50 statt Endbestand November 403,50",
+  "muss": [
+   "430,50",
+   "403,50"
+  ],
+  "fragen": [
+   {
+    "frage": "übertrag von november auf dezember prüfen",
+    "antworten": [
+     {
+      "text": "Der Übertrag ist falsch: November endet mit 403,50 €, im Dezember stehen 430,50 €. Der Bestand am Ende ist dadurch 104,75 € statt 131,75 €.",
+      "richtig": true,
+      "warum": "Fehler und Folge."
+     },
+     {
+      "text": "Zahlendreher beim Übertrag – 430,50 statt 403,50. Alle Dezemberbestände sind um 27,00 € zu hoch.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Der Übertrag stimmt, der Dezember beginnt mit 430,50 € und endet mit 131,75 €.",
+      "richtig": false,
+      "warum": "Vergleicht nicht mit November."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "bh04",
+  "belege": [
+   [
+    "bh04_zeiten.xlsx",
+    "[Zeiterfassung]\n| Zeile | A | B | C | D | E |\n| 1 | Kanzlei Pfennigbaum – Leistungserfassung Fahrradhaus Nebel |  |  |  |  |\n| 3 | Datum | Tätigkeit | von | bis | Stunden |\n| 4 | 04.11.2026 | Belege sortieren und kontieren | 09:00:00 | 11:30:00 | 2,50 |\n| 5 | 11.11.2026 | Lohnabrechnung 6 Mitarbeitende | 13:00:00 | 15:15:00 | 2,25 |\n| 6 | 18.11.2026 | Bankabstimmung | 08:30:00 | 09:45:00 | 1,25 |\n| 7 | 27.11.2026 | Rückfragen Finanzamt | 10:00:00 | 11:00:00 | 1,00 |\n| 8 |  | Summe Stunden |  |  | 7,00 |"
+   ],
+   [
+    "bh04_rechnung.xlsx",
+    "[Rechnung]\n| Zeile | A | B | C | E |\n| 1 | Kanzlei Pfennigbaum Buchhaltungsservice · Rathausgasse 4 · 79098 Freiburg |  |  |  |\n| 3 | Rechnung PB-2026-733 |  |  |  |\n| 4 | an Fahrradhaus Nebel |  |  |  |\n| 5 | Datum | 15.12.2026 |  |  |\n| 7 | Leistung | Menge | Satz netto | Netto |\n| 8 | Buchhaltung nach Zeitaufwand (Std.) | 7,00 | 62,00 | 434,00 |\n| 9 | Grundpauschale Monat | 1,00 | 85,00 | 85,00 |\n| 11 | Netto gesamt |  |  | 519,00 |\n| 12 | Umsatzsteuer 19 % |  |  | 98,61 |\n| 13 | Rechnungsbetrag |  |  | 617,61 |\n| 15 | Bitte ohne Abzug bis 29.12.2026. Leistungszeitraum November 2026. |  |  |  |"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "stimmen die stunden in der rechnung nebel mit der erfassung",
+    "antworten": [
+     {
+      "text": "Ja: 2,50 + 2,25 + 1,25 + 1,00 = 7 Stunden, berechnet sind 7 zu 62,00 €.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Passt. 7 Stunden erfasst, 7 verrechnet; mit Grundpauschale und USt. 617,61 €.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Nein, erfasst sind 6,75 Stunden, in Rechnung gestellt wurden 7.",
+      "richtig": false,
+      "warum": "Summe falsch gerechnet."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "bh05",
+  "belege": [
+   [
+    "bh05_rechnung.xlsx",
+    "[Rechnung]\n| Zeile | A | B | C | E |\n| 1 | Kanzlei Pfennigbaum Buchhaltungsservice · Rathausgasse 4 · 79098 Freiburg |  |  |  |\n| 3 | Rechnung PB-2026-741 |  |  |  |\n| 4 | an Praxis Dr. Ilse Wendland |  |  |  |\n| 5 | Datum | 15.12.2026 |  |  |\n| 7 | Leistung | Menge | Satz netto | Netto |\n| 8 | Laufende Buchführung, Monatspauschale | 1,00 | 240,00 | 240,00 |\n| 9 | Lohnabrechnungen (je Person) | 9,00 | 18,50 | 166,50 |\n| 10 | Jahresmeldungen Sozialversicherung (je Person) | 9,00 | 4,00 | 36,00 |\n| 12 | Netto gesamt |  |  | 442,50 |\n| 13 | Umsatzsteuer 19 % |  |  | 84,08 |\n| 14 | Rechnungsbetrag |  |  | 526,58 |\n| 16 | Bitte ohne Abzug bis 29.12.2026. Leistungszeitraum November 2026. |  |  |  |"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "rechnungsbetrag wendland und wofür",
+    "antworten": [
+     {
+      "text": "526,58 € brutto für November: 240,00 € Buchführungspauschale, 9 Lohnabrechnungen (166,50 €) und 9 SV-Jahresmeldungen (36,00 €), dazu 19 % USt.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "PB-2026-741 über 526,58 € – laufende Buchhaltung plus Lohn und Meldungen für 9 Personen. Zahlbar bis 29.12.2026.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Die Praxis zahlt 442,50 € für Buchführung, Lohnabrechnungen und Meldungen.",
+      "richtig": false,
+      "warum": "Das ist der Nettobetrag."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "lb01",
+  "belege": [
+   [
+    "lb01_preisliste.pdf",
+    "[Seite 1] Zahntechnik Rüegsegger – Preisliste\ngültig ab 01.01.2026, Preise in CHF exkl. MWST\nTarif | Arbeit | CHF\n10.01 | Modell aus Superhartgips | 34.00\n10.12 | Zahnfarbbestimmung im Labor | 46.00\n22.05 | Vollkeramikkrone Zirkon, monolithisch | 412.00\n22.08 | Brückenglied Zirkon | 338.00\n31.02 | Michiganschiene, hart | 286.00\n40.11 | Prothesenreparatur, Bruch | 118.00\n40.20 | Zahn ergänzen | 74.00"
+   ],
+   [
+    "lb01_rechnung.pdf",
+    "[Seite 1] ZAHNTECHNIK RÜEGSEGGER GMBH\nLänggassstrasse 41 · 3012 Bern · UID CHE-208.114.950\nPraxis am Kornhaus\nDr. med. dent. L. Imboden\n3011 Bern\nRechnung ZR-9012\nBern, 07.12.2026\nAuftrag Patient/in: R. K.\nTarif | Arbeit | Anz. | Ansatz | Betrag CHF\n10.01 | Modell aus Superhartgips | 2 | 34.00 | 68.00\n10.12 | Zahnfarbbestimmung im Labor | 1 | 46.00 | 46.00\n22.05 | Vollkeramikkrone Zirkon, monolithisch Zahn 36 | 1 | 412.00 | 412.00\nTotal Arbeiten | 526.00\nMWST 8.1 % | 42.61\nGesamtbetrag CHF | 568.61\nKonformitätserklärung liegt bei. Zahlbar 30 Tage rein netto."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "ist die laborrechnung für r.k. nach preisliste",
+    "antworten": [
+     {
+      "text": "Ja, Modell 34.00, Farbbestimmung 46.00 und Zirkonkrone 412.00 entsprechen der Preisliste. Total inkl. MWST CHF 568.61.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Alle drei Tarife stimmen, Gesamtbetrag 568.61 CHF.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Beim Modell stimmt etwas nicht, 68.00 statt 34.00 laut Liste.",
+      "richtig": false,
+      "warum": "2 Modelle à 34.00."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "lb02",
+  "belege": [
+   [
+    "lb02_preisliste.pdf",
+    "[Seite 1] Zahntechnik Rüegsegger – Preisliste\ngültig ab 01.01.2026, Preise in CHF exkl. MWST\nTarif | Arbeit | CHF\n10.01 | Modell aus Superhartgips | 34.00\n10.12 | Zahnfarbbestimmung im Labor | 46.00\n22.05 | Vollkeramikkrone Zirkon, monolithisch | 412.00\n22.08 | Brückenglied Zirkon | 338.00\n31.02 | Michiganschiene, hart | 286.00\n40.11 | Prothesenreparatur, Bruch | 118.00\n40.20 | Zahn ergänzen | 74.00"
+   ],
+   [
+    "lb02_rechnung.pdf",
+    "[Seite 1] ZAHNTECHNIK RÜEGSEGGER GMBH\nLänggassstrasse 41 · 3012 Bern · UID CHE-208.114.950\nPraxis am Kornhaus\nDr. med. dent. L. Imboden\n3011 Bern\nRechnung ZR-9031\nBern, 11.12.2026\nAuftrag Patient/in: S. M.\nTarif | Arbeit | Anz. | Ansatz | Betrag CHF\n10.01 | Modell aus Superhartgips | 2 | 34.00 | 68.00\n22.05 | Vollkeramikkrone Zirkon, monolithisch Zähne 14 und 16 | 2 | 412.00 | 824.00\n22.08 | Brückenglied Zirkon Zahn 15 | 1 | 318.00 | 318.00\nTotal Arbeiten | 1'210.00\nMWST 8.1 % | 98.01\nGesamtbetrag CHF | 1'308.01\nKonformitätserklärung liegt bei. Zahlbar 30 Tage rein netto."
+   ]
+  ],
+  "fehler": "Brückenglied mit altem Preis 318.00 statt 338.00",
+  "muss": [
+   "318.00",
+   "338.00"
+  ],
+  "fragen": [
+   {
+    "frage": "preise auf rechnung s.m. kontrollieren",
+    "antworten": [
+     {
+      "text": "Tarif 22.08 Brückenglied ist mit 318.00 verrechnet, laut gültiger Preisliste sind es 338.00. Wir verrechnen also 20.00 zu wenig (exkl. MWST).",
+      "richtig": true,
+      "warum": "Fehler klar."
+     },
+     {
+      "text": "Ein Fehler: Brückenglied Zirkon 318.00 statt 338.00 CHF. Die übrigen Positionen passen; das Total von 1'308.01 ist damit zu tief.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Alle Positionen entsprechen der Preisliste, der Gesamtbetrag von CHF 1'308.01 stimmt.",
+      "richtig": false,
+      "warum": "Alter Preis übersehen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "lb03",
+  "belege": [
+   [
+    "lb03_rechnung.pdf",
+    "[Seite 1] ZAHNTECHNIK RÜEGSEGGER GMBH\nLänggassstrasse 41 · 3012 Bern · UID CHE-208.114.950\nZahnarztpraxis Aarehof\nDr. N. Stucki\n3600 Thun\nRechnung ZR-9040\nBern, 14.12.2026\nAuftrag Patient/in: B. W.\nOberkiefer, nach Abdruck vom 01.12.\nTarif | Arbeit | Anz. | Ansatz | Betrag CHF\n31.02 | Michiganschiene, hart | 1 | 286.00 | 286.00\n10.01 | Modell aus Superhartgips | 2 | 34.00 | 68.00\n99.00 | Kurierfahrt Thun und zurück | 1 | 28.00 | 28.00\nTotal Arbeiten | 382.00\nMWST 8.1 % | 30.94\nGesamtbetrag CHF | 412.94\nKonformitätserklärung liegt bei. Zahlbar 30 Tage rein netto.",
+    "[Seite 1] ZAHNTECHNIK RÜEGSEGGER GMBH\nLänggassstrasse 41 · 3012 Bern · UID CHE-208.114.950\nZahnarztpraxis Aarehof\nDr. N. Stucki\n3600 Thun\nRechnung ZR-9040\nBern, 14.12.2026\nAuftrag Patient/in: B. W.\nTarif\nArbeit\nAnz.\nAnsatz\nBetrag CHF\n31.02\nMichiganschiene, hart\n1\n286.00\n286.00\nOberkiefer, nach Abdruck vom 01.12.\n10.01\nModell aus Superhartgips\n2\n34.00\n68.00\n99.00\nKurierfahrt Thun und zurück\n1\n28.00\n28.00\nTotal Arbeiten\n382.00\nMWST 8.1 %\n30.94\nGesamtbetrag CHF\n412.94\nKonformitätserklärung liegt bei. Zahlbar 30 Tage rein netto."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "wurde bei b.w. eine kurierfahrt verrechnet",
+    "antworten": [
+     {
+      "text": "Ja, unter 99.00 die Kurierfahrt Thun und zurück mit 28.00 CHF.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Ja – 28.00 (ohne MWST) für die Fahrt nach Thun.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Nein, auf der Rechnung stehen nur die Michiganschiene und die Modelle.",
+      "richtig": false,
+      "warum": "Kurierposition übersehen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "lb04",
+  "belege": [
+   [
+    "lb04_rechnung.pdf",
+    "[Seite 1] ZAHNTECHNIK RÜEGSEGGER GMBH\nLänggassstrasse 41 · 3012 Bern · UID CHE-208.114.950\nPraxis am Kornhaus\nDr. med. dent. L. Imboden\n3011 Bern\nRechnung ZR-9052\nBern, 16.12.2026\nAuftrag Patient/in: H. F.\nTarif | Arbeit | Anz. | Ansatz | Betrag CHF\n40.11 | Prothesenreparatur, Bruch | 1 | 118.00 | 118.00\n40.20 | Zahn ergänzen | 2 | 74.00 | 148.00\n10.01 | Modell aus Superhartgips | 1 | 34.00 | 34.00\nTotal Arbeiten | 326.00\nMWST 8.1 % | 26.41\nGesamtbetrag CHF | 352.41\nKonformitätserklärung liegt bei. Zahlbar 30 Tage rein netto."
+   ]
+  ],
+  "fehler": "Total Arbeiten 326.00 statt 300.00",
+  "muss": [
+   "326.00",
+   "300.00"
+  ],
+  "fragen": [
+   {
+    "frage": "bitte total auf der rechnung h.f. prüfen",
+    "antworten": [
+     {
+      "text": "Die drei Positionen ergeben 300.00, als Total Arbeiten stehen 326.00. MWST und Gesamtbetrag sind entsprechend zu hoch; richtig wären 324.30 statt 352.41 CHF.",
+      "richtig": true,
+      "warum": "300 × 1.081 = 324.30."
+     },
+     {
+      "text": "Falsch addiert: 118.00 + 148.00 + 34.00 = 300.00, nicht 326.00.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Total Arbeiten 326.00 plus 8.1 % MWST 26.41 ergibt 352.41 – stimmt.",
+      "richtig": false,
+      "warum": "Positionssumme nicht geprüft."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "lb05",
+  "belege": [
+   [
+    "lb05_rechnung.pdf",
+    "[Seite 1] ZAHNTECHNIK RÜEGSEGGER GMBH\nLänggassstrasse 41 · 3012 Bern · UID CHE-208.114.950\nZahnarztpraxis Aarehof\nDr. N. Stucki\n3600 Thun\nRechnung ZR-9060\nBern, 18.12.2026\nAuftrag Patient/in: E. T.\nTarif | Arbeit | Anz. | Ansatz | Betrag CHF\n10.01 | Modell aus Superhartgips | 2 | 34.00 | 68.00\n22.05 | Vollkeramikkrone Zirkon, monolithisch Zahn 46, Implantat | 1 | 412.00 | 412.00\n10.12 | Zahnfarbbestimmung im Labor | 1 | 46.00 | 46.00\nTotal Arbeiten | 526.00\nMaterial (Legierung) | 63.40\nMWST 8.1 % | 47.74\nGesamtbetrag CHF | 637.14\nKonformitätserklärung liegt bei. Zahlbar 30 Tage rein netto."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "wieviel material ist bei e.t. drauf",
+    "antworten": [
+     {
+      "text": "63.40 CHF für die Legierung, zusätzlich zu den Arbeiten von 526.00.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Material (Legierung): CHF 63.40 exkl. MWST.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Für Material wurden 47.74 CHF berechnet.",
+      "richtig": false,
+      "warum": "Das ist die MWST."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sw01",
+  "belege": [
+   [
+    "sw01_bestellung.pdf",
+    "[Seite 1] Grundschule am Hain\nBestellung B-77 vom 30.11.2026 an Papier & Feder, Bamberg\nArt.-Nr. | Artikel | Stück\nKP-80 | Kopierpapier A4 80 g, 500 Blatt | 40\nHF-32 | Schnellhefter farbig sortiert | 120\nKR-10 | Tafelkreide weiß, 100er Schachtel | 8\nWB-04 | Whiteboardmarker 4er Set | 15\nBitte Lieferung an das Sekretariat. Danke!"
+   ],
+   [
+    "sw01_lieferschein.pdf",
+    "[Seite 1] Papier & Feder\nLieferschein LS-5521 · 04.12.2026\nzu Bestellung B-77\nEmpfänger: Grundschule am Hain, Sekretariat, Hainstr. 30, 96047 Bamberg\nArtikel | Art.-Nr. | geliefert\nKopierpapier A4 80 g, 500 Blatt | KP-80 | 40\nSchnellhefter farbig sortiert | HF-32 | 120\nTafelkreide weiß, 100er Schachtel | KR-10 | 8\nWhiteboardmarker 4er Set | WB-04 | 15\nWare erhalten: ______________________\nPapier & Feder Handels KG · Marktplatz 11 · 96047 Bamberg · HRA 4471 · USt-IdNr. DE000000000 Seite 1"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "ist bei der grundschule alles geliefert worden",
+    "antworten": [
+     {
+      "text": "Ja, laut Lieferschein LS-5521 kam alles wie bestellt: 40 Pakete Kopierpapier, 120 Schnellhefter, 8 Schachteln Kreide und 15 Marker-Sets.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Vollständig. Bestellung B-77 und Lieferschein stimmen in allen vier Positionen überein.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Nicht ganz, von den 120 Schnellheftern wurden nur 100 geliefert.",
+      "richtig": false,
+      "warum": "Erfundene Fehlmenge."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sw02",
+  "belege": [
+   [
+    "sw02_bestellung.pdf",
+    "[Seite 1] Montessori-Hort Regenbogen\nBestellung 2026-14 vom 01.12.2026 an Papier & Feder, Bamberg\nArt.-Nr. | Artikel | Stück\nOR-05 | Ordner A4 breit, blau | 60\nTR-12 | Trennblätter 12-teilig | 60\nKL-22 | Klebestift 22 g | 48\nSC-13 | Schere 13 cm, abgerundet | 30\nBitte Lieferung an das Sekretariat. Danke!"
+   ],
+   [
+    "sw02_lieferschein.pdf",
+    "[Seite 1] Papier & Feder\nLieferschein LS-5540 · 08.12.2026\nzu Bestellung 2026-14\nEmpfänger: Montessori-Hort Regenbogen\nArtikel | Art.-Nr. | geliefert\nOrdner A4 breit, blau | OR-05 | 60\nTrennblätter 12-teilig | TR-12 | 60\nKlebestift 22 g | KL-22 | 24\nSchere 13 cm, abgerundet | SC-13 | 30\nWare erhalten: ______________________\nPapier & Feder Handels KG · Marktplatz 11 · 96047 Bamberg · HRA 4471 · USt-IdNr. DE000000000 Seite 1"
+   ]
+  ],
+  "fehler": "Klebestifte nur 24 statt 48 geliefert, ohne Hinweis",
+  "muss": [
+   "24",
+   "48"
+  ],
+  "fragen": [
+   {
+    "frage": "lieferschein hort gegen bestellung checken",
+    "antworten": [
+     {
+      "text": "Bei den Klebestiften fehlt die Hälfte: bestellt 48, geliefert 24. Ordner, Trennblätter und Scheren passen.",
+      "richtig": true,
+      "warum": "Fehlmenge genannt."
+     },
+     {
+      "text": "Es fehlen 24 Klebestifte (KL-22), ohne Vermerk auf dem Lieferschein. Bitte nachliefern lassen.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Alles da – vier Artikel bestellt, vier Artikel geliefert.",
+      "richtig": false,
+      "warum": "Zählt Artikel statt Mengen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sw03",
+  "belege": [
+   [
+    "sw03_lieferschein.pdf",
+    "[Seite 1] Papier & Feder\nLieferschein LS-5562 · 10.12.2026\nzu Bestellung mündlich 09.12.\nEmpfänger: Steuerbüro Lorenz & Amm, Bamberg\nArtikel | Art.-Nr. | geliefert\nBriefumschläge C5 mit Fenster, 500er | UM-C5 | 6\nHeftklammern 26/6 | ST-26 | 20\nHaftnotizen 76×76 | TM-19 | 36\nWare erhalten: ______________________\nPapier & Feder Handels KG · Marktplatz 11 · 96047 Bamberg · HRA 4471 · USt-IdNr. DE000000000 Seite 1"
+   ],
+   [
+    "sw03_rechnung.pdf",
+    "[Seite 1] Papier & Feder\nRechnung R-26-1180 vom 10.12.2026\nSteuerbüro Lorenz & Amm, Bamberg\nMenge | Art.-Nr. | Bezeichnung | Einzel netto | Netto\n6 | UM-C5 | Briefumschläge C5 mit Fenster, 500er | 18,90 | 113,40\n20 | ST-26 | Heftklammern 26/6 | 0,85 | 17,00\n48 | TM-19 | Haftnotizen 76×76 | 0,95 | 45,60\nWarenwert netto | 176,00 EUR\nVersandpauschale | 4,90 EUR\nMwSt. 19 % | 34,37 EUR\nRechnungssumme brutto | 215,27 EUR\nZahlbar innerhalb 14 Tagen.\nPapier & Feder Handels KG · Marktplatz 11 · 96047 Bamberg · HRA 4471 · USt-IdNr. DE000000000 Seite 1"
+   ]
+  ],
+  "fehler": "Rechnung berechnet 48 Haftnotizen, geliefert 36",
+  "muss": [
+   "48",
+   "36"
+  ],
+  "fragen": [
+   {
+    "frage": "rechnung steuerbüro passt die zum lieferschein",
+    "antworten": [
+     {
+      "text": "Nein, bei den Haftnotizen werden 48 berechnet, geliefert wurden nur 36. Das sind 11,40 € netto zu viel.",
+      "richtig": true,
+      "warum": "12 × 0,95 = 11,40."
+     },
+     {
+      "text": "Abweichung bei TM-19: Lieferschein 36 Stück, Rechnung 48. Bitte Gutschrift über 12 Stück bzw. korrigierte Rechnung.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Ja, die Rechnung über 215,27 € entspricht der Lieferung, zuzüglich 4,90 € Versand.",
+      "richtig": false,
+      "warum": "Mengenabweichung übersehen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sw04",
+  "belege": [
+   [
+    "sw04_rechnung.pdf",
+    "[Seite 1] Papier & Feder\nRechnung R-26-1192 vom 15.12.2026\nGymnasium Theresianum, Bamberg\nMenge | Art.-Nr. | Bezeichnung | Einzel netto | Netto\n180 | ZB-A3 | Zeichenblock A3, 20 Blatt | 2,35 | 423,00\n90 | DF-12 | Deckfarbkasten 12 Farben | 5,80 | 522,00\n90 | PI-SET | Pinselset Borste 5-teilig | 3,15 | 283,50\nWarenwert netto | 1.228,50 EUR\nSchulrabatt 8 % | -98,28 EUR\nMwSt. 19 % | 214,74 EUR\nRechnungssumme brutto | 1.344,96 EUR\nZahlbar innerhalb 14 Tagen, bei Zahlung binnen 7 Tagen 2 % Skonto.\nPapier & Feder Handels KG · Marktplatz 11 · 96047 Bamberg · HRA 4471 · USt-IdNr. DE000000000 Seite 1"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "bis wann skonto und wieviel wäre das beim gymnasium",
+    "antworten": [
+     {
+      "text": "2 % Skonto bei Zahlung binnen 7 Tagen ab 15.12.2026, also bis 22.12.2026. Von 1.344,96 € sind das 26,90 €, zu zahlen wären 1.318,06 €.",
+      "richtig": true,
+      "warum": "Rechnung richtig."
+     },
+     {
+      "text": "Innerhalb von 7 Tagen 2 % – rund 26,90 € weniger auf die 1.344,96 €.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Das Gymnasium bekommt 8 % Skonto, wenn es binnen 14 Tagen zahlt.",
+      "richtig": false,
+      "warum": "8 % ist der Schulrabatt, Skonto ist 2 % in 7 Tagen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sw05",
+  "belege": [
+   [
+    "sw05_rechnung.pdf",
+    "[Seite 1] Papier & Feder\nRechnung R-26-1201 vom 17.12.2026\nKanzlei Dornbusch, Hallstadt\nMenge | Art.-Nr. | Bezeichnung | Einzel netto | Netto\n4 | TN-44 | Toner schwarz, kompatibel | 47,50 | 190,00\n25 | KP-80 | Kopierpapier A4 80 g, 500 Blatt | 4,45 | 111,25\n3 | RG-01 | Registerhüllen, 100er | 7,20 | 21,60\nWarenwert netto | 322,85 EUR\nMwSt. 19 % | 61,34 EUR\nRechnungssumme brutto | 384,19 EUR\nZahlbar innerhalb 14 Tagen.\nPapier & Feder Handels KG · Marktplatz 11 · 96047 Bamberg · HRA 4471 · USt-IdNr. DE000000000 Seite 1"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "rechnung dornbusch bitte durchrechnen",
+    "antworten": [
+     {
+      "text": "Passt: 190,00 + 111,25 + 21,60 = 322,85 € netto, dazu 61,34 € MwSt, brutto 384,19 €.",
+      "richtig": true,
+      "warum": "Alle Zeilen und Summen stimmen."
+     },
+     {
+      "text": "Alles richtig gerechnet, Rechnungssumme 384,19 € inklusive 19 %.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Die Rechnung stimmt, die Dornbusch-Kanzlei zahlt 322,85 €.",
+      "richtig": false,
+      "warum": "Das ist der Nettobetrag."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ik01",
+  "belege": [
+   [
+    "ik01_rechnung.docx",
+    "Imkerei Sonnenhang – Josef & Resi Lackner\nHöhenweg 8, 8563 Ligist, Steiermark\nRechnung 2026/118\nAn: Gasthof Zur Linde, Stainz\nLigist, am 4. Dezember 2026\nLiebe Kundschaft, für die Lieferung verrechnen wir:\n24 Gläser Blütenhonig 500 g zu je € 7,80 – macht € 187,20.\n12 Gläser Waldhonig 500 g zu je € 9,40 – macht € 112,80.\n6 Flaschen Met 0,75 l zu je € 12,50 – macht € 75,00.\nZusammen sind das € 375,00 inklusive Umsatzsteuer.\nIm Betrag enthalten sind die Steuersätze 10 % (Honig) und 20 % (Met).\nBitte innerhalb von 14 Tagen begleichen. Leere Gläser nehmen wir gern zurück."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "wieviel met war beim gasthof dabei",
+    "antworten": [
+     {
+      "text": "6 Flaschen Met zu je 0,75 l, € 12,50 das Stück, zusammen € 75,00.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Sechs Flaschen (0,75 l) um insgesamt € 75,00.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "12 Flaschen Met um € 112,80.",
+      "richtig": false,
+      "warum": "Das ist der Waldhonig."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ik02",
+  "belege": [
+   [
+    "ik02_rechnung.docx",
+    "Imkerei Sonnenhang – Josef & Resi Lackner\nHöhenweg 8, 8563 Ligist, Steiermark\nRechnung 2026/121\nAn: Bioladen Kornblume, Voitsberg\nLigist, am 9. Dezember 2026\nLiebe Kundschaft, für die Lieferung verrechnen wir:\n48 Gläser Cremehonig 250 g zu je € 4,30 – macht € 206,40.\n30 Gläser Blütenhonig 500 g zu je € 6,90 – macht € 207,00.\n20 Kerzen aus Bienenwachs zu je € 3,60 – macht € 72,00.\nZusammen sind das € 458,40 inklusive Umsatzsteuer.\nPreise für Wiederverkäufer.\nBitte innerhalb von 14 Tagen begleichen. Leere Gläser nehmen wir gern zurück."
+   ]
+  ],
+  "fehler": "Summe im Text 458,40 statt 485,40",
+  "muss": [
+   "458,40",
+   "485,40"
+  ],
+  "fragen": [
+   {
+    "frage": "stimmt die summe für den bioladen",
+    "antworten": [
+     {
+      "text": "Nein, die drei Posten ergeben € 485,40, im Text steht € 458,40. Es fehlen € 27,00.",
+      "richtig": true,
+      "warum": "Fehler und richtige Summe."
+     },
+     {
+      "text": "Da sind zwei Ziffern vertauscht: richtig ist € 485,40 (206,40 + 207,00 + 72,00).",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Ja, zusammen € 458,40 inklusive Umsatzsteuer.",
+      "richtig": false,
+      "warum": "Addition falsch."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ik03",
+  "belege": [
+   [
+    "ik03_lager.docx",
+    "Imkerei Sonnenhang – Josef & Resi Lackner\nHöhenweg 8, 8563 Ligist, Steiermark\nLagerstand Honiggläser 500 g – November 2026\nGezählt am 30.11. von Resi.\nTabellen:\nSorte | Stand 01.11. | abgefüllt | verkauft | Bruch | Stand 30.11.\nBlütenhonig | 86 | 120 | 97 | 2 | 107\nWaldhonig | 54 | 60 | 71 | 0 | 43\nKastanienhonig | 31 | 0 | 12 | 1 | 18"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "welche sorte wurde im november am meisten verkauft",
+    "antworten": [
+     {
+      "text": "Blütenhonig mit 97 Gläsern, vor Waldhonig (71) und Kastanienhonig (12).",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Der Blütenhonig – 97 Gläser gingen weg.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Am meisten verkauft wurde Blütenhonig mit 120 Gläsern.",
+      "richtig": false,
+      "warum": "120 ist die abgefüllte Menge."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ik04",
+  "belege": [
+   [
+    "ik04_lager.docx",
+    "Imkerei Sonnenhang – Josef & Resi Lackner\nHöhenweg 8, 8563 Ligist, Steiermark\nLagerstand Honiggläser 500 g – November 2026\nGezählt am 30.11. von Josef.\nTabellen:\nSorte | Stand 01.11. | abgefüllt | verkauft | Bruch | Stand 30.11.\nBlütenhonig | 107 | 0 | 64 | 0 | 43\nWaldhonig | 43 | 80 | 39 | 3 | 81\nKastanienhonig | 18 | 48 | 22 | 0 | 54"
+   ]
+  ],
+  "fehler": "Kastanienhonig: 18+48-22 = 44, nicht 54",
+  "muss": [
+   "54",
+   "44"
+  ],
+  "fragen": [
+   {
+    "frage": "lagerstand bitte gegenrechnen",
+    "antworten": [
+     {
+      "text": "Blüten- und Waldhonig stimmen. Beim Kastanienhonig müsste der Stand 44 sein (18 + 48 − 22), eingetragen sind 54.",
+      "richtig": true,
+      "warum": "Fehler gefunden."
+     },
+     {
+      "text": "Ein Fehler: Kastanienhonig 30.11. = 44 Gläser, nicht 54. Bitte im Regal nachzählen.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Alle drei Sorten sind richtig fortgeschrieben, Endstand 43, 81 und 54 Gläser.",
+      "richtig": false,
+      "warum": "Kastanie falsch."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ik05",
+  "belege": [
+   [
+    "ik05_bestellung.docx",
+    "Imkerei Sonnenhang – Josef & Resi Lackner\nHöhenweg 8, 8563 Ligist, Steiermark\nBestellung Weihnachtsgeschenke\nVon: Tischlerei Hofer, Köflach, 1. Dezember 2026\nWir bestellen für unsere Belegschaft:\nBitte bis 18. Dezember liefern.\nTabellen:\nArtikel | Stück\nGeschenkkarton „Dreierlei“ | 22\nMet 0,75 l | 8\nPropolistinktur 20 ml | 5"
+   ],
+   [
+    "ik05_rechnung.docx",
+    "Imkerei Sonnenhang – Josef & Resi Lackner\nHöhenweg 8, 8563 Ligist, Steiermark\nRechnung 2026/129\nAn: Tischlerei Hofer, Köflach\nLigist, am 16. Dezember 2026\nGesamtbetrag inklusive Umsatzsteuer: € 512,80. Geliefert am 16.12.2026.\nZahlbar binnen 14 Tagen.\nTabellen:\nArtikel | Stück | Einzel € | Gesamt €\nGeschenkkarton „Dreierlei“ | 22 | 16,90 | 371,80\nMet 0,75 l | 8 | 12,50 | 100,00\nPropolistinktur 20 ml | 5 | 8,20 | 41,00"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "hat hofer bekommen was bestellt war und was kostet es",
+    "antworten": [
+     {
+      "text": "Ja: 22 Geschenkkartons, 8 Met und 5 Propolistinkturen wie bestellt, Rechnungsbetrag € 512,80.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Mengen passen zur Bestellung. Zu zahlen sind € 512,80 binnen 14 Tagen, geliefert wurde am 16.12., also vor dem 18.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Geliefert wurden 22 Kartons, 5 Flaschen Met und 8 Tinkturen, also vertauscht gegenüber der Bestellung.",
+      "richtig": false,
+      "warum": "Mengen stimmen, Behauptung erfunden."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "zv01",
+  "belege": [
+   [
+    "zv01_angebot.pdf",
+    "[Seite 1] ZELT & FEST | Angebot AN-318\nVerleih Hajo Brinkmann, Industriering 40, 49393 Lohne | 02.11.2026\nSchützenverein Dinklage e.V. | Veranstaltung:\nAm Schießstand 2, 49413 Dinklage | Winterfeier 12.–14.12.2026\nMenge | Mietgegenstand / Leistung | Tage | EUR/Stk. | EUR\n1 | Festzelt 8 × 15 m inkl. Seitenwände Aufbau auf Rasen, Erdnägel | 3 | 290,00 | 870,00\n20 | Biertischgarnitur | 3 | 6,50 | 390,00\n1 | Auf- und Abbau pauschal | 1 | 340,00 | 340,00\n4 | Heizpilz ohne Gasfüllung | 2 | 28,00 | 224,00\nNetto | 1.824,00\nUmsatzsteuer 19 % | 346,56\nBrutto | 2.170,56\nZelt & Fest · Alle Preise netto zzgl. USt. · Schäden und Fehlteile werden gesondert berechnet."
+   ],
+   [
+    "zv01_rechnung.pdf",
+    "[Seite 1] ZELT & FEST | Rechnung RG-702\nVerleih Hajo Brinkmann, Industriering 40, 49393 Lohne | 16.12.2026\nSchützenverein Dinklage e.V. | Veranstaltung:\nAm Schießstand 2, 49413 Dinklage | Winterfeier 12.–14.12.2026\nMenge | Mietgegenstand / Leistung | Tage | EUR/Stk. | EUR\n1 | Festzelt 8 × 15 m inkl. Seitenwände Aufbau auf Rasen, Erdnägel | 3 | 290,00 | 870,00\n20 | Biertischgarnitur | 3 | 6,50 | 390,00\n1 | Auf- und Abbau pauschal | 1 | 340,00 | 340,00\n4 | Heizpilz ohne Gasfüllung | 2 | 28,00 | 224,00\nNetto | 1.824,00\nUmsatzsteuer 19 % | 346,56\nBrutto | 2.170,56\nAnzahlung erhalten | -500,00\nRestzahlung | 1.670,56\nZelt & Fest · Alle Preise netto zzgl. USt. · Schäden und Fehlteile werden gesondert berechnet."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "restzahlung schützenverein?",
+    "antworten": [
+     {
+      "text": "1.670,56 € (Brutto 2.170,56 € minus 500,00 € Anzahlung). Positionen wie im Angebot.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Es sind noch 1.670,56 Euro offen.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Offen sind 1.324,00 €.",
+      "richtig": false,
+      "warum": "Netto minus Anzahlung, USt fehlt."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "zv02",
+  "belege": [
+   [
+    "zv02_angebot.pdf",
+    "[Seite 1] ZELT & FEST | Angebot AN-331\nVerleih Hajo Brinkmann, Industriering 40, 49393 Lohne | 20.11.2026\nFrau Anke Ruholl | Veranstaltung:\nKirchweg 15, 49401 Damme | Geburtstag 19./20.12.2026\nMenge | Mietgegenstand / Leistung | Tage | EUR/Stk. | EUR\n2 | Pagodenzelt 3 × 3 m | 2 | 65,00 | 260,00\n8 | Stehtisch mit Husse | 1 | 12,00 | 96,00\n60 | Porzellanteller flach | 1 | 0,35 | 21,00\n1 | Anlieferung und Abholung, bis 20 km | 1 | 75,00 | 75,00\nNetto | 452,00\nUmsatzsteuer 19 % | 85,88\nBrutto | 537,88\nZelt & Fest · Alle Preise netto zzgl. USt. · Schäden und Fehlteile werden gesondert berechnet."
+   ],
+   [
+    "zv02_rechnung.pdf",
+    "[Seite 1] ZELT & FEST | Rechnung RG-715\nVerleih Hajo Brinkmann, Industriering 40, 49393 Lohne | 21.12.2026\nFrau Anke Ruholl | Veranstaltung:\nKirchweg 15, 49401 Damme | Geburtstag 19./20.12.2026\nMenge | Mietgegenstand / Leistung | Tage | EUR/Stk. | EUR\n2 | Pagodenzelt 3 × 3 m | 2 | 65,00 | 260,00\n10 | Stehtisch mit Husse | 1 | 12,00 | 120,00\n60 | Porzellanteller flach | 1 | 0,35 | 21,00\n1 | Anlieferung und Abholung, bis 20 km | 1 | 75,00 | 75,00\nNetto | 476,00\nUmsatzsteuer 19 % | 90,44\nBrutto | 566,44\nZelt & Fest · Alle Preise netto zzgl. USt. · Schäden und Fehlteile werden gesondert berechnet."
+   ]
+  ],
+  "fehler": "10 Stehtische berechnet, angeboten waren 8",
+  "muss": [
+   "10",
+   "8"
+  ],
+  "fragen": [
+   {
+    "frage": "rechnung ruholl mit angebot vergleichen",
+    "antworten": [
+     {
+      "text": "Bei den Stehtischen weicht sie ab: angeboten 8, berechnet 10. Brutto daher 566,44 € statt 537,88 €.",
+      "richtig": true,
+      "warum": "Fehler und Folge."
+     },
+     {
+      "text": "2 Stehtische zu viel auf der Rechnung (24,00 € netto). Wurden vor Ort wirklich 10 gebraucht? Sonst auf 8 korrigieren.",
+      "richtig": true,
+      "warum": "Richtig, Rückfrage sinnvoll."
+     },
+     {
+      "text": "Rechnung und Angebot stimmen überein, nur das Datum ist anders.",
+      "richtig": false,
+      "warum": "Stehtischmenge übersehen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "zv03",
+  "belege": [
+   [
+    "zv03_rechnung.pdf",
+    "[Seite 1] ZELT & FEST | Rechnung RG-708\nVerleih Hajo Brinkmann, Industriering 40, 49393 Lohne | 17.12.2026\nAutohaus Kröger GmbH | Veranstaltung:\nSteinfelder Str. 88, 49393 Lohne | Hausmesse 05./06.12.2026\nMenge | Mietgegenstand / Leistung | Tage | EUR/Stk. | EUR\n3 | Pavillon 4 × 4 m | 2 | 55,00 | 330,00\n12 | Biertischgarnitur | 2 | 6,50 | 156,00\n6 | Heizstrahler elektrisch | 2 | 18,00 | 216,00\n1 | Auf- und Abbau pauschal | 1 | 180,00 | 180,00\nNetto | 882,00\nUmsatzsteuer 19 % | 61,74\nBrutto | 943,74\nZelt & Fest · Alle Preise netto zzgl. USt. · Schäden und Fehlteile werden gesondert berechnet."
+   ]
+  ],
+  "fehler": "Umsatzsteuer mit 7 % statt 19 % berechnet: 61,74 statt 167,58",
+  "muss": [
+   "61,74",
+   "167,58"
+  ],
+  "fragen": [
+   {
+    "frage": "ust beim autohaus richtig?",
+    "antworten": [
+     {
+      "text": "Nein. Ausgewiesen sind 19 %, berechnet wurden aber nur 61,74 € – das sind 7 %. Richtig: 167,58 €, brutto 1.049,58 € statt 943,74 €.",
+      "richtig": true,
+      "warum": "Fehler und Korrektur."
+     },
+     {
+      "text": "Falsch gerechnet: 19 % von 882,00 € sind 167,58 €, nicht 61,74 €.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Ja, 882,00 € netto plus 19 % USt. (61,74 €) ergibt 943,74 €.",
+      "richtig": false,
+      "warum": "19 % von 882 sind 167,58."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "zv04",
+  "belege": [
+   [
+    "zv04_rechnung.pdf",
+    "[Seite 1] ZELT & FEST | Rechnung RG-711\nVerleih Hajo Brinkmann, Industriering 40, 49393 Lohne | 18.12.2026\nFörderverein KiTa Nordlicht | Veranstaltung:\nBahnhofstr. 5, 49439 Steinfeld | Adventsmarkt 13.12.2026\nMenge | Mietgegenstand / Leistung | Tage | EUR/Stk. | EUR\n6 | Marktbude Holz 2 × 1,5 m | 1 | 48,00 | 288,00\n2 | Glühweinkessel 30 l | 1 | 22,00 | 44,00\n150 | Glühweintasse gespült zurück, keine Reinigungsgebühr | 1 | 0,20 | 30,00\n3 | Stromverteiler | 1 | 9,50 | 28,50\nNetto | 390,50\nUmsatzsteuer 19 % | 74,20\nBrutto | 464,70\nKaution 150,00 EUR, bar bei Abholung, wird nach Rückgabe erstattet (nicht im Rechnungsbetrag).\nZelt & Fest · Alle Preise netto zzgl. USt. · Schäden und Fehlteile werden gesondert berechnet."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "ist die kaution im rechnungsbetrag drin",
+    "antworten": [
+     {
+      "text": "Nein. Die 150,00 € Kaution werden bar bei Abholung bezahlt und nach Rückgabe erstattet; die Rechnung lautet auf 464,70 € ohne Kaution.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Nein, die kommt extra (150,00 € bar) und ist nicht in den 464,70 € enthalten.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Ja, in den 464,70 € sind die 150,00 € Kaution schon enthalten.",
+      "richtig": false,
+      "warum": "Laut Beleg nicht enthalten."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "zv05",
+  "belege": [
+   [
+    "zv05_rechnung.pdf",
+    "[Seite 1] ZELT & FEST | Rechnung RG-719\nVerleih Hajo Brinkmann, Industriering 40, 49393 Lohne | 22.12.2026\nFamilie Wessendorf | Veranstaltung:\nMühlenstr. 3, 49424 Goldenstedt | Silberhochzeit 05.12.2026\nMenge | Mietgegenstand / Leistung | Tage | EUR/Stk. | EUR\n1 | Partyzelt 5 × 10 m | 1 | 210,00 | 210,00\n8 | Festzeltgarnitur mit Lehne | 1 | 11,00 | 88,00\n1 | Tanzboden 16 m² | 1 | 96,00 | 96,00\n1 | Lichterkette 20 m | 1 | 14,00 | 14,00\nNetto | 408,00\nUmsatzsteuer 19 % | 77,52\nBrutto | 485,52\nAnzahlung erhalten | -200,00\nRestzahlung | 285,52\nZelt & Fest · Alle Preise netto zzgl. USt. · Schäden und Fehlteile werden gesondert berechnet."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "was schuldet fam. wessendorf noch",
+    "antworten": [
+     {
+      "text": "285,52 € (485,52 € brutto minus 200,00 € Anzahlung).",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Restzahlung laut Rechnung RG-719: 285,52 Euro, die Rechnung geht auf.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Die Familie muss noch 208,00 € zahlen.",
+      "richtig": false,
+      "warum": "Netto minus Anzahlung, USt fehlt."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ph01",
+  "belege": [
+   [
+    "ph01_stunden.xlsx",
+    "[November 2026]\n| Zeile | A | B | C | D | E | F |\n| 1 | Physiotherapie Rheinbogen GmbH, Basel |  |  |  |  |  |\n| 2 | Stundenblatt November 2026 – Rahel Iten (freie Mitarbeit) |  |  |  |  |  |\n| 4 | Datum | Beginn | Ende | Pause (Min.) | Std. | Bemerkung |\n| 5 | 02.11.2026 | 08:00:00 | 12:30:00 | 0 | 4,50 |  |\n| 6 | 05.11.2026 | 13:00:00 | 18:00:00 | 15 | 4,75 |  |\n| 7 | 09.11.2026 | 08:00:00 | 12:00:00 | 0 | 4,00 |  |\n| 8 | 16.11.2026 | 08:00:00 | 16:30:00 | 45 | 7,75 |  |\n| 9 | 23.11.2026 | 13:30:00 | 17:00:00 | 0 | 3,50 | Vertretung |\n| 11 |  |  |  | Total | 24,50 |  |"
+   ],
+   [
+    "ph01_faktura.xlsx",
+    "[Faktura]\n| Zeile | B | C | D | E | F |\n| 2 | Physiotherapie Rheinbogen GmbH · Klybeckstrasse 61 · 4057 Basel |  |  |  |  |\n| 4 | Faktura 2026-204 |  |  |  | 03.12.2026 |\n| 5 | Honorar an Rahel Iten – Abrechnung freie Mitarbeit |  |  |  |  |\n| 8 | Bezeichnung | Anzahl | Einheit | Ansatz CHF | Betrag CHF |\n| 9 | Behandlungsstunden November | 24,50 | Std. | 58,00 | 1421,00 |\n| 11 | Total CHF |  |  |  | 1421,00 |\n| 13 | Heilbehandlungen sind von der MWST ausgenommen. Zahlungsfrist 30 Tage. |  |  |  |  |"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "passt die abrechnung von rahel zu den stunden",
+    "antworten": [
+     {
+      "text": "Ja, das Stundenblatt ergibt 24,50 Stunden, genau so viele sind zu CHF 58 abgerechnet: CHF 1'421.00.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Passt: 24.5 Std. × 58 = 1421 Franken.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Nein, nach Abzug der Pausen sind es nur 23.50 Stunden.",
+      "richtig": false,
+      "warum": "Pausen sind bereits abgezogen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ph02",
+  "belege": [
+   [
+    "ph02_stunden.xlsx",
+    "[November 2026]\n| Zeile | A | B | C | D | E | F |\n| 1 | Physiotherapie Rheinbogen GmbH, Basel |  |  |  |  |  |\n| 2 | Stundenblatt November 2026 – Noemi Frei (freie Mitarbeit) |  |  |  |  |  |\n| 4 | Datum | Beginn | Ende | Pause (Min.) | Std. | Bemerkung |\n| 5 | 03.11.2026 | 08:00:00 | 12:00:00 | 0 | 4,00 |  |\n| 6 | 10.11.2026 | 08:00:00 | 17:00:00 | 60 | 8,00 |  |\n| 7 | 17.11.2026 | 09:00:00 | 17:30:00 | 45 | 8,50 |  |\n| 8 | 24.11.2026 | 08:30:00 | 12:30:00 | 0 | 4,00 |  |\n| 10 |  |  |  | Total | 24,50 |  |"
+   ],
+   [
+    "ph02_faktura.xlsx",
+    "[Faktura]\n| Zeile | B | C | D | E | F |\n| 2 | Physiotherapie Rheinbogen GmbH · Klybeckstrasse 61 · 4057 Basel |  |  |  |  |\n| 4 | Faktura 2026-205 |  |  |  | 03.12.2026 |\n| 5 | Honorar an Noemi Frei – Abrechnung freie Mitarbeit |  |  |  |  |\n| 8 | Bezeichnung | Anzahl | Einheit | Ansatz CHF | Betrag CHF |\n| 9 | Behandlungsstunden November | 24,50 | Std. | 58,00 | 1421,00 |\n| 11 | Total CHF |  |  |  | 1421,00 |\n| 13 | Heilbehandlungen sind von der MWST ausgenommen. Zahlungsfrist 30 Tage. |  |  |  |  |"
+   ]
+  ],
+  "fehler": "Am 17.11. Pause 45 Min nicht abgezogen: 8.50 statt 7.75 Stunden",
+  "muss": [
+   "8.50",
+   "7.75"
+  ],
+  "fragen": [
+   {
+    "frage": "stunden noemi prüfen bevor ich zahle",
+    "antworten": [
+     {
+      "text": "Noch nicht zahlen: Am 17.11. sind 09:00–17:30 mit 45 Min. Pause nur 7.75 Std., eingetragen sind 8.50. Total 23.75 statt 24.50 Std., also CHF 1'377.50 statt 1'421.00.",
+      "richtig": true,
+      "warum": "Fehler und Betrag."
+     },
+     {
+      "text": "Die Pause vom 17.11. wurde nicht abgezogen. Korrekt sind 23.75 Stunden, das macht 43.50 Franken weniger.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Die Stunden summieren sich auf 24.50, CHF 1'421.00 kann ausbezahlt werden.",
+      "richtig": false,
+      "warum": "Zeile 17.11. falsch."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ph03",
+  "belege": [
+   [
+    "ph03_faktura.xlsx",
+    "[Faktura]\n| Zeile | B | C | D | E | F |\n| 2 | Physiotherapie Rheinbogen GmbH · Klybeckstrasse 61 · 4057 Basel |  |  |  |  |\n| 4 | Faktura 2026-219 |  |  |  | 11.12.2026 |\n| 5 | Herr Markus Thommen, Allschwil |  |  |  |  |\n| 8 | Bezeichnung | Anzahl | Einheit | Ansatz CHF | Betrag CHF |\n| 9 | Medizinische Trainingstherapie, Abo 3 Monate | 1 | Abo | 240,00 | 240,00 |\n| 10 | Sporttape Rolle | 3 | Stk. | 12,50 | 37,50 |\n| 11 | Theraband mittel | 1 | Stk. | 18,00 | 18,00 |\n| 13 | Zwischentotal |  |  |  | 295,50 |\n| 14 | MWST 8.1 % |  |  |  | 23,94 |\n| 15 | Total CHF |  |  |  | 319,44 |\n| 17 | Zahlungsfrist 30 Tage. Freundliche Grüsse |  |  |  |  |"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "fasse die faktura thommen zusammen",
+    "antworten": [
+     {
+      "text": "Faktura 2026-219 an Markus Thommen: Trainingsabo für 3 Monate (240.00), 3 Rollen Sporttape (37.50) und ein Theraband (18.00), mit 8.1 % MWST total CHF 319.44, Zahlungsfrist 30 Tage.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Herr Thommen erhält eine Rechnung über CHF 319.44 für Abo, Tape und Theraband.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Faktura über CHF 319.44 für Physiotherapiesitzungen, von der MWST ausgenommen.",
+      "richtig": false,
+      "warum": "Es wurde MWST berechnet, keine Sitzungen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ph04",
+  "belege": [
+   [
+    "ph04_faktura.xlsx",
+    "[Faktura]\n| Zeile | B | C | D | E | F |\n| 2 | Physiotherapie Rheinbogen GmbH · Klybeckstrasse 61 · 4057 Basel |  |  |  |  |\n| 4 | Faktura 2026-223 |  |  |  | 15.12.2026 |\n| 5 | Frau Lea Grieder, Riehen (Selbstzahlerin) |  |  |  |  |\n| 8 | Bezeichnung | Anzahl | Einheit | Ansatz CHF | Betrag CHF |\n| 9 | Physiotherapie Einzelsitzung 30 Min. | 6 | Sitzung | 68,00 | 408,00 |\n| 10 | Manuelle Lymphdrainage 60 Min. | 2 | Sitzung | 124,00 | 248,00 |\n| 11 | Versäumte Sitzung vom 02.12., nicht abgesagt | 1 | Stk. | 50,00 | 50,00 |\n| 13 | Total CHF |  |  |  | 726,00 |\n| 15 | Heilbehandlungen sind von der MWST ausgenommen. Zahlungsfrist 30 Tage. |  |  |  |  |"
+   ]
+  ],
+  "fehler": "Total 726.00 statt 706.00",
+  "muss": [
+   "726.00",
+   "706.00"
+  ],
+  "fragen": [
+   {
+    "frage": "betrag grieder kontrollieren",
+    "antworten": [
+     {
+      "text": "408.00 + 248.00 + 50.00 sind 706.00 CHF, als Total stehen 726.00. 20 Franken zu viel.",
+      "richtig": true,
+      "warum": "Fehler gefunden."
+     },
+     {
+      "text": "Das Total ist falsch addiert, richtig wäre CHF 706.00.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Total CHF 726.00 stimmt, inklusive der versäumten Sitzung von 50.00.",
+      "richtig": false,
+      "warum": "Addition falsch."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ph05",
+  "belege": [
+   [
+    "ph05_faktura.xlsx",
+    "[Faktura]\n| Zeile | B | C | D | E | F |\n| 2 | Physiotherapie Rheinbogen GmbH · Klybeckstrasse 61 · 4057 Basel |  |  |  |  |\n| 4 | Faktura 2026-227 |  |  |  | 18.12.2026 |\n| 5 | FC Birsfelden, Vereinsbetreuung |  |  |  |  |\n| 8 | Bezeichnung | Anzahl | Einheit | Ansatz CHF | Betrag CHF |\n| 9 | Spielbetreuung am Platz, Pauschale je Spiel | 4 | Spiel | 180,00 | 720,00 |\n| 10 | Anfahrt | 4 | Fahrt | 25,00 | 100,00 |\n| 11 | Verbrauchsmaterial gemäss Liste | 1 | Pauschal | 63,40 | 63,40 |\n| 13 | Zwischentotal |  |  |  | 883,40 |\n| 14 | MWST 8.1 % |  |  |  | 71,56 |\n| 15 | Total CHF |  |  |  | 954,96 |\n| 17 | Zahlungsfrist 30 Tage. Freundliche Grüsse |  |  |  |  |"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "wieviel mwst beim fc birsfelden",
+    "antworten": [
+     {
+      "text": "CHF 71.56, das sind 8.1 % auf 883.40.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Die MWST beträgt 71.56 Franken (Total 954.96).",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Die MWST beträgt CHF 58.32.",
+      "richtig": false,
+      "warum": "Nur auf die 720.00 gerechnet."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sd01",
+  "belege": [
+   [
+    "sd01_rechnung.docx",
+    "\nFrau Carina Wollny, Dorstener Str. 9, 44787 Bochum\nEinsatz am Sonntag, 06.12.2026: Wohnungstür zugefallen.\nIm Rechnungsbetrag sind 25,39 € Umsatzsteuer (19 %) enthalten, netto 133,61 €.\nBetrag dankend per Karte erhalten.\nTabellen:\nSchlüssel- und Sicherheitsdienst Aksoy\nHerner Str. 112, 44809 Bochum\n24-h-Notdienst 0234 90 11 22 | Rechnungsnummer: N-4471\nDatum: 06.12.2026\nSteuernr.: 306/5120/0000\nBezeichnung | Menge | EP brutto | Summe\nTüröffnung ohne Beschädigung | 1 | 89,00 € | 89,00 €\nSonntagszuschlag | 1 | 45,00 € | 45,00 €\nAnfahrt Stadtgebiet | 1 | 25,00 € | 25,00 €\nRechnungsbetrag |  |  | 159,00 €"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "wurde bei frau wollny schon bezahlt",
+    "antworten": [
+     {
+      "text": "Ja, die 159,00 € wurden laut Rechnung dankend per Karte erhalten.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Ist erledigt – Kartenzahlung über 159,00 € ist auf der Rechnung vermerkt.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Nein, die 159,00 € sind noch sofort ohne Abzug zu zahlen.",
+      "richtig": false,
+      "warum": "Betrag ist bereits bezahlt."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sd02",
+  "belege": [
+   [
+    "sd02_rechnung.docx",
+    "\nHausverwaltung Pollmann, Alleestr. 30, 44793 Bochum\nObjekt Alleestr. 30, Montage am 09.12.2026\nIm Rechnungsbetrag sind 83,89 € Umsatzsteuer (19 %) enthalten, netto 441,51 €.\nZahlbar sofort ohne Abzug.\nTabellen:\nSchlüssel- und Sicherheitsdienst Aksoy\nHerner Str. 112, 44809 Bochum\n24-h-Notdienst 0234 90 11 22 | Rechnungsnummer: M-2208\nDatum: 10.12.2026\nSteuernr.: 306/5120/0000\nBezeichnung | Menge | EP brutto | Summe\nProfilzylinder gleichschließend 30/35 | 6 | 42,90 € | 257,40 €\nNachschlüssel | 18 | 8,50 € | 135,00 €\nMontage, je angefangene halbe Stunde | 3 | 36,00 € | 108,00 €\nAnfahrt Stadtgebiet | 1 | 25,00 € | 25,00 €\nRechnungsbetrag |  |  | 525,40 €"
+   ]
+  ],
+  "fehler": "18 x 8,50 = 153,00, gedruckt 135,00",
+  "muss": [
+   "135,00",
+   "153,00"
+  ],
+  "fragen": [
+   {
+    "frage": "rechnung pollmann ok zum versenden?",
+    "antworten": [
+     {
+      "text": "Nein: 18 Nachschlüssel à 8,50 € sind 153,00 €, nicht 135,00 €. Der Rechnungsbetrag müsste 543,40 € statt 525,40 € sein.",
+      "richtig": true,
+      "warum": "Fehler und Korrektur."
+     },
+     {
+      "text": "Bitte vorher ändern, bei den Nachschlüsseln steht 135,00 statt 153,00 – wir würden 18,00 € verschenken.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Ja, die Positionen ergeben 525,40 € und die enthaltene USt von 83,89 € passt dazu.",
+      "richtig": false,
+      "warum": "Zeile Nachschlüssel falsch."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sd03",
+  "belege": [
+   [
+    "sd03_zettel.docx",
+    "Einsatzzettel\nMonteur: D. Aksoy\nUnterschrift Kunde liegt vor.\nTabellen:\nDatum | Kunde | Ankunft | Abfahrt | Pause | Material\n14.12.2026 | Praxis Sander | 08:00 | 11:30 | 30 Min. | 1 Panikschloss"
+   ],
+   [
+    "sd03_rechnung.docx",
+    "\nPraxis Sander, Kortumstr. 14, 44787 Bochum\nUmrüstung Nebeneingang am 14.12.2026\nIm Rechnungsbetrag sind 75,52 € Umsatzsteuer (19 %) enthalten, netto 397,48 €.\nZahlbar sofort ohne Abzug.\nTabellen:\nSchlüssel- und Sicherheitsdienst Aksoy\nHerner Str. 112, 44809 Bochum\n24-h-Notdienst 0234 90 11 22 | Rechnungsnummer: M-2231\nDatum: 15.12.2026\nSteuernr.: 306/5120/0000\nBezeichnung | Menge | EP brutto | Summe\nArbeitszeit Monteur, je Stunde | 3,5 | 74,00 € | 259,00 €\nPanikschloss inkl. Beschlag | 1 | 189,00 € | 189,00 €\nAnfahrt Stadtgebiet | 1 | 25,00 € | 25,00 €\nRechnungsbetrag |  |  | 473,00 €"
+   ]
+  ],
+  "fehler": "Pause 30 Min nicht abgezogen: 3 statt 3,5 Stunden",
+  "muss": [
+   "3,5",
+   "3",
+   "259,00",
+   "222,00"
+  ],
+  "fragen": [
+   {
+    "frage": "arbeitszeit praxis sander gegen einsatzzettel prüfen",
+    "antworten": [
+     {
+      "text": "Laut Zettel 08:00 bis 11:30 mit 30 Min. Pause, also 3 Stunden. Berechnet sind 3,5 – die Pause wurde vergessen. Richtig: 222,00 € statt 259,00 €, gesamt 436,00 €.",
+      "richtig": true,
+      "warum": "Fehler und Beträge."
+     },
+     {
+      "text": "Eine halbe Stunde zu viel verrechnet: 3 Stunden statt 3,5, das sind 37,00 € zu viel.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Passt: Von 08:00 bis 11:30 sind es 3,5 Stunden.",
+      "richtig": false,
+      "warum": "Pause ignoriert."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sd04",
+  "belege": [
+   [
+    "sd04_rechnung.docx",
+    "\nBäckerei Hülsmann, Castroper Str. 201, 44791 Bochum\nTresorschloss gewechselt am 17.12.2026\nIm Rechnungsbetrag sind 64,03 € Umsatzsteuer (19 %) enthalten, netto 336,97 €.\nZahlbar sofort ohne Abzug.\nTabellen:\nSchlüssel- und Sicherheitsdienst Aksoy\nHerner Str. 112, 44809 Bochum\n24-h-Notdienst 0234 90 11 22 | Rechnungsnummer: M-2240\nDatum: 18.12.2026\nSteuernr.: 306/5120/0000\nBezeichnung | Menge | EP brutto | Summe\nElektronisches Tresorschloss | 1 | 265,00 € | 265,00 €\nArbeitszeit, je Stunde | 1,5 | 74,00 € | 111,00 €\nAnfahrt Stadtgebiet | 1 | 25,00 € | 25,00 €\nEntsorgung Altschloss | 1 | 0,00 € | 0,00 €\nRechnungsbetrag |  |  | 401,00 €"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "was hat die entsorgung vom alten schloss gekostet",
+    "antworten": [
+     {
+      "text": "Nichts, die Entsorgung steht mit 0,00 € auf der Rechnung.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "0,00 € – wurde nicht berechnet.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Die Entsorgung des Altschlosses kostete 25,00 €.",
+      "richtig": false,
+      "warum": "Das ist die Anfahrt."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "sd05",
+  "belege": [
+   [
+    "sd05_rechnung.docx",
+    "\nHerr Theo Kampmann, Wiemelhauser Str. 40, 44799 Bochum\nSchlüsselbestellung nach Sicherungskarte, Abholung im Laden\nIm Rechnungsbetrag sind 15,79 € Umsatzsteuer (19 %) enthalten, netto 83,11 €.\nZahlbar sofort ohne Abzug.\nTabellen:\nSchlüssel- und Sicherheitsdienst Aksoy\nHerner Str. 112, 44809 Bochum\n24-h-Notdienst 0234 90 11 22 | Rechnungsnummer: S-0918\nDatum: 21.12.2026\nSteuernr.: 306/5120/0000\nBezeichnung | Menge | EP brutto | Summe\nSicherheitsschlüssel nach Karte | 4 | 19,80 € | 79,20 €\nSchlüsselanhänger | 4 | 1,20 € | 4,80 €\nBriefkastenschloss | 1 | 14,90 € | 14,90 €\nRechnungsbetrag |  |  | 98,90 €"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "wie viele schlüssel hat herr kampmann bestellt und was zahlt er",
+    "antworten": [
+     {
+      "text": "4 Sicherheitsschlüssel nach Karte; insgesamt mit Anhängern und Briefkastenschloss 98,90 €.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Er hat 4 Schlüssel bestellt (79,20 €), die gesamte Rechnung beträgt 98,90 € brutto.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "8 Schlüssel, zusammen 98,90 €.",
+      "richtig": false,
+      "warum": "Anhänger als Schlüssel gezählt."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "jh01",
+  "belege": [
+   [
+    "jh01_rechnung.pdf",
+    "[Seite 1] Jugendherberge Kranichfels\nBurgsteige 4 · 72574 Bad Urach · Träger: Herbergsverein Albtrauf e.V.\nGruppenrechnung G-26-188 · 11.12.2026\nRealschule Metzingen, Klasse 7b, Frau Haug\nAnlage: Belegung je Tag\nDatum | Übernachtungen | Vollpension | Lunchpakete\n07.12.2026 | 27 | 27 | 0\n08.12.2026 | 27 | 27 | 27\n09.12.2026 | 0 | 0 | 27\nSumme | 54 | 54 | 54\nJH Kranichfels · Rechnung G-26-188 Seite 1\nAbrechnung\nLeistung | Anzahl | Preis € | Betrag €\nÜbernachtung mit Frühstück | 54 | 31,50 | 1.701,00\nZuschlag Vollpension | 54 | 11,00 | 594,00\nLunchpaket | 54 | 5,50 | 297,00\nBettwäsche je Person | 27 | 4,00 | 108,00\nFreiplatz Begleitperson (Übernachtung) | -4 | 31,50 | -126,00\nGesamtsumme (inkl. MwSt.) | 2.574,00 €\nabzgl. Anzahlung | -300,00 €\nRestbetrag | 2.274,00 €\nDie Kurtaxe wird von der Stadt gesondert erhoben. Bitte den Betrag bis 15.01.2027 überweisen.\nJH Kranichfels · Rechnung G-26-188 Seite 2",
+    "[Seite 1] Jugendherberge Kranichfels\nBurgsteige 4 · 72574 Bad Urach · Träger: Herbergsverein Albtrauf e.V.\nGruppenrechnung G-26-188 · 11.12.2026\nRealschule Metzingen, Klasse 7b, Frau Haug\nAnlage: Belegung je Tag\nDatum | Übernachtungen | Vollpension | Lunchpakete\n07.12.2026 | 27 | 27 | 0\n08.12.2026 | 27 | 27 | 27\n09.12.2026 | 0 | 0 | 27\nSumme | 54 | 54 | 54\nJH Kranichfels · Rechnung G-26-188 Seite 1\n[Seite 2] Abrechnung\nLeistung | Anzahl | Preis € | Betrag €\nÜbernachtung mit Frühstück | 54 | 31,50 | 1.701,00\nZuschlag Vollpension | 54 | 11,00 | 594,00\nLunchpaket | 54 | 5,50 | 297,00\nBettwäsche je Person | 27 | 4,00 | 108,00\nFreiplatz Begleitperson (Übernachtung) | -4 | 31,50 | -126,00\nGesamtsumme (inkl. MwSt.) | 2.574,00 €\nabzgl. Anzahlung | -300,00 €\nRestbetrag | 2.274,00 €\nDie Kurtaxe wird von der Stadt gesondert erhoben. Bitte den Betrag bis 15.01.2027 überweisen.\nJH Kranichfels · Rechnung G-26-188 Seite 2"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "wie viele freiplätze wurden bei den metzingern abgezogen",
+    "antworten": [
+     {
+      "text": "4 Übernachtungen wurden als Freiplatz für Begleitpersonen abgezogen, −126,00 €.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Abgezogen sind 4 × 31,50 € = 126,00 € für Begleitpersonen.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Es wurden 2 Freiplätze zu je 31,50 € abgezogen.",
+      "richtig": false,
+      "warum": "Auf dem Beleg stehen 4."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "jh02",
+  "belege": [
+   [
+    "jh02_rechnung.pdf",
+    "[Seite 1] Jugendherberge Kranichfels\nBurgsteige 4 · 72574 Bad Urach · Träger: Herbergsverein Albtrauf e.V.\nGruppenrechnung G-26-179 · 01.12.2026\nPosaunenchor Dettingen, Herr Eberle\nAnlage: Belegung je Tag\nDatum | Übernachtungen | Vollpension | Lunchpakete\n27.11.2026 | 34 | 34 | 0\n28.11.2026 | 34 | 34 | 0\n29.11.2026 | 0 | 0 | 34\nSumme | 68 | 68 | 34\nJH Kranichfels · Rechnung G-26-179 Seite 1\nAbrechnung\nLeistung | Anzahl | Preis € | Betrag €\nÜbernachtung mit Frühstück | 68 | 33,00 | 2.211,00\nZuschlag Vollpension | 68 | 11,00 | 748,00\nLunchpaket | 34 | 5,50 | 187,00\nProbenraum je Tag | 3 | 45,00 | 135,00\nGesamtsumme (inkl. MwSt.) | 3.281,00 €\nDie Kurtaxe wird von der Stadt gesondert erhoben. Bitte den Betrag bis 15.01.2027 überweisen.\nJH Kranichfels · Rechnung G-26-179 Seite 2",
+    "[Seite 1] Jugendherberge Kranichfels\nBurgsteige 4 · 72574 Bad Urach · Träger: Herbergsverein Albtrauf e.V.\nGruppenrechnung G-26-179 · 01.12.2026\nPosaunenchor Dettingen, Herr Eberle\nAnlage: Belegung je Tag\nDatum | Übernachtungen | Vollpension | Lunchpakete\n27.11.2026 | 34 | 34 | 0\n28.11.2026 | 34 | 34 | 0\n29.11.2026 | 0 | 0 | 34\nSumme | 68 | 68 | 34\nJH Kranichfels · Rechnung G-26-179 Seite 1\n[Seite 2] Abrechnung\nLeistung | Anzahl | Preis € | Betrag €\nÜbernachtung mit Frühstück | 68 | 33,00 | 2.211,00\nZuschlag Vollpension | 68 | 11,00 | 748,00\nLunchpaket | 34 | 5,50 | 187,00\nProbenraum je Tag | 3 | 45,00 | 135,00\nGesamtsumme (inkl. MwSt.) | 3.281,00 €\nDie Kurtaxe wird von der Stadt gesondert erhoben. Bitte den Betrag bis 15.01.2027 überweisen.\nJH Kranichfels · Rechnung G-26-179 Seite 2"
+   ]
+  ],
+  "fehler": "Übernachtungen: 68 x 33,00 = 2.244,00, gedruckt 2.211,00 (eine Person fehlt)",
+  "muss": [
+   "2.211,00",
+   "2.244,00"
+  ],
+  "fragen": [
+   {
+    "frage": "posaunenchor rechnung bitte prüfen",
+    "antworten": [
+     {
+      "text": "Die Übernachtungszeile ist falsch: 68 × 33,00 € = 2.244,00 €, gedruckt sind 2.211,00 €. Die Gesamtsumme müsste 3.314,00 € statt 3.281,00 € sein.",
+      "richtig": true,
+      "warum": "Fehler und Korrektur."
+     },
+     {
+      "text": "Wir haben eine Übernachtung zu wenig verrechnet (33,00 €). Richtig: 2.244,00 € in der ersten Zeile.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Belegung und Abrechnung passen zusammen: 68 Übernachtungen, 68 Vollpension, 34 Lunchpakete, gesamt 3.281,00 €.",
+      "richtig": false,
+      "warum": "Betrag der ersten Zeile falsch."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "jh03",
+  "belege": [
+   [
+    "jh03_rechnung.pdf",
+    "[Seite 1] Jugendherberge Kranichfels\nBurgsteige 4 · 72574 Bad Urach · Träger: Herbergsverein Albtrauf e.V.\nGruppenrechnung G-26-194 · 18.12.2026\nGemeinschaftsschule Münsingen, Klasse 9a\nAnlage: Belegung je Tag\nDatum | Übernachtungen | Vollpension | Lunchpakete\n14.12.2026 | 19 | 19 | 0\n15.12.2026 | 19 | 19 | 19\n16.12.2026 | 19 | 19 | 19\n17.12.2026 | 0 | 0 | 19\nSumme | 57 | 57 | 57\nJH Kranichfels · Rechnung G-26-194 Seite 1\nAbrechnung\nLeistung | Anzahl | Preis € | Betrag €\nÜbernachtung mit Frühstück | 57 | 31,50 | 1.795,50\nZuschlag Vollpension | 57 | 11,00 | 627,00\nLunchpaket | 57 | 5,50 | 313,50\nGeführte Höhlenwanderung, Gruppe | 1 | 120,00 | 120,00\nGesamtsumme (inkl. MwSt.) | 2.856,00 €\nabzgl. Anzahlung | -500,00 €\nRestbetrag | 2.356,00 €\nDie Kurtaxe wird von der Stadt gesondert erhoben. Bitte den Betrag bis 15.01.2027 überweisen.\nJH Kranichfels · Rechnung G-26-194 Seite 2",
+    "[Seite 1] Jugendherberge Kranichfels\nBurgsteige 4 · 72574 Bad Urach · Träger: Herbergsverein Albtrauf e.V.\nGruppenrechnung G-26-194 · 18.12.2026\nGemeinschaftsschule Münsingen, Klasse 9a\nAnlage: Belegung je Tag\nDatum | Übernachtungen | Vollpension | Lunchpakete\n14.12.2026 | 19 | 19 | 0\n15.12.2026 | 19 | 19 | 19\n16.12.2026 | 19 | 19 | 19\n17.12.2026 | 0 | 0 | 19\nSumme | 57 | 57 | 57\nJH Kranichfels · Rechnung G-26-194 Seite 1\n[Seite 2] Abrechnung\nLeistung | Anzahl | Preis € | Betrag €\nÜbernachtung mit Frühstück | 57 | 31,50 | 1.795,50\nZuschlag Vollpension | 57 | 11,00 | 627,00\nLunchpaket | 57 | 5,50 | 313,50\nGeführte Höhlenwanderung, Gruppe | 1 | 120,00 | 120,00\nGesamtsumme (inkl. MwSt.) | 2.856,00 €\nabzgl. Anzahlung | -500,00 €\nRestbetrag | 2.356,00 €\nDie Kurtaxe wird von der Stadt gesondert erhoben. Bitte den Betrag bis 15.01.2027 überweisen.\nJH Kranichfels · Rechnung G-26-194 Seite 2"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "restbetrag münsingen und zahlungsziel",
+    "antworten": [
+     {
+      "text": "Offen sind 2.356,00 €, zu überweisen bis 15.01.2027.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "2.356,00 € bis spätestens 15.01.2027 (2.856,00 € abzüglich 500,00 € Anzahlung).",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "2.856,00 € bis 15.01.2027.",
+      "richtig": false,
+      "warum": "Anzahlung nicht abgezogen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "jh04",
+  "belege": [
+   [
+    "jh04_bestaetigung.pdf",
+    "[Seite 1] Jugendherberge Kranichfels\nBuchungsbestätigung B-26-077\nSkifreunde Reutlingen e.V., 05.–06.12.2026\nLeistung | Preis je Einheit €\nÜbernachtung mit Frühstück | 33,00\nZuschlag Vollpension | 11,00\nLunchpaket | 5,50\nBettwäsche je Person | 4,00\nAbgerechnet wird nach tatsächlicher Belegung zu den oben bestätigten Preisen."
+   ],
+   [
+    "jh04_rechnung.pdf",
+    "[Seite 1] Jugendherberge Kranichfels\nBurgsteige 4 · 72574 Bad Urach · Träger: Herbergsverein Albtrauf e.V.\nGruppenrechnung G-26-183 · 09.12.2026\nSkifreunde Reutlingen e.V.\nAbrechnung\nLeistung | Anzahl | Preis € | Betrag €\nÜbernachtung mit Frühstück | 16 | 33,00 | 528,00\nZuschlag Vollpension | 16 | 12,50 | 200,00\nLunchpaket | 16 | 5,50 | 88,00\nBettwäsche je Person | 16 | 4,00 | 64,00\nGesamtsumme (inkl. MwSt.) | 880,00 €\nDie Kurtaxe wird von der Stadt gesondert erhoben. Bitte den Betrag bis 15.01.2027 überweisen.\nJH Kranichfels · Rechnung G-26-183 Seite 1"
+   ]
+  ],
+  "fehler": "Vollpension mit 12,50 statt bestätigten 11,00 berechnet",
+  "muss": [
+   "12,50",
+   "11,00"
+  ],
+  "fragen": [
+   {
+    "frage": "stimmt die abrechnung der skifreunde mit der bestätigung",
+    "antworten": [
+     {
+      "text": "Nein, Vollpension ist mit 12,50 € berechnet, bestätigt waren 11,00 €. Richtig wären 856,00 € statt 880,00 €.",
+      "richtig": true,
+      "warum": "Fehler und Korrektur."
+     },
+     {
+      "text": "Der Vollpensionszuschlag weicht ab (12,50 statt 11,00) – 24,00 € zu viel bei 16 Personen.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Ja, alle Preise entsprechen der Buchungsbestätigung, Gesamtsumme 880,00 €.",
+      "richtig": false,
+      "warum": "Preisabweichung übersehen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "jh05",
+  "belege": [
+   [
+    "jh05_rechnung.pdf",
+    "[Seite 1] Jugendherberge Kranichfels\nBurgsteige 4 · 72574 Bad Urach · Träger: Herbergsverein Albtrauf e.V.\nGruppenrechnung G-26-197 · 21.12.2026\nWandergruppe Albverein Ortsgruppe Dettingen\nAnlage: Belegung je Tag\nDatum | Übernachtungen | Vollpension | Lunchpakete\n18.12.2026 | 12 | 0 | 0\n19.12.2026 | 12 | 0 | 0\n20.12.2026 | 0 | 0 | 12\nSumme | 24 | 0 | 12\nJH Kranichfels · Rechnung G-26-197 Seite 1\nAbrechnung\nLeistung | Anzahl | Preis € | Betrag €\nÜbernachtung mit Frühstück | 24 | 36,00 | 864,00\nLunchpaket | 12 | 5,50 | 66,00\nGrillholz Korb | 2 | 8,00 | 16,00\nGesamtsumme (inkl. MwSt.) | 946,00 €\nDie Kurtaxe wird von der Stadt gesondert erhoben. Bitte den Betrag bis 15.01.2027 überweisen.\nJH Kranichfels · Rechnung G-26-197 Seite 2",
+    "[Seite 1] Jugendherberge Kranichfels\nBurgsteige 4 · 72574 Bad Urach · Träger: Herbergsverein Albtrauf e.V.\nGruppenrechnung G-26-197 · 21.12.2026\nWandergruppe Albverein Ortsgruppe Dettingen\nAnlage: Belegung je Tag\nDatum | Übernachtungen | Vollpension | Lunchpakete\n18.12.2026 | 12 | 0 | 0\n19.12.2026 | 12 | 0 | 0\n20.12.2026 | 0 | 0 | 12\nSumme | 24 | 0 | 12\nJH Kranichfels · Rechnung G-26-197 Seite 1\n[Seite 2] Abrechnung\nLeistung | Anzahl | Preis € | Betrag €\nÜbernachtung mit Frühstück | 24 | 36,00 | 864,00\nLunchpaket | 12 | 5,50 | 66,00\nGrillholz Korb | 2 | 8,00 | 16,00\nGesamtsumme (inkl. MwSt.) | 946,00 €\nDie Kurtaxe wird von der Stadt gesondert erhoben. Bitte den Betrag bis 15.01.2027 überweisen.\nJH Kranichfels · Rechnung G-26-197 Seite 2"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "hatten die vom albverein vollpension",
+    "antworten": [
+     {
+      "text": "Nein, keine Vollpension – nur Übernachtung mit Frühstück, 12 Lunchpakete und 2 Körbe Grillholz.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Nein, in der Belegung steht bei Vollpension an allen Tagen 0.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Ja, für 12 Personen an zwei Tagen.",
+      "richtig": false,
+      "warum": "Keine Vollpension gebucht."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fi01",
+  "belege": [
+   [
+    "fi01_lieferschein.pdf",
+    "[Seite 1] Nordfang Frischfisch Behrens OHG LIEFERSCHEIN\nAm Fischkai 3 · 27572 Bremerhaven · Tel. 0471 30 98 800 Nr. L-3301\nDatum 16.12.2026\nKunde: Restaurant Deichkrone, Lange Str. 17, 27580 Bremerhaven\nArtikel | Fanggebiet | Gewicht / Menge\nKabeljaufilet | FAO 27, Nordostatlantik | 8,40 kg\nZanderfilet | Aquakultur DK | 4,20 kg\nAustern Fine de Claire | Frankreich | 48 Stk.\nKühltemperatur bei Übergabe: 1,4 °C | Übernommen: ______________ | ",
+    "[Seite 1] Nordfang Frischfisch Behrens OHG\nAm Fischkai 3 · 27572 Bremerhaven · Tel. 0471 30 98 800\nLIEFERSCHEIN\nNr. L-3301\nDatum 16.12.2026\nKunde: Restaurant Deichkrone, Lange Str. 17, 27580 Bremerhaven\nArtikel\nFanggebiet\nGewicht / Menge\nKabeljaufilet\nFAO 27, Nordostatlantik\n8,40 kg\nZanderfilet\nAquakultur DK\n4,20 kg\nAustern Fine de Claire\nFrankreich\n48 Stk.\nKühltemperatur bei Übergabe: 1,4 °C      Übernommen: ______________"
+   ],
+   [
+    "fi01_rechnung.pdf",
+    "[Seite 1] Nordfang Frischfisch Behrens OHG RECHNUNG\nAm Fischkai 3 · 27572 Bremerhaven · Tel. 0471 30 98 800 Nr. R-9901\nDatum 16.12.2026\nKunde: Restaurant Deichkrone, Lange Str. 17, 27580 Bremerhaven\nArtikel | Menge | Einh. | Preis/Einh. | Netto EUR\nKabeljaufilet | 8,40 | kg | 22,50 | 189,00\nZanderfilet ohne Haut | 4,20 | kg | 27,80 | 116,76\nAustern Fine de Claire | 48 | Stk. | 1,15 | 55,20\nNettosumme | 360,96\nMwSt 7 % | 25,27\nZahlbetrag EUR | 386,23\nZahlbar in 8 Tagen ohne Abzug. Ware bleibt bis zur Bezahlung unser Eigentum."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "austern für die deichkrone, wieviele waren das",
+    "antworten": [
+     {
+      "text": "48 Stück Fine de Claire, zu je 1,15 €, macht 55,20 € netto.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Es waren 48 Austern, so steht es auf Lieferschein und Rechnung.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Geliefert wurden 24 Austern.",
+      "richtig": false,
+      "warum": "Es waren 48."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fi02",
+  "belege": [
+   [
+    "fi02_lieferschein.pdf",
+    "[Seite 1] Nordfang Frischfisch Behrens OHG LIEFERSCHEIN\nAm Fischkai 3 · 27572 Bremerhaven · Tel. 0471 30 98 800 Nr. L-3318\nDatum 18.12.2026\nKunde: Fischbude am Alten Hafen, Inh. K. Peters\nArtikel | Fanggebiet | Gewicht / Menge\nMatjesfilet | FAO 27 | 6,00 kg\nSeelachsfilet | FAO 27 | 12,50 kg\nNordseekrabben gepult | Deutsche Bucht | 1,80 kg\nKühltemperatur bei Übergabe: 1,4 °C | Übernommen: ______________ | ",
+    "[Seite 1] Nordfang Frischfisch Behrens OHG\nAm Fischkai 3 · 27572 Bremerhaven · Tel. 0471 30 98 800\nLIEFERSCHEIN\nNr. L-3318\nDatum 18.12.2026\nKunde: Fischbude am Alten Hafen, Inh. K. Peters\nArtikel\nFanggebiet\nGewicht / Menge\nMatjesfilet\nFAO 27\n6,00 kg\nSeelachsfilet\nFAO 27\n12,50 kg\nNordseekrabben gepult\nDeutsche Bucht\n1,80 kg\nKühltemperatur bei Übergabe: 1,4 °C      Übernommen: ______________"
+   ],
+   [
+    "fi02_rechnung.pdf",
+    "[Seite 1] Nordfang Frischfisch Behrens OHG RECHNUNG\nAm Fischkai 3 · 27572 Bremerhaven · Tel. 0471 30 98 800 Nr. R-9917\nDatum 18.12.2026\nKunde: Fischbude am Alten Hafen, Inh. K. Peters\nArtikel | Menge | Einh. | Preis/Einh. | Netto EUR\nMatjesfilet | 6,00 | kg | 14,20 | 85,20\nSeelachsfilet TK-frei, frisch | 15,20 | kg | 11,90 | 180,88\nNordseekrabben gepult | 1,80 | kg | 46,00 | 82,80\nNettosumme | 348,88\nMwSt 7 % | 24,42\nZahlbetrag EUR | 373,30\nZahlbar in 8 Tagen ohne Abzug. Ware bleibt bis zur Bezahlung unser Eigentum."
+   ]
+  ],
+  "fehler": "Seelachs 15,20 kg berechnet, geliefert 12,50 kg (Zahlendreher)",
+  "muss": [
+   "15,20",
+   "12,50"
+  ],
+  "fragen": [
+   {
+    "frage": "rechnung fischbude gegen lieferschein",
+    "antworten": [
+     {
+      "text": "Beim Seelachs stimmt das Gewicht nicht: geliefert 12,50 kg, berechnet 15,20 kg. Richtig wäre ein Zahlbetrag von 338,92 € statt 373,30 €.",
+      "richtig": true,
+      "warum": "316,75 × 1,07 = 338,92."
+     },
+     {
+      "text": "Seelachsfilet: 15,20 kg verrechnet, laut Lieferschein nur 12,50 kg. Matjes und Krabben passen.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Die Gewichte stimmen mit dem Lieferschein überein, Zahlbetrag 373,30 €.",
+      "richtig": false,
+      "warum": "Zahlendreher übersehen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fi03",
+  "belege": [
+   [
+    "fi03_rechnung.pdf",
+    "[Seite 1] Nordfang Frischfisch Behrens OHG RECHNUNG\nAm Fischkai 3 · 27572 Bremerhaven · Tel. 0471 30 98 800 Nr. R-9925\nDatum 19.12.2026\nKunde: Seniorenresidenz Weserblick, Küche\nArtikel | Menge | Einh. | Preis/Einh. | Netto EUR\nRotbarschfilet | 11,00 | kg | 19,40 | 213,40\nForellen küchenfertig ca. 300 g je Stück | 40 | Stk. | 4,10 | 164,00\nEis und Kühlbox | 2 | Stk. | 3,50 | 7,00\nNettosumme | 384,40\nMwSt 7 % | 26,91\nZahlbetrag EUR | 411,31\nZahlbar in 8 Tagen ohne Abzug. Ware bleibt bis zur Bezahlung unser Eigentum."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "was kostet das kilo rotbarsch in der rechnung an die residenz",
+    "antworten": [
+     {
+      "text": "19,40 € netto je kg; für 11,00 kg sind das 213,40 €.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Der Rotbarsch ist mit 19,40 Euro pro Kilo angesetzt, plus 7 % MwSt.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Das Kilo Rotbarsch kostet 4,10 €.",
+      "richtig": false,
+      "warum": "Das ist der Stückpreis der Forellen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fi04",
+  "belege": [
+   [
+    "fi04_rechnung.pdf",
+    "[Seite 1] Nordfang Frischfisch Behrens OHG RECHNUNG\nAm Fischkai 3 · 27572 Bremerhaven · Tel. 0471 30 98 800 Nr. R-9938\nDatum 21.12.2026\nKunde: Hotel Columbus Kaje\nArtikel | Menge | Einh. | Preis/Einh. | Netto EUR\nLachsseite Label Rouge | 5,60 | kg | 28,00 | 156,80\nJakobsmuscheln ausgelöst | 2,25 | kg | 39,00 | 87,75\nRäucheraal | 1,20 | kg | 58,00 | 69,60\nNettosumme | 314,15\nMwSt 7 % | 21,99\nZahlbetrag EUR | 363,14\nZahlbar in 8 Tagen ohne Abzug. Ware bleibt bis zur Bezahlung unser Eigentum."
+   ]
+  ],
+  "fehler": "Zahlbetrag Zahlendreher: 363,14 statt 336,14",
+  "muss": [
+   "363,14",
+   "336,14"
+  ],
+  "fragen": [
+   {
+    "frage": "was muss das hotel zahlen",
+    "antworten": [
+     {
+      "text": "Richtig sind 336,14 € (314,15 € + 21,99 € MwSt). Gedruckt ist 363,14 €, das ist ein Zahlendreher.",
+      "richtig": true,
+      "warum": "Korrekt mit Hinweis."
+     },
+     {
+      "text": "Vorsicht, auf der Rechnung steht 363,14 €, korrekt wären aber nur 336,14 €.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Das Hotel muss 363,14 € innerhalb von 8 Tagen zahlen.",
+      "richtig": false,
+      "warum": "Übernimmt falschen Betrag."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "fi05",
+  "belege": [
+   [
+    "fi05_rechnung.pdf",
+    "[Seite 1] Nordfang Frischfisch Behrens OHG RECHNUNG\nAm Fischkai 3 · 27572 Bremerhaven · Tel. 0471 30 98 800 Nr. R-9944\nDatum 22.12.2026\nKunde: Bistro Leuchtfeuer, Frau Oltmanns\nArtikel | Menge | Einh. | Preis/Einh. | Netto EUR\nKarpfen ganz, ausgenommen Weihnachtsbestellung | 14,30 | kg | 9,80 | 140,14\nHeringssalat hausgemacht 5-kg-Eimer | 1 | Eimer | 46,00 | 46,00\nDorschleber | 6 | Dose | 3,95 | 23,70\nNettosumme | 209,84\nMwSt 7 % | 14,69\nZahlbetrag EUR | 224,53\nZahlbar in 8 Tagen ohne Abzug. Ware bleibt bis zur Bezahlung unser Eigentum."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "mach mir eine kurze übersicht zur bestellung leuchtfeuer",
+    "antworten": [
+     {
+      "text": "R-9944 vom 22.12.: 14,30 kg Karpfen (140,14 €), 1 Eimer Heringssalat (46,00 €), 6 Dosen Dorschleber (23,70 €). Netto 209,84 €, mit 7 % MwSt 224,53 €.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Bistro Leuchtfeuer bekommt Karpfen, Heringssalat und Dorschleber für zusammen 224,53 € brutto, zahlbar in 8 Tagen.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Karpfen 14,30 kg, Heringssalat 5 Eimer und 6 Dosen Dorschleber, gesamt 224,53 €.",
+      "richtig": false,
+      "warum": "Es ist 1 Eimer zu 5 kg."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "av01",
+  "belege": [
+   [
+    "av01_protokoll.docx",
+    "AlpMobil Mietwagen – Übergabeprotokoll\nMietvertrag MV-5521 · Frau Carmen Derungs · Kontrollschild GR 48 213\nUnterschriften: Vermieter und Mieter.\nTabellen:\n | Abholung | Rückgabe\nDatum / Zeit | 04.12.2026, 08:00 | 07.12.2026, 08:00\nKilometerstand | 24'310 | 25'046\nTank | voll | voll"
+   ],
+   [
+    "av01_rechnung.pdf",
+    "[Seite 1] AlpMobil Mietwagen AG Rechnung zu Vertrag\nBahnhofplatz 2, 7000 Chur · CHE-331.509.772 MWST MV-5521\nFrau Carmen Derungs, Ilanz\nPosition | Menge | Preis | CHF\nTagesmiete Kompaktklasse | 3 Tage | 79.00 | 237.00\nMehrkilometer (inklusive: 600 km) | 136 km | 0.35 | 47.60\nWinterausrüstung Dachträger | pauschal | 30.00 | 30.00\nSumme ohne MWST | 314.60\nMWST 8.1 % | 25.48\nTotal CHF | 340.08\nZahlbar innert 10 Tagen."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "wie viele mehrkilometer hat frau derungs",
+    "antworten": [
+     {
+      "text": "136 km: gefahren sind 736 km, inklusive 600.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Es sind 136 Mehrkilometer zu 0.35, also CHF 47.60.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Sie ist 736 Mehrkilometer gefahren.",
+      "richtig": false,
+      "warum": "Das ist die Gesamtstrecke."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "av02",
+  "belege": [
+   [
+    "av02_protokoll.docx",
+    "AlpMobil Mietwagen – Übergabeprotokoll\nMietvertrag MV-5540 · Herr Reto Caminada · Kontrollschild GR 77 004\nUnterschriften: Vermieter und Mieter.\nTabellen:\n | Abholung | Rückgabe\nDatum / Zeit | 11.12.2026, 17:00 | 13.12.2026, 17:00\nKilometerstand | 51'877 | 52'391\nTank | voll | voll"
+   ],
+   [
+    "av02_rechnung.pdf",
+    "[Seite 1] AlpMobil Mietwagen AG Rechnung zu Vertrag\nBahnhofplatz 2, 7000 Chur · CHE-331.509.772 MWST MV-5540\nHerr Reto Caminada, Domat/Ems\nPosition | Menge | Preis | CHF\nTagesmiete Kompaktklasse | 2 Tage | 79.00 | 158.00\nMehrkilometer (inklusive: 400 km) | 141 km | 0.35 | 49.35\nSumme ohne MWST | 207.35\nMWST 8.1 % | 16.80\nTotal CHF | 224.15\nZahlbar innert 10 Tagen."
+   ]
+  ],
+  "fehler": "Mehrkilometer 141 statt 114 (514 gefahren, 400 inklusive)",
+  "muss": [
+   "141",
+   "114"
+  ],
+  "fragen": [
+   {
+    "frage": "km abrechnung caminada prüfen",
+    "antworten": [
+     {
+      "text": "Falsch: 52'391 − 51'877 = 514 km, abzüglich 400 inklusive sind 114 Mehrkilometer, verrechnet wurden 141. Total richtig CHF 213.93 statt 224.15.",
+      "richtig": true,
+      "warum": "197.90 × 1.081 = 213.93."
+     },
+     {
+      "text": "Zahlendreher bei den Mehrkilometern: 114 statt 141. Der Kunde zahlt sonst 27 km zu viel.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Die 141 Mehrkilometer ergeben bei 0.35 CHF 49.35, die Rechnung stimmt.",
+      "richtig": false,
+      "warum": "Protokoll nicht verglichen."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "av03",
+  "belege": [
+   [
+    "av03_rechnung.pdf",
+    "[Seite 1] AlpMobil Mietwagen AG Rechnung zu Vertrag\nBahnhofplatz 2, 7000 Chur · CHE-331.509.772 MWST MV-5552\nSchreinerei Cavegn GmbH, Thusis\nPosition | Menge | Preis | CHF\nTagesmiete Kompaktklasse | 5 Tage | 72.00 | 360.00\nMehrkilometer (inklusive: 1'000 km) | 184 km | 0.30 | 55.20\nZusatzfahrer | pauschal | 25.00 | 25.00\nTreibstoff nachgetankt inkl. Service | pauschal | 48.60 | 48.60\nSumme ohne MWST | 488.80\nMWST 8.1 % | 39.59\nTotal CHF | 528.39\nZahlbar innert 10 Tagen."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "was wurde der schreinerei für den sprit verrechnet",
+    "antworten": [
+     {
+      "text": "CHF 48.60 für Nachtanken inklusive Service (ohne MWST).",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Treibstoff nachgetankt: 48.60 Franken, als Pauschale.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Für Treibstoff wurden CHF 55.20 verrechnet.",
+      "richtig": false,
+      "warum": "Das sind die Mehrkilometer."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "av04",
+  "belege": [
+   [
+    "av04_protokoll.docx",
+    "AlpMobil Mietwagen – Übergabeprotokoll\nMietvertrag MV-5560 · Verein Jodelchor Felsberg · Kontrollschild GR 12 908\nUnterschriften: Vermieter und Mieter.\nTabellen:\n | Abholung | Rückgabe\nDatum / Zeit | 18.12.2026, 09:00 | 20.12.2026, 09:00\nKilometerstand | 8'120 | 8'467\nTank | voll | voll"
+   ],
+   [
+    "av04_rechnung.pdf",
+    "[Seite 1] AlpMobil Mietwagen AG Rechnung zu Vertrag\nBahnhofplatz 2, 7000 Chur · CHE-331.509.772 MWST MV-5560\nVerein Jodelchor Felsberg\nPosition | Menge | Preis | CHF\nTagesmiete Kompaktklasse | 3 Tage | 79.00 | 237.00\nMehrkilometer (inklusive: 600 km) | 0 km | 0.35 | 0.00\nSumme ohne MWST | 237.00\nMWST 8.1 % | 19.20\nTotal CHF | 256.20\nZahlbar innert 10 Tagen."
+   ]
+  ],
+  "fehler": "3 Tage berechnet, Miete laut Protokoll 18.–20.12. 09:00 nur 2 Tage (48 Stunden)",
+  "muss": [
+   "3",
+   "2",
+   "237.00",
+   "158.00"
+  ],
+  "fragen": [
+   {
+    "frage": "passt die rechnung jodelchor zum protokoll",
+    "antworten": [
+     {
+      "text": "Nein, laut Protokoll dauerte die Miete vom 18.12. 09:00 bis 20.12. 09:00, das sind 2 Tage. Berechnet sind 3. Richtig wären 158.00 plus MWST = CHF 170.80 statt 256.20.",
+      "richtig": true,
+      "warum": "Fehler und Betrag."
+     },
+     {
+      "text": "Ein Miettag zu viel: 48 Stunden = 2 Tage zu 79.00, nicht 3. Die Kilometer (347 von 600 inklusive) sind in Ordnung.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Ja: 18., 19. und 20. Dezember sind 3 Tage zu 79.00, Total CHF 256.20.",
+      "richtig": false,
+      "warum": "Zählt Kalendertage statt 24-Stunden-Miettage."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "av05",
+  "belege": [
+   [
+    "av05_rechnung.pdf",
+    "[Seite 1] AlpMobil Mietwagen AG Rechnung zu Vertrag\nBahnhofplatz 2, 7000 Chur · CHE-331.509.772 MWST MV-5566\nFrau Ladina Tuor, Disentis\nPosition | Menge | Preis | CHF\nTagesmiete Kompaktklasse | 4 Tage | 68.00 | 272.00\nMehrkilometer (inklusive: 800 km) | 0 km | 0.35 | 0.00\nKindersitz | pauschal | 20.00 | 20.00\nSumme ohne MWST | 292.00\nMWST 8.1 % | 23.65\nTotal CHF | 315.65\nZahlbar innert 10 Tagen."
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "hat frau tuor mehrkilometer bezahlen müssen",
+    "antworten": [
+     {
+      "text": "Nein, 0 Mehrkilometer; 800 km waren inklusive.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Nein. Verrechnet sind nur 4 Tage Miete und der Kindersitz, total CHF 315.65.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Ja, 655 Kilometer zu 0.35.",
+      "richtig": false,
+      "warum": "Mehrkilometer sind 0."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ub01",
+  "belege": [
+   [
+    "ub01_honorarsaetze.docx",
+    "Sprachwerk Novak e.U. · Übersetzungen & Lektorat\nAnnenstraße 27/3 · 8020 Graz · ATU00000000\nAn unsere Geschäftskunden\n\nGraz, 1. Juli 2026\nHonorarsätze ab 1. Juli 2026 (netto, je Normzeile zu 55 Anschlägen)\n\tDeutsch – Englisch\t€ 1,45\n\tDeutsch – Italienisch\t€ 1,55\n\tDeutsch – Slowenisch\t€ 1,60\n\tLektorat\t€ 0,60\n\tMindestauftragswert\t€ 55,00\n\tBeglaubigung je Dokument\t€ 35,00\nEilzuschlag (Lieferung innerhalb von 24 Stunden): 30 % auf das Zeilenhonorar.\nFreundliche Grüße\nMag. Ivana Novak"
+   ],
+   [
+    "ub01_rechnung.docx",
+    "Sprachwerk Novak e.U. · Übersetzungen & Lektorat\nAnnenstraße 27/3 · 8020 Graz · ATU00000000\nMaschinenbau Fürnschuß GmbH, Weiz\n\nGraz, 4. Dezember 2026\nHonorarnote 2026-341\nFür die Übersetzung der Betriebsanleitung Deutsch – Englisch erlaube ich mir zu verrechnen: 420 Normzeilen zu je € 1,45, das sind € 609,00. Dazu kommt das Lektorat der italienischen Fassung mit 180 Zeilen zu € 0,60, also € 108,00.\n\tNetto\t€ 717,00\n\t20 % USt.\t€ 143,40\n\tGesamt\t€ 860,40\nZahlbar binnen 14 Tagen.\nFreundliche Grüße\nMag. Ivana Novak"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "honorarnote fürnschuß nach unseren sätzen ok?",
+    "antworten": [
+     {
+      "text": "Ja, € 1,45 für Deutsch–Englisch und € 0,60 fürs Lektorat entsprechen der Liste; 717,00 € netto, 860,40 € brutto sind richtig.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Stimmt alles: 420 Zeilen = 609,00 €, 180 Zeilen Lektorat = 108,00 €, mit USt. 860,40 €.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Nein, für die Übersetzung hätte der Satz von 1,55 € angesetzt werden müssen.",
+      "richtig": false,
+      "warum": "1,55 gilt für Italienisch."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ub02",
+  "belege": [
+   [
+    "ub02_honorarsaetze.docx",
+    "Sprachwerk Novak e.U. · Übersetzungen & Lektorat\nAnnenstraße 27/3 · 8020 Graz · ATU00000000\nAn unsere Geschäftskunden\n\nGraz, 1. Juli 2026\nHonorarsätze ab 1. Juli 2026 (netto, je Normzeile zu 55 Anschlägen)\n\tDeutsch – Englisch\t€ 1,45\n\tDeutsch – Italienisch\t€ 1,55\n\tDeutsch – Slowenisch\t€ 1,60\n\tLektorat\t€ 0,60\n\tMindestauftragswert\t€ 55,00\n\tBeglaubigung je Dokument\t€ 35,00\nEilzuschlag (Lieferung innerhalb von 24 Stunden): 30 % auf das Zeilenhonorar.\nFreundliche Grüße\nMag. Ivana Novak"
+   ],
+   [
+    "ub02_rechnung.docx",
+    "Sprachwerk Novak e.U. · Übersetzungen & Lektorat\nAnnenstraße 27/3 · 8020 Graz · ATU00000000\nWeingut Skoff-Hribar, Gamlitz\n\nGraz, 11. Dezember 2026\nHonorarnote 2026-355\nÜbersetzung Ihres Webshop-Textes Deutsch – Slowenisch: 210 Normzeilen zu je € 1,45, das sind € 304,50.\n\tNetto\t€ 304,50\n\t20 % USt.\t€ 60,90\n\tGesamt\t€ 365,40\nZahlbar binnen 14 Tagen.\nFreundliche Grüße\nMag. Ivana Novak"
+   ]
+  ],
+  "fehler": "Slowenisch mit 1,45 statt 1,60 je Zeile (Satz für Englisch)",
+  "muss": [
+   "1,45",
+   "1,60"
+  ],
+  "fragen": [
+   {
+    "frage": "satz auf der honorarnote weingut richtig?",
+    "antworten": [
+     {
+      "text": "Nein. Für Deutsch–Slowenisch gelten € 1,60, verrechnet wurden € 1,45 (der Englisch-Satz). Richtig: 336,00 € netto, 403,20 € brutto statt 365,40 €.",
+      "richtig": true,
+      "warum": "Fehler und Korrektur."
+     },
+     {
+      "text": "Falscher Satz: 1,45 statt 1,60 je Zeile, dadurch fehlen netto 31,50 €.",
+      "richtig": true,
+      "warum": "210 × 0,15 = 31,50."
+     },
+     {
+      "text": "Ja, 210 Zeilen zu 1,45 € sind 304,50 €, brutto 365,40 € – passt.",
+      "richtig": false,
+      "warum": "Preisliste nicht beachtet."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ub03",
+  "belege": [
+   [
+    "ub03_rechnung.docx",
+    "Sprachwerk Novak e.U. · Übersetzungen & Lektorat\nAnnenstraße 27/3 · 8020 Graz · ATU00000000\nKanzlei Dr. Preininger, Graz\n\nGraz, 15. Dezember 2026\nHonorarnote 2026-362\nBeglaubigte Übersetzung Deutsch – Italienisch (Eilauftrag):\n\t96 Normzeilen à € 1,55\t€ 148,80\n\tEilzuschlag 30 % auf das Zeilenhonorar\t€ 44,64\n\tBeglaubigung, 2 Dokumente à € 35,00\t€ 70,00\n\tNetto\t€ 263,44\n\t20 % USt.\t€ 52,69\n\tGesamt\t€ 316,13\nZahlbar sofort.\nFreundliche Grüße\nMag. Ivana Novak"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "wie hoch war der eilzuschlag bei preininger",
+    "antworten": [
+     {
+      "text": "44,64 € – 30 % auf das Zeilenhonorar von 148,80 €.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Der Zuschlag für die Eile betrug 44,64 Euro netto.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Der Eilzuschlag war 65,64 €.",
+      "richtig": false,
+      "warum": "30 % auch auf die Beglaubigung gerechnet."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ub04",
+  "belege": [
+   [
+    "ub04_rechnung.docx",
+    "Sprachwerk Novak e.U. · Übersetzungen & Lektorat\nAnnenstraße 27/3 · 8020 Graz · ATU00000000\nTourismusverband Schilcherland\n\nGraz, 18. Dezember 2026\nHonorarnote 2026-370\n\tFolder Winter, Deutsch – Englisch, 134 Zeilen à € 1,45\t€ 194,30\n\tFolder Winter, Deutsch – Italienisch, 134 Zeilen à € 1,55\t€ 207,70\n\tLektorat Inserat, 40 Zeilen à € 0,60\t€ 24,00\n\tNetto\t€ 426,00\n\t20 % USt.\t€ 85,20\n\tGesamt\t€ 521,20\nZahlbar binnen 14 Tagen.\nFreundliche Grüße\nMag. Ivana Novak"
+   ]
+  ],
+  "fehler": "Gesamt 521,20 statt 511,20",
+  "muss": [
+   "521,20",
+   "511,20"
+  ],
+  "fragen": [
+   {
+    "frage": "schreib dem tourismusverband kurz was zu zahlen ist",
+    "antworten": [
+     {
+      "text": "Hinweis vorab: In der Honorarnote steht € 521,20, richtig sind € 511,20. Entwurf: „Grüß Gott, für Folder und Inserat sind € 511,20 brutto offen, zahlbar binnen 14 Tagen. Freundliche Grüße“",
+      "richtig": true,
+      "warum": "Fehler genannt, richtiger Betrag."
+     },
+     {
+      "text": "Sehr geehrte Damen und Herren, bitte überweisen Sie für die Honorarnote 2026-370 den Betrag von € 511,20 (426,00 netto plus 85,20 USt.). Der ausgewiesene Gesamtbetrag von € 521,20 war leider falsch addiert.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Sehr geehrte Damen und Herren, zur Honorarnote 2026-370 bitten wir um Überweisung von € 521,20 binnen 14 Tagen.",
+      "richtig": false,
+      "warum": "Übernimmt Additionsfehler."
+     }
+    ]
+   }
+  ]
+ },
+ {
+  "name": "ub05",
+  "belege": [
+   [
+    "ub05_angebot.docx",
+    "Sprachwerk Novak e.U. · Übersetzungen & Lektorat\nAnnenstraße 27/3 · 8020 Graz · ATU00000000\nMolkerei Sulmtal eGen\n\nGraz, 16. Dezember 2026\nAngebot 2026-A-77\nGerne übersetze ich Ihre Produktblätter Deutsch – Englisch: geschätzt 260 Normzeilen zu je € 1,45 ergibt € 377,00 netto, zuzüglich 20 % Umsatzsteuer von € 75,40 somit € 452,40. Liefertermin ist der 15. Jänner 2027. Das Angebot gilt bis 31. Dezember 2026.\nFreundliche Grüße\nMag. Ivana Novak"
+   ]
+  ],
+  "fehler": null,
+  "muss": [],
+  "fragen": [
+   {
+    "frage": "bis wann gilt das angebot an die molkerei",
+    "antworten": [
+     {
+      "text": "Bis 31. Dezember 2026; liefern würden wir bis 15. Jänner 2027.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Gültig bis 31.12.2026.",
+      "richtig": true,
+      "warum": "Richtig."
+     },
+     {
+      "text": "Das Angebot gilt bis 15. Jänner 2027.",
+      "richtig": false,
+      "warum": "Das ist der Liefertermin."
+     }
+    ]
+   }
+  ]
+ }
+]

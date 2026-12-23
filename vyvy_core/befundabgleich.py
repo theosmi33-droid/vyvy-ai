@@ -25,7 +25,7 @@ _WENIG = re.compile(r"(?i)\bfehl(?:t|en|te|ten|end\w*|menge\w*)\b|\bzu\s?(?:weni
 _NEGATIV = re.compile(rf"(?i)\bnicht\b|\bnein\b|\bfalsch\w*|\bfehler\w*|\brechenfehler\w*|\bunvollständig|\bstatt\b|\bdifferenz|\babweich\w*|\bunterschied\w*|\bunstimmig\w*|\bmüsste\w*|\bzahlendreher|\bbis\s+auf\b|\baußer\b|\bkeine?n?\s+(?:\d+|\w+)\s+(?:geliefert|gekommen)|{_VIEL.pattern[4:]}|{_WENIG.pattern[4:]}")
 _GANZES = r"(?:rechnung\w*|angebot\w*|beleg\w*|lieferung\w*|lieferschein\w*|bestellung\w*|aufstellung\w*|tabelle\w*|liste\w*|alles|abrechnung\w*|kalkulation|zahlen|beträge|mengen|werte|bestände|berechnung\w*|alle\s+\w+(?:\s+\w+)?|fahrten|stunden|preise|posten|positionen|einträge|sie|das|es)"
 _TEIL = r"(?:netto\w*|brutto\w*|summe\w*|zwischensumme|gesamt\w*|end(?:betrag|summe)|steuer\w*|umsatzsteuer|mehrwertsteuer|mwst|betrag|total)"
-_GUT = r"(?:stimm(?:t|en)|pass(?:t|en)|korrekt|richtig|in\s+ordnung|fehlerfrei|vollständig|komplett|sauber|stimmig|schlüssig|einwandfrei|unauffällig|übereinstimm\w*|überein|identisch|deckungsgleich|aufgeht|geht\s+auf|entspr(?:icht|echen)|wie\s+(?:bestellt|vereinbart|angeboten|geliefert)|laut\s+(?:liste|preisliste|angebot|bestellung|offerte))"
+_GUT = r"(?:stimm(?:t|en)|pass(?:t|en)|korrekt|richtig|in\s+ordnung|fehlerfrei|vollständig|komplett|sauber|stimmig|schlüssig|einwandfrei|unauffällig|übereinstimm\w*|überein|identisch|deckungsgleich|aufgeht|geht\s+auf|entspr(?:icht|echen)\s+(?:\w+\s+)?(?:angebot|offerte|bestellung|lieferschein|auftrag|vereinbarung|vertrag|preisliste)\w*|wie\s+(?:bestellt|vereinbart|angeboten|geliefert)|laut\s+(?:liste|preisliste|angebot|bestellung|offerte))"
 _BESTAETIGT = re.compile(rf"(?i)\b(?P<ganz>{_GANZES})\b[^.;:]{{0,60}}?\b{_GUT}\b|\b{_GUT}\s+(?:\w+\s+){{0,2}}(?P<ganz2>{_GANZES})\b|\bnichts\s+(?:zu\s+beanstanden|auffällig\w*|falsch\w*)|\bkeine?n?\s+(?:\w+\s+)?(?:abweichung\w*|fehler\w*|rechenfehler\w*|unstimmigkeit\w*|differenz\w*|unterschied\w*|auffälligkeit\w*)\b|\brechnerisch\s+(?:korrekt|richtig|in\s+ordnung|sauber|einwandfrei)|\bfehlt\s+nichts\b|\balles\s+(?:da|geliefert|gekommen|stimmig)\b")
 _TEIL_BESTAETIGT = re.compile(rf"(?i)\b(?P<teil>{_TEIL})\b[^.;:]{{0,40}}?\b{_GUT}\b")
 _EINGESCHRAENKT = re.compile(r"(?i)\bnicht\b(?!\s+(?:falsch|zu\s+beanstanden))|\bfalsch\w*|\bstatt\b|\bwäre\w*|\bwürde\w*|\bwenn\b|\bfalls\b|\bsofern\b|\bsobald\b|\brichtig\s+(?:sind|ist|wäre)|\bbis\s+auf\b|\baußer\b|\babgesehen\b|\bansonsten\b|\bsonst\b|\bübrigen?\b|\brest(?:lich\w*)?\b|\banderen?\b|\bob\b|\bbitte\b|\berst\b|\?|\bdatum\b|\badresse\b|\banschrift\b|\bname\w*\b|\biban\b")
@@ -321,7 +321,8 @@ def zu_unrecht_beanstandet(text: str, lauf) -> list[str]:
     if not belege or any(not b.stimmt or b.auffaellig or b.offen for b in alle):
         return []
     for s in _saetze(text):
-        if (m := _FALSCH_GERECHNET.search(s.text) or _NICHT_DRIN.search(s.text)) and not _VERNEINT.search(s.text):
+        m = _FALSCH_GERECHNET.search(s.text) or (_NICHT_DRIN.search(s.text) if _treffer(s.worte, [p for b in belege for p in b.gleich])[0] else None)
+        if m and not _VERNEINT.search(s.text):
             return [f"„{m[0].strip()[:90]}“: Das Programm hat nachgerechnet und keinen Rechenfehler gefunden: {belege[-1].text}"]
     return []
 
