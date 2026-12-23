@@ -421,6 +421,34 @@ def test_eine_reine_korrektur_ersetzt_genau_eine_zahl(satz):
     assert dialog._reine_korrektur(satz)
 
 
+BRIEF_AN = "Sehr geehrte Damen und Herren,\n\nder Gesamtbetrag brutto beträgt {gesamt_brutto} Euro.\n\nMit freundlichen Grüßen\n[Name]"
+
+
+@pytest.mark.parametrize("zug", [
+    ("Für Herrn Beck drei Tische zu je 45,50 Euro netto plus 19 Prozent, wie viel ist das brutto?", ["r1", "3*45.50*1.19"], "Das sind 162,44 Euro brutto."), ("Für Herrn Beck drei Tische zu je 50 Euro netto plus 19 Prozent, wie viel ist das brutto?", ["netto_beck", "3*50"], ["b", "netto_beck*1.19"], "Das sind 178,50 Euro brutto."),
+    ("Korrektur: der Preis ist 50 Euro.", ["r1", "9*50"], "Das sind 450,00 Euro netto."), ("Korrektur: sieben statt neun", ["r1", "7*45"], "Das sind 315,00 Euro netto.")])
+def test_ein_aelterer_betrag_steht_nie_als_geltender_im_naechsten_brief(zug):
+    texte = _angebot(NEUN, (*zug, zug[-1], zug[-1]), ("Schreib dazu eine kurze Mail.", BRIEF_AN, BRIEF_AN, BRIEF_AN))
+    assert "481,95" not in texte[2], texte
+
+
+def test_zwei_betraege_in_einem_zug_schuetzen_keinen():
+    zwei = ("Alpha vier mal 100 Euro, Beta fünf mal 200 Euro, je plus 19 Prozent Umsatzsteuer: wie viel brutto?", ["a", "4*100*1.19"], ["b", "5*200*1.19"], "Alpha 476,00 Euro brutto, Beta 1.190,00 Euro brutto.")
+    texte = _angebot(zwei, ("Schreib Alpha eine kurze Mail mit dem Gesamtbetrag.", BRIEF_AN.replace("{gesamt_brutto}", "476,00")))
+    assert "476,00 Euro" in texte[1], texte
+
+
+@pytest.mark.parametrize("satz", ["Korrektur: zwei Positionen sind falsch.", "Nein, zwei Positionen sind doch nicht richtig.", "Ich habe mich bei zwei Positionen verschrieben.", "Korrektur: 50 Euro Rabatt.", "Und mit 20 Euro Versand?", "Korrektur: Versand 30 Euro.", "Korrektur: 50 Euro Anzahlung.", "Korrektur: es sind fünf Tische."])
+def test_was_keine_reine_korrektur_ist_rechnet_das_programm_nicht(satz):
+    assert not dialog._reine_korrektur(satz, [{"role": "user", "content": NEUN[0]}])
+
+
+def test_der_fruehere_betrag_darf_im_brief_als_frueherer_stehen():
+    brief = "Sehr geehrte Frau Sommer,\n\nder Gesamtbetrag brutto beträgt 589,05 Euro, ursprünglich waren es 481,95 Euro.\n\nMit freundlichen Grüßen\n[Name]"
+    texte = _angebot(NEUN, ("Korrektur: zwei Positionen kommen dazu.", ["r3", "11*45"], ["r4", "495*1.19"], "Der Gesamtbetrag brutto beträgt 589,05 Euro."), (MAIL[0], brief))
+    assert texte[2] == brief
+
+
 def test_auch_die_rueckkehr_zur_ersten_menge_gilt():
     zurueck = ("Korrektur: es sind doch neun Positionen.", ["r3", "405*1.19"], ["r4", "315*1.19"], "Bei neun Positionen beträgt der Gesamtbetrag brutto 481,95 Euro. Zuletzt waren es 374,85 Euro brutto.")
     mail = _angebot(NEUN, SIEBEN, zurueck, MAIL)[-1]

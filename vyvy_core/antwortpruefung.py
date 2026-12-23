@@ -107,6 +107,7 @@ def summen(text: str, werte: dict, lauf) -> list[str]:
     unterschiede = {abs(soll[r] - alt[r]) for r in soll} if alt else set()
     nur_neu, nur_alt = set(soll.values()) - set(alt.values()) - genannt, set(alt.values()) - set(soll.values()) - genannt
     bekannt = zulaessig | genannt | je_stueck | unterschiede | set(soll.values()) | set(alt.values())
+    im_gespraech = {w for m in _GELD.finditer(lauf.kontext) if (w := _wert(m.group(1) or m.group(2))) is not None}
     funde: list[str] = []
     for satz in _saetze(re.sub(r"\(?(?<![\d,.])\d{1,3}(?:,\d{1,3})?\s*(?:%|Prozent\b)\)?", " ", text.replace("*", ""))):
         if len(satz) > 1500 or _ANDERER_BETRAG.search(satz):
@@ -129,7 +130,7 @@ def summen(text: str, werte: dict, lauf) -> list[str]:
             if x in nur_alt and rolle == "steuer" and x == alt["steuer"] and any(_zeige(n) in satz for n in nur_neu) and _zeige(soll["steuer"]) not in satz and not re.search(rf"(?i)\b(?:{_ALT_WORT}|vorher|zuvor|bisher|zuletzt|statt|waren?)\b|\bvon\s*$", links):
                 funde.append(f"Die Umsatzsteuer ist {_zeige(soll['steuer'])} (vom Programm gerechnet), {_zeige(x)} gehört zur früheren Rechnung")
                 continue
-            if x in bekannt:
+            if x in bekannt or (x in im_gespraech and re.search(rf"(?i)\b(?:{_ALT_WORT}|vorher|zuvor|bisher|früher|statt|waren?|anfangs|zunächst)\b", links)):  # „ursprünglich waren es 481,95 Euro“ stand so im Gespräch
                 continue
             if rolle or (neu and _GESAMT.search(links)):
                 wort = {"netto": "Der Gesamtbetrag netto", "brutto": "Der Gesamtbetrag brutto", "steuer": "Die Umsatzsteuer"}.get(rolle, "Der Gesamtbetrag brutto")

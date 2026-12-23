@@ -118,11 +118,9 @@ def geltende_zuletzt(utterance: str, verlauf: list, rechenlog: list | None) -> l
         nb = geschuetzt.netto_brutto(x, bezug, lauf.rechnungen if lauf else None) if x and len(x) >= 3 else None
         return nb and nb[1].quantize(Decimal("0.01"), ROUND_HALF_UP)
 
-    neu = next((b for x in reversed(probe.rechenlog) if (b := brutto(x, probe)) is not None), None)
-    if neu is None:
-        return rechenlog
+    neu = next((b for x in reversed(probe.rechenlog) if (b := brutto(x, probe)) is not None), None) if _reine_korrektur(utterance, verlauf) else None
     frueher = T.numbers_in_text("\n".join(z for m in bisher for z in (str(m["content"]), *(str(x[2]) for x in m.get("rechenlog") or [] if len(x) > 2))))  # auch das Ergebnis einer Rechnung mit benannter Größe („aufschlag von netto_summe“)
-    if not _reine_korrektur(utterance):  # „zwei Positionen kommen dazu“: Was gilt, weiß nur das Modell. Rechnete es genau einen neuen Betrag, ist es dieser; sonst gilt keiner als geschützt
+    if neu is None:  # Was gilt, weiß nur das Modell. Rechnete es genau einen neuen Betrag, ist es dieser; bei zweien (Alpha und Beta) oder keinem gilt keiner als geschützt
         if len(neue := {b for x in rechenlog if (b := brutto(x)) is not None and b not in frueher}) != 1:
             return [x for x in rechenlog if brutto(x) is None]
         neu = neue.pop()
@@ -130,23 +128,27 @@ def geltende_zuletzt(utterance: str, verlauf: list, rechenlog: list | None) -> l
     return alte + ([x for x in rechenlog if brutto(x) == neu] or [x for x in probe.rechenlog if brutto(x, probe) == neu][-1:])
 
 
-_REINE_WORTE = set("korrektur nein sorry moment halt stopp stop ach oh äh entschuldigung ich habe hab mich vertan verschrieben verrechnet geirrt das stimmt nicht es sind ist waren war doch nur eigentlich insgesamt jetzt richtig wären wäre meinte "
-                   "netto brutto euro eur € franken chf prozent % statt sondern bitte und bei mit wenn wie viel was kostet kosten macht dann neu nochmal rechne rechnen von falsch".split())
+_ZAHL = r"(?:\d[\d.,'’]*|" + "|".join(sorted(A.ZAHLWORT, key=len, reverse=True)) + r")"
+_FUELL = r"(?:(?:doch|nur|jetzt|nun|eigentlich|insgesamt|noch)\s+)*"
+_VORAB = r"(?:(?:korrektur|nein|sorry|moment|halt|stopp?|ach|oh|entschuldigung|ich\s+hab(?:e)?\s+mich\s+(?:vertan|verrechnet|geirrt|verschrieben)|das\s+stimmt\s+nicht)[\s,.:;!–-]+)*"
+_WERT = rf"{_ZAHL}\s*(?:(?P<einheit>€|%|(?:euro?|chf|franken|prozent)\b)(?:\s+(?:netto|brutto))?|(?P<nomen>[A-ZÄÖÜa-zäöüß]{{3,}}))?"
+_REINE_KORREKTUR = re.compile(rf"(?i)^\W*{_VORAB}(?:es\s+(?:sind|waren|ist|war|wären)\s+{_FUELL}(?:nicht\s+{_ZAHL}\s*,?\s*sondern\s+{_FUELL})?|(?:und\s+)?(?:bei|mit)\s+{_FUELL}){_WERT}(?:\s+statt\s+{_ZAHL})?\s*[.!?]*\s*$")
 
 
-def _reine_korrektur(utterance: str) -> bool:
-    """Ersetzt die Nachricht genau eine Zahl und sagt sonst nichts („Korrektur: es sind nur sechs Positionen“)? Erlaubt sind nur bekannte Wörter und ein Hauptwort. „Zwei Positionen kommen dazu“, „sechs Positionen zu 50 Euro“ oder
-    „… und 10 Prozent Rabatt“ sind mehr: Der Kern läse auch dort „es sind zwei“ (kern._angebotskorrektur), darum bekommt er dann die früheren Rechnungen nicht zu sehen und rechnet nichts."""
-    worte = re.findall(r"[A-Za-zÄÖÜäöüß]+|\d[\d.,'’]*|[€%+*/×-]", utterance)
-    zahl = lambda w: bool(re.match(r"\d", w)) or w.lower() in A.ZAHLWORT  # noqa: E731
-    zahlen = [w for w in worte if zahl(w)]
-    fremd = [w for w in worte if not zahl(w) and w.lower() not in _REINE_WORTE and w not in "-"]
-    return 1 <= len(zahlen) <= (2 if re.search(r"(?i)\b(?:statt|sondern)\b", utterance) else 1) and len(fremd) <= 1 and all(w[:1].isupper() for w in fremd)
+def _reine_korrektur(utterance: str, verlauf: list | None = None) -> bool:
+    """Ersetzt die Nachricht genau eine Zahl und sagt sonst nichts („Korrektur: es sind nur sechs Positionen“, „Und bei zwei Stück?“)? Der ganze Satz muss diese Form haben, und ein Hauptwort muss die Person schon früher mit einer
+    Zahl genannt haben. „Zwei Positionen kommen dazu“, „… sind falsch“, „50 Euro Rabatt“ oder „mit 20 Euro Versand“ sind keine: Der Kern läse auch dort „es sind zwei“ und rechnete neu."""
+    if (m := _REINE_KORREKTUR.match(utterance)) is None:
+        return False
+    if (nomen := (m["nomen"] or "").lower()) and verlauf is not None:
+        stamm = re.sub(r"(?:en|e|n|s)$", "", nomen)
+        return any(re.search(rf"(?i)(?<![\w.,]){_ZAHL}\s+(?:\w+\s+)?{re.escape(stamm)}", str(x.get("content") or "")) for x in verlauf if x.get("role") == "user")
+    return True
 
 
 def _korrektur_vom_programm(a: Answer, utterance: str, verlauf: list) -> Answer:
     """The solver found no checked answer to a correction ("es sind sechs Positionen") that the program had worked out itself: the person gets the program's figures instead of a list of the attempts. Not for a text to write."""
-    if a.status != "partial" or antwortpruefung._SCHREIBEN.search(utterance) or not _reine_korrektur(utterance) or not any(m.get("rechenlog") for m in verlauf):
+    if a.status != "partial" or antwortpruefung._SCHREIBEN.search(utterance) or not _reine_korrektur(utterance, verlauf) or not any(m.get("rechenlog") for m in verlauf):
         return a
     neu, alt = (p := _korrektur(utterance, verlauf)[0]).neu_vom_programm, p.ersetzt
     if not {"gesamt_netto", "gesamt_brutto"} <= set(neu):
@@ -160,8 +162,25 @@ def _korrektur_vom_programm(a: Answer, utterance: str, verlauf: list) -> Answer:
     return a
 
 
+_NENNT_ZAHL = re.compile(rf"(?i)(?<!\w){_ZAHL}(?!\w)")
+
+
+def _betraege_nach_dem_zug(utterance: str, verlauf: list, rechenlog: list | None, geschuetzt_war: bool) -> list | None:
+    """Welche Rechnungen das nächste Schreiben als „geltenden Betrag“ bekommt. Die früheren gelten nur weiter, wenn der Zug nichts Neues gerechnet hat und die Person keine neue Zahl nennt (ein Schreiben darüber zählt nicht als
+    neue Zahl), oder wenn sie genau eine ersetzt und das Programm das nachgerechnet hat. Sonst bleiben sie nur als Text im Gespräch: Durchsicht 23.12.2026, das Angebot für Frau Sommer stand im Brief an Herrn Beck."""
+    bekannt = {str(x[2]) for m in verlauf for x in m.get("rechenlog") or [] if len(x) > 2}
+    neues = [x for x in rechenlog or [] if len(x) > 2 and str(x[2]) not in bekannt]
+    if geschuetzt_war or not (neues or (_NENNT_ZAHL.search(utterance) and not antwortpruefung._SCHREIBEN.search(utterance))):
+        return geltende_zuletzt(utterance, verlauf, rechenlog) if geschuetzt_war else rechenlog
+    aus = geltende_zuletzt(utterance, verlauf, rechenlog)
+    for m in verlauf:
+        if m.get("rechenlog"):
+            m["rechenlog"] = [["frueher", [], str(x[2])] for x in m["rechenlog"] if len(x) > 2]  # „Und was war es vorher?“ findet sie weiter, als Betrag gelten sie nicht
+    return aus
+
+
 def _unklare_korrektur(utterance: str, verlauf: list) -> bool:
-    return any(m.get("rechenlog") for m in verlauf) and not _reine_korrektur(utterance) and bool(_korrektur(utterance, verlauf)[0].neu_vom_programm)
+    return any(m.get("rechenlog") for m in verlauf) and not _reine_korrektur(utterance, verlauf) and bool(_korrektur(utterance, verlauf)[0].neu_vom_programm)
 
 
 def _fuer_den_kern(utterance: str, verlauf: list) -> list:
@@ -240,10 +259,8 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     if assistant.user_turns == vorher:  # the router did not run (the core answered, a memory command, the clock): the turn still counts for the next purpose check
         assistant.user_turns = (assistant.user_turns + [utterance])[-6:]
     rechenlog = (a.trace.get("kern") or {}).get("rechenlog") if a.trace.get("tool") == "kern" else None  # the calculations of this answer: a correction of one figure repeats them (kern.rechenkorrektur)
-    rechenlog = geltende_zuletzt(utterance, verlauf, rechenlog)
-    if _unklare_korrektur(utterance, verlauf):  # die früheren Beträge gelten nicht mehr, und der Kern nähme im nächsten Schreiben den letzten, den er kennt
-        for m in verlauf:
-            m.pop("rechenlog", None)
+    rein = _reine_korrektur(utterance, verlauf) and bool(_korrektur(utterance, verlauf)[0].rechenlog)  # das Programm hat die frühere Rechnung mit der neuen Zahl wiederholt
+    rechenlog = _betraege_nach_dem_zug(utterance, verlauf, rechenlog, rein)
     verlauf.extend([{"role": "user", "content": utterance}, {"role": "assistant", "content": a.text, **({"rechenlog": rechenlog} if rechenlog else {})}])  # the whole answer: "Mach daraus eine Word-Datei" writes it; the solver itself gives the model only the first 800 characters
     a.trace["kern_versucht"] = versucht
     a.trace["modus"] = modus
