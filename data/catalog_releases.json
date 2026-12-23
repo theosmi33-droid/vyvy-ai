@@ -1,6 +1,6 @@
 {
  "schema": 1,
- "fetched": "2026-12-21T09:37:35Z",
+ "fetched": "2026-12-23T07:11:02Z",
  "source": "GitHub releases of this repository and the Hugging Face API at the pinned revisions (public)",
  "base_files": {
   "qwen2.5-1.5b-instruct-q8_0.gguf": {
