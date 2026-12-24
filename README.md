@@ -224,6 +224,8 @@ VYVY_DIENST_TOKEN=
 
 **Noch nicht gemessen:** dieser Start auf einem echten Büro-PC und unter Docker Desktop, die Dauer des Baus und das Tempo mit Grafik.
 
+**Praxistest mit erfundenen Unterlagen:** `praxistest.cmd` (Windows) oder `bash praxistest.sh` (Linux) richtet ein, startet und hält Zeiten, Abbrüche und Urteile auf diesem Rechner fest; Ablauf und Auswertung: `docs/praxistest.md`. Ohne diesen Start hält Vyvy nichts fest.
+
 **Wahlweise mit Intel-Grafik, nur Linux:** in `.env` die Zeile `VYVY_GRAFIK_GRUPPE=` mit der Ausgabe von `stat -c %g /dev/dri/renderD128` füllen, dann `docker compose -f compose.yaml -f compose.grafik.yaml build` und mit denselben beiden Dateien `up -d`. Findet Vyvy kein nutzbares Gerät oder stürzt es damit ab, rechnet es auf der CPU und vermerkt das in einer Zeile (`docker compose logs dienst`). Unter Windows bringt diese Ergänzung nichts: Der Intel-Treiber im Container findet dort kein Gerät.
 
 ## Systemvoraussetzung am Arbeitsplatz: Texterkennung

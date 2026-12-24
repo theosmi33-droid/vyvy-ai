@@ -20,12 +20,13 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   POST /v1/buero              ein Auftrag nach vyvy_core/bueroweg.py (Word, Excel, PDF, E-Rechnung lesen oder in einer NEUEN Datei ändern), ohne Modell; Antwort {"text", "dateien", "werte"}
   POST /v1/schnell            eine Schnellaktion nach vyvy_core/schnellweg.py (Umsatzsteuer, Prozent, Frist, Abstand, Prüfziffer): benannte Felder, ohne Modell, sofort; Antwort wie /v1/antwort
   POST /v1/abgleich           {"dateien": ["a.pdf", "b.xml"]}: zwei bis fünf Dateien der Sitzung Angabe für Angabe nebeneinander (vyvy_core/belegabgleich.py), ohne Modell; Antwort {"dateien", "zeilen", "zusammenfassung", "hinweise", "kurztext"}
+  POST /v1/urteil             nur im Praxistest (--praxistest): {"auftrag", "urteil": verschickt|geaendert|nicht, "frage", "auswahl", "antwort", "grund"} wird auf diesem Rechner festgehalten (vyvy_core/praxistest.py)
   DELETE /v1/sitzung          beendet die Sitzung und löscht ihren Slot
 
 Mandant und Sitzung kommen NIE aus den Worten oder Parametern der Person: der Mandant steht in der Einrichtung, die Sitzung vergibt der Dienst selbst (unratbar) und die Person nennt sie nur im Kopf.
 Mit VYVY_DIENST_TOKEN ist für /v1 ein Bearer-Token nötig; ohne Token startet der Dienst nur auf der Loopback-Adresse (oder mit ausdrücklichem --ohne-token, wenn davor ein angemeldeter Zugang steht,
 zum Beispiel die private Portweiterleitung eines Codespaces). Es gibt keinen ausgehenden Verkehr außer dem zum Modellserver auf 127.0.0.1, die Websuche ist aus. Anfragen und Antworten werden nie
-protokolliert: das Protokoll nennt Verb, Pfad (ohne Abfrage), Status und Dauer. Nachweisstand: Implementiert, getestet gegen einen Ersatz-Modellserver (tests/test_vyvy_dienst.py); nicht am echten Modell gemessen.
+protokolliert (Ausnahme: eine im Praxistest beurteilte Antwort): das Protokoll nennt Verb, Pfad (ohne Abfrage), Status und Dauer. Nachweisstand: Implementiert, getestet gegen einen Ersatz-Modellserver (tests/test_vyvy_dienst.py); nicht am echten Modell gemessen.
 """
 
 from __future__ import annotations
@@ -63,6 +64,7 @@ from .auth import Identity, Ledger, Policy
 from .cloud_sessions import SessionRegistry
 from .data import NichtVerbundeneDaten
 from .llm import Abgebrochen, Completion, EingabeZuLang, LlamaServer
+from .praxistest import Protokoll
 from .router import Answer, Assistant
 from .slot_broker import Overloaded, SlotBroker, SlotChat, flags_missing, owner_key
 
@@ -251,7 +253,8 @@ class _Auftrag:
 
     def __init__(self, kennung: str, jetzt: float) -> None:
         self.kennung, self.status, self.text, self.t0, self.zuletzt, self.fertig_um = kennung, "wartet", "Ich warte auf einen freien Platz", jetzt, jetzt, None
-        self.abbruch = threading.Event()
+        self.abbruch, self.verlassen = threading.Event(), False
+        self.gewartet, self.wartet_seit = 0.0, None  # auf einen freien Modellplatz
         self.code, self.doc, self.faden = 0, None, None
 
 
@@ -276,10 +279,11 @@ def _status_aus(m: dict) -> tuple[str, str] | None:
 class Dienst:
     def __init__(self, server: LlamaServer, daten: Path, *, mandant: str = "live", max_sitzungen: int = 50, warten_s: float = 8.0, frist_s: float = 120.0, rate_je_minute: float = 20.0,
                  stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False, verwaist_s: float = 45.0,
-                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0, dateihilfe: str = "lesen") -> None:
+                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0, dateihilfe: str = "lesen", praxistest: Path | None = None) -> None:
         if dateihilfe not in GD.STUFEN:
             raise ValueError(f"Dateihilfe: {', '.join(GD.STUFEN)}")
         self.dateihilfe = dateihilfe
+        self.praxistest = Protokoll(praxistest) if praxistest else None  # nur im Test mit erfundenen Unterlagen; sonst wird nichts festgehalten
         self.lesemenge = max(4500, min(LESEN_HOECHSTENS, 3 * ((server.slot_kontext() if server is not None else 0) - 2400)))  # Zeichen aus Dateien je Frage: rund drei je Token, 2.400 Token für Anweisungen, Gespräch und Antwort
         self.server, self.daten, self.mandant, self.frist_s, self.token = server, Path(daten), mandant, frist_s, token
         self.nativ = nativ  # Weg N: das Modell ruft die Werkzeuge selbst auf (Messung Version 8); ohne gilt der JSON-Schritt (Weg S)
@@ -665,6 +669,10 @@ class Dienst:
         def melde(m: dict) -> None:
             neu = _status_aus(m)
             with self._lock_a:
+                if m.get("art") == "warten":
+                    a.wartet_seit = a.wartet_seit or self._uhr()
+                elif a.wartet_seit is not None:
+                    a.gewartet, a.wartet_seit = a.gewartet + self._uhr() - a.wartet_seit, None
                 if neu is not None and a.status in AKTIV and not a.abbruch.is_set():
                     a.status, a.text = neu
 
@@ -683,6 +691,9 @@ class Dienst:
             else:
                 a.status, a.text, a.code, a.doc = "fehler", "Der Auftrag ist fehlgeschlagen.", code, doc
             a.fertig_um = self._uhr()
+        if self.praxistest is not None:
+            gewartet = a.gewartet + (a.fertig_um - a.wartet_seit if a.wartet_seit is not None else 0.0)
+            self.praxistest.auftrag(a.kennung, "verlassen" if a.verlassen else a.status, a.fertig_um - a.t0, gewartet, len(BW.liste(self.daten / "dateien" / sitzung)), a.doc, a.code)
 
     def auftrag_abfragen(self, sitzung: str, kennung: str) -> tuple[int, dict]:
         with self._lock_a:
@@ -723,6 +734,7 @@ class Dienst:
         with self._lock_a:
             for sitzung, a in list(self._auftraege.items()):
                 if a.status in AKTIV and jetzt - a.zuletzt > self.verwaist_s:
+                    a.verlassen = True
                     a.abbruch.set()
                     a.status, a.text, a.fertig_um = "abgebrochen", "Abgebrochen.", jetzt
                 elif a.status not in AKTIV and a.fertig_um is not None and jetzt - a.fertig_um > ERGEBNIS_S:
@@ -849,7 +861,7 @@ class Dienst:
 
 
 def handler(dienst: Dienst):
-    seite = SEITE.read_text(encoding="utf-8").replace("{{QUELLE}}", html.escape(quelle_url())).encode()  # fehlt die Seite oder die Lizenz, startet der Dienst nicht
+    seite = SEITE.read_text(encoding="utf-8").replace("{{QUELLE}}", html.escape(quelle_url())).replace("{{PRAXISTEST}}", "ja" if dienst.praxistest else "nein").encode()  # fehlt die Seite oder die Lizenz, startet der Dienst nicht
     lizenz = LIZENZ.read_bytes()
 
     namen = eigene_namen()
@@ -985,6 +997,9 @@ def handler(dienst: Dienst):
             if pfad == "/v1/buero":
                 code, antwort = dienst.buero(self.headers.get(SITZUNG_KOPF, ""), doc)
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
+            if pfad == "/v1/urteil" and dienst.praxistest is not None:
+                code, antwort = dienst.praxistest.urteil(doc)
+                return self._senden(code, antwort, t0)
             if pfad == "/v1/sitzung":
                 return self._senden(200, {"sitzung": dienst.neue_sitzung()}, t0)
             if pfad in ("/v1/antwort", "/v1/auftrag"):
@@ -1044,6 +1059,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--slot-ordner", type=Path, default=os.environ.get("VYVY_SLOT_ORDNER") or None, help="der Ordner von --slot-save-path des Modellservers: damit wird der immer gleiche Vorspann einmal gerechnet und jeder Sitzung mitgegeben (vyvy_core/vorspann.py)")
     ap.add_argument("--vorspann-ordner", type=Path, default=None, help="ein Ordner auf der Platte für Kopien des Vorspanns, damit ein Neustart nicht neu rechnet; nie der Slot-Ordner. Braucht --vorspann-stand")
     ap.add_argument("--vorspann-stand", type=json.loads, default=None, help='wozu die Kopien gehören, als JSON: {"modell": SHA-256, "server": Stand, "kontext": je Slot, "kv": Typ}')
+    ap.add_argument("--praxistest", type=Path, default=os.environ.get("VYVY_PRAXISTEST") or None, help="Ordner für den Praxistest mit erfundenen Unterlagen: hält Zeiten, Abbrüche und Urteile fest (vyvy_core/praxistest.py); ohne Angabe wird nichts festgehalten")
     a = ap.parse_args(argv)
     token = os.environ.get("VYVY_DIENST_TOKEN", "")
     if a.host not in LOOPBACK and not token and not a.ohne_token:
@@ -1054,7 +1070,7 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     server = LlamaServer.for_pack(model_pack.load()[a.pack], a.server_url, timeout=300)
     dienst = Dienst(server, a.daten, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist, slot_ordner=a.slot_ordner,
-                    vorspann_ordner=a.vorspann_ordner, vorspann_stand=a.vorspann_stand, warten_auftrag_s=a.warten_auftrag, dateihilfe=a.dateihilfe)
+                    vorspann_ordner=a.vorspann_ordner, vorspann_stand=a.vorspann_stand, warten_auftrag_s=a.warten_auftrag, dateihilfe=a.dateihilfe, praxistest=a.praxistest)
     httpd = baue(dienst, a.host, a.port)
 
     def ende(*_):

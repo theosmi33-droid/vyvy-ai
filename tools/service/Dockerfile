@@ -39,6 +39,8 @@ COPY --from=bau /src/build/bin/ /opt/llama/
 # Lizenztexte reisen mit: MIT von llama.cpp neben dem Programm, die eigene Lizenz und NOTICE unter /app
 COPY --from=bau /src/LICENSE /opt/llama/LICENSE
 RUN useradd --uid 10001 --no-create-home --shell /usr/sbin/nologin vyvy && mkdir -p /run/vyvy /modelle /cache && chown vyvy /run/vyvy /modelle /cache
+# /praxistest: nur mit compose.praxistest.yaml ein beschreibbares Volume
+RUN mkdir /praxistest && chown vyvy /praxistest
 WORKDIR /app
 COPY LICENSE NOTICE /app/
 COPY core /app/core

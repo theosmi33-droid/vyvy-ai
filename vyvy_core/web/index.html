@@ -28,6 +28,11 @@
   :focus-visible { outline: 3px solid var(--marke); outline-offset: 2px; }
   .zeile { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; align-items: center; }
   details { margin-top: 1rem; }
+  #praxistest { border-left: 4px solid var(--marke); padding-left: .75rem; color: var(--text); }
+  #praxistest[hidden] { display: none; }
+  .urteil-zeile input { flex: 1 1 14rem; font: inherit; padding: .4rem .6rem; border: 1px solid var(--linie); border-radius: 4px; }
+  .urteil-zeile button { padding: .25rem .75rem; font-size: .9rem; }
+  .urteil-zeile span { color: var(--leise); font-size: .9rem; }
   p.zulang { margin: .25rem 0 0; border-left: 4px solid var(--fehler); padding-left: .75rem; }
   #status { color: var(--leise); font-size: .9rem; margin-left: auto; }
   #dauer { color: var(--leise); font-size: .9rem; min-width: 3.5rem; text-align: right; }
@@ -85,10 +90,11 @@
   footer a { color: var(--marke); }
 </style>
 </head>
-<body>
+<body data-praxistest="{{PRAXISTEST}}">
 <main>
   <h1>Büroassistent</h1>
   <p class="hinweis"><strong>Vyvy AI – lokaler KI-Assistent.</strong> Entwicklungsstand zum Ausprobieren: Bitte jede Antwort prüfen. Es sind keine Ihrer Daten verbunden; Rechnen, Fristen, Texte und Dateien funktionieren ohne Anbindung.</p>
+  <p class="hinweis" id="praxistest" hidden><strong>Praxistest:</strong> Bitte nur erfundene Unterlagen verwenden, keine echten Namen, Adressen oder Beträge von Kunden. Vyvy hält Dauer und Abbrüche fest. Wenn Sie eine Antwort beurteilen, werden auch Aufgabe und Antwort auf diesem Rechner gespeichert.</p>
   <ol id="verlauf" aria-live="polite"></ol>
   <form id="formular">
     <label for="frage">Ihre Frage oder Aufgabe</label>
@@ -252,6 +258,28 @@ const ohneZeichen = (text) => text.replace(/^([ \t]*)[*-][ \t]+/gm, "$1• ").re
 function hervorheben(li, text) {  // **so** wird fett; alles bleibt Text, nichts wird als HTML gelesen
   const offen = (teil) => teil.split(/(\[(?:nicht geprüft|steht nicht im Auftrag)(?:: [^\]\n]+)?\])/).map((t, i) => { if (i % 2 === 0) return t; const m = document.createElement("mark"); m.textContent = t; return m; });  // was die Person noch prüfen muss
   li.firstChild.replaceWith(...ohneZeichen(text).split(/\*\*([^*\n]+)\*\*/).flatMap((teil, i) => { if (i % 2 === 0) return offen(teil); const b = document.createElement("strong"); b.append(...offen(teil)); return [b]; }));
+}
+const PRAXISTEST = document.body.dataset.praxistest === "ja";
+document.getElementById("praxistest").hidden = !PRAXISTEST;
+function urteilen(li, auftrag, frage, auswahl, antwort) {
+  const zeile = document.createElement("div"), meldung = document.createElement("span");
+  zeile.className = "zeile urteil-zeile"; meldung.setAttribute("role", "status");
+  const sende = async (urteil, grund) => {
+    const r = await fetch("/v1/urteil", { method: "POST", headers: kopf(), body: JSON.stringify({ auftrag, urteil, frage, auswahl, antwort, grund }) }).catch(() => null);
+    const d = r ? await r.json().catch(() => ({})) : {};
+    meldung.textContent = r && r.ok ? "Danke, ist gespeichert." : d.fehler || "Nicht gespeichert: keine Verbindung zu Vyvy.";
+    return Boolean(r && r.ok);
+  };
+  const knopf = (text, tun) => { const k = document.createElement("button"); k.type = "button"; k.className = "zweit"; k.textContent = text; k.addEventListener("click", tun); return k; };
+  const wahl = [knopf("So verschickt", () => sende("verschickt", "")), knopf("Nach Änderung verschickt", () => fragen("geaendert")), knopf("Hätte ich so nicht verschickt", () => fragen("nicht"))];
+  async function fragen(urteil) {  // das Urteil steht sofort fest, der Grund ist freiwillig
+    if (!await sende(urteil, "")) return;
+    zeile.querySelectorAll("input, .grund").forEach((e) => e.remove());
+    const feld = document.createElement("input"), los = knopf("Grund speichern", async () => { if (feld.value.trim() && await sende(urteil, feld.value.trim())) { feld.remove(); los.remove(); } });
+    feld.type = "text"; feld.maxLength = 1000; feld.placeholder = "Was stimmte nicht?"; feld.setAttribute("aria-label", "Was stimmte nicht?"); los.classList.add("grund");
+    meldung.before(feld, los); feld.focus();
+  }
+  zeile.append(...wahl, meldung); li.appendChild(zeile);
 }
 const pause = (ms) => new Promise((fertig) => setTimeout(fertig, ms));
 async function neueSitzung() {
@@ -487,6 +515,7 @@ async function verarbeiten(kennung) {
       for (const f of e.dateien || []) { const a = document.createElement("a"); a.className = "datei"; a.href = "#"; a.textContent = f.name; li.appendChild(document.createElement("br")); li.appendChild(a); datei(f.name, a); }
       hervorheben(li, e.text);
       kopierknopf(li, ohneZeichen(e.text).replace(/\*\*([^*\n]+)\*\*/g, "$1"));
+      if (PRAXISTEST) urteilen(li, kennung, gesendet.frage || "", gesendet.auswahl || "", e.text);
       for (const [id, text] of Object.entries(gesendet)) { const feld = document.getElementById(id); if (feld.value === text) feld.value = ""; }  // was inzwischen getippt wurde, bleibt
       gesendet = {};
       await dateiliste();

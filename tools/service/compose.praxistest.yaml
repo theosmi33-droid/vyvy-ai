@@ -1,0 +1,25 @@
+# Ergänzung für den Praxistest mit erfundenen Unterlagen: Vyvy hält Dauer, Abbrüche und Urteile im Volume „praxistest“ fest (vyvy_core/praxistest.py). Ablauf: docs/praxistest.md
+#   docker compose -f compose.yaml -f compose.praxistest.yaml up -d
+#   docker compose -f compose.yaml -f compose.praxistest.yaml run --rm auswerten
+services:
+  dienst:
+    environment:
+      VYVY_PRAXISTEST: /praxistest
+    volumes:
+      - "praxistest:/praxistest"
+
+  auswerten:
+    image: vyvy-dienst
+    profiles: [auswerten]
+    entrypoint: ["/opt/venv/bin/python", "-m", "vyvy_core.praxistest", "/praxistest"]
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    healthcheck: {disable: true}
+    volumes:
+      - "praxistest:/praxistest:ro"
+
+volumes:
+  praxistest:

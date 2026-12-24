@@ -384,6 +384,34 @@ jobs:
           # die Zustände enthalten Token-Nummern statt Buchstaben: der Modellserver verwandelt sie zurück, verglichen wird mit dem reinen Programmtext
           docker compose exec -T dienst /opt/venv/bin/python tools/service/vorspann_pruefen.py /cache --pack qwen3.5-4b | tee "$RUNNER_TEMP/vorspann.txt"
           tail -n 1 "$RUNNER_TEMP/vorspann.txt" | sed 's/^/Vorspann auf der Platte: /' >> "$GITHUB_STEP_SUMMARY"
+      - name: Praxistest, der Start für die Testleitung hält Zeiten, Abbruch und Urteil fest und wertet sie aus
+        run: |
+          set -euo pipefail
+          docker compose down
+          bash praxistest.sh | tail -n 2
+          curl -fsS http://127.0.0.1:8000/ | grep -q 'data-praxistest="ja"'
+          cat > "$RUNNER_TEMP/praxistest.py" <<'EOF'
+          import os, sys, time
+          sys.path.insert(0, os.environ["GITHUB_WORKSPACE"] + "/tools/live")
+          import smoke
+          u = "http://127.0.0.1:8000"
+          s = smoke.rufe(u, "/v1/sitzung", "POST", {})[1]["sitzung"]
+          code, d = smoke.rufe(u, "/v1/auftrag", "POST", {"frage": "Schreibe einen langen Brief an alle Mieter."}, sitzung=s)[:2]
+          time.sleep(3)
+          smoke.rufe(u, "/v1/auftrag/" + d["auftrag"], "DELETE", sitzung=s)
+          code, e = smoke.rufe(u, "/v1/urteil", "POST", {"auftrag": d["auftrag"], "urteil": "nicht", "frage": "Probefrage", "antwort": "Probeantwort", "grund": "Probegrund"}, sitzung=s)[:2]
+          assert code == 200, (code, e)
+          EOF
+          python "$RUNNER_TEMP/praxistest.py"
+          sleep 5
+          bash praxistest.sh auswerten
+          tee -a "$GITHUB_STEP_SUMMARY" < praxistest-auswertung.md
+          grep -q "von der Person abgebrochen: 1" praxistest-auswertung.md
+          grep -q "Hätte ich so nicht verschickt: 1" praxistest-auswertung.md
+          grep -q "Probegrund" praxistest-auswertung.md
+          bash praxistest.sh beenden
+          docker volume rm vyvy_praxistest
+          docker compose up -d
       - name: Ende ohne Reste
         run: |
           set -euo pipefail
