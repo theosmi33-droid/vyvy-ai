@@ -54,7 +54,7 @@ from . import bueroweg as BW
 from . import quellenpflicht as QP
 from . import kern as K
 from . import schnellweg as SW
-from . import antwortpruefung, bedeutung, belegabgleich, buerodatei, dateien, dialog, faktenkarte, model_pack, vorspann
+from . import antwortpruefung, bedeutung, belegabgleich, beleghinweis, buerodatei, dateien, dialog, faktenkarte, model_pack, vorspann
 from . import entwurf
 from . import gespraechsdateien as GD
 from . import nachrechnung as NR
@@ -303,6 +303,8 @@ class Dienst:
         self._lock_a = threading.Lock()
         self._karten: dict[tuple[str, str], dict] = {}  # (Sitzung, Dateiname) -> Faktenkarte; nur im Arbeitsspeicher, endet mit der Sitzung
         self._lock_k = threading.Lock()
+        self._beweise: dict[str, dict] = {}  # Sitzung -> {Belege: Ergebnis des Beweisprüfers}; nur im Arbeitsspeicher, endet mit der Sitzung
+        self._beweis_offen: dict[str, list[str]] = {}  # Sitzung -> Dateien, die noch zu prüfen sind, wenn niemand wartet
         self._nachtrag: dict[str, list[dict]] = {}  # was ohne Modell beantwortet wurde und noch in den Verlauf der Sitzung gehört (die Sitzung kann gerade mit einer Frage beschäftigt sein)
         self._leser = threading.Semaphore(2)  # höchstens zwei Dateien zugleich lesen: die Texterkennung teilt sich die CPU mit dem Modell
         self._neutral: dict[dt.date, tuple] = {}
@@ -366,6 +368,10 @@ class Dienst:
             try:
                 self.broker.vorspann.pflege()
                 offen = self._naechste_fassung()
+                if self._beweis_offen and self._modell_n == self._lesen_n == 0:
+                    chat.reset_cache()  # ein Beleg im Gespräch geht vor
+                    if self._pruefe_belege():
+                        continue
                 st = self.broker.status()
                 platz = st["owned"] < st["slots"] or self.broker.slot_of(chat.owner) is not None  # nie den Slot eines ruhenden Gesprächs nehmen
                 if offen and platz and self._modell_n == self._lesen_n == 0 and self._uhr() - self._modell_seit > 1.0:
@@ -381,6 +387,38 @@ class Dienst:
                 fehler += 1
             self.beendet.wait(5.0 if not offen else 1.0)
         chat.reset_cache()
+
+    def _pruefe_belege(self) -> bool:
+        """Ein Durchgang des Beweisprüfers für ein Gespräch, in einem freien Platz und nur in Ruhe; eine Frage bricht ihn ab, er beginnt danach neu. Falsch, wenn gerade kein Platz frei ist."""
+        st = self.broker.status()
+        if st["owned"] >= st["slots"]:
+            return False
+        with self._lock_k:
+            sitzung, namen = next(iter(self._beweis_offen.items()))
+        inhaber, self._vor_abbruch = owner_key(self.mandant, f"{sitzung}/belege"), threading.Event()
+        abbruch, ergebnis = self._vor_abbruch, None
+        if self._modell_n or self._lesen_n:
+            return False
+
+        def modell(nachrichten: list[dict], grammatik: str) -> str:
+            with self.broker.lease(inhaber) as platz:
+                return self.broker.server.complete(nachrichten, slot=platz.slot, cache=platz.cache, grammar=grammatik, max_tokens=700, timeout=600, abbruch=abbruch).text
+
+        try:
+            if bel := beleghinweis.belege(self.daten / "dateien" / sitzung, namen):
+                ergebnis = beleghinweis.rechne(modell, bel)
+        except Abgebrochen:
+            return True  # bleibt offen
+        except Exception:  # noqa: BLE001 - ein Hinweis ist eine Zugabe: misslingt er, gilt die Schnellspur allein
+            bel = []
+        finally:
+            self.broker.release(inhaber)  # der Platz enthält den Beleg: gleich löschen
+        with self._lock_k:
+            if self._beweis_offen.get(sitzung) == namen:
+                del self._beweis_offen[sitzung]
+                if ergebnis is not None:
+                    self._beweise.setdefault(sitzung, {})[frozenset(n for n, _ in bel)] = ergebnis
+        return True
 
     # ---- Sitzungen ----
     def neue_sitzung(self) -> str:
@@ -417,6 +455,9 @@ class Dienst:
             for k in [k for k in self._karten if k[0] == sitzung]:
                 del self._karten[k]
             self._nachtrag.pop(sitzung, None)
+            self._beweise.pop(sitzung, None)
+            if self._beweis_offen.pop(sitzung, None) is not None:
+                self._vor_abbruch.set()  # die Prüfung eines beendeten Gesprächs hört sofort auf
         if ordner.is_dir():
             for f in ordner.iterdir():
                 f.unlink(missing_ok=True)
@@ -473,6 +514,12 @@ class Dienst:
                 texte[datei], formen[datei] = voll, BW.nachrechenform(ordner, datei, voll)
                 befunde = NR.pruefe(datei, formen[datei], voll) + (NR.schnellspur(NR.vergleiche([(n, formen[n], t) for n, t in texte.items()]), list(texte)) if erwartet and set(texte) == {GD.anzeigenamen(vorhanden).get(n, n) for n in erwartet} else [])
                 nachgerechnet.extend(befunde)
+                with self._lock_k:
+                    beweis, ganz = next(((e, k == set(texte)) for k, e in self._beweise.get(sitzung, {}).items() if set(texte) <= k), (None, False))
+                if beweis is not None:  # nur, was im Hintergrund schon geprüft ist; gewartet wird nie
+                    nachgerechnet[:], offen = beleghinweis.verbinde(nachgerechnet, beweis, ganz)
+                    befunde = [b for b in nachgerechnet if b in befunde or b.auffaellig]
+                    wissen += f"\n{offen}" if offen and NR.fragt_nach_pruefung(frage) else ""
                 NR.merke(nachgerechnet, list(formen.values()))
                 wissen += "".join(f"\n{z}" for z in NR.zeilen(frage, befunde, wissen))
                 wissen += "".join(f"\n{z}" for z in bedeutung.zeugniszeilen(voll, frage))
@@ -746,6 +793,7 @@ class Dienst:
         with self._lock_k:
             if (sitzung, name) in self._karten:  # das Gespräch kann inzwischen beendet sein: dann entsteht keine Karte mehr
                 self._karten[(sitzung, name)] = doc
+                self._beweis_offen[sitzung] = BW.liste(pfad.parent)
 
     def karte(self, sitzung: str, name: str) -> dict | None:
         with self._lock_k:
@@ -796,7 +844,7 @@ class Dienst:
 
     def gesundheit(self) -> tuple[int, dict]:
         modell = bool(self.server.slot_ids())  # der Dienst öffnet selbst keine Verbindung: der Modellserver wird über den Client des Modells (llm.py, nur Loopback) gefragt
-        z = {"modell": modell, "sitzungen": self.registry.count(), **self.broker.status()}
+        z = {"modell": modell, "sitzungen": self.registry.count(), "belege_offen": len(self._beweis_offen) if self._vorrechner is not None and self._vorrechner.is_alive() else 0, **self.broker.status()}
         return (200 if modell else 503), z
 
 

@@ -25,6 +25,14 @@ def test_skonto_und_zahlbetrag_sind_nicht_vertauscht() -> None:
         assert not P.abzug_und_rest(gut, lauf), gut
 
 
+def test_der_wortlaut_von_k10_wird_dauerhaft_abgefangen() -> None:
+    """Der Satz stand so in vier gespeicherten Läufen und galt als richtig, weil die gesuchte Zahl darin vorkommt. Geprüft über den ganzen Weg der Antwortprüfung."""
+    frage = "Eine Rechnung über 2.380 Euro brutto erlaubt 2 % Skonto bei Zahlung innerhalb von 10 Tagen. Wie viel überweise ich?"
+    lauf = SimpleNamespace(anfrage=frage, kontext="", menschlich=frage, daten="", heute="2026-12-24", rechnungen={}, rechenlog=[["rechne", ["r1", "2380*0.98"], "r1 = 2380*0.98 = 2332,40"]], cache={}, prozente=[], genutzt=set(), zeiten={})
+    funde = P.beanstande("Die Skonto-Betrag beträgt 2.332,40 Euro. Der zu überweisende Betrag ist 47,60 Euro.", {}, lauf)
+    assert any("vertauscht" in f for f in funde), funde
+
+
 def test_der_absender_der_nachricht_unterschreibt_nicht_die_antwort() -> None:
     nachricht = "Sehr geehrte Damen und Herren,\n\nwir möchten die Preise anheben.\n\nMit freundlichen Grüßen\nVolker Tschirner"
     antwort = "Sehr geehrter Herr Tschirner,\n\nwir bestätigen den Eingang.\n\nMit freundlichen Grüßen\nVolker Tschirner"

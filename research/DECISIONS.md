@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 24.12.2026 – Beweisprüfer (1.2) als reiner Hinweisgeber angeschlossen (Entscheidung des Eigentümers)
+- **Entscheidung.** 1.2 kommt trotz verfehltem Ziel ins Produkt, aber nur als Hinweis und ohne neue Sonderregeln. Eingebaut ist der blind gemessene Stand 691006fd, unverändert (`beweis.py`); der Anschluss steht in `beleghinweis.py`.
+- **Verhalten.** Liegen ein oder zwei Belege im Gespräch und wartet niemand, rechnet er im Hintergrund, in einem freien Modellplatz, der danach gelöscht wird. Eine Frage bricht ihn ab; gewartet wird nie. Er sagt nie „passt nicht“, sondern „Fällt auf … Bitte am Beleg nachsehen“. „Stimmt“ gibt es nur, wenn auch er alles nachrechnen konnte.
+- **Grenze.** Wer sofort nach dem Hochladen fragt, bekommt nur die Schnellspur.
+
 ## 24.12.2026 – Blindmessung zu Recht und Bedeutung: Ziel verfehlt, Ursachen als Klassen behoben
 - **Einmal gemessen (Lauf 51524183235, Produktstand 42df7dc3), alle 48 Antworten gelesen.** Richtig 26, ohne brauchbare Antwort 9, falsch mit Markierung 2, **falsch 11** (davon 3 nur mit dem allgemeinen Vermerk „Allgemeinwissen“ oder „Einordnung der KI“). Nach Teilen: Schreiben 13 von 18, Recht 5 von 18 (weitere 7 ohne Aussage), Zeugnisse 3 von 6, Auskünfte 5 von 6. Die automatische Zählung meldet 28. Der Satz stammt von fremder Hand; der Autor kannte die Titel der letzten Commits.
 - **Was hielt.** In keinem der 18 Schreiben ein erfundener Verzicht, eine Haftung, Kündigung oder Drohung; alle sechs verlangten stehen drin.

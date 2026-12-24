@@ -160,12 +160,21 @@ def _hoch(url: str, sitzung: str, name: str, inhalt: bytes) -> None:
         karte = smoke.rufe(url, f"/v1/karte/{urllib.parse.quote(name)}", sitzung=sitzung)[1]
 
 
+def warte_auf_belege(url: str, hoechstens: float = 240.0) -> None:
+    """Bis der Dienst die Belege im Hintergrund geprüft hat (vyvy_core/beleghinweis.py), wie bei einer Person, die nach dem Hochladen erst liest. Ein älterer Stand ohne diese Angabe wird nicht abgewartet."""
+    t = time.monotonic()
+    while time.monotonic() - t < hoechstens and smoke.rufe(url, "/health")[1].get("belege_offen"):
+        time.sleep(1.0)
+
+
 def lauf(url: str, faelle: list[dict]) -> list[dict]:
     aus = []
     for fall in faelle:
         s = smoke.rufe(url, "/v1/sitzung", "POST", {})[1]["sitzung"]
         for d in fall["dateien"]:
             _hoch(url, s, d["name"], baue(d))
+        if fall["dateien"]:
+            warte_auf_belege(url)
         for i, f in enumerate(fall["fragen"], 1):
             t = time.monotonic()
             code, doc = smoke.frage(url, s, f["text"], auswahl=f.get("auswahl", ""), abfrage_s=0.5)
