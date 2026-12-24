@@ -3,6 +3,8 @@
 import json
 from decimal import Decimal
 
+from types import SimpleNamespace
+
 import pytest
 
 from vyvy_core import acceptance as acc
@@ -409,3 +411,17 @@ def test_ist_in_einer_auskunft_keine_zahl_belegt_steht_da_was_das_programm_gefun
     assert teils is not None and "Rechnungsnummer 4817, Gesamtbetrag [nicht geprüft: 1.190,00 Euro]" in teils[0]
     ohne_fund = _zeige_mit_fund("Rechnungsnummer 4807.", "4807", fund="Dazu habe ich keine geprüfte Antwort.")
     assert ohne_fund is not None and "[nicht geprüft: 4807]" in ohne_fund[0]
+
+
+@pytest.mark.parametrize("frage, text, markiert", [
+    ("Erinnere die Muster GmbH an die offene Rechnung.", "Sehr geehrte Damen und Herren,\n\nbitte überweisen Sie den Betrag bis zum nächsten Werktag.", "bis zum nächsten Werktag"),
+    ("Schreib Herrn Beck, dass das Angebot kommt.", "Sehr geehrter Herr Beck,\n\ndas Angebot erhalten Sie bis Ende der Woche.", "bis Ende der Woche"),
+    ("Schreib Herrn Beck, dass er sich bis Freitag melden soll.", "Sehr geehrter Herr Beck,\n\nbitte melden Sie sich bis zum kommenden Freitag.", ""),
+    ("Schreib Frau Abel, dass wir es morgen gutschreiben.", "Sehr geehrte Frau Abel,\n\nwir schreiben den Betrag bis morgen gut.", ""),
+    ("Schreib Herrn Beck, dass wir uns melden.", "Sehr geehrter Herr Beck,\n\nwir melden uns so bald wie möglich.", ""),
+])
+def test_eine_erfundene_frist_in_worten_wird_markiert(frage, text, markiert):
+    """Lauf 51491830897, k13: Die Mahnung verlangte Zahlung „bis zum nächsten Werktag“, verlangt hatte das niemand."""
+    lauf = SimpleNamespace(anfrage=frage, kontext="", menschlich=frage, daten="", heute="2026-12-24", rechnungen={}, rechenlog=[], cache={}, prozente=[], genutzt=set(), zeiten={})
+    stellen, _ = entwurf._pruefe(text, lauf)
+    assert [text[a:b] for a, b, _ in stellen] == ([markiert] if markiert else [])

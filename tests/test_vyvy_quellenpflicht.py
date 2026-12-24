@@ -275,4 +275,5 @@ def test_eine_regelfrage_ohne_thema_und_quelle_wird_nicht_aus_dem_gedaechtnis_be
     p = Q.pruefe("Welche Kündigungsfrist gilt für Handelsvertreter in Österreich?", "AT")
     assert p.fehlt and "keine geprüfte" in Q.ablehnung(p)
     assert not Q.pruefe("Bis zu welchem Tag müssen wir spätestens kündigen, damit er Ende 2027 ausläuft?", "DE").fehlt
+    assert not Q.pruefe("Welche Kündigungsfrist gilt bei Huber & Co?", "DE").fehlt  # der eigene Vertrag mit dieser Firma
     assert not Q.pruefe("Welche Kündigungsfrist steht in unserem Vertrag mit der Reinigung?", "DE").fehlt

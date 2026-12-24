@@ -121,9 +121,14 @@ _EIGENES_DOKUMENT = re.compile(r"(?i)\b(?:laut|im|(?:in|aus|nach)\s+(?:dem|der|u
 _REGEL_GEFRAGT = re.compile(rf"(?i)\b(?:wie\s+(?:lang\w*|hoch|viel\w*)|welche\w*|mit\s+welcher|was\s+(?:gilt|ist))\b[^?.!]{{0,60}}(?<!\w){_REGELWORT.removesuffix("|kündig|kuendig)")})")
 
 
+_ALLGEMEIN = re.compile(r"(?i)\b(?:in|nach)\s+(?:deutschland|österreich|der\s+schweiz)\b|\b(?:deutsch|österreichisch|schweizer)\w*\s+recht|\bgesetz|\b\w*(?:arbeitnehmer|arbeitgeber|angestellte|mitarbeiter|beschäftigte|arbeiter|vertreter|aushilfe|minijobber|praktikant|werkstudent|"
+                        r"freelancer|selbst[sä]ndige|unternehmer|verbraucher|mieter|pächter|gesellschafter)\w*\b|\bprobezeit\b")
+
+
 def _regelfrage(anfrage: str) -> bool:
-    """Fragt die Person nach dem Inhalt einer Rechtsregel, ohne eigenes Dokument, eigene Zahlen oder einen Schreibauftrag?"""
-    return bool(_REGEL_GEFRAGT.search(anfrage)) and not any(rx.search(anfrage) for rx in (_BEARBEITET, _EIGENE_ZAHLEN, _BITTE_ODER_PERSON, _EIGENES_DOKUMENT)) and not any(rx.search(anfrage) for rx in _daten()["_eigene"])
+    """Fragt die Person nach dem Inhalt einer Rechtsregel, ohne eigenes Dokument, eigene Zahlen oder einen Schreibauftrag? „Welche Kündigungsfrist gilt bei Huber & Co?“ meint den eigenen Vertrag; eine Regel ist es erst mit einem
+    Land, einem Personenkreis oder dem Gesetz."""
+    return bool(_REGEL_GEFRAGT.search(anfrage)) and bool(_ALLGEMEIN.search(anfrage) or A.ungedeckte_gruppe(anfrage, "")) and not any(rx.search(anfrage) for rx in (_BEARBEITET, _EIGENE_ZAHLEN, _BITTE_ODER_PERSON, _EIGENES_DOKUMENT)) and not any(rx.search(anfrage) for rx in _daten()["_eigene"])
 
 
 def rechtsfrage(anfrage: str, quellen: list[dict], mit_unterlagen: bool = False) -> bool:

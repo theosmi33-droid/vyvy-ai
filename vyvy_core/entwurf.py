@@ -261,6 +261,9 @@ class _Quellen:
     def hat_wort(self, wort: str) -> bool:
         return re.search(rf"(?<!\w){re.escape(_glatt(wort))}(?!\w)", self.text) is not None
 
+    def nennt(self, anfang: str) -> bool:
+        return re.search(rf"(?<!\w){re.escape(_glatt(anfang))}", self.text) is not None
+
     def hat_zahl(self, stueck: str, geld: bool = False) -> bool:
         z = re.sub(r"[,.][-–]$", "", stueck.lstrip("+-−–"))
         wert = Decimal(z) if re.fullmatch(r"\d+\.\d{1,2}", z) else Z.parse(z)  # „1384.20“ ohne Währung läse der Zahlenleser als 1384
@@ -326,7 +329,19 @@ def _pruefe(text: str, lauf, trotzdem: bool = False) -> tuple[list[tuple[int, in
         if (v := re.search(rf"(?<!\d)(?<!\d\s){_WAEHRUNG}\s?$", text[:von], re.I)) and not any(a < von and v.start() < b for a, b, _ in aus):
             von = v.start()
         aus.append((von, bis, geld))
+    if _ANREDE.search(text) or _GRUSS.search(text):  # nur in Schreiben: Was jemand anderem zugesagt oder abverlangt wird, muss verlangt sein
+        aus += [f for f in _fristen_in_worten(text, q) if not any(a < f[1] and f[0] < b for a, b, _ in aus)]
     return sorted(aus), ""
+
+
+_TAGWORT = r"(?:werktage?s?|arbeitstage?s?|tage?s?|montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag|wochenendes?|woche|monats?|monatsendes?|jahres|jahresendes?|quartals)"
+_FRIST_IN_WORTEN = re.compile(rf"(?i)\b(?:bis\s+(?:spätestens\s+)?(?:zum\s+|zur\s+)?(?:(?:nächste|kommende|übernächste|folgende|diese)[nrsm]?\s+(?P<a>{_TAGWORT})|(?P<b>morgen|übermorgen)(?!\s+(?:früh|abend))|(?:ende|anfang|mitte)\s+(?:(?:der|des|dieser|dieses|nächster|nächsten|kommender|kommenden)\s+)?(?P<c>{_TAGWORT}))"
+                              rf"|innerhalb\s+(?:von\s+)?(?:einer|eines)\s+(?P<d>woche|monats|tages|werktags))\b")
+
+
+def _fristen_in_worten(text: str, q: _Quellen) -> list[tuple[int, int, bool]]:
+    """„bis zum nächsten Werktag“ (Lauf 51491830897, k13), wo niemand eine Frist genannt hat. Steht das Tagwort in der Quelle, gilt die Frist als verlangt."""
+    return [(m.start(), m.end(), False) for m in _FRIST_IN_WORTEN.finditer(text) if not any(q.nennt(g[:5]) for g in m.groupdict().values() if g)]
 
 
 def merke(text: str, lauf) -> None:

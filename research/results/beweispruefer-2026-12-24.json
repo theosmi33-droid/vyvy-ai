@@ -53,5 +53,19 @@
    19
   ],
   "hinweis": "Die ersten beiden ohne Vorspann, weil /dev/shm dort nur 64 MB hat"
+ },
+ "zweiter_blick": {
+  "stand": "3231e7b5",
+  "lauf": "51492220445",
+  "was": "Statt der Filter beurteilt das Modell in einem zweiten Aufruf jede gebrochene Rechnung (Fehler im Beleg, falsche Formel oder im Beleg erklärt)",
+  "nur_bekannte_belege": true,
+  "echte_abweichungen_erkannt": "92/179",
+  "unechte_fuer_fehler_gehalten": "47/209",
+  "satz_5": {
+   "filter": "23/40 gemeldet, 6 überflüssige Hinweise bei 60",
+   "zweiter_blick": "19/40, 7",
+   "eines_von_beiden": "27/40, 10"
+  },
+  "ergebnis": "verworfen, keine Blindprobe verbraucht"
  }
 }
