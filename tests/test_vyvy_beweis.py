@@ -146,3 +146,18 @@ def test_eine_summe_faellt_nur_mit_einem_typischen_fehler_auf(regel: str, ist: s
     """Fehlt ein Posten oder sind Ziffern vertauscht, steht es da; passt gar nichts zusammen, hat das Modell den Bereich falsch verstanden."""
     e = _rechnung([REGELN[0], regel], netto=ist)
     assert any(x.auffaellig or not x.stimmt for x in e.befunde) is meldet, (e.grund, [x.text for x in e.befunde])
+
+
+def test_der_zweite_blick_entscheidet_ob_ein_bruch_zaehlt() -> None:
+    b = B.nummeriere([("r.pdf", RECHNUNG.format(**{**RICHTIG, "klingel": "12,00"}))])
+    offen = B.kandidaten(b, REGELN)
+    assert offen and "21,00" in B._behauptung(b, offen[0]) and "12,00" in B._behauptung(b, offen[0])
+    frage = B.blick_nachrichten(b, "{}", offen[0])
+    assert [m["role"] for m in frage[-3:]] == ["user", "assistant", "user"] and frage[:-2] == B.nachrichten(b)  # derselbe Anfang: Der Beleg wird nicht neu gelesen
+    ja = B.pruefe_mit_blick(b, REGELN, {g.ziel: "fehler" for g in offen})
+    assert any("21,00" in x.text and "12,00" in x.text and (x.auffaellig or not x.stimmt) for x in ja.befunde)
+    for urteil in ("formel", "erklaert"):
+        nein = B.pruefe_mit_blick(b, REGELN, {g.ziel: urteil for g in offen})
+        assert nein.status == "UNSICHER" and not any(x.auffaellig or not x.stimmt for x in nein.befunde)
+    gut = B.nummeriere([("r.pdf", RECHNUNG.format(**RICHTIG))])
+    assert not B.kandidaten(gut, REGELN) and B.pruefe_mit_blick(gut, REGELN, {}).status == "SICHER"

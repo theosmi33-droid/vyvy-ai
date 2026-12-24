@@ -29,6 +29,20 @@ def frage(llm, belege: list[list[str]]) -> dict:
     return {"roh": out.text, "sekunden": round(time.time() - t0, 1), "token_ein": out.prompt_tokens, "token_aus": out.completion_tokens, "ende": out.finish_reason}
 
 
+def blicke(llm, belege: list[list[str]], roh: str) -> list[dict]:
+    """Der zweite Aufruf je gebrochener Rechnung, mit Zeit und Begründung."""
+    blatt, aus = B.nummeriere([(b[0], b[1]) for b in belege]), []
+    for g in B.kandidaten(blatt, regeln(roh)):
+        t0 = time.time()
+        out = llm.complete(B.blick_nachrichten(blatt, roh, g), grammar=B.BLICK_GRAMMATIK, max_tokens=120, timeout=900)
+        aus.append({"spalte": g.regel.spalte, "zeile": g.zeile, "behauptung": B._behauptung(blatt, g), "roh": out.text, "sekunden": round(time.time() - t0, 1), "token_ein": out.prompt_tokens, "token_aus": out.completion_tokens})
+    return aus
+
+
+def urteile(r: dict) -> dict:
+    return {(x["spalte"], x["zeile"]): m[1] for x in r.get("blicke") or [] if (m := re.search(r'"urteil":"(\w+)"', x.get("roh") or ""))}
+
+
 def lauf(a) -> int:
     llm = LlamaServer(a.url)
     i, n = (int(x) for x in a.teil.split("/"))
@@ -37,6 +51,8 @@ def lauf(a) -> int:
     for f in faelle:
         try:
             r = frage(llm, f["belege"])
+            if a.blick:
+                r["blicke"] = blicke(llm, f["belege"], r["roh"])
         except Exception as e:  # noqa: BLE001  ein Vorgang, der scheitert, kostet nicht den Lauf
             r = {"roh": "", "fehler_lauf": f"{type(e).__name__}: {e}"[:200]}
         aus.append({"satz": Path(a.satz).stem, "name": f["name"], **r})
@@ -60,7 +76,8 @@ def werte(satz: list[dict], roh: dict[str, dict]) -> list[tuple[str, dict, B.Erg
         if f["name"] not in roh:
             continue
         r = regeln(roh[f["name"]].get("roh", ""))
-        e = B.pruefe(B.nummeriere([(b[0], b[1]) for b in f["belege"]]), r)
+        blatt = B.nummeriere([(b[0], b[1]) for b in f["belege"]])
+        e = B.pruefe_mit_blick(blatt, r, urteile(roh[f["name"]])) if "blicke" in roh[f["name"]] else B.pruefe(blatt, r)
         abw, auf = [x for x in e.befunde if not x.stimmt], [x for x in e.befunde if x.auffaellig]
         gut = [x for x in e.befunde if x.stimmt and not x.auffaellig]
         if f.get("fehler"):
@@ -83,6 +100,9 @@ def bericht(a) -> int:
         print(f"{v:>4} {k}")
     zeit = sorted(r["sekunden"] for r in roh.values() if "sekunden" in r)
     if zeit:
+        zweite = sorted(sum(x["sekunden"] for x in r["blicke"]) for r in roh.values() if r.get("blicke"))
+        if zweite:
+            print(f"zweiter Blick: {len(zweite)} Vorgänge, zusammen je Vorgang Median {zweite[len(zweite) // 2]:.0f} s, längste {zweite[-1]:.0f} s; Urteile {dict(Counter(u for r in roh.values() for u in urteile(r).values()))}")
         print(f"Zeit: Median {zeit[len(zeit) // 2]:.0f} s, längste {zeit[-1]:.0f} s; Token aus: Median {sorted(r.get('token_aus') or 0 for r in roh.values())[len(roh) // 2]}")
     for art, f, e, r in [x for x in erg if a.art and a.art in x[0]][: a.zeige]:
         print(f"\n--- {art} | {f['name']} | {f.get('fehler')} | muss {f.get('muss')}\n{B.nummeriere([(b[0], b[1]) for b in f['belege']]).text}\nREGELN {r}\n{e.status} {e.grund}\n" + "\n".join(x.text for x in e.befunde))
@@ -98,6 +118,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--out", required=True)
     p.add_argument("--nur", default="")
     p.add_argument("--url", default="http://127.0.0.1:8080")
+    p.add_argument("--blick", action="store_true", help="jede Rechnung, die nicht aufgeht, in einem zweiten Aufruf beurteilen lassen")
     p = u.add_parser("bericht")
     p.add_argument("--satz", required=True)
     p.add_argument("dateien", nargs="+")

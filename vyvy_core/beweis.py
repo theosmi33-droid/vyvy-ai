@@ -1034,3 +1034,66 @@ def _andere_prozente(b: Blatt) -> list[str]:
             zeilen.setdefault(wort, {}).setdefault(b.beleg[k], set()).add(m[1])
     return [f"„{next(b.name(k) for k in b.zellen if b.beleg[k] == y and next(iter(je[y])) + ' %' in b.name(k).replace('%', ' %').replace('  ', ' '))}“ in „{b.namen[y]}“, in „{b.namen[x]}“ dagegen {next(iter(je[x]))} %."
             for je in zeilen.values() if len(je) == 2 for x, y in [sorted(je)] if len(je[x]) == len(je[y]) == 1 and N._zahl(next(iter(je[x]))) != N._zahl(next(iter(je[y])))]
+
+
+# ---------------------------------------------------------------- der zweite Blick
+BLICK_GRAMMATIK = r'''root ::= "{\"grund\":\"" zeichen{5,150} "\",\"urteil\":\"" ( "fehler" | "formel" | "erklaert" ) "\"}"
+zeichen ::= [^"\\\n\r{}]
+'''
+MAX_BLICKE = 4
+
+
+def kandidaten(b: Blatt, regeln: list[str]) -> list[Glied]:
+    """Jede Rechnung, die nicht aufgeht, ohne Vorauswahl: Ob der Beleg falsch ist oder die Formel, beurteilt das Modell im zweiten Aufruf. Eine Regel, die in mehr als der Hälfte ihrer Zeilen bricht, ist keine."""
+    gelesene = [r for r in lies_regeln(regeln) if _zwischen_belegen(b, r) or not re.fullmatch(rf"{r.spalte}\d+", r.formel) or b.kopf.get(int(r.formel[1:])) != b.kopf.get(r.von)]
+    alle = list(dict.fromkeys(y for r in gelesene for y in (_gegenstueck(b, r) if _zwischen_belegen(b, r) else [_berichtige(b, r)])))
+    aus: list[Glied] = []
+    for r in [*(r for r in alle if not _zwischen_belegen(b, r)), *_spalten_der_paare(b, [r for r in alle if _zwischen_belegen(b, r)])]:
+        glieder = _glieder(b, [r])
+        offen = [g for g in glieder if not g.geht]
+        if offen and len(offen) <= max(1, len(glieder) // 2) and not any(g.ziel in g.benutzt for g in offen):
+            aus += offen[:2]
+    return list({g.ziel: g for g in reversed(aus)}.values())[::-1][:MAX_BLICKE]
+
+
+def _behauptung(b: Blatt, g: Glied) -> str:
+    s = _stil(b, g.zeile)
+    zeige = lambda x: s.geld(x) if x != x.to_integral_value() or N._stellen(b.gedruckt(*g.ziel)) == 2 else s.zahl(x)  # noqa: E731
+    quelle = _quelle(b, g)
+    if quelle and re.fullmatch(r"[A-Z]\d+", g.regel.formel):
+        return f"In „{b.namen[b.beleg[quelle[1]]]}“ steht in Zeile {quelle[1]} ({b.name(quelle[1])}) {b.gedruckt(*quelle)}, in „{b.namen[b.beleg[g.zeile]]}“ in Zeile {g.zeile} ({b.name(g.zeile)}) {b.gedruckt(*g.ziel)}."
+    return f"Zeile {g.zeile} ({b.name(g.zeile)}): {g.regel.formel} = {_in_worten(b, g, s)} = {zeige(abs(g.soll))}, gedruckt ist {b.gedruckt(*g.ziel)}."
+
+
+def blick_nachrichten(b: Blatt, roh: str, g: Glied) -> list[dict]:
+    """Die Frage hängt am ersten Gespräch: Der Beleg ist schon gelesen, gerechnet werden nur die neuen Zeilen."""
+    frage = (f"Das Programm hat eine dieser Rechnungen ausgeführt, und sie geht nicht auf.\n{_behauptung(b, g)}\n"
+             "Beurteile am Beleg:\n"
+             "- fehler: Die Formel passt zu dieser Zeile, der gedruckte Wert ist falsch oder die Belege widersprechen sich.\n"
+             "- formel: Die Formel passt nicht zu dieser Zeile, etwa weil sie eine andere Zeile, Spalte oder Bezugsgröße meint, Posten fehlen oder die Artikel nicht dieselben sind.\n"
+             "- erklaert: Der Beleg erklärt den Unterschied selbst, etwa durch Mindestmenge, Pauschale, Vermerk, Rückstand, Aufmaß oder einen gerundeten Einzelpreis.\n"
+             'Antworte mit {"grund":"ein kurzer Satz mit den Zeilen","urteil":"fehler, formel oder erklaert"}')
+    return [*nachrichten(b), {"role": "assistant", "content": roh}, {"role": "user", "content": frage}]
+
+
+def pruefe_mit_blick(b: Blatt, regeln: list[str], urteile: dict[Zelle, str]) -> Ergebnis:
+    """Wie `pruefe`, aber ob ein Bruch zählt, sagt das Urteil des zweiten Aufrufs. Ein Unterschied bleibt ein Hinweis; „stimmt“ gibt es nur, wenn gar nichts offen ist."""
+    offen = kandidaten(b, regeln)
+    echte = [g for g in offen if urteile.get(g.ziel) == "fehler"]
+    if not echte:
+        e = pruefe(b, regeln)
+        if offen or any(not x.stimmt or x.auffaellig for x in e.befunde):
+            hinweise = tuple(x for x in e.befunde if x.auffaellig and "steht nur in" in x.text or x.auffaellig and "verschiedene Kennungen" in x.text)
+            return Ergebnis("UNSICHER", hinweise, e.glieder, e.grund or "eine Rechnung geht nicht auf, der Beleg ist aber eher richtig")
+        return e
+    innen = [g for g in echte if not _zwischen_belegen(b, g.regel)]
+    zwischen = [g for g in echte if g not in innen]
+    befunde: list[N.Befund] = []
+    if innen:
+        haupt = _ein_fehler(b, [g.regel for g in innen], innen) or innen[0]
+        befunde += [_befund(b, [g.regel for g in innen], g) for g in ([haupt] if haupt in innen and len(innen) > 1 and _ein_fehler(b, [g.regel for g in innen], innen) else innen[:2])]
+    if zwischen:
+        teile = " ".join(_behauptung(b, g) for g in zwischen[:4])
+        punkte = tuple(N.Punkt(b.name(g.zeile), (abs(g.soll - g.ist), g.soll, g.ist), g.soll, g.ist) for g in zwischen[:4])
+        befunde.append(N.Befund(f"Fällt auf, Unterschiede zwischen den Belegen: {teile} Bitte am Beleg nachsehen.", True, "mengen", punkte, auffaellig=True))
+    return Ergebnis("SICHER", tuple(befunde), len(echte))

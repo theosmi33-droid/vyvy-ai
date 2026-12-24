@@ -334,7 +334,7 @@ jobs:
           grep -m1 'model name' /proc/cpuinfo | tee aus/rechner.txt
           for satz in $SAETZE; do
             [[ "$satz" =~ ^[a-z0-9-]+$ ]] || exit 2
-            python tools/live/beweis_lauf.py lauf --satz "tests/daten/$satz.json" --teil "$TEIL" --out "aus/$satz.json"
+            python tools/live/beweis_lauf.py lauf --satz "tests/daten/$satz.json" --teil "$TEIL" --out "aus/$satz.json" --blick
             python tools/live/beweis_lauf.py bericht --satz "tests/daten/$satz.json" "aus/$satz.json" | tee -a "$GITHUB_STEP_SUMMARY"
           done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
