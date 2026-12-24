@@ -176,9 +176,9 @@ def test_ohne_quelle_antwortet_der_dienst_mit_der_ablehnung_und_fragt_das_modell
 def test_mit_quelle_traegt_die_antwort_quelle_und_stand_im_text_und_als_feld(dienst):
     url, anfragen = dienst
     code, d = frage(url, "Wie lang ist die gesetzliche Kündigungsfrist für einen Angestellten in Deutschland nach der Probezeit?")
-    assert code == 200 and d["status"] == "answered" and modellaufrufe(anfragen) >= 1
+    assert code == 200 and d["status"] == "answered" and modellaufrufe(anfragen) == 0
     assert [q["id"] for q in d["rechtsquellen"]] == ["de-kuendigung-arbeit"] and d["rechtsquellen"][0]["stand"] == "24.12.2026"
-    assert d["text"].startswith("Geprüfter Wortlaut") and "§ 622 BGB" in d["text"].split("Einordnung der KI")[0] and "Stand 24.12.2026" in d["text"]  # seit 23.12.2026 vor der Antwort des Modells
+    assert d["text"].startswith("Geprüfter Wortlaut") and "§ 622 BGB" in d["text"] and "Stand 24.12.2026" in d["text"]  # seit 23.12.2026 vor der Antwort des Modells
 
 
 def test_eine_frage_zum_eigenen_vertrag_geht_an_das_modell_ohne_quellenzeile(dienst):
@@ -307,12 +307,6 @@ def test_ohne_quelle_wird_eine_rechtsfrage_abgelehnt(frage):
 ])
 def test_eigene_daten_schreiben_und_rechnungen_sind_keine_rechtsfragen(frage):
     assert not Q.pruefe(frage, suche.rechtsraum(frage)).fehlt
-
-
-def test_saetze_mit_unbelegten_zahlen_fallen_aus_der_einordnung():
-    q = [{"id": "de-verzugszinsen", "quelle": "§ 288 BGB", "stand": "18.12.2026"}]
-    t = "Sie können 9 Prozentpunkte über dem Basiszinssatz verlangen. Da der Basiszinssatz aktuell bei -0,50 % liegt, sind es 8,50 %."
-    assert Q.nur_belegt(t, q, "welchen zinssatz können wir verlangen?") == "Sie können 9 Prozentpunkte über dem Basiszinssatz verlangen."
 
 
 def test_ein_selbst_genannter_steuersatz_wird_nicht_von_der_quelle_ueberschrieben():

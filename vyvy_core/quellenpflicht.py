@@ -3,8 +3,8 @@
 Die Themen stehen als Daten in core/rechtsthemen.json, der Bestand in core/rechtsbestand.json (je Eintrag Land, Text, Quelle, Tag der Lesung). Dieses Modul entscheidet nur:
   - betrifft die Anfrage ein Rechtsthema (und ist sie keine Frage nach dem Inhalt eines eigenen Dokuments)?
   - hat der Bestand dafür eine Quelle im Rechtsraum der Anfrage (genannt, vom Gastgeber eingestellt oder, wenn keiner feststeht, jede treffende)?
-Ohne Quelle: Ablehnung mit dem Weg zur amtlichen Fassung. Mit Quelle: die Quellen gehen mit Stand an die Antwort (trace["rechtsquellen"]); der Kern bekommt sie weiter über angaben.rechtsquellen als
-Quelle, das Modell formuliert nur. Keine Satzmuster im Kern: die Wörter sind Daten."""
+Ohne Quelle: Ablehnung mit dem Weg zur amtlichen Fassung. Mit Quelle bekommt eine klare Rechtsfrage den geprüften Wortlaut und sonst nichts (Eigentümer, 24.12.2026): Das Modell wird nicht gefragt, denn seine
+Einordnung behauptete auf dem Blindsatz mehr als die Quelle. Berührt eine andere Aufgabe das Recht nur, gehen die Quellen mit Stand an die Antwort (trace["rechtsquellen"])."""
 
 from __future__ import annotations
 
@@ -38,6 +38,7 @@ class Pruefung:
     land: str = ""
     quellen: list[Quelle] = field(default_factory=list)
     gruppe: str = ""  # eine Personengruppe mit eigenen Vorschriften, für die der Bestand nichts hat
+    klar: bool = False  # die Person fragt nach der Regel selbst: Es antwortet der Wortlaut, nicht das Modell
 
     @property
     def fehlt(self) -> bool:
@@ -74,9 +75,14 @@ def thema(anfrage: str) -> str:
     return ""
 
 
-def pruefe(anfrage: str, land: str = "", verlauf: str = "") -> Pruefung:
+def pruefe(anfrage: str, land: str = "", verlauf: str = "", mit_unterlagen: bool = False) -> Pruefung:
     """Die Anfrage gegen Themen und Bestand. `land` ist der Rechtsraum der Anfrage (DE, AT, CH) oder leer. Der Verlauf zählt nur für den Rechtsraum und die Quellen (eine Nachfrage
     „Und in Österreich?“ gehört zum Thema davor), nie als Thema selbst."""
+    from . import suche
+
+    anfrage, _, beigabe = anfrage.partition("\n\n„")  # ein § im mitgegebenen Text macht die Frage danach nicht zur Rechtsfrage
+    if verlauf and len(anfrage.split()) <= 8 and suche.rechtsraum(anfrage) and not _BEARBEITET.search(anfrage) and rechtsfrage(verlauf, [{}]):  # „Und in Österreich?“ oder nur „Österreich“: dieselbe Frage für ein anderes Land
+        anfrage, verlauf = f"{verlauf.splitlines()[-1]}\n{anfrage}", ""
     tid = thema(anfrage) or (thema(verlauf) if verlauf and len(anfrage.split()) <= 8 else "")
     quellen = bestand(f"{verlauf}\n{anfrage}" if verlauf else anfrage, land)
     zusammen = f"{verlauf}\n{anfrage}" if verlauf else anfrage
@@ -85,11 +91,13 @@ def pruefe(anfrage: str, land: str = "", verlauf: str = "") -> Pruefung:
     if not quellen and (ohne := A.rechtseintraege(zusammen, land, alle_gruppen=True)) and rechtsfrage(anfrage, ohne):  # eine Regel gibt es im Bestand, aber nicht für die genannte Personengruppe
         gruppe = next((g for e in ohne if (g := A.ungedeckte_gruppe(zusammen, e["text"]))), "")
         return Pruefung(True, "personengruppe" if gruppe else "rechtsregel", land or (ohne[0]["land"] if len({e["land"] for e in ohne}) == 1 else ""), [], gruppe)
-    if not quellen and not tid and (_regelfrage(anfrage) or rechtlich(anfrage)):  # „Welche Kündigungsfrist gilt für Auszubildende?“: kein Thema der Liste, keine Quelle, und das Modell antwortete aus dem Gedächtnis
+    if not quellen and not tid and (_nach_dem_gesetz(anfrage) or not beigabe and (_regelfrage(anfrage) or rechtlich(anfrage))):  # „Welche Kündigungsfrist gilt für Auszubildende?“: kein Thema der Liste, keine Quelle, und das Modell antwortete aus dem Gedächtnis
         return Pruefung(True, "rechtsregel", land, [], A.ungedeckte_gruppe(anfrage, ""))
     laender = {q.land for q in quellen if q.land}
     land = land or (laender.pop() if len(laender) == 1 else "")
-    return Pruefung(bool(tid), tid, land, quellen)  # a source of the stock travels with the answer even where no topic demands one
+    fragt = bool(tid) and bool(_FRAGT.search(anfrage)) and not _BEARBEITET.search(anfrage) and not _TEXT_VERLANGT.search(anfrage)  # „wann verjährt die?“ mit eigenem Datum bleibt eine Rechtsfrage
+    klar = not mit_unterlagen and (not beigabe or _nach_dem_gesetz(anfrage)) and bool(quellen) and (fragt or rechtsfrage(anfrage, fuer_antwort(Pruefung(quellen=quellen))))
+    return Pruefung(bool(tid), tid, land, quellen, klar=klar)  # a source of the stock travels with the answer even where no topic demands one
 
 
 def ablehnung(p: Pruefung) -> str:
@@ -102,6 +110,22 @@ def ablehnung(p: Pruefung) -> str:
     return (f"Dazu habe ich{ort} keine geprüfte, datierte Quelle, und ohne eine antworte ich zu Recht, Steuern und Fristen nicht: Gesetze ändern sich, und eine Antwort aus dem Gedächtnis des Sprachmodells "
             f"wäre nicht verlässlich. Die aktuelle Fassung der Vorschrift steht bei {amtlich}; Ihre Rechts- oder Steuerberatung sagt, wie sie in Ihrem Fall gilt. Ich kann gern Fristen und Beträge aus Ihren "
             "Unterlagen heraussuchen oder einen Entwurf für die Rückfrage an Ihre Beratung schreiben.")
+
+
+def auskunft(p: Pruefung) -> str:
+    """Der geprüfte Wortlaut für das Land der Frage; steht das Land nicht fest, die Frage danach."""
+    if not p.land:
+        return "Das ist in Deutschland, Österreich und der Schweiz verschieden geregelt. Für welches Land gilt Ihre Frage? Nennen Sie es, dann zeige ich Ihnen den geprüften Wortlaut."
+    return f"{wortlaut(fuer_antwort(p))}\n\nWie die Vorschrift in Ihrem Fall gilt, beurteile ich nicht. Trifft sie Ihre Frage nicht, habe ich dazu keine geprüfte Quelle."
+
+
+def fremde_vorschrift(text: str, frage: str, quellen: list[dict]) -> bool:
+    """Beruft sich die Antwort auf eine Vorschrift, die weder in der Frage noch in den geprüften Quellen steht? Dann kommt sie aus dem Gedächtnis des Modells."""
+    if _BEARBEITET.search(frage):
+        return False  # der Text der Person darf jede Vorschrift nennen
+    texte = {e["id"]: f"{e['quelle']} {e['text']}" for e in json.loads(A.RECHTSBESTAND.read_text(encoding="utf-8"))["eintraege"]}
+    belegt = " ".join([frage, *(texte.get(q["id"], "") for q in quellen)])
+    return any(not re.search(rf"(?<![\w.]){re.escape(n)}(?!\w)", belegt) for n in _VORSCHRIFT.findall(text)) or (bool(_VORSCHRIFT.search(text)) and any(g not in belegt for g in _GESETZ.findall(text)))
 
 
 def fuer_antwort(p: Pruefung) -> list[dict]:
@@ -151,17 +175,17 @@ def rechtlich(anfrage: str) -> bool:
     return bool(suche.rechtsraum(worte) or _ALLGEMEIN.search(worte) or A.ungedeckte_gruppe(worte, ""))
 
 
-def nur_belegt(text: str, quellen: list[dict], frage: str) -> str:
-    """Die Einordnung des Modells ohne Sätze mit Zahlen, die weder in der Quelle noch in der Frage stehen („Da der Basiszinssatz aktuell bei -0,50 % liegt …“)."""
-    texte = " ".join(e["text"] for e in json.loads(A.RECHTSBESTAND.read_text(encoding="utf-8"))["eintraege"] if e["id"] in {q["id"] for q in quellen})
-    zahl = re.compile(r"\d+(?:[.,]\d+)?")
-    wort = {"ein": "1", "eine": "1", "einen": "1", "einer": "1", "zwei": "2", "drei": "3", "vier": "4", "fünf": "5", "sechs": "6", "sieben": "7", "acht": "8", "neun": "9", "zehn": "10", "zwölf": "12"}
-    da = {z.replace(".", ",").removesuffix(",00") for z in zahl.findall(f"{texte} {frage}")} | {wort[w] for w in re.findall(r"[a-zäöüß]+", f"{texte} {frage}".lower()) if w in wort}
-    saetze = re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ„])", text.strip())
-    return " ".join(s for s in saetze if all(z.replace(".", ",").removesuffix(",00") in da for z in zahl.findall(re.sub(r"\d{1,2}\.\d{1,2}\.\d{4}|§+\s*\d+\w*|Art\.\s*\d+\w*|Abs\.\s*\d+", "", s)))).strip()
-
-
 _REGEL_GEFRAGT = re.compile(rf"(?i)\b(?:wie\s+(?:lang\w*|hoch|viel\w*)|welche\w*|mit\s+welcher|was\s+(?:gilt|ist))\b[^?.!]{{0,60}}(?<!\w){_REGELWORT.removesuffix("|kündig|kuendig)")})")
+
+
+_VORSCHRIFT = re.compile(r"(?:§+|\bArt\.|\bArtikel)\s*(\d+[a-z]?)\b")
+_GESETZ = re.compile(r"\b(?=\w*[a-zäöü])(?:[A-ZÄÖÜ][a-zäöü]{0,5}){1,5}G\b|\b(?:[A-ZÄÖÜ]{3,6}G|AZG|BGB|HGB|ABGB|UGB|ZGB|OR|AO|SGB|StGB|DSGVO)\b")
+
+
+def _nach_dem_gesetz(anfrage: str) -> bool:
+    """„Wie lange müssen wir ihn laut Gesetz noch behalten?“: Die Person verlangt ausdrücklich die Rechtslage, und keinen Text."""
+    worte = anfrage.split("\n\n„")[0]
+    return any(rx.search(worte) for rx in _daten()["_gesetz"]) and bool(_FRAGT.search(worte)) and not _BEARBEITET.search(worte) and not _TEXT_VERLANGT.search(worte)
 
 
 _ALLGEMEIN = re.compile(r"(?i)\b(?:in|nach)\s+(?:deutschland|österreich|der\s+schweiz)\b|\b(?:deutsch|österreichisch|schweizer)\w*\s+recht|\bgesetz|\b\w*(?:arbeitnehmer|arbeitgeber|angestellte|mitarbeiter|beschäftigte|arbeiter|vertreter|aushilfe|minijobber|praktikant|werkstudent|"

@@ -68,11 +68,47 @@ def test_das_modell_bekommt_die_richtige_summe_einer_luecke_in_excel(modell, tmp
     assert "ergeben 94" in json.dumps([m for x in modell.bodies for m in x["messages"] if "Vom Programm geprüft" in str(m.get("content"))], ensure_ascii=False)
 
 
-def test_eine_rechtsfrage_beginnt_mit_dem_geprueften_wortlaut(modell, tmp_path):  # noqa: F811
+def test_eine_rechtsfrage_beantwortet_nur_der_gepruefte_wortlaut(modell, tmp_path):  # noqa: F811
     modell.antwort_text = "In der Probezeit geht das mit kurzer Frist."
     r = _mit_dienst(modell, tmp_path, lambda url, s: _frage(url, s, "Mit welcher Frist darf ich einem Mitarbeiter in Deutschland in der Probezeit kündigen?"))
-    assert r["text"].startswith("Geprüfter Wortlaut, nicht von der KI formuliert:") and "zwei Wochen (Abs. 3)" in r["text"] and "Einordnung der KI" in r["text"] and "§ 622 BGB" in r["text"], r["text"]
-    assert "Österreich" not in r["text"] and "OR, Fedlex" not in r["text"]
+    assert r["text"].startswith("Geprüfter Wortlaut, nicht von der KI formuliert:") and "zwei Wochen (Abs. 3)" in r["text"] and "§ 622 BGB" in r["text"], r["text"]
+    assert "Österreich" not in r["text"] and "OR, Fedlex" not in r["text"] and "kurzer Frist" not in r["text"] and not modell.bodies, "das Modell wird nicht gefragt"
+
+
+def test_ohne_land_fragt_vyvy_nach_und_versteht_die_kurze_antwort(modell, tmp_path):  # noqa: F811
+    def ablauf(url, s):
+        erst = _frage(url, s, "Darf ich einem Mitarbeiter in der Probezeit ohne Angabe von Gründen kündigen, und mit welcher Frist?")
+        return erst, _frage(url, s, "In der Schweiz")
+
+    erst, dann = _mit_dienst(modell, tmp_path, ablauf)
+    assert "Für welches Land" in erst["text"] and erst["rechtsquellen"] == [] and "§" not in erst["text"]
+    assert "Art. 335b" in dann["text"] and "§ 622" not in dann["text"] and not modell.bodies
+
+
+def test_eine_vorschrift_aus_dem_gedaechtnis_wird_zur_ablehnung(modell, tmp_path):  # noqa: F811
+    modell.antwort_text = "Dafür gilt § 99 BeispG, also zwei Stunden am Tag."
+    r = _mit_dienst(modell, tmp_path, lambda url, s: _frage(url, s, "Unsere Kollegin stillt noch, sie arbeitet sieben Stunden. Wie machen wir das?"))
+    assert r["status"] == "refused" and "keine geprüfte" in r["text"] and "BeispG" not in r["text"]
+    r = _mit_dienst(modell, tmp_path / "b", lambda url, s: _frage(url, s, "Was steht da über die Stunden?", auswahl="Nach § 99 BeispG sind es zwei Stunden am Tag."))
+    assert "BeispG" in r["text"], "aus dem mitgegebenen Text darf die Antwort zitieren"
+
+
+def test_fremd_ist_eine_vorschrift_nach_nummer_oder_gesetz():
+    q = QP.fuer_antwort(QP.pruefe("Wie viel Pause bei 7 Stunden Arbeitszeit?", "DE"))
+    assert not QP.fremde_vorschrift("Mindestens 30 Minuten (§ 4 ArbZG).", "Wie viel Pause?", q)
+    assert all(QP.fremde_vorschrift(t, "Wie viel Pause?", q) for t in ("Das steht in § 4 BEEG.", "Das steht in § 4 UrlG.", "Das steht in § 336a ArbZG."))
+    assert not QP.fremde_vorschrift("Die Nordlicht AG und die OHG zahlen je 40 Euro.", "Wer zahlt?", [])
+
+
+def test_laut_gesetz_ohne_quelle_wird_abgelehnt():
+    assert QP.pruefe("Wie lange müssen wir einen fertigen Praktikanten laut Gesetz noch beschäftigen?").fehlt
+    assert not QP.pruefe("Schreib dem Mieter, wie lange er laut Gesetz noch wohnen darf.").fehlt
+
+
+def test_mit_datei_oder_mitgegebenem_text_antwortet_weiter_das_modell():
+    frage = "Welche Kündigungsfrist gilt für Angestellte in Österreich?"
+    assert QP.pruefe(frage, "AT").klar and not QP.pruefe(frage, "AT", mit_unterlagen=True).klar
+    assert not QP.pruefe("Darf sie in der Probezeit schon von daheim arbeiten?\n\n„Die Regelung gilt erst nach Ende der Probezeit.“").klar
 
 
 def test_unter_der_auswertung_eines_stundenzettels_steht_keine_rechtsquelle(modell, tmp_path):  # noqa: F811

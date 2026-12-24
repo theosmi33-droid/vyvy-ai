@@ -59,6 +59,7 @@ from . import antwortpruefung, bedeutung, belegabgleich, beleghinweis, buerodate
 from . import entwurf
 from . import gespraechsdateien as GD
 from . import nachrechnung as NR
+from . import suche
 from . import unterlagen_pruefung as U
 from .auth import Identity, Ledger, Policy
 from .cloud_sessions import SessionRegistry
@@ -551,6 +552,7 @@ class Dienst:
                     a.dienst_verlauf[stelle:stelle] = GD.verlaufseintrag([(n, karten[n]) for n in wieder], vorhanden)
             bisher = len(a.dienst_verlauf)
             a.datei_sink = lambda art, name, inhalt: dateien.erzeuge(art, name, inhalt, ordner)
+            a.mit_unterlagen = bool(vorhanden)
             a.buero_sink = buero if vorhanden else None  # the tool exists only when the person put office files into the conversation
             a.dienst_chat.abbruch = abbruch
             a.nativ_verlauf = self.nativ  # im Weg N bekommt das Modell seine früheren Schritte als eigene Funktionsaufrufe zurück (vyvy_core/nativ_verlauf.py)
@@ -599,20 +601,22 @@ class Dienst:
         if fehler is not None:
             return fehler
         rq, abgeschnitten = ans.trace.get("rechtsquellen") or [], bool(ans.trace.get("abgeschnitten"))
-        return 200, {"text": self._mit_rechtsquellen(ans, rq, frage, abgeschnitten, bool(vorhanden)), "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
+        return 200, {"text": self._mit_rechtsquellen(ans, rq, frage, auswahl, abgeschnitten, bool(vorhanden)), "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
 
     @staticmethod
-    def _mit_rechtsquellen(ans: Answer, rq: list[dict], frage: str, abgeschnitten: bool, mit_dateien: bool) -> str:
-        """Eine klare Rechtsfrage bekommt den geprüften Wortlaut vor der Antwort des Modells, sonst stehen die Quellen darunter. Sie fehlen nur, wo sie nichts zu suchen haben: unter einem Schreiben an andere und unter der
+    def _mit_rechtsquellen(ans: Answer, rq: list[dict], frage: str, auswahl: str, abgeschnitten: bool, mit_dateien: bool) -> str:
+        """Eine klare Rechtsfrage hat der Router schon mit dem Wortlaut beantwortet. Beruft sich das Modell sonst auf eine Vorschrift, die niemand geprüft hat, gilt die Ablehnung. Die Quellen stehen unter der Antwort. Sie fehlen nur, wo sie nichts zu suchen haben: unter einem Schreiben an andere und unter der
         Auswertung einer eigenen Datei, die kein Recht anspricht (ein Stundenzettel)."""
+        if ans.trace.get("ai_act"):
+            return ans.text
+        if not mit_dateien and not antwortpruefung.ist_schreiben(ans.text, frage) and QP.fremde_vorschrift(ans.text, f"{frage} {auswahl}", rq):
+            ans.status = "refused"
+            return QP.ablehnung(QP.Pruefung(land=suche.rechtsraum(frage)))
         if ans.status == "partial" and not abgeschnitten and "entwurf" not in ans.trace and (QP.rechtsfrage(frage, rq, mit_dateien) or not (mit_dateien or entwurf.ist_brief("", frage))) and (wort := QP.wortlaut(rq)):  # die Antwort des Modells fiel durch, die Vorschrift ist trotzdem da
             return f"{wort}\n\nEine geprüfte Einordnung für Ihren Fall habe ich dazu nicht."
         if not rq or ans.trace.get("tool") == "text_edit" or not (ans.status in ("answered", "written") or abgeschnitten):
             return ans.text
-        if QP.rechtsfrage(frage, rq, mit_dateien) and (wort := QP.wortlaut(rq)):
-            einordnung = QP.nur_belegt(ans.text, rq, frage)
-            return f"{wort}\n\nEinordnung der KI, bitte am Wortlaut prüfen:\n{einordnung}" if einordnung else f"{wort}\n\nEine geprüfte Einordnung für Ihren Fall habe ich dazu nicht."
         ueberfluessig = antwortpruefung.ist_schreiben(ans.text, frage) or (not QP.thema(frage) and not QP.rechtlich(frage) and not re.search(r"§|\bArt\.\s*\d|(?i:gesetz|rechtlich|vorgeschrieben|zulässig|erlaubt)", f"{ans.text} {frage}"))
         return ans.text if ueberfluessig else f"{ans.text}\n\n{QP.fusszeile(rq)}"
 

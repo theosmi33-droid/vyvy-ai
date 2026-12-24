@@ -315,6 +315,7 @@ class Assistant:
         self.fast = os.environ.get("VYVY_FAST") != "0" if fast is None else fast  # certain requests need no model call (tools.fast_route; on by default since 09.12.2026: 0 wrong of 1267 cases in tools/fast_path_coverage.py); VYVY_FAST=0 switches it off (feature flag, rollback)
         self.parts = os.environ.get("VYVY_PARTS") == "1" if parts is None else parts  # the model names the further concerns of a request (measured against the regex split before it becomes the default)
         self.kern_debug: dict = {}
+        self.mit_unterlagen = False  # set by a host whose conversation holds files: a question may then be about them, not about the law
         self.buero_sink = None  # set by a host that keeps the person's office files of the conversation: callable(JSON order text) -> result text (vyvy_core/bueroweg.werkzeug_aufruf); without it the tool does not exist
         self.datei_sink = None  # set by a host that can hand files to the person (art, name, content) -> {name, pfad, art, groesse}; without it the core has no file tool
         self.kern_vorgabe: tuple[str, ...] = ()  # lab only: given facts of the diagnostic stage of the measurement (tools/diagnose_d0.py); empty in the product
@@ -480,9 +481,11 @@ class Assistant:
             ans = Answer("refused", scope.reply, trace={"ai_act": scope.category, "basis": scope.basis, "tier": scope.tier, "via": scope.via, **({"health_kind": scope.kind} if scope.kind else {})})
             return self._finish(who, ans, event="purpose_declined")
         self._rechtsquellen = []
-        qp = QP.pruefe(utterance, suche_modul.rechtsraum(utterance) or self.country or "", "\n".join(self.user_turns[-3:-1]))  # law, tax and deadlines only from a dated source of the checked stock (core/rechtsthemen.json, core/rechtsbestand.json)
+        qp = QP.pruefe(utterance, suche_modul.rechtsraum(utterance) or self.country or "", "\n".join(self.user_turns[-3:-1]), self.mit_unterlagen)  # law, tax and deadlines only from a dated source of the checked stock (core/rechtsthemen.json, core/rechtsbestand.json)
         if qp.fehlt:
             return self._finish(who, Answer("refused", QP.ablehnung(qp), trace={"ai_act": "legal_source", "basis": "Quellenpflicht für Rechts-, Steuer- und Fristenauskünfte", "tier": "controlled", "via": "request", "thema": qp.thema}), event="purpose_declined")
+        if qp.klar:  # the checked wording answers, never the model (owner, 24.12.2026)
+            return self._finish(who, Answer("answered" if qp.land else "abstained", QP.auskunft(qp), trace={"ai_act": "legal_source", "basis": "geprüfter Wortlaut", "tier": "controlled", "via": "request", "thema": qp.thema, "rechtsquellen": QP.fuer_antwort(qp) if qp.land else []}))
         self._rechtsquellen = QP.fuer_antwort(qp)
         if (edit := T.text_edit_request(utterance)) is not None:  # an edit of a text the person gave: no data of the application is read, so no route and no rights are needed (the purpose check above already ran)
             try:
@@ -1069,8 +1072,8 @@ class Assistant:
         verbunden = not isinstance(quelle, FixtureData) or any(isinstance(getattr(quelle, x, None), (list, dict)) and getattr(quelle, x) for x in ("events", "task_rows", "times", "mails", "projects")) or any(catalog.get(x) for x in ("mails", "docs", "sheets"))  # documents count through the catalog of THIS request, never the stored files of other conversations (kontrast k23/k24, 18.12.2026: after uploads in earlier conversations every knowledge question was offered the data tool)
         if ai_act.classify_request(utterance, self.user_turns[-3:], self.country).blocked:  # the purpose guard comes first on EVERY call of the core, central or not, with or without a data source
             return None  # (b1bba13b had moved it under "a data source is connected": without one, a credit check of a private person reached the core – found by the lab test, fixed here)
-        qp = QP.pruefe(utterance, suche_modul.rechtsraum(utterance) or self.country or "", "\n".join(self.user_turns[-3:-1]))
-        if qp.fehlt:
+        qp = QP.pruefe(utterance, suche_modul.rechtsraum(utterance) or self.country or "", "\n".join(self.user_turns[-2:]), self.mit_unterlagen)  # the turn itself is not in user_turns yet (dialog.antworte adds it afterwards)
+        if qp.fehlt or qp.klar:
             return None  # law, tax and deadlines without a dated source of the checked stock: the core does not answer; `ask` gives the honest refusal (Quellenpflicht)
         if zentral and verbunden:  # data of the person only through the established, guarded path (a tool); offered only when a source is connected (suite 49875969276: with nothing connected the model asked it for "Wer schrieb Faust?")
 
