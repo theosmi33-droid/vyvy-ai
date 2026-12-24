@@ -306,6 +306,7 @@ def lies_regeln(regeln: list[str]) -> list[Regel]:
             formel = m[4].replace(" ", "")
             formel = re.sub(rf"\*\(1-{m[1]}(?:{m[2]})?%\)", "", formel)  # ein Rabatt aus der Zielspalte selbst: Es gibt keine Rabattspalte
             formel = re.sub(r"(\([A-Z]\d*-[A-Z]\d*\))\*24(?!\d)", r"\1", formel)  # Uhrzeiten zählen hier schon in Stunden
+            formel = re.sub(r"\*\(1[-+]0%\)", "", formel)
             if not m[3]:
                 formel = re.sub(rf"(?<=[A-Y]){m[2]}(?!\d)", "", formel) if "SUMME" not in formel and re.fullmatch(rf"[^A-Z]*(?:[A-Y]{m[2]}[^A-Z\d]*(?:\d+(?:[.,]\d+)?%?[^A-Z\d]*)?)+", formel) else formel  # „F11 = B11*C11“ ist die Zeilenregel B*C
             leer = re.fullmatch(rf"-?[\d.,]+%?|{m[1]}(?:{m[2]})?|[A-Z]\^?[+*]0|0|-?[A-Z]", formel)  # eine abgeschriebene Zahl oder „D = D“ ist keine Rechnung
@@ -351,10 +352,12 @@ class _Rechner:
             elif m[2]:
                 teile.append(self._prozent(self._davor(m[2], zeile), m[3]))
             elif m[4]:
+                self._ist_satz(m[4], int(m[5]), m[6])
                 teile.append(self._prozent(self._da(m[4], int(m[5])), m[6]))
             elif m[7]:
                 if self.b.leer(m[7], zeile) and not m[8] and "*" in formel:
                     raise Unbeweisbar("ein Faktor fehlt")  # „pauschal“: ohne Menge oder Preis ist nichts zu multiplizieren
+                self._ist_satz(m[7], zeile, m[8])
                 teile.append(self._prozent(self._da(m[7], zeile), m[8]))
             elif m[9]:
                 teile.append(self._prozent(N._zahl(m[9]), m[10]))
@@ -364,6 +367,10 @@ class _Rechner:
         if rest != len(teile):
             raise Unbeweisbar("Klammer")
         return wert
+
+    def _ist_satz(self, spalte: str, zeile: int, prozent: str) -> None:
+        if prozent and (x := self.b.wert(spalte, zeile)) is not None and "%" not in self.b.gedruckt(spalte, zeile) and not (abs(x) <= 100 and re.search(r"(?i)%|rab|nachl|ust|mwst|satz", self.b.titel(spalte, zeile))):
+            raise Unbeweisbar(f"{spalte}{zeile} ist kein Prozentsatz")
 
     def _davor(self, spalte: str, zeile: int) -> Decimal:
         """Der Wert der Spalte in der Zeile davor. Ein Anfangsbestand steht oft allein in einer kurzen Zeile, dann zählt deren Betrag."""
@@ -413,7 +420,7 @@ class _Rechner:
         x, i = self._glied(t, i)
         while i < len(t) and t[i] in ("+", "-"):
             y, k = self._glied(t, i + 1)
-            x, i = (x + y if t[i] == "+" else x - y), k
+            x, i = (x + y if t[i] == "+" else x - abs(y)), k  # „- 1.500,00“ wird abgezogen, nicht zweimal verneint
         return x, i
 
     def _glied(self, t: list, i: int) -> tuple[Decimal, int]:
@@ -489,6 +496,10 @@ def _glieder(b: Blatt, regeln: list[Regel], ersatz: dict[Zelle, Decimal] | None 
         reihen = list(r.reihen)
         if r.je_zeile and r.bis > r.von and not r.zeilen:  # endet die Zeilenregel zu früh, gilt sie auch für die Zeilen derselben Tabelle darunter
             while b.kopf.get(reihen[-1] + 1) == b.kopf.get(r.von) is not None and (r.spalte, reihen[-1] + 1) not in ziele and ("Z", reihen[-1] + 1) not in ziele and b.wert(r.spalte, reihen[-1] + 1) is not None and not N._SUMME.fullmatch(b.name(reihen[-1] + 1)):
+                dazu = replace(r, von=reihen[-1] + 1, bis=reihen[-1] + 1, zeilen=(reihen[-1] + 1,))
+                bau = lambda k: (frozenset(b.zahlen.get(k, {})), bool(re.search(r"\d", b.zellen[k][0])))  # noqa: E731
+                if bau(reihen[-1] + 1) != bau(r.bis) and not all(x.geht for x in _glieder(b, [dazu], ersatz)):
+                    break  # was das Modell nicht genannt hat und nicht aufgeht, ist eher eine Summenzeile als ein Fehler
                 reihen.append(reihen[-1] + 1)
         for k in reihen:
             if b.beleg.get(k) != b.beleg.get(r.von) or r.je_zeile and (r.von in b.kopf and not b.tabellenzeile(k) or r.bis > r.von and _SUMMENZEILE.search(b.name(k)) and "^" in r.formel):
@@ -511,33 +522,54 @@ _FEST = {"1", "15", "24", "30", "45", "60", "100"}
 
 
 def _missverstanden(b: Blatt, r: Regel, g: Glied) -> bool:
-    """Bricht eine einzelne Rechnung, weil das Modell eine falsche Stelle meint? Dann sagt sie nichts über den Beleg: ein bloßer Verweis, eine abgeschriebene Zahl, eine ganz andere Größenordnung, eine Summe über sich selbst, oder
-    der gedruckte Wert ergibt sich genau aus einer anderen Zelle oder mit anderem Vorzeichen."""
-    f = r.formel
-    if re.fullmatch(r"-?[A-Z]\d+", f) or any(z == g.ziel for z in g.benutzt):
+    """Bricht eine einzelne Rechnung, weil das Modell eine falsche Stelle meint? Dann sagt sie nichts über den Beleg. Verstanden ist eine Stelle, wenn ihre Form eindeutig ist (der Prozentsatz steht in der Zeile selbst, die Glieder
+    stehen lückenlos darüber, die Summe geht über die ganze Spalte) und keine andere gedruckte Zahl den Wert erklärt."""
+    f, a, c = r.formel, abs(g.soll), abs(g.ist)
+    if re.fullmatch(r"-?[A-Z]\d+", f) and not _uebertrag(b, g) or any(z == g.ziel for z in g.benutzt) or _abgeschrieben(b, g):
         return True
-    if any(x not in _FEST for x in re.findall(r"(?<![A-Z\d.,])(\d+(?:[.,]\d+)?)(?![\d.,]*%)", re.sub(r"\*[\d.,]+/[\d.,]+|SUMME\([^)]*\)|/\(100\+[\d.,]+\)", "", f))):
-        return True
-    a, c = abs(g.soll), abs(g.ist)
+    if _uebertrag(b, g):
+        return False
     if not c or not a or not D("0.2") <= a / c <= 5 and not N._verschrieben(a, c):
         return True
     if any(x is not None and abs(abs(x) - a) <= D("0.0101") for s, t in b.zahlen.get(g.zeile, {}).items() if s != r.spalte for x in [_wert(t)]):
         return True
-    betraege = {abs(x) for k in b.zellen if b.beleg[k] == b.beleg[g.zeile] and k != g.zeile and (x := _wert(next(reversed(b.zahlen.get(k, {}).values()), ""))) is not None} | {abs(x) for z in g.benutzt if (x := b.wert(*z)) is not None}
     spiel = D("0.0101")
-    if "SUMME" in f or re.fullmatch(r"-?[A-Z]\d+(?:[-+][A-Z]\d+)+", f):
+    if m := re.fullmatch(r"SUMME\(([A-Z])(\d+):[A-Z](\d+)\)", f):
+        kopf = b.kopf.get(int(m[2]))
+        zeilen = [k for k in b.kopf if b.kopf[k] == kopf and b.tabellenzeile(k) and b.wert(m[1], k) is not None and k != g.zeile and not _SUMMENZEILE.search(b.name(k)) and k != kopf] if kopf is not None else []
+        ganz = not zeilen or int(m[2]) <= min(zeilen) and int(m[3]) >= max(zeilen)
         summanden = [abs(x) for z in g.benutzt if (x := b.wert(*z))]
-        if not N._verschrieben(a, c) and not any(abs(abs(a - c) - n * x) <= spiel for x in summanden for n in (1, 2)):
-            return True  # weder ein Zahlendreher noch ein vergessener oder doppelter Posten: Dann ist der Bereich falsch verstanden
-        if "SUMME" in f:
-            return False
-    if m := re.search(r"(\d+(?:[.,]\d+)?)%\*[A-Z]\d+|[A-Z]\d+\*(\d+(?:[.,]\d+)?)/", f):
-        satz = N._zahl(m[1] or m[2])
-        return any(abs(x * satz / t - c) <= spiel for x in betraege for t in (D(100), 100 + satz) if x) or not (N._verschrieben(a, c) or _anderer_satz(g, b))
-    if re.fullmatch(r"-?[A-Z]\d+(?:[-+][A-Z]\d+)+", f) and not N._verschrieben(a, c):
+        return not ganz or not N._verschrieben(a, c) and not any(abs(abs(a - c) - n * x) <= spiel for x in summanden for n in (1, 2))
+    if "SUMME" in f:
+        return True
+    betraege = {abs(x) for k in b.zellen if b.beleg[k] == b.beleg[g.zeile] and k != g.zeile for t in b.zahlen.get(k, {}).values() if N._stellen(t) and (x := _wert(t)) is not None}
+    if m := re.search(r"(\d+(?:[.,]\d+)?)%\*([A-Z])(\d+)|([A-Z])(\d+)\*(\d+(?:[.,]\d+)?)/", f):
+        satz, grund = N._zahl(m[1] or m[6]), int(m[3] or m[5])
+        eigener = satz in {N._zahl(x) for x in re.findall(r"(\d+(?:[.,]\d+)?)\s*%", " ".join(b.zellen[g.zeile]))}
+        basis = b.wert(*next(z for z in g.benutzt if z[1] == grund)) if any(z[1] == grund for z in g.benutzt) else None
+        if any(N._stellen(t) == 2 and s != r.spalte for s, t in b.zahlen.get(g.zeile, {}).items()) and grund != g.zeile:
+            return True  # die Grundlage steht in der Zeile selbst („13 % von 1.744,00“)
+        fremd = any(x and x != abs(basis or 0) and any(abs(x * satz / t - c) <= spiel for t in (D(100), 100 + satz)) for x in betraege)
+        return fremd or not (N._verschrieben(a, c) or _anderer_satz(g, b) or eigener and 0 < g.zeile - grund <= 2)
+    if re.fullmatch(r"-?[A-Z]\d+(?:[-+][A-Z]\d+)+", f):
+        zeilen = sorted(z[1] for z in g.benutzt)
         eigene = [abs(x) for z in g.benutzt if (x := b.wert(*z)) is not None]
-        return any(abs(abs(x + v * y) - c) <= spiel for x in eigene for y in betraege if y != c and x != c for v in (1, -1) if y not in (0, x))
-    return False
+        if any(abs(abs(x + v * y) - c) <= spiel for x in eigene for y in betraege if y != c and x != c for v in (1, -1) if y not in (0, x)) and not N._verschrieben(a, c):
+            return True
+        return not (N._verschrieben(a, c) or zeilen == list(range(zeilen[0], zeilen[-1] + 1)) and zeilen[-1] == g.zeile - 1 or any(abs(abs(a - c) - n * x) <= spiel for x in eigene for n in (1, 2)))
+    return any(z[1] != g.zeile for z in g.benutzt)  # ein Produkt gilt innerhalb seiner Zeile
+
+
+def _uebertrag(b: Blatt, g: Glied) -> bool:
+    """„Endbestand September“ und „Übertrag aus September“ sind dieselbe Zahl, weiter unten noch einmal gedruckt."""
+    return bool(re.fullmatch(r"[A-Z]\d+", g.regel.formel)) and N._verschrieben(abs(g.soll), abs(g.ist)) and any(re.search(r"(?i)übertrag|vortrag|anfangsbestand|endbestand", b.name(k)) for k in (g.zeile, *(z[1] for z in g.benutzt)))
+
+
+def _abgeschrieben(b: Blatt, g: Glied) -> bool:
+    """Eine Zahl in der Formel, die das Modell abgeschrieben hat, trägt nur einen Zahlendreher, und nur, wenn sie auf dem Beleg steht („0,30 € je km“ in der Überschrift)."""
+    ohne = re.sub(r"\*[\d.,]+/[\d.,]+|/\(100\+[\d.,]+\)|\*[\d.,]+/\(100\+[\d.,]+\)", "", g.regel.formel)
+    text = " ".join(c for k, z in b.zellen.items() if b.beleg[k] == b.beleg[g.zeile] for c in z)
+    return any(x not in _FEST and not (N._verschrieben(abs(g.soll), abs(g.ist)) and re.search(rf"(?<![\d.,]){re.escape(x)}(?![\d.,]*\d)", text)) for x in re.findall(r"(?<![A-Z\d.,:(])(\d+(?:[.,]\d+)?)(?![\d.,]*%)", ohne))
 
 
 def _anderer_satz(g: Glied, b: Blatt) -> bool:
@@ -560,7 +592,8 @@ def _brauchbar(b: Blatt, regeln: list[Regel]) -> tuple[list[Regel], int]:
         if not g:
             continue
         falsch = sum(not x.geht for x in g)
-        if not r.je_zeile and falsch and not _zwischen_belegen(b, r) and _missverstanden(b, r, next(x for x in g if not x.geht)):
+        bruch = next((x for x in g if not x.geht), None)
+        if bruch is not None and not _zwischen_belegen(b, r) and (_missverstanden(b, r, bruch) if not r.je_zeile else _abgeschrieben(b, bruch) or any((b.kopf.get(z[1]), z[0]) in b.dazu for z in bruch.benutzt) and not N._verschrieben(abs(bruch.soll), abs(bruch.ist)) or not D("0.1") <= abs(bruch.soll) / (abs(bruch.ist) or 1) <= 10):
             schlecht += 1
             continue
         if not _prozente_belegt(b, r) or not _gleiche_art(b, r, g[0]) or r.je_zeile and len(g) > 1 and (falsch > max(1, len(g) // 4) or len(g) - falsch < 1):
@@ -587,10 +620,24 @@ def _berichtige(b: Blatt, r: Regel) -> Regel:
     if m := re.fullmatch(r"(-?)([A-Z]\d+)\*(\d+(?:[.,]\d+)?)/1(\d\d?(?:[.,]\d+)?)|(-?)(\d+(?:[.,]\d+)?)%\*([A-Z]\d+)", r.formel):
         satz, zelle = (m[3], m[2]) if m[2] else (m[6], m[7])
         anders = replace(r, formel=f"{satz}%*{zelle}" if m[2] else f"{zelle}*{satz}/(100+{satz})")
-        return anders if _passt(b, anders)[0] else r
+        grund, steuer = b.wert(zelle[0], int(zelle[1:])), b.wert(r.spalte, r.von)
+        if not _passt(b, anders)[0] or grund is None or steuer is None:
+            return r
+        dritte = abs(grund) + abs(steuer) if m[2] else abs(grund) - abs(steuer)  # netto + Steuer = brutto steht auf dem Beleg, sonst wäre „19 % auf den Bruttobetrag“ kein Fehler mehr
+        gedruckt = {abs(x) for k in b.zellen if b.beleg[k] == b.beleg[r.von] for t in b.zahlen.get(k, {}).values() if (x := _wert(t)) is not None}
+        nahe = any(abs(dritte - x) <= D("0.06") for x in gedruckt)
+        return anders if nahe or not m[2] and re.search(r"(?i)darin|enthalten|inkl|davon", " ".join(b.zellen[r.von])) else r
+    if re.fullmatch(r"-?[A-Z]\d+(?:[-+][A-Z]\d+)+", r.formel):
+        return next((x for x in _andere_kette(b, r) if _passt(b, x)[0]), r)
     if m := re.fullmatch(r"SUMME\(([A-Z])(\d+):[A-Z](\d+)\)", r.formel):
         return next((x for x in _andere_bereiche(b, r, int(m[2]), int(m[3])) if _passt(b, x)[0]), r)
     return _andere_spalten(b, r, gut, n) if r.je_zeile else r
+
+
+def _andere_kette(b: Blatt, r: Regel):
+    """„Z14 = Z12+Z13“ kann die Rundungszeile meinen: Dann ist erst die Zeile darunter die Summe, mit der Rundung."""
+    if (r.spalte, r.von + 1) and b.beleg.get(r.von + 1) == b.beleg.get(r.von) and N._RUNDUNG.match(b.name(r.von)):
+        yield replace(r, von=r.von + 1, bis=r.von + 1, formel=f"{r.formel}+{r.spalte}{r.von}")
 
 
 def _andere_bereiche(b: Blatt, r: Regel, von: int, bis: int):
@@ -714,9 +761,9 @@ def _gleiche_art(b: Blatt, r: Regel, g: Glied) -> bool:
     return any(N._stellen(_gedruckt(b, z)) or ":" in _gedruckt(b, z) for z in g.benutzt)
 
 
-def _gestuetzt(g: Glied, glieder: list[Glied]) -> bool:
+def _gestuetzt(b: Blatt, g: Glied, glieder: list[Glied]) -> bool:
     """Ein Bruch zählt nur, wenn das Modell die Stelle nachweislich verstanden hat: Dieselbe Regel geht anderswo auf, oder eine aufgehende Rechnung benutzt eine seiner Zellen."""
-    if g.regel.formel.startswith("SUMME(") and len(g.benutzt) >= 3 and N._verschrieben(abs(g.soll), abs(g.ist)):
+    if g.regel.formel.startswith("SUMME(") and len(g.benutzt) >= 3 or _uebertrag(b, g):
         return True  # mehrere Werte einer Spalte und darunter fast dieselbe Zahl: ein Zahlendreher
     zellen = {*g.benutzt, g.ziel}
     return any(x.geht and (x.regel == g.regel or zellen & {*x.benutzt, x.ziel}) for x in glieder if x is not g)
@@ -740,7 +787,7 @@ def pruefe(b: Blatt, regeln: list[str]) -> Ergebnis:
             g = feste[0] if len(feste) == 1 else None
         if g is None:
             grund = f"{len(offen)} Rechnungen gehen nicht auf, keine einzelne Berichtigung erklärt sie"
-        elif not _gestuetzt(g, glieder):
+        elif not _gestuetzt(b, g, glieder):
             grund = "eine Rechnung geht nicht auf, und keine andere bestätigt, dass sie so gemeint ist"
         else:
             befunde.append(_befund(b, innen, g))
@@ -760,7 +807,15 @@ def _ungeprueft(b: Blatt, glieder: list[Glied]) -> list[int]:
     """Zeilen unter oder über der Tabelle mit einem Betrag, den keine Rechnung berührt. Solange es sie gibt, steht nirgends „stimmt“."""
     benutzt = {z[1] for g in glieder for z in {*g.benutzt, g.ziel}}
     belege = {b.beleg[g.zeile] for g in glieder}
-    return [k for k, z in b.zellen.items() if b.beleg[k] in belege and k not in benutzt and not b.tabellenzeile(k) and 2 <= sum(bool(c) for c in z) <= 3 and any(N._stellen(x) == 2 for x in b.zahlen.get(k, {}).values())]
+    spalten = {(b.kopf[z[1]], z[0]) for g in glieder for z in {*g.benutzt, g.ziel} if z[1] in b.kopf}
+    offen = []
+    for kopf in {b.kopf[k] for k in b.kopf if b.beleg[k] in belege}:
+        zeilen = [k for k in b.kopf if b.kopf[k] == kopf and b.tabellenzeile(k) and k != kopf]
+        for x in {c for k in zeilen for c in b.zahlen.get(k, {})}:
+            werte = [w for k in zeilen if (w := b.wert(x, k)) is not None]
+            if (kopf, x) not in spalten and len(werte) >= 2 and re.search(r"(?i)std|stunden|dauer|betrag|summe|gesamt|total|€|eur|chf", b.titel(x, zeilen[0])) and not re.search(r"(?i)pos|nr", b.titel(x, zeilen[0])):
+                offen.append(kopf)
+    return offen + [k for k, z in b.zellen.items() if b.beleg[k] in belege and k not in benutzt and not b.tabellenzeile(k) and 2 <= sum(bool(c) for c in z) <= 3 and any(N._stellen(x) == 2 for x in b.zahlen.get(k, {}).values())]
 
 
 def _zwischen_belegen(b: Blatt, r: Regel) -> bool:
@@ -869,12 +924,19 @@ def _vergleich(b: Blatt, regeln: list[Regel]) -> tuple[list[N.Befund], str]:
     je_ziel: dict[Zelle, list[Glied]] = {}
     for g in _glieder(b, regeln):
         je_ziel.setdefault(g.ziel, []).append(g)
-    glieder = [next((g for g in gs if g.geht or _daneben(b, g)), gs[-1]) for gs in je_ziel.values()]  # nennt das Modell für eine Zelle zwei Gegenstücke, zählt das passende
+    paar = lambda g: (g.regel.spalte, (_quelle(b, g) or ("", 0))[0])  # noqa: E731
+    sicher = {paar(g) for gs in je_ziel.values() for g in gs if g.geht}  # gehen andere Zeilen in diesen Spalten auf, sind es die richtigen
+    daneben = lambda g: paar(g) not in sicher and _daneben(b, g)  # noqa: E731
+    glieder = [next((g for g in gs if g.geht or daneben(g)), gs[-1]) for gs in je_ziel.values()]  # nennt das Modell für eine Zelle zwei Gegenstücke, zählt das passende
     ohne = {k for r in regeln for k in r.reihen} - {g.zeile for g in glieder}
     if not glieder:
         return [], "kein Vergleich zwischen den Belegen ließ sich ausführen"
-    glieder = [g for g in glieder if g.geht or _daneben(b, g) or _vergleichbar(b, g)]
-    offen = [g for g in glieder if not (g.geht or _daneben(b, g))]
+    unklar = [g for g in glieder if not (g.geht or daneben(g) or _vergleichbar(b, g))]
+    glieder = [g for g in glieder if g not in unklar]
+    ohne |= {g.zeile for g in unklar if not _SUMMENZEILE.search(b.name(g.zeile))} - {g.zeile for g in glieder}
+    if not glieder:
+        return [], "kein Vergleich zwischen den Belegen ließ sich ausführen"
+    offen = [g for g in glieder if not (g.geht or daneben(g))]
     if len(offen) > max(1, len(glieder) // 3):
         return [], "die Zuordnung zwischen den Belegen trägt nicht"
     gleich = tuple(N.Punkt(b.name(g.zeile), (g.ist,), g.soll, g.ist) for g in glieder if g not in offen)
@@ -906,7 +968,7 @@ def _vergleichbar(b: Blatt, g: Glied) -> bool:
     a, c = b.gedruckt(*g.ziel), b.gedruckt(*q)
     geld = [bool(re.search(N._CUR, x, re.I)) or bool(re.search(r"(?i)preis|betrag|gesamt|€|eur|chf|satz|summe|wert", b.titel(*z))) for x, z in ((a, g.ziel), (c, q))]
     menge = [bool(re.search(_MENGE, b.titel(*z))) and not re.search(N._CUR, x, re.I) for x, z in ((a, g.ziel), (c, q))]
-    if geld[0] != geld[1] and menge[0] != menge[1] or menge == [True, False] and geld[1] or menge == [False, True] and geld[0]:
+    if geld[0] and not menge[0] and menge[1] or geld[1] and not menge[1] and menge[0]:
         return False
     summe = [bool(_SUMMENZEILE.search(b.name(z[1]))) and not b.tabellenzeile(z[1]) for z in (g.ziel, q)]
     return not all(summe) and (g.ist == 0 or D("0.1") <= abs(g.soll) / abs(g.ist) <= 10)
@@ -956,7 +1018,7 @@ def _nur_in_einem(b: Blatt, glieder: list[Glied], regeln: list[Regel]) -> list[s
     return [t for k, t in aus if not any(b.beleg[k] != b.beleg[x] and _aehnlich(b, k, x) >= 0.6 for x, _ in aus)][:5]
 
 
-_MENGE = r"(?i)menge|anz|stück|stk|geliefert|fl\.|std|stunden|einheiten|gewicht"
+_MENGE = r"(?i)menge|anz|stück|stk|geliefert|bestellt|berechnet|fl\.|flaschen|kist|kast|std|stunden|dauer|einheiten|gewicht|\bkm\b|\bkg\b|\btage?\b|nächte"
 
 
 def _ist_menge(b: Blatt, g: Glied) -> bool:
