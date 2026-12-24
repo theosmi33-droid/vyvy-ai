@@ -123,6 +123,12 @@ def stop() -> int:
     return 0
 
 
+def gelesen(d: dict, erwartet: tuple[str, ...]) -> bool:
+    """Alle Seiten gelesen, und jede erwartete Angabe steht in den Befunden oder im Text; Vyvy schreibt 972.90 vom Schweizer Beleg als 972,90."""
+    text = (json.dumps(d["codebefunde"], ensure_ascii=False) + d["volltext"]).replace(".", ",")
+    return bool(d["codebefunde"]) and all(c["gelesen"] for c in d["codebefunde"]) and all(e.replace(".", ",") in text for e in erwartet)
+
+
 def probe(url: str) -> int:
     gut = 0
     with tempfile.TemporaryDirectory() as t:
@@ -131,8 +137,7 @@ def probe(url: str) -> int:
             p.write_bytes(scan(zeilen, grad))
             r = subprocess.run([sys.executable, str(ROOT / "tools" / "live" / "blackbox.py"), "--datei", str(p), "--frage", frage, "--land", land, "--url", url], capture_output=True, text=True)
             d = json.loads(r.stdout)
-            gelesen = json.dumps(d["codebefunde"], ensure_ascii=False) + d["volltext"]
-            ok = r.returncode == 0 and bool(d["codebefunde"]) and d["codebefunde"][0]["gelesen"] and all(e in gelesen for e in erwartet)
+            ok = r.returncode == 0 and gelesen(d, erwartet)
             gut += ok
             print(f"=== {name}: {'gelesen' if ok else 'NICHT GELESEN, erwartet ' + ', '.join(erwartet)}\n{json.dumps(d, ensure_ascii=False, indent=1)}")
     print(f"Texterkennung und Aufruf: {gut} von {len(PROBEN)}")

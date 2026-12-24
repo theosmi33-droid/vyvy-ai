@@ -123,6 +123,13 @@ def test_eine_ungelesene_seite_gilt_nicht_als_gelesen(dienst, tmp_path, monkeypa
         k.texterkennung(sys.executable)
 
 
+def test_die_probe_zaehlt_nur_wirklich_gelesene_angaben():
+    k = _kaggle()
+    d = {"codebefunde": [{"gelesen": True, "felder": [{"bezeichnung": "Brutto", "wert": "972,90"}]}], "volltext": "900,00 plus 72,90"}
+    assert k.gelesen(d, ("972.90", "900")) and not k.gelesen(d, ("972.80",))
+    assert not k.gelesen({**d, "codebefunde": [{**d["codebefunde"][0], "gelesen": False}]}, ("900",)) and not k.gelesen({**d, "codebefunde": []}, ("900",))
+
+
 @pytest.mark.skipif(not buerodatei.ocr_verfuegbar(), reason="Scans brauchen die Texterkennung")
 def test_die_drei_erfundenen_scans_werden_gelesen(dienst, tmp_path):
     k = _kaggle()
