@@ -92,19 +92,26 @@
      "arbeiter"
     ]
    ],
-   "text": "Kündigungsfrist im Arbeitsverhältnis in Deutschland (§ 622 BGB): Grundfrist vier Wochen zum 15. oder zum Ende eines Kalendermonats (Abs. 1); in einer vereinbarten Probezeit von höchstens sechs Monaten zwei Wochen (Abs. 3); für Kündigungen durch den Arbeitgeber verlängert sie sich mit der Dauer der Beschäftigung (Abs. 2).",
-   "quelle": "§ 622 BGB, gesetze-im-internet.de, gelesen 18.12.2026"
+   "text": "Kündigungsfrist im Arbeitsverhältnis in Deutschland (§ 622 BGB): Grundfrist vier Wochen zum 15. oder zum Ende eines Kalendermonats (Abs. 1); in einer vereinbarten Probezeit von höchstens sechs Monaten zwei Wochen (Abs. 3); für Kündigungen durch den Arbeitgeber nach 2 Jahren Beschäftigung einen Monat, nach 5 Jahren zwei, nach 8 Jahren drei, nach 10 Jahren vier, nach 12 Jahren fünf, nach 15 Jahren sechs und nach 20 Jahren sieben Monate, jeweils zum Ende eines Kalendermonats (Abs. 2).",
+   "quelle": "§ 622 BGB, gesetze-im-internet.de, gelesen 24.12.2026"
   },
   {
    "id": "de-aufbewahrung",
    "land": "DE",
    "wenn": [
     [
-     "\\w*aufbewahr"
+     "\\w*aufbewahr",
+     "aufheben",
+     "aufzuheben",
+     "schredder",
+     "vernicht",
+     "entsorg",
+     "wegwerfen",
+     "wegschmei"
     ]
    ],
-   "text": "Aufbewahrungsfristen in Deutschland (§ 147 Abs. 3 AO): Bücher, Inventare, Jahresabschlüsse und Lageberichte 10 Jahre; Buchungsbelege 8 Jahre; empfangene und abgesandte Handels- und Geschäftsbriefe 6 Jahre.",
-   "quelle": "§ 147 AO, gesetze-im-internet.de, gelesen 18.12.2026"
+   "text": "Aufbewahrungsfristen in Deutschland (§ 147 Abs. 3 AO): Bücher, Inventare, Jahresabschlüsse und Lageberichte 10 Jahre; Buchungsbelege 8 Jahre; empfangene und abgesandte Handels- und Geschäftsbriefe 6 Jahre. Die Frist beginnt mit dem Schluss des Kalenderjahres, in dem die Unterlage entstanden ist (Abs. 4).",
+   "quelle": "§ 147 AO, gesetze-im-internet.de, gelesen 24.12.2026"
   },
   {
    "id": "de-kleinbetragsrechnung",
@@ -475,6 +482,202 @@
    ],
    "text": "Arbeitszeit von Jugendlichen in der Schweiz (bis zum vollendeten 18. Altersjahr, Art. 29 Abs. 1 ArG): nicht länger als die der anderen im Betrieb Beschäftigten und nicht mehr als 9 Stunden täglich; Überzeitarbeit und obligatorischer Unterricht in der Arbeitszeit zählen mit (Art. 31 Abs. 1). Die Tagesarbeit muss mit den Pausen innerhalb von zwölf Stunden liegen (Abs. 2).",
    "quelle": "Art. 29, Art. 31 ArG, Fedlex Fassung 01.09.2023, gelesen 24.12.2026"
+  },
+  {
+   "id": "de-ausbildung-probezeit",
+   "land": "DE",
+   "wenn": [
+    [
+     "azubi\\w*",
+     "auszubildende\\w*",
+     "lehrling\\w*",
+     "ausbildung\\w*"
+    ],
+    [
+     "probezeit\\w*",
+     "probemonat\\w*"
+    ]
+   ],
+   "text": "Probezeit in der Berufsausbildung in Deutschland (Auszubildende, § 20 BBiG): mindestens einen Monat und höchstens vier Monate.",
+   "quelle": "§ 20 BBiG, gesetze-im-internet.de, gelesen 24.12.2026"
+  },
+  {
+   "id": "de-schwerbehindert-urlaub",
+   "land": "DE",
+   "wenn": [
+    [
+     "schwerbehindert\\w*",
+     "behinderung\\w*"
+    ],
+    [
+     "\\w*urlaub\\w*",
+     "ferien\\w*"
+    ]
+   ],
+   "text": "Zusatzurlaub für schwerbehinderte Menschen in Deutschland (§ 208 Abs. 1 SGB IX): fünf Arbeitstage im Urlaubsjahr bezahlt, zusätzlich zum übrigen Urlaub; bei mehr oder weniger als fünf Arbeitstagen in der Woche entsprechend mehr oder weniger. Voraussetzung ist die Schwerbehinderteneigenschaft; besteht sie nicht das ganze Jahr, gilt eine anteilige Regel (Abs. 2).",
+   "quelle": "§ 208 SGB IX, gesetze-im-internet.de, gelesen 24.12.2026"
+  },
+  {
+   "id": "at-urlaub",
+   "land": "AT",
+   "wenn": [
+    [
+     "\\w*urlaub\\w*",
+     "ferien\\w*"
+    ],
+    [
+     "mindest",
+     "gesetz",
+     "zustehen",
+     "stehen",
+     "steht",
+     "\\w*anspruch",
+     "arbeitsjahr",
+     "dienstjahr",
+     "wie\\s?viel",
+     "wochen"
+    ]
+   ],
+   "text": "Gesetzlicher Urlaub in Österreich (§ 2 Abs. 1 UrlG): 30 Werktage im Arbeitsjahr bei einer Dienstzeit unter 25 Jahren, nach Vollendung des 25. Jahres 36 Werktage. Werktage zählen von Montag bis Samstag; 30 Werktage sind fünf Wochen, 36 Werktage sechs Wochen.",
+   "quelle": "§ 2 UrlG, RIS, gelesen 24.12.2026"
+  },
+  {
+   "id": "at-probezeit",
+   "land": "AT",
+   "wenn": [
+    [
+     "probezeit\\w*",
+     "probemonat\\w*"
+    ]
+   ],
+   "text": "Probezeit in Österreich für Angestellte (§ 19 Abs. 2 AngG): ein Dienstverhältnis auf Probe kann höchstens für einen Monat vereinbart und in dieser Zeit von beiden Seiten jederzeit gelöst werden.",
+   "quelle": "§ 19 AngG, RIS, gelesen 24.12.2026"
+  },
+  {
+   "id": "at-aufbewahrung",
+   "land": "AT",
+   "wenn": [
+    [
+     "\\w*aufbewahr",
+     "aufheben",
+     "aufzuheben",
+     "schredder",
+     "vernicht",
+     "entsorg",
+     "wegwerfen",
+     "wegschmei"
+    ]
+   ],
+   "text": "Aufbewahrung in Österreich: Bücher, Aufzeichnungen und die zugehörigen Belege sieben Jahre, darüber hinaus so lange, wie sie für ein anhängiges Abgabenverfahren von Bedeutung sind (§ 132 Abs. 1 BAO). Für die Umsatzsteuer gilt bei Aufzeichnungen und Unterlagen zu Grundstücken eine eigene Frist von 22 Jahren (§ 18 Abs. 10 UStG 1994).",
+   "quelle": "§ 132 BAO, § 18 UStG 1994, RIS, gelesen 24.12.2026"
+  },
+  {
+   "id": "at-kleinbetragsrechnung",
+   "land": "AT",
+   "wenn": [
+    [
+     "kleinbetrag\\w*",
+     "vereinfachte\\w*\\s+(?:rechnung\\w*|angaben)"
+    ]
+   ],
+   "text": "Kleinbetragsrechnung in Österreich (§ 11 Abs. 6 UStG 1994): Rechnungen, deren Gesamtbetrag 400 Euro nicht übersteigt, brauchen weniger Angaben; der Gesamtbetrag schließt die Umsatzsteuer ein.",
+   "quelle": "§ 11 UStG 1994, RIS, gelesen 24.12.2026"
+  },
+  {
+   "id": "at-verzugszinsen",
+   "land": "AT",
+   "wenn": [
+    [
+     "\\w*verzug\\w*",
+     "zu spät",
+     "verspätet",
+     "zahlt\\b[^.?!]{0,30}\\bnicht"
+    ]
+   ],
+   "text": "Verzugszinsen in Österreich zwischen Unternehmern (§ 456 UGB): 9,2 Prozentpunkte über dem Basiszinssatz, der am ersten Kalendertag des Halbjahres gilt. Ist der Schuldner für die Verzögerung nicht verantwortlich, nur die gesetzlichen Zinsen nach § 1000 Abs. 1 ABGB.",
+   "quelle": "§ 456 UGB, RIS, gelesen 24.12.2026"
+  },
+  {
+   "id": "ch-ferien",
+   "land": "CH",
+   "wenn": [
+    [
+     "\\w*urlaub\\w*",
+     "ferien\\w*"
+    ],
+    [
+     "mindest",
+     "gesetz",
+     "zustehen",
+     "stehen",
+     "steht",
+     "\\w*anspruch",
+     "dienstjahr",
+     "wie\\s?viel",
+     "wochen"
+    ]
+   ],
+   "text": "Ferien in der Schweiz (Art. 329a Abs. 1 OR): wenigstens vier Wochen je Dienstjahr, bis zum vollendeten 20. Altersjahr wenigstens fünf Wochen; das gilt auch für jugendliche und andere junge Arbeitnehmende. Für ein unvollständiges Dienstjahr anteilig (Abs. 3).",
+   "quelle": "Art. 329a OR, Fedlex Fassung 01.01.2025, gelesen 24.12.2026"
+  },
+  {
+   "id": "ch-aufbewahrung",
+   "land": "CH",
+   "wenn": [
+    [
+     "\\w*aufbewahr",
+     "aufheben",
+     "aufzuheben",
+     "schredder",
+     "vernicht",
+     "entsorg",
+     "wegwerfen",
+     "wegschmei"
+    ]
+   ],
+   "text": "Aufbewahrung in der Schweiz (Art. 958f OR): Geschäftsbücher, Buchungsbelege, Geschäftsbericht und Revisionsbericht zehn Jahre, ab dem Ablauf des Geschäftsjahres.",
+   "quelle": "Art. 958f OR, Fedlex Fassung 01.01.2025, gelesen 24.12.2026"
+  },
+  {
+   "id": "ch-mwst-saetze",
+   "land": "CH",
+   "wenn": [
+    [
+     "mwst",
+     "mehrwertsteuer",
+     "steuersatz"
+    ],
+    [
+     "satz\\b",
+     "sätze\\b",
+     "\\w*steuersatz\\w*",
+     "\\w*steuersätze\\w*",
+     "mwst-?satz\\w*",
+     "prozent",
+     "wie\\s+viel\\s+mwst"
+    ]
+   ],
+   "text": "Mehrwertsteuersätze der Schweiz (Art. 25 MWSTG): Normalsatz 8,1 Prozent; reduzierter Satz 2,6 Prozent unter anderem für Lebensmittel ohne Alkohol; Sondersatz 3,8 Prozent für Beherbergung, das ist die Unterkunft einschließlich Frühstück (Abs. 4). Welcher Satz im Einzelfall gilt, richtet sich nach der Leistung.",
+   "quelle": "Art. 25 MWSTG, Fedlex Fassung 01.01.2025, gelesen 24.12.2026"
+  },
+  {
+   "id": "de-widerruf-belehrung",
+   "land": "DE",
+   "wenn": [
+    [
+     "widerruf\\w*"
+    ],
+    [
+     "\\w*belehr\\w*",
+     "nie\\b",
+     "maximal",
+     "höchstens",
+     "spätestens",
+     "erlischt"
+    ]
+   ],
+   "text": "Widerruf ohne Belehrung in Deutschland (§ 356 Abs. 3 und 4 BGB): Die Frist von 14 Tagen beginnt nicht, bevor der Unternehmer über das Widerrufsrecht unterrichtet hat; das Recht erlischt aber spätestens 12 Monate und 14 Tage nach dem Zeitpunkt, zu dem die Frist sonst begonnen hätte, beim Warenkauf also nach dem Erhalt der Ware (Abs. 2).",
+   "quelle": "§ 356 BGB, gesetze-im-internet.de, gelesen 24.12.2026"
   }
  ]
 }

@@ -39,6 +39,7 @@ MODI = ("zentral", "ergaenzend", "aus")
 _ZAHLUNGSPLAN = re.compile(r"(?i)\b(?:soll|sollen|muss|müssen|muessen|wird|werden|kann|können|koennen)\b[^.?!]*\b(?:bezahlt|gezahlt|überwiesen|ueberwiesen|beglichen)\s+(?:werden|sein)\b")  # beschreibt, was andere zahlen; „Überweise …“ ist der Auftrag, den Vyvy ablehnt
 
 _WILL_TEXT = re.compile(r"(?i)\b(?:schreibe?|formuliere?|verfasse?|entwirf|antworte|beantworte)\b|\b(?:bitte|kannst|könntest|magst|würdest)\b[^.?!]*\b(?:schreiben|formulieren|verfassen|aufsetzen|antworten|beantworten)\b")
+_ERINNERT_JEMANDEN = re.compile(r"(?i)\b(?:herrn?|frau|kund(?:e|en|in)|firma|ihn|ihm|ihr|sie|gmbh)\b[\s\S]*\b(?:(?:dran|daran|an\s+\w+)\s+erinnern|freundlich\s+erinnern|erinnern\s+bitte|bitte\s+erinnern)\b")  # „… wohl übersehen, bitte freundlich dran erinnern“ ist ein Schreiben an den Kunden
 _WILL_AUSFUEHREN = re.compile(r"(?i)^\W*(?:bitte\s+)?(?:neue\s+)?(?:aufgabe|to-?do|notiz|notiere|merk|nicht\s+vergessen|überweis|bezahl|buch|bestell|lösch|storniere)\w*|\berinner\w*\s+(?:mich|uns)\b|\b(?:mich|uns)\s+(?:\w+\s+){0,4}erinner|\bmir\b[^.?!]*\berinnerung\b|\btrag\w*\b[^.?!]*\bein\b|\bleg\w*\b[^.?!]*\ban\b")
 
 
@@ -46,7 +47,7 @@ def _will_text(utterance: str) -> bool:
     """Verlangt die Person einen Text („dem mit der ältesten bitte eine freundliche Erinnerung schreiben“, „antworte ihm, dass das geht“)? Am Satzanfang oder mittendrin; eine Aufgabe für später („Erinnere mich …“, „Aufgabe: Brief
     schreiben“) und eine Ausführung („Überweise …“) sind keiner. Nur die Worte der Person zählen, nicht die mitgeschickte Nachricht (Messung 23.12.2026: beide Aufträge kamen als „Das kann ich nicht ausführen“ zurück)."""
     worte = utterance.split("\n\n„")[0]
-    return bool(_SCHREIBT.match(worte)) or (bool(_WILL_TEXT.search(worte)) and not _WILL_AUSFUEHREN.search(worte))
+    return bool(_SCHREIBT.match(worte)) or (bool(_WILL_TEXT.search(worte) or _ERINNERT_JEMANDEN.search(worte)) and not _WILL_AUSFUEHREN.search(worte))
 
 
 @dataclass(frozen=True)
@@ -255,7 +256,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
             nachrechnung.merke(befunde, [auswahl])
             if befunde:  # eine eingefügte Rechnung oder Tabelle wird nachgerechnet wie eine hochgeladene
                 utterance += "".join(f"\n({z})" for z in nachrechnung.zeilen(frage, befunde))
-            utterance += "".join(f"\n({z})" for z in bedeutung.zeugniszeilen(auswahl))
+            utterance += "".join(f"\n({z})" for z in bedeutung.zeugniszeilen(auswahl, frage))
     elif rolle := antwortpruefung.rolle_gilt_weiter(utterance, verlauf):  # „halt, doch nicht absagen“: Wer an wen schreibt, steht wieder direkt an der Frage
         utterance = f"{utterance}\n\n{rolle}"
     if not assistant.user_turns and (frueher := [str(m["content"]) for m in verlauf if m.get("role") == "user"]):  # the purpose check reads the person's earlier words ("Wer von ihnen ist am geeignetsten?" after

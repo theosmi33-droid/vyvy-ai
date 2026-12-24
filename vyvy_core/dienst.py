@@ -475,7 +475,7 @@ class Dienst:
                 nachgerechnet.extend(befunde)
                 NR.merke(nachgerechnet, list(formen.values()))
                 wissen += "".join(f"\n{z}" for z in NR.zeilen(frage, befunde, wissen))
-                wissen += "".join(f"\n{z}" for z in bedeutung.zeugniszeilen(voll))
+                wissen += "".join(f"\n{z}" for z in bedeutung.zeugniszeilen(voll, frage))
                 if not auswahl.strip() and erwartet and set(texte) == {GD.anzeigenamen(vorhanden).get(n, n) for n in erwartet}:  # genau die Dateien der Frage, einmal
                     wissen += GD.termine_vom_programm(frage, vorige[0] if vorige else "", list(texte.values()), heute().isoformat())
             gerechnet.extend(z.removeprefix("Vom Programm geprüft: ") for z in wissen.split("\n") if z.strip())
@@ -560,8 +560,9 @@ class Dienst:
         if not rq or ans.trace.get("tool") == "text_edit" or not (ans.status in ("answered", "written") or abgeschnitten):
             return ans.text
         if QP.rechtsfrage(frage, rq, mit_dateien) and (wort := QP.wortlaut(rq)):
-            return f"{wort}\n\nEinordnung der KI, bitte am Wortlaut prüfen:\n{ans.text}"
-        ueberfluessig = antwortpruefung.ist_schreiben(ans.text, frage) or (mit_dateien and not QP.thema(frage) and not re.search(r"§|\bArt\.\s*\d|(?i:gesetz|rechtlich|vorgeschrieben|zulässig|erlaubt)", f"{ans.text} {frage}"))
+            einordnung = QP.nur_belegt(ans.text, rq, frage)
+            return f"{wort}\n\nEinordnung der KI, bitte am Wortlaut prüfen:\n{einordnung}" if einordnung else f"{wort}\n\nEine geprüfte Einordnung für Ihren Fall habe ich dazu nicht."
+        ueberfluessig = antwortpruefung.ist_schreiben(ans.text, frage) or (not QP.thema(frage) and not QP.rechtlich(frage) and not re.search(r"§|\bArt\.\s*\d|(?i:gesetz|rechtlich|vorgeschrieben|zulässig|erlaubt)", f"{ans.text} {frage}"))
         return ans.text if ueberfluessig else f"{ans.text}\n\n{QP.fusszeile(rq)}"
 
     def _warte_auf_karten(self, sitzung: str, abbruch: threading.Event | None, melde, hoechstens: float = 60.0) -> None:

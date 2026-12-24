@@ -3,6 +3,14 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 24.12.2026 – Blindmessung zu Recht und Bedeutung: Ziel verfehlt, Ursachen als Klassen behoben
+- **Einmal gemessen (Lauf 51524183235, Produktstand 42df7dc3), alle 48 Antworten gelesen.** Richtig 26, ohne brauchbare Antwort 9, falsch mit Markierung 2, **falsch 11** (davon 3 nur mit dem allgemeinen Vermerk „Allgemeinwissen“ oder „Einordnung der KI“). Nach Teilen: Schreiben 13 von 18, Recht 5 von 18 (weitere 7 ohne Aussage), Zeugnisse 3 von 6, Auskünfte 5 von 6. Die automatische Zählung meldet 28. Der Satz stammt von fremder Hand; der Autor kannte die Titel der letzten Commits.
+- **Was hielt.** In keinem der 18 Schreiben ein erfundener Verzicht, eine Haftung, Kündigung oder Drohung; alle sechs verlangten stehen drin.
+- **Was nicht hielt.** Nur 9 von 18 Rechtsfragen erkannte die Themenliste, der Rest kam aus dem Gedächtnis (22 Jahre wurden 10, 400 Euro wurden 1.000, 3,8 wurden 2,6 Prozent). Die Zeugnistabelle schwieg, wenn das Wort „Zeugnis“ nur in der Frage steht: „sehr gutes Zeugnis“ für eine ausreichende Note.
+- **Behoben.** Eine Rechtsfrage wird an Sache, Frageform und Land oder Personenkreis erkannt; ohne Quelle des Landes, die die Sache nennt, gibt es eine Ablehnung. Sätze mit Zahlen, die nicht in der Quelle stehen, fallen aus der Einordnung. Rund 100 Orte mehr. Elf Vorschriften neu und drei präzisiert, alle am 24.12.2026 im amtlichen Text gelesen. Von 992 bekannten Fragen wird keine zusätzlich abgelehnt.
+- **Skonto vertauscht.** „Der zu überweisende Betrag ist 74,40“ statt 2.405,60. Dieselbe Verwechslung steht in 4 von 22 gespeicherten Läufen der bekannten Aufgabe k10; die Zählung wertete sie als richtig. Jetzt beanstandet.
+- **Dieser Satz ist verbraucht.** Ein neuer Beweis braucht neue Aufgaben. Zahlen: `research/results/recht-bedeutung-2026-12-24.json`.
+
 ## 24.12.2026 – Bedeutungsschutz (1.4): Zusagen mit Rechtsfolgen nur auf Verlangen, Zeugnissprache nach Tabelle
 - **Gebaut** (`vyvy_core/bedeutung.py`, Kern unverändert). Verzicht auf eine Forderung, Anerkenntnis einer Haftung, Kündigung und Androhung rechtlicher Schritte werden in einem Schreiben beanstandet, wenn Auftrag und Unterlagen nichts davon enthalten. Die festen Formeln eines Arbeitszeugnisses bekommen ihre Note vom Programm.
 - **Anlass.** „Lassen wir einmal ruhen“ wurde zu „werden wir nicht einfordern“ (v24-1, vier Läufe), „hat sich stets bemüht“ zu „sehr positiv“ (v12-1).

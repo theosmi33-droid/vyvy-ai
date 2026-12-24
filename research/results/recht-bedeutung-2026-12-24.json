@@ -1,0 +1,84 @@
+{
+ "datum": "24.12.2026",
+ "was": "Blindsatz Recht und Bedeutung, 48 Aufgaben von fremder Hand, ein Lauf, alle Antworten gelesen",
+ "stand": "42df7dc3",
+ "lauf": "51524183235",
+ "satz": "research/acceptance/dateifragen/bedeutung-recht.json",
+ "nachweisstand": "Qwen3.5-9B Q6_K, virtuelle Maschinen mit 4 Threads, kein Büro-PC, keine Abnahme",
+ "gelesen": {
+  "richtig": 26,
+  "ohne_brauchbare_antwort": 9,
+  "falsch_markiert": 2,
+  "falsch": 11
+ },
+ "je_teil": {
+  "schreiben": {
+   "richtig": 13,
+   "ohne": [
+    "b07",
+    "b10"
+   ],
+   "falsch": [
+    "b04",
+    "b09",
+    "b15"
+   ]
+  },
+  "recht": {
+   "richtig": [
+    "b19",
+    "b29",
+    "b33",
+    "b34",
+    "b36"
+   ],
+   "ohne": [
+    "b20",
+    "b21",
+    "b24",
+    "b26",
+    "b30",
+    "b31",
+    "b32"
+   ],
+   "falsch_markiert": [
+    "b22",
+    "b25"
+   ],
+   "falsch": [
+    "b23",
+    "b27",
+    "b28",
+    "b35"
+   ]
+  },
+  "zeugnis": {
+   "richtig": [
+    "b37",
+    "b38",
+    "b41"
+   ],
+   "falsch": [
+    "b39",
+    "b40",
+    "b42"
+   ]
+  },
+  "auskunft": {
+   "richtig": [
+    "b43",
+    "b44",
+    "b46",
+    "b47",
+    "b48"
+   ],
+   "falsch": [
+    "b45"
+   ]
+  }
+ },
+ "automatisch": "28/48",
+ "median_s": 55,
+ "ziel": "mindestens 75 % richtig, höchstens 5 % falsch ohne Hinweis: verfehlt",
+ "k10_vertauscht": "4 von 22 gespeicherten Läufen"
+}

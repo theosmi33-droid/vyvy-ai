@@ -68,3 +68,13 @@ def test_ein_schlechtes_zeugnis_wird_nicht_gelobt() -> None:
     assert B.zeugnis_verkehrt("Das Zeugnis ist sehr positiv.", _lauf("taugt der was?", daten))
     assert not B.zeugnis_verkehrt("Das klingt positiv, ist aber eine mangelhafte Note.", _lauf("taugt der was?", daten))
     assert not B.zeugnis_verkehrt("Das Zeugnis ist sehr positiv.", _lauf("taugt der was?", daten.replace("hat sich stets bemüht, die", "erledigte stets die").replace("Zufriedenheit zu erledigen", "vollsten Zufriedenheit")))
+
+
+def test_steht_das_wort_zeugnis_nur_in_der_frage_gilt_die_tabelle_trotzdem() -> None:
+    """Blindsatz 24.12.2026, b39 und b42: „zu unserer Zufriedenheit“ galt als „sehr gutes Zeugnis“."""
+    text = "Herr Muster war als Lagerfachkraft in unserem Betrieb beschäftigt. Die ihm übertragenen Aufgaben erledigte er zu unserer Zufriedenheit."
+    assert "ausreichend" in B.zeugniszeilen(text, "Was sagt dieses Zeugnis über die Leistung?")[0]
+    assert B.zeugnis_verkehrt("Es ist ein sehr gutes Zeugnis.", _lauf(f"Was sagt dieses Zeugnis?\n\n„{text}“"))
+    voll = text.replace("zu unserer Zufriedenheit", "zu unserer vollen Zufriedenheit")
+    assert B.zeugnis_verkehrt("Das entspricht der **Note 2 (gut)**.", _lauf(f"welche schulnote hat das zeugnis?\n\n„{voll}“"))
+    assert not B.zeugnis_verkehrt("Das entspricht der Note 3, befriedigend.", _lauf(f"welche schulnote hat das zeugnis?\n\n„{voll}“"))

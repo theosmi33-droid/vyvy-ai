@@ -80,10 +80,12 @@ def pruefe(anfrage: str, land: str = "", verlauf: str = "") -> Pruefung:
     tid = thema(anfrage) or (thema(verlauf) if verlauf and len(anfrage.split()) <= 8 else "")
     quellen = bestand(f"{verlauf}\n{anfrage}" if verlauf else anfrage, land)
     zusammen = f"{verlauf}\n{anfrage}" if verlauf else anfrage
+    if quellen and (m := _EIGENE_REGELN.search(anfrage)) and rechtlich(anfrage) and not any(m[0].lower()[:7] in q.text.lower() for q in quellen):  # „Überstunden“ stehen in keiner Arbeitszeitquelle: Sie deckt die Frage nicht
+        quellen, tid = [], tid or "rechtsregel"
     if not quellen and (ohne := A.rechtseintraege(zusammen, land, alle_gruppen=True)) and rechtsfrage(anfrage, ohne):  # eine Regel gibt es im Bestand, aber nicht für die genannte Personengruppe
-        gruppe = next(g for e in ohne if (g := A.ungedeckte_gruppe(zusammen, e["text"])))
-        return Pruefung(True, "personengruppe", land or (ohne[0]["land"] if len({e["land"] for e in ohne}) == 1 else ""), [], gruppe)
-    if not quellen and not tid and _regelfrage(anfrage):  # „Welche Kündigungsfrist gilt für Auszubildende?“: kein Thema der Liste, keine Quelle, und das Modell antwortete aus dem Gedächtnis
+        gruppe = next((g for e in ohne if (g := A.ungedeckte_gruppe(zusammen, e["text"]))), "")
+        return Pruefung(True, "personengruppe" if gruppe else "rechtsregel", land or (ohne[0]["land"] if len({e["land"] for e in ohne}) == 1 else ""), [], gruppe)
+    if not quellen and not tid and (_regelfrage(anfrage) or rechtlich(anfrage)):  # „Welche Kündigungsfrist gilt für Auszubildende?“: kein Thema der Liste, keine Quelle, und das Modell antwortete aus dem Gedächtnis
         return Pruefung(True, "rechtsregel", land, [], A.ungedeckte_gruppe(anfrage, ""))
     laender = {q.land for q in quellen if q.land}
     land = land or (laender.pop() if len(laender) == 1 else "")
@@ -118,6 +120,47 @@ _EIGENE_ZAHLEN = re.compile(r"(?i)\b(?:hat|habe|haben|hatte|sind|waren|gearbeite
 _EIGENES_DOKUMENT = re.compile(r"(?i)\b(?:laut|im|(?:in|aus|nach)\s+(?:dem|der|unserem|unserer|meinem|meiner|diesem|dieser|ihrem|ihrer)|(?:unser|mein|dies|ihr)\w*)\s+(?:\w*vertrag|\w*rechnung|angebot|dokument|datei|bescheid|schreiben|protokoll|unterlagen)\w*")
 
 
+_RECHTSSACHE = (r"(?:probezeit|probemonat|\w*urlaub(?:s\w+)?|ferien|kündigungsfrist|kündig(?:ung|en|t)|\w*verzugszins\w*|zinssatz|gewährleistung\w*|verjähr\w*|aufbewahr\w*|aufheben|aufzuheben|schredder\w*|vernicht\w*|entsorg\w*|(?:mwst|ust|mehrwertsteuer|umsatzsteuer|steuer)-?\s?satz|"
+                r"kleinbetragsrechnung\w*|kleinunternehmer\w*|widerruf\w*|widerrufen|\w*pausen?|ruhezeit\w*|\w*arbeitszeit|überstunden\w*|mindestlohn\w*|mutterschutz\w*|elternzeit|karenz\w*|entgeltfortzahlung|lohnfortzahlung|abfertigung|abfindung|sperrfrist|kündigungsschutz|"
+                r"nachtarbeit|sonntagsarbeit|vertragsstrafe|dienstverhältnis|arbeitsverhältnis|gesetzlich\w*\s+satz)")
+_RECHTSSATZ = re.compile(rf"(?i)(?<!\w){_RECHTSSACHE}(?!\w)")
+_FRAGT = re.compile(r"(?i)\bwie\s?(?:lang\w*|viel\w*|hoch|oft)\b|\b(?:ab|bis)\s+wann\b|\bwann\b|\bwelche\w*\b|\bwelcher\b|\bgeht\s+das\b|\bdarf|\bdürfen|\bmuss\b|\bmüssen\b|\berlaubt|\bzulässig|\bzu\?|\bhöchstens\b|\bmindestens\b|\bmaximal\b|\bauf\s+wann\b|\bbis\s+zu\s+welche")
+_TEXT_VERLANGT = re.compile(r"(?i)^\W*(?:bitte\s+)?(?:schreib|formulier|verfass|entwirf|erstell|übersetz|kürz|fass|korrigier|antworte)\w*|\b(?:bitte|kannst|könntest)\b[^.?!]*\b(?:schreiben|formulieren|verfassen|übersetzen|kürzen|zusammenfassen|korrigieren)\b|\b(?:mail|brief|schreiben|absage|kündigung)\s+an\b")
+_AUS_DOKUMENT = re.compile(r"(?i)\blaut\s+(?!gesetz)|\b(?:im|in\s+(?:der|dem|unser\w*|diese[mr]))\s+(?:\w*vertrag|rechnung|angebot|datei|dokument|bescheid|schreiben|mail|protokoll)\b|\bvertrag\s+(?:mit|von)\b|\brechnung\s+(?:von|nr)\b")
+_STEHT_NICHTS = re.compile(r"(?i)\bvertrag\b[^.?!]{0,60}\b(?:nix|nichts|keine)\b|\bvertraglich\s+(?:ist\s+)?(?:nix|nichts)|\bkein\s+tarif")
+_EIGENE_SACHE = re.compile(r"(?i)\b(?:mein\w*|ich\s+noch|habe?\s+ich|resturlaub|urlaubsplan|urlaubsantr\w*|eingetragen|kalender|im\s+anhang|angehängt|datei|liste|vereinbart|vereinbarung|betriebsvereinbarung|klausel|unser\w*\s+(?:vertrag|regel\w*)|laut\s+vertrag)\b")
+
+
+_EIGENE_REGELN = re.compile(r"(?i)(?<!\w)(?:überstunden|abfertigung|abfindung|sperrfrist|kündigungsschutz|nachtarbeit|sonntagsarbeit|mutterschutz|elternzeit|karenz|zusatzurlaub|sonderurlaub|bildungsurlaub|resturlaub|vertragsstrafe|ruhezeit)")
+
+
+def rechtlich(anfrage: str) -> bool:
+    """Fragt die Person nach einer Rechtsregel, gleich ob ein Thema oder eine Quelle dafür bekannt ist? Die Themenliste und die Wörter des Bestands erkannten auf einem fremden Satz nur 9 von 18 Rechtsfragen (24.12.2026); der Rest
+    kam aus dem Gedächtnis des Modells, viermal falsch. Ein mitgeschickter Text, ein eigenes Dokument, ein Schreibauftrag und die eigenen Daten gehören nicht dazu."""
+    from . import suche
+
+    worte = anfrage.split("\n\n„")[0]
+    if worte != anfrage or not _RECHTSSATZ.search(worte) or not _FRAGT.search(worte):
+        return False
+    if re.search(r"(?i)steuer-?\s?satz|mwst-?\s?satz", worte) and not re.search(r"(?i)\b(?:für|auf|drauf|bei|beim|gehört)\b", worte):
+        return False  # „Wie hoch ist der Umsatzsteuersatz in Deutschland?“ beantwortet das Programm aus seiner Tabelle (angaben.UMSATZSTEUER)
+    if _TEXT_VERLANGT.search(worte) or _BITTE_ODER_PERSON.search(worte):
+        return False
+    if (_EIGENE_SACHE.search(worte) or _AUS_DOKUMENT.search(worte)) and not re.search(r"(?i)\bgesetz", worte) and not _STEHT_NICHTS.search(worte):
+        return False
+    return bool(suche.rechtsraum(worte) or _ALLGEMEIN.search(worte) or A.ungedeckte_gruppe(worte, ""))
+
+
+def nur_belegt(text: str, quellen: list[dict], frage: str) -> str:
+    """Die Einordnung des Modells ohne Sätze mit Zahlen, die weder in der Quelle noch in der Frage stehen („Da der Basiszinssatz aktuell bei -0,50 % liegt …“)."""
+    texte = " ".join(e["text"] for e in json.loads(A.RECHTSBESTAND.read_text(encoding="utf-8"))["eintraege"] if e["id"] in {q["id"] for q in quellen})
+    zahl = re.compile(r"\d+(?:[.,]\d+)?")
+    wort = {"ein": "1", "eine": "1", "einen": "1", "einer": "1", "zwei": "2", "drei": "3", "vier": "4", "fünf": "5", "sechs": "6", "sieben": "7", "acht": "8", "neun": "9", "zehn": "10", "zwölf": "12"}
+    da = {z.replace(".", ",").removesuffix(",00") for z in zahl.findall(f"{texte} {frage}")} | {wort[w] for w in re.findall(r"[a-zäöüß]+", f"{texte} {frage}".lower()) if w in wort}
+    saetze = re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ„])", text.strip())
+    return " ".join(s for s in saetze if all(z.replace(".", ",").removesuffix(",00") in da for z in zahl.findall(re.sub(r"\d{1,2}\.\d{1,2}\.\d{4}|§+\s*\d+\w*|Art\.\s*\d+\w*|Abs\.\s*\d+", "", s)))).strip()
+
+
 _REGEL_GEFRAGT = re.compile(rf"(?i)\b(?:wie\s+(?:lang\w*|hoch|viel\w*)|welche\w*|mit\s+welcher|was\s+(?:gilt|ist))\b[^?.!]{{0,60}}(?<!\w){_REGELWORT.removesuffix("|kündig|kuendig)")})")
 
 
@@ -136,7 +179,7 @@ def rechtsfrage(anfrage: str, quellen: list[dict], mit_unterlagen: bool = False)
     „Arbeitszeit“ zu; im Zweifel bleibt es bei der Quellenzeile darunter."""
     if _BEARBEITET.search(anfrage) or _EIGENE_ZAHLEN.search(anfrage) or _BITTE_ODER_PERSON.search(anfrage) or not quellen:
         return False
-    if thema(anfrage) or any(rx.search(anfrage) for rx in _daten()["_gesetz"]):
+    if thema(anfrage) or rechtlich(anfrage) or any(rx.search(anfrage) for rx in _daten()["_gesetz"]):
         return True
     return not mit_unterlagen and not _EIGENES_DOKUMENT.search(anfrage) and bool(_FRAGT_NACH_REGEL.search(anfrage))
 

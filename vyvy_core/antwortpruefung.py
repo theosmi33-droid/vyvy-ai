@@ -325,10 +325,46 @@ def ende_uebergangen(text: str, lauf) -> list[str]:
     return [f"Beginn plus Dauer ({dauer}) ergibt als Ende den {tag}.{monat}.{jahr} (Kalenderwoche {kw}), so hat es das Programm gerechnet. Nenne dieses Ende"]
 
 
+_NUR_ANGEKUENDIGT = re.compile(r"(?i)^\W*(?:ich\s+(?:schreibe|erstelle|verfasse|formuliere|entwerfe|bereite|mache)\b|die\s+(?:e-?mail|absage|nachricht|antwort)\s+(?:wird|wurde|ist)\b|hier\s+ist\b)[^\n]{0,160}$")
+
+
+def nur_angekuendigt(text: str, lauf) -> list[str]:
+    """„Ich schreibe die Absage für Frau Koch.“ und sonst nichts: Verlangt war der Text selbst."""
+    if _NUR_ANGEKUENDIGT.match(text.strip()) and not re.search(r"(?i)\bdatei|\bword\b|\bexcel|\bpdf\b", f"{text} {lauf.anfrage}"):
+        return ["Das kündigt den Text nur an. Schreib den vollständigen Text jetzt hin"]
+    return []
+
+
+_ABZUG = re.compile(r"(?i)(\d{1,2}(?:[.,]\d{1,2})?)\s*(?:%|prozent)\s*(skonto|rabatt|nachlass)")
+
+
+def abzug_und_rest(text: str, lauf) -> list[str]:
+    """Skonto und Zahlbetrag vertauscht („Der zu überweisende Betrag ist 74,40 Euro“ bei 3 % von 2.480): Die Zahlen stimmen, ihre Namen nicht."""
+    from decimal import Decimal as D
+
+    from . import nachrechnung as N
+
+    m = _ABZUG.search(lauf.anfrage)
+    betraege = {x for z in re.findall(r"(\d{1,3}(?:[.']\d{3})+(?:,\d{2})?|\d+(?:,\d{2})?)\s*(?:€|euro|eur|chf|franken)", lauf.anfrage, re.I) if (x := N._zahl(z)) is not None} if m else set()
+    if len(betraege) != 1:
+        return []
+    ganz = betraege.pop()
+    abzug = (ganz * N._zahl(m[1]) / 100).quantize(D("0.01"))
+    for satz in re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ])|\n", text.replace("**", "")):
+        if re.search(r"(?i)\bnach\s+(?:dem\s+)?abzug|\babzüglich|\bnach\s+skonto", satz):
+            continue
+        zahlen = {x for z in re.findall(r"\d{1,3}(?:[.']\d{3})+(?:,\d{2})?|\d+(?:[.,]\d{2})?", satz) if (x := N._zahl(z)) is not None}
+        if abzug in zahlen and ganz - abzug not in zahlen and re.search(r"(?i)\b(?:zu\s+)?(?:überweis\w*|zahlbetrag|zu\s+zahlen\w*|zahlen\s+sie)\b", satz) and not re.search(r"(?i)skonto|rabatt|nachlass|abzug|weniger|spar", satz):
+            return [f"{abzug} ist der Abzug, zu zahlen sind {ganz - abzug}. Du hast beides vertauscht"]
+        if ganz - abzug in zahlen and abzug not in zahlen and ganz not in zahlen and re.search(rf"(?i)\b(?:{m[2]}-?\s?betrag|{m[2]}\s+beträgt|{m[2]}\s+ist)\b", satz):
+            return [f"{ganz - abzug} ist der Betrag nach Abzug, der Abzug selbst ist {abzug}. Du hast beides vertauscht"]
+    return []
+
+
 def beanstande(text: str, werte: dict, lauf) -> list[str]:
     from . import bedeutung, befundabgleich, entwurf
 
-    return befundabgleich.beanstande(text, lauf) + bedeutung.beanstande(text, lauf) + bedeutung.zeugnis_verkehrt(text, lauf) + ende_uebergangen(text, lauf) + ungeprueft_uebernommen(text, lauf) + entwurf.ungepruefter_betrag(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + rollen_vertauscht(text, lauf) + formeln(text)
+    return befundabgleich.beanstande(text, lauf) + bedeutung.beanstande(text, lauf) + bedeutung.zeugnis_verkehrt(text, lauf) + nur_angekuendigt(text, lauf) + abzug_und_rest(text, lauf) + ende_uebergangen(text, lauf) + ungeprueft_uebernommen(text, lauf) + entwurf.ungepruefter_betrag(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + rollen_vertauscht(text, lauf) + formeln(text)
 
 
 # ---------------------------------------------------------------- wer an wen schreibt
@@ -421,9 +457,11 @@ def unterschrift(text: str, frage: str, auswahl: str = "") -> str:
     """Unter einem neu geschriebenen Schreiben steht nicht der Name von jemandem, ÜBER den oder AN den geschrieben wird: Hat er die mitgeschickte Nachricht selbst unterschrieben oder nennt die Frage ihn mit „Herr“, „Frau“
     oder „Kollege“, wird er zu [Ihr Name]. Schreibt die Person für jemanden oder nennt sie sich selbst, bleibt der Name. Der Aufrufer lässt Bearbeitungen eines eigenen Textes aus."""
     unten = _gezeichnet(text)
-    if unten is None or not _SCHREIBEN.search(frage) or _SELBST.search(frage):
+    if unten is None or _SELBST.search(frage):
         return text
     von, bis, name = unten
+    if not _SCHREIBEN.search(frage) and not any(_nachname(m[1]) == _nachname(name) for m in _GEZEICHNET.finditer(auswahl)):  # „bestätig bitte nur den Eingang“: Der Absender der mitgeschickten Nachricht unterschreibt nie die Antwort
+        return text
     nachname = re.escape(name.split()[-1])
     if re.search(rf"\b(?:für|als|namens)\s+(?:(?:herrn?|frau|kolleg\w*)\s+)?(?:\w+\s+)?{nachname}\b", frage, re.I):
         return text

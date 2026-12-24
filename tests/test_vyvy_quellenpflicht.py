@@ -54,7 +54,7 @@ def test_mit_quelle_im_bestand_ist_die_anfrage_beantwortbar_und_traegt_quelle_un
     assert p.pflichtig and not p.fehlt and p.land == land
     assert [q.id for q in p.quellen] == [eintrag] and all(q.land == land and re.fullmatch(r"\d{2}\.\d{2}\.\d{4}", q.stand) for q in p.quellen)
     zeile = Q.fusszeile(Q.fuer_antwort(p))
-    assert zeile.startswith("Quelle: ") and "(Stand 18.12.2026)" in zeile and "gelesen" not in zeile
+    assert zeile.startswith("Quelle: ") and re.search(r"\(Stand (?:18|24)\.12\.2026\)", zeile) and "gelesen" not in zeile
 
 
 @pytest.mark.parametrize("frage,eintrag,land,wort", [
@@ -177,8 +177,8 @@ def test_mit_quelle_traegt_die_antwort_quelle_und_stand_im_text_und_als_feld(die
     url, anfragen = dienst
     code, d = frage(url, "Wie lang ist die gesetzliche Kündigungsfrist für einen Angestellten in Deutschland nach der Probezeit?")
     assert code == 200 and d["status"] == "answered" and modellaufrufe(anfragen) >= 1
-    assert [q["id"] for q in d["rechtsquellen"]] == ["de-kuendigung-arbeit"] and d["rechtsquellen"][0]["stand"] == "18.12.2026"
-    assert d["text"].startswith("Geprüfter Wortlaut") and "§ 622 BGB" in d["text"].split("Einordnung der KI")[0] and "Stand 18.12.2026" in d["text"]  # seit 23.12.2026 vor der Antwort des Modells
+    assert [q["id"] for q in d["rechtsquellen"]] == ["de-kuendigung-arbeit"] and d["rechtsquellen"][0]["stand"] == "24.12.2026"
+    assert d["text"].startswith("Geprüfter Wortlaut") and "§ 622 BGB" in d["text"].split("Einordnung der KI")[0] and "Stand 24.12.2026" in d["text"]  # seit 23.12.2026 vor der Antwort des Modells
 
 
 def test_eine_frage_zum_eigenen_vertrag_geht_an_das_modell_ohne_quellenzeile(dienst):
@@ -277,3 +277,39 @@ def test_eine_regelfrage_ohne_thema_und_quelle_wird_nicht_aus_dem_gedaechtnis_be
     assert not Q.pruefe("Bis zu welchem Tag müssen wir spätestens kündigen, damit er Ende 2027 ausläuft?", "DE").fehlt
     assert not Q.pruefe("Welche Kündigungsfrist gilt bei Huber & Co?", "DE").fehlt  # der eigene Vertrag mit dieser Firma
     assert not Q.pruefe("Welche Kündigungsfrist steht in unserem Vertrag mit der Reinigung?", "DE").fehlt
+
+
+@pytest.mark.parametrize("frage, land, eintrag, zahl", [
+    ("azubi zum fachinformatiker in rostock, chef will 6 monate probezeit in den vertrag schreiben, geht das?", "DE", "de-ausbildung-probezeit", "vier Monate"),
+    ("kollegin in kassel ist schwerbehindert, wieviel zusatzurlaub steht ihr zu?", "DE", "de-schwerbehindert-urlaub", "fünf Arbeitstage"),
+    ("ab wann dürfen wir rechnungen von 2021 in trier schreddern?", "DE", "de-aufbewahrung", "8 Jahre"),
+    ("wie lange müssen wir die unterlagen zum grundstück in st. pölten aufheben?", "AT", "at-aufbewahrung", "22 Jahren"),
+    ("bis zu welchem betrag reicht bei uns in wels eine kleinbetragsrechnung?", "AT", "at-kleinbetragsrechnung", "400 Euro"),
+    ("wie viele wochen ferien hat eine 18-jährige angestellte in chur mindestens?", "CH", "ch-ferien", "fünf Wochen"),
+    ("welcher mwst-satz gehört auf eine hotelrechnung in luzern?", "CH", "ch-mwst-saetze", "3,8 Prozent"),
+    ("wie lange pause müssen unsere leute in biel bei 9,5 stunden machen?", "CH", "ch-arbeitszeit", "eine Stunde"),
+])
+def test_alltagsfragen_finden_die_vorschrift_des_richtigen_landes(frage, land, eintrag, zahl):
+    """Blindsatz vom 24.12.2026: Nur 9 von 18 Rechtsfragen wurden erkannt, der Rest kam aus dem Gedächtnis."""
+    assert suche.rechtsraum(frage) == land
+    p = Q.pruefe(frage, land)
+    assert [q.id for q in p.quellen] == [eintrag] and zahl in p.quellen[0].text
+
+
+@pytest.mark.parametrize("frage", ["wie lang ist die karenz in graz höchstens?", "welche abfindung steht einem mitarbeiter in köln zu?", "darf ein mitarbeiter in olten überstunden verweigern, wie viele muss er machen?"])
+def test_ohne_quelle_wird_eine_rechtsfrage_abgelehnt(frage):
+    assert Q.pruefe(frage, suche.rechtsraum(frage)).fehlt
+
+
+@pytest.mark.parametrize("frage", [
+    "wie viel urlaub habe ich noch?", "wann ist der urlaub von frau kern im kalender eingetragen?", "schreib herrn beck, dass wir die pause verlängern müssen",
+    "bis wann muss die kündigung da sein?\n\n„Obstkorb-Abo in Köln, Kündigung sechs Wochen vor Ablauf.“", "wie hoch ist der skonto bei 3 prozent von 2.480 euro?",
+])
+def test_eigene_daten_schreiben_und_rechnungen_sind_keine_rechtsfragen(frage):
+    assert not Q.pruefe(frage, suche.rechtsraum(frage)).fehlt
+
+
+def test_saetze_mit_unbelegten_zahlen_fallen_aus_der_einordnung():
+    q = [{"id": "de-verzugszinsen", "quelle": "§ 288 BGB", "stand": "18.12.2026"}]
+    t = "Sie können 9 Prozentpunkte über dem Basiszinssatz verlangen. Da der Basiszinssatz aktuell bei -0,50 % liegt, sind es 8,50 %."
+    assert Q.nur_belegt(t, q, "welchen zinssatz können wir verlangen?") == "Sie können 9 Prozentpunkte über dem Basiszinssatz verlangen."

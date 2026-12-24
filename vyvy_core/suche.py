@@ -456,16 +456,19 @@ def _land_code(wort: str) -> str:
 _ORTE = {  # places that name their state (written with a capital; names that are also common words – Essen, Halle, Zug, Hagen – are left out: "Nenne ein Hotel in der Nähe des Hauptbahnhofs von Hannover" asked for no state, its hits for Austria and Switzerland were homonyms; 19.12.2026)
     "DE": "Berlin Hamburg München Köln Frankfurt Stuttgart Düsseldorf Dortmund Leipzig Bremen Dresden Hannover Nürnberg Duisburg Bochum Wuppertal Bielefeld Bonn Münster Karlsruhe Mannheim Augsburg Wiesbaden Gelsenkirchen Braunschweig "
           "Chemnitz Kiel Aachen Magdeburg Freiburg Krefeld Lübeck Mainz Erfurt Rostock Kassel Potsdam Saarbrücken Oldenburg Osnabrück Heidelberg Darmstadt Regensburg Würzburg Ingolstadt Ulm Wolfsburg Göttingen Jena Trier Koblenz Bayern Sachsen "
+          "Esslingen Reutlingen Heilbronn Pforzheim Offenbach Fulda Marburg Gießen Paderborn Siegen Gütersloh Bremerhaven Hildesheim Hameln Celle Lüneburg Cuxhaven Emden Flensburg Neumünster Stralsund Greifswald Schwerin Wismar Cottbus Zwickau Plauen "
+          "Görlitz Bautzen Dessau Weimar Gera Eisenach Bamberg Bayreuth Fürth Erlangen Landshut Passau Rosenheim Kempten Memmingen Konstanz Ravensburg Friedrichshafen Tübingen Offenburg Kaiserslautern Ludwigshafen Speyer Solingen Remscheid Leverkusen "
+          "Mönchengladbach Oberhausen Recklinghausen Bottrop Lüdenscheid Iserlohn Detmold Minden Herford "
           "Thüringen Brandenburg Hessen Niedersachsen Nordrhein-Westfalen Baden-Württemberg Schleswig-Holstein Mecklenburg-Vorpommern Rheinland-Pfalz Saarland Sachsen-Anhalt",
-    "AT": "Wien Graz Linz Salzburg Innsbruck Klagenfurt Villach Wels Bregenz Dornbirn Steiermark Tirol Vorarlberg Kärnten Burgenland Niederösterreich Oberösterreich",
-    "CH": "Zürich Bern Basel Genf Lausanne Luzern Winterthur Lugano Thun Chur Schaffhausen Fribourg Neuchâtel Aargau Thurgau Graubünden Wallis Tessin Appenzell Solothurn",
+    "AT": "Wien Graz Linz Salzburg Innsbruck Klagenfurt Villach Wels Bregenz Dornbirn Steyr Leoben Kapfenberg Feldkirch Bludenz Krems Amstetten Mödling Traiskirchen Schwechat Klosterneuburg Tulln Eisenstadt Kufstein Lienz Hallein Gmunden Leonding Traun Steiermark Tirol Vorarlberg Kärnten Burgenland Niederösterreich Oberösterreich",
+    "CH": "Zürich Bern Basel Genf Lausanne Luzern Winterthur Lugano Aarau Olten Biel Köniz Uster Dietikon Dübendorf Wetzikon Wädenswil Rapperswil Frauenfeld Kreuzlingen Herisau Glarus Schwyz Stans Sarnen Kriens Davos Locarno Bellinzona Yverdon Montreux Nyon Langenthal Liestal Grenchen Thun Chur Schaffhausen Fribourg Neuchâtel Aargau Thurgau Graubünden Wallis Tessin Appenzell Solothurn",
 }
-_ORT_CODE = {ort: code for code, orte in _ORTE.items() for ort in orte.split()}
+_ORT_CODE = {ort: code for code, orte in _ORTE.items() for ort in orte.split()} | {"St. Pölten": "AT", "Sankt Pölten": "AT", "Wiener Neustadt": "AT", "St. Gallen": "CH", "Sankt Gallen": "CH", "La Chaux-de-Fonds": "CH"}
 _ORT_KLEIN_CODE = {ort.lower(): code for ort, code in _ORT_CODE.items()}
 _ORT = re.compile(r"(?<![\wäöüß-])(" + "|".join(sorted(map(re.escape, _ORT_CODE), key=len, reverse=True)) + r")(?![\wäöüß])")
 
 
-_ORT_KLEIN = re.compile(r"(?<![\wäöüß-])(?:in|aus)\s+(" + "|".join(sorted((re.escape(o.lower()) for o in _ORT_CODE), key=len, reverse=True)) + r")(?![\wäöüß-])")  # „bin angestellte in wien“: klein geschrieben nur nach „in“ oder „aus“
+_ORT_KLEIN = re.compile(r"(?<![\wäöüß-])(?:in|aus|bei|nach)\s+(" + "|".join(sorted((re.escape(o.lower()) for o in _ORT_CODE), key=len, reverse=True)) + r")(?![\wäöüß-])")  # „bin angestellte in wien“: klein geschrieben nur nach „in“ oder „aus“
 
 
 _KUERZEL = re.compile(r"\((CH|AT|DE)\)|\b(?:in|aus|für)\s+(CH|AT|DE)\b")  # „bei uns in zug (CH)“: nur groß und in Klammern oder nach „in“
