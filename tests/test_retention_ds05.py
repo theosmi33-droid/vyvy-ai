@@ -61,8 +61,9 @@ def _clock(start):
     return (lambda: box["t"]), box
 
 
-def test_an_old_confirmation_is_refused_before_the_ledger_and_cannot_run_again_after_a_purge(tmp_path):
+def test_an_old_confirmation_is_refused_before_the_ledger_and_cannot_run_again_after_a_purge(tmp_path, monkeypatch):
     now, box = _clock(NOW)
+    monkeypatch.setattr("vyvy_core.auth._now", now)  # the ledger writes with the same clock: with the real one this test failed from 24.12.2026, 12:00 UTC
     seal = ConfirmationSeal(KEY, 30, now)
     led = Ledger(store=SqliteLedgerStore(tmp_path / "l.db"))
     led.register_confirmer(seal)
