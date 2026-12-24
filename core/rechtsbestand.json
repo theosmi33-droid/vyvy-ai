@@ -652,9 +652,7 @@
      "sätze\\b",
      "\\w*steuersatz\\w*",
      "\\w*steuersätze\\w*",
-     "mwst-?satz\\w*",
-     "prozent",
-     "wie\\s+viel\\s+mwst"
+     "mwst-?satz\\w*"
     ]
    ],
    "text": "Mehrwertsteuersätze der Schweiz (Art. 25 MWSTG): Normalsatz 8,1 Prozent; reduzierter Satz 2,6 Prozent unter anderem für Lebensmittel ohne Alkohol; Sondersatz 3,8 Prozent für Beherbergung, das ist die Unterkunft einschließlich Frühstück (Abs. 4). Welcher Satz im Einzelfall gilt, richtet sich nach der Leistung.",
