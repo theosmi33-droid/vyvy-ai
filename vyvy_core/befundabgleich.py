@@ -327,7 +327,29 @@ def zu_unrecht_beanstandet(text: str, lauf) -> list[str]:
     return []
 
 
+_URTEIL_GUT = re.compile(r"(?i)^\W*(?:ja\b|(?:das\s+|alles\s+)?(?:passt|stimmt)\b)(?!\s*,?\s*(?:aber|nur|bis\s+auf|außer|mit\s+(?:einer|ein)))")
+_URTEIL_SCHLECHT = re.compile(r"(?i)\b(?:ist|sind|war|wurde\w*)\s+(?:also\s+|damit\s+|somit\s+|daher\s+|leider\s+|jedoch\s+|aber\s+)*(?:falsch|fehlerhaft|nicht\s+(?:korrekt|richtig|in\s+ordnung))\b|\b(?:stimm|pass)(?:t|en)\s+(?:\w+\s+){0,2}nicht\b")
+_SACHWORT = re.compile(r"[A-ZÄÖÜ][A-Za-zäöüß.]{2,}")
+
+
+def selbstwiderspruch(text: str) -> list[str]:
+    """„Ja, die MwSt. ist korrekt … Die MwSt.-Angabe ist also falsch“ (live gefunden am 24.12.2026): Dieselbe Sache ist im ersten Satz in Ordnung und später falsch. Wer nur den Anfang liest, bezahlt."""
+    saetze = [s.text for s in _saetze(text)]
+    if not saetze or not _URTEIL_GUT.match(saetze[0]) or not re.search(rf"(?i)\b{_GUT}\b", saetze[0]):
+        return []
+    kopf = re.split(r"[:,;](?!\d)", re.sub(r"(?i)^\W*ja\W+", "", saetze[0]))[0]
+    sache = {w.rstrip(".").lower() for w in _SACHWORT.findall(kopf)}
+    for s in saetze[1:]:
+        if (m := _URTEIL_SCHLECHT.search(s)) and not re.search(r"(?i)\b(?:wenn|falls|wäre\w*|nichts|keine?\w*)\b", s) and any(w in re.split(r"[^a-zäöüß]+", s[: m.start()].lower()) for w in sache):
+            return [f"Die Antwort sagt zuerst „{saetze[0][:90]}“ und später „{s[:90]}“. Beides zugleich geht nicht: Nenne im ersten Satz das richtige Ergebnis."]
+    return []
+
+
 def beanstande(text: str, lauf) -> list[str]:
+    return selbstwiderspruch(text) + _gegen_befunde(text, lauf)
+
+
+def _gegen_befunde(text: str, lauf) -> list[str]:
     if not N.AKTUELL.get():
         return falsches_etikett(text, lauf) if N.BELEGSUMMEN.get() else []
     return (uebergangen(text, lauf) or betroffene_betraege(text, lauf) or falsches_etikett(text, lauf)) + widersprueche(text, lauf) + zu_unrecht_beanstandet(text, lauf)

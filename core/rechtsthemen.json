@@ -22,5 +22,14 @@
  ],
  "gesetz_ausdruecklich": [
   "gesetzlich\\w*", "laut gesetz", "nach dem gesetz", "§\\s*\\d+", "\\b(?:bgb|hgb|ustg|estg|abgb|ugb|zgb|dsgvo|bdsg)\\b"
+ ],
+ "personengruppen": [
+  {"id": "jugendliche", "name": "Jugendliche, Lehrlinge und Auszubildende", "woerter": ["lehrling\\w*", "lernende\\w*", "auszubildende\\w*", "azubi\\w*", "jugendliche\\w*", "minderjährig\\w*", "unter\\s+(?:18|achtzehn)\\b", "(?:15|16|17)[- ]?(?:jahre|jährig\\w*)"]},
+  {"id": "schwangere", "name": "Schwangere und Stillende", "woerter": ["schwanger\\w*", "stillend\\w*", "mutterschutz\\w*"]},
+  {"id": "schwerbehinderte", "name": "Menschen mit Behinderung", "woerter": ["schwerbehindert\\w*", "behinderung\\w*", "begünstigt\\w*\\s+behindert\\w*"]},
+  {"id": "fahrpersonal", "name": "Fahrpersonal", "woerter": ["(?:lkw|berufskraft|kraft|bus|fern)-?fahrer\\w*", "berufschauffeur\\w*", "lenkzeit\\w*"]},
+  {"id": "leitende", "name": "leitende Angestellte und Geschäftsführer", "woerter": ["leitende\\w*\\s+angestellte\\w*", "geschäftsführer\\w*"]},
+  {"id": "beamte", "name": "Beamte", "woerter": ["beamt(?:e|er|en|in|innen)\\b"]},
+  {"id": "betriebsrat", "name": "Mitglieder des Betriebsrats", "woerter": ["betriebsrät\\w*", "betriebsratsmitglied\\w*"]}
  ]
 }

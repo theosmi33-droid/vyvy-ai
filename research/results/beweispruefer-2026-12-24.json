@@ -1,0 +1,57 @@
+{
+ "datum": "24.12.2026",
+ "was": "Schritt 1.2, Beweisprüfer: Das Modell schreibt Formeln über Zeilen und Spalten eines Belegs, das Programm setzt die gedruckten Zahlen ein und rechnet. Zweig lokal/beweis, nicht angeschlossen.",
+ "nachweisstand": "Qwen3.5-9B Q6_K, virtuelle Maschinen mit 4 Threads, erfundene Vorgänge von fremder Hand (je 40 mit einem Fehler, 60 richtig), je Satz genau ein gezählter Lauf; kein Büro-PC",
+ "schleife_1": {
+  "stand": "e9354044",
+  "lauf": "51460993795",
+  "satz": "alltagsprobe4",
+  "fehler_gemeldet": "23/40",
+  "an_der_richtigen_stelle": 18,
+  "faelschlich_bestaetigt": 1,
+  "unsicher_bei_fehler": 16,
+  "fehlalarme": "4/60",
+  "ueberfluessige_hinweise": "11/60",
+  "median_s": 40
+ },
+ "schleife_2": {
+  "stand": "691006fd",
+  "lauf": "51474232917",
+  "satz": "alltagsprobe5",
+  "fehler_gemeldet": "21/40",
+  "an_der_richtigen_stelle": 20,
+  "faelschlich_bestaetigt": 3,
+  "unsicher_bei_fehler": 16,
+  "fehlalarme": "1/60",
+  "ueberfluessige_hinweise": "5/60",
+  "median_s": 36
+ },
+ "schritt_1_1_auf_satz_5": {
+  "fehler_gemeldet": "11/40",
+  "an_der_richtigen_stelle": 10,
+  "faelschlich_bestaetigt": 13,
+  "stumm": 16,
+  "fehlalarme": "0/60",
+  "ueberfluessige_hinweise": "2/60"
+ },
+ "bekannte_belege_kein_beweis": "126 von 157 Fehlern, 0 Fehlalarme bei 233",
+ "ziel": "über 80 % und kein Fehlalarm: verfehlt",
+ "grenze": "Das Modell nennt die richtige Formel oft; ob ein Bruch ein Fehler im Beleg oder ein Missverständnis ist, entscheiden von Hand geschriebene Filter. Sie verwerfen auf neuen Belegen 16 von 40 echten Fehlern.",
+ "live_24_12": {
+  "stand": "040c0253",
+  "umgebung": "Codespace, 4 Kerne, EPYC 7763 AVX2, gelöscht",
+  "aufgaben": 6,
+  "richtig": 4,
+  "widerspruechlich": 1,
+  "falsch": 1,
+  "sekunden": [
+   381,
+   262,
+   197,
+   26,
+   25,
+   19
+  ],
+  "hinweis": "Die ersten beiden ohne Vorspann, weil /dev/shm dort nur 64 MB hat"
+ }
+}
