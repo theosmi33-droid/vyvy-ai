@@ -37,6 +37,7 @@ class Pruefung:
     thema: str = ""
     land: str = ""
     quellen: list[Quelle] = field(default_factory=list)
+    gruppe: str = ""  # eine Personengruppe mit eigenen Vorschriften, für die der Bestand nichts hat
 
     @property
     def fehlt(self) -> bool:
@@ -78,6 +79,10 @@ def pruefe(anfrage: str, land: str = "", verlauf: str = "") -> Pruefung:
     „Und in Österreich?“ gehört zum Thema davor), nie als Thema selbst."""
     tid = thema(anfrage) or (thema(verlauf) if verlauf and len(anfrage.split()) <= 8 else "")
     quellen = bestand(f"{verlauf}\n{anfrage}" if verlauf else anfrage, land)
+    zusammen = f"{verlauf}\n{anfrage}" if verlauf else anfrage
+    if not quellen and (ohne := A.rechtseintraege(zusammen, land, alle_gruppen=True)) and rechtsfrage(anfrage, ohne):  # eine Regel gibt es im Bestand, aber nicht für die genannte Personengruppe
+        gruppe = next(g for e in ohne if (g := A.ungedeckte_gruppe(zusammen, e["text"])))
+        return Pruefung(True, "personengruppe", land or (ohne[0]["land"] if len({e["land"] for e in ohne}) == 1 else ""), [], gruppe)
     laender = {q.land for q in quellen if q.land}
     land = land or (laender.pop() if len(laender) == 1 else "")
     return Pruefung(bool(tid), tid, land, quellen)  # a source of the stock travels with the answer even where no topic demands one
@@ -86,6 +91,9 @@ def pruefe(anfrage: str, land: str = "", verlauf: str = "") -> Pruefung:
 def ablehnung(p: Pruefung) -> str:
     wo = LAENDER.get(p.land)
     ort = f" für {wo}" if wo else " für Deutschland, Österreich oder die Schweiz"
+    if p.gruppe:
+        return (f"Für {p.gruppe} gelten oft eigene Vorschriften, und dafür habe ich{ort} keine geprüfte Quelle. Die allgemeine Regel nenne ich hier nicht, sie könnte für diese Personen falsch sein. Die Vorschriften stehen bei "
+                f"{AMTLICH.get(p.land) or 'gesetze-im-internet.de (DE), ris.bka.gv.at (AT) oder fedlex.admin.ch (CH)'}; verbindlich Auskunft geben Ihre Rechtsberatung, die Kammer oder die Arbeitsschutzbehörde.")
     amtlich = AMTLICH.get(p.land) or "gesetze-im-internet.de (DE), ris.bka.gv.at (AT) oder fedlex.admin.ch (CH)"
     return (f"Dazu habe ich{ort} keine geprüfte, datierte Quelle, und ohne eine antworte ich zu Recht, Steuern und Fristen nicht: Gesetze ändern sich, und eine Antwort aus dem Gedächtnis des Sprachmodells "
             f"wäre nicht verlässlich. Die aktuelle Fassung der Vorschrift steht bei {amtlich}; Ihre Rechts- oder Steuerberatung sagt, wie sie in Ihrem Fall gilt. Ich kann gern Fristen und Beträge aus Ihren "

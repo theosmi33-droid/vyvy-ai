@@ -232,3 +232,28 @@ def test_das_laenderkuerzel_nennt_das_land(frage, land):
 
 def test_eine_ankuendigung_ist_keine_kuendigung():
     assert A.rechtseintraege("Schreib eine Mail, die die Rechnung an unsere Mitarbeiter ankündigt.") == [] and A.rechtseintraege("Mitarbeiter in Wien kündigt")
+
+
+@pytest.mark.parametrize("frage, land, gruppe", [
+    ("wie viele stunden dürfen unsere lehrlinge unter 18 in salzburg maximal am tag arbeiten", "AT", "Jugendliche"),
+    ("Welche Kündigungsfrist gilt für unsere schwangere Mitarbeiterin in Deutschland?", "DE", "Schwangere"),
+    ("Wie lange dürfen unsere LKW-Fahrer in Deutschland am Tag arbeiten?", "DE", "Fahrpersonal"),
+])
+def test_eine_personengruppe_mit_eigenen_vorschriften_bekommt_nie_die_allgemeine_regel(frage, land, gruppe):
+    """Live am 24.12.2026: „maximal 12 Stunden“ für Lehrlinge unter 18, mit echter Quelle, die für sie nicht gilt."""
+    p = Q.pruefe(frage, land)
+    assert p.fehlt and gruppe in p.gruppe and gruppe in Q.ablehnung(p) and "Stunden" not in Q.ablehnung(p)
+    assert not A.rechtsquellen(frage, land)
+
+
+@pytest.mark.parametrize("frage, land", [
+    ("Wie viele Stunden dürfen unsere Mitarbeiter in Salzburg maximal am Tag arbeiten?", "AT"),
+    ("Welche Kündigungsfrist gilt für eine Mitarbeiterin im dritten Dienstjahr in Winterthur?", "CH"),
+])
+def test_ohne_besondere_gruppe_bleibt_die_quelle(frage, land):
+    assert Q.pruefe(frage, land).quellen and not Q.pruefe(frage, land).gruppe
+
+
+def test_ein_schreiben_an_lehrlinge_ist_keine_rechtsfrage():
+    p = Q.pruefe("Schreib unseren Lehrlingen eine Mail, dass die Arbeitszeit am Freitag um 14 Uhr endet und sie die Stunden eintragen sollen", "AT")
+    assert not p.fehlt
