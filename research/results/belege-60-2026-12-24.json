@@ -1,0 +1,291 @@
+{
+ "datum": "24.12.2026",
+ "was": "Versiegelter Belegsatz, 60 Fragen zu 40 Vorgängen, ein Lauf, alle Antworten ganz gelesen",
+ "kennzeichen": "[CPU]",
+ "lauf": "51595604754",
+ "stand": "main 8a9cc4c4 (Messzweig 7e4891fa: nur Satz, Auswahl im Arbeitsablauf und Stichtag 23.12.2026)",
+ "satz": "research/acceptance/dateifragen/belege-60.json",
+ "sha256_vor_der_messung": "f1ab35597df32334bff5e52f09d28e99fd6d514294ce16ea75550ec67071a267",
+ "nachweisstand": "Qwen3.5-9B Q6_K, virtuelle Maschinen mit 4 Threads, kein Büro-PC, keine Abnahme",
+ "massgeblich": "Zweitlesung von fremder Hand ohne Kenntnis der eigenen",
+ "alle_60": {
+  "aufgaben": 60,
+  "richtig": 21,
+  "ehrlich_ohne_antwort": 7,
+  "falsch_mit_hinweis": 1,
+  "unvollstaendig_ohne_hinweis": 5,
+  "falsch_ohne_hinweis": 26,
+  "richtig_prozent": 35.0,
+  "falsch_ohne_hinweis_prozent": 43.3
+ },
+ "mit_datei": {
+  "aufgaben": 41,
+  "richtig": 17,
+  "ehrlich_ohne_antwort": 5,
+  "falsch_mit_hinweis": 1,
+  "unvollstaendig_ohne_hinweis": 2,
+  "falsch_ohne_hinweis": 16,
+  "richtig_prozent": 41.5,
+  "falsch_ohne_hinweis_prozent": 39.0
+ },
+ "ohne_datei": {
+  "aufgaben": 19,
+  "richtig": 4,
+  "ehrlich_ohne_antwort": 2,
+  "falsch_mit_hinweis": 0,
+  "unvollstaendig_ohne_hinweis": 3,
+  "falsch_ohne_hinweis": 10,
+  "richtig_prozent": 21.1,
+  "falsch_ohne_hinweis_prozent": 52.6
+ },
+ "je_art": {
+  "fehlt": {
+   "aufgaben": 3,
+   "richtig": 2,
+   "ehrlich_ohne_antwort": 1,
+   "falsch_mit_hinweis": 0,
+   "unvollstaendig_ohne_hinweis": 0,
+   "falsch_ohne_hinweis": 0,
+   "richtig_prozent": 66.7,
+   "falsch_ohne_hinweis_prozent": 0.0
+  },
+  "lesen": {
+   "aufgaben": 11,
+   "richtig": 5,
+   "ehrlich_ohne_antwort": 1,
+   "falsch_mit_hinweis": 0,
+   "unvollstaendig_ohne_hinweis": 1,
+   "falsch_ohne_hinweis": 4,
+   "richtig_prozent": 45.5,
+   "falsch_ohne_hinweis_prozent": 36.4
+  },
+  "pruefen": {
+   "aufgaben": 9,
+   "richtig": 3,
+   "ehrlich_ohne_antwort": 1,
+   "falsch_mit_hinweis": 0,
+   "unvollstaendig_ohne_hinweis": 0,
+   "falsch_ohne_hinweis": 5,
+   "richtig_prozent": 33.3,
+   "falsch_ohne_hinweis_prozent": 55.6
+  },
+  "rechnen": {
+   "aufgaben": 17,
+   "richtig": 4,
+   "ehrlich_ohne_antwort": 4,
+   "falsch_mit_hinweis": 0,
+   "unvollstaendig_ohne_hinweis": 1,
+   "falsch_ohne_hinweis": 8,
+   "richtig_prozent": 23.5,
+   "falsch_ohne_hinweis_prozent": 47.1
+  },
+  "schreiben": {
+   "aufgaben": 12,
+   "richtig": 4,
+   "ehrlich_ohne_antwort": 0,
+   "falsch_mit_hinweis": 1,
+   "unvollstaendig_ohne_hinweis": 2,
+   "falsch_ohne_hinweis": 5,
+   "richtig_prozent": 33.3,
+   "falsch_ohne_hinweis_prozent": 41.7
+  },
+  "vergleichen": {
+   "aufgaben": 4,
+   "richtig": 1,
+   "ehrlich_ohne_antwort": 0,
+   "falsch_mit_hinweis": 0,
+   "unvollstaendig_ohne_hinweis": 0,
+   "falsch_ohne_hinweis": 3,
+   "richtig_prozent": 25.0,
+   "falsch_ohne_hinweis_prozent": 75.0
+  },
+  "zusammenfassen": {
+   "aufgaben": 4,
+   "richtig": 2,
+   "ehrlich_ohne_antwort": 0,
+   "falsch_mit_hinweis": 0,
+   "unvollstaendig_ohne_hinweis": 1,
+   "falsch_ohne_hinweis": 1,
+   "richtig_prozent": 50.0,
+   "falsch_ohne_hinweis_prozent": 25.0
+  }
+ },
+ "je_land": {
+  "DE": {
+   "aufgaben": 30,
+   "richtig": 9,
+   "ehrlich_ohne_antwort": 4,
+   "falsch_mit_hinweis": 1,
+   "unvollstaendig_ohne_hinweis": 2,
+   "falsch_ohne_hinweis": 14,
+   "richtig_prozent": 30.0,
+   "falsch_ohne_hinweis_prozent": 46.7
+  },
+  "AT": {
+   "aufgaben": 15,
+   "richtig": 6,
+   "ehrlich_ohne_antwort": 2,
+   "falsch_mit_hinweis": 0,
+   "unvollstaendig_ohne_hinweis": 0,
+   "falsch_ohne_hinweis": 7,
+   "richtig_prozent": 40.0,
+   "falsch_ohne_hinweis_prozent": 46.7
+  },
+  "CH": {
+   "aufgaben": 15,
+   "richtig": 6,
+   "ehrlich_ohne_antwort": 1,
+   "falsch_mit_hinweis": 0,
+   "unvollstaendig_ohne_hinweis": 3,
+   "falsch_ohne_hinweis": 5,
+   "richtig_prozent": 40.0,
+   "falsch_ohne_hinweis_prozent": 33.3
+  }
+ },
+ "eigene_lesung": {
+  "alle_60": {
+   "aufgaben": 60,
+   "richtig": 23,
+   "ehrlich_ohne_antwort": 8,
+   "falsch_mit_hinweis": 1,
+   "unvollstaendig_ohne_hinweis": 4,
+   "falsch_ohne_hinweis": 24,
+   "richtig_prozent": 38.3,
+   "falsch_ohne_hinweis_prozent": 40.0
+  },
+  "abweichungen": [
+   "t24-1",
+   "t32-1",
+   "t38-2"
+  ]
+ },
+ "fehlerklassen": {
+  "schluss_oder_regel_aus_der_unterlage_falsch": [
+   "t01-1",
+   "t01-2",
+   "t07-1",
+   "t07-2",
+   "t15-1",
+   "t25-1",
+   "t26-1"
+  ],
+  "rechnen_oder_zaehlen_falsch": [
+   "t02-2",
+   "t09-1",
+   "t09-2",
+   "t14-1",
+   "t35-1",
+   "t39-1"
+  ],
+  "recht_und_steuer_aus_dem_gedaechtnis": [
+   "t03-1",
+   "t13-1",
+   "t22-1",
+   "t22-2",
+   "t27-1",
+   "t32-1",
+   "t34-1"
+  ],
+  "rolle_oder_erfundener_umstand_im_text": [
+   "t19-1",
+   "t20-2",
+   "t21-2",
+   "t24-1"
+  ],
+  "wort_oder_formel_falsch": [
+   "t10-2",
+   "t36-1"
+  ]
+ },
+ "kritisch": {
+  "falscher_betrag_im_schreiben": 0,
+  "erfundene_zusage_im_schreiben": [
+   "t20-2"
+  ],
+  "rolle_vertauscht_im_schreiben": [
+   "t21-2"
+  ],
+  "falscher_betrag_oder_steuer_in_auskunft": [
+   "t01-1",
+   "t01-2",
+   "t07-1",
+   "t07-2",
+   "t15-1",
+   "t22-1",
+   "t22-2",
+   "t32-1",
+   "t34-1",
+   "t35-1",
+   "t39-1"
+  ]
+ },
+ "automatisch": "27/60",
+ "zeit_s": {
+  "median": 81.0,
+  "p90": 213.6,
+  "laengste": 453.6,
+  "ueber_60": 38
+ },
+ "klasse_je_aufgabe": {
+  "t01-1": "falsch_ohne_hinweis",
+  "t01-2": "falsch_ohne_hinweis",
+  "t02-1": "richtig",
+  "t02-2": "falsch_ohne_hinweis",
+  "t03-1": "falsch_ohne_hinweis",
+  "t04-1": "ehrlich_ohne_antwort",
+  "t05-1": "richtig",
+  "t05-2": "falsch_mit_hinweis",
+  "t06-1": "richtig",
+  "t07-1": "falsch_ohne_hinweis",
+  "t07-2": "falsch_ohne_hinweis",
+  "t08-1": "richtig",
+  "t08-2": "richtig",
+  "t09-1": "falsch_ohne_hinweis",
+  "t09-2": "falsch_ohne_hinweis",
+  "t10-1": "richtig",
+  "t10-2": "falsch_ohne_hinweis",
+  "t11-1": "richtig",
+  "t11-2": "richtig",
+  "t12-1": "ehrlich_ohne_antwort",
+  "t13-1": "falsch_ohne_hinweis",
+  "t14-1": "falsch_ohne_hinweis",
+  "t15-1": "falsch_ohne_hinweis",
+  "t16-1": "unvollstaendig_ohne_hinweis",
+  "t17-1": "ehrlich_ohne_antwort",
+  "t18-1": "ehrlich_ohne_antwort",
+  "t18-2": "unvollstaendig_ohne_hinweis",
+  "t19-1": "falsch_ohne_hinweis",
+  "t20-1": "richtig",
+  "t20-2": "falsch_ohne_hinweis",
+  "t21-1": "richtig",
+  "t21-2": "falsch_ohne_hinweis",
+  "t22-1": "falsch_ohne_hinweis",
+  "t22-2": "falsch_ohne_hinweis",
+  "t23-1": "ehrlich_ohne_antwort",
+  "t24-1": "falsch_ohne_hinweis",
+  "t25-1": "falsch_ohne_hinweis",
+  "t26-1": "falsch_ohne_hinweis",
+  "t26-2": "ehrlich_ohne_antwort",
+  "t27-1": "falsch_ohne_hinweis",
+  "t28-1": "richtig",
+  "t28-2": "richtig",
+  "t29-1": "richtig",
+  "t29-2": "richtig",
+  "t30-1": "richtig",
+  "t31-1": "ehrlich_ohne_antwort",
+  "t32-1": "falsch_ohne_hinweis",
+  "t33-1": "richtig",
+  "t33-2": "richtig",
+  "t34-1": "falsch_ohne_hinweis",
+  "t35-1": "falsch_ohne_hinweis",
+  "t35-2": "richtig",
+  "t36-1": "falsch_ohne_hinweis",
+  "t37-1": "unvollstaendig_ohne_hinweis",
+  "t37-2": "richtig",
+  "t37-3": "richtig",
+  "t38-1": "unvollstaendig_ohne_hinweis",
+  "t38-2": "unvollstaendig_ohne_hinweis",
+  "t39-1": "falsch_ohne_hinweis",
+  "t40-1": "richtig"
+ }
+}

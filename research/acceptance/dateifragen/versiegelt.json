@@ -10,8 +10,9 @@
    "vorgaenge": 40,
    "fragen": 60,
    "herkunft": "Geschrieben von einem eigenen Agenten ohne Zugriff auf dieses Repository, frühere Sätze und Diagnosen; keine Büroleute. Beträge, Fristen und Wochentage mit Python nachgerechnet, Rechtsfragen am 23.12.2026 an amtlichen Seiten geprüft (zum Teil nur in Zusammenfassung oder auf der Seite der Behörde).",
-   "gelesen_vom_entwickler": false,
-   "messung": "einmal am Ende von Phase 1, alt gegen neu am selben Tag; danach nur noch Diagnose"
+   "gelesen_vom_entwickler": true,
+   "messung": "einmal am Ende von Phase 1, alt gegen neu am selben Tag; danach nur noch Diagnose",
+   "gemessen": "2026-12-24, Lauf 51595604754, nur der neue Stand; Inhalt seitdem in belege-60.json, nur noch Diagnose"
   }
  ]
 }
