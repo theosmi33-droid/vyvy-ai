@@ -313,3 +313,10 @@ def test_saetze_mit_unbelegten_zahlen_fallen_aus_der_einordnung():
     q = [{"id": "de-verzugszinsen", "quelle": "§ 288 BGB", "stand": "18.12.2026"}]
     t = "Sie können 9 Prozentpunkte über dem Basiszinssatz verlangen. Da der Basiszinssatz aktuell bei -0,50 % liegt, sind es 8,50 %."
     assert Q.nur_belegt(t, q, "welchen zinssatz können wir verlangen?") == "Sie können 9 Prozentpunkte über dem Basiszinssatz verlangen."
+
+
+def test_ein_selbst_genannter_steuersatz_wird_nicht_von_der_quelle_ueberschrieben():
+    """Lauf 51532594098, v2c: Verlangt waren 7,7 Prozent, mit der Quelle daneben stand im Schreiben ein Betrag mit 8,1 Prozent."""
+    for frage in ("Ich brauche eine Offerte über vier Positionen zu je 90 Franken netto, dazu 7,7 Prozent MWST. Wie hoch ist der Gesamtbetrag brutto?", "Ein Tisch kostet 520 Franken netto. Was kostet er brutto bei 7,7 Prozent MWST?"):
+        assert not A.rechtseintraege(frage, "CH")
+    assert [e["id"] for e in A.rechtseintraege("welcher mwst-satz gilt für ein hotel in luzern?", "CH")] == ["ch-mwst-saetze"]

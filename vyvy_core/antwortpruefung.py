@@ -350,14 +350,16 @@ def abzug_und_rest(text: str, lauf) -> list[str]:
         return []
     ganz = betraege.pop()
     abzug = (ganz * N._zahl(m[1]) / 100).quantize(D("0.01"))
+    deutsch = lambda x: f"{x:,.2f}".replace(",", " ").replace(".", ",").replace(" ", ".")  # noqa: E731
+    richtig = f"Du hast Abzug und Zahlbetrag vertauscht. Richtig ist: Zu zahlen sind {deutsch(ganz - abzug)}, der Abzug ({m[2]}) beträgt {deutsch(abzug)}. Schreib genau das"
     for satz in re.split(r"(?<=[.!?])\s+(?=[A-ZÄÖÜ])|\n", text.replace("**", "")):
         if re.search(r"(?i)\bnach\s+(?:dem\s+)?abzug|\babzüglich|\bnach\s+skonto", satz):
             continue
         zahlen = {x for z in re.findall(r"\d{1,3}(?:[.']\d{3})+(?:,\d{2})?|\d+(?:[.,]\d{2})?", satz) if (x := N._zahl(z)) is not None}
         if abzug in zahlen and ganz - abzug not in zahlen and re.search(r"(?i)\b(?:zu\s+)?(?:überweis\w*|zahlbetrag|zu\s+zahlen\w*|zahlen\s+sie)\b", satz) and not re.search(r"(?i)skonto|rabatt|nachlass|abzug|weniger|spar", satz):
-            return [f"{abzug} ist der Abzug, zu zahlen sind {ganz - abzug}. Du hast beides vertauscht"]
+            return [richtig]
         if ganz - abzug in zahlen and abzug not in zahlen and ganz not in zahlen and re.search(rf"(?i)\b(?:{m[2]}-?\s?betrag|{m[2]}\s+beträgt|{m[2]}\s+ist)\b", satz):
-            return [f"{ganz - abzug} ist der Betrag nach Abzug, der Abzug selbst ist {abzug}. Du hast beides vertauscht"]
+            return [richtig]
     return []
 
 
