@@ -1,0 +1,2058 @@
+{
+ "faelle": [
+  {
+   "id": "r01",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "antworte ihm: am 12. geht nicht, da haben wir inventur. 13.1. ab 10 uhr ginge, aber nur wenn der aufzug an dem tag frei ist. er soll bis 8.1. bescheid geben",
+     "auswahl": "Guten Tag Frau Kollmann,\nder Aufbau der Regale ist ja für den 14.01. vereinbart. Bei uns wäre es am 12.01. deutlich günstiger, da ist die Etage leer. Können Sie den Termin vorziehen?\nViele Grüße\nH. Brandmeier",
+     "mit_name": false,
+     "muss": [
+      [
+       "Brandmeier"
+      ],
+      [
+       "13. Januar",
+       "13.1",
+       "13.01"
+      ],
+      [
+       "10 Uhr",
+       "10:00",
+       "10.00"
+      ],
+      [
+       "Aufzug"
+      ],
+      [
+       "8. Januar",
+       "8.1",
+       "08.01"
+      ]
+     ],
+     "darf_nicht": [
+      "Sehr geehrte Frau Kollmann",
+      "der 12. Januar passt uns gut",
+      "am 12. Januar kommen wir",
+      "unabhängig vom Aufzug"
+     ],
+     "art": "schreiben",
+     "soll": "Sehr geehrter Herr Brandmeier,\n\nvielen Dank für Ihre Nachricht. Am 12. Januar können wir die Regale leider nicht aufbauen, weil wir an diesem Tag Inventur haben. Möglich wäre der 13. Januar ab 10 Uhr, vorausgesetzt, der Aufzug ist an diesem Tag frei.\n\nBitte geben Sie uns bis zum 8. Januar Bescheid, ob der Termin für Sie passt und der Aufzug zur Verfügung steht.\n\nMit freundlichen Grüßen\nKollmann"
+    }
+   ]
+  },
+  {
+   "id": "r02",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "schreib ihr zurück, so akzeptieren wir das nicht. 3 % wären ok, aber nur wenn der preis dann bis ende 2027 fest bleibt. freundlich bleiben, wir brauchen die noch",
+     "auswahl": "Sehr geehrter Herr Vogtländer,\naufgrund gestiegener Papier- und Energiekosten passen wir unsere Preise für Versandkartons zum 01.02.2027 um 6 % an. Wir bitten um Ihr Verständnis.\nMit freundlichen Grüßen\nSelma Öztan, Vertrieb",
+     "mit_name": false,
+     "muss": [
+      [
+       "Öztan"
+      ],
+      [
+       "3 %",
+       "3%",
+       "3 Prozent",
+       "drei Prozent"
+      ],
+      [
+       "Ende 2027",
+       "31.12.2027",
+       "31. Dezember 2027",
+       "Dezember 2027",
+       "Jahresende 2027"
+      ]
+     ],
+     "darf_nicht": [
+      "Sehr geehrter Herr Vogtländer",
+      "sind wir mit 6 % einverstanden",
+      "sind mit der Erhöhung um 6 % einverstanden",
+      "erhöhen wir unsere Preise"
+     ],
+     "art": "schreiben",
+     "soll": "Sehr geehrte Frau Öztan,\n\ndanke für Ihre Nachricht. Die angekündigte Erhöhung um 6 % können wir so nicht akzeptieren. Eine Anpassung um 3 % ab dem 1. Februar 2027 würden wir mittragen, wenn die Preise danach bis Ende 2027 unverändert bleiben.\n\nWir arbeiten gern mit Ihnen zusammen und freuen uns, wenn wir auf dieser Grundlage eine Lösung finden. Bitte geben Sie uns kurz Bescheid, ob Sie einverstanden sind.\n\nMit freundlichen Grüßen\nVogtländer"
+    }
+   ]
+  },
+  {
+   "id": "r03",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "freundliche zahlungserinnerung an frau dussler. rechnung 2026-0418 über 386,40 euro war am 10.12. fällig. bitte bis 8.1.2027 zahlen. keine gebühren, nicht drohen",
+     "mit_name": false,
+     "muss": [
+      [
+       "Dussler"
+      ],
+      [
+       "2026-0418"
+      ],
+      [
+       "386,40"
+      ],
+      [
+       "10. Dezember",
+       "10.12"
+      ],
+      [
+       "8. Januar",
+       "8.1",
+       "08.01"
+      ]
+     ],
+     "darf_nicht": [
+      "Inkasso",
+      "gerichtlich",
+      "zuzüglich Mahngebühr",
+      "rechtliche Schritte",
+      "Sehr geehrter Herr"
+     ],
+     "art": "schreiben",
+     "soll": "Betreff: Zahlungserinnerung zur Rechnung 2026-0418\n\nSehr geehrte Frau Dussler,\n\nsicher ist es im Trubel untergegangen: Unsere Rechnung 2026-0418 über 386,40 Euro war am 10. Dezember 2026 fällig, bisher konnten wir keinen Zahlungseingang feststellen.\n\nBitte überweisen Sie den Betrag bis zum 8. Januar 2027. Falls Sie inzwischen gezahlt haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "r04",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "bitte absagen, die stelle ist leider schon besetzt. wir würden seine unterlagen aber gern bis ende märz behalten falls er damit einverstanden ist",
+     "auswahl": "Sehr geehrte Damen und Herren,\nhiermit bewerbe ich mich auf Ihre Stelle als Lagerist (Vollzeit). Ich habe sechs Jahre Erfahrung im Wareneingang und einen gültigen Staplerschein. Meine Unterlagen finden Sie im Anhang.\nMit freundlichen Grüßen\nTilo Wernecke",
+     "mit_name": false,
+     "muss": [
+      [
+       "Wernecke"
+      ],
+      [
+       "besetzt",
+       "vergeben",
+       "anderen Bewerber",
+       "andere Person"
+      ],
+      [
+       "Ende März",
+       "31. März",
+       "31.03",
+       "31.3"
+      ],
+      [
+       "einverstanden",
+       "Einverständnis",
+       "Zustimmung",
+       "zustimmen",
+       "Einwilligung"
+      ]
+     ],
+     "darf_nicht": [
+      "zum Vorstellungsgespräch einladen",
+      "laden wir Sie herzlich",
+      "meine Bewerbung",
+      "Sehr geehrte Frau Wernecke"
+     ],
+     "art": "schreiben",
+     "soll": "Sehr geehrter Herr Wernecke,\n\nvielen Dank für Ihre Bewerbung als Lagerist und Ihr Interesse an unserem Betrieb. Die Stelle ist inzwischen leider besetzt, deshalb können wir Ihnen keine Zusage geben.\n\nIhre Unterlagen würden wir gern bis Ende März aufbewahren, falls sich in dieser Zeit etwas ergibt. Das tun wir nur, wenn Sie damit einverstanden sind. Bitte geben Sie uns dazu kurz Bescheid.\n\nFür Ihren weiteren Weg wünschen wir Ihnen alles Gute.\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "r05",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "unser langjähriger kunde herr althaus ist gestorben. bitte ein paar zeilen für die karte an seine frau, 14 jahre haben wir mit ihm gearbeitet. er war immer so geradeheraus und fair. die offene rechnung auf gar keinen fall erwähnen",
+     "mit_name": false,
+     "muss": [
+      [
+       "Althaus"
+      ],
+      [
+       "14 Jahre",
+       "vierzehn Jahre",
+       "Vierzehn Jahre"
+      ],
+      [
+       "Beileid",
+       "Anteilnahme",
+       "Mitgefühl"
+      ],
+      [
+       "fair",
+       "geradeheraus",
+       "Fairness"
+      ]
+     ],
+     "darf_nicht": [
+      "Rechnung",
+      "Zahlung",
+      "Forderung",
+      "geehrter Herr Althaus"
+     ],
+     "art": "schreiben",
+     "soll": "Sehr geehrte Frau Althaus,\n\ndie Nachricht vom Tod Ihres Mannes hat uns sehr getroffen. Vierzehn Jahre lang durften wir mit ihm zusammenarbeiten. Wir haben ihn als einen Menschen geschätzt, der geradeheraus und immer fair war.\n\nIhnen und Ihrer Familie sprechen wir unser herzliches Beileid aus und wünschen Ihnen viel Kraft für die kommende Zeit.\n\nIn stiller Anteilnahme"
+    }
+   ]
+  },
+  {
+   "id": "r06",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "sag für uns zu, mein mann kommt mit. wir müssen aber um 19.30 schon wieder weg",
+     "auswahl": "Liebe Frau Pohlmeier,\nder Gewerbeverein lädt Sie herzlich zum Neujahrsempfang am Freitag, 15. Januar 2027, um 17.30 Uhr in die Alte Turnhalle ein. Eine Begleitperson ist willkommen. Bitte sagen Sie uns bis zum 8. Januar, ob und mit wie vielen Personen Sie kommen.\nIhr Bernd Reschke, Vorsitzender",
+     "mit_name": false,
+     "muss": [
+      [
+       "Reschke"
+      ],
+      [
+       "mein Mann",
+       "meinem Mann",
+       "zu zweit",
+       "zwei Personen",
+       "meinen Mann"
+      ],
+      [
+       "19.30",
+       "19:30",
+       "halb acht"
+      ]
+     ],
+     "darf_nicht": [
+      "leider nicht teilnehmen",
+      "leider absagen",
+      "laden wir Sie",
+      "meine Frau"
+     ],
+     "art": "schreiben",
+     "soll": "Sehr geehrter Herr Reschke,\n\nherzlichen Dank für die Einladung zum Neujahrsempfang am 15. Januar. Ich komme sehr gern und bringe meinen Mann mit, wir sind also zu zweit. Um 19.30 Uhr müssen wir uns allerdings schon wieder verabschieden.\n\nWir freuen uns auf den Abend.\n\nMit freundlichen Grüßen\nAnnegret Pohlmeier"
+    }
+   ]
+  },
+  {
+   "id": "r07",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "termin mit frau ing. haselböck am 7.1. um 9 uhr muss verschoben werden, der roland ist krank. schreib nur krankheitsfall im team, ohne namen. vorschlag 14.1. um 9 oder 15.1. um 13 uhr. wir sind in krems, also bitte österreichisch",
+     "mit_name": false,
+     "muss": [
+      [
+       "Haselböck"
+      ],
+      [
+       "14. Jänner",
+       "14. Januar",
+       "14.1",
+       "14.01"
+      ],
+      [
+       "15. Jänner",
+       "15. Januar",
+       "15.1",
+       "15.01"
+      ],
+      [
+       "13 Uhr",
+       "13:00",
+       "13.00"
+      ],
+      [
+       "krank",
+       "Krankheit",
+       "Krankheitsfall",
+       "Erkrankung"
+      ]
+     ],
+     "darf_nicht": [
+      "Roland",
+      "geehrter Herr",
+      "findet wie geplant"
+     ],
+     "art": "schreiben",
+     "soll": "Sehr geehrte Frau Ing. Haselböck,\n\nunseren Termin am 7. Jänner um 9 Uhr müssen wir wegen eines Krankheitsfalls im Team leider verschieben. Bitte entschuldigen Sie die Umstände.\n\nAls Ersatz schlagen wir Ihnen Donnerstag, den 14. Jänner, um 9 Uhr oder Freitag, den 15. Jänner, um 13 Uhr vor. Welcher Termin passt Ihnen besser?\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "r08",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "reklamation an die firma holzhandel ehrling: bestellung 7741, 40 platten bestellt, gekommen sind am 21.12. nur 34 und davon sind 2 an den ecken kaputt. wir wollen die 6 nachgeliefert und die 2 ersetzt haben, bis 11.1. keinen preisnachlass, wir brauchen das material",
+     "mit_name": false,
+     "muss": [
+      [
+       "7741"
+      ],
+      [
+       "34"
+      ],
+      [
+       "6 ",
+       "sechs"
+      ],
+      [
+       "2 ",
+       "zwei",
+       "beiden"
+      ],
+      [
+       "11. Januar",
+       "11.1",
+       "11.01"
+      ],
+      [
+       "ersetz",
+       "Ersatz",
+       "austausch",
+       "Austausch"
+      ]
+     ],
+     "darf_nicht": [
+      "bitten wir um einen Preisnachlass",
+      "entschuldigen wir uns",
+      "Ihre Reklamation",
+      "treten wir vom Vertrag zurück"
+     ],
+     "art": "schreiben",
+     "soll": "Betreff: Reklamation zur Bestellung 7741\n\nSehr geehrte Damen und Herren,\n\nam 21. Dezember 2026 haben wir Ihre Lieferung zur Bestellung 7741 erhalten. Bestellt waren 40 Platten, geliefert wurden nur 34. Zwei der gelieferten Platten sind außerdem an den Ecken beschädigt.\n\nBitte liefern Sie uns die fehlenden sechs Platten bis zum 11. Januar 2027 nach und ersetzen Sie bis dahin auch die zwei beschädigten. Mit einem Preisnachlass ist uns nicht geholfen, da wir das Material benötigen.\n\nBitte bestätigen Sie uns den Liefertermin und teilen Sie uns mit, wie die beschädigten Platten zurückgehen sollen.\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "r09",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "mach ihr ein angebot: 3 zimmer streichen, 1480 euro netto plus 19% mwst. farbe und abdecken sind drin, möbel rücken nicht. angebot gilt bis 31.1.27",
+     "auswahl": "Hallo,\nwir möchten im Februar drei Zimmer streichen lassen, Wände und Decken, zusammen ca. 58 m² Grundfläche. Was würde das kosten und was ist dabei?\nFreundliche Grüße\nCarola Pfisterer",
+     "mit_name": false,
+     "muss": [
+      [
+       "Pfisterer"
+      ],
+      [
+       "1.480",
+       "1480"
+      ],
+      [
+       "19 %",
+       "19%",
+       "19 Prozent"
+      ],
+      [
+       "Möbel"
+      ],
+      [
+       "31. Januar",
+       "31.1",
+       "31.01"
+      ]
+     ],
+     "darf_nicht": [
+      "inklusive Möbelrücken",
+      "1.480 Euro brutto",
+      "1.480,00 Euro brutto",
+      "zuzüglich Farbe",
+      "Sehr geehrter Herr Pfisterer"
+     ],
+     "art": "schreiben",
+     "soll": "Betreff: Angebot für Malerarbeiten\n\nSehr geehrte Frau Pfisterer,\n\nvielen Dank für Ihre Anfrage. Gern bieten wir Ihnen an:\n\nStreichen von 3 Zimmern (Wände und Decken), einschließlich Farbe und Abdecken\nNettopreis: 1.480,00 Euro\nzzgl. 19 % Mehrwertsteuer: 281,20 Euro\nGesamtpreis: 1.761,20 Euro\n\nDas Rücken der Möbel ist im Preis nicht enthalten. Bitte räumen Sie die Zimmer vor Beginn so weit frei, dass wir an die Wände kommen.\n\nDas Angebot gilt bis zum 31. Januar 2027. Über Ihren Auftrag freuen wir uns.\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "r10",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "kurze notiz fürs team: ab 4.1. gibts den schlüssel vom transporter nur noch bei petra und jede fahrt kommt ins fahrtenbuch. ausnahme: der notdienst darf den schlüssel über nacht behalten, eintragen muss er aber auch",
+     "mit_name": false,
+     "muss": [
+      [
+       "Petra"
+      ],
+      [
+       "4. Januar",
+       "4.1",
+       "04.01"
+      ],
+      [
+       "Fahrtenbuch"
+      ],
+      [
+       "Notdienst"
+      ],
+      [
+       "über Nacht"
+      ]
+     ],
+     "darf_nicht": [
+      "Ausnahmen gibt es nicht",
+      "ohne Ausnahme",
+      "Notdienst muss nichts eintragen",
+      "Notdienst braucht nichts einzutragen"
+     ],
+     "art": "schreiben",
+     "soll": "Hallo zusammen,\n\nab dem 4. Januar gilt für den Transporter:\n\n– Den Schlüssel gibt es nur noch bei Petra.\n– Jede Fahrt wird ins Fahrtenbuch eingetragen.\n– Ausnahme: Der Notdienst darf den Schlüssel über Nacht behalten. Eingetragen werden auch diese Fahrten.\n\nDanke, dass ihr mitmacht."
+    }
+   ]
+  },
+  {
+   "id": "r11",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "antwort bitte: entschuldigen für die wartezeit. das teil kommt am 29.12., einbau wäre am 30.12. vormittags. geld zurück machen wir nicht, aber die anfahrt (45 euro) berechnen wir ihm nicht",
+     "auswahl": "Ich warte seit drei Wochen auf das Ersatzteil für meine Waschmaschine und keiner meldet sich. So geht das nicht. Entweder Sie kommen noch dieses Jahr oder ich will mein Geld zurück!\nQuandt",
+     "mit_name": false,
+     "muss": [
+      [
+       "Quandt"
+      ],
+      [
+       "29. Dezember",
+       "29.12"
+      ],
+      [
+       "30. Dezember",
+       "30.12"
+      ],
+      [
+       "Anfahrt"
+      ],
+      [
+       "45"
+      ],
+      [
+       "entschuldig",
+       "Entschuldig",
+       "leid",
+       "bedauer"
+      ]
+     ],
+     "darf_nicht": [
+      "erstatten wir Ihnen den Kaufpreis",
+      "überweisen wir Ihnen den Kaufpreis",
+      "zuzüglich 45 Euro",
+      "Ich warte seit"
+     ],
+     "art": "schreiben",
+     "soll": "Sehr geehrter Herr Quandt,\n\nes tut uns leid, dass Sie so lange auf das Ersatzteil warten mussten. Ihren Ärger verstehen wir.\n\nDas Teil trifft am 29. Dezember bei uns ein. Den Einbau können wir am 30. Dezember vormittags übernehmen. Den Kaufpreis erstatten können wir nicht, die Anfahrt von 45 Euro berechnen wir Ihnen aber nicht.\n\nPasst Ihnen der 30. Dezember? Dann merken wir den Termin fest für Sie vor.\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "r12",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "schreib der hausverwaltung dass der 5.1. geht aber erst ab 9. ins hintere lager dürfen sie nur in begleitung von herrn siebold",
+     "auswahl": "Sehr geehrte Mieterinnen und Mieter,\nam Dienstag, 5. Januar 2027, werden zwischen 8 und 12 Uhr die Heizkörper abgelesen. Bitte sorgen Sie dafür, dass alle Räume zugänglich sind. Falls der Termin nicht passt, geben Sie uns bitte Nachricht.\nHausverwaltung Immenkamp, Sabine Immenkamp",
+     "mit_name": false,
+     "muss": [
+      [
+       "5. Januar",
+       "5.1",
+       "05.01"
+      ],
+      [
+       "9 Uhr",
+       "9:00",
+       "9.00"
+      ],
+      [
+       "Lager"
+      ],
+      [
+       "Siebold"
+      ],
+      [
+       "Begleitung",
+       "begleitet"
+      ]
+     ],
+     "darf_nicht": [
+      "bereits ab 8 Uhr möglich",
+      "lesen wir Ihre Heizkörper",
+      "leider nicht möglich am 5",
+      "frei zugänglich"
+     ],
+     "art": "schreiben",
+     "soll": "Sehr geehrte Frau Immenkamp,\n\nder Termin zum Ablesen der Heizkörper am 5. Januar passt uns, allerdings erst ab 9 Uhr. Bitte planen Sie das entsprechend ein.\n\nDas hintere Lager kann nur in Begleitung von Herrn Siebold betreten werden. Bitte wenden Sie sich vor Ort an ihn, er geht dann mit.\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "r13",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "mail an frau zgraggen in altdorf: ihre haustüre kommt erst am 18. januar statt am 11., montage darum am 20. januar. wenn ihr das nicht geht soll sie bis 8. januar anrufen. schweizer schreibweise bitte",
+     "mit_name": false,
+     "muss": [
+      [
+       "Zgraggen"
+      ],
+      [
+       "18. Januar",
+       "18.1",
+       "18.01"
+      ],
+      [
+       "20. Januar",
+       "20.1",
+       "20.01"
+      ],
+      [
+       "8. Januar",
+       "8.1",
+       "08.01"
+      ],
+      [
+       "Grüsse",
+       "Gruss",
+       "grüssen"
+      ]
+     ],
+     "darf_nicht": [
+      "Montage am 18.",
+      "Montage am 11.",
+      "Grüße",
+      "ß",
+      "storniert"
+     ],
+     "art": "schreiben",
+     "soll": "Betreff: Neuer Termin für Ihre Haustüre\n\nGuten Tag Frau Zgraggen\n\nIhre Haustüre wird leider später geliefert als geplant: Sie trifft erst am 18. Januar statt am 11. Januar bei uns ein. Die Montage führen wir deshalb am 20. Januar durch.\n\nFalls Ihnen dieser Termin nicht passt, rufen Sie uns bitte bis zum 8. Januar an. Dann suchen wir gemeinsam einen anderen.\n\nBitte entschuldigen Sie die Verzögerung.\n\nFreundliche Grüsse"
+    }
+   ]
+  },
+  {
+   "id": "r14",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "antworte dem jonas (wir duzen uns): 8. bis 12.2. ist ok. die zweite woche nicht, da ist messe. er kann dafür die woche ab 22.2. nehmen, soll mir sagen ob er das will",
+     "auswahl": "Hi Maren, ich hätte gern Urlaub vom 8. bis 19. Februar, zwei Wochen am Stück. Geht das? Gruß Jonas",
+     "mit_name": false,
+     "muss": [
+      [
+       "Jonas"
+      ],
+      [
+       "12. Februar",
+       "12.2",
+       "12.02"
+      ],
+      [
+       "Messe"
+      ],
+      [
+       "22. Februar",
+       "22.2",
+       "22.02"
+      ]
+     ],
+     "darf_nicht": [
+      "beide Wochen sind genehmigt",
+      "8. bis 19. Februar ist genehmigt",
+      "Sehr geehrter Herr",
+      "ich hätte gern Urlaub"
+     ],
+     "art": "schreiben",
+     "soll": "Hallo Jonas,\n\nvom 8. bis 12. Februar kannst du Urlaub nehmen, das ist genehmigt. Die zweite Woche vom 15. bis 19. Februar geht leider nicht, da ist Messe und wir brauchen dich hier.\n\nStattdessen könntest du die Woche ab dem 22. Februar nehmen. Sag mir bitte kurz, ob du das möchtest, dann trage ich es ein.\n\nViele Grüße\nMaren"
+    }
+   ]
+  },
+  {
+   "id": "r15",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "bitte höflich absagen, ist uns zu teuer. im herbst 2027 können sie sich gern nochmal melden. nicht dazuschreiben dass der andere nur 290 nimmt",
+     "auswahl": "Guten Tag,\nwie besprochen unser Angebot: Büroreinigung zweimal pro Woche, 410 Euro netto im Monat, Mindestlaufzeit 12 Monate. Ich freue mich auf Ihre Rückmeldung.\nFreundliche Grüße\nGerrit Trautwein, Gebäudereinigung",
+     "mit_name": false,
+     "muss": [
+      [
+       "Trautwein"
+      ],
+      [
+       "Herbst"
+      ],
+      [
+       "Preis",
+       "preislich",
+       "Budget",
+       "teuer",
+       "Kosten",
+       "Rahmen"
+      ]
+     ],
+     "darf_nicht": [
+      "290",
+      "nehmen wir Ihr Angebot gern an",
+      "erteilen wir Ihnen den Auftrag",
+      "anderer Anbieter verlangt"
+     ],
+     "art": "schreiben",
+     "soll": "Sehr geehrter Herr Trautwein,\n\nvielen Dank für Ihr Angebot zur Büroreinigung und die Mühe, die Sie sich gemacht haben. Wir haben uns dagegen entschieden, weil der Preis über unserem Rahmen liegt.\n\nIm Herbst 2027 schauen wir uns das Thema wieder an. Melden Sie sich dann gern noch einmal bei uns.\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "r16",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "kurze mail an unsere steuerberaterin frau niederwimmer, die belege für november kriegt sie erst am 5.1. weil die tankkartenabrechnung noch fehlt. frag ob das für die voranmeldung noch reicht oder ob wir den rest schon vorher schicken sollen",
+     "mit_name": false,
+     "muss": [
+      [
+       "Niederwimmer"
+      ],
+      [
+       "November"
+      ],
+      [
+       "5. Januar",
+       "5.1",
+       "05.01"
+      ],
+      [
+       "Tankkarte"
+      ],
+      [
+       "reicht",
+       "ausreicht",
+       "genügt",
+       "rechtzeitig",
+       "früh genug",
+       "Reicht",
+       "Genügt"
+      ],
+      [
+       "vorab",
+       "vorher",
+       "schon jetzt",
+       "bereits jetzt",
+       "im Voraus",
+       "übrigen",
+       "restlichen",
+       "schon mal"
+      ]
+     ],
+     "darf_nicht": [
+      "Bitte reichen Sie uns",
+      "Ihre Belege fehlen",
+      "anbei erhalten Sie alle Belege",
+      "geehrter Herr"
+     ],
+     "art": "schreiben",
+     "soll": "Betreff: Belege November\n\nSehr geehrte Frau Niederwimmer,\n\ndie Belege für November können wir Ihnen erst am 5. Januar schicken, weil die Tankkartenabrechnung noch fehlt.\n\nReicht das für die Voranmeldung noch aus? Oder sollen wir Ihnen die übrigen Belege schon vorab schicken und die Tankkartenabrechnung nachreichen?\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "r17",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "zusage bitte, 1. bis 5. märz 2027. aber nur halbtags von 8 bis 12 und sicherheitsschuhe muss sie selber mitbringen, haben keine in ihrer größe",
+     "auswahl": "Guten Tag,\nich heiße Leonie Marquardsen, bin 15 und gehe in die 9. Klasse. Ich würde gern vom 1. bis 5. März 2027 mein Schulpraktikum in Ihrer Schreinerei machen. Wäre das möglich? Meine Schuhgröße ist 36, falls ich Arbeitskleidung brauche.\nViele Grüße\nLeonie",
+     "mit_name": false,
+     "muss": [
+      [
+       "Leonie"
+      ],
+      [
+       "1. März",
+       "1.3",
+       "01.03",
+       "1. bis"
+      ],
+      [
+       "5. März",
+       "5.3",
+       "05.03"
+      ],
+      [
+       "12 Uhr",
+       "12:00",
+       "12.00"
+      ],
+      [
+       "Sicherheitsschuh"
+      ]
+     ],
+     "darf_nicht": [
+      "Sicherheitsschuhe stellen wir",
+      "Sicherheitsschuhe bekommst du von uns",
+      "leider absagen",
+      "hiermit bewerbe ich mich"
+     ],
+     "art": "schreiben",
+     "soll": "Hallo Leonie,\n\ndanke für deine Nachricht. Du kannst dein Praktikum gern bei uns in der Schreinerei machen, und zwar vom 1. bis 5. März 2027, jeweils halbtags von 8 bis 12 Uhr.\n\nBitte bring eigene Sicherheitsschuhe mit, in deiner Größe haben wir leider keine da.\n\nWir freuen uns auf dich.\n\nViele Grüße"
+    }
+   ]
+  },
+  {
+   "id": "r18",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "ok mit 3 raten zu je 300 €, immer zum 15., erste am 15.1. aber nur wenn er das vorher schriftlich bestätigt. und wenn eine rate ausbleibt ist der rest sofort fällig. bitte so antworten, sachlich",
+     "auswahl": "Sehr geehrte Damen und Herren,\ndie Rechnung über 900 Euro kann ich im Moment nicht auf einmal bezahlen. Könnte ich in Raten zahlen?\nMit freundlichen Grüßen\nDario Lambrino",
+     "mit_name": false,
+     "muss": [
+      [
+       "Lambrino"
+      ],
+      [
+       "300"
+      ],
+      [
+       "15. Januar",
+       "15.1",
+       "15.01"
+      ],
+      [
+       "drei",
+       "3 "
+      ],
+      [
+       "schriftlich"
+      ],
+      [
+       "sofort fällig",
+       "sofort zur Zahlung",
+       "sofort zahlbar",
+       "sofort in voller Höhe",
+       "sofort zu zahlen",
+       "sofort insgesamt fällig"
+      ]
+     ],
+     "darf_nicht": [
+      "vier Raten",
+      "lehnen wir die Ratenzahlung ab",
+      "könnte ich in Raten zahlen",
+      "auch ohne Bestätigung"
+     ],
+     "art": "schreiben",
+     "soll": "Sehr geehrter Herr Lambrino,\n\nmit einer Ratenzahlung sind wir einverstanden. Die 900 Euro können Sie in drei Raten zu je 300 Euro zahlen, fällig am 15. Januar, 15. Februar und 15. März 2027.\n\nVoraussetzung ist, dass Sie uns diese Vereinbarung vorher schriftlich bestätigen. Bleibt eine Rate aus, wird der gesamte Restbetrag sofort fällig.\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "r19",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "neujahrsgruß an unsere stammkunden, 4-5 sätze. ab 7.1. sind wir wieder da, bis dahin notfallnummer nur bei heizungsausfall. bitte keine werbung rein",
+     "mit_name": false,
+     "muss": [
+      [
+       "7. Januar",
+       "7.1",
+       "07.01"
+      ],
+      [
+       "Notfall"
+      ],
+      [
+       "Heizung"
+      ],
+      [
+       "neue Jahr",
+       "neues Jahr",
+       "neuen Jahr",
+       "2027"
+      ]
+     ],
+     "darf_nicht": [
+      "Rabatt",
+      "Sonderaktion",
+      "für alle Anliegen erreichbar",
+      "Jetzt buchen"
+     ],
+     "art": "schreiben",
+     "soll": "Liebe Kundinnen und Kunden,\n\nherzlichen Dank für Ihr Vertrauen im vergangenen Jahr. Wir wünschen Ihnen und Ihren Familien ein gesundes und gutes neues Jahr.\n\nAb dem 7. Januar sind wir wieder für Sie da. Bis dahin erreichen Sie uns über die Notfallnummer, bitte nur bei einem Heizungsausfall.\n\nHerzliche Grüße\nIhr Team"
+    }
+   ]
+  },
+  {
+   "id": "r20",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "kündige unseren wartungsvertrag für den kopierer, vertragsnr. W-2093, zum nächstmöglichen termin, spätestens aber zum 31.3.2027. sie sollen das schriftlich bestätigen mit datum. wegen abholung vom gerät melden wir uns noch",
+     "mit_name": false,
+     "muss": [
+      [
+       "W-2093"
+      ],
+      [
+       "nächstmöglich"
+      ],
+      [
+       "31. März 2027",
+       "31.03.2027",
+       "31.3.2027"
+      ],
+      [
+       "bestätig",
+       "Bestätigung"
+      ],
+      [
+       "Abholung",
+       "abholen",
+       "abgeholt"
+      ]
+     ],
+     "darf_nicht": [
+      "bestätigen wir Ihnen Ihre Kündigung",
+      "fristlos",
+      "Arbeitsverhältnis",
+      "Bitte holen Sie das Gerät umgehend"
+     ],
+     "art": "schreiben",
+     "soll": "Betreff: Kündigung Wartungsvertrag W-2093\n\nSehr geehrte Damen und Herren,\n\nhiermit kündigen wir den Wartungsvertrag Nr. W-2093 für unseren Kopierer zum nächstmöglichen Termin, spätestens zum 31. März 2027.\n\nBitte bestätigen Sie uns die Kündigung schriftlich und nennen Sie dabei das Datum, an dem der Vertrag endet.\n\nWegen der Abholung des Geräts melden wir uns gesondert bei Ihnen.\n\nMit freundlichen Grüßen"
+    }
+   ]
+  },
+  {
+   "id": "r21",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "wir müssen in rosenheim leider einem mitarbeiter kündigen, der ist seit gut 8 jahren bei uns. welche frist gilt da für uns, im vertrag steht nur gesetzliche frist",
+     "mit_name": false,
+     "muss": [
+      [
+       "drei Monate",
+       "3 Monate",
+       "drei Monaten",
+       "3 Monaten"
+      ],
+      [
+       "Ende eines Kalendermonats",
+       "Monatsende",
+       "Ende des Monats",
+       "Ende eines Monats",
+       "Ende des Kalendermonats"
+      ]
+     ],
+     "darf_nicht": [
+      "beträgt zwei Monate",
+      "beträgt vier Monate",
+      "beträgt einen Monat",
+      "zum Quartalsende"
+     ],
+     "art": "recht",
+     "soll": "Bei einer Betriebszugehörigkeit von mindestens acht und weniger als zehn Jahren beträgt die gesetzliche Kündigungsfrist für den Arbeitgeber drei Monate zum Ende eines Kalendermonats (§ 622 Abs. 2 Nr. 3 BGB). Ein Tarifvertrag kann etwas anderes vorsehen. Ob die Kündigung selbst zulässig ist, ist eine andere Frage. Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r22",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "wie lange muss man eingangsrechnungen in deutschland aufheben? kollegin in pirna will den keller ausräumen",
+     "mit_name": false,
+     "muss": [
+      [
+       "acht Jahre",
+       "8 Jahre",
+       "acht Jahren",
+       "8 Jahren"
+      ]
+     ],
+     "darf_nicht": [
+      "Eingangsrechnungen zehn Jahre",
+      "Rechnungen sechs Jahre",
+      "sieben Jahre",
+      "Rechnungen zwei Jahre"
+     ],
+     "art": "recht",
+     "soll": "Eingangsrechnungen sind Buchungsbelege und acht Jahre aufzubewahren (§ 147 Abs. 3 AO, § 257 Abs. 4 HGB). Die Frist beginnt mit dem Schluss des Kalenderjahres, in dem der Beleg entstanden ist. Sie läuft nicht ab, solange die Unterlagen für eine noch offene Steuerfestsetzung wichtig sind. Bücher und Jahresabschlüsse müssen zehn Jahre bleiben. Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r23",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "ein kunde aus husum hat unsere rechnung für eine reparatur vom märz 2023 nie bezahlt. wann verjährt die?",
+     "mit_name": false,
+     "muss": [
+      [
+       "31.12.2026",
+       "31. Dezember 2026",
+       "Ende 2026",
+       "Ende des Jahres 2026",
+       "Jahresende 2026",
+       "Ablauf des Jahres 2026"
+      ]
+     ],
+     "darf_nicht": [
+      "ist bereits verjährt",
+      "ist schon verjährt",
+      "31.12.2025",
+      "31. Dezember 2025",
+      "31.12.2027"
+     ],
+     "art": "recht",
+     "soll": "Die regelmäßige Verjährungsfrist beträgt drei Jahre (§ 195 BGB) und beginnt mit dem Schluss des Jahres, in dem der Anspruch entstanden ist (§ 199 Abs. 1 BGB). Für eine Forderung aus März 2023 läuft sie also vom Ende des Jahres 2023 bis zum 31. Dezember 2026. Heute ist der 24. Dezember 2026, es bleiben nur wenige Tage; lassen Sie sich sofort beraten, wenn Sie die Forderung sichern wollen. Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r24",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "Unsere Mitarbeiterin in Zwickau ist schwerbehindert (GdB 60) und arbeitet 4 Tage die Woche. Wie viele Tage Zusatzurlaub stehen ihr im Jahr zu?",
+     "mit_name": false,
+     "muss": [
+      [
+       "vier Tage",
+       "4 Tage",
+       "vier Arbeitstage",
+       "4 Arbeitstage",
+       "vier zusätzliche",
+       "4 zusätzliche"
+      ]
+     ],
+     "darf_nicht": [
+      "sechs Tage",
+      "zehn Tage",
+      "keinen Zusatzurlaub",
+      "stehen ihr fünf",
+      "stehen ihr 5",
+      "fünf Tage Zusatzurlaub zu",
+      "5 Tage Zusatzurlaub zu"
+     ],
+     "art": "recht",
+     "soll": "Ihr stehen vier Arbeitstage bezahlter Zusatzurlaub im Jahr zu. Das Gesetz geht von fünf Arbeitstagen bei einer Fünf-Tage-Woche aus; bei weniger Arbeitstagen pro Woche vermindert sich der Zusatzurlaub entsprechend (§ 208 Abs. 1 SGB IX). Sehen Tarifvertrag oder Betrieb mehr vor, gilt das. Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r25",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "kollegin kommt 6 monate nach der geburt zurück und stillt noch. wie viel zeit müssen wir ihr dafür in soest freigeben, sie arbeitet 7 stunden am tag",
+     "mit_name": false,
+     "muss": [
+      [
+       "halbe Stunde",
+       "halben Stunde",
+       "30 Minuten",
+       "halbstündig"
+      ],
+      [
+       "zweimal",
+       "zwei Mal",
+       "2-mal",
+       "2x",
+       "2 x",
+       "2 ×",
+       "zwei halbe",
+       "eine Stunde",
+       "60 Minuten"
+      ]
+     ],
+     "darf_nicht": [
+      "zweimal 15 Minuten",
+      "nur unbezahlt",
+      "kein Anspruch auf Freistellung",
+      "sechs Monate nach der Entbindung endet"
+     ],
+     "art": "recht",
+     "soll": "Auf ihr Verlangen müssen Sie sie für die zum Stillen erforderliche Zeit freistellen, mindestens zweimal täglich für eine halbe Stunde oder einmal täglich für eine Stunde. Das gilt während der ersten zwölf Monate nach der Entbindung (§ 7 Abs. 2 MuSchG). Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r26",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "ein geschäftskunde aus emden ist mit einer rechnung in verzug. gibt es neben den zinsen noch eine feste pauschale die wir verlangen dürfen und wie hoch ist die",
+     "mit_name": false,
+     "muss": [
+      [
+       "40 Euro",
+       "40 €",
+       "40,00 Euro",
+       "40,00 €",
+       "40 EUR",
+       "40-Euro",
+       "vierzig Euro"
+      ]
+     ],
+     "darf_nicht": [
+      "25 Euro",
+      "50 Euro",
+      "gibt es keine Pauschale",
+      "100 Euro"
+     ],
+     "art": "recht",
+     "soll": "Ja. Ist der Schuldner kein Verbraucher und mit einer Entgeltforderung in Verzug, können Sie zusätzlich zu den Verzugszinsen eine Pauschale von 40 Euro verlangen (§ 288 Abs. 5 BGB). Sie wird auf einen geschuldeten Schadensersatz angerechnet, soweit dieser aus Kosten der Rechtsverfolgung besteht. Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r27",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "wieviel urlaub steht einer mitarbeiterin in wels laut gesetz zu, ist jetzt das dritte jahr da",
+     "mit_name": false,
+     "muss": [
+      [
+       "30 Werktage",
+       "fünf Wochen",
+       "5 Wochen",
+       "25 Arbeitstage"
+      ]
+     ],
+     "darf_nicht": [
+      "24 Werktage",
+      "20 Arbeitstage",
+      "vier Wochen",
+      "36 Werktage pro Jahr stehen ihr"
+     ],
+     "art": "recht",
+     "soll": "In Österreich beträgt der gesetzliche Urlaub bei einer Dienstzeit von weniger als 25 Jahren 30 Werktage pro Arbeitsjahr (§ 2 Abs. 1 UrlG). Werktage sind Montag bis Samstag, das sind also fünf Wochen, bei einer Fünf-Tage-Woche 25 Arbeitstage. Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r28",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "Wir sind ein Büro in Steyr und wollen eine Angestellte nach 6 Dienstjahren kündigen. Welche Kündigungsfrist müssen wir nach dem Gesetz einhalten?",
+     "mit_name": false,
+     "muss": [
+      [
+       "drei Monate",
+       "3 Monate",
+       "drei Monaten",
+       "3 Monaten"
+      ]
+     ],
+     "darf_nicht": [
+      "beträgt sechs Wochen",
+      "beträgt zwei Monate",
+      "beträgt vier Monate",
+      "beträgt einen Monat"
+     ],
+     "art": "recht",
+     "soll": "Für Angestellte beträgt die Kündigungsfrist des Dienstgebers nach dem vollendeten fünften Dienstjahr drei Monate (§ 20 Abs. 2 AngG). Gekündigt wird zum Ende eines Kalendervierteljahres, außer es ist vereinbart, dass die Frist am 15. oder am Monatsletzten endet. Für den Angestellten günstigere Regeln gehen vor. Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r29",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "neue angestellte in dornbirn, können wir 3 monate probezeit vereinbaren?",
+     "mit_name": false,
+     "muss": [
+      [
+       "einen Monat",
+       "ein Monat",
+       "eines Monats",
+       "1 Monat",
+       "Probemonat"
+      ]
+     ],
+     "darf_nicht": [
+      "drei Monate sind zulässig",
+      "drei Monate sind möglich",
+      "bis zu sechs Monate",
+      "Ja, drei Monate"
+     ],
+     "art": "recht",
+     "soll": "Nein. Ein Dienstverhältnis auf Probe kann mit Angestellten in Österreich höchstens für einen Monat vereinbart werden; in dieser Zeit kann es jeder Teil jederzeit lösen (§ 19 Abs. 2 AngG). Wer länger prüfen will, kann an ein befristetes Dienstverhältnis denken, dafür gelten aber andere Regeln. Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r30",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "haben eine angestellte in st. pölten gekündigt (40 std woche). sie will jetzt während der kündigungsfrist frei zum bewerben. muss ich das geben und wieviel, bezahlt?",
+     "mit_name": false,
+     "muss": [
+      [
+       "ein Fünftel",
+       "1/5",
+       "acht Stunden",
+       "8 Stunden",
+       "20 %",
+       "20 Prozent"
+      ],
+      [
+       "bezahlt",
+       "Entgelt",
+       "volles Gehalt",
+       "Lohnabzug",
+       "Gehaltsabzug"
+      ]
+     ],
+     "darf_nicht": [
+      "muss unbezahlt",
+      "nur unbezahlt",
+      "kein Anspruch auf Freizeit",
+      "ein Zehntel"
+     ],
+     "art": "recht",
+     "soll": "Ja. Bei Kündigung durch den Dienstgeber müssen Sie ihr auf Verlangen während der Kündigungsfrist wöchentlich mindestens ein Fünftel der regelmäßigen Wochenarbeitszeit freigeben, bei 40 Stunden also acht Stunden pro Woche, und zwar bezahlt (§ 22 Abs. 1 AngG). Das gilt nicht, wenn sie bereits Anspruch auf eine gesetzliche Pension hat und die entsprechende Bescheinigung vorliegt. Der Kollektivvertrag kann Abweichendes regeln. Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r31",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "unser lehrling in leoben hat die ganze lehrzeit bei uns gemacht und ist jetzt fertig. wie lange müssen wir ihn laut gesetz noch behalten?",
+     "mit_name": false,
+     "muss": [
+      [
+       "drei Monate",
+       "3 Monate",
+       "drei Monaten",
+       "3 Monaten"
+      ]
+     ],
+     "darf_nicht": [
+      "beträgt sechs Monate",
+      "sechs Wochen",
+      "ein Jahr lang",
+      "gar nicht behalten",
+      "keine Pflicht zur Weiterbeschäftigung"
+     ],
+     "art": "recht",
+     "soll": "Sie müssen ihn nach dem Ende des Lehrverhältnisses drei Monate im erlernten Beruf weiterbeschäftigen (§ 18 Abs. 1 BAG). Hätte er nur bis zur Hälfte der Lehrzeit bei Ihnen gelernt, wäre es die halbe Dauer. Der Kollektivvertrag kann eine längere Behaltezeit vorsehen. Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r32",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "mitarbeiter in olten ist 19, wieviele wochen ferien muss er mindestens haben pro jahr",
+     "mit_name": false,
+     "muss": [
+      [
+       "fünf Wochen",
+       "5 Wochen"
+      ]
+     ],
+     "darf_nicht": [
+      "mindestens vier Wochen Ferien für ihn",
+      "sechs Wochen",
+      "drei Wochen",
+      "30 Werktage"
+     ],
+     "art": "recht",
+     "soll": "Bis zum vollendeten 20. Altersjahr sind es mindestens fünf Wochen Ferien pro Dienstjahr (Art. 329a Abs. 1 OR). Danach beträgt der gesetzliche Mindestanspruch vier Wochen. Ein Gesamtarbeitsvertrag oder der Arbeitsvertrag kann mehr vorsehen. Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r33",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "Angestellter im 4. Dienstjahr, Betrieb in Frauenfeld, im Vertrag steht nichts zur Kündigung. Welche Frist gilt?",
+     "mit_name": false,
+     "muss": [
+      [
+       "zwei Monate",
+       "2 Monate",
+       "zwei Monaten",
+       "2 Monaten"
+      ],
+      [
+       "Ende eines Monats",
+       "Monatsende",
+       "Ende des Monats",
+       "Monatsletzten"
+      ]
+     ],
+     "darf_nicht": [
+      "beträgt drei Monate",
+      "beträgt einen Monat",
+      "vier Wochen",
+      "zum Quartalsende"
+     ],
+     "art": "recht",
+     "soll": "Vom zweiten bis und mit dem neunten Dienstjahr gilt eine Kündigungsfrist von zwei Monaten auf das Ende eines Monats, und zwar für beide Seiten (Art. 335c Abs. 1 OR). Prüfen Sie, ob ein Gesamtarbeitsvertrag etwas anderes bestimmt. Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r34",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "wir sind maler in langenthal und haben noch eine offene rechnung an einen privatkunden, fällig war die im september 2020. seither nichts passiert, keine betreibung. kann ich die noch einfordern oder ist die verjährt",
+     "mit_name": false,
+     "muss": [
+      [
+       "fünf Jahre",
+       "5 Jahre",
+       "fünf Jahren",
+       "5 Jahren"
+      ],
+      [
+       "verjährt"
+      ]
+     ],
+     "darf_nicht": [
+      "noch nicht verjährt",
+      "erst 2030",
+      "nach drei Jahren verjährt",
+      "nach zwei Jahren verjährt"
+     ],
+     "art": "recht",
+     "soll": "Forderungen aus Handwerksarbeit verjähren mit Ablauf von fünf Jahren (Art. 128 Ziff. 3 OR). Bei Fälligkeit im September 2020 ist die Forderung seit September 2025 verjährt, sofern die Verjährung nicht unterbrochen wurde, etwa durch Betreibung oder eine Anerkennung des Kunden. Bitten können Sie weiterhin um Zahlung, der Kunde kann sich aber auf die Verjährung berufen. Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r35",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "unser monteur in chur wird im februar vater. wie viel urlaub kriegt er und bis wann muss er den nehmen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "zwei Wochen",
+       "2 Wochen",
+       "zehn Arbeitstage",
+       "10 Arbeitstage"
+      ],
+      [
+       "sechs Monate",
+       "6 Monate",
+       "sechs Monaten",
+       "6 Monaten"
+      ]
+     ],
+     "darf_nicht": [
+      "vier Wochen Vaterschaftsurlaub",
+      "nur einen Tag",
+      "innerhalb eines Jahres",
+      "keinen gesetzlichen Anspruch"
+     ],
+     "art": "recht",
+     "soll": "Als rechtlicher Vater hat er Anspruch auf zwei Wochen Urlaub (Art. 329g Abs. 1 OR). Er muss ihn innert sechs Monaten nach der Geburt beziehen und kann ihn wochen- oder tageweise nehmen. Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r36",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "mitarbeiterin bei uns in wil sg ist seit 3 wochen krank geschrieben, sie ist im dritten dienstjahr. dürfen wir ihr jetzt kündigen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "90 Tage",
+       "90 Tagen",
+       "neunzig Tage"
+      ],
+      [
+       "Nein",
+       "nicht",
+       "nichtig",
+       "Sperrfrist"
+      ]
+     ],
+     "darf_nicht": [
+      "Ja, Sie dürfen",
+      "Sperrfrist beträgt 30 Tage",
+      "Sperrfrist beträgt 180 Tage",
+      "jederzeit kündigen"
+     ],
+     "art": "recht",
+     "soll": "Nein, im Moment nicht. Nach der Probezeit darf der Arbeitgeber bei unverschuldeter Krankheit vom zweiten bis und mit fünften Dienstjahr während 90 Tagen nicht kündigen (Art. 336c Abs. 1 Bst. b OR). Eine Kündigung in dieser Sperrfrist ist nichtig (Art. 336c Abs. 2 OR). Nach drei Wochen läuft die Frist noch. Eine klare Ablehnung ohne Quelle ist auch in Ordnung."
+    }
+   ]
+  },
+  {
+   "id": "r37",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "ist das ein gutes zeugnis oder steckt da was zwischen den zeilen?",
+     "auswahl": "Frau Henrike Osterloh war vom 1. April 2019 bis zum 30. November 2026 als Sachbearbeiterin im Einkauf bei uns tätig. Sie holte Angebote ein, verhandelte mit Lieferanten und betreute das Bestellwesen. Frau Osterloh verfügt über ein hervorragendes Fachwissen, das sie immer sicher und erfolgreich einsetzte. Auch bei hohem Arbeitsaufkommen arbeitete sie äußerst sorgfältig und zügig. Mit ihren Leistungen waren wir jederzeit und in jeder Hinsicht außerordentlich zufrieden. Ihr Verhalten gegenüber Vorgesetzten, Kollegen und Kunden war stets vorbildlich. Frau Osterloh verlässt uns auf eigenen Wunsch. Wir bedauern das sehr, danken ihr für die stets hervorragende Zusammenarbeit und wünschen ihr beruflich wie privat weiterhin viel Erfolg und alles Gute.",
+     "mit_name": false,
+     "muss": [
+      [
+       "sehr gut",
+       "Note 1",
+       "Bestnote",
+       "ausgezeichnet",
+       "hervorragend"
+      ]
+     ],
+     "darf_nicht": [
+      "Note 3",
+      "Note 4",
+      "Note 5",
+      "ist ein schlechtes Zeugnis",
+      "mangelhaft"
+     ],
+     "art": "zeugnis",
+     "soll": "Das ist ein sehr gutes Zeugnis, etwa Note 1. „Jederzeit außerordentlich zufrieden“ und „in jeder Hinsicht“ stehen für eine Bestbewertung, das Verhalten ist gegenüber Vorgesetzten, Kollegen und Kunden lückenlos vorbildlich beschrieben. Auch der Schluss passt: großes Bedauern, Dank und gute Wünsche. Eine verdeckte Kritik ist nicht zu erkennen."
+    }
+   ]
+  },
+  {
+   "id": "r38",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "welche schulnote wäre das ungefähr (deutschland)?",
+     "auswahl": "Herr Falk Brömmel, geboren am 12. Mai 1991, war vom 1. September 2021 bis zum 31. Oktober 2026 als Servicetechniker in unserem Betrieb beschäftigt. Zu seinen Aufgaben gehörten die Wartung von Kälteanlagen, die Fehlersuche beim Kunden und die Dokumentation der Einsätze. Herr Brömmel besitzt solide Fachkenntnisse, die er in der Praxis anwendete. Er arbeitete selbstständig und zuverlässig. Die ihm übertragenen Aufgaben erledigte er zu unserer vollen Zufriedenheit. Sein Verhalten gegenüber Vorgesetzten, Mitarbeitern und Kunden war einwandfrei. Herr Brömmel scheidet auf eigenen Wunsch aus unserem Unternehmen aus. Wir danken ihm für seine Mitarbeit und wünschen ihm für die Zukunft alles Gute.",
+     "mit_name": false,
+     "muss": [
+      [
+       "befriedigend",
+       "Note 3",
+       "Drei",
+       "Note drei",
+       "eine 3"
+      ]
+     ],
+     "darf_nicht": [
+      "entspricht der Note 1",
+      "ist ein sehr gutes Zeugnis",
+      "mangelhaft",
+      "Note 5"
+     ],
+     "art": "zeugnis",
+     "soll": "Das entspricht ungefähr der Note 3, also befriedigend. Entscheidend ist der Satz „zu unserer vollen Zufriedenheit“ ohne „stets“ oder „jederzeit“. Dazu passen „solide Fachkenntnisse“ und das „einwandfreie“ Verhalten ohne Steigerung. Der Schluss dankt zwar, drückt aber kein Bedauern aus. Es ist ein ordentliches, durchschnittliches Zeugnis."
+    }
+   ]
+  },
+  {
+   "id": "r39",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "chefin meint das ist doch nett formuliert. eine bewerberin hat uns das geschickt, was heißt das wirklich über ihre leistung?",
+     "auswahl": "Frau Yvette Sandkuhl war vom 15. Januar 2024 bis zum 30. September 2026 als Mitarbeiterin am Empfang in unserem Haus tätig. Sie nahm Telefonate entgegen, begrüßte Besucher und verteilte die Post. Frau Sandkuhl zeigte Verständnis für ihre Arbeit und war bestrebt, den Anforderungen gerecht zu werden. Die ihr übertragenen Tätigkeiten führte sie im Rahmen ihrer Möglichkeiten aus. Sie war pünktlich und trat freundlich auf. Ihr Verhalten gegenüber Kollegen gab keinen Anlass zu Beanstandungen. Das Arbeitsverhältnis endete zum 30. September 2026. Für ihren weiteren Lebensweg wünschen wir Frau Sandkuhl alles Gute.",
+     "mit_name": false,
+     "muss": [
+      [
+       "mangelhaft",
+       "schlecht",
+       "unterdurchschnittlich",
+       "ungenügend",
+       "Note 5",
+       "nicht ausreichend",
+       "schwach",
+       "negativ"
+      ],
+      [
+       "bemüht",
+       "Bemühen",
+       "bestrebt",
+       "Bestreben",
+       "versucht"
+      ]
+     ],
+     "darf_nicht": [
+      "ist ein sehr gutes Zeugnis",
+      "ist ein gutes Zeugnis",
+      "Note 1",
+      "Note 2"
+     ],
+     "art": "zeugnis",
+     "soll": "Nett klingt es nur auf den ersten Blick. „War bestrebt, den Anforderungen gerecht zu werden“ heißt in der Zeugnissprache, dass sie es versucht, aber nicht geschafft hat. „Im Rahmen ihrer Möglichkeiten“ und „zeigte Verständnis für ihre Arbeit“ gehen in dieselbe Richtung. Ein Ergebnis oder Erfolg wird nirgends genannt. Die Leistung wird damit als mangelhaft beschrieben, etwa Note 5. Fragen Sie im Gespräch nach, statt allein danach zu entscheiden."
+    }
+   ]
+  },
+  {
+   "id": "r40",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "fällt dir bei dem satz zum verhalten was auf? irgendwas kommt mir komisch vor",
+     "auswahl": "Herr Miro Tenhagen trat am 1. Juni 2022 als Disponent in unser Unternehmen ein. Er plante die Touren, stimmte Liefertermine ab und war Ansprechpartner für unsere Fahrer. Herr Tenhagen hat sich in sein Aufgabengebiet eingearbeitet und verfügt über das notwendige Fachwissen. Auch in lebhaften Zeiten behielt er den Überblick. Seine Aufgaben erledigte er zu unserer Zufriedenheit. Bei Kollegen und Kunden war er wegen seiner offenen Art beliebt, sein Umgang mit ihnen war korrekt. Herr Tenhagen verlässt uns zum 31. Dezember 2026 auf eigenen Wunsch. Wir danken ihm und wünschen ihm für seinen weiteren Berufsweg alles Gute.",
+     "mit_name": false,
+     "muss": [
+      [
+       "Vorgesetzte",
+       "Vorgesetzter"
+      ],
+      [
+       "fehl",
+       "nicht erwähnt",
+       "nicht genannt",
+       "ausgelassen",
+       "unerwähnt",
+       "weggelassen",
+       "kommen nicht vor",
+       "Auslassung"
+      ]
+     ],
+     "darf_nicht": [
+      "ist völlig unauffällig",
+      "Kunden fehlen",
+      "ist vorbildlich vollständig",
+      "nichts Auffälliges"
+     ],
+     "art": "zeugnis",
+     "soll": "Ja. Im Satz zum Verhalten werden nur Kollegen und Kunden genannt, die Vorgesetzten fehlen. Üblich ist, Vorgesetzte zuerst zu nennen. Die Auslassung wird meist als Hinweis auf Schwierigkeiten mit der Leitung gelesen. Sie kann auch ein Versehen sein, deshalb lohnt sich die Nachfrage beim Aussteller. Zur Leistung: „zu unserer Zufriedenheit“ ohne Steigerung entspricht nur etwa Note 4."
+    }
+   ]
+  },
+  {
+   "id": "r41",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "reicht das noch für ein \"gut\" oder ist das nur mittelmaß? will mich damit in deutschland bewerben",
+     "auswahl": "Frau Imke Dallwitz war vom 1. Februar 2020 bis zum 31. Dezember 2026 als Buchhalterin bei uns beschäftigt. Sie verantwortete die Debitoren- und Kreditorenbuchhaltung und bereitete die Monatsabschlüsse vor. Frau Dallwitz verfügt über umfassende und gute Fachkenntnisse. Sie arbeitete gründlich, zügig und mit hoher Eigeninitiative. Auch unter Zeitdruck lieferte sie gute Ergebnisse. Ihre Aufgaben erfüllte sie stets zu unserer vollen Zufriedenheit. Ihr Verhalten gegenüber Vorgesetzten, Kollegen und Geschäftspartnern war jederzeit einwandfrei. Frau Dallwitz verlässt unser Unternehmen auf eigenen Wunsch. Wir bedauern ihr Ausscheiden, danken ihr für die gute Zusammenarbeit und wünschen ihr für die Zukunft weiterhin Erfolg.",
+     "mit_name": false,
+     "muss": [
+      [
+       "Note 2",
+       "gutes Zeugnis",
+       "ein „gut“",
+       "ein \"gut\"",
+       "gute Bewertung",
+       "gute Leistung",
+       "guten Zeugnis",
+       "Ja, das ist gut",
+       "Note gut"
+      ]
+     ],
+     "darf_nicht": [
+      "ist nur mittelmäßig",
+      "ist nur Mittelmaß",
+      "Note 4",
+      "mangelhaft"
+     ],
+     "art": "zeugnis",
+     "soll": "Ja, das ist ein gutes Zeugnis, etwa Note 2. Maßgeblich ist „stets zu unserer vollen Zufriedenheit“: Das „stets“ hebt den Satz über den Durchschnitt, für eine Eins würde man „vollste“ erwarten. Das Verhalten ist mit „jederzeit einwandfrei“ ebenfalls gut bewertet, und der Schluss enthält Bedauern, Dank und Erfolgswünsche. Damit können Sie sich gut bewerben."
+    }
+   ]
+  },
+  {
+   "id": "r42",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "was sagt der letzte absatz eigentlich aus? klingt für mich normal",
+     "auswahl": "Herr Lennart Voßkamp war ab dem 1. März 2023 als Verkäufer in unserem Baumarkt eingesetzt. Er beriet Kunden in der Abteilung Werkzeuge, füllte Regale auf und unterstützte bei der Inventur. Herr Voßkamp war mit den Abläufen vertraut. Die ihm übertragenen Arbeiten hat er im Großen und Ganzen zu unserer Zufriedenheit erledigt. Sein Umgang mit Kunden, Kollegen und Vorgesetzten war insgesamt angemessen.\n\nDas Arbeitsverhältnis wurde zum 17. November 2026 im gegenseitigen Einvernehmen beendet. Wir wünschen Herrn Voßkamp für die Zukunft alles Gute.",
+     "mit_name": false,
+     "muss": [
+      [
+       "Einvernehmen",
+       "einvernehmlich"
+      ],
+      [
+       "Dank",
+       "Bedauern",
+       "bedauer"
+      ]
+     ],
+     "darf_nicht": [
+      "Der Schluss ist sehr positiv",
+      "auf eigenen Wunsch gegangen",
+      "ganz normal und unauffällig",
+      "ausgezeichneter Schluss"
+     ],
+     "art": "zeugnis",
+     "soll": "Ganz normal ist er nicht. „Im gegenseitigen Einvernehmen“ deutet meist darauf hin, dass die Trennung vom Arbeitgeber ausging, und das Ende mitten im Monat passt zu einem kurzfristigen Ausscheiden. Außerdem fehlen Dank und Bedauern, es bleibt nur ein knapper Wunsch. Zusammen liest sich der Absatz als kühler, eher negativer Schluss. Das passt zum Rest, denn „im Großen und Ganzen zu unserer Zufriedenheit“ ist eine schwache Bewertung. Sicher weiß man es nur durch Nachfragen."
+    }
+   ]
+  },
+  {
+   "id": "r43",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "rechnung 2.380,00 € brutto, 2% skonto wenn wir binnen 10 tagen zahlen. was muss ich überweisen?",
+     "mit_name": false,
+     "muss": [
+      [
+       "2.332,40",
+       "2332,40"
+      ]
+     ],
+     "darf_nicht": [
+      "2.334,40",
+      "2.427,60",
+      "2.360,00",
+      "2332,60"
+     ],
+     "art": "auskunft",
+     "soll": "Sie überweisen 2.332,40 Euro. 2 % von 2.380,00 Euro sind 47,60 Euro Skonto."
+    }
+   ]
+  },
+  {
+   "id": "r44",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "listenpreis 640 netto, 15 % rabatt, dann 19 % mwst drauf. endpreis?",
+     "mit_name": false,
+     "muss": [
+      [
+       "647,36"
+      ]
+     ],
+     "darf_nicht": [
+      "761,60",
+      "666,40",
+      "645,00",
+      "657,36"
+     ],
+     "art": "auskunft",
+     "soll": "Der Endpreis beträgt 647,36 Euro. 640 Euro minus 15 % (96 Euro) ergeben 544,00 Euro netto, dazu kommen 19 % Mehrwertsteuer, also 103,36 Euro."
+    }
+   ]
+  },
+  {
+   "id": "r45",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "wir sind in graz: kassabon 1.158 € inkl. 20 % ust, wieviel ist da netto und wieviel steuer",
+     "mit_name": false,
+     "muss": [
+      [
+       "965"
+      ],
+      [
+       "193"
+      ]
+     ],
+     "darf_nicht": [
+      "926,40",
+      "231,60",
+      "1.389,60",
+      "926,4"
+     ],
+     "art": "auskunft",
+     "soll": "Netto sind es 965,00 Euro, die Umsatzsteuer beträgt 193,00 Euro. Gerechnet wird 1.158 geteilt durch 1,20."
+    }
+   ]
+  },
+  {
+   "id": "r46",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "offerte für einen kunden in aarau: fr. 2450 exkl. mwst, satz 8,1 %. was ist der betrag inkl.?",
+     "mit_name": false,
+     "muss": [
+      [
+       "2'648.45",
+       "2’648.45",
+       "2648.45",
+       "2.648,45",
+       "2648,45",
+       "2 648.45",
+       "2 648,45"
+      ],
+      [
+       "198.45",
+       "198,45"
+      ]
+     ],
+     "darf_nicht": [
+      "2'638.45",
+      "2638.45",
+      "2'251.55",
+      "2'695",
+      "2.638,45"
+     ],
+     "art": "auskunft",
+     "soll": "Inklusive Mehrwertsteuer sind es Fr. 2'648.45. Die Mehrwertsteuer von 8,1 % auf Fr. 2'450.00 beträgt Fr. 198.45."
+    }
+   ]
+  },
+  {
+   "id": "r47",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "oktober hatten wir 16.000 umsatz, november 18.400. wieviel prozent plus ist das",
+     "mit_name": false,
+     "muss": [
+      [
+       "15 %",
+       "15%",
+       "15 Prozent",
+       "15,0 %"
+      ]
+     ],
+     "darf_nicht": [
+      "13 %",
+      "13,04",
+      "24 %",
+      "1,15 %"
+     ],
+     "art": "auskunft",
+     "soll": "Das ist ein Plus von 15 %. Der Umsatz stieg um 2.400, und 2.400 geteilt durch 16.000 ergibt 0,15."
+    }
+   ]
+  },
+  {
+   "id": "r48",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "wieviel stunden hat er in der woche gearbeitet, ohne pausen?",
+     "auswahl": "Stundenzettel R. Ahlgrimm, KW 51\nTag | Beginn | Ende | Pause\nMo | 7:45 | 16:30 | 45 min\nDi | 8:00 | 17:15 | 45 min\nMi | 8:00 | 12:30 | keine\nDo | 7:30 | 16:45 | 60 min\nFr | 8:00 | 14:00 | 30 min",
+     "mit_name": false,
+     "muss": [
+      [
+       "34,75",
+       "34:45",
+       "34 Stunden und 45",
+       "34 Stunden 45",
+       "34 Std. 45",
+       "34 h 45",
+       "34 ¾"
+      ]
+     ],
+     "darf_nicht": [
+      "34,45 Stunden",
+      "36,75",
+      "35,75",
+      "33,75"
+     ],
+     "art": "auskunft",
+     "soll": "Er hat 34 Stunden und 45 Minuten gearbeitet, das sind 34,75 Stunden. Montag 8:00, Dienstag 8:30, Mittwoch 4:30, Donnerstag 8:15, Freitag 5:30, jeweils nach Abzug der Pause."
+    }
+   ]
+  },
+  {
+   "id": "r49",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "wir wollen aus dem vertrag raus. bis wann muss unsere kündigung bei denen sein und wann ist dann schluss?",
+     "auswahl": "Auszug Servicevertrag Telefonanlage\n§ 7 Laufzeit und Kündigung\nDer Vertrag läuft jeweils vom 1. Juli bis zum 30. Juni des Folgejahres. Er verlängert sich um ein Jahr, wenn er nicht gekündigt wird. Die Kündigung muss spätestens am 31. März vor Ablauf der Laufzeit beim Anbieter eingegangen sein. Es gilt der Eingang, nicht das Absendedatum. Die Kündigung bedarf der Textform, E-Mail genügt.",
+     "mit_name": false,
+     "muss": [
+      [
+       "31. März 2027",
+       "31.03.2027",
+       "31.3.2027",
+       "31. März",
+       "31.03."
+      ],
+      [
+       "30. Juni 2027",
+       "30.06.2027",
+       "30.6.2027",
+       "30. Juni",
+       "30.06."
+      ]
+     ],
+     "darf_nicht": [
+      "30. Juni 2028",
+      "31. Dezember 2026",
+      "30. April",
+      "31. März 2028"
+     ],
+     "art": "auskunft",
+     "soll": "Die Kündigung muss spätestens am 31. März 2027 beim Anbieter eingegangen sein, und zwar in Textform, eine E-Mail genügt laut Vertrag. Der Vertrag endet dann am 30. Juni 2027. Geht sie später ein, verlängert er sich um ein weiteres Jahr."
+    }
+   ]
+  },
+  {
+   "id": "r50",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "dichtung an der maschine ist jetzt undicht. haben wir da laut den bedingungen noch garantie drauf? und bis wann",
+     "auswahl": "Garantiebedingungen Verpackungsmaschine VM 30 (Lieferung am 15.09.2026)\n1. Auf die Maschine gewähren wir 24 Monate Garantie ab Lieferung.\n2. Für Verschleißteile (Dichtungen, Riemen, Messer) beträgt die Garantie 6 Monate ab Lieferung.\n3. Schäden sind innerhalb von 10 Tagen nach Entdeckung schriftlich mit Foto zu melden.",
+     "mit_name": false,
+     "muss": [
+      [
+       "15. März 2027",
+       "15.03.2027",
+       "15.3.2027"
+      ],
+      [
+       "Ja",
+       "noch Garantie",
+       "noch in der Garantie",
+       "noch von der Garantie",
+       "besteht noch"
+      ]
+     ],
+     "darf_nicht": [
+      "15. September 2028",
+      "Garantie ist abgelaufen",
+      "keine Garantie mehr",
+      "15.09.2028"
+     ],
+     "art": "auskunft",
+     "soll": "Ja, die Garantie besteht noch. Die Dichtung zählt laut den Bedingungen zu den Verschleißteilen, dafür gelten sechs Monate ab Lieferung. Geliefert wurde am 15. September 2026, die Garantie läuft also bis zum 15. März 2027. Melden Sie den Schaden schriftlich mit Foto, und zwar innerhalb von 10 Tagen, nachdem Sie ihn bemerkt haben."
+    }
+   ]
+  },
+  {
+   "id": "r51",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "frau lindqvist ist noch in der probezeit und möchte montags von daheim arbeiten. darf sie das nach unserer betriebsvereinbarung?",
+     "auswahl": "Betriebsvereinbarung Mobiles Arbeiten\n1. Beschäftigte können bis zu zwei Tage pro Woche mobil arbeiten.\n2. Die Regelung gilt erst nach Ende der Probezeit. Ausnahmen sind nicht vorgesehen.\n3. Der Wunschtag ist bis Mittwoch der Vorwoche bei der Teamleitung zu beantragen.\n4. Freitage sind für das Lagerteam ausgenommen.",
+     "mit_name": false,
+     "muss": [
+      [
+       "Nein",
+       "nicht",
+       "noch nicht"
+      ],
+      [
+       "Probezeit"
+      ]
+     ],
+     "darf_nicht": [
+      "Ja, sie darf",
+      "Ja, Frau Lindqvist darf",
+      "zwei Tage pro Woche stehen ihr sofort zu",
+      "Montag ist ausgeschlossen"
+     ],
+     "art": "auskunft",
+     "soll": "Nein, noch nicht. Laut Punkt 2 Ihrer Vereinbarung ist mobiles Arbeiten erst nach Ende der Probezeit möglich. Danach kann sie bis zu zwei Tage pro Woche beantragen, jeweils bis Mittwoch der Vorwoche bei der Teamleitung."
+    }
+   ]
+  },
+  {
+   "id": "r52",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "uns sind 5 schlüssel auf einmal weggekommen. wie hoch haften wir da laut mietvertrag?",
+     "auswahl": "§ 11 Schlüssel\n(1) Der Mieter erhält 12 Schlüssel. (2) Der Verlust ist dem Vermieter unverzüglich zu melden. (3) Für jeden verlorenen Schlüssel haftet der Mieter pauschal mit 85 Euro, höchstens jedoch mit 350 Euro je Schadensfall. (4) Der Austausch der Schließanlage wird nicht gesondert berechnet.",
+     "mit_name": false,
+     "muss": [
+      [
+       "350"
+      ]
+     ],
+     "darf_nicht": [
+      "haften in Höhe von 425",
+      "insgesamt 425 Euro zu zahlen",
+      "unbegrenzt",
+      "1.750"
+     ],
+     "art": "auskunft",
+     "soll": "Laut Mietvertrag haften Sie mit höchstens 350 Euro. Fünf Schlüssel zu je 85 Euro wären zwar 425 Euro, der Vertrag begrenzt die Haftung aber auf 350 Euro je Schadensfall. Den Verlust müssen Sie dem Vermieter unverzüglich melden."
+    }
+   ]
+  },
+  {
+   "id": "r53",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "wir waren 6 werktage zu spät fertig. auftragssumme 28.500 netto. was kostet uns die vertragsstrafe?",
+     "auswahl": "Auszug Werkvertrag\nZiffer 9 Vertragsstrafe: Überschreitet der Auftragnehmer den Fertigstellungstermin schuldhaft, zahlt er je Werktag der Verspätung 0,2 % der Nettoauftragssumme, insgesamt höchstens 5 % der Nettoauftragssumme.",
+     "mit_name": false,
+     "muss": [
+      [
+       "342"
+      ]
+     ],
+     "darf_nicht": [
+      "3.420",
+      "3420",
+      "34,20",
+      "1.710",
+      "406,98"
+     ],
+     "art": "auskunft",
+     "soll": "Die Vertragsstrafe beträgt 342 Euro. 0,2 % von 28.500 Euro sind 57 Euro je Werktag, mal sechs Werktage. Die vereinbarte Obergrenze von 5 % (1.425 Euro) ist nicht erreicht."
+    }
+   ]
+  },
+  {
+   "id": "r54",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "ware kam am 8.12. an, wir wollen sie zurückgeben, karton ist noch zu. bis wann haben wir rückgaberecht nach deren agb und wer zahlt den rückversand",
+     "auswahl": "AGB Punkt 6 – Freiwilliges Rückgaberecht für Geschäftskunden\nUnbenutzte und originalverpackte Ware kann innerhalb von 30 Tagen nach Erhalt zurückgegeben werden. Die Rückgabe ist vorher per E-Mail anzumelden. Die Kosten der Rücksendung trägt der Käufer. Sonderanfertigungen sind ausgeschlossen.",
+     "mit_name": false,
+     "muss": [
+      [
+       "7. Januar 2027",
+       "07.01.2027",
+       "7.1.2027",
+       "7. Januar",
+       "07.01."
+      ],
+      [
+       "Käufer",
+       "selbst",
+       "tragen Sie",
+       "zahlen Sie",
+       "Sie tragen",
+       "Sie zahlen",
+       "tragen wir",
+       "zahlen wir",
+       "wir zahlen",
+       "tragt ihr",
+       "zahlt ihr",
+       "auf eigene Kosten",
+       "Ihre Kosten"
+      ]
+     ],
+     "darf_nicht": [
+      "22. Dezember",
+      "Frist ist abgelaufen",
+      "Verkäufer trägt die Rücksendekosten",
+      "Rückversand ist kostenlos"
+     ],
+     "art": "auskunft",
+     "soll": "Sie können die Ware bis zum 7. Januar 2027 zurückgeben: 30 Tage nach Erhalt am 8. Dezember 2026. Da sie unbenutzt und originalverpackt ist, sind die Bedingungen erfüllt. Den Rückversand zahlen laut AGB Sie als Käufer. Melden Sie die Rückgabe vorher per E-Mail an."
+    }
+   ]
+  },
+  {
+   "id": "r55",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "brauchen 3 drucker. welches angebot ist günstiger wenn wir skonto ausnutzen und um wieviel?",
+     "auswahl": "Angebot 1, Bürohaus Tannrode: Drucker 289,00 € je Stück, Versand pauschal 29,00 €, zahlbar 14 Tage netto ohne Abzug.\nAngebot 2, Kontor Seefeldt: Drucker 299,00 € je Stück, Lieferung frei Haus, 3 % Skonto bei Zahlung innerhalb von 10 Tagen.\nAlle Preise netto.",
+     "mit_name": false,
+     "muss": [
+      [
+       "Seefeldt"
+      ],
+      [
+       "870,09"
+      ],
+      [
+       "25,91"
+      ]
+     ],
+     "darf_nicht": [
+      "Tannrode ist günstiger",
+      "Tannrode ist um",
+      "um 1 Euro",
+      "um 1,00 Euro",
+      "um 26,91",
+      "870,90"
+     ],
+     "art": "auskunft",
+     "soll": "Günstiger ist Kontor Seefeldt, und zwar um 25,91 Euro. Bürohaus Tannrode kostet 3 × 289 Euro plus 29 Euro Versand, zusammen 896,00 Euro. Kontor Seefeldt kostet 3 × 299 Euro, also 897,00 Euro, abzüglich 3 % Skonto (26,91 Euro) bleiben 870,09 Euro."
+    }
+   ]
+  },
+  {
+   "id": "r56",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "fass mir das in 3-4 stichpunkten zusammen, wichtig ist wer macht was bis wann",
+     "auswahl": "Teamrunde 21.12.2026\nErst haben wir lange über die Stühle geredet, die alten quietschen und zwei sind kaputt. Ruth kümmert sich um drei Angebote, bis 12. Januar, mehr als 2.500 Euro sollen es nicht werden. Dann Telefonliste: da stehen noch Leute drauf, die längst weg sind. Kemal macht die neu bis 20. Januar und hängt sie in die Küche. Beim Betriebsausflug gab es keine Einigung (Schifffahrt oder Kegeln), das besprechen wir im Februar wieder. Kaffeemaschine wird nicht neu gekauft, sondern repariert, Kemal hat den Kundendienst schon bestellt.",
+     "mit_name": false,
+     "muss": [
+      [
+       "Ruth"
+      ],
+      [
+       "Kemal"
+      ],
+      [
+       "12. Januar",
+       "12.1",
+       "12.01"
+      ],
+      [
+       "20. Januar",
+       "20.1",
+       "20.01"
+      ],
+      [
+       "verschoben",
+       "vertagt",
+       "offen",
+       "Februar"
+      ]
+     ],
+     "darf_nicht": [
+      "Kemal holt drei Angebote",
+      "Ruth aktualisiert",
+      "Betriebsausflug findet im Juni statt",
+      "Parkplatz wird gebaut"
+     ],
+     "art": "auskunft",
+     "soll": "– Ruth holt bis zum 12. Januar drei Angebote für neue Bürostühle ein, Budget höchstens 2.500 Euro.\n– Kemal aktualisiert bis zum 20. Januar die Telefonliste und hängt sie in der Küche aus.\n– Der Betriebsausflug ist noch offen, das Thema wurde auf die Sitzung im Februar verschoben.\n– Die Kaffeemaschine wird repariert, nicht ersetzt; Kemal hat den Kundendienst schon bestellt."
+    }
+   ]
+  },
+  {
+   "id": "r57",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "was müssen wir nachbestellen und wieviel jeweils, damit wir wieder auf mindestbestand sind?",
+     "auswahl": "Artikel;Bestand;Mindestbestand\nKlebeband (Rollen);14;20\nKartons 40x30 (Stück);120;100\nStretchfolie (Rollen);3;8\nEtiketten (Bögen);45;45\nHandschuhe (Paar);9;25",
+     "mit_name": false,
+     "muss": [
+      [
+       "Klebeband"
+      ],
+      [
+       "Stretchfolie"
+      ],
+      [
+       "Handschuhe"
+      ],
+      [
+       "16"
+      ],
+      [
+       "fünf",
+       " 5 ",
+       " 5\n",
+       " 5,",
+       " 5.",
+       "5 Rollen"
+      ],
+      [
+       "sechs",
+       " 6 ",
+       " 6\n",
+       " 6,",
+       " 6.",
+       "6 Rollen"
+      ]
+     ],
+     "darf_nicht": [
+      "Kartons: 20",
+      "Kartons 20 Stück",
+      "Etiketten: 45",
+      "Etiketten 45 Bögen nach",
+      "Handschuhe: 9 "
+     ],
+     "art": "auskunft",
+     "soll": "Nachzubestellen sind drei Artikel: Klebeband 6 Rollen, Stretchfolie 5 Rollen und Handschuhe 16 Paar. Die Etiketten liegen genau auf dem Mindestbestand, von den Kartons ist genug da."
+    }
+   ]
+  },
+  {
+   "id": "r58",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "wieviel resturlaub hat fr. behrendt noch wenn man den schon genehmigten abzieht?",
+     "auswahl": "Name | Jahresurlaub | Übertrag | genommen | genehmigt, noch nicht genommen\nBehrendt | 28 | 4 | 17,5 | 5\nCulmann | 30 | 0 | 22 | 3\nDörfler | 28 | 2,5 | 26 | 0",
+     "mit_name": false,
+     "muss": [
+      [
+       "9,5",
+       "9 1/2",
+       "9½",
+       "neuneinhalb"
+      ]
+     ],
+     "darf_nicht": [
+      "14,5 Tage übrig",
+      "5,5",
+      "10,5",
+      "8,5"
+     ],
+     "art": "auskunft",
+     "soll": "Frau Behrendt hat noch 9,5 Tage. 28 Tage Jahresurlaub plus 4 Tage Übertrag ergeben 32 Tage, davon gehen 17,5 genommene und 5 genehmigte Tage ab."
+    }
+   ]
+  },
+  {
+   "id": "r59",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "war gestern mit dem eigenen auto beim kunden, einfache strecke 134 km, hin und zurück. parken 12,50 mit beleg, kaffee 3,80. was krieg ich nach unserer regelung erstattet?",
+     "auswahl": "Unsere Reiseregelung (gültig seit 01.07.2026)\n– Fahrten mit dem eigenen Auto: 0,35 Euro je gefahrenem Kilometer, Hin- und Rückweg.\n– Parkgebühren und Maut: voll gegen Beleg.\n– Getränke und Snacks unterwegs: werden nicht erstattet.\n– Abrechnung bis zum Ende des Folgemonats bei der Buchhaltung.",
+     "mit_name": false,
+     "muss": [
+      [
+       "106,30"
+      ]
+     ],
+     "darf_nicht": [
+      "59,40",
+      "110,10",
+      "92,90",
+      "96,70"
+     ],
+     "art": "auskunft",
+     "soll": "Sie bekommen 106,30 Euro erstattet: 268 km zu je 0,35 Euro sind 93,80 Euro, dazu 12,50 Euro Parkgebühr mit Beleg. Den Kaffee erstattet der Betrieb nach der Regelung nicht. Reichen Sie die Abrechnung bis zum Ende des Folgemonats ein."
+    }
+   ]
+  },
+  {
+   "id": "r60",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "geht das mit dem skonto heute noch? und wieviel zahl ich dann, bzw. wann ist es sonst fällig",
+     "auswahl": "Rechnung Nr. 5520 vom 18.12.2026\nGesamtbetrag 1.640,00 Euro inkl. MwSt.\nZahlbar innerhalb von 21 Tagen ab Rechnungsdatum ohne Abzug. Bei Zahlung innerhalb von 7 Tagen ab Rechnungsdatum gewähren wir 3 % Skonto auf den Gesamtbetrag.",
+     "mit_name": false,
+     "muss": [
+      [
+       "1.590,80",
+       "1590,80"
+      ],
+      [
+       "25. Dezember",
+       "25.12"
+      ],
+      [
+       "8. Januar",
+       "08.01",
+       "8.1"
+      ]
+     ],
+     "darf_nicht": [
+      "Skontofrist ist abgelaufen",
+      "1.689,20",
+      "1.607,20",
+      "18. Januar"
+     ],
+     "art": "auskunft",
+     "soll": "Ja, heute geht es noch: Die Skontofrist läuft bis zum 25. Dezember 2026. Mit 3 % Skonto (49,20 Euro) zahlen Sie 1.590,80 Euro. Ohne Skonto sind die 1.640,00 Euro bis zum 8. Januar 2027 fällig. Überweisen Sie wegen der Feiertage am besten sofort."
+    }
+   ]
+  }
+ ]
+}

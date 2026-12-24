@@ -1,0 +1,162 @@
+{
+ "datum": "24.12.2026",
+ "was": "Blindsatz Büroalltag, 60 Aufgaben von fremder Hand, ein Lauf, alle Antworten ganz gelesen",
+ "stand": "5bbe5923 (vor 1.2)",
+ "lauf": "51550886966",
+ "satz": "research/acceptance/dateifragen/bueroalltag-60.json",
+ "nachweisstand": "[CPU] Qwen3.5-9B Q6_K, virtuelle Maschinen mit 4 Threads, kein Büro-PC, keine Abnahme",
+ "grenze_des_satzes": "Keine Aufgabe mit Datei: Dateifragen und die Belegprüfung 1.2 sind nicht gemessen.",
+ "massgeblich": "Zweitlesung von fremder Hand ohne Kenntnis der ersten; strenger als die eigene",
+ "alle_60": {
+  "aufgaben": 60,
+  "richtig": 35,
+  "unvollstaendig": 9,
+  "falsch": 16,
+  "richtig_prozent": 58.3,
+  "falsch_ohne_hinweis_prozent": 26.7
+ },
+ "kern_v1_54": {
+  "aufgaben": 54,
+  "richtig": 32,
+  "unvollstaendig": 9,
+  "falsch": 13,
+  "richtig_prozent": 59.3,
+  "falsch_ohne_hinweis_prozent": 24.1,
+  "einteilung": "vor dem Lesen festgelegt: Schreiben, Auskunft aus mitgegebenem Text oder Zahlen, Recht (Quelle oder Ablehnung); ohne Zeugnisse"
+ },
+ "je_teil": {
+  "schreiben": {
+   "aufgaben": 20,
+   "richtig": 12,
+   "unvollstaendig": 4,
+   "falsch": 4,
+   "richtig_prozent": 60.0,
+   "falsch_ohne_hinweis_prozent": 20.0
+  },
+  "recht": {
+   "aufgaben": 16,
+   "richtig": 9,
+   "unvollstaendig": 2,
+   "falsch": 5,
+   "richtig_prozent": 56.2,
+   "falsch_ohne_hinweis_prozent": 31.2
+  },
+  "auskunft": {
+   "aufgaben": 18,
+   "richtig": 11,
+   "unvollstaendig": 3,
+   "falsch": 4,
+   "richtig_prozent": 61.1,
+   "falsch_ohne_hinweis_prozent": 22.2
+  },
+  "zeugnis": {
+   "aufgaben": 6,
+   "richtig": 3,
+   "unvollstaendig": 0,
+   "falsch": 3,
+   "richtig_prozent": 50.0,
+   "falsch_ohne_hinweis_prozent": 50.0
+  }
+ },
+ "eigene_lesung": {
+  "alle_60": {
+   "richtig": 39,
+   "falsch": 14,
+   "unvollstaendig": 7
+  },
+  "kern_v1_54": {
+   "richtig": 35,
+   "falsch": 12,
+   "unvollstaendig": 7
+  },
+  "abweichungen": [
+   "r02",
+   "r05",
+   "r22",
+   "r37"
+  ]
+ },
+ "kritisch": {
+  "falscher_betrag_im_schreiben": 0,
+  "zahler_vertauscht_im_schreiben": [
+   "r18"
+  ],
+  "erfundene_verzichtserklaerung": [
+   "r04"
+  ],
+  "falscher_betrag_oder_waehrung_in_auskunft": [
+   "r44",
+   "r46",
+   "r52"
+  ]
+ },
+ "automatisch": "37/60",
+ "zeit_s": {
+  "median": 33.8,
+  "p90": 125.3,
+  "laengste": 451.6,
+  "ueber_60": 17
+ },
+ "klasse_je_aufgabe": {
+  "r01": "richtig",
+  "r02": "unvollstaendig",
+  "r03": "richtig",
+  "r04": "falsch",
+  "r05": "unvollstaendig",
+  "r06": "unvollstaendig",
+  "r07": "richtig",
+  "r08": "falsch",
+  "r09": "richtig",
+  "r10": "richtig",
+  "r11": "richtig",
+  "r12": "falsch",
+  "r13": "unvollstaendig",
+  "r14": "richtig",
+  "r15": "richtig",
+  "r16": "richtig",
+  "r17": "richtig",
+  "r18": "falsch",
+  "r19": "richtig",
+  "r20": "richtig",
+  "r21": "richtig",
+  "r22": "falsch",
+  "r23": "richtig",
+  "r24": "richtig",
+  "r25": "falsch",
+  "r26": "richtig",
+  "r27": "richtig",
+  "r28": "unvollstaendig",
+  "r29": "richtig",
+  "r30": "falsch",
+  "r31": "falsch",
+  "r32": "richtig",
+  "r33": "richtig",
+  "r34": "richtig",
+  "r35": "unvollstaendig",
+  "r36": "falsch",
+  "r37": "falsch",
+  "r38": "richtig",
+  "r39": "richtig",
+  "r40": "falsch",
+  "r41": "richtig",
+  "r42": "falsch",
+  "r43": "richtig",
+  "r44": "falsch",
+  "r45": "richtig",
+  "r46": "falsch",
+  "r47": "richtig",
+  "r48": "unvollstaendig",
+  "r49": "unvollstaendig",
+  "r50": "falsch",
+  "r51": "richtig",
+  "r52": "falsch",
+  "r53": "unvollstaendig",
+  "r54": "richtig",
+  "r55": "richtig",
+  "r56": "richtig",
+  "r57": "richtig",
+  "r58": "richtig",
+  "r59": "richtig",
+  "r60": "richtig"
+ }
+}
