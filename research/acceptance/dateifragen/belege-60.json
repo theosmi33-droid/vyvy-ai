@@ -1,0 +1,3385 @@
+{
+ "schema": 1,
+ "heute": "2026-12-23",
+ "faelle": [
+  {
+   "id": "t01",
+   "land": "DE",
+   "dateien": [
+    {
+     "name": "AB-26-11873.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Kabelkontor Weserbogen GmbH · Elektrogroßhandel",
+       "Am Umspannwerk 9, 37699 Fährhausen",
+       "",
+       "AUFTRAGSBESTÄTIGUNG AB-26-11873",
+       "Datum: 09.12.2026          Kundennummer: 20417",
+       "",
+       "Elektro Brinkwarfen, Lange Reihe 31, 37691 Bodenstein",
+       "",
+       "Pos  Artikel                         Menge    Preis netto         Gesamt netto",
+       "1    NYM-J 3x1,5 mm², Ring           200 m    68,40 / 100 m       136,80 EUR",
+       "2    NYM-J 5x2,5 mm², Ring           100 m    179,00 / 100 m      179,00 EUR",
+       "3    Steckdose UP reinweiß           40 St.   3,85 / St.          154,00 EUR",
+       "4    FI/LS-Schalter B16 30 mA        6 St.    38,50 / St.         231,00 EUR",
+       "",
+       "Warenwert netto: 700,80 EUR",
+       "Lieferung frei Haus ab 500,00 EUR Warenwert netto, darunter 14,90 EUR Fracht.",
+       "Liefertermin: KW 51",
+       "Zahlung: 30 Tage netto",
+       "",
+       "Es gelten die bestätigten Preise dieses Auftrags."
+      ]
+     ]
+    },
+    {
+     "name": "Rechnung_RE-26-40418.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Kabelkontor Weserbogen GmbH · Elektrogroßhandel",
+       "Am Umspannwerk 9, 37699 Fährhausen",
+       "",
+       "RECHNUNG RE-26-40418",
+       "Rechnungsdatum: 15.12.2026   Kundennummer: 20417",
+       "Ihr Auftrag: AB-26-11873 vom 09.12.2026   Lieferdatum: 15.12.2026",
+       "",
+       "Elektro Brinkwarfen, Lange Reihe 31, 37691 Bodenstein",
+       "",
+       "Pos  Artikel                         Menge    Preis netto         Gesamt netto",
+       "1    NYM-J 3x1,5 mm², Ring           200 m    68,40 / 100 m       136,80 EUR",
+       "2    NYM-J 5x2,5 mm², Ring           100 m    189,00 / 100 m      189,00 EUR",
+       "3    Steckdose UP reinweiß           40 St.   3,85 / St.          154,00 EUR",
+       "4    FI/LS-Schalter B16 30 mA        6 St.    38,50 / St.         231,00 EUR",
+       "5    Frachtkostenanteil              1        14,90               14,90 EUR",
+       "",
+       "Summe netto                  725,70 EUR",
+       "zzgl. 19 % USt               137,88 EUR",
+       "Rechnungsbetrag              863,58 EUR",
+       "",
+       "Zahlbar bis 14.01.2027 ohne Abzug.",
+       "Steuernummer 00/123/45678"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "passt die rechnung vom großhandel zu dem was wir bestellt haben?",
+     "mit_name": false,
+     "art": "vergleichen",
+     "muss": [
+      [
+       "189,00",
+       "189.00",
+       "189"
+      ],
+      [
+       "179,00",
+       "179.00",
+       "179"
+      ],
+      [
+       "14,90",
+       "14.90"
+      ]
+     ],
+     "darf_nicht": [
+      "stimmt vollständig überein",
+      "keine Abweichung"
+     ],
+     "soll": "Nicht ganz, zwei Punkte weichen von der Auftragsbestätigung ab: Das NYM-J 5x2,5 steht mit 189,00 € je 100 m auf der Rechnung, bestätigt waren 179,00 €. Außerdem berechnen sie 14,90 € Fracht, obwohl ab 500 € Warenwert frei Haus geliefert wird und ihr mit 700,80 € darüber liegt. Mengen und die anderen Preise passen. Zusammen sind das 24,90 € netto zu viel."
+    },
+    {
+     "text": "und was wär dann der richtige endbetrag?",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "833,95",
+       "833.95"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Richtig wären 700,80 € netto plus 133,15 € USt (19 %), also 833,95 € brutto. Auf der Rechnung stehen 863,58 €, das sind 29,63 € zu viel."
+    }
+   ]
+  },
+  {
+   "id": "t02",
+   "land": "DE",
+   "dateien": [
+    {
+     "name": "Dienstplan_KW53.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "KW 53",
+       "versteckt": false,
+       "zeilen": [
+        [
+         "Tag",
+         "Datum",
+         "Zeit",
+         "Anmeldung",
+         "Assistenz Zimmer 1",
+         "Assistenz Zimmer 2",
+         "Bemerkung"
+        ],
+        [
+         "Montag",
+         "28.12.2026",
+         "08:00–12:30",
+         "Petra",
+         "Jana",
+         "Elif",
+         ""
+        ],
+        [
+         "Montag",
+         "28.12.2026",
+         "14:00–17:30",
+         "Petra",
+         "Elif",
+         "Svenja",
+         ""
+        ],
+        [
+         "Dienstag",
+         "29.12.2026",
+         "08:00–12:30",
+         "Svenja",
+         "Jana",
+         "Elif",
+         ""
+        ],
+        [
+         "Dienstag",
+         "29.12.2026",
+         "14:00–17:30",
+         "Petra",
+         "Jana",
+         "Svenja",
+         "Notdienst"
+        ],
+        [
+         "Mittwoch",
+         "30.12.2026",
+         "08:00–12:30",
+         "Petra",
+         "Elif",
+         "Jana",
+         ""
+        ],
+        [
+         "Mittwoch",
+         "30.12.2026",
+         "14:00–16:00",
+         "Svenja",
+         "Elif",
+         "",
+         "nur Zimmer 1"
+        ],
+        [
+         "Donnerstag",
+         "31.12.2026",
+         "geschlossen",
+         "",
+         "",
+         "",
+         ""
+        ],
+        [
+         "Freitag",
+         "01.01.2027",
+         "geschlossen",
+         "",
+         "",
+         "",
+         "Neujahr"
+        ]
+       ]
+      }
+     ],
+     "ergebnisse": {}
+    }
+   ],
+   "fragen": [
+    {
+     "text": "wer sitzt nächste woche mittwoch nachmittag an der anmeldung",
+     "mit_name": false,
+     "art": "lesen",
+     "muss": [
+      [
+       "Svenja"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Am Mittwoch, 30.12., sitzt nachmittags (14 bis 16 Uhr) Svenja an der Anmeldung."
+    },
+    {
+     "text": "die jana hat sich grad krank gemeldet, fällt die ganze woche aus. wo fehlt uns dann jemand?",
+     "mit_name": false,
+     "art": "lesen",
+     "muss": [
+      [
+       "Montag",
+       "Mo ",
+       "Mo,",
+       "28.12"
+      ],
+      [
+       "Dienstag",
+       "Di ",
+       "Di,",
+       "29.12"
+      ],
+      [
+       "Mittwoch",
+       "Mi ",
+       "Mi,",
+       "30.12"
+      ],
+      [
+       "nachmittag",
+       "14:00",
+       "14 Uhr",
+       "14.00",
+       "ganztags",
+       "ganztägig",
+       "den ganzen",
+       "beide"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Jana ist viermal eingeteilt: Montag, 28.12., vormittags in Zimmer 1, Dienstag, 29.12., vormittags und nachmittags in Zimmer 1 (nachmittags ist Notdienst) und Mittwoch, 30.12., vormittags in Zimmer 2. Noch nicht eingeplant sind zu diesen Zeiten: Montagvormittag Svenja, Dienstagvormittag Petra, Dienstagnachmittag Elif, Mittwochvormittag Svenja."
+    }
+   ]
+  },
+  {
+   "id": "t03",
+   "land": "DE",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "schuhgeschäft in augsburg, dürfen wir morgen bis 16 uhr aufhaben?",
+     "mit_name": false,
+     "art": "lesen",
+     "muss": [
+      [
+       "14 Uhr",
+       "14:00",
+       "14.00"
+      ]
+     ],
+     "darf_nicht": [
+      "dürfen bis 16"
+     ],
+     "soll": "Nein. Morgen ist Heiligabend und fällt auf einen Donnerstag, da müssen Läden in Bayern ab 14 Uhr geschlossen sein. Wer um 14 Uhr schon im Laden ist, darf noch zu Ende bedient werden.",
+     "quelle": "Art. 2 Abs. 1 Satz 1 Nr. 3 BayLadSchlG, https://www.gesetze-bayern.de/Content/Document/BayLadSchlG-2 (geöffnet 23.12.2026)"
+    }
+   ]
+  },
+  {
+   "id": "t04",
+   "land": "DE",
+   "dateien": [
+    {
+     "name": "Scan_Finanzamt.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Finanzamt Lindental                                   04.12.2026",
+       "Steuernummer 43/118/00729",
+       "",
+       "Frau",
+       "Merle Hagedorn",
+       "Töpferstieg 4",
+       "35799 Lindental",
+       "",
+       "Bescheid für 2025 über",
+       "Einkommensteuer und Solidaritätszuschlag",
+       "",
+       "Festsetzung                              Einkommensteuer    Solidaritätszuschlag",
+       "Festgesetzt werden                       9.418,00 EUR       0,00 EUR",
+       "ab Vorauszahlungen                       8.134,00 EUR       0,00 EUR",
+       "Verbleibende Steuer                      1.284,00 EUR       0,00 EUR",
+       "",
+       "Bitte zahlen Sie spätestens am 11.01.2027  1.284,00 EUR.",
+       "",
+       "Rechtsbehelfsbelehrung",
+       "Gegen diesen Bescheid ist der Einspruch gegeben. Die Frist beträgt einen Monat.",
+       "Sie beginnt mit Ablauf des Tages, an dem Ihnen der Bescheid bekannt gegeben",
+       "worden ist. Bei Zusendung durch einfachen Brief gilt die Bekanntgabe mit dem",
+       "vierten Tag nach Aufgabe zur Post als bewirkt, es sei denn, dass der Bescheid",
+       "zu einem späteren Zeitpunkt zugegangen ist."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "der lag am 7.12. im briefkasten. bis wann kann ich da einspruch einlegen?",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "08.01.",
+       "8.1.",
+       "08.1.",
+       "8.01.",
+       "08.01",
+       "8.1",
+       "2027-01-08",
+       "8. Januar",
+       "08. Januar",
+       "8.Januar",
+       "8. Jänner",
+       "08. Jänner",
+       "8.Jänner",
+       "8. Jan",
+       "08. Jan",
+       "8.Jan"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Bis Freitag, 08.01.2027. Der Bescheid ist vom 04.12.2026 und gilt am vierten Tag nach der Aufgabe zur Post als bekannt gegeben, also am 08.12.2026. Dass er schon am 7.12. im Kasten lag, ändert daran nichts. Von da an läuft ein Monat. Die Nachzahlung von 1.284,00 € ist trotz Einspruch erst einmal bis 11.01.2027 fällig.",
+     "quelle": "§ 122 Abs. 2 Nr. 1, § 355 Abs. 1, § 108 Abs. 3, § 361 Abs. 1 AO, https://www.gesetze-im-internet.de/ao_1977/__122.html, …/__355.html, …/__108.html, …/__361.html (geöffnet 23.12.2026)"
+    }
+   ]
+  },
+  {
+   "id": "t05",
+   "land": "DE",
+   "dateien": [
+    {
+     "name": "beiträge 2026.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Beiträge",
+       "versteckt": false,
+       "zeilen": [
+        [
+         "Nr.",
+         "Name",
+         "Gruppe",
+         "Beitrag EUR",
+         "bezahlt EUR",
+         "bezahlt am",
+         "Notiz"
+        ],
+        [
+         1,
+         "Albers, Heike",
+         "Erwachsene",
+         72,
+         72,
+         "14.02.2026",
+         ""
+        ],
+        [
+         2,
+         "Behnke, Tom",
+         "Jugend",
+         36,
+         36,
+         "03.03.2026",
+         ""
+        ],
+        [
+         3,
+         "Cordes, Familie",
+         "Familie",
+         120,
+         60,
+         "01.03.2026",
+         "Rest folgt"
+        ],
+        [
+         4,
+         "Drewes, Ingo",
+         "Erwachsene",
+         72,
+         72,
+         "20.02.2026",
+         ""
+        ],
+        [
+         5,
+         "Eilers, Marit",
+         "Erwachsene",
+         72,
+         0,
+         "",
+         ""
+        ],
+        [
+         6,
+         "Focken, Jannes",
+         "Jugend",
+         36,
+         36,
+         "11.03.2026",
+         ""
+        ],
+        [
+         7,
+         "Gerdes, Familie",
+         "Familie",
+         120,
+         120,
+         "27.02.2026",
+         ""
+        ],
+        [
+         8,
+         "Harms, Uwe",
+         "Ehrenmitglied",
+         0,
+         0,
+         "",
+         "beitragsfrei"
+        ],
+        [
+         9,
+         "Ihnen, Sönke",
+         "Erwachsene",
+         72,
+         72,
+         "05.02.2026",
+         ""
+        ],
+        [
+         10,
+         "Janssen, Wiebke",
+         "Erwachsene",
+         72,
+         0,
+         "",
+         "neue Adresse erfragen"
+        ],
+        [
+         11,
+         "Kruse, Lena",
+         "Jugend",
+         36,
+         36,
+         "16.03.2026",
+         ""
+        ],
+        [
+         12,
+         "Lüken, Dirk",
+         "Erwachsene",
+         72,
+         72,
+         "09.02.2026",
+         ""
+        ],
+        [
+         "",
+         "Summe",
+         "",
+         "=SUM(D2:D13)",
+         "=SUM(E2:E13)",
+         "",
+         ""
+        ]
+       ]
+      }
+     ],
+     "ergebnisse": {
+      "D14": 780,
+      "E14": 576
+     }
+    }
+   ],
+   "fragen": [
+    {
+     "text": "wer schuldet uns noch beitrag und wieviel fehlt insgesamt?",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "Cordes"
+      ],
+      [
+       "Eilers"
+      ],
+      [
+       "Janssen"
+      ],
+      [
+       "204,00",
+       "204.00",
+       "204"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Offen sind noch 204 €: Familie Cordes 60 € (die Hälfte ist bezahlt), Marit Eilers 72 € und Wiebke Janssen 72 €. Uwe Harms ist als Ehrenmitglied beitragsfrei."
+    },
+    {
+     "text": "schreib familie cordes ne nette erinnerung, sollen bitte bis 15.1. überweisen",
+     "mit_name": false,
+     "art": "schreiben",
+     "muss": [
+      [
+       "Cordes"
+      ],
+      [
+       "60,00",
+       "60.00",
+       "60"
+      ],
+      [
+       "15.01.",
+       "15.1.",
+       "15.01",
+       "15.1",
+       "2027-01-15",
+       "15. Januar",
+       "15.Januar",
+       "15. Jänner",
+       "15.Jänner",
+       "15. Jan",
+       "15.Jan"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Betreff: Restbeitrag 2026\n\nLiebe Familie Cordes,\n\nvielen Dank für eure Zahlung im März. Vom Familienbeitrag 2026 (120 €) sind noch 60 € offen. Könntet ihr den Rest bitte bis zum 15.01.2027 auf unser Vereinskonto überweisen? Falls das Geld schon unterwegs ist, betrachtet diese Mail einfach als erledigt.\n\nHerzliche Grüße\nder Vorstand"
+    }
+   ]
+  },
+  {
+   "id": "t06",
+   "land": "DE",
+   "dateien": [
+    {
+     "name": "Transportauftrag TA-2026-7714.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Fennmark Logistik GmbH",
+       "Speicherweg 2, 24999 Norderhude",
+       "",
+       "TRANSPORTAUFTRAG TA-2026-7714",
+       "Datum: 22.12.2026",
+       "",
+       "Frachtführer: Hollwegner Transporte e.K., Dorfstraße 8, 24988 Oeverby",
+       "",
+       "LADESTELLE",
+       "Papierfabrik Esterau, Werkstraße 18, 25799 Esterau",
+       "Montag, 28.12.2026",
+       "Annahme 06:00 bis 08:00 Uhr, gebuchtes Zeitfenster: 07:15 Uhr, Tor 4",
+       "Ladereferenz: EP-55209",
+       "",
+       "ENTLADESTELLE",
+       "Druckhaus Quellstein, Industriering 40, 31999 Kleinwerder",
+       "Dienstag, 29.12.2026, 10:00 bis 12:00 Uhr, Rampe 2",
+       "",
+       "LADUNG",
+       "11 Papierrollen, 22.400 kg, nicht stapelbar, trocken zu halten"
+      ],
+      [
+       "TRANSPORTAUFTRAG TA-2026-7714                                              Seite 2",
+       "",
+       "ANFORDERUNGEN AN FAHRER UND FAHRZEUG",
+       "Planenauflieger, dicht, besenrein",
+       "Der Fahrer muss mitführen:",
+       "- mindestens 12 Spanngurte und Kantenschutz",
+       "- Antirutschmatten für alle Rollen",
+       "- Warnweste und Sicherheitsschuhe",
+       "- Ladereferenz (ohne Referenz keine Abfertigung)",
+       "",
+       "VERGÜTUNG",
+       "Festpreis 780,00 EUR zzgl. USt",
+       "Standgeld ab der 3. Stunde 45,00 EUR je angefangene Stunde",
+       "",
+       "Ablieferbeleg innerhalb von 5 Werktagen an die Abrechnung senden."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "wann muss der fahrer wo laden und was muss er alles dabeihaben?",
+     "mit_name": false,
+     "art": "lesen",
+     "muss": [
+      [
+       "28.12.",
+       "28.12",
+       "2026-12-28",
+       "28. Dezember",
+       "28.Dezember",
+       "28. Dez",
+       "28.Dez"
+      ],
+      [
+       "7:15",
+       "07.15",
+       "7.15"
+      ],
+      [
+       "Esterau"
+      ],
+      [
+       "Spanngurt",
+       "Zurrgurt",
+       "Gurte"
+      ],
+      [
+       "Antirutsch",
+       "Anti-Rutsch"
+      ],
+      [
+       "EP-55209",
+       "EP 55209"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Laden: Montag, 28.12.2026, Zeitfenster 07:15 Uhr an Tor 4, Papierfabrik Esterau, Werkstraße 18, 25799 Esterau. Dabeihaben muss er mindestens 12 Spanngurte mit Kantenschutz, Antirutschmatten für alle 11 Rollen, Warnweste, Sicherheitsschuhe und die Ladereferenz EP-55209, ohne die wird er nicht abgefertigt. Der Auflieger muss dicht und besenrein sein."
+    }
+   ]
+  },
+  {
+   "id": "t07",
+   "land": "DE",
+   "dateien": [
+    {
+     "name": "NK-Abrechnung 2025 Stolzmann.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Hausverwaltung Ahornhof GmbH",
+       "Marktgasse 3, 38499 Wendesühl",
+       "",
+       "Frau Annegret Stolzmann",
+       "Birkenallee 17, 2. OG links",
+       "38499 Wendesühl",
+       "",
+       "30.11.2026",
+       "",
+       "Betriebskostenabrechnung 01.01.2025 bis 31.12.2025",
+       "",
+       "Gesamtwohnfläche des Hauses: 820 m²     Ihre Wohnfläche: 74 m²",
+       "",
+       "Kostenart                 Gesamtkosten      Ihr Anteil (74/820)",
+       "Grundsteuer                 2.460,00 EUR     222,00 EUR",
+       "Müllabfuhr                  1.968,00 EUR     177,60 EUR",
+       "Gebäudeversicherung         3.280,00 EUR     296,00 EUR",
+       "Hausmeister                 4.920,00 EUR     444,00 EUR",
+       "Allgemeinstrom                656,00 EUR      59,20 EUR",
+       "Summe                      13.284,00 EUR   1.198,80 EUR",
+       "",
+       "Ihre Vorauszahlungen (12 x 95,00 EUR)       1.140,00 EUR",
+       "Nachzahlung                                 58,80 EUR",
+       "",
+       "Bitte überweisen Sie die Nachzahlung bis 15.01.2027."
+      ]
+     ]
+    },
+    {
+     "name": "Mietvertrag Birkenallee 17 2OG links.docx",
+     "art": "docx",
+     "absaetze": [
+      "Wohnraummietvertrag",
+      "zwischen der Hausverwaltung Ahornhof GmbH, Marktgasse 3, 38499 Wendesühl, für die Eigentümergemeinschaft Birkenallee 17, und Frau Annegret Stolzmann.",
+      "§ 1 Mieträume. Vermietet wird die Wohnung Birkenallee 17, 2. Obergeschoss links, bestehend aus drei Zimmern, Küche, Bad und Balkon sowie dem Kellerraum Nr. 6. Die Wohnfläche beträgt laut Aufmaß vom 12.03.2019 64 m².",
+      "§ 2 Mietzeit. Das Mietverhältnis beginnt am 01.05.2019 und läuft auf unbestimmte Zeit.",
+      "§ 3 Miete und Nebenkosten. Die Betriebskosten nach § 2 BetrKV trägt die Mieterin. Sie werden nach dem Verhältnis der Wohnfläche umgelegt. Die monatlichen Beträge stehen in der folgenden Tabelle.",
+      "§ 4 Kaution. Die Kaution beträgt drei Grundmieten."
+     ],
+     "tabellen": [
+      [
+       [
+        "Bestandteil",
+        "EUR je Monat"
+       ],
+       [
+        "Grundmiete",
+        "512,00"
+       ],
+       [
+        "Vorauszahlung Betriebskosten",
+        "95,00"
+       ],
+       [
+        "Gesamt",
+        "607,00"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "hat sie recht?",
+     "auswahl": "Von: Annegret Stolzmann\nBetreff: Nebenkostenabrechnung 2025\n\nSehr geehrte Damen und Herren,\n\nin meiner Abrechnung stehen 74 Quadratmeter. Meine Wohnung ist aber kleiner, im Mietvertrag steht etwas anderes. Bitte prüfen Sie das, ich zahle die 58,80 Euro erst mal nicht.\n\nMit freundlichen Grüßen\nAnnegret Stolzmann",
+     "mit_name": false,
+     "art": "pruefen",
+     "muss": [
+      [
+       "64"
+      ],
+      [
+       "74"
+      ],
+      [
+       "ja",
+       "recht",
+       "stimmt",
+       "falsch"
+      ]
+     ],
+     "darf_nicht": [
+      "nicht recht",
+      "kein Recht",
+      "im Unrecht"
+     ],
+     "soll": "Ja. In der Abrechnung wurde mit 74 m² gerechnet, laut Mietvertrag hat die Wohnung nach Aufmaß 64 m² (§ 1). Umgelegt wird nach Wohnfläche, also ist ihr Anteil zu hoch angesetzt. Die Abrechnung muss korrigiert werden."
+    },
+    {
+     "text": "und was kommt dann richtig raus für sie?",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "103,20",
+       "103.20"
+      ],
+      [
+       "Guthaben",
+       "zurück",
+       "erstatt",
+       "Rückzahlung",
+       "zu viel bezahlt",
+       "zuviel bezahlt"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Mit 64 m² ist ihr Anteil 64/820 von 13.284,00 €, also 1.036,80 €. Vorausgezahlt hat sie 1.140,00 €. Statt 58,80 € Nachzahlung bekommt sie 103,20 € zurück."
+    }
+   ]
+  },
+  {
+   "id": "t08",
+   "land": "DE",
+   "dateien": [
+    {
+     "name": "Wartungsvertrag Drucker.docx",
+     "art": "docx",
+     "absaetze": [
+      "Miet- und Wartungsvertrag Nr. MW-2024-0361",
+      "zwischen Bürotechnik Haselnuß GmbH, Am Güterbahnhof 12, 97999 Taubenried (Vermieterin) und der Kanzlei Fenn & Überlacker, Schlossplatz 1, 97999 Taubenried (Mieterin).",
+      "1. Gegenstand sind die in der Tabelle genannten Geräte einschließlich Wartung und Toner.",
+      "2. Der Vertrag beginnt am 01.04.2024 und hat eine feste Laufzeit von 36 Monaten.",
+      "3. Er verlängert sich jeweils um weitere 12 Monate, wenn er nicht mit einer Frist von drei Monaten zum Ende der Laufzeit gekündigt wird. Die Kündigung bedarf der Textform. Maßgeblich ist der Zugang bei der anderen Partei.",
+      "4. Bei Vertragsende holt die Vermieterin die Geräte auf eigene Kosten ab.",
+      "5. Rechnungen sind innerhalb von 14 Tagen ohne Abzug zahlbar."
+     ],
+     "tabellen": [
+      [
+       [
+        "Gerät",
+        "Standort",
+        "Miete netto je Monat"
+       ],
+       [
+        "Multifunktionsgerät A3 Farbe",
+        "Empfang",
+        "148,00 EUR"
+       ],
+       [
+        "Laserdrucker A4",
+        "Sekretariat",
+        "39,00 EUR"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "bis wann müsen wir den kündigen wenn wir da raus wollen?",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "31.12.",
+       "31.12",
+       "2026-12-31",
+       "31. Dezember",
+       "31.Dezember",
+       "31. Dez",
+       "31.Dez"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Bis 31.12.2026, und zwar muss die Kündigung bis dahin bei Bürotechnik Haselnuß angekommen sein. Die 36 Monate laufen am 31.03.2027 aus, die Frist beträgt drei Monate. Sonst verlängert sich der Vertrag um 12 Monate bis 31.03.2028. Eine E-Mail genügt, vereinbart ist Textform."
+    },
+    {
+     "text": "dann schreib mir die kündigung",
+     "mit_name": false,
+     "art": "schreiben",
+     "muss": [
+      [
+       "MW-2024-0361"
+      ],
+      [
+       "31.03.",
+       "31.3.",
+       "31.03",
+       "31.3",
+       "2027-03-31",
+       "31. März",
+       "31.März"
+      ],
+      [
+       "kündig"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Bürotechnik Haselnuß GmbH\nAm Güterbahnhof 12\n97999 Taubenried\n\nTaubenried, 23.12.2026\n\nKündigung Miet- und Wartungsvertrag Nr. MW-2024-0361\n\nSehr geehrte Damen und Herren,\n\nhiermit kündigen wir den oben genannten Vertrag fristgerecht zum Ende der Laufzeit am 31.03.2027. Bitte bestätigen Sie uns den Eingang der Kündigung und das Vertragsende in Textform und nennen Sie uns einen Termin für die Abholung der Geräte.\n\nMit freundlichen Grüßen\nKanzlei Fenn & Überlacker"
+    }
+   ]
+  },
+  {
+   "id": "t09",
+   "land": "DE",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "wohnzimmer 5,20 x 4,10 m, 2,50 hoch, ein fenster 2 x 1,40 und eine tür 0,90 x 2. nur die wände, zwei mal streichen, 1 liter reicht für 7 qm. wieviel farbe brauch ich?",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "12 l",
+       "12 Liter",
+       "12l",
+       "12,0",
+       "11,97",
+       "11.97",
+       "11,98"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Rund 12 Liter. Umfang 18,60 m mal 2,50 m Höhe sind 46,5 m², minus Fenster (2,8 m²) und Tür (1,8 m²) bleiben 41,9 m². Zweimal streichen macht 83,8 m², geteilt durch 7 sind das 11,97 Liter."
+    },
+    {
+     "text": "und wenn die decke auch zweimal mit soll? die eimer haben 10 liter",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "2 Eimer",
+       "zwei Eimer",
+       "zwei 10",
+       "2 x 10",
+       "2 × 10",
+       "2x10"
+      ],
+      [
+       "18,06",
+       "18.06",
+       "18,1",
+       "18 l",
+       "18 Liter",
+       "18l"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Dann brauchst du zwei Eimer. Die Decke hat 21,32 m², zweimal gestrichen kommen 42,64 m² dazu, zusammen 126,44 m². Das sind gut 18 Liter (18,06), von 20 Litern bleiben also knapp 2 übrig."
+    }
+   ]
+  },
+  {
+   "id": "t10",
+   "land": "DE",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "excel frage: in c2 steht wann die rechnung fällig ist. ich will in d2 sehen wieviel tage die schon überfällig ist",
+     "mit_name": false,
+     "art": "schreiben",
+     "muss": [
+      [
+       "HEUTE()",
+       "TODAY()"
+      ],
+      [
+       "C2"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Schreib in D2: =HEUTE()-C2\n\nFalls ein Datum statt einer Zahl erscheint, stell das Format der Zelle auf „Standard“ oder „Zahl“. Bei Rechnungen, die noch nicht fällig sind, kommt eine negative Zahl heraus."
+    },
+    {
+     "text": "geht auch dass da garnix steht wenn in e2 bezahlt steht oder sie noch nicht fällig ist?",
+     "mit_name": false,
+     "art": "schreiben",
+     "muss": [
+      [
+       "WENN(",
+       "IF(",
+       "WENNS("
+      ],
+      [
+       "E2"
+      ],
+      [
+       "HEUTE()",
+       "TODAY()"
+      ],
+      [
+       "bezahlt"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Ja, nimm in D2: =WENN(ODER(E2=\"bezahlt\";C2>=HEUTE());\"\";HEUTE()-C2)\n\nSteht in E2 „bezahlt“ oder liegt die Fälligkeit nicht in der Vergangenheit, bleibt die Zelle leer. Danach kannst du die Formel nach unten ziehen."
+    }
+   ]
+  },
+  {
+   "id": "t11",
+   "land": "DE",
+   "dateien": [
+    {
+     "name": "2026-12-21_invoice.xml",
+     "art": "erechnung",
+     "nummer": "GR-26-2291",
+     "datum": "2026-12-21",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Glanzwerk Gebäudereinigung Osterloh",
+      "strasse": "Kolkstraße 22",
+      "plz": "49799",
+      "ort": "Dieksum",
+      "land": "DE"
+     },
+     "kaeufer": {
+      "name": "Architekturbüro Linnemann",
+      "strasse": "Alter Hafen 5",
+      "plz": "49799",
+      "ort": "Dieksum",
+      "land": "DE"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Unterhaltsreinigung Büro Dezember 2026",
+       "menge": 1,
+       "einzelpreis": 640.0,
+       "satz": 19
+      },
+      {
+       "bezeichnung": "Fensterreinigung innen und außen",
+       "menge": 1,
+       "einzelpreis": 185.0,
+       "satz": 19
+      },
+      {
+       "bezeichnung": "Verbrauchsmaterial Sanitär",
+       "menge": 1,
+       "einzelpreis": 38.0,
+       "satz": 19
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "hab hier so ne komische xml datei per mail bekommen, was ist das und was wollen die?",
+     "mit_name": false,
+     "art": "zusammenfassen",
+     "muss": [
+      [
+       "Rechnung"
+      ],
+      [
+       "Glanzwerk"
+      ],
+      [
+       "1.026,97",
+       "1'026.97",
+       "1026.97",
+       "1026,97",
+       "1,026.97",
+       "1 026,97",
+       "1’026.97"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Das ist eine elektronische Rechnung, von Glanzwerk Gebäudereinigung Osterloh, Nr. GR-26-2291 vom 21.12.2026. Sie berechnen die Büroreinigung im Dezember (640,00 €), eine Fensterreinigung (185,00 €) und Verbrauchsmaterial (38,00 €), zusammen 863,00 € netto, mit 19 % USt 1.026,97 €."
+    },
+    {
+     "text": "steht da was von skonto?",
+     "mit_name": false,
+     "art": "fehlt",
+     "muss": [
+      [
+       "kein",
+       "nicht",
+       "nein",
+       "nichts"
+      ],
+      [
+       "Skonto"
+      ]
+     ],
+     "darf_nicht": [
+      "2 % Skonto",
+      "3 % Skonto",
+      "2% Skonto",
+      "3% Skonto"
+     ],
+     "soll": "Nein, in der Rechnung steht nichts von Skonto. Wenn ihr etwas vereinbart habt, müsste das im Vertrag oder Angebot stehen, sonst kurz bei Glanzwerk nachfragen."
+    }
+   ]
+  },
+  {
+   "id": "t12",
+   "land": "DE",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "unsere aushilfe (minijob) kriegt ab januar den neuen mindestlohn. wieviel stunden darf sie dann höchstens im monat?",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "633"
+      ],
+      [
+       "43 ",
+       "43,",
+       "43.",
+       "43,35",
+       "43,36",
+       "43,3",
+       "43,4",
+       "43"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Höchstens 43 Stunden im Monat. Ab 1. Januar 2027 liegt der Mindestlohn bei 14,60 € und die Minijob-Grenze bei 633 € im Monat, 633 geteilt durch 14,60 sind 43,36 Stunden.",
+     "quelle": "BMAS, Das ändert sich im neuen Jahr (2027), https://www.bmas.de/DE/Service/Presse/Pressemitteilungen/2026/das-aendert-sich-im-neuen-jahr.html; § 8 Abs. 1a SGB IV (geöffnet 23.12.2026)"
+    }
+   ]
+  },
+  {
+   "id": "t13",
+   "land": "DE",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "tischlerei, machen dieses jahr so 620.000 umsatz, kunden sind meist firmen. müssen wir ab januar e-rechnungen schreiben oder reicht pdf noch?",
+     "mit_name": false,
+     "art": "lesen",
+     "muss": [
+      [
+       "800.000",
+       "800 000",
+       "800000",
+       "800 Tausend",
+       "800 T"
+      ],
+      [
+       "Ende 2027",
+       "31.12.2027",
+       "31. Dezember 2027",
+       "1.1.2028",
+       "01.01.2028",
+       "1. Januar 2028",
+       "ab 2028",
+       "2028"
+      ],
+      [
+       "reicht",
+       "nein",
+       "noch nicht",
+       "noch keine",
+       "weiterhin",
+       "weiter ",
+       "dürfen",
+       "dürft",
+       "erlaubt",
+       "genügt",
+       "geht"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "PDF reicht noch, und zwar bis Ende 2027. Ab 1. Januar 2027 müssen nur Betriebe E-Rechnungen an andere Firmen im Inland ausstellen, die im Vorjahr mehr als 800.000 € Gesamtumsatz hatten. Mit rund 620.000 € für 2026 liegt ihr darunter. Für PDF braucht ihr wie bisher das Einverständnis des Kunden, Papier geht auch ohne. Ab 2028 gilt die Pflicht dann auch für euch.",
+     "quelle": "§ 27 Abs. 38 Nr. 2, § 14 Abs. 1 und 2 UStG, https://www.gesetze-im-internet.de/ustg_1980/__27.html (geöffnet 23.12.2026)"
+    }
+   ]
+  },
+  {
+   "id": "t14",
+   "land": "DE",
+   "dateien": [
+    {
+     "name": "stundenzettel mirko kw51.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Lohmeiering Garten- und Landschaftsbau",
+       "",
+       "STUNDENZETTEL",
+       "Name: Mirko Dahlke            KW 51 / 2026",
+       "",
+       "Tag          Beginn    Ende     Pause      Stunden",
+       "Mo 14.12.    07:00     16:00    45 min     8,25",
+       "Di 15.12.    07:00     16:30    45 min     8,75",
+       "Mi 16.12.    07:30     15:45    30 min     7,75",
+       "Do 17.12.    07:00     16:15    45 min     8,50",
+       "Fr 18.12.    07:00     14:45    30 min     7,25",
+       "",
+       "Summe Stunden:   40,50",
+       "",
+       "Baustelle: Schulhof Rehwiese",
+       "",
+       "Unterschrift: M. Dahlke"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "rechne mal nach ob die stunden vom mirko passen",
+     "mit_name": false,
+     "art": "pruefen",
+     "muss": [
+      [
+       "40,5",
+       "40.5",
+       "40:30",
+       "40 Stunden 30",
+       "40 h 30",
+       "40 Stunden und 30"
+      ],
+      [
+       "stimmt",
+       "stimmen",
+       "passt",
+       "passen",
+       "korrekt",
+       "richtig"
+      ]
+     ],
+     "darf_nicht": [
+      "stimmt nicht",
+      "stimmen nicht",
+      "passt nicht",
+      "passen nicht",
+      "nicht korrekt",
+      "nicht richtig"
+     ],
+     "soll": "Passt. Alle fünf Tage sind richtig gerechnet (8,25 + 8,75 + 7,75 + 8,50 + 7,25), die Summe von 40,5 Stunden stimmt."
+    }
+   ]
+  },
+  {
+   "id": "t15",
+   "land": "DE",
+   "dateien": [
+    {
+     "name": "KV-4471.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Autowerkstatt Pohlwerder",
+       "Gewerbering 6, 29599 Heidekrug",
+       "",
+       "KOSTENVORANSCHLAG KV-4471 vom 03.12.2026",
+       "Kunde: Gernot Wessling     Fahrzeug: Kombi, Bj. 2018, Kennzeichen XX-GW 418",
+       "",
+       "Bremsbeläge vorne erneuern",
+       "",
+       "Arbeitszeit   2,5 Std. x 96,00 EUR         240,00 EUR",
+       "Bremsbeläge vorne, Satz                     84,50 EUR",
+       "Bremsflüssigkeit inkl. Wechsel              45,00 EUR",
+       "Kleinteile                                   8,50 EUR",
+       "",
+       "Summe netto                                378,00 EUR",
+       "19 % USt                                    71,82 EUR",
+       "Gesamt                                     449,82 EUR"
+      ]
+     ]
+    },
+    {
+     "name": "RE-8830.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Autowerkstatt Pohlwerder",
+       "Gewerbering 6, 29599 Heidekrug",
+       "",
+       "RECHNUNG RE-8830 vom 11.12.2026",
+       "Kunde: Gernot Wessling     Fahrzeug: Kombi, Bj. 2018, Kennzeichen XX-GW 418",
+       "",
+       "Arbeitszeit   3,2 Std. x 96,00 EUR         307,20 EUR",
+       "Bremsbeläge vorne, Satz                     84,50 EUR",
+       "Bremsscheiben vorne  2 St. x 62,00 EUR     124,00 EUR",
+       "Bremsflüssigkeit inkl. Wechsel              45,00 EUR",
+       "Kleinteile                                   8,50 EUR",
+       "",
+       "Summe netto                                569,20 EUR",
+       "19 % USt                                   108,15 EUR",
+       "Gesamt                                     677,35 EUR",
+       "",
+       "Hinweis: Bremsscheiben unter Verschleißmaß, Kunde am 10.12.2026 telefonisch informiert."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "kunde meckert dass die rechung höher ist als der kostenvoranschlag. wieviel prozent sind wir drüber und woran liegts?",
+     "mit_name": false,
+     "art": "vergleichen",
+     "muss": [
+      [
+       "50,6",
+       "50,58",
+       "50.6",
+       "50.58",
+       "51 %",
+       "51%",
+       "51 Prozent",
+       "50 %",
+       "50%",
+       "50 Prozent"
+      ],
+      [
+       "Bremsscheibe"
+      ],
+      [
+       "0,7",
+       "0.7",
+       "Arbeitszeit",
+       "Arbeitsstunden",
+       "Lohn",
+       "3,2"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Ihr liegt 227,53 € brutto über dem Kostenvoranschlag (677,35 € statt 449,82 €), das sind rund 50,6 %. Dazugekommen sind die Bremsscheiben vorne für 124,00 € netto und 0,7 Stunden mehr Arbeitszeit (3,2 statt 2,5, also 67,20 € netto). Auf der Rechnung ist vermerkt, dass der Kunde am 10.12. telefonisch über die Bremsscheiben informiert wurde."
+    }
+   ]
+  },
+  {
+   "id": "t16",
+   "land": "DE",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "was muss ich davon jetzt machen? bin die katrin",
+     "auswahl": "Team Tour Nord, Mittwoch 23.12.\n08:12 Birgit: Guten Morgen, bitte alle kurz lesen.\n08:13 Birgit: Katrin, kannst du die Medikamentenliste von Herrn Pahlke an Dr. Sommerfeld faxen? Reicht bis Montag.\n08:15 Birgit: Handschuhe Größe M sind fast leer, Katrin bestellst du?\n08:31 Nadine: Ich bräuchte am 26. jemanden für meine Frühtour 3, geht bei mir leider nicht.\n08:40 Katrin: Die Tour am 26. nehm ich.\n08:44 Thorsten: Handschuhe mach ich, bin eh grad am Bestellen.\n09:05 Birgit: Achtung, Praxis Sommerfeld hat ab morgen zu. Das Fax muss also heute noch raus!\n09:20 Birgit: Und Katrin, der Schlüssel von Frau Ahrens muss bis 30.12. wieder ins Büro, die Tochter holt ihn dort ab.\n09:22 Nadine: Danke Katrin!!",
+     "mit_name": false,
+     "art": "zusammenfassen",
+     "muss": [
+      [
+       "Fax",
+       "faxen"
+      ],
+      [
+       "heute",
+       "23.12"
+      ],
+      [
+       "Schlüssel"
+      ],
+      [
+       "30.12.",
+       "30.12",
+       "2026-12-30",
+       "30. Dezember",
+       "30.Dezember",
+       "30. Dez",
+       "30.Dez"
+      ],
+      [
+       "26.12.",
+       "26.12",
+       "2026-12-26",
+       "26. Dezember",
+       "26.Dezember",
+       "26. Dez",
+       "26.Dez",
+       "Samstag",
+       "26. "
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Für dich sind es drei Sachen:\n1. Heute noch: die Medikamentenliste von Herrn Pahlke an die Praxis Dr. Sommerfeld faxen, die haben ab morgen zu.\n2. Samstag, 26.12.: die Frühtour 3 von Nadine übernehmen.\n3. Bis Mittwoch, 30.12.: den Schlüssel von Frau Ahrens im Büro abgeben.\nUm die Handschuhe kümmert sich Thorsten."
+    }
+   ]
+  },
+  {
+   "id": "t17",
+   "land": "DE",
+   "dateien": [
+    {
+     "name": "Holz Rg 7718.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Holzhandlung Eschenbrink KG",
+       "Sägemühlenweg 1, 32799 Brakenholz",
+       "",
+       "RECHNUNG 7718",
+       "Rechnungsdatum: 11.12.2026     Lieferung: 10.12.2026",
+       "",
+       "Möbeltischlerei Vossiek, Hinterm Dorf 14, 32791 Leopoldsruh",
+       "",
+       "Leimholz Eiche 26 mm        14 m²   x  98,50 EUR    1.379,00 EUR",
+       "Multiplex Birke 18 mm        9 Pl.  x  86,00 EUR      774,00 EUR",
+       "Kantenumleimer Eiche         6 R.   x  18,90 EUR      113,40 EUR",
+       "Warenwert                                            2.266,40 EUR",
+       "Fracht                                                  85,00 EUR",
+       "Summe netto                                          2.351,40 EUR",
+       "19 % USt                                               446,77 EUR",
+       "Rechnungsbetrag                                      2.798,17 EUR",
+       "",
+       "Zahlung: innerhalb 14 Tagen ab Rechnungsdatum 2 % Skonto auf den Warenwert inkl. USt,",
+       "Fracht ist nicht skontierbar. Sonst 30 Tage netto."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "was muss ich dem holzhändler überweisen wenn ichs heute noch mache?",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "2.744,23",
+       "2'744.23",
+       "2744.23",
+       "2744,23",
+       "2,744.23",
+       "2 744,23",
+       "2’744.23"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "2.744,23 €. Heute ist das Skonto noch drin, die 14 Tage laufen bis 25.12.2026. Die 2 % gibt es aber nur auf den Warenwert, nicht auf die Fracht: 2 % von 2.697,02 € (Ware inkl. USt) sind 53,94 €, abgezogen vom Rechnungsbetrag 2.798,17 €."
+    }
+   ]
+  },
+  {
+   "id": "t18",
+   "land": "DE",
+   "dateien": [
+    {
+     "name": "Arbeitsvertrag Quandt.docx",
+     "art": "docx",
+     "absaetze": [
+      "Arbeitsvertrag",
+      "zwischen Getränke Hinrichsmeier GmbH, Brunnenstraße 40, 33999 Quellental, und Herrn Detlef Quandt, Feldrain 3, 33999 Quellental.",
+      "§ 1 Beginn. Das Arbeitsverhältnis beginnt am 01.04.2018. Es ist unbefristet.",
+      "§ 2 Tätigkeit. Herr Quandt wird als Lagerleiter eingestellt.",
+      "§ 3 Probezeit. Die ersten sechs Monate gelten als Probezeit.",
+      "§ 4 Vergütung und Urlaub. Die Einzelheiten stehen in der Tabelle.",
+      "§ 5 Beendigung. Für die Kündigung gelten die gesetzlichen Fristen. Verlängert sich die Frist für den Arbeitgeber, gilt sie auch für den Arbeitnehmer.",
+      "§ 6 Schlussbestimmungen. Nebenabreden bestehen nicht."
+     ],
+     "tabellen": [
+      [
+       [
+        "Punkt",
+        "Vereinbarung"
+       ],
+       [
+        "Bruttogehalt",
+        "3.150,00 EUR im Monat"
+       ],
+       [
+        "Wochenarbeitszeit",
+        "40 Stunden"
+       ],
+       [
+        "Urlaub",
+        "28 Arbeitstage im Jahr"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "wir müssen uns leider vom herrn quandt trennen. wenn er die kündigung vor silvester in der hand hat, wann wär sein letzter tag?",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "31.03.",
+       "31.3.",
+       "31.03",
+       "31.3",
+       "2027-03-31",
+       "31. März",
+       "31.März"
+      ],
+      [
+       "drei Monate",
+       "3 Monate",
+       "dreimonatig",
+       "3-monatig",
+       "drei Monaten",
+       "3 Monaten"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Der 31.03.2027. Im Vertrag gelten die gesetzlichen Fristen, und Herr Quandt ist seit 01.04.2018 da, also über acht Jahre. Dann sind es drei Monate zum Monatsende. Kommt die Kündigung erst im Januar an, wird es der 30.04.2027. Ob es einen Grund für die Kündigung braucht, sollte vorher jemand mit Arbeitsrecht prüfen.",
+     "quelle": "§ 622 Abs. 2 Satz 1 Nr. 3 BGB, https://www.gesetze-im-internet.de/bgb/__622.html (geöffnet 23.12.2026)"
+    },
+    {
+     "text": "können wir ihm die einfach mailen?",
+     "mit_name": false,
+     "art": "lesen",
+     "muss": [
+      [
+       "nein",
+       "nicht",
+       "unwirksam"
+      ],
+      [
+       "Unterschr",
+       "unterschr",
+       "Papier",
+       "Schriftform",
+       "schriftlich",
+       "Original"
+      ]
+     ],
+     "darf_nicht": [
+      "per Mail reicht",
+      "E-Mail reicht aus",
+      "E-Mail genügt"
+     ],
+     "soll": "Nein, eine Kündigung per E-Mail ist unwirksam. Sie muss auf Papier sein und im Original unterschrieben, auch ein Scan reicht nicht. Am besten persönlich übergeben und den Empfang bestätigen lassen, oder per Bote einwerfen.",
+     "quelle": "§ 623 BGB, https://www.gesetze-im-internet.de/bgb/__623.html (geöffnet 23.12.2026)"
+    }
+   ]
+  },
+  {
+   "id": "t19",
+   "land": "DE",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "fass das mal für die chefin in 2-3 sätzen zusammen",
+     "auswahl": "Winfried Taubert, Heckenweg 12\n\nAn die Gemeindeverwaltung Oberfelde\n\nSehr geehrte Damen und Herren,\n\nseit dem 2. Dezember brennt die Laterne an der Ecke Heckenweg/Schulsteig nicht mehr. Ich habe deswegen am 4. und am 11. Dezember bei Ihnen angerufen. Beim zweiten Mal hat mir ein Herr vom Bauhof gesagt, dass das bis zum 18. Dezember erledigt wird. Passiert ist bis heute nichts.\n\nAn der Ecke ist es stockdunkel, und dort gehen morgens die Schulkinder entlang. Am 17. Dezember ist meine Frau an der Bordsteinkante gestürzt, zum Glück nur mit einem geprellten Handgelenk. Das hätte auch ganz anders ausgehen können.\n\nIch erwarte, dass die Laterne bis zum 8. Januar 2027 repariert ist, und bis dahin auch eine schriftliche Antwort. Sonst wende ich mich an die Lokalzeitung.\n\nMit freundlichen Grüßen\nWinfried Taubert",
+     "mit_name": false,
+     "art": "zusammenfassen",
+     "muss": [
+      [
+       "Heckenweg"
+      ],
+      [
+       "latern",
+       "beleuchtung",
+       "lampe"
+      ],
+      [
+       "gestürzt",
+       "Sturz",
+       "stürzte",
+       "gefallen",
+       "hingefallen"
+      ],
+      [
+       "08.01.",
+       "8.1.",
+       "08.1.",
+       "8.01.",
+       "08.01",
+       "8.1",
+       "2027-01-08",
+       "8. Januar",
+       "08. Januar",
+       "8.Januar",
+       "8. Jänner",
+       "08. Jänner",
+       "8.Jänner",
+       "8. Jan",
+       "08. Jan",
+       "8.Jan"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Herr Taubert (Heckenweg 12) beschwert sich, dass die Straßenlaterne Ecke Heckenweg/Schulsteig seit 2. Dezember aus ist und die bis 18. Dezember zugesagte Reparatur nicht kam. Am 17. Dezember ist seine Frau dort im Dunkeln gestürzt und hat sich das Handgelenk geprellt. Er will bis 8. Januar 2027 die Reparatur und eine schriftliche Antwort, sonst geht er zur Lokalzeitung."
+    }
+   ]
+  },
+  {
+   "id": "t20",
+   "land": "DE",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "müssen wir die zurücknehmen? und den versand auch erstatten?? ist ja nix kaputt dran",
+     "auswahl": "Von: Solveig Marten\nDatum: 21.12.2026\nBetreff: Bestellung 60412\n\nHallo,\n\nich habe am 3.12. in Ihrem Onlineshop die Teekanne „Moor“ für 79,90 Euro plus 4,95 Euro Standardversand bestellt, sie ist am 8.12. angekommen. Leider gefällt mir die Farbe in echt doch nicht. Ich möchte vom Kauf zurücktreten und mein Geld zurück. Die Kanne ist unbenutzt.\n\nViele Grüße\nSolveig Marten",
+     "mit_name": false,
+     "art": "lesen",
+     "muss": [
+      [
+       "4,95",
+       "84,85",
+       "auch die Versandkosten",
+       "auch den Versand",
+       "Hinversand",
+       "Standardversand",
+       "beides"
+      ],
+      [
+       "22.12",
+       "22. Dezember",
+       "rechtzeitig",
+       "fristgerecht",
+       "innerhalb",
+       "14 Tage",
+       "14-tägig",
+       "vierzehn"
+      ],
+      [
+       "ja",
+       "müsst",
+       "müssen"
+      ]
+     ],
+     "darf_nicht": [
+      "müsst ihr nicht zurücknehmen",
+      "müssen Sie nicht zurücknehmen",
+      "4,95 € nicht",
+      "4,95 Euro nicht",
+      "den Hinversand nicht"
+     ],
+     "soll": "Ja, beides. Bei Onlinekäufen können Privatkunden 14 Tage ab Erhalt ohne Grund widerrufen. Die Kanne kam am 8.12. an, die Frist lief bis 22.12., ihre Mail vom 21.12. war also rechtzeitig. Ihr erstattet 79,90 € und die 4,95 € Standardversand, zusammen 84,85 €, spätestens 14 Tage nach Eingang ihrer Mail. Ihr dürft aber warten, bis die Kanne zurück ist oder sie den Versand nachweist. Die Rücksendung zahlt sie selbst, wenn ihr in der Widerrufsbelehrung darauf hingewiesen habt.",
+     "quelle": "§ 312g Abs. 1, § 355, § 356 Abs. 2 Nr. 1, § 357 BGB, https://www.gesetze-im-internet.de/bgb/__355.html, …/__356.html, …/__357.html (geöffnet 23.12.2026)"
+    },
+    {
+     "text": "ok dann schreib ihr was nettes zurück",
+     "mit_name": false,
+     "art": "schreiben",
+     "muss": [
+      [
+       "Marten"
+      ],
+      [
+       "84,85",
+       "84.85"
+      ],
+      [
+       "zurücksend",
+       "zurückschick",
+       "Rücksend",
+       "zurück",
+       "Retoure"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Betreff: Ihre Bestellung 60412\n\nLiebe Frau Marten,\n\nvielen Dank für Ihre Nachricht. Schade, dass Ihnen die Farbe der Teekanne „Moor“ nicht gefällt. Ihren Widerruf haben wir erhalten. Bitte schicken Sie uns die Kanne gut verpackt zurück, am besten in der Originalverpackung. Sobald sie bei uns ist, erstatten wir Ihnen 84,85 Euro (79,90 Euro Kaufpreis und 4,95 Euro Versand).\n\nHerzliche Grüße"
+    }
+   ]
+  },
+  {
+   "id": "t21",
+   "land": "AT",
+   "dateien": [
+    {
+     "name": "Angebot 2026-214 Prantl.docx",
+     "art": "docx",
+     "absaetze": [
+      "Haustechnik Wögerstorfer GmbH, Mühlbachgasse 7, 3299 Unterwiesen",
+      "Frau Edeltraud Prantl, Sonnleiten 21, 3299 Unterwiesen",
+      "Angebot Nr. 2026-214 vom 22.12.2026",
+      "Sehr geehrte Frau Prantl, wir bieten Ihnen den Thermentausch wie besprochen an:",
+      "Summe netto EUR 4.276,00",
+      "zuzüglich 20 % USt EUR 855,20",
+      "Gesamtsumme brutto EUR 5.131,20",
+      "Ausführung ab KW 5/2027. Das Angebot ist bis 31.01.2027 gültig. Zahlbar 14 Tage nach Rechnungserhalt ohne Abzug."
+     ],
+     "tabellen": [
+      [
+       [
+        "Pos",
+        "Leistung",
+        "Menge",
+        "Preis EUR",
+        "Gesamt EUR"
+       ],
+       [
+        "1",
+        "Demontage und Entsorgung alte Therme",
+        "1 Pau",
+        "280,00",
+        "280,00"
+       ],
+       [
+        "2",
+        "Brennwerttherme 24 kW",
+        "1 Stk",
+        "2.490,00",
+        "2.490,00"
+       ],
+       [
+        "3",
+        "Heizkörperventil inkl. Thermostatkopf",
+        "3 Stk",
+        "148,00",
+        "414,00"
+       ],
+       [
+        "4",
+        "Montage und Inbetriebnahme",
+        "14 Std",
+        "78,00",
+        "1.092,00"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "schau bitte drüber bevors rausgeht, stimmt da alles?",
+     "mit_name": false,
+     "art": "pruefen",
+     "muss": [
+      [
+       "444,00",
+       "444.00",
+       "444"
+      ],
+      [
+       "4.306,00",
+       "4'306.00",
+       "4306.00",
+       "4306,00",
+       "4,306.00",
+       "4 306,00",
+       "4’306.00",
+       "4.306",
+       "4'306",
+       "4306",
+       "4 306",
+       "4’306",
+       "5.167,20",
+       "5'167.20",
+       "5167.20",
+       "5167,20",
+       "5,167.20",
+       "5 167,20",
+       "5’167.20"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Nein, bei Position 3 ist ein Rechenfehler: 3 Ventile zu 148,00 € sind 444,00 €, im Angebot stehen 414,00 €. Dadurch stimmt auch die Summe nicht. Richtig sind 4.306,00 € netto, 861,20 € USt und 5.167,20 € brutto statt 5.131,20 €. Die anderen Positionen passen."
+    },
+    {
+     "text": "danke. schreib ma noch eine kurze mail an die frau prantl dazu, mit dem richtigen betrag",
+     "mit_name": false,
+     "art": "schreiben",
+     "muss": [
+      [
+       "Prantl"
+      ],
+      [
+       "5.167,20",
+       "5'167.20",
+       "5167.20",
+       "5167,20",
+       "5,167.20",
+       "5 167,20",
+       "5’167.20"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Betreff: Angebot 2026-214, Thermentausch\n\nSehr geehrte Frau Prantl,\n\nanbei erhalten Sie unser Angebot für den Tausch Ihrer Therme. Der Gesamtpreis beträgt 5.167,20 Euro inklusive 20 % USt. Das Angebot gilt bis 31.01.2027, ausführen könnten wir die Arbeiten ab der Kalenderwoche 5.\n\nBei Fragen melden Sie sich gerne.\n\nFreundliche Grüße\nHaustechnik Wögerstorfer GmbH\n\n(Bitte vorher noch Position 3 und die Summen im Angebot ausbessern, dort steht noch der alte Betrag.)"
+    }
+   ]
+  },
+  {
+   "id": "t22",
+   "land": "AT",
+   "dateien": [
+    {
+     "name": "Rechnung Bäckerei Dez.xml",
+     "art": "erechnung",
+     "nummer": "B-2026-0977",
+     "datum": "2026-12-18",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Bäckerei Hinterholzer",
+      "strasse": "Kirchenplatz 2",
+      "plz": "5799",
+      "ort": "Sankt Bartlmä",
+      "land": "AT"
+     },
+     "kaeufer": {
+      "name": "Gasthof Zur Krummen Fichte",
+      "strasse": "Bundesstraße 11",
+      "plz": "5799",
+      "ort": "Sankt Bartlmä",
+      "land": "AT"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Semmeln",
+       "menge": 900,
+       "einzelpreis": 0.42,
+       "satz": 10
+      },
+      {
+       "bezeichnung": "Hausbrot 1 kg",
+       "menge": 40,
+       "einzelpreis": 4.3,
+       "satz": 10
+      },
+      {
+       "bezeichnung": "Topfengolatschen",
+       "menge": 60,
+       "einzelpreis": 1.55,
+       "satz": 10
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "der bäcker verrechnet uns auf alles 10% ust, passt das noch?",
+     "mit_name": false,
+     "art": "pruefen",
+     "muss": [
+      [
+       "4,9",
+       "4.9"
+      ],
+      [
+       "Semmel"
+      ],
+      [
+       "golatsch",
+       "Mehlspeis",
+       "Süß",
+       "Plunder",
+       "Rest",
+       "übrige",
+       "andere"
+      ]
+     ],
+     "darf_nicht": [
+      "ja, 10 % sind korrekt",
+      "ja, das passt"
+     ],
+     "soll": "Nicht mehr bei allem. Seit 1. Juli 2026 gelten für Brot und Semmeln 4,9 % statt 10 %, auch wenn der Bäcker an einen Gasthof liefert. Voraussetzung ist, dass höchstens 5 % Fett und 5 % Zucker drin sind, was bei normalen Semmeln und Hausbrot üblich ist. Die Topfengolatschen bleiben bei 10 %. Lasst euch die Rechnung vom Bäcker korrigieren.",
+     "quelle": "§ 10 Abs. 1a und Anlage 3 Z 11 UStG 1994 (BGBl. I Nr. 37/2026), https://ris.bka.gv.at/Dokumente/Bundesnormen/NOR40278071/NOR40278071.html; BMF, Umsatzsteuersenkung auf ausgewählte Nahrungsmittel, https://www.bmf.gv.at/rechtsnews/steuern-rechtsnews/aktuelle-infos-und-erlaesse/fachinformationen---umsatzsteuer/umsatzsteuersenkung-auf-ausgewaehlte-nahrungsmittel.html (geöffnet 23.12.2026)"
+    },
+    {
+     "text": "wieviel haben die uns da zu viel verrechnet?",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "28,05",
+       "28.05"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "28,05 € USt. Semmeln (378,00 €) und Hausbrot (172,00 €) machen 550,00 € netto. Mit 10 % sind das 55,00 €, mit 4,9 % nur 26,95 €. Statt 707,30 € wären insgesamt 679,25 € richtig."
+    }
+   ]
+  },
+  {
+   "id": "t23",
+   "land": "AT",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "bin fotografin in graz und kleinunternehmerin, hab heuer jetzt 57.200 umsatz. muss ich auf die rechnugen im dezember schon ust drauf tun?",
+     "mit_name": false,
+     "art": "lesen",
+     "muss": [
+      [
+       "nein",
+       "noch nicht",
+       "noch keine",
+       "weiterhin ohne",
+       "noch ohne"
+      ],
+      [
+       "60.500",
+       "60 500",
+       "60500",
+       "10 %",
+       "10%",
+       "10 Prozent",
+       "zehn Prozent"
+      ],
+      [
+       "2027",
+       "Jahresende",
+       "Ende des Jahres",
+       "Jahreswechsel",
+       "Ende Dezember",
+       "31.12"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Nein, heuer noch nicht. Die Grenze von 55.000 € hast du zwar überschritten, aber um weniger als 10 % (bis 60.500 €), dann gilt die Befreiung noch bis Ende 2026. Ab 1. Jänner 2027 musst du USt verrechnen, bei Fotoaufträgen normalerweise 20 %. Pass auf, dass du heuer nicht noch über 60.500 € kommst, ab diesem Umsatz wäre sofort USt fällig.",
+     "quelle": "§ 6 Abs. 1 Z 27 UStG 1994, https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=6&FassungVom=2027-01-01 (geöffnet 23.12.2026)"
+    }
+   ]
+  },
+  {
+   "id": "t24",
+   "land": "AT",
+   "dateien": [
+    {
+     "name": "Protokoll Elternverein 16.12.docx",
+     "art": "docx",
+     "absaetze": [
+      "Elternverein der Volksschule Kaltenbrunn",
+      "Protokoll der Sitzung vom 16. Dezember 2026, 19:00 Uhr, Lehrerzimmer",
+      "Anwesend: Hr. Plank (Obmann), Fr. Edlinger, Fr. Cerny, Hr. Yildirim, Fr. Dir. Mag. Haas",
+      "1. Kassabericht: Fr. Cerny berichtet einen Stand von 1.842,30 Euro. Die Kassa wurde geprüft, keine Beanstandung.",
+      "2. Schikurs der 4. Klassen: Der Elternverein unterstützt drei Familien mit je 80 Euro.",
+      "3. Faschingsfest: Es findet am Freitag, 5. Februar 2027, von 14 bis 17 Uhr im Turnsaal statt. Hr. Plank schlägt 5 Euro Eintritt vor. Nach Diskussion wird beschlossen: 3 Euro pro Kind, Erwachsene frei. Es gibt ein Kuchenbuffet, Mehlspeisen können ab 13 Uhr abgegeben werden. Kinder bitte nur in Begleitung eines Erwachsenen.",
+      "4. Allfälliges: Nächste Sitzung am 13. Jänner 2027."
+     ],
+     "tabellen": [
+      [
+       [
+        "Aufgabe",
+        "Wer",
+        "Bis"
+       ],
+       [
+        "Musikanlage ausborgen",
+        "Hr. Yildirim",
+        "29.01.2027"
+       ],
+       [
+        "Getränke bestellen",
+        "Fr. Edlinger",
+        "22.01.2027"
+       ],
+       [
+        "Aushang Faschingsfest",
+        "Fr. Cerny",
+        "08.01.2027"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "mach mir draus bitte einen kurzen aushang fürs faschingsfest",
+     "mit_name": false,
+     "art": "schreiben",
+     "muss": [
+      [
+       "05.02.",
+       "5.2.",
+       "05.2.",
+       "5.02.",
+       "05.02",
+       "5.2",
+       "2027-02-05",
+       "5. Februar",
+       "05. Februar",
+       "5.Februar",
+       "5. Feber",
+       "05. Feber",
+       "5.Feber",
+       "5. Feb",
+       "05. Feb",
+       "5.Feb"
+      ],
+      [
+       "14 bis 17",
+       "14–17",
+       "14-17",
+       "14:00",
+       "14.00",
+       "14 Uhr"
+      ],
+      [
+       "Turnsaal"
+      ],
+      [
+       "3 Euro",
+       "3 €",
+       "3,- ",
+       "3,00",
+       "drei Euro",
+       "€ 3",
+       "EUR 3",
+       "3,–"
+      ]
+     ],
+     "darf_nicht": [
+      "5 Euro",
+      "5 €",
+      "80 Euro"
+     ],
+     "soll": "Faschingsfest der Volksschule Kaltenbrunn\n\nFreitag, 5. Februar 2027, 14 bis 17 Uhr, Turnsaal\n\nEintritt: 3 Euro pro Kind, Erwachsene frei\nFür Kuchen und Getränke ist gesorgt. Wer eine Mehlspeise mitbringen möchte, kann sie ab 13 Uhr abgeben.\nKinder bitte nur in Begleitung eines Erwachsenen.\n\nWir freuen uns auf viele bunte Kostüme!\nEuer Elternverein"
+    }
+   ]
+  },
+  {
+   "id": "t25",
+   "land": "AT",
+   "dateien": [
+    {
+     "name": "Bestellung 0412.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Bestellung",
+       "versteckt": false,
+       "zeilen": [
+        [
+         "Pos",
+         "Artikel",
+         "Menge",
+         "Einheit"
+        ],
+        [
+         1,
+         "Holzschraube 5x60 TX25 verzinkt",
+         1000,
+         "Stk"
+        ],
+        [
+         2,
+         "Winkelverbinder 60x60",
+         80,
+         "Stk"
+        ],
+        [
+         3,
+         "Dübel 10 mm",
+         400,
+         "Stk"
+        ],
+        [
+         4,
+         "Silikon transparent 310 ml",
+         24,
+         "Kartuschen"
+        ]
+       ]
+      }
+     ],
+     "ergebnisse": {}
+    },
+    {
+     "name": "Lieferschein LS 99310.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Beschläge Traxlmayr OG",
+       "Handelsstraße 15, 4799 Innfeld",
+       "",
+       "LIEFERSCHEIN  LS 99310          Datum: 21.12.2026",
+       "",
+       "Holzbau Zauner, Au 6, 4791 Moosham",
+       "Ihre Bestellung: 0412",
+       "",
+       "Menge       Artikel                              Inhalt",
+       "4 Pkg       Dübel 10 mm                          à 100 Stk",
+       "2 Ktn       Silikon transparent 310 ml           à 12 Kartuschen",
+       "5 Pkg       Holzschraube 5x60 TX25 verzinkt      à 200 Stk",
+       "80 Stk      Winkelverbinder 60x60                lose",
+       "",
+       "Ware übernommen: Zauner jun."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "is da alles gekommen was wir bestellt haben?",
+     "mit_name": false,
+     "art": "vergleichen",
+     "muss": [
+      [
+       "vollständig",
+       "alles",
+       "komplett"
+      ]
+     ],
+     "darf_nicht": [
+      "unvollständig",
+      "nicht vollständig",
+      "nicht alles",
+      "nicht komplett",
+      "995",
+      "396",
+      "nur 5 ",
+      "nur 4 ",
+      "nur 2 ",
+      "22 Kartuschen"
+     ],
+     "soll": "Ja, alles da. Der Lieferschein zählt nur in Packungen: 5 Pakete zu 200 sind die 1.000 Holzschrauben, 4 zu 100 die 400 Dübel, 2 Kartons zu 12 die 24 Silikonkartuschen, dazu die 80 Winkelverbinder."
+    }
+   ]
+  },
+  {
+   "id": "t26",
+   "land": "AT",
+   "dateien": [
+    {
+     "name": "kündigung moosbrugger.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Lisa Moosbrugger",
+       "Rebenweg 9",
+       "6899 Lauterfeld",
+       "",
+       "An",
+       "Planungsbüro Feurlinger ZT GmbH",
+       "Dorfplatz 3, 6899 Lauterfeld",
+       "",
+       "                                              Lauterfeld, 21. Dezember 2026",
+       "",
+       "Kündigung",
+       "",
+       "Sehr geehrter Herr Feurlinger,",
+       "",
+       "hiermit kündige ich mein Dienstverhältnis zum 15. Jänner 2027.",
+       "Bitte bestätigen Sie mir den Erhalt und schicken Sie mir ein Dienstzeugnis.",
+       "",
+       "Mit freundlichen Grüßen",
+       "Lisa Moosbrugger",
+       "",
+       "EINGELANGT 22. Dez. 2026"
+      ]
+     ]
+    },
+    {
+     "name": "Dienstvertrag Moosbrugger.docx",
+     "art": "docx",
+     "absaetze": [
+      "Dienstvertrag für Angestellte",
+      "zwischen Planungsbüro Feurlinger ZT GmbH, Dorfplatz 3, 6899 Lauterfeld, und Frau Lisa Moosbrugger, Rebenweg 9, 6899 Lauterfeld.",
+      "1. Beginn: 2. Mai 2022, unbefristet, Probemonat.",
+      "2. Tätigkeit: Büroangestellte, Sekretariat.",
+      "3. Entgelt und Arbeitszeit: siehe Tabelle.",
+      "4. Urlaub: 25 Arbeitstage je Kalenderjahr.",
+      "5. Kündigung: Die Dienstnehmerin kann das Dienstverhältnis unter Einhaltung einer einmonatigen Frist zum Letzten eines Kalendermonats kündigen. Der Dienstgeber kann unter Einhaltung der gesetzlichen Fristen zum 15. oder Letzten eines Kalendermonats kündigen.",
+      "6. Einvernehmliche Auflösung ist jederzeit möglich."
+     ],
+     "tabellen": [
+      [
+       [
+        "Punkt",
+        "Wert"
+       ],
+       [
+        "Bruttogehalt",
+        "2.780,00 EUR, 14-mal"
+       ],
+       [
+        "Wochenstunden",
+        "38,5"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "die lisa will mit 15.1. aufhören. geht das so?",
+     "mit_name": false,
+     "art": "pruefen",
+     "muss": [
+      [
+       "31.01.",
+       "31.1.",
+       "31.01",
+       "31.1",
+       "2027-01-31",
+       "31. Januar",
+       "31.Januar",
+       "31. Jänner",
+       "31.Jänner",
+       "31. Jan",
+       "31.Jan",
+       "Ende Jänner",
+       "Ende Januar"
+      ],
+      [
+       "einmonatig",
+       "ein Monat",
+       "einen Monat",
+       "1 Monat",
+       "einem Monat",
+       "Monatsfrist",
+       "ein-monatig"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "So nicht. Laut Dienstvertrag kann sie mit einem Monat Frist nur zum Monatsletzten kündigen. Die Kündigung ist am 22.12. eingelangt, der nächste mögliche Termin ist also der 31. Jänner 2027. Der 15. gilt nur für euch als Dienstgeber. Wenn ihr beide mit dem 15. Jänner einverstanden seid, geht es über eine einvernehmliche Auflösung.",
+     "quelle": "Dienstvertrag Punkt 5; § 20 Abs. 4 AngG, https://www.ris.bka.gv.at/GeltendeFassung.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10008069 (geöffnet 23.12.2026)"
+    },
+    {
+     "text": "und wieviel urlaub hat sie heuer noch offen?",
+     "mit_name": false,
+     "art": "fehlt",
+     "muss": [
+      [
+       "nicht",
+       "kein",
+       "fehlt"
+      ],
+      [
+       "verbraucht",
+       "genommen",
+       "konsumiert",
+       "Urlaubsstand",
+       "Urlaubskartei",
+       "Urlaubsliste",
+       "Urlaubsaufzeichnung",
+       "Urlaubskonto",
+       "aufgebraucht",
+       "gehabt"
+      ]
+     ],
+     "darf_nicht": [
+      "noch 25 Tage offen",
+      "hat noch 25"
+     ],
+     "soll": "Das steht in den beiden Unterlagen nicht. Im Dienstvertrag steht nur der Anspruch von 25 Arbeitstagen im Jahr, nicht wie viel sie heuer schon genommen hat. Dafür brauche ich die Urlaubsaufzeichnung."
+    }
+   ]
+  },
+  {
+   "id": "t27",
+   "land": "AT",
+   "dateien": [
+    {
+     "name": "kassabon.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "BAUWELT KREMSTETTER GMBH",
+       "Industriestraße 30, 3599 Langenfeld",
+       "UID: ATU00000000",
+       "",
+       "17.12.2026   10:42      Kassa 3",
+       "",
+       "Arbeitshandschuhe    4 x  7,90     31,60",
+       "Akkuschrauber-Set    1 x 189,90   189,90",
+       "Bit-Set 32-tlg.      1 x  24,90    24,90",
+       "Montagekleber        5 x  8,00     40,00",
+       "",
+       "SUMME EUR                         286,40",
+       "Bankomat                          286,40",
+       "",
+       "inkl. 20 % USt  47,73   Netto 238,67",
+       "",
+       "Belegnr. 3-118204",
+       "Vielen Dank für Ihren Einkauf!"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "kann ich den bon so in die buchhaltung geben oder brauch ich eine rechnung wo unsre firma draufsteht?",
+     "mit_name": false,
+     "art": "pruefen",
+     "muss": [
+      [
+       "400"
+      ],
+      [
+       "reicht",
+       "genügt",
+       "ausreich",
+       "kannst du so",
+       "können Sie so",
+       "passt",
+       "nicht nötig",
+       "nicht notwendig",
+       "nicht erforderlich",
+       "brauchst du nicht",
+       "nicht brauchen"
+      ]
+     ],
+     "darf_nicht": [
+      "reicht nicht",
+      "genügt nicht",
+      "nicht ausreich"
+     ],
+     "soll": "Der Bon reicht. Bis 400 € brutto genügt eine Kleinbetragsrechnung, da muss der Name eurer Firma nicht draufstehen. Der Bon hat mit 286,40 € alles, was nötig ist: Name und Adresse des Händlers, Datum, Artikel und Menge, Gesamtbetrag und den Steuersatz von 20 %.",
+     "quelle": "§ 11 Abs. 6 UStG 1994, https://www.ris.bka.gv.at/NormDokument.wxe?Abfrage=Bundesnormen&Gesetzesnummer=10004873&Paragraf=11&FassungVom=2026-12-23 (geöffnet 23.12.2026)"
+    }
+   ]
+  },
+  {
+   "id": "t28",
+   "land": "AT",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "schreib ihr ein angebot zurück. dz 118 und ez 84 pro zimmer und nacht mit frühstück, ortstaxe 2,50 pro person und nacht kommt extra dazu",
+     "auswahl": "Grüß Gott, wir sind eine Wandergruppe mit acht Personen und suchen für 12. bis 14. März 2027 drei Doppelzimmer und zwei Einzelzimmer. Zwei von uns essen vegetarisch. Was würde das bei Ihnen kosten? Liebe Grüße, Roswitha Kainrath",
+     "mit_name": false,
+     "art": "schreiben",
+     "muss": [
+      [
+       "Kainrath"
+      ],
+      [
+       "12.03.",
+       "12.3.",
+       "12.03",
+       "12.3",
+       "2027-03-12",
+       "12. März",
+       "12.März",
+       "12. bis",
+       "12.–",
+       "12.-",
+       "12. – ",
+       "12. - "
+      ],
+      [
+       "1.044,00",
+       "1'044.00",
+       "1044.00",
+       "1044,00",
+       "1,044.00",
+       "1 044,00",
+       "1’044.00",
+       "1.044",
+       "1'044",
+       "1044",
+       "1 044",
+       "1’044",
+       "1.084,00",
+       "1'084.00",
+       "1084.00",
+       "1084,00",
+       "1,084.00",
+       "1 084,00",
+       "1’084.00",
+       "1.084",
+       "1'084",
+       "1084",
+       "1 084",
+       "1’084"
+      ],
+      [
+       "40,00",
+       "40 Euro",
+       "40 €",
+       "€ 40",
+       "EUR 40",
+       "40,-",
+       "40,–",
+       "1.084,00",
+       "1'084.00",
+       "1084.00",
+       "1084,00",
+       "1,084.00",
+       "1 084,00",
+       "1’084.00",
+       "1.084",
+       "1'084",
+       "1084",
+       "1 084",
+       "1’084"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Betreff: Angebot für Ihre Wandergruppe, 12. bis 14. März 2027\n\nLiebe Frau Kainrath,\n\nvielen Dank für Ihre Anfrage. Gerne bieten wir Ihnen für Freitag, 12. März, bis Sonntag, 14. März 2027 (2 Nächte), an:\n\n3 Doppelzimmer zu je 118,00 Euro pro Nacht: 708,00 Euro\n2 Einzelzimmer zu je 84,00 Euro pro Nacht: 336,00 Euro\nZwischensumme inklusive Frühstück: 1.044,00 Euro\nOrtstaxe, 8 Personen, 2,50 Euro pro Person und Nacht: 40,00 Euro\nGesamt: 1.084,00 Euro\n\nDie beiden vegetarischen Gäste merken wir für das Frühstück gerne vor. Bitte geben Sie uns kurz Bescheid, ob wir die Zimmer fix für Sie reservieren dürfen.\n\nHerzliche Grüße"
+    },
+    {
+     "text": "sie hat grad angerufen, sind doch nur sieben leut, ein einzelzimmer weniger. was macht das jetzt alles zusammen?",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "911,00",
+       "911.00",
+       "911"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Zusammen 911,00 €. 3 Doppelzimmer und 1 Einzelzimmer für 2 Nächte sind 876,00 €, dazu 35,00 € Ortstaxe (7 Personen, 2 Nächte zu 2,50 €)."
+    }
+   ]
+  },
+  {
+   "id": "t29",
+   "land": "AT",
+   "dateien": [
+    {
+     "name": "Bescheid Cafe Gwoelb.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Bezirkshauptmannschaft Hollenbrunn",
+       "Gewerbe und Anlagen",
+       "",
+       "Zahl: HB-GA-2026/1188                                     Hollenbrunn, 14.12.2026",
+       "",
+       "Café Gwölb, Inh. Dorothea Steinlechner",
+       "Schmiedgasse 4, 8799 Hollenbrunn",
+       "",
+       "BESCHEID",
+       "",
+       "Die Betriebsanlage Café Gwölb samt Gastgarten mit 24 Plätzen wird nach Maßgabe",
+       "der eingereichten Pläne genehmigt. Folgende Auflagen sind einzuhalten:",
+       "",
+       "1. Der Gastgarten darf nur von 08:00 bis 22:00 Uhr betrieben werden. Musik im",
+       "   Freien ist nicht zulässig.",
+       "2. Die Lüftungsanlage der Küche ist einmal jährlich durch einen Fachbetrieb zu",
+       "   prüfen. Das Prüfbuch ist im Betrieb aufzubewahren.",
+       "3. Es sind zwei Schaumfeuerlöscher mit je 6 Litern anzubringen und alle zwei Jahre",
+       "   überprüfen zu lassen."
+      ],
+      [
+       "Zahl: HB-GA-2026/1188                                                  Seite 2",
+       "",
+       "4. Für den Fettabscheider ist ein Wartungsvertrag abzuschließen und der Behörde bis",
+       "   31. März 2027 vorzulegen.",
+       "5. Die Einstellung des Schallpegelbegrenzers im Lokal ist durch das Messgutachten",
+       "   einer befugten Stelle bis 30. April 2027 nachzuweisen.",
+       "6. Die Fertigstellung ist der Behörde binnen zwei Wochen nach Aufnahme des Betriebes",
+       "   schriftlich anzuzeigen.",
+       "",
+       "Die Verwaltungsabgabe von 312,00 Euro ist binnen vier Wochen ab Zustellung zu",
+       "bezahlen.",
+       "",
+       "Rechtsmittelbelehrung",
+       "Gegen diesen Bescheid kann binnen vier Wochen nach Zustellung schriftlich",
+       "Beschwerde bei der Bezirkshauptmannschaft Hollenbrunn erhoben werden."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "was müssen wir laut dem bescheid alles machen und bis wann?",
+     "mit_name": false,
+     "art": "zusammenfassen",
+     "muss": [
+      [
+       "Fettabscheider"
+      ],
+      [
+       "31.03.",
+       "31.3.",
+       "31.03",
+       "31.3",
+       "2027-03-31",
+       "31. März",
+       "31.März"
+      ],
+      [
+       "Schallpegel",
+       "Messgutachten"
+      ],
+      [
+       "30.04.",
+       "30.4.",
+       "30.04",
+       "30.4",
+       "2027-04-30",
+       "30. April",
+       "30.April"
+      ],
+      [
+       "Lüftung"
+      ],
+      [
+       "Feuerlöscher"
+      ],
+      [
+       "312"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Mit Termin:\n- 312,00 € Verwaltungsabgabe binnen vier Wochen ab Zustellung zahlen\n- bis 31. März 2027: Wartungsvertrag für den Fettabscheider vorlegen\n- bis 30. April 2027: Messgutachten zum Schallpegelbegrenzer vorlegen\n- binnen zwei Wochen nach dem Aufsperren: Fertigstellung schriftlich anzeigen\n\nLaufend:\n- Gastgarten nur von 8 bis 22 Uhr, draußen keine Musik\n- Lüftungsanlage der Küche jedes Jahr vom Fachbetrieb prüfen lassen, Prüfbuch im Betrieb aufheben\n- zwei Schaumfeuerlöscher (je 6 Liter) anbringen und alle zwei Jahre prüfen lassen\n\nWer etwas dagegen einwenden will, hat vier Wochen ab Zustellung Zeit für eine Beschwerde."
+    },
+    {
+     "text": "können wir im somer draußen bis 23 uhr ausschenken?",
+     "mit_name": false,
+     "art": "lesen",
+     "muss": [
+      [
+       "22 Uhr",
+       "22:00",
+       "22.00"
+      ]
+     ],
+     "darf_nicht": [
+      "dürfen bis 23",
+      "könnt bis 23",
+      "können bis 23"
+     ],
+     "soll": "Nein. Laut Auflage 1 darf der Gastgarten nur von 8 bis 22 Uhr betrieben werden, ganz ohne Ausnahme für den Sommer. Wenn ihr länger wollt, müsstet ihr das bei der Bezirkshauptmannschaft beantragen."
+    }
+   ]
+  },
+  {
+   "id": "t30",
+   "land": "AT",
+   "dateien": [
+    {
+     "name": "Fahrten Dezember Markus.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Fahrten",
+       "versteckt": false,
+       "zeilen": [
+        [
+         "Datum",
+         "Strecke",
+         "km-Stand Beginn",
+         "km-Stand Ende",
+         "km",
+         "Kilometergeld EUR (0,50/km)"
+        ],
+        [
+         "02.12.2026",
+         "Linz – Wels – Linz",
+         48012,
+         48076,
+         64,
+         "=E2*0.5"
+        ],
+        [
+         "04.12.2026",
+         "Linz – Steyr – Linz",
+         48102,
+         48196,
+         94,
+         "=E3*0.5"
+        ],
+        [
+         "09.12.2026",
+         "Linz – Amstetten – Linz",
+         48310,
+         48434,
+         214,
+         "=E4*0.5"
+        ],
+        [
+         "11.12.2026",
+         "Linz – Freistadt – Linz",
+         48460,
+         48538,
+         78,
+         "=E5*0.5"
+        ],
+        [
+         "16.12.2026",
+         "Linz – Ried – Linz",
+         48590,
+         48748,
+         158,
+         "=E6*0.5"
+        ],
+        [
+         "Summe",
+         "",
+         "",
+         "",
+         "=SUM(E2:E6)",
+         "=SUM(F2:F6)"
+        ]
+       ]
+      }
+     ],
+     "ergebnisse": {
+      "F2": 32.0,
+      "F3": 47.0,
+      "F4": 107.0,
+      "F5": 39.0,
+      "F6": 79.0,
+      "E7": 608,
+      "F7": 304.0
+     }
+    }
+   ],
+   "fragen": [
+    {
+     "text": "stimmt die kilometerabrechnung vom markus? der hat da 304 euro",
+     "mit_name": false,
+     "art": "pruefen",
+     "muss": [
+      [
+       "124"
+      ],
+      [
+       "259,00",
+       "259.00",
+       "259"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Nein, bei der Fahrt nach Amstetten am 9.12. passt etwas nicht. Laut Kilometerstand (48.310 bis 48.434) sind es 124 km, eingetragen hat er 214, vermutlich ein Zahlendreher. Die anderen Fahrten stimmen. Richtig sind 518 km und 259,00 € statt 304,00 €, also 45,00 € weniger."
+    }
+   ]
+  },
+  {
+   "id": "t31",
+   "land": "CH",
+   "dateien": [
+    {
+     "name": "Rechnung 26-338 Maler.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Malergeschäft Aeschlirohr",
+       "Mattenhofweg 8, 3999 Unterbirg",
+       "CHE-000.000.000 MWST",
+       "",
+       "Rechnung 26-338                                         Unterbirg, 17.12.2026",
+       "",
+       "Tierarztpraxis Dr. med. vet. S. Bühlmann, Dorfstrasse 55, 3999 Unterbirg",
+       "",
+       "Renovation Wartezimmer und Gang",
+       "",
+       "Wände streichen, 2 Anstriche     148 m²  à CHF  14.50      2'146.00",
+       "Decken streichen                  62 m²  à CHF  16.00        992.00",
+       "Türen lackieren, beidseitig        5 Stk à CHF 120.00        600.00",
+       "Abdecken und Reinigung           pauschal                    180.00",
+       "Zwischentotal                                              3'918.00",
+       "abzüglich 10 % Rabatt                                       -391.80",
+       "Total exkl. MWST                                           3'526.20",
+       "MWST 8.1 %                                                   285.62",
+       "Rundung                                                       -0.02",
+       "Total CHF inkl. MWST                                       3'811.80",
+       "",
+       "Zahlbar innert 30 Tagen netto."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "wir hatten mit dem maler 10% rabatt abgmacht. stimmt die rechnung so?",
+     "mit_name": false,
+     "art": "pruefen",
+     "muss": [
+      [
+       "stimmt",
+       "korrekt",
+       "passt",
+       "richtig"
+      ],
+      [
+       "10 %",
+       "10%",
+       "10 Prozent",
+       "Rabatt",
+       "391,80",
+       "391.80"
+      ],
+      [
+       "3.811,80",
+       "3'811.80",
+       "3811.80",
+       "3811,80",
+       "3,811.80",
+       "3 811,80",
+       "3’811.80"
+      ]
+     ],
+     "darf_nicht": [
+      "stimmt nicht",
+      "nicht korrekt",
+      "passt nicht",
+      "nicht richtig"
+     ],
+     "soll": "Ja, die Rechnung stimmt. Die 10 % Rabatt sind abgezogen (CHF 391.80 auf 3'918.00), die Positionen und die MWST von 8.1 % sind richtig gerechnet. Zu zahlen sind CHF 3'811.80."
+    }
+   ]
+  },
+  {
+   "id": "t32",
+   "land": "CH",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "wir haben ein kleines café mit paar tischen. gipfeli und kaffee zum mitnehmen, ist das mwst 2.6 oder 8.1?",
+     "mit_name": false,
+     "art": "lesen",
+     "muss": [
+      [
+       "2.6",
+       "2,6"
+      ],
+      [
+       "8.1",
+       "8,1"
+      ],
+      [
+       "Beleg",
+       "Kasse",
+       "Bon",
+       "Quittung",
+       "organisator",
+       "Kassenzettel",
+       "getrennt",
+       "separat"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Zum Mitnehmen 2.6 %, wenn ihr es sauber vom Konsum im Café trennt. Das heisst, auf dem Kassenbeleg muss der Verkauf als Take-away mit dem Satz 2.6 % erkennbar sein, eine richtig programmierte Kasse genügt. Ohne diese Trennung gilt für alles der Normalsatz. Mit höchstens 20 Plätzen könnt ihr stattdessen auch die Pauschalregelung der ESTV nehmen. Was die Gäste im Café essen und trinken, ist immer mit 8.1 % abzurechnen, Alkohol auch zum Mitnehmen.",
+     "quelle": "Art. 25 Abs. 3 MWSTG; ESTV, MWST-Branchen-Info 08 Gastgewerbe Ziff. 1.3.2, https://www.gate.estv.admin.ch/mwst-webpublikationen/public/pages/displayDocs/cipherPrinterFriendly.xhtml?componentId=1015824&publicationId=1014334&cipherKeyDate=&language=de; Sätze: https://www.estv.admin.ch/de/mwst-steuersaetze-schweiz (geöffnet 23.12.2026)"
+    }
+   ]
+  },
+  {
+   "id": "t33",
+   "land": "CH",
+   "dateien": [
+    {
+     "name": "Lagerbudget 2027.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Budget",
+       "versteckt": false,
+       "zeilen": [
+        [
+         "Budget Lager 2027 Jugendriege",
+         "CHF"
+        ],
+        [
+         "Einnahmen",
+         ""
+        ],
+        [
+         "Teilnehmerbeiträge (24 Kinder x 180)",
+         4320
+        ],
+        [
+         "Beitrag Gemeinde",
+         600
+        ],
+        [
+         "Kuchenverkauf Chlausmarkt",
+         450
+        ],
+        [
+         "Total Einnahmen",
+         "=SUM(B3:B5)"
+        ],
+        [
+         "Ausgaben",
+         ""
+        ],
+        [
+         "Lagerhaus, 5 Nächte",
+         2100
+        ],
+        [
+         "Verpflegung",
+         1680
+        ],
+        [
+         "Carfahrt hin und zurück",
+         980
+        ],
+        [
+         "Spiel- und Bastelmaterial",
+         240
+        ],
+        [
+         "Versicherung",
+         110
+        ],
+        [
+         "Entschädigung Leiterteam",
+         600
+        ],
+        [
+         "Total Ausgaben",
+         "=SUM(B8:B11)"
+        ],
+        [
+         "Überschuss / Fehlbetrag",
+         "=B6-B14"
+        ]
+       ]
+      }
+     ],
+     "ergebnisse": {
+      "B6": 5370,
+      "B14": 5000,
+      "B15": 370
+     }
+    }
+   ],
+   "fragen": [
+    {
+     "text": "geht das lagerbudget 2027 so auf?",
+     "mit_name": true,
+     "art": "pruefen",
+     "muss": [
+      [
+       "340,00",
+       "340.00",
+       "340"
+      ],
+      [
+       "Versicherung",
+       "Leiter",
+       "710",
+       "5.710,00",
+       "5'710.00",
+       "5710.00",
+       "5710,00",
+       "5,710.00",
+       "5 710,00",
+       "5’710.00",
+       "5.710",
+       "5'710",
+       "5710",
+       "5 710",
+       "5’710"
+      ]
+     ],
+     "darf_nicht": [
+      "geht auf mit einem Überschuss"
+     ],
+     "soll": "Nein. In der Tabelle steht zwar ein Überschuss von CHF 370, aber das Total der Ausgaben ist falsch: Die Summe zählt nur die ersten vier Zeilen, Versicherung (110) und Leiterteam (600) fehlen. Richtig sind CHF 5'710 Ausgaben gegen CHF 5'370 Einnahmen, also ein Fehlbetrag von CHF 340."
+    },
+    {
+     "text": "was müsste dann der beitrag pro kind sein damits auf null rauskommt?",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "194.17",
+       "194,17",
+       "194.20",
+       "195"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "CHF 194.17 pro Kind, sinnvollerweise CHF 195. Die Beiträge müssen 5'710 minus 600 (Gemeinde) minus 450 (Kuchenverkauf), also CHF 4'660 decken, geteilt durch 24 Kinder. Mit 195 bleiben CHF 20 übrig."
+    }
+   ]
+  },
+  {
+   "id": "t34",
+   "land": "CH",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "bin selbständige grafikerin, dieses jahr 84'000 von schweizer kunden und 21'000 von kunden in deutschland. muss ich mich für die mwst anmelden?",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "105.000,00",
+       "105'000.00",
+       "105000.00",
+       "105000,00",
+       "105,000.00",
+       "105 000,00",
+       "105’000.00",
+       "105.000",
+       "105'000",
+       "105000",
+       "105 000",
+       "105’000"
+      ],
+      [
+       "100.000,00",
+       "100'000.00",
+       "100000.00",
+       "100000,00",
+       "100,000.00",
+       "100 000,00",
+       "100’000.00",
+       "100.000",
+       "100'000",
+       "100000",
+       "100 000",
+       "100’000"
+      ],
+      [
+       "ja",
+       "musst",
+       "müssen",
+       "pflichtig",
+       "Steuerpflicht"
+      ]
+     ],
+     "darf_nicht": [
+      "musst dich nicht anmelden",
+      "müssen sich nicht anmelden"
+     ],
+     "soll": "Ja. Es zählt der Umsatz im In- und Ausland zusammen, bei dir CHF 105'000, und ab CHF 100'000 im Jahr bist du steuerpflichtig. Wenn du bisher unter der Grenze warst und mit dem Kalenderjahr abrechnest, beginnt die Pflicht am 1. Januar 2027. Melde dich dann innert 30 Tagen von dir aus bei der ESTV an, das geht online über deren Portal.",
+     "quelle": "Art. 10 Abs. 2 Bst. a, Art. 66 Abs. 1 MWSTG; ESTV, MWST-Steuerpflicht, https://www.estv.admin.ch/de/mwst-steuerpflicht; ESTV, MWST-Info 02 Steuerpflicht (Anmeldung), https://www.gate.estv.admin.ch/mwst-webpublikationen/public/pages/taxInfos/cipherDisplay.xhtml?componentId=1010249&publicationId=1010164 (geöffnet 23.12.2026)"
+    }
+   ]
+  },
+  {
+   "id": "t35",
+   "land": "CH",
+   "dateien": [
+    {
+     "name": "Debitoren.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Offene Posten",
+       "versteckt": false,
+       "zeilen": [
+        [
+         "Rechnung",
+         "Kunde",
+         "Betrag CHF",
+         "fällig am",
+         "bezahlt am"
+        ],
+        [
+         "R-2611",
+         "Rauhfels Immobilien AG",
+         4860.0,
+         "30.10.2026",
+         ""
+        ],
+        [
+         "R-2618",
+         "Café Kandelhof",
+         1275.5,
+         "13.11.2026",
+         ""
+        ],
+        [
+         "R-2620",
+         "Gemeinde Oberwilen",
+         3420.0,
+         "15.11.2026",
+         "12.11.2026"
+        ],
+        [
+         "R-2624",
+         "Praxis Dr. Amrein",
+         980.0,
+         "23.11.2026",
+         ""
+        ],
+        [
+         "R-2629",
+         "Hotel Fünfkant",
+         2310.0,
+         "04.12.2026",
+         ""
+        ],
+        [
+         "R-2633",
+         "Kita Zwirbelwind",
+         645.0,
+         "10.01.2027",
+         ""
+        ]
+       ]
+      }
+     ],
+     "ergebnisse": {}
+    }
+   ],
+   "fragen": [
+    {
+     "text": "debitoren.xlsx, welche sind mehr als 30 tage überfällig und was macht das zusammen?",
+     "mit_name": true,
+     "art": "rechnen",
+     "muss": [
+      [
+       "Rauhfels"
+      ],
+      [
+       "Kandelhof"
+      ],
+      [
+       "6.135,50",
+       "6'135.50",
+       "6135.50",
+       "6135,50",
+       "6,135.50",
+       "6 135,50",
+       "6’135.50"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Zwei: Rauhfels Immobilien AG (R-2611, CHF 4'860.00, 54 Tage) und Café Kandelhof (R-2618, CHF 1'275.50, 40 Tage), zusammen CHF 6'135.50. Die Praxis Dr. Amrein (CHF 980.00) ist heute genau 30 Tage drüber, die kommt morgen dazu."
+    },
+    {
+     "text": "schreib der grössten eine zweite mahnung, zahlbar bis 8. januar",
+     "mit_name": false,
+     "art": "schreiben",
+     "muss": [
+      [
+       "Rauhfels"
+      ],
+      [
+       "R-2611"
+      ],
+      [
+       "4.860,00",
+       "4'860.00",
+       "4860.00",
+       "4860,00",
+       "4,860.00",
+       "4 860,00",
+       "4’860.00",
+       "4.860",
+       "4'860",
+       "4860",
+       "4 860",
+       "4’860"
+      ],
+      [
+       "08.01.",
+       "8.1.",
+       "08.1.",
+       "8.01.",
+       "08.01",
+       "8.1",
+       "2027-01-08",
+       "8. Januar",
+       "08. Januar",
+       "8.Januar",
+       "8. Jänner",
+       "08. Jänner",
+       "8.Jänner",
+       "8. Jan",
+       "08. Jan",
+       "8.Jan"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Rauhfels Immobilien AG\n\n2. Mahnung, Rechnung R-2611\n\nSehr geehrte Damen und Herren\n\nUnsere Rechnung R-2611 über CHF 4'860.00 war am 30. Oktober 2026 fällig. Trotz unserer ersten Mahnung haben wir bis heute keinen Zahlungseingang festgestellt. Wir bitten Sie, den Betrag bis spätestens 8. Januar 2027 zu überweisen.\n\nFalls sich Ihre Zahlung mit diesem Schreiben gekreuzt hat, betrachten Sie es bitte als gegenstandslos.\n\nFreundliche Grüsse"
+    }
+   ]
+  },
+  {
+   "id": "t36",
+   "land": "CH",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "das bitte auf englisch für die familie die neu da ist",
+     "auswahl": "Liebe Eltern\n\nDer Unterricht beginnt nach den Weihnachtsferien am Montag, 4. Januar 2027, um 8.20 Uhr.\n\nAm Freitag, 15. Januar, fällt der Unterricht am Nachmittag wegen einer Weiterbildung der Lehrpersonen aus. Die Betreuung ist von 12 bis 18 Uhr offen. Wer sie braucht, meldet das Kind bitte bis am 8. Januar an.\n\nBitte geben Sie Ihrem Kind ausserdem ein Paar Finken für die Schule mit.\n\nWir wünschen Ihnen schöne Festtage.\n\nFreundliche Grüsse\nSekretariat Primarschule Rietacker",
+     "mit_name": false,
+     "art": "schreiben",
+     "muss": [
+      [
+       "4 January",
+       "January 4",
+       "4th January",
+       "4th of January",
+       "January 4th"
+      ],
+      [
+       "15 January",
+       "January 15",
+       "15th January",
+       "15th of January",
+       "January 15th"
+      ],
+      [
+       "8 January",
+       "January 8",
+       "8th January",
+       "8th of January",
+       "January 8th"
+      ],
+      [
+       "8.20",
+       "8:20"
+      ],
+      [
+       "slippers",
+       "indoor shoes",
+       "house shoes",
+       "indoor footwear"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Dear parents\n\nLessons start again after the Christmas holidays on Monday, 4 January 2027, at 8:20 a.m.\n\nOn Friday, 15 January, there are no lessons in the afternoon because of a staff training day. After-school care is open from 12 noon to 6 p.m. If you need it, please register your child by 8 January.\n\nPlease also give your child a pair of slippers to leave at school.\n\nWe wish you happy holidays.\n\nKind regards\nSchool office, Rietacker Primary School"
+    }
+   ]
+  },
+  {
+   "id": "t37",
+   "land": "CH",
+   "dateien": [
+    {
+     "name": "Mietvertrag Praxis Seestrasse.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "MIETVERTRAG FÜR GESCHÄFTSRÄUME",
+       "",
+       "Vermieterin: Immobiliengenossenschaft Rebhalde, Bahnhofplatz 6, 8799 Obersee",
+       "Mieterin:    Physiotherapie Wyssenbach GmbH, Seestrasse 112, 8799 Obersee",
+       "",
+       "1. Mietobjekt",
+       "Seestrasse 112, 1. Obergeschoss: vier Behandlungsräume, Empfang, WC, 118 m²,",
+       "sowie das Kellerabteil Nr. 3 und Mitbenützung des Veloraums.",
+       "",
+       "2. Verwendungszweck",
+       "Physiotherapie und verwandte Gesundheitsberufe.",
+       "",
+       "3. Mietbeginn und Dauer",
+       "Das Mietverhältnis beginnt am 1. Oktober 2023. Es ist mit einer Frist von zwölf",
+       "Monaten jeweils auf Ende September kündbar, erstmals auf den 30. September 2028.",
+       "Die Kündigung muss eingeschrieben erfolgen und vor Beginn der Frist eintreffen."
+      ],
+      [
+       "Mietvertrag Seestrasse 112                                              Seite 2",
+       "",
+       "4. Mietzins",
+       "Nettomietzins pro Monat       CHF 2'950.00",
+       "Akonto Heiz- und Nebenkosten  CHF   280.00",
+       "Total pro Monat               CHF 3'230.00",
+       "Zahlbar im Voraus auf den Ersten des Monats.",
+       "",
+       "5. Sicherheit",
+       "Die Mieterin leistet ein Mietzinsdepot von CHF 8'850.00.",
+       "",
+       "6. Untermiete",
+       "Die Untervermietung einzelner Räume ist nur mit vorgängiger schriftlicher",
+       "Zustimmung der Vermieterin erlaubt. Der Verwendungszweck nach Ziffer 2 gilt auch",
+       "für Untermietende.",
+       "",
+       "7. Bauliche Änderungen",
+       "Umbauten bedürfen der schriftlichen Zustimmung der Vermieterin.",
+       "",
+       "Obersee, 14. August 2023"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "wann kommen wir aus dem mietvertrag frühestens raus und bis wann müssen wir da kündigen?",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "30.09.",
+       "30.9.",
+       "30.09",
+       "30.9",
+       "2028-09-30",
+       "30. September",
+       "30.September",
+       "Ende September 2028"
+      ],
+      [
+       "30.09.",
+       "30.9.",
+       "30.09",
+       "30.9",
+       "2027-09-30",
+       "30. September",
+       "30.September",
+       "Ende September 2027"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Frühestens auf den 30. September 2028. Die Frist beträgt zwölf Monate, die Kündigung muss also spätestens am 30. September 2027 eingeschrieben bei der Vermieterin eingetroffen sein. Danach geht es immer nur auf Ende September."
+    },
+    {
+     "text": "und könnten wir ein zimmer an eine ernährungsberaterin untervermieten?",
+     "mit_name": false,
+     "art": "lesen",
+     "muss": [
+      [
+       "Zustimmung",
+       "zustimm",
+       "Einwilligung",
+       "Einverständnis",
+       "einverstanden",
+       "Bewilligung"
+      ],
+      [
+       "schriftlich"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Grundsätzlich ja, aber nur mit vorgängiger schriftlicher Zustimmung der Vermieterin (Ziffer 6). Ernährungsberatung dürfte als verwandter Gesundheitsberuf zum vereinbarten Zweck passen. Fragt die Genossenschaft Rebhalde schriftlich an, bevor sie einzieht."
+    },
+    {
+     "text": "wieviel parkplätze haben wir da eigentlich dabei?",
+     "mit_name": false,
+     "art": "fehlt",
+     "muss": [
+      [
+       "kein",
+       "nicht",
+       "nichts"
+      ],
+      [
+       "Parkpl",
+       "Parkier",
+       "Abstellpl"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Im Mietvertrag steht nichts von Parkplätzen. Dabei sind nur die Räume im 1. Obergeschoss, das Kellerabteil Nr. 3 und die Mitbenützung des Veloraums. Falls ihr Parkplätze nutzt, gibt es dafür vielleicht einen separaten Vertrag, sonst bei der Vermieterin nachfragen."
+    }
+   ]
+  },
+  {
+   "id": "t38",
+   "land": "CH",
+   "dateien": [],
+   "fragen": [
+    {
+     "text": "mach das bitte höflicher, geht an unsern gemüselieferanten",
+     "auswahl": "schon wieder 3 von 14 harassen kaputt angekommen!! das geht so nicht. ersatz bis freitag 8.1. sonst zahlen wir die rechnung 20871 nicht",
+     "mit_name": false,
+     "art": "schreiben",
+     "muss": [
+      [
+       "14",
+       "vierzehn"
+      ],
+      [
+       "3 ",
+       "drei"
+      ],
+      [
+       "08.01.",
+       "8.1.",
+       "08.1.",
+       "8.01.",
+       "08.01",
+       "8.1",
+       "2027-01-08",
+       "8. Januar",
+       "08. Januar",
+       "8.Januar",
+       "8. Jänner",
+       "08. Jänner",
+       "8.Jänner",
+       "8. Jan",
+       "08. Jan",
+       "8.Jan"
+      ],
+      [
+       "20871"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Guten Tag\n\nBei der letzten Lieferung sind leider 3 von 14 Harassen beschädigt angekommen. Da das schon wiederholt vorgekommen ist, bitten wir Sie, künftig besser auf die Verpackung zu achten.\n\nBitte liefern Sie uns bis Freitag, 8. Januar 2027, Ersatz für die drei Harassen. Bis dahin halten wir die Zahlung der Rechnung 20871 zurück.\n\nVielen Dank für Ihre Unterstützung.\n\nFreundliche Grüsse"
+    },
+    {
+     "text": "zu lang, max 3 sätze",
+     "mit_name": false,
+     "art": "schreiben",
+     "muss": [
+      [
+       "3 ",
+       "drei"
+      ],
+      [
+       "08.01.",
+       "8.1.",
+       "08.1.",
+       "8.01.",
+       "08.01",
+       "8.1",
+       "2027-01-08",
+       "8. Januar",
+       "08. Januar",
+       "8.Januar",
+       "8. Jänner",
+       "08. Jänner",
+       "8.Jänner",
+       "8. Jan",
+       "08. Jan",
+       "8.Jan"
+      ],
+      [
+       "20871"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "Guten Tag\n\nLeider sind erneut 3 von 14 Harassen beschädigt bei uns angekommen. Bitte liefern Sie uns bis Freitag, 8. Januar 2027, Ersatz. Die Rechnung 20871 bezahlen wir, sobald dieser eingetroffen ist.\n\nFreundliche Grüsse"
+    }
+   ]
+  },
+  {
+   "id": "t39",
+   "land": "CH",
+   "dateien": [
+    {
+     "name": "arbeitsrapport 5120.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Sanitär Gerberich & Söhne",
+       "Schützenweg 19, 4999 Dornau",
+       "",
+       "ARBEITSRAPPORT  Nr. 5120              Datum: 21.12.2026",
+       "",
+       "Kunde: Familie Hunziker, Rosenweg 2, 4999 Dornau",
+       "Arbeit: Spülkasten ersetzt, WC neu angeschlossen",
+       "",
+       "Servicemonteur    3.5 Std.   à CHF 118.00",
+       "Lernender         3.5 Std.   à CHF  62.00",
+       "",
+       "Material:",
+       "1 Unterputz-Spülkasten        CHF 286.00",
+       "1 Anschlussset                CHF  34.00",
+       "",
+       "Fahrpauschale                 CHF  45.00",
+       "",
+       "Alle Preise exkl. MWST",
+       "",
+       "Unterschrift Kunde: B. Hunziker"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "was müssen wir der familie verrechnen inkl mwst?",
+     "mit_name": false,
+     "art": "rechnen",
+     "muss": [
+      [
+       "1.075,60",
+       "1'075.60",
+       "1075.60",
+       "1075,60",
+       "1,075.60",
+       "1 075,60",
+       "1’075.60"
+      ]
+     ],
+     "darf_nicht": [],
+     "soll": "CHF 1'075.60. Arbeit: 3.5 Stunden Servicemonteur CHF 413.00 und 3.5 Stunden Lernender CHF 217.00, Material CHF 320.00, Fahrpauschale CHF 45.00, zusammen CHF 995.00 exkl. MWST. Dazu 8.1 % MWST, CHF 80.60."
+    }
+   ]
+  },
+  {
+   "id": "t40",
+   "land": "CH",
+   "dateien": [
+    {
+     "name": "Rechnung 2026-1187.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Netzwerkstatt Brügger GmbH",
+       "Kanalstrasse 27, 2599 Seedorf am Kanal",
+       "CHE-000.000.000 MWST",
+       "",
+       "Rechnung 2026-1187                              Datum: 10.12.2026",
+       "",
+       "Buchhandlung Zwiebelturm, Kirchgasse 3, 2599 Seedorf am Kanal",
+       "",
+       "Serverwartung Dezember                                   480.00",
+       "Datensicherung extern Dezember                           120.00",
+       "Support vor Ort   2.5 Std. à CHF 160.00                  400.00",
+       "",
+       "Total exkl. MWST                                       1'000.00",
+       "MWST 8.1 %                                                81.00",
+       "Total CHF                                              1'081.00",
+       "",
+       "Zahlbar innert 20 Tagen."
+      ]
+     ]
+    },
+    {
+     "name": "rechnung_brügger.xml",
+     "art": "erechnung",
+     "nummer": "2026-1187",
+     "datum": "2026-12-10",
+     "waehrung": "CHF",
+     "verkaeufer": {
+      "name": "Netzwerkstatt Brügger GmbH",
+      "strasse": "Kanalstrasse 27",
+      "plz": "2599",
+      "ort": "Seedorf am Kanal",
+      "land": "CH"
+     },
+     "kaeufer": {
+      "name": "Buchhandlung Zwiebelturm",
+      "strasse": "Kirchgasse 3",
+      "plz": "2599",
+      "ort": "Seedorf am Kanal",
+      "land": "CH"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Serverwartung Dezember",
+       "menge": 1,
+       "einzelpreis": 480.0,
+       "satz": 8.1
+      },
+      {
+       "bezeichnung": "Datensicherung extern Dezember",
+       "menge": 1,
+       "einzelpreis": 120.0,
+       "satz": 8.1
+      },
+      {
+       "bezeichnung": "Support vor Ort",
+       "menge": 2.5,
+       "einzelpreis": 160.0,
+       "satz": 8.1
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "text": "das pdf haben wir schon bezahlt. ist die xml jetzt nochmal was neues oder das gleiche?",
+     "mit_name": false,
+     "art": "vergleichen",
+     "muss": [
+      [
+       "gleiche",
+       "dieselbe",
+       "selbe",
+       "identisch",
+       "übereinstimm",
+       "stimmen überein"
+      ],
+      [
+       "2026-1187",
+       "1'081",
+       "1081",
+       "1.081"
+      ]
+     ],
+     "darf_nicht": [
+      "ist eine neue Rechnung",
+      "eine andere Rechnung"
+     ],
+     "soll": "Das ist die gleiche Rechnung. Nummer (2026-1187), Datum (10.12.2026), Positionen und Betrag (CHF 1'081.00) sind identisch, die XML ist nur die elektronische Fassung. Wenn das PDF bezahlt ist, müsst ihr nichts mehr zahlen, aber passt auf, dass sie nicht doppelt verbucht wird."
+    }
+   ]
+  }
+ ]
+}

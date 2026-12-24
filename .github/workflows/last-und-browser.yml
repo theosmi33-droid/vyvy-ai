@@ -27,7 +27,7 @@ on:
         description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte), alltag (18 Gespräche, bekannt), alltag-ungesehen (24 Vorgänge von fremder Hand, seit dem 23.12.2026 gelesen), alltag-ungesehen-2 (dasselbe, nach der einen Messung am 23.12.2026 gelesen, nur noch Diagnose), bedeutung-recht (48 Aufgaben von fremder Hand, eine Messung am 24.12.2026)"
         type: choice
         default: "entwicklung"
-        options: ["entwicklung", "kontrolle", "lang", "alltag", "alltag-ungesehen", "alltag-ungesehen-2", "bedeutung-recht"]
+        options: ["entwicklung", "kontrolle", "lang", "alltag", "alltag-ungesehen", "alltag-ungesehen-2", "bedeutung-recht", "belege-60"]
       dateihilfe:
         description: "Nur für dateifragen: was das Modell über die Dateien erfährt, nacheinander auf derselben Maschine"
         type: choice
@@ -261,6 +261,10 @@ jobs:
         run: |
           set -euo pipefail
           python -c "import json,sys; p='core/live_start.json'; d=json.load(open(p)); d['kontext_je_slot']=int(sys.argv[1]); json.dump(d, open(p,'w'), ensure_ascii=False, indent=1)" "$KONTEXT"
+          if [ "$SATZ" = belege-60 ]; then  # der versiegelte Satz gilt für den 23.12.2026; nur dieser Checkout bekommt das Datum
+            sed -i 's/^    return dt.datetime.now().astimezone().date()$/    return dt.date(2026, 12, 23)/' vyvy_core/dienst.py
+            python -c "from vyvy_core import dienst; assert str(dienst.heute()) == '2026-12-23'; print('Stichtag', dienst.heute())"
+          fi
           python tools/live/live.py start
           python tools/live/lasttest.py bereit
       - name: Fragen je Stufe
