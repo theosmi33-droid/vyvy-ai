@@ -235,7 +235,7 @@ def test_eine_ankuendigung_ist_keine_kuendigung():
 
 
 @pytest.mark.parametrize("frage, land, gruppe", [
-    ("wie viele stunden dürfen unsere lehrlinge unter 18 in salzburg maximal am tag arbeiten", "AT", "Jugendliche"),
+    ("Welche Kündigungsfrist gilt für Auszubildende in Deutschland?", "DE", "Jugendliche"),
     ("Welche Kündigungsfrist gilt für unsere schwangere Mitarbeiterin in Deutschland?", "DE", "Schwangere"),
     ("Wie lange dürfen unsere LKW-Fahrer in Deutschland am Tag arbeiten?", "DE", "Fahrpersonal"),
 ])
@@ -257,3 +257,22 @@ def test_ohne_besondere_gruppe_bleibt_die_quelle(frage, land):
 def test_ein_schreiben_an_lehrlinge_ist_keine_rechtsfrage():
     p = Q.pruefe("Schreib unseren Lehrlingen eine Mail, dass die Arbeitszeit am Freitag um 14 Uhr endet und sie die Stunden eintragen sollen", "AT")
     assert not p.fehlt
+
+
+@pytest.mark.parametrize("frage, eintrag, muss, nie", [
+    ("wie viele stunden dürfen unsere lehrlinge unter 18 in salzburg maximal am tag arbeiten", "at-jugend-arbeitszeit", "8 Stunden täglich", "12 Stunden"),
+    ("Wie viele Stunden darf unser 17-jähriger Azubi in Kassel am Tag höchstens arbeiten?", "de-jugend-arbeitszeit", "8 Stunden täglich", "10 Stunden"),
+    ("Wie lange dürfen Jugendliche in Winterthur pro Tag arbeiten?", "ch-jugend-arbeitszeit", "9 Stunden täglich", "45 Stunden"),
+])
+def test_jugendliche_bekommen_ihre_eigene_vorschrift(frage, eintrag, muss, nie):
+    land = {"at": "AT", "de": "DE", "ch": "CH"}[eintrag[:2]]
+    p = Q.pruefe(frage, land)
+    assert [q.id for q in p.quellen] == [eintrag] and muss in p.quellen[0].text and nie not in p.quellen[0].text
+    assert Q.pruefe("Wie viele Stunden dürfen unsere Mitarbeiter maximal am Tag arbeiten?", land).quellen[0].id == f"{eintrag[:2]}-arbeitszeit"
+
+
+def test_eine_regelfrage_ohne_thema_und_quelle_wird_nicht_aus_dem_gedaechtnis_beantwortet():
+    p = Q.pruefe("Welche Kündigungsfrist gilt für Handelsvertreter in Österreich?", "AT")
+    assert p.fehlt and "keine geprüfte" in Q.ablehnung(p)
+    assert not Q.pruefe("Bis zu welchem Tag müssen wir spätestens kündigen, damit er Ende 2027 ausläuft?", "DE").fehlt
+    assert not Q.pruefe("Welche Kündigungsfrist steht in unserem Vertrag mit der Reinigung?", "DE").fehlt

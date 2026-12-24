@@ -83,6 +83,8 @@ def pruefe(anfrage: str, land: str = "", verlauf: str = "") -> Pruefung:
     if not quellen and (ohne := A.rechtseintraege(zusammen, land, alle_gruppen=True)) and rechtsfrage(anfrage, ohne):  # eine Regel gibt es im Bestand, aber nicht für die genannte Personengruppe
         gruppe = next(g for e in ohne if (g := A.ungedeckte_gruppe(zusammen, e["text"])))
         return Pruefung(True, "personengruppe", land or (ohne[0]["land"] if len({e["land"] for e in ohne}) == 1 else ""), [], gruppe)
+    if not quellen and not tid and _regelfrage(anfrage):  # „Welche Kündigungsfrist gilt für Auszubildende?“: kein Thema der Liste, keine Quelle, und das Modell antwortete aus dem Gedächtnis
+        return Pruefung(True, "rechtsregel", land, [], A.ungedeckte_gruppe(anfrage, ""))
     laender = {q.land for q in quellen if q.land}
     land = land or (laender.pop() if len(laender) == 1 else "")
     return Pruefung(bool(tid), tid, land, quellen)  # a source of the stock travels with the answer even where no topic demands one
@@ -114,6 +116,14 @@ _BEARBEITET = re.compile(r"(?i)\b(?:übersetz|uebersetz|kürz|kuerz|fass|zusamme
 _BITTE_ODER_PERSON = re.compile(r"\b[Dd]arf\s+ich\s+(?:um|Sie|dich|kurz|noch|mal)\b|\b(?:hat|hatte|haben|muss|nimmt)\s+(?!ein|der|die|das|jede)(?:Herr|Frau)?\s*[A-ZÄÖÜ][a-zäöüß]+\s+(?:am|im|noch|diese|letzte|gestern|heute|an)\b")
 _EIGENE_ZAHLEN = re.compile(r"(?i)\b(?:hat|habe|haben|hatte|sind|waren|gearbeitet|geleistet)\b[^?.!]{0,40}\d|\d[^?.!]{0,40}\b(?:gearbeitet|geleistet|genommen)\b")
 _EIGENES_DOKUMENT = re.compile(r"(?i)\b(?:laut|im|(?:in|aus|nach)\s+(?:dem|der|unserem|unserer|meinem|meiner|diesem|dieser|ihrem|ihrer)|(?:unser|mein|dies|ihr)\w*)\s+(?:\w*vertrag|\w*rechnung|angebot|dokument|datei|bescheid|schreiben|protokoll|unterlagen)\w*")
+
+
+_REGEL_GEFRAGT = re.compile(rf"(?i)\b(?:wie\s+(?:lang\w*|hoch|viel\w*)|welche\w*|mit\s+welcher|was\s+(?:gilt|ist))\b[^?.!]{{0,60}}(?<!\w){_REGELWORT.removesuffix("|kündig|kuendig)")})")
+
+
+def _regelfrage(anfrage: str) -> bool:
+    """Fragt die Person nach dem Inhalt einer Rechtsregel, ohne eigenes Dokument, eigene Zahlen oder einen Schreibauftrag?"""
+    return bool(_REGEL_GEFRAGT.search(anfrage)) and not any(rx.search(anfrage) for rx in (_BEARBEITET, _EIGENE_ZAHLEN, _BITTE_ODER_PERSON, _EIGENES_DOKUMENT)) and not any(rx.search(anfrage) for rx in _daten()["_eigene"])
 
 
 def rechtsfrage(anfrage: str, quellen: list[dict], mit_unterlagen: bool = False) -> bool:

@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "stand": "20.12.2026",
- "note": "Geprüfter Rechtsbestand für Büroaufgaben (Auftrag des Eigentümers 18.12.2026: veränderliches Fachwissen in aktualisierbaren Quellen statt im Modell). Jeder Eintrag ist am angegebenen Tag im amtlichen Text gelesen. Ausgelöst wird ein Eintrag, wenn die Anfrage aus JEDER Gruppe von „wenn“ ein Wort enthält; jedes Wort ist ein regulärer Ausdruck, der an einem Wortanfang beginnen muss (\\\\w* davor lässt Zusammensetzungen zu, \\\\b am Ende verlangt das Wortende; 18.12.2026: „erstelle“ traf „stelle“, „Jobcenter“ traf „job“); dann steht sein Text als Quelle im Lauf. Sonderregeln (Tarifvertrag, Jugendschutz, Branchen) sind nicht erfasst und werden nicht behauptet.",
+ "stand": "24.12.2026",
+ "note": "Geprüfter Rechtsbestand für Büroaufgaben (Auftrag des Eigentümers 18.12.2026: veränderliches Fachwissen in aktualisierbaren Quellen statt im Modell). Jeder Eintrag ist am angegebenen Tag im amtlichen Text gelesen. Ausgelöst wird ein Eintrag, wenn die Anfrage aus JEDER Gruppe von „wenn“ ein Wort enthält; jedes Wort ist ein regulärer Ausdruck, der an einem Wortanfang beginnen muss (\\\\w* davor lässt Zusammensetzungen zu, \\\\b am Ende verlangt das Wortende; 18.12.2026: „erstelle“ traf „stelle“, „Jobcenter“ traf „job“); dann steht sein Text als Quelle im Lauf. Sonderregeln (Tarifvertrag, Branchen) sind nicht erfasst und werden nicht behauptet; Personengruppen mit eigenen Vorschriften stehen in rechtsthemen.json, für sie gilt nur ein Eintrag, der sie nennt.",
  "eintraege": [
   {
    "id": "de-gutschrift",
@@ -397,6 +397,84 @@
    ],
    "text": "Kündigung des Dienstverhältnisses in Österreich (§ 20 AngG für Angestellte, § 1159 ABGB für andere Dienstverhältnisse): Kündigt der Dienstnehmer, beträgt die Frist einen Monat, und das Dienstverhältnis endet am letzten Tag eines Kalendermonats (Abs. 4). Kündigt der Dienstgeber, beträgt die Frist sechs Wochen, nach dem vollendeten 2. Dienstjahr zwei Monate, nach dem 5. drei, nach dem 15. vier und nach dem 25. fünf Monate, jeweils zum Ende eines Kalendervierteljahres (Abs. 2); vereinbart werden kann der 15. oder der Letzte eines Monats (Abs. 3). Eine für den Dienstnehmer günstigere Vereinbarung geht vor; seine eigene Frist kann durch Vereinbarung bis zu einem halben Jahr betragen (Abs. 4). Ein Dienstverhältnis auf Probe dauert höchstens einen Monat und kann jederzeit gelöst werden (§ 19 Abs. 2 AngG). Kollektivverträge sind hier nicht erfasst.",
    "quelle": "§§ 19, 20 AngG, § 1159 ABGB, RIS, gelesen 23.12.2026"
+  },
+  {
+   "id": "de-jugend-arbeitszeit",
+   "land": "DE",
+   "wenn": [
+    [
+     "lehrling\\w*",
+     "lernende\\w*",
+     "auszubildende\\w*",
+     "azubi\\w*",
+     "jugendliche\\w*",
+     "minderjährig\\w*",
+     "unter\\s+(?:18|achtzehn)\\b",
+     "(?:15|16|17)[- ]?(?:jahre|jährig\\w*)"
+    ],
+    [
+     "\\w*arbeit",
+     "\\w*pause",
+     "\\w*stunden",
+     "täglich",
+     "am tag",
+     "pro tag"
+    ]
+   ],
+   "text": "Arbeitszeit von Jugendlichen in Deutschland (15 bis unter 18 Jahre, § 2 Abs. 2 JArbSchG): nicht mehr als 8 Stunden täglich und nicht mehr als 40 Stunden wöchentlich (§ 8 Abs. 1); bis zu 8,5 Stunden nur, wenn dafür an anderen Werktagen derselben Woche unter 8 Stunden gearbeitet wird (Abs. 2a) oder bei Ausgleich für freie Tage in Verbindung mit Feiertagen (Abs. 2). Ruhepausen (§ 11): 30 Minuten bei mehr als viereinhalb bis zu sechs Stunden, 60 Minuten bei mehr als sechs Stunden; nicht länger als viereinhalb Stunden hintereinander ohne Pause.",
+   "quelle": "§§ 2, 8, 11 JArbSchG, gesetze-im-internet.de, gelesen 24.12.2026"
+  },
+  {
+   "id": "at-jugend-arbeitszeit",
+   "land": "AT",
+   "wenn": [
+    [
+     "lehrling\\w*",
+     "lernende\\w*",
+     "auszubildende\\w*",
+     "azubi\\w*",
+     "jugendliche\\w*",
+     "minderjährig\\w*",
+     "unter\\s+(?:18|achtzehn)\\b",
+     "(?:15|16|17)[- ]?(?:jahre|jährig\\w*)"
+    ],
+    [
+     "\\w*arbeit",
+     "\\w*pause",
+     "\\w*stunden",
+     "täglich",
+     "am tag",
+     "pro tag"
+    ]
+   ],
+   "text": "Arbeitszeit von Jugendlichen in Österreich (bis zur Vollendung des 18. Lebensjahres, § 3 KJBG): höchstens 8 Stunden täglich und 40 Stunden wöchentlich, soweit das Gesetz nichts anderes bestimmt (§ 11 Abs. 1); bei anderer Verteilung nach Abs. 2 bis 2b höchstens 9 Stunden am Tag und 45 Stunden in der einzelnen Woche (Abs. 3). Ruhepause von mindestens einer halben Stunde, wenn die Tagesarbeitszeit mehr als viereinhalb Stunden beträgt, spätestens nach sechs Stunden (§ 15).",
+   "quelle": "§§ 3, 11, 15 KJBG, RIS, gelesen 24.12.2026"
+  },
+  {
+   "id": "ch-jugend-arbeitszeit",
+   "land": "CH",
+   "wenn": [
+    [
+     "lehrling\\w*",
+     "lernende\\w*",
+     "auszubildende\\w*",
+     "azubi\\w*",
+     "jugendliche\\w*",
+     "minderjährig\\w*",
+     "unter\\s+(?:18|achtzehn)\\b",
+     "(?:15|16|17)[- ]?(?:jahre|jährig\\w*)"
+    ],
+    [
+     "\\w*arbeit",
+     "\\w*pause",
+     "\\w*stunden",
+     "täglich",
+     "am tag",
+     "pro tag"
+    ]
+   ],
+   "text": "Arbeitszeit von Jugendlichen in der Schweiz (bis zum vollendeten 18. Altersjahr, Art. 29 Abs. 1 ArG): nicht länger als die der anderen im Betrieb Beschäftigten und nicht mehr als 9 Stunden täglich; Überzeitarbeit und obligatorischer Unterricht in der Arbeitszeit zählen mit (Art. 31 Abs. 1). Die Tagesarbeit muss mit den Pausen innerhalb von zwölf Stunden liegen (Abs. 2).",
+   "quelle": "Art. 29, Art. 31 ArG, Fedlex Fassung 01.09.2023, gelesen 24.12.2026"
   }
  ]
 }
