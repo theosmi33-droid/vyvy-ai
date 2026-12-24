@@ -463,7 +463,8 @@ _ORTE = {  # places that name their state (written with a capital; names that ar
     "AT": "Wien Graz Linz Salzburg Innsbruck Klagenfurt Villach Wels Bregenz Dornbirn Steyr Leoben Kapfenberg Feldkirch Bludenz Krems Amstetten Mödling Traiskirchen Schwechat Klosterneuburg Tulln Eisenstadt Kufstein Lienz Hallein Gmunden Leonding Traun Steiermark Tirol Vorarlberg Kärnten Burgenland Niederösterreich Oberösterreich",
     "CH": "Zürich Bern Basel Genf Lausanne Luzern Winterthur Lugano Aarau Olten Biel Köniz Uster Dietikon Dübendorf Wetzikon Wädenswil Rapperswil Frauenfeld Kreuzlingen Herisau Glarus Schwyz Stans Sarnen Kriens Davos Locarno Bellinzona Yverdon Montreux Nyon Langenthal Liestal Grenchen Thun Chur Schaffhausen Fribourg Neuchâtel Aargau Thurgau Graubünden Wallis Tessin Appenzell Solothurn",
 }
-_ORT_CODE = {ort: code for code, orte in _ORTE.items() for ort in orte.split()} | {"St. Pölten": "AT", "Sankt Pölten": "AT", "Wiener Neustadt": "AT", "St. Gallen": "CH", "Sankt Gallen": "CH", "La Chaux-de-Fonds": "CH"}
+_ORTE_MEHRTEILIG = {"St. Pölten": "AT", "Sankt Pölten": "AT", "Wiener Neustadt": "AT", "St. Gallen": "CH", "Sankt Gallen": "CH", "La Chaux-de-Fonds": "CH"}
+_ORT_CODE = {ort: code for code, orte in _ORTE.items() for ort in orte.split()} | _ORTE_MEHRTEILIG
 _ORT_KLEIN_CODE = {ort.lower(): code for ort, code in _ORT_CODE.items()}
 _ORT = re.compile(r"(?<![\wäöüß-])(" + "|".join(sorted(map(re.escape, _ORT_CODE), key=len, reverse=True)) + r")(?![\wäöüß])")
 

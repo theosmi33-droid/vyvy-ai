@@ -727,4 +727,4 @@ def test_ein_ort_nennt_seinen_staat_und_gleichlautende_gemeinwoerter_nicht():
     assert S.rechtsraum("Wie hoch ist die Probezeit in Wien?") == "AT" and S.rechtsraum("Der Zug nach Zürich") == "CH"
     assert S.rechtsraum("Berlin und Wien") == "" and S.rechtsraum("In Deutschland und Bern") == ""  # mehrere Staaten: nichts wird angenommen
     assert S.rechtsraum("Wir essen in Essen") == "" and S.rechtsraum("Mein Kollege Berner") == "" and S.rechtsraum("Wie lange ist die Kündigungsfrist?") == ""
-    assert sum(len(o.split()) for o in S._ORTE.values()) == len(S._ORT_CODE)  # kein Ort steht bei zwei Staaten
+    assert sum(len(o.split()) for o in S._ORTE.values()) + len(S._ORTE_MEHRTEILIG) == len(S._ORT_CODE)  # kein Ort steht bei zwei Staaten
