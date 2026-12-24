@@ -54,7 +54,7 @@ from . import bueroweg as BW
 from . import quellenpflicht as QP
 from . import kern as K
 from . import schnellweg as SW
-from . import antwortpruefung, belegabgleich, buerodatei, dateien, dialog, faktenkarte, model_pack, vorspann
+from . import antwortpruefung, bedeutung, belegabgleich, buerodatei, dateien, dialog, faktenkarte, model_pack, vorspann
 from . import entwurf
 from . import gespraechsdateien as GD
 from . import nachrechnung as NR
@@ -475,6 +475,7 @@ class Dienst:
                 nachgerechnet.extend(befunde)
                 NR.merke(nachgerechnet, list(formen.values()))
                 wissen += "".join(f"\n{z}" for z in NR.zeilen(frage, befunde, wissen))
+                wissen += "".join(f"\n{z}" for z in bedeutung.zeugniszeilen(voll))
                 if not auswahl.strip() and erwartet and set(texte) == {GD.anzeigenamen(vorhanden).get(n, n) for n in erwartet}:  # genau die Dateien der Frage, einmal
                     wissen += GD.termine_vom_programm(frage, vorige[0] if vorige else "", list(texte.values()), heute().isoformat())
             gerechnet.extend(z.removeprefix("Vom Programm geprüft: ") for z in wissen.split("\n") if z.strip())

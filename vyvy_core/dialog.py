@@ -28,7 +28,7 @@ from typing import Callable
 
 from . import gedaechtnis as G
 from . import angaben as A
-from . import antwortpruefung, dateien, entwurf, nachrechnung, startkontext, verify
+from . import antwortpruefung, bedeutung, dateien, entwurf, nachrechnung, startkontext, verify
 from . import tools as T
 from .router import Answer, Assistant
 
@@ -255,6 +255,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
             nachrechnung.merke(befunde, [auswahl])
             if befunde:  # eine eingefügte Rechnung oder Tabelle wird nachgerechnet wie eine hochgeladene
                 utterance += "".join(f"\n({z})" for z in nachrechnung.zeilen(frage, befunde))
+            utterance += "".join(f"\n({z})" for z in bedeutung.zeugniszeilen(auswahl))
     elif rolle := antwortpruefung.rolle_gilt_weiter(utterance, verlauf):  # „halt, doch nicht absagen“: Wer an wen schreibt, steht wieder direkt an der Frage
         utterance = f"{utterance}\n\n{rolle}"
     if not assistant.user_turns and (frueher := [str(m["content"]) for m in verlauf if m.get("role") == "user"]):  # the purpose check reads the person's earlier words ("Wer von ihnen ist am geeignetsten?" after

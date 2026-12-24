@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 24.12.2026 – Bedeutungsschutz (1.4): Zusagen mit Rechtsfolgen nur auf Verlangen, Zeugnissprache nach Tabelle
+- **Gebaut** (`vyvy_core/bedeutung.py`, Kern unverändert). Verzicht auf eine Forderung, Anerkenntnis einer Haftung, Kündigung und Androhung rechtlicher Schritte werden in einem Schreiben beanstandet, wenn Auftrag und Unterlagen nichts davon enthalten. Die festen Formeln eines Arbeitszeugnisses bekommen ihre Note vom Programm.
+- **Anlass.** „Lassen wir einmal ruhen“ wurde zu „werden wir nicht einfordern“ (v24-1, vier Läufe), „hat sich stets bemüht“ zu „sehr positiv“ (v12-1).
+- **Gegenprobe.** In 5.130 gespeicherten Antworten schlägt der Schutz nur bei v24-1 an, dort in allen vier Läufen zu Recht. Diese Antworten sind bekannt; ein Beweis auf Neuem steht aus.
+
 ## 24.12.2026 – Beweisprüfer (1.2) nach zwei Schleifen gestoppt; Live-Test findet eine falsche Rechtsauskunft mit echter Quelle
 - **1.2, nur gezählte Erstläufe auf je 100 ungesehenen Vorgängen.** Schleife 1: 23 von 40 Fehlern, 4 Fehlalarme bei 60, 1 fälschlich bestätigt. Schleife 2: 21 von 40, 1 Fehlalarm, 3 fälschlich bestätigt. Schritt 1.1 auf demselben zweiten Satz: 11 von 40, 0 Fehlalarme, 13 fälschlich bestätigt. Deutlich besser als 1.1, aber kein Sprung zwischen den Schleifen; Ziel (über 80 %, kein Fehlalarm) verfehlt. Nach der Abbruchregel wird an den Filtern nicht weitergearbeitet.
 - **Grenze.** Die Formeln des Modells sind oft richtig. Ob eine gebrochene Rechnung ein Fehler im Beleg oder ein Missverständnis ist, entscheiden handgeschriebene Filter, und die verwerfen auf neuen Belegen 16 von 40 echten Fehlern. Nächste Ebene: Diese Frage beantwortet das Modell in einem zweiten, kurzen Aufruf mit den fertigen Zahlen, nicht eine Regel.

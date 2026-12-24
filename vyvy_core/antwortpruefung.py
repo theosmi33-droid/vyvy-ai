@@ -326,9 +326,9 @@ def ende_uebergangen(text: str, lauf) -> list[str]:
 
 
 def beanstande(text: str, werte: dict, lauf) -> list[str]:
-    from . import befundabgleich, entwurf
+    from . import bedeutung, befundabgleich, entwurf
 
-    return befundabgleich.beanstande(text, lauf) + ende_uebergangen(text, lauf) + ungeprueft_uebernommen(text, lauf) + entwurf.ungepruefter_betrag(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + rollen_vertauscht(text, lauf) + formeln(text)
+    return befundabgleich.beanstande(text, lauf) + bedeutung.beanstande(text, lauf) + bedeutung.zeugnis_verkehrt(text, lauf) + ende_uebergangen(text, lauf) + ungeprueft_uebernommen(text, lauf) + entwurf.ungepruefter_betrag(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + rollen_vertauscht(text, lauf) + formeln(text)
 
 
 # ---------------------------------------------------------------- wer an wen schreibt
