@@ -345,8 +345,36 @@ def selbstwiderspruch(text: str) -> list[str]:
     return []
 
 
+_GELD = re.compile(rf"(?:{N._CUR}\s*)?(?<![\w.,'])(\d{{1,3}}(?:[.'’]\d{{3}})+(?:[.,]\d{{2}})?|\d+(?:[.,]\d{{2}})?)(?![\d%]|[.,]\d|\s*(?:%|prozent))(\s*{N._CUR})?", re.I)
+_ART = re.compile(r"(?i)(?P<steuer>umsatzsteuer|mehrwertsteuer|mwst|ust\b|steuerbetrag)|(?P<brutto>brutto\w*|inklusive\s+steuer)|(?P<netto>netto\w*)")
+_MEHR_IM_SPIEL = re.compile(r"(?i)rabatt|nachlass|skonto|anzahlung|abschlag|abzüglich|gutschrift|versand|pfand|spesen|trinkgeld|rundung|differenz|weniger|mehr\s+als|statt|%?\s*(?:und|\+)\s*\d+(?:[.,]\d+)?\s*%")
+
+
+def steuerprobe(text: str) -> list[str]:
+    """Netto und Steuer ergeben brutto. Nennt eine Antwort alle drei und geht es nicht auf, ist eine der Zahlen falsch, auch wenn jede für sich „gerechnet“ ist (24.12.2026: 720 netto, 114 Steuer, 714 brutto: die Steuer der alten Menge)."""
+    glatt = text.replace("**", "")
+    zahlen = []
+    for m in _GELD.finditer(glatt):
+        if not (m[2] or re.match(rf"(?:{N._CUR})", m[0], re.I)) or (x := N._zahl(m[1])) is None:
+            continue
+        a, e = m.start(), m.end()
+        links = re.split(r"[.;\n](?!\d)|,(?!\d)", glatt[max(0, a - 70):a])[-1]
+        rechts = re.split(r"[.;:\n](?!\d)|,(?!\d)|\bund\b|\bplus\b|\bzuzüglich\b|\bzzgl", glatt[e:e + 40])[0]
+        nah = [x for x in _ART.finditer(rechts)][:1]
+        arten = [x.lastgroup for x in _ART.finditer(links)]
+        zahlen.append((a, nah[0].lastgroup if nah and nah[0].start() <= 12 else arten[-1] if arten else nah[0].lastgroup if nah else "", x))
+    for i, (a, art, n) in enumerate(zahlen):
+        if art != "netto" or len(zahlen) < i + 3:
+            continue
+        (_, art2, s), (z, art3, b) = zahlen[i + 1], zahlen[i + 2]
+        if (art2, art3) == ("steuer", "brutto") and not _MEHR_IM_SPIEL.search(glatt[a:z]) and abs(n + s - b) > D("0.06"):
+            zeige = lambda x: f"{x:,.2f}".replace(",", " ").replace(".", ",").replace(" ", ".")  # noqa: E731
+            return [f"Netto {zeige(n)} und Umsatzsteuer {zeige(s)} ergeben {zeige(n + s)}, die Antwort nennt brutto {zeige(b)}. Rechne Steuer und Brutto aus demselben Netto."]
+    return []
+
+
 def beanstande(text: str, lauf) -> list[str]:
-    return selbstwiderspruch(text) + _gegen_befunde(text, lauf)
+    return selbstwiderspruch(text) + steuerprobe(text) + _gegen_befunde(text, lauf)
 
 
 def _gegen_befunde(text: str, lauf) -> list[str]:
