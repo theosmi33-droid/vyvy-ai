@@ -232,6 +232,19 @@ def _entwurf_statt_ablehnung(a: Answer, utterance: str) -> Answer:
     return a
 
 
+_GRUENDE = re.compile(r"(?<=Dazu habe ich keine geprüfte Antwort\.) Nicht belegt: ([^\n]*?)\.(?=\s|$)")
+_ANWEISUNG = re.compile(r"(?:Nenne?|Sage?|Schreibe?|Rechne|Frage?|Verwende|Übernimm|Lass|Erkläre?|Antworte|Prüfe?|Erwähne)\b(?!\w)")
+
+
+def ohne_anweisung(text: str) -> str:
+    """Der Kern nennt die Gründe seiner Prüfung; manche sind Sätze an das Modell („Nenne die vom Programm gerechnete Arbeitszeit ohne Pause“). Die Person sieht nur, was ein Grund ist."""
+    def nur_gruende(m: re.Match) -> str:
+        gruende = [g for g in m[1].split("; ") if not _ANWEISUNG.match(g)]
+        return f" Nicht belegt: {'; '.join(gruende)}." if gruende else ""
+
+    return _GRUENDE.sub(nur_gruende, text)
+
+
 def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus: str | None = None, web: bool = False, gedaechtnis=None, lernen: bool = False, nativ: bool = False, abbruch=None,
              verlauf: list | None = None, melde=None, frist: float | None = None, fehlende_quelle: Callable[[str], str] | None = None, rueckfall: bool | None = None, start: dict | None = None, auswahl: str = "") -> Answer:
     """The answer to one utterance. `verlauf` is the list of the conversation the solver reads next time (the caller keeps it; this function appends the turn); `gedaechtnis` the person's memory (used only with
@@ -292,6 +305,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
         a = Answer("abstained", f"{fehlt} ist nicht verbunden, deshalb kann ich dazu nichts sagen.", trace={"route": {"tool": "none"}, "unconnected": fehlt})
     if a.trace.get("tool") == "kern":
         a = _entwurf_statt_ablehnung(_korrektur_vom_programm(a, utterance, verlauf), utterance)
+        a.text = ohne_anweisung(a.text)
     if assistant.user_turns == vorher:  # the router did not run (the core answered, a memory command, the clock): the turn still counts for the next purpose check
         assistant.user_turns = (assistant.user_turns + [utterance])[-6:]
     rechenlog = (a.trace.get("kern") or {}).get("rechenlog") if a.trace.get("tool") == "kern" else None  # the calculations of this answer: a correction of one figure repeats them (kern.rechenkorrektur)

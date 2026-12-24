@@ -14,7 +14,8 @@ from . import bueroweg as BW
 from . import gespraechsdateien as GD
 from . import nachrechnung as NR
 
-OFFEN = "Vom Programm geprüft: Nicht alle Rechnungen dieser Belege ließen sich nachrechnen. Sag, dass eine vollständige Prüfung nicht möglich war."
+#: eine Aussage, keine Anweisung: Liefert das Modell keinen Text, steht diese Zeile so vor der Person
+OFFEN = "Vom Programm geprüft: Nicht alle Rechnungen dieser Belege ließen sich nachrechnen. Eine vollständige Prüfung war nicht möglich."
 _BESTAETIGT = ("beleg", "tabelle", "mengen", "preise")
 
 
@@ -42,15 +43,20 @@ def rechne(modell, bel: list[tuple[str, str]]) -> beweis.Ergebnis:
     return beweis.pruefe(blatt, regeln)
 
 
+def hinweise(e: beweis.Ergebnis) -> list[NR.Befund]:
+    """Was dem Prüfer auffällt, immer als Hinweis und nie als Urteil."""
+    return [b if b.stimmt else replace(b, stimmt=True, auffaellig=True, text=b.text.replace("Nachgerechnet in", "Fällt auf in").replace(", passt nicht:", ":") + " Bitte am Beleg nachsehen.") for b in e.befunde if not b.stimmt or b.auffaellig]
+
+
 def verbinde(befunde: list[NR.Befund], e: beweis.Ergebnis | None, ganz: bool = True) -> tuple[list[NR.Befund], str]:
     """Die Befunde der Schnellspur mit dem Hinweis dieses Prüfers, dazu eine Zeile, wenn nicht alles zu prüfen war. Hat die Schnellspur schon etwas gefunden oder lief er noch nicht, bleibt alles, wie es ist.
     `ganz`: Es sind alle Belege gelesen, die er zusammen geprüft hat; nach dem ersten von zweien entfällt nur die voreilige Bestätigung."""
     if e is None or any(not b.stimmt or b.auffaellig for b in befunde):
         return befunde, ""
-    hinweise = [b if b.stimmt else replace(b, stimmt=True, auffaellig=True, text=b.text.replace("Nachgerechnet in", "Fällt auf in").replace(", passt nicht:", ":") + " Bitte am Beleg nachsehen.") for b in e.befunde if not b.stimmt or b.auffaellig]
-    if not hinweise and e.status == "SICHER":
+    neu = hinweise(e)
+    if not neu and e.status == "SICHER":
         return befunde, ""
     bleibt = [b for b in befunde if b.thema not in _BESTAETIGT]
     if not ganz:
         return bleibt, ""
-    return [*bleibt, *hinweise], "" if hinweise else OFFEN
+    return [*bleibt, *neu], "" if neu else OFFEN

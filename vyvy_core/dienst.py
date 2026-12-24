@@ -9,6 +9,8 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   POST /v1/sitzung            neue Sitzung; Antwort {"sitzung": "<zufällig>"}; sie trägt Slot und Verlauf
   POST /v1/antwort            {"frage": "...", "auswahl": "..."} mit Kopf X-Vyvy-Sitzung; Antwort {"text", "status", "abgeschnitten", "hinweise", ...} (synchron: nur für kurze Aufgaben und Programme ohne Zeitgrenze davor);
                               "abgeschnitten": true = der Text endet an der Längengrenze und ist nie "answered"; 413 mit "grund": "zu_lang" = die Eingabe ist zu groß für das Modell, Wiederholen hilft nicht
+                              Wahlweise "land": DE|AT|CH, wenn der Aufrufer es kennt; ein Land in der Frage geht vor. Für Prüfprogramme trägt die Antwort dazu "befunde" (was das Programm nachgerechnet hat, je Datei),
+                              "hinweise_12" (der Beweisprüfer, vyvy_core/beleghinweis.py) und "ungeprueft" (die markierten Stellen)
   POST /v1/auftrag            dieselbe Frage als Auftrag: sofort 202 {"auftrag": "<Kennung>", "status": "wartet"}; höchstens ein laufender Auftrag je Sitzung (sonst 409); sind alle Modellplätze belegt, wartet er der Reihe nach (Status „wartet“ mit der Stelle); für Proxys mit Zeitgrenze (100 s) und lange Antworten ohne GPU
   GET  /v1/auftrag/<id>       Status im Klartext {"status": wartet|denkt|liest_dateien|rechnet|prueft|fertig|fehler|abgebrochen, "text", "sekunden"}; bei fertig {"ergebnis": {wie /v1/antwort}}, bei fehler {"code", "fehler", "grund"}; solange er läuft, wahlweise {"vorab": {"gerechnet": [Zeilen des Programms], "entwurf": Text des Modells, Zahlen verdeckt}} (vyvy_core/vorschau.py);
                               ein Endergebnis wird einmal ausgeliefert und danach vergessen. Wer länger als --verwaist Sekunden nicht abfragt (Tab geschlossen), dessen Auftrag bricht der Dienst ab
@@ -57,6 +59,8 @@ from . import kern as K
 from . import schnellweg as SW
 from . import antwortpruefung, bedeutung, belegabgleich, beleghinweis, buerodatei, dateien, dialog, faktenkarte, model_pack, vorschau, vorspann
 from . import entwurf
+from . import startkontext
+from . import verify
 from . import gespraechsdateien as GD
 from . import nachrechnung as NR
 from . import suche
@@ -489,10 +493,10 @@ class Dienst:
             self.broker.vorspann.aufraeumen()
 
     # ---- Antworten ----
-    def antworten(self, sitzung: str, frage: str, auswahl: str = "") -> tuple[int, dict]:
-        return self._antworte(sitzung, frage, auswahl)
+    def antworten(self, sitzung: str, frage: str, auswahl: str = "", land: str = "") -> tuple[int, dict]:
+        return self._antworte(sitzung, frage, auswahl, land=land)
 
-    def _antworte(self, sitzung: str, frage: str, auswahl: str = "", abbruch: threading.Event | None = None, melde=None) -> tuple[int, dict]:
+    def _antworte(self, sitzung: str, frage: str, auswahl: str = "", abbruch: threading.Event | None = None, melde=None, land: str = "") -> tuple[int, dict]:
         if not self.kenne(sitzung):
             return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
         if abbruch is None and (warten := self.begrenzer.pruefe(sitzung)) > 0:  # ein Auftrag wurde schon bei der Annahme gezählt
@@ -509,6 +513,7 @@ class Dienst:
         gerechnet: list[str] = []  # was das Programm zu dieser Frage selbst gerechnet hat: Liefert das Modell keinen brauchbaren Text, sieht die Person wenigstens das
         nachgerechnet: list[NR.Befund] = []  # was an den Belegen dieses Zuges stimmt und was nicht; die Prüfung der Antwort hält sich daran
         vorige: list[str] = []  # die letzte Frage der Person davor
+        fuer_pruefer: dict = {"befunde": [], "hinweise_12": {"geprueft": False, "status": None, "dateien": [], "hinweise": []}}  # dieselben Befunde einzeln, für Programme (tools/live/blackbox.py)
         lesemenge = self.lesemenge
 
         def aus_der_frage() -> list[str]:
@@ -530,10 +535,17 @@ class Dienst:
             erwartet = {json.loads(x["auftrag"])["datei"] for _, x in GD.vorab(frage, vorhanden)}  # leer, wenn das Modell unter vielen Dateien selbst wählt: Dann fehlt vielleicht eine, und nichts wird gerechnet
             if (datei := GD.gelesene_datei(auftrag)) and datei not in texte:
                 texte[datei], formen[datei] = voll, BW.nachrechenform(ordner, datei, voll)
-                befunde = NR.pruefe(datei, formen[datei], voll) + (NR.schnellspur(NR.vergleiche([(n, formen[n], t) for n, t in texte.items()]), list(texte)) if erwartet and set(texte) == {GD.anzeigenamen(vorhanden).get(n, n) for n in erwartet} else [])
+                je_datei = NR.pruefe(datei, formen[datei], voll)
+                zusammen = NR.schnellspur(NR.vergleiche([(n, formen[n], t) for n, t in texte.items()]), list(texte)) if erwartet and set(texte) == {GD.anzeigenamen(vorhanden).get(n, n) for n in erwartet} else []
+                befunde = je_datei + zusammen
+                echt = {v: k for k, v in GD.anzeigenamen(vorhanden).items()}
+                gelesene = [echt.get(n, n) for n in texte]
+                fuer_pruefer["befunde"] += [{"dateien": [echt.get(datei, datei)] if b in je_datei else gelesene, "text": b.text, "urteil": "auffaellig" if b.auffaellig else "stimmt" if b.stimmt else "passt_nicht", "thema": b.thema} for b in befunde]
                 nachgerechnet.extend(befunde)
                 with self._lock_k:
                     beweis, ganz = next(((e, k == set(texte)) for k, e in self._beweise.get(sitzung, {}).items() if set(texte) <= k), (None, False))
+                if beweis is not None and ganz:
+                    fuer_pruefer["hinweise_12"] = {"geprueft": True, "status": beweis.status, "dateien": gelesene, "hinweise": [b.text for b in beleghinweis.hinweise(beweis)]}
                 if beweis is not None:  # nur, was im Hintergrund schon geprüft ist; gewartet wird nie
                     nachgerechnet[:], offen = beleghinweis.verbinde(nachgerechnet, beweis, ganz)
                     befunde = [b for b in nachgerechnet if b in befunde or b.auffaellig]
@@ -566,14 +578,14 @@ class Dienst:
                     a.dienst_verlauf[stelle:stelle] = GD.verlaufseintrag([(n, karten[n]) for n in wieder], vorhanden)
             bisher = len(a.dienst_verlauf)
             a.datei_sink = lambda art, name, inhalt: dateien.erzeuge(art, name, inhalt, ordner)
-            a.mit_unterlagen = bool(vorhanden)
+            a.mit_unterlagen, a.country = bool(vorhanden), land or None
             a.buero_sink = buero if vorhanden else None  # the tool exists only when the person put office files into the conversation
             a.dienst_chat.abbruch = abbruch
             if melde is not None and not QP.pruefe(frage, "", vorige[0] if vorige else "").quellen:  # zu einer Rechtsfrage gibt es keinen ungeprüften Entwurf
                 a.dienst_chat.mitlesen = lambda text: melde({"art": "entwurf", "text": text})
             a.nativ_verlauf = self.nativ  # im Weg N bekommt das Modell seine früheren Schritte als eigene Funktionsaufrufe zurück (vyvy_core/nativ_verlauf.py)
             try:
-                antwort = dialog.antworte(a, self.who, frage, self.katalog, web=False, verlauf=a.dienst_verlauf, frist=self.frist_s, auswahl=auswahl, nativ=self.nativ, abbruch=abbruch, melde=melde)
+                antwort = dialog.antworte(a, self.who, frage, self.katalog, web=False, verlauf=a.dienst_verlauf, frist=self.frist_s, auswahl=auswahl, nativ=self.nativ, abbruch=abbruch, melde=melde, start=startkontext.Startkontext(rechtsraum=land).als_erinnerung() if land else None)
             finally:
                 a.dienst_chat.abbruch = a.dienst_chat.mitlesen = None
             gespraech = 0 if antwort.trace.get("modus") == "aus" else sum(len(m["content"]) for m in a.dienst_verlauf[:bisher][-8:])  # beim Bearbeiten eines markierten Textes liest das Modell das Gespräch nicht mit
@@ -618,18 +630,19 @@ class Dienst:
         if fehler is not None:
             return fehler
         rq, abgeschnitten = ans.trace.get("rechtsquellen") or [], bool(ans.trace.get("abgeschnitten"))
-        return 200, {"text": self._mit_rechtsquellen(ans, rq, frage, auswahl, abgeschnitten, bool(vorhanden)), "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
+        text = self._mit_rechtsquellen(ans, rq, frage, auswahl, abgeschnitten, bool(vorhanden), land)
+        return 200, {"text": text, "ungeprueft": verify.UNGEPRUEFT.findall(text), **fuer_pruefer, "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
 
     @staticmethod
-    def _mit_rechtsquellen(ans: Answer, rq: list[dict], frage: str, auswahl: str, abgeschnitten: bool, mit_dateien: bool) -> str:
+    def _mit_rechtsquellen(ans: Answer, rq: list[dict], frage: str, auswahl: str, abgeschnitten: bool, mit_dateien: bool, land: str = "") -> str:
         """Eine klare Rechtsfrage hat der Router schon mit dem Wortlaut beantwortet. Beruft sich das Modell sonst auf eine Vorschrift, die niemand geprüft hat, gilt die Ablehnung. Die Quellen stehen unter der Antwort. Sie fehlen nur, wo sie nichts zu suchen haben: unter einem Schreiben an andere und unter der
         Auswertung einer eigenen Datei, die kein Recht anspricht (ein Stundenzettel)."""
         if ans.trace.get("ai_act"):
             return ans.text
         if not mit_dateien and not antwortpruefung.ist_schreiben(ans.text, frage) and QP.fremde_vorschrift(ans.text, f"{frage} {auswahl}", rq):
             ans.status = "refused"
-            return QP.ablehnung(QP.Pruefung(land=suche.rechtsraum(frage)))
+            return QP.ablehnung(QP.Pruefung(land=suche.rechtsraum(frage) or land))
         if ans.status == "partial" and not abgeschnitten and "entwurf" not in ans.trace and (QP.rechtsfrage(frage, rq, mit_dateien) or not (mit_dateien or entwurf.ist_brief("", frage))) and (wort := QP.wortlaut(rq)):  # die Antwort des Modells fiel durch, die Vorschrift ist trotzdem da
             return f"{wort}\n\nEine geprüfte Einordnung für Ihren Fall habe ich dazu nicht."
         if not rq or ans.trace.get("tool") == "text_edit" or not (ans.status in ("answered", "written") or abgeschnitten):
@@ -667,7 +680,7 @@ class Dienst:
         return 200, {"text": text, "status": "answered", "abgeschnitten": False, "hinweise": [], "quellen": [], "rechtsquellen": [], "modus": "aus", "weg_regel": "schnellweg", "sekunden": round(time.monotonic() - t0, 2), "dateien": []}
 
     # ---- Aufträge ----
-    def auftrag_starten(self, sitzung: str, frage: str, auswahl: str = "") -> tuple[int, dict]:
+    def auftrag_starten(self, sitzung: str, frage: str, auswahl: str = "", land: str = "") -> tuple[int, dict]:
         if not self.kenne(sitzung):
             return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
         with self._lock_a:
@@ -682,11 +695,11 @@ class Dienst:
             if (alt := self._auftraege.get(sitzung)) is not None and alt.status in AKTIV:
                 return 409, {"fehler": "In diesem Gespräch läuft schon ein Auftrag. Bitte warten oder ihn abbrechen.", "auftrag": alt.kennung}
             self._auftraege[sitzung] = neu
-        neu.faden = threading.Thread(target=self._arbeite, args=(sitzung, neu, frage, auswahl), daemon=True)
+        neu.faden = threading.Thread(target=self._arbeite, args=(sitzung, neu, frage, auswahl, land), daemon=True)
         neu.faden.start()
         return 202, {"auftrag": neu.kennung, "status": neu.status, "text": neu.text}
 
-    def _arbeite(self, sitzung: str, a: _Auftrag, frage: str, auswahl: str) -> None:
+    def _arbeite(self, sitzung: str, a: _Auftrag, frage: str, auswahl: str, land: str = "") -> None:
         def melde(m: dict) -> None:
             neu = _status_aus(m)
             with self._lock_a:
@@ -707,7 +720,7 @@ class Dienst:
             if a.status in AKTIV and not a.abbruch.is_set():
                 a.status, a.text = "denkt", "Ich erfasse Ihre Anfrage"
         try:
-            code, doc = self._antworte(sitzung, frage, auswahl, abbruch=a.abbruch, melde=melde)
+            code, doc = self._antworte(sitzung, frage, auswahl, abbruch=a.abbruch, melde=melde, land=land)
         except Exception:  # noqa: BLE001 - nie ein Absturz des Fadens ohne Meldung an die Person
             code, doc = 500, {"fehler": "Beim Bearbeiten ist ein Fehler aufgetreten. Bitte die Frage noch einmal senden."}
         with self._lock_a:
@@ -885,7 +898,7 @@ class Dienst:
 
     def gesundheit(self) -> tuple[int, dict]:
         modell = bool(self.server.slot_ids())  # der Dienst öffnet selbst keine Verbindung: der Modellserver wird über den Client des Modells (llm.py, nur Loopback) gefragt
-        z = {"modell": modell, "sitzungen": self.registry.count(), "belege_offen": len(self._beweis_offen) if self._vorrechner is not None and self._vorrechner.is_alive() else 0, **self.broker.status()}
+        z = {"modell": modell, "stand": os.environ.get("VYVY_STAND", ""), "sitzungen": self.registry.count(), "belege_offen": len(self._beweis_offen) if self._vorrechner is not None and self._vorrechner.is_alive() else 0, **self.broker.status()}
         return (200 if modell else 503), z
 
 
@@ -1037,7 +1050,9 @@ def handler(dienst: Dienst):
                     return self._senden(400, {"fehler": f"Der mitgeschickte Text ist zu lang: {f'{len(auswahl):,}'.replace(',', '.')} Zeichen, höchstens {f'{MAX_AUSWAHL:,}'.replace(',', '.')} sind möglich. Bitte kürzen oder als Word- oder PDF-Datei hochladen."}, t0)
                 if not isinstance(frage, str) or not frage.strip() or len(frage) > MAX_FRAGE or not isinstance(auswahl, str) or len(auswahl) > MAX_AUSWAHL:
                     return self._senden(400, {"fehler": f"Die Frage fehlt oder ist länger als {MAX_FRAGE} Zeichen."}, t0)
-                code, antwort = (dienst.auftrag_starten if pfad == "/v1/auftrag" else dienst.antworten)(self.headers.get(SITZUNG_KOPF, ""), frage, auswahl)
+                if (land := doc.get("land") or "") not in ("", *startkontext.LAENDER_NAME):
+                    return self._senden(400, {"fehler": "Als Land gibt es DE, AT oder CH."}, t0)
+                code, antwort = (dienst.auftrag_starten if pfad == "/v1/auftrag" else dienst.antworten)(self.headers.get(SITZUNG_KOPF, ""), frage, auswahl, land)
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
             self._senden(404, {"fehler": "Nicht gefunden"}, t0)
 

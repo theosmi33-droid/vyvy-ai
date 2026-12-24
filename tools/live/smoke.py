@@ -45,11 +45,11 @@ def auftrag(url: str, sitzung: str, doc: dict, token: str = "") -> tuple[int, di
     return code, d
 
 
-def frage(url: str, sitzung: str, text: str, token: str = "", auswahl: str = "", abfrage_s: float = 2.0) -> tuple[int, dict]:
+def frage(url: str, sitzung: str, text: str, token: str = "", auswahl: str = "", abfrage_s: float = 2.0, land: str = "") -> tuple[int, dict]:
     """Eine Frage über den Auftragsweg: starten (202), abfragen bis zum Ende. Rückgabe: 200 und die Antwort, sonst Code und Fehler; „sekunden_bis_annahme“ ist die Zeit bis zur Annahme, „erstes_s“ die bis zu den
     ersten Zeilen auf der Seite (vom Programm gerechnet oder Entwurf, vyvy_core/vorschau.py); ohne Zwischenstand fehlt sie."""
     t0 = time.monotonic()
-    code, d = auftrag(url, sitzung, {"frage": text, **({"auswahl": auswahl} if auswahl else {})}, token)
+    code, d = auftrag(url, sitzung, {"frage": text, **({"auswahl": auswahl} if auswahl else {}), **({"land": land} if land else {})}, token)
     annahme = round(time.monotonic() - t0, 2)
     if code != 202:
         return code, d

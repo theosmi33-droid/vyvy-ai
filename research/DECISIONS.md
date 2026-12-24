@@ -3,13 +3,19 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 24.12.2026 – Prüfung von außen: ein Befehl, ein JSON; keine Anweisung an das Modell im sichtbaren Text (Auftrag des Eigentümers)
+- **Befehl.** `tools/live/blackbox.py` nimmt Dateien, Frage und Land und gibt genau ein JSON aus, auch bei Fehlern. Der Dienst liefert dafür zusätzlich `befunde`, `hinweise_12` und `ungeprueft` und nimmt `land` an; ohne diese Angabe bleibt alles, wie es war. `tools/kaggle/blackbox.py` stellt den Dienst im privaten Kaggle-Notebook bereit, mit Texterkennung.
+- **Trennung.** Prüfsätze Dritter und deren Antworten kommen nie in dieses Repository und nie in seine Läufe, denn beides ist öffentlich.
+- **Leck behoben.** „Sag, dass eine vollständige Prüfung nicht möglich war“ (t31) ist jetzt eine Aussage. In 6.684 gespeicherten Antworten stand außerdem 13-mal „Nenne die vom Programm gerechnete Arbeitszeit …“ unter den Gründen des Kerns; `dialog.ohne_anweisung` nimmt solche Sätze heraus.
+- **Grenze.** Ob eine Antwort falsch ist, sagt das JSON nicht; das stellt der Prüfer am Volltext fest.
+
 ## 24.12.2026 – Versiegelter Belegsatz: Ziele weit verfehlt, kein neuer Regelbau, Praxistest zurückgestellt (Entscheidung des Eigentümers)
 - **Einmal gemessen [CPU]** (Lauf 51595604754, Produktstand 8a9cc4c4, Prüfsumme seit dem 23.12. hinterlegt, Stichtag 23.12.2026), alle 60 Antworten ganz gelesen, maßgeblich ist die Zweitlesung von fremder Hand.
 - **Ergebnis.** Richtig 21 (35 %), ehrlich ohne Antwort 7, falsch mit klarem Hinweis 1, unvollständig ohne Hinweis 5, **falsch ohne Hinweis 26 (43 %)**. Nur Fragen mit Datei (41): richtig 17 (41 %), falsch ohne Hinweis 16 (39 %). Ziel: 75 % und höchstens 5 %. Eigene Lesung: 23, 8, 1, 4, 24. Median 81 s, 38 Antworten über 60 s.
 - **K.** In den elf Schreiben kein falscher Betrag und keine falsche Steuer. Eines bestätigt aber eine Rücksendung, die es nicht gab (t20-2), eines vertauscht die Rollen (t21-2). In elf Auskünften stehen falsche Beträge, Prozente oder Steuerangaben. K = 0 gilt nur nach der engen Zählung für Schreiben.
 - **Fehlerklassen (26).** Falscher Schluss aus der Unterlage 7, Recht und Steuer aus dem Gedächtnis 7, verrechnet oder verzählt 6, Rolle oder erfundener Umstand im Text 4, Wort oder Formel falsch 2.
 - **Beobachtung.** Wo das Programm den Fehler im Beleg selbst gefunden und genannt hatte (t21, t30, t33), war die Antwort zur Prüffrage richtig. Von den 13 Fragen zum Prüfen und Vergleichen waren 4 richtig und 8 falsch ohne Hinweis.
-- **Nebenbefund.** In t31 steht eine Anweisung an das Modell im Text für die Person („Sag, dass eine vollständige Prüfung …“, `beleghinweis.OFFEN`). Noch nicht behoben.
+- **Nebenbefund.** In t31 steht eine Anweisung an das Modell im Text für die Person („Sag, dass eine vollständige Prüfung …“, `beleghinweis.OFFEN`). Behoben, siehe den Eintrag darüber.
 - **Entscheidung.** Kein neuer Regelbau aus diesem Satz. Der Praxistest mit Büroleuten ist zurückgestellt; als Nächstes prüft eine unabhängige Stelle den Stand in der Cloud als Blackbox.
 - **Dieser Satz ist verbraucht.** Zahlen: `research/results/belege-60-2026-12-24.json`.
 
