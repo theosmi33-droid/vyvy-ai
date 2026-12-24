@@ -460,6 +460,8 @@ def unterschrift(text: str, frage: str, auswahl: str = "") -> str:
     if unten is None or _SELBST.search(frage):
         return text
     von, bis, name = unten
+    if not _SCHREIBEN.search(frage) and not (_ANTWORT_VERLANGT.search(frage) or re.search(r"(?i)\bbestätig", frage)):  # „Mach das höflicher“: der eigene Text behält seinen Namen
+        return text
     if not _SCHREIBEN.search(frage) and not any(_nachname(m[1]) == _nachname(name) for m in _GEZEICHNET.finditer(auswahl)):  # „bestätig bitte nur den Eingang“: Der Absender der mitgeschickten Nachricht unterschreibt nie die Antwort
         return text
     nachname = re.escape(name.split()[-1])
