@@ -7,7 +7,7 @@ schreibt keine Frage und keine Antwort in ein Protokoll.
     !python /kaggle/working/repo/tools/kaggle/blackbox.py probe        drei erfundene Scans: liest die Texterkennung Nummer und Betrag, kommt ein vollständiges JSON zurück?
     !python /kaggle/working/repo/tools/kaggle/blackbox.py stop
 
-Notebook: privat, Internet an, Accelerator GPU T4 x2 oder P100. Der Start baut den Modellserver und lädt das Modell (rund 15 Minuten), danach bleibt Vyvy bis zum Ende der Sitzung oder bis `stop` bereit. Zeiten dieser GPU
+Notebook: privat, Internet an, Accelerator GPU T4 x2 oder P100. Der Start baut den Modellserver und lädt das Modell (gemessen am 24.12.2026: 39 Minuten), danach bleibt Vyvy bis zum Ende der Sitzung oder bis `stop` bereit. Zeiten dieser GPU
 gelten nicht für die Zielhardware."""
 
 from __future__ import annotations
@@ -29,6 +29,7 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(ROOT / "tools" / "kaggle")]
 BETRIEB = Path(os.environ.get("VYVY_BLACKBOX", "/tmp/vyvy-blackbox"))  # außerhalb von /kaggle/working: Dateien und Zustände der Gespräche gehören nicht in die gespeicherte Ausgabe des Notebooks
 P_MODELL, P_DIENST = 8080, 8000
+OCR = ("pypdfium2==5.6.0", "pytesseract==0.3.13")  # wie in tests.yml; die Messungen ohne Scans brauchen sie nicht
 
 PROBEN = (  # erfunden; gedreht und verrauscht wie ein eingescanntes Blatt
     ("probe-de.pdf", "DE", 0.6, "Wie lautet die Rechnungsnummer und wie hoch ist der Gesamtbetrag?", ("RE-2026-311", "714,00"),
@@ -60,13 +61,17 @@ def scan(zeilen: list[str], grad: float) -> bytes:
     return b.getvalue()
 
 
-def texterkennung() -> None:
-    if shutil.which("tesseract") and "deu" in subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True).stdout.split():
+def texterkennung(py: str) -> None:
+    """Gefragt wird das Produkt selbst, mit dem Python des Dienstes: Das Programm tesseract allein genügt nicht (Kaggle Version 14, 24.12.2026: 0 von 3 Scans gelesen, zwei Bibliotheken fehlten)."""
+    def bereit() -> bool:
+        return subprocess.run([py, "-c", "import sys; from vyvy_core import buerodatei as b; sys.exit(not b.ocr_verfuegbar())"], cwd=ROOT).returncode == 0
+
+    if bereit():
         return
     subprocess.run(["apt-get", "update", "-qq"], check=True, stdout=subprocess.DEVNULL)
     subprocess.run(["apt-get", "install", "-y", "-qq", "tesseract-ocr", "tesseract-ocr-deu"], check=True, stdout=subprocess.DEVNULL)
-    if "deu" not in subprocess.run(["tesseract", "--list-langs"], capture_output=True, text=True).stdout.split():
-        raise SystemExit("Die Texterkennung hat kein deutsches Sprachpaket.")
+    if not bereit():
+        raise SystemExit("Die Texterkennung ist nicht eingerichtet: tesseract mit deutschem Sprachpaket, pypdfium2 und pytesseract werden gebraucht.")
 
 
 def start(a) -> int:
@@ -77,9 +82,10 @@ def start(a) -> int:
     if (BETRIEB / "pids").exists():
         raise SystemExit("Vyvy läuft hier schon: zuerst „stop“.")
     plan, wahl = M.lade_plan(), SimpleNamespace(commit=a.commit, modell="qwen35-9b", arch="", trotzdem=False)
-    texterkennung()
     info = M.schritt_umgebung(wahl, a.arbeit)
-    server, py, m = M.schritt_bauen(wahl, a.arbeit, info["arch"]), M.python_312(a.arbeit), M.modell(plan, "qwen35-9b")
+    py, m = M.python_312(a.arbeit, OCR), M.modell(plan, "qwen35-9b")
+    texterkennung(py)  # vor dem Bau, der über eine halbe Stunde dauert
+    server = M.schritt_bauen(wahl, a.arbeit, info["arch"])
     modelle = M.waehle_ordner([Path("/tmp/modelle"), a.arbeit / "modelle"], m["bytes"])
     M.lauf(M.messwerkzeug(py, a.arbeit, modelle, server, "Kaggle", "kontrast", "laden", m["key"]), cwd=ROOT)
     (BETRIEB / "slots").mkdir(parents=True, exist_ok=True, mode=0o700)

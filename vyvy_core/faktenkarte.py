@@ -173,7 +173,7 @@ def _aus_pdf(pfad: Path) -> dict:
     eingebettet = B.eingebettete_rechnung(pfad)
     if eingebettet is not None:
         aus = _aus_e_rechnung(eingebettet, eingebettet=True, seiten=text)
-        return {**aus, "hinweise": ["Angaben aus den eingebetteten Rechnungsdaten der PDF", *aus["hinweise"], *d["hinweise"]]}
+        return {**aus, "hinweise": ["Angaben aus den eingebetteten Rechnungsdaten der PDF", *aus["hinweise"], *d["hinweise"]], "ungelesen": d["ungelesen"]}
     felder = [{"bezeichnung": "Seiten", "wert": str(len(d["seiten"]))}]
     pruefungen: list[dict] = []
     hinweise = [*d["hinweise"], *bueroweg.ki_hinweis(text)]
@@ -207,7 +207,7 @@ def _aus_pdf(pfad: Path) -> dict:
         hinweise.append(qrrechnung.HINWEIS)
     schon_da = " ".join(p["text"] for p in pruefungen if not p["ok"])
     pruefungen += [p for p in _kennungen(text) if p["ok"] or not any(w in schon_da for w in p["text"].split(":")[0].split()[1:2])]  # eine IBAN, die der Zahlteil schon beanstandet, nicht zweimal
-    return {"felder": felder, "pruefungen": pruefungen, "hinweise": hinweise}
+    return {"felder": felder, "pruefungen": pruefungen, "hinweise": hinweise, "ungelesen": d["ungelesen"]}
 
 
 def _aus_excel(pfad: Path) -> dict:
@@ -245,7 +245,7 @@ def kurztext(k: dict) -> str:
 
 
 def karte(pfad: Path) -> dict:
-    """{"name", "art", "felder": [{"bezeichnung", "wert"}], "pruefungen": [{"ok", "text"}], "hinweise": [...], "kurztext"}; eine unlesbare Datei wirft (der Dienst zeigt dann keine Karte)."""
+    """{"name", "art", "felder": [{"bezeichnung", "wert"}], "pruefungen": [{"ok", "text"}], "hinweise": [...], "kurztext"}, bei einer PDF auch "ungelesen" (Seiten ab 1, die ein Scan sind und ungelesen blieben); eine unlesbare Datei wirft (der Dienst zeigt dann keine Karte)."""
     art, lies = _LESER[pfad.suffix.lower()]
     k = {"name": pfad.name, "art": art, **lies(pfad)}
     k["felder"] = [{"bezeichnung": f["bezeichnung"], "wert": _gekuerzt(f["wert"])} for f in k["felder"]]

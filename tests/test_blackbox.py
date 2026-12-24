@@ -1,5 +1,6 @@
 """Der Befehl für Prüfer: genau ein JSON mit allen Pflichtfeldern, auch bei Fehlern; Land als Feld; keine Anweisung an das Modell im sichtbaren Text."""
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -27,6 +28,13 @@ def dienst(modell, tmp_path, monkeypatch):  # noqa: F811
     yield d, url, modell
     httpd.shutdown()
     httpd.server_close()
+
+
+def _kaggle():
+    spec = importlib.util.spec_from_file_location("kaggle_blackbox", ROOT / "tools/kaggle/blackbox.py")
+    k = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(k)
+    return k
 
 
 def _pdf(tmp_path, zeilen=RECHNUNG, name="rechnung 7.pdf"):
@@ -102,13 +110,24 @@ def test_die_gruende_des_kerns_verlieren_ihre_anweisungen():
     assert dialog.ohne_anweisung("Nenne die Zahl. Das ist die Antwort.") == "Nenne die Zahl. Das ist die Antwort."
 
 
+def test_eine_ungelesene_seite_gilt_nicht_als_gelesen(dienst, tmp_path, monkeypatch):
+    """Kaggle Version 14: ohne eingerichtete Texterkennung stand im JSON „gelesen“, obwohl kein Wort gelesen war."""
+    pytest.importorskip("PIL")
+    monkeypatch.setattr(buerodatei, "ocr_verfuegbar", lambda: False)
+    k = _kaggle()
+    (p := tmp_path / "scan.pdf").write_bytes(k.scan(["RECHNUNG 1"], 0.5))
+    c = BB.frage(dienst[1], [p], "Welche Nummer?")["codebefunde"][0]
+    assert not c["gelesen"] and c["ungelesene_seiten"] == [1] and c["lesehinweise"], c
+    with pytest.raises(SystemExit, match="pytesseract"):
+        monkeypatch.setattr(k.subprocess, "run", lambda *a, **kw: subprocess.CompletedProcess(a, 1))
+        k.texterkennung(sys.executable)
+
+
 @pytest.mark.skipif(not buerodatei.ocr_verfuegbar(), reason="Scans brauchen die Texterkennung")
 def test_die_drei_erfundenen_scans_werden_gelesen(dienst, tmp_path):
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location("kaggle_blackbox", ROOT / "tools/kaggle/blackbox.py")
-    k = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(k)
+    k = _kaggle()
+    assert all(p in (ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8") for p in k.OCR)
+    k.texterkennung(sys.executable)
     for name, land, grad, frage, erwartet, zeilen in k.PROBEN:
         (p := tmp_path / name).write_bytes(k.scan(zeilen, grad))
         aus = BB.frage(dienst[1], [p], frage, land)

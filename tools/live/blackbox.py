@@ -54,7 +54,7 @@ def karte(url: str, sitzung: str, name: str, bis: float) -> dict:
         code, d = smoke.rufe(url, f"/v1/karte/{urllib.parse.quote(name)}", sitzung=sitzung)
         if code != 200 or d.get("status") != "liest" or time.monotonic() > bis:
             k = (d.get("karte") or {}) if code == 200 else {}
-            return {"datei": name, "art": k.get("art"), "gelesen": bool(k), "felder": k.get("felder") or [], "pruefungen": k.get("pruefungen") or [], "lesehinweise": k.get("hinweise") or [], "befunde": []}
+            return {"datei": name, "art": k.get("art"), "gelesen": bool(k) and not k.get("ungelesen"), "ungelesene_seiten": k.get("ungelesen") or [], "felder": k.get("felder") or [], "pruefungen": k.get("pruefungen") or [], "lesehinweise": k.get("hinweise") or [], "befunde": []}
         time.sleep(0.3)
 
 

@@ -73,7 +73,7 @@ def test_eine_frage_wartet_auf_die_laufende_texterkennung_und_die_datei_wird_ein
     def langsam(pfad, ocr=True):
         gelesen.append(pfad.name)
         weiter.wait(5)
-        return {"seiten": ["Rechnung\nRechnungsnummer: RE-1\nGesamtbetrag 119,00 Euro"], "felder": {}, "ocr_seiten": [1], "hinweise": []}
+        return {"seiten": ["Rechnung\nRechnungsnummer: RE-1\nGesamtbetrag 119,00 Euro"], "felder": {}, "ocr_seiten": [1], "ungelesen": [], "hinweise": []}
 
     monkeypatch.setattr(B, "_lies_pdf", langsam)
     monkeypatch.setattr("vyvy_core.dienst.KARTE_WARTEN_S", 0.05)

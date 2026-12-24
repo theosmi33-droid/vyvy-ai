@@ -762,7 +762,7 @@ def lies_pdf(pfad: Path, ocr: bool = True) -> dict:
 
 def _lies_pdf(pfad: Path, ocr: bool = True) -> dict:
     """Text and form fields of a PDF. A page without a text layer (a scan) is read by OCR when it is set up: only such pages, at most OCR_MAX_SEITEN per file, each with the note that it was read by OCR.
-    `seiten` holds one text per page (empty where nothing could be read), `ocr_seiten` the pages (from 1) read by OCR, `hinweise` the notes for the person."""
+    `seiten` holds one text per page (empty where nothing could be read), `ocr_seiten` the pages (from 1) read by OCR, `ungelesen` those that need it and stayed unread, `hinweise` the notes for the person."""
     from pypdf import PdfReader
 
     r = PdfReader(str(pfad))
@@ -793,7 +793,7 @@ def _lies_pdf(pfad: Path, ocr: bool = True) -> dict:
             if len(bilder) > OCR_MAX_SEITEN:
                 hinweise.append(f"Texterkennung nur die ersten {OCR_MAX_SEITEN} Seiten ohne Textschicht; {len(bilder) - OCR_MAX_SEITEN} weitere blieben ungelesen.")
     lage = "" if gelesen or len(r.pages) > tabellenlage.MAX_SEITEN else tabellenlage.ganz(r.pages)
-    return {"seiten": [einheitlich(t) for t in seiten], "felder": felder, "ocr_seiten": gelesen, "hinweise": hinweise, "lage": einheitlich(lage)}
+    return {"seiten": [einheitlich(t) for t in seiten], "felder": felder, "ocr_seiten": gelesen, "ungelesen": [i + 1 for i in bilder if i + 1 not in gelesen], "hinweise": hinweise, "lage": einheitlich(lage)}
 
 
 EINGEBETTET_MAX = 2_000_000

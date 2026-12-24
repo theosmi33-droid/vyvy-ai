@@ -5,6 +5,7 @@
 
 ## 24.12.2026 – Prüfung von außen: ein Befehl, ein JSON; keine Anweisung an das Modell im sichtbaren Text (Auftrag des Eigentümers)
 - **Befehl.** `tools/live/blackbox.py` nimmt Dateien, Frage und Land und gibt genau ein JSON aus, auch bei Fehlern. Der Dienst liefert dafür zusätzlich `befunde`, `hinweise_12` und `ungeprueft` und nimmt `land` an; ohne diese Angabe bleibt alles, wie es war. `tools/kaggle/blackbox.py` stellt den Dienst im privaten Kaggle-Notebook bereit, mit Texterkennung.
+- **Erste Probe [GPU], Kaggle Version 14:** Aufruf und JSON gingen, gelesen wurden 0 von 3 erfundenen Scans, weil zwei Bibliotheken der Texterkennung fehlten; das JSON nannte die Dateien trotzdem gelesen. Beides ist behoben: Der Start prüft jetzt den ganzen Leseweg vor dem Bau, `gelesen` gilt nur ohne ungelesene Seite. Frühere GPU-Messungen enthielten keine Scans.
 - **Trennung.** Prüfsätze Dritter und deren Antworten kommen nie in dieses Repository und nie in seine Läufe, denn beides ist öffentlich.
 - **Leck behoben.** „Sag, dass eine vollständige Prüfung nicht möglich war“ (t31) ist jetzt eine Aussage. In 6.684 gespeicherten Antworten stand außerdem 13-mal „Nenne die vom Programm gerechnete Arbeitszeit …“ unter den Gründen des Kerns; `dialog.ohne_anweisung` nimmt solche Sätze heraus.
 - **Grenze.** Ob eine Antwort falsch ist, sagt das JSON nicht; das stellt der Prüfer am Volltext fest.

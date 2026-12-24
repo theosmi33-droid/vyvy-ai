@@ -142,17 +142,17 @@ def schritt_umgebung(a, arbeit: Path) -> dict:
     return info
 
 
-def python_312(arbeit: Path) -> str:
+def python_312(arbeit: Path, zusatz: tuple[str, ...] = ()) -> str:
     """Ein Python 3.12 mit den festen Bibliotheken (Pint 0.26.2 gibt es nicht für ältere Versionen); gibt es 3.12 schon, wird es benutzt, sonst holt uv ein festes."""
     if sys.version_info >= (3, 12):
-        lauf([sys.executable, "-m", "pip", "install", "--quiet", *BIBLIOTHEKEN])
+        lauf([sys.executable, "-m", "pip", "install", "--quiet", *BIBLIOTHEKEN, *zusatz])
         return sys.executable
     venv = arbeit / "venv"
     py = venv / "bin" / "python"
     if not py.exists():
         lauf([sys.executable, "-m", "pip", "install", "--quiet", UV])
         lauf([sys.executable, "-m", "uv", "venv", "--python", "3.12", str(venv)])
-    lauf([sys.executable, "-m", "uv", "pip", "install", "--quiet", "--python", str(py), *BIBLIOTHEKEN])
+    lauf([sys.executable, "-m", "uv", "pip", "install", "--quiet", "--python", str(py), *BIBLIOTHEKEN, *zusatz])
     return str(py)
 
 
