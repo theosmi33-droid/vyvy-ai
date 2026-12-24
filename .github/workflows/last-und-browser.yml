@@ -19,10 +19,10 @@ on:
         default: "1,2,3,4"
         options: ["1,2,3,4", "1,2", "1,4"]
       umfang:
-        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien"
+        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien; geraeteklassen: Zeitabschnitte je Antwort auf gedrosselter Maschine (zwei Klassen kleiner Büro-PCs)"
         type: choice
         default: "last-und-browser"
-        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen"]
+        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "geraeteklassen"]
       dateisatz:
         description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte), alltag (18 Gespräche, bekannt), alltag-ungesehen (24 Vorgänge von fremder Hand, seit dem 23.12.2026 gelesen), alltag-ungesehen-2 (dasselbe, nach der einen Messung am 23.12.2026 gelesen, nur noch Diagnose), bedeutung-recht (48 Aufgaben von fremder Hand, eine Messung am 24.12.2026)"
         type: choice
@@ -288,6 +288,57 @@ jobs:
         if: always()
         with:
           name: dateifragen-${{ inputs.dateisatz }}-${{ strategy.job-index }}
+          path: aus/
+          retention-days: 30
+          if-no-files-found: warn
+
+  geraeteklassen:
+    # tools/live/zeitabschnitte.py: der unveränderte Dienst auf einer Maschine, deren Rechenzeit auf das Schreibtempo einer Geräteklasse gesenkt ist; nur AVX2, weil diese PCs kein AVX-512 haben. Gemessen werden Zeiten,
+    # keine Richtigkeit: Der Satz belege-60 ist seit dem 24.12.2026 verbraucht. Nachgestellt, kein Messwert dieser Geräte.
+    if: ${{ inputs.umfang == 'geraeteklassen' }}
+    name: ${{ matrix.geraet }} ${{ matrix.teil }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        geraet: ["buero-gebraucht", "mini-n150"]
+        teil: ["1/6", "2/6", "5/6"]
+    env:
+      VYVY_PROFIL: alltag
+      VYVY_KERN: avx2
+      GERAET: ${{ matrix.geraet }}
+      TEIL: ${{ matrix.teil }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Einrichten wie im Büro
+        timeout-minutes: 20
+        run: python tools/live/live.py einrichten
+      - name: In eigener Gruppe starten, auf den Vorspann warten, dann drosseln
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          # der Satz gilt für den 23.12.2026; nur dieser Checkout bekommt das Datum
+          sed -i 's/^    return dt.datetime.now().astimezone().date()$/    return dt.date(2026, 12, 23)/' vyvy_core/dienst.py
+          python -c "from vyvy_core import dienst; assert str(dienst.heute()) == '2026-12-23'"
+          sudo -n systemd-run --scope --quiet --unit=vyvy-geraet --uid="$(id -u)" --gid="$(id -g)" env PATH="$PATH" HOME="$HOME" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" VYVY_PROFIL="$VYVY_PROFIL" VYVY_KERN="$VYVY_KERN" python tools/live/live.py start
+          python tools/live/lasttest.py bereit
+          python tools/live/zeitabschnitte.py drosseln --geraet "$GERAET" --einheit vyvy-geraet.scope --out aus/geraet.json
+      - name: Fragen
+        timeout-minutes: 150
+        run: python tools/live/zeitabschnitte.py lauf --satz research/acceptance/dateifragen/belege-60.json --teil "$TEIL" --out aus/zeiten.json
+      - name: Rechner und Zahlen
+        if: always()
+        run: |
+          { grep -m1 'model name' /proc/cpuinfo; grep -ho 'Rechenkern: .*' "$HOME"/vyvy-live/logs/*.log | tail -n 1; cat /sys/fs/cgroup/system.slice/vyvy-geraet.scope/cpu.max /sys/fs/cgroup/system.slice/vyvy-geraet.scope/cpu.stat; free -m; } | tee aus/rechner.txt || true
+          { echo "$GERAET $TEIL"; python tools/live/zeitabschnitte.py bericht aus/zeiten.json; } | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: geraeteklassen-${{ matrix.geraet }}-${{ strategy.job-index }}
           path: aus/
           retention-days: 30
           if-no-files-found: warn
