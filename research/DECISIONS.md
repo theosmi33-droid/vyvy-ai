@@ -7,7 +7,7 @@
 - **Entscheidung.** Während das Modell schreibt, sieht die Person den Entwurf; Zahlen und Termine bleiben verdeckt, bis sie geprüft sind. Die fertige Antwort ist dieselbe. Die Zahl der Korrekturrunden bleibt bei höchstens zwei: Richtigkeit geht vor Tempo.
 - **Wo die Zeit bleibt [CPU].** 60er-Satz (Lauf 51550886966): Median 34 s, 17 von 60 über 60 s. Geschätzt aus Textlänge und Schreibtempo gehen rund 45 % in die fertige Antwort, 10 % in das Lesen der Frage, 45 % in weitere Runden und Zwischenschritte; 16 Aufgaben brauchen gut 60 % der Zeit.
 - **Nutzen der Korrekturrunden.** 880 Antworten auf bekannte Entwicklungsaufgaben aus vier Läufen, je mit und ohne Vorspann: ohne Korrektur 78 % richtig (Median 45 s), nach einer 78 % (89 s), nach zwei 22 % (130 s). Die zweite Runde rettet 3 bis 5 der 140 Aufgaben, darum bleibt sie.
-- **Verworfen.** Vorausraten des Modellservers beim Schreiben (Wiederholung, Vorhersagekopf, beides; Lauf 51388815731, drei Rechner): kein Gewinn bei der Antwortzeit, auf zwei von drei Rechnern langsamer.
+- **Verworfen.** Vorausraten des Modellservers beim Schreiben (Wiederholung, Vorhersagekopf, beides; Lauf 51386766545, drei Rechner): kein Gewinn bei der Antwortzeit, auf zwei von drei Rechnern langsamer.
 
 ## 24.12.2026 – Recht in v1.0: nur noch der geprüfte Wortlaut, keine Einordnung des Modells
 - **Entscheidung.** Eine klare Rechtsfrage beantwortet allein der geprüfte Wortlaut des erkannten Landes, das Modell wird nicht mehr gefragt. Steht das Land nicht fest, fragt Vyvy danach. Verlangt die Person die Rechtslage ausdrücklich und fehlt die Quelle, lehnt Vyvy ab. Beruft sich das Modell bei einer anderen Frage auf eine Vorschrift, die weder in der Frage noch in einer geprüften Quelle steht, gilt ebenfalls die Ablehnung.
