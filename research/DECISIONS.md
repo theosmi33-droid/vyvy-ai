@@ -3,8 +3,15 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 24.12.2026 – Nachdenken des 9B einmal gemessen und verworfen
+- **Versuch [GPU]** (Kaggle Version 13, Stand d6602e39, `tools/kaggle/denkmodus.py`, freigegeben vom Eigentümer): dieselben Aufgaben durch den echten Dienst, einmal wie im Produkt, einmal mit höchstens 1.500 Token Nachdenken je Schritt. Gezählt sind 74 Schreiben, Auskünfte und Zeugnisse aus zwei verbrauchten Sätzen, gelesen von fremder Hand mit verdeckter Herkunft.
+- **Alle drei vorab festgelegten Bedingungen verfehlt.** Falsch ohne Hinweis 19 auf 12 (verlangt: höchstens die Hälfte), richtig 59,5 auf 66,2 % (verlangt: zehn Punkte mehr), und ein neuer falscher Betrag in einem Angebot (r09).
+- **Preis.** 550 statt 117 Token je Antwort. Bei 3,7 Token je Sekunde sind das auf einem Büro-PC ohne Grafikkarte im Schnitt rund zwei Minuten mehr.
+- **Nebenbefund, kein Beweis.** Bei den 24 Auskünften sank „falsch ohne Hinweis“ von 4 auf 0, bei den 38 Schreiben änderte sich nichts (9 und 10). Erst nach dem Lauf gesehen; ein neuer Versuch bräuchte neue Aufgaben und schnellere Rechner.
+- **Folge.** Der Schalter bleibt aus, am Produkt ändert sich nichts. Zahlen: `research/results/denkmodus-2026-12-24.json`.
+
 ## 24.12.2026 – Steuerprobe: Eine Umsatzsteuer über dem höchsten Satz ist immer falsch
-- **Anlass.** Im Versuch zum Nachdenken (Kaggle, siehe dort) nannte ein Angebot den Bruttobetrag als Mehrwertsteuer: 1480,00 netto, 1761,20 MwSt., 3241,20 brutto. Die Summe geht auf, darum schwieg die Probe.
+- **Anlass.** Im Versuch zum Nachdenken (Eintrag darüber) nannte ein Angebot den Bruttobetrag als Mehrwertsteuer: 1480,00 netto, 1761,20 MwSt., 3241,20 brutto. Die Summe geht auf, darum schwieg die Probe.
 - **Behoben.** Mehr als 27 % des Nettobetrags (höchster Satz der EU) wird beanstandet. An 6.624 gespeicherten Antworten schlägt die Probe fünfmal an, jedes Mal zu Recht.
 
 ## 24.12.2026 – Antwortzeit: Entwurf läuft mit, zwei Korrekturrunden bleiben (Entscheidung des Eigentümers)
