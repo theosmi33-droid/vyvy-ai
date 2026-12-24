@@ -18,12 +18,14 @@ NICHT_FREI = {  # Phase 1.1: 80 von 108 frei (Ausgangswert 70), nach Ursache
     "alltag-ungesehen-2": {"v01-1", "v02-1", "v09-2", "v17-2",  # das Programm rechnet den Wert noch nicht vorher aus: Er steht in Sätzen, nicht in einer Tabelle
                            "v04-2", "v05-1", "v10-1", "v10-2",  # der Tag folgt aus Frage und Unterlage („8.1.“, „vier Wochen ab“), gilt aber als Angabe ohne Quelle
                            "v17-1",  # eine Excel-Formel gilt als Rechnen im Kopf
-                           "v20-1", "v21-1", "v21-2"},  # die amtliche Quelle fehlt im Bestand
+                           "v20-1", "v21-1", "v21-2",  # die amtliche Quelle fehlt im Bestand
+                           "v22-1"},  # Recht seit 24.12.2026: ohne geprüfte Vorschrift Ablehnung, auch wenn die Antwort des Modells stimmt
     "alltag-ungesehen": {"u07-1", "u20-1", "u21-1", "u24-1", "u12-1", "u14-1",  # Rechnen und Fristen aus Sätzen
-                         "u05-1", "u13-1", "u16-1", "u17-1", "u18-1", "u19-1", "u22-1", "u23-1"},  # Form, Anrede und weggelassene Angaben
+                         "u05-1", "u13-1", "u16-1", "u17-1", "u18-1", "u19-1", "u22-1", "u23-1",  # Form, Anrede und weggelassene Angaben
+                         "u15-1"},  # Recht seit 24.12.2026: nur der geprüfte Wortlaut, ohne das ausgerechnete Datum
     "entwicklung": {"e10-1", "e13-2"},
 }
-FALSCH_DURCH = {"v15-1", "v22-1", "u10-1", "e19-1"}  # gezählte Zeilen, eine Zahl neben einer Rechtsquelle, eine Durchwahl, eine Uhrzeit: Diese Angaben prüft noch nichts
+FALSCH_DURCH = {"v15-1", "u10-1", "e19-1"}  # gezählte Zeilen, eine Durchwahl, eine Uhrzeit: Diese Angaben prüft noch nichts
 
 
 @pytest.mark.skipif(not buerodatei.ocr_verfuegbar(), reason="Scans brauchen die Texterkennung")

@@ -22,6 +22,8 @@ if errorlevel 1 (
 if errorlevel 1 goto fehler
 %C% up -d
 if errorlevel 1 goto fehler
+curl -fsS -o nul --retry 60 --retry-delay 1 --retry-all-errors http://127.0.0.1:8000/health
+if errorlevel 1 goto fehler
 start "" http://127.0.0.1:8000/
 exit /b 0
 :auswerten
