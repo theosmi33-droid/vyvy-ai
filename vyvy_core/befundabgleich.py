@@ -350,8 +350,11 @@ _ART = re.compile(r"(?i)(?P<steuer>umsatzsteuer|mehrwertsteuer|mwst|ust\b|steuer
 _MEHR_IM_SPIEL = re.compile(r"(?i)rabatt|nachlass|skonto|anzahlung|abschlag|abzüglich|gutschrift|versand|pfand|spesen|trinkgeld|rundung|differenz|weniger|mehr\s+als|statt|%?\s*(?:und|\+)\s*\d+(?:[.,]\d+)?\s*%")
 
 
+HOECHSTER_STEUERSATZ = D("0.27")  # der höchste in der EU (Ungarn); mehr gibt es in DE, AT und CH nirgends
+
+
 def steuerprobe(text: str) -> list[str]:
-    """Netto und Steuer ergeben brutto. Nennt eine Antwort alle drei und geht es nicht auf, ist eine der Zahlen falsch, auch wenn jede für sich „gerechnet“ ist (24.12.2026: 720 netto, 114 Steuer, 714 brutto: die Steuer der alten Menge)."""
+    """Netto und Steuer ergeben brutto, und die Steuer ist nie höher als der höchste Satz (24.12.2026: „1480,00 € netto zzgl. 1761,20 € MwSt. = 3241,20 € brutto“ geht auf und ist falsch). Nennt eine Antwort alle drei und geht es nicht auf, ist eine der Zahlen falsch, auch wenn jede für sich „gerechnet“ ist (24.12.2026: 720 netto, 114 Steuer, 714 brutto: die Steuer der alten Menge)."""
     glatt = text.replace("**", "")
     zahlen = []
     for m in _GELD.finditer(glatt):
@@ -367,8 +370,12 @@ def steuerprobe(text: str) -> list[str]:
         if art != "netto" or len(zahlen) < i + 3:
             continue
         (_, art2, s), (z, art3, b) = zahlen[i + 1], zahlen[i + 2]
-        if (art2, art3) == ("steuer", "brutto") and not _MEHR_IM_SPIEL.search(glatt[a:z]) and abs(n + s - b) > D("0.06"):
-            zeige = lambda x: f"{x:,.2f}".replace(",", " ").replace(".", ",").replace(" ", ".")  # noqa: E731
+        if (art2, art3) != ("steuer", "brutto") or _MEHR_IM_SPIEL.search(glatt[a:z]):
+            continue
+        zeige = lambda x: f"{x:,.2f}".replace(",", " ").replace(".", ",").replace(" ", ".")  # noqa: E731
+        if n > 0 and s > n * HOECHSTER_STEUERSATZ + D("0.06"):
+            return [f"Umsatzsteuer {zeige(s)} auf netto {zeige(n)} ist höher als jeder Steuersatz, vermutlich steht dort der Bruttobetrag. Rechne Steuer und Brutto aus demselben Netto."]
+        if abs(n + s - b) > D("0.06"):
             return [f"Netto {zeige(n)} und Umsatzsteuer {zeige(s)} ergeben {zeige(n + s)}, die Antwort nennt brutto {zeige(b)}. Rechne Steuer und Brutto aus demselben Netto."]
     return []
 

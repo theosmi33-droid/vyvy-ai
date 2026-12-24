@@ -45,3 +45,10 @@ def test_netto_und_steuer_muessen_brutto_ergeben(text: str) -> None:
 ])
 def test_was_aufgeht_oder_mehr_enthaelt_bleibt(text: str) -> None:
     assert not steuerprobe(text)
+
+
+def test_eine_steuer_ueber_jedem_steuersatz_wird_beanstandet_auch_wenn_die_summe_aufgeht():
+    """Versuch zum Nachdenken, 24.12.2026: In einem Angebot stand der Bruttobetrag als Mehrwertsteuer, und die Summe ging trotzdem auf."""
+    assert "höher als jeder Steuersatz" in steuerprobe("Preis: 900,00 € netto zzgl. 1071,00 € MwSt. = 1971,00 € brutto")[0]
+    assert not steuerprobe("Netto 900,00 Euro, Mehrwertsteuer 171,00 Euro, brutto 1.071,00 Euro.")
+    assert not steuerprobe("Netto 100,00 Euro, Umsatzsteuer 27,00 Euro, brutto 127,00 Euro.")

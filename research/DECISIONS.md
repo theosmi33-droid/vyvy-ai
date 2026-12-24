@@ -3,6 +3,10 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 24.12.2026 – Steuerprobe: Eine Umsatzsteuer über dem höchsten Satz ist immer falsch
+- **Anlass.** Im Versuch zum Nachdenken (Kaggle, siehe dort) nannte ein Angebot den Bruttobetrag als Mehrwertsteuer: 1480,00 netto, 1761,20 MwSt., 3241,20 brutto. Die Summe geht auf, darum schwieg die Probe.
+- **Behoben.** Mehr als 27 % des Nettobetrags (höchster Satz der EU) wird beanstandet. An 6.624 gespeicherten Antworten schlägt die Probe fünfmal an, jedes Mal zu Recht.
+
 ## 24.12.2026 – Antwortzeit: Entwurf läuft mit, zwei Korrekturrunden bleiben (Entscheidung des Eigentümers)
 - **Entscheidung.** Während das Modell schreibt, sieht die Person den Entwurf; Zahlen und Termine bleiben verdeckt, bis sie geprüft sind. Die fertige Antwort ist dieselbe. Die Zahl der Korrekturrunden bleibt bei höchstens zwei: Richtigkeit geht vor Tempo.
 - **Wo die Zeit bleibt [CPU].** 60er-Satz (Lauf 51550886966): Median 34 s, 17 von 60 über 60 s. Geschätzt aus Textlänge und Schreibtempo gehen rund 45 % in die fertige Antwort, 10 % in das Lesen der Frage, 45 % in weitere Runden und Zwischenschritte; 16 Aufgaben brauchen gut 60 % der Zeit.
