@@ -24,10 +24,10 @@ on:
         default: "last-und-browser"
         options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen"]
       dateisatz:
-        description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte), alltag (18 Gespräche, bekannt), alltag-ungesehen (24 Vorgänge von fremder Hand, seit dem 23.12.2026 gelesen), alltag-ungesehen-2 (dasselbe, nach der einen Messung am 23.12.2026 gelesen, nur noch Diagnose), bedeutung-recht (48 Aufgaben von fremder Hand, eine Messung am 24.12.2026)"
+        description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte), alltag (18 Gespräche, bekannt), alltag-ungesehen (24 Vorgänge von fremder Hand, seit dem 23.12.2026 gelesen), alltag-ungesehen-2 (dasselbe, nach der einen Messung am 23.12.2026 gelesen, nur noch Diagnose), bedeutung-recht (48 Aufgaben von fremder Hand, eine Messung am 24.12.2026), bueroalltag-60 (60 Aufgaben von fremder Hand, eine Messung am 24.12.2026)"
         type: choice
         default: "entwicklung"
-        options: ["entwicklung", "kontrolle", "lang", "alltag", "alltag-ungesehen", "alltag-ungesehen-2", "bedeutung-recht"]
+        options: ["entwicklung", "kontrolle", "lang", "alltag", "alltag-ungesehen", "alltag-ungesehen-2", "bedeutung-recht", "bueroalltag-60"]
       dateihilfe:
         description: "Nur für dateifragen: was das Modell über die Dateien erfährt, nacheinander auf derselben Maschine"
         type: choice
