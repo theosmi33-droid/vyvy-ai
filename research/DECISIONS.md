@@ -3,6 +3,10 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 25.12.2026 – Vorgemerkt für die kleine Hardware-Stufe, erst nach bestandenem Blindtest (Entscheidung des Eigentümers)
+- **Kandidaten, jetzt nicht testen.** Gemma 4 E2B als Hauptkandidat für 8-GB-Windows-PCs, Qwen3.5-4B als Vergleich für 8-GB-Linux und leichte 16-GB-CPUs. Nanbeige4.3-3B ist raus (Deutsch nicht belegt, zu groß und langsam für 8 GB).
+- **Eigene Altwerte, vor der Auswahl zu beachten.** E2B hatte in der Spitze 3,9 GB in eigener Quantisierung q40-ple-q3 (Lauf 48239859800) und 4,8 GB mit der Herstellerdatei; Qwen3.5-4B Q4_K_M 3,6 GB (Lauf 48108884781). Die erwarteten 2,5 bis 3,5 GB für E2B sind damit nicht belegt; die alten Läufe nutzten eine andere Laufzeit und andere Einstellungen. Beide werden auf dem Prüfstand neu gemessen.
+
 ## 25.12.2026 – 100 % lokal, Gemma 4 12B als Referenz-Kandidat, Produktstand eingefroren für den Blindtest (Entscheidung des Eigentümers)
 - **Entscheidung.** Keine Online-Dienste, kein Büro-Server, keine Tempojagd auf Büro-PCs ohne Grafikkarte, keine weitere Modellsuche vor dem Blindtest. Die Regel vom 17.12.2026 (nur dieser Rechner, `vyvy_core/llm.py`) gilt unverändert. Gemma 4 12B ist Referenz-Kandidat (39 von 47 bekannten Aufgaben, kein Beweis). Vorschlag je Klasse: `core/model_registry.json` (`betriebsarten`); am Start des Produkts ändert sich nichts.
 - **Gemessen [GPU]** (Kaggle Version 21, eine Tesla T4, 47 bekannte Aufgaben, `research/results/gpu-pruefstand-2026-12-25.json`): Median Fundstellen 4,5 (Qwen) und 5,5 s (Gemma), Schreiben 7,2 und 11,3 s; Grafikspeicher in der Spitze 7,5 und 8,5 GB. **[CPU]** ohne Umpacken braucht Gemma 8,7 statt 14,7 GB und ist 19 bis 25 % langsamer (Lauf 51796668727).
