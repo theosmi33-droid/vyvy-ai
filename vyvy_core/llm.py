@@ -9,6 +9,7 @@ from __future__ import annotations
 import http.client
 import io
 import json
+import re
 import socket
 import threading
 import time
@@ -166,6 +167,17 @@ def nur_lokal(url: str) -> str:
     return url
 
 
+#: Umlaute und übrige Zeichen aus Latin-1, Gedankenstriche, Anführungszeichen, Euro; nie ein ASCII-Zeichen (das zerlegte ein JSON)
+_ZEICHENCODE = re.compile(r"\\{1,2}u(00[89a-fA-F][0-9a-fA-F]|20[12][0-9a-fA-F]|20[aA][cC])")
+
+
+def ohne_zeichencodes(text: str, nachrichten: list[dict]) -> str:
+    """„m\\u00f6glich“ zu „möglich“: Manche Modelle schreiben den Code statt des Zeichens (25.12.2026, Gemma 4 12B in drei Schreiben). Spricht die Anfrage selbst von solchen Codes, bleibt der Text."""
+    if "\\u" not in text or any("\\u0" in str(m.get("content") or "") for m in nachrichten if m.get("role") == "user"):
+        return text
+    return _ZEICHENCODE.sub(lambda m: chr(int(m[1], 16)), text)
+
+
 class LlamaServer:
     liest_mit = True  # `complete(bei_text=…)` geht: Der Text ist schon zu sehen, während das Modell schreibt
 
@@ -289,10 +301,11 @@ class LlamaServer:
             try:
                 f = c["function"]
                 args = f["arguments"]
-                calls.append((str(f["name"]), json.loads(args) if isinstance(args, str) else dict(args)))
+                args = json.loads(args) if isinstance(args, str) else dict(args)
+                calls.append((str(f["name"]), {k: ohne_zeichencodes(v, messages) if isinstance(v, str) else v for k, v in args.items()}))
             except (KeyError, TypeError, ValueError):
                 continue
-        return Completion(rechenschrift.normalisiere(msg.get("content") or "", messages), usage.get("completion_tokens"), usage.get("prompt_tokens"), time.time() - t0, keep, reason if isinstance(reason, str) else "stop", str(msg.get("reasoning_content") or ""), calls)
+        return Completion(rechenschrift.normalisiere(ohne_zeichencodes(msg.get("content") or "", messages), messages), usage.get("completion_tokens"), usage.get("prompt_tokens"), time.time() - t0, keep, reason if isinstance(reason, str) else "stop", str(msg.get("reasoning_content") or ""), calls)
 
 
 class OpenAiServer:

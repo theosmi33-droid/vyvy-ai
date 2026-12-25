@@ -17,7 +17,7 @@
 - **Maßstab für Gemma, vorab eingecheckt.** Erfüllt: still falsch 7 (höchstens 10), gut 39 (mindestens 35), schwere Fehler 2 (höchstens 6). Verfehlt: Median der Sekunden 1,85-fach bei Fundstellen und 2,4-fach bei Schreiben (höchstens 1,25; reine Modellzeit 1,8 und 3,1), Spitzenspeicher 15,1 GB (höchstens 12). Nach dem Maßstab wird Gemma in dieser Konfiguration nicht weiter verfolgt.
 - **Speicher.** Die Spitze entsteht beim Laden: llama.cpp packt die 4-Bit-Datei um und hält beide Fassungen; im Betrieb rund 8 GB. Ohne Umpacken ungemessen.
 - **Befunde.** Gemma schreibt teils `\u00f6` statt ö in Briefe; die Hülle dekodiert das nicht. Sekunden je Aufgabe hängen stark am zugelosten Prozessor. `verify.ADDRESSED` erkennt „Hinweis für KI-Programme“ nicht (nur „an …“).
-- **Grenze.** Alles bekannte, verbrauchte Aufgaben; keine Abnahme. Die 165 Aufgaben liefen nicht auf der neuen Hülle. GPU-Messung folgt. Schritt 1 ist noch nicht auf main.
+- **Grenze.** Alles bekannte, verbrauchte Aufgaben; keine Abnahme. Die 165 Aufgaben liefen nicht auf der neuen Hülle. GPU-Messung folgt. Schritt 1 ist seit 51cf9e93 auf main (Freigabe des Eigentümers).
 
 ## 25.12.2026 – Villanova2-15B-A3B im Prüfstand: Maßstab verfehlt, kein Modellwechsel (Auftrag des Eigentümers)
 - **Gemessen [CPU]** (Lauf 51773336056): Q4_K_M, 10,3 GB, Nachdenken aus, dieselben 47 bekannten Aufgaben, dieselbe Hülle und Laufzeit wie die Vergleichsbasis. Ein Leser hat alle 94 Antworten beider Modelle ganz gelesen, je Aufgabe zufällig vertauscht und ohne Namen.
