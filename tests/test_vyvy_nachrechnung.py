@@ -430,7 +430,7 @@ def test_scheitert_das_modell_steht_der_befund_da(modell, tmp_path):  # noqa: F8
     modell.antwort_text, aus = "Ja, die Rechnung stimmt.", {}
     _mit_dienst(modell, tmp_path, lambda url, s: aus.update(doc=_frage(url, s, "passt die so?", auswahl=RECHNUNG)), nativ=True)
     text = json.dumps(aus["doc"], ensure_ascii=False)
-    assert "Das Programm hat gerechnet" in text and "825,86 statt 823,48" in text and "Ja, die Rechnung stimmt" not in text
+    assert "Dem Programm ist aufgefallen" in text and "825,86 statt 823,48" in text and "Ja, die Rechnung stimmt" not in text and "nichts selbst nachrechnen" not in text  # eine Prüffrage: Programmsatz (belegurteil)
 
 
 def test_ein_befund_gilt_nur_fuer_seinen_zug(modell, tmp_path):  # noqa: F811

@@ -616,9 +616,9 @@ class Dienst:
                         neu = belegurteil.ohne_urteil(neu)
                     if pruefauftrag or not neu:
                         h12 = fuer_pruefer["hinweise_12"]  # was die Schnellspur nach dem Beweisprüfer noch gelten lässt, nicht ihre ersten Befunde
-                        befunde = [{"text": b.text, "urteil": "stimmt" if b.stimmt and not b.auffaellig else "auffaellig"} for b in nachgerechnet]
+                        befunde = [{"text": b.text, "urteil": "stimmt" if b.stimmt and not b.auffaellig else "auffaellig"} for b in [*nachgerechnet, *(NR.pruefe("mitgeschickter Text", auswahl.strip()) if auswahl.strip() else [])]]
                         offen = beleghinweis.OFFEN if h12["geprueft"] and h12["status"] != "SICHER" and not h12["hinweise"] else ""
-                        neu, antwort.status = belegurteil.programmsatz(befunde, belegkarten, h12["hinweise"], offen), "answered"
+                        neu, antwort.status = belegurteil.programmsatz(befunde, belegkarten, h12["hinweise"], offen, [*gerechnet, *aus_der_frage()]), "answered"
                         antwort.trace["belegurteil"] = True
                     if neu != antwort.text:
                         antwort.text = neu

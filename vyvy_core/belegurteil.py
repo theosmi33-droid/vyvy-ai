@@ -51,13 +51,15 @@ def neutral(zeile: str) -> str:
     return re.sub(r"\bstimmt\b", "geht auf", re.sub(r"\bstimmen\b", "gehen auf", zeile))
 
 
-def programmsatz(befunde: list[dict], karten: list[tuple[str, dict]], hinweise: list[str] | None = None, offen: str = "") -> str:
-    """Die Antwort an Stelle eines Urteils: was auffiel, dann was nachgerechnet ist. `befunde`: {"text", "urteil"} der Nachrechnung; `karten`: (Dateiname, Faktenkarte); `hinweise` und `offen`: was die Prüfung im Hintergrund nennt."""
+def programmsatz(befunde: list[dict], karten: list[tuple[str, dict]], hinweise: list[str] | None = None, offen: str = "", gerechnet: list[str] | None = None) -> str:
+    """Die Antwort an Stelle eines Urteils: was auffiel, dann was nachgerechnet ist. `befunde`: {"text", "urteil"} der Nachrechnung; `karten`: (Dateiname, Faktenkarte); `hinweise` und `offen`: was die Prüfung im Hintergrund nennt; `gerechnet`: die übrigen Rechenzeilen des Zuges."""
     auf = [*(b["text"] for b in befunde if b["urteil"] != "stimmt"), *(hinweise or [])]
     gut = [b["text"] for b in befunde if b["urteil"] == "stimmt"]
     for name, k in karten:
         for p in k.get("pruefungen") or []:
             (gut if p["ok"] else auf).append(f"„{name}“: {p['text']}")
+    schon = {*auf, *(b["text"] for b in befunde), offen.removeprefix("Vom Programm geprüft: ")}
+    gut += [z for z in gerechnet or [] if z not in schon]
     liste = lambda x: [f"- {neutral(t)}" for t in list(dict.fromkeys(x))[:HOECHSTENS]]  # noqa: E731
     teile = [KOPF]
     if auf:
