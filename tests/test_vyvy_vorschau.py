@@ -162,8 +162,10 @@ def test_zu_einer_rechtsfrage_gibt_es_keinen_ungeprueften_entwurf(tmp_path):
     m = Fortlaufend([*SCHREIBEN, *ENDE])
     _, httpd, url = starte(m, tmp_path, nativ=True)
     try:
-        staende, _ = _stand(url, sitzung(url), "Wie lange ist in Deutschland die Kündigungsfrist in der Probezeit?", bis=30)
-        assert staende and not any("entwurf" in s.get("vorab", {}) for s in staende) and not m.bodies, "der Wortlaut antwortet, das Modell schreibt nicht mit"
+        for _ in range(2):  # beim zweiten Mal liegen die Rechtsdaten bereit: Die Antwort ist oft vor der ersten Abfrage fertig, einen Zwischenstand muss es nicht geben
+            staende, doc = _stand(url, sitzung(url), "Wie lange ist in Deutschland die Kündigungsfrist in der Probezeit?", bis=30)
+            assert doc["status"] == "fertig" and "§ 622" in doc["ergebnis"]["text"]
+            assert not any("entwurf" in s.get("vorab", {}) for s in staende) and not m.bodies, "der Wortlaut antwortet, das Modell schreibt nicht mit"
         staende, _ = _stand(url, sitzung(url), "Anna hat 9 Stunden gearbeitet und 30 Minuten Pause gemacht. Ist die Arbeitszeit in Ordnung?", bis=30)
         assert m.bodies and not any("entwurf" in s.get("vorab", {}) for s in staende) and "stream" not in m.bodies[0], "berührt eine Frage das Recht nur, bleibt der Entwurf ebenfalls verdeckt"
     finally:
