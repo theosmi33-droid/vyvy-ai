@@ -3,6 +3,13 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 25.12.2026 – Über Belege urteilt das Modell nicht mehr; Etikett „(wissen)“ fällt weg; danach wieder eingefroren (Entscheidung des Eigentümers)
+- **Entscheidung.** Baustopp nur für diese zwei Korrekturen aufgehoben. Auf eine Prüffrage zu einem Beleg antwortet das Programm mit dem, was es selbst gefunden und nachgerechnet hat; in anderen Auskünften zu Belegen fallen Sätze wie „ist korrekt“ weg (`vyvy_core/belegurteil.py`). Von der Person verlangte Schreiben bleiben unberührt. Die stillen Fehler von Gemma wurden nicht bearbeitet. Gebaut wird erst wieder mit den Aufgaben aus den Büros.
+- **Geprüft, ohne Modell.** Replay der Aufnahmen von Qwen und Gemma: geändert nur das Etikett, die Umlaute und die Folge davon im Gesprächsverlauf (e03-2, u11-2 erst mit Modell zu entscheiden; t26-2 wie zuvor an der Zeitgrenze). Fünf Musteraufgaben sind echte Prüffragen und antworten jetzt aus dem Programm, mit der Abweichung und den richtigen Beträgen.
+- **Berichtigung.** In der Startprobe hatte das Programm den falschen Posten (800 statt 900) sehr wohl gefunden; die frühere Angabe „kein Hinweis“ betraf nur die Prüfung im Hintergrund. Gemma hatte den Befund übergangen.
+- **Bleibt.** Die Faktenkarte zeigt für denselben Beleg „Offene Prüfungen: keine“, weil ihre Prüfungen nur Summe und Steuer umfassen. Die Erkennung der Prüffrage ist ein Muster; anders formulierte Fragen beantwortet weiter das Modell, ohne die Urteilssätze.
+- **Stand** 470b3568 (`vyvy_core`), Nachfolger von 3e7f8d48.
+
 ## 25.12.2026 – Vorgemerkt für die kleine Hardware-Stufe, erst nach bestandenem Blindtest (Entscheidung des Eigentümers)
 - **Kandidaten, jetzt nicht testen.** Gemma 4 E2B als Hauptkandidat für 8-GB-Windows-PCs, Qwen3.5-4B als Vergleich für 8-GB-Linux und leichte 16-GB-CPUs. Nanbeige4.3-3B ist raus (Deutsch nicht belegt, zu groß und langsam für 8 GB).
 - **Eigene Altwerte, vor der Auswahl zu beachten.** E2B hatte in der Spitze 3,9 GB in eigener Quantisierung q40-ple-q3 (Lauf 48239859800) und 4,8 GB mit der Herstellerdatei; Qwen3.5-4B Q4_K_M 3,6 GB (Lauf 48108884781). Die erwarteten 2,5 bis 3,5 GB für E2B sind damit nicht belegt; die alten Läufe nutzten eine andere Laufzeit und andere Einstellungen. Beide werden auf dem Prüfstand neu gemessen.

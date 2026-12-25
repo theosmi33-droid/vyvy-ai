@@ -160,9 +160,9 @@
  "pruefstand": {
   "note": "Prüfstand (Eigentümer 25.12.2026): Vergleichsbasis für tools/live/pruefstand.py. Kein zweites Profilsystem: Gestartet wird weiter nach core/live_start.json, tests/test_pruefstand.py hält beide gleich. Ein Lauf mit Modell ist nur fällig, wenn sich modell, laufzeit, server oder anfrage ändern, oder vor einer Freigabe.",
   "basis": {
-   "rolle": "Vergleichsbasis, keine Freigabe; zugleich der am 25.12.2026 eingefrorene Produktstand",
-   "commit": "3dfe468b6d4d9e3dd9cc4d0c4137d1467def196b",
-   "produktstand": "45f1afb94dfce3c1a10f21b7ad56eede2bfcb6f2",
+   "rolle": "Vergleichsbasis, keine Freigabe; zugleich der am 25.12.2026 erneut eingefrorene Produktstand (Nachfolger von 3e7f8d48)",
+   "commit": "470b3568976471b2c9817f71b5645a7e1b4824fe",
+   "produktstand": "87c2234c37c108b5260df6575e4e655a9c5a7f63",
    "modell": {
     "pack": "qwen3.5-9b",
     "profil": "alltag",
