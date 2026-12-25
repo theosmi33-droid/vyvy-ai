@@ -161,8 +161,8 @@
   "note": "Prüfstand (Eigentümer 25.12.2026): Vergleichsbasis für tools/live/pruefstand.py. Kein zweites Profilsystem: Gestartet wird weiter nach core/live_start.json, tests/test_pruefstand.py hält beide gleich. Ein Lauf mit Modell ist nur fällig, wenn sich modell, laufzeit, server oder anfrage ändern, oder vor einer Freigabe.",
   "basis": {
    "rolle": "Vergleichsbasis, keine Freigabe",
-   "commit": "d55895beece087695f1a8b8d955756255a6cdb4d",
-   "produktstand": "07877cfb8b63f129706a17272f1c677e3f1a8a7b",
+   "commit": "af0e7c80a4bc74d320813252583f55afc4860c73",
+   "produktstand": "08a17333965fe30a0c619768a87f23cffd5262b8",
    "modell": {
     "pack": "qwen3.5-9b",
     "profil": "alltag",
@@ -202,7 +202,8 @@
     "research/results/belege-60-2026-12-24.json",
     "research/results/bueroalltag-60-2026-12-24.json",
     "research/results/zeitabschnitte-2026-12-25.json",
-    "research/results/pruefstand-qwen3.5-9b-2026-12-25.json"
+    "research/results/pruefstand-qwen3.5-9b-2026-12-25.json",
+    "research/results/pruefstand-qwen3.5-9b-2026-12-25b.json"
    ]
   },
   "herausforderer": [
@@ -247,7 +248,8 @@
      }
     },
     "lizenz_beleg": "Metadatum und Verweis der Modellkarte auf Googles Lizenzseite (Apache-2.0-Text); keine LICENSE-Datei in der Ablage. Eigentümer 25.12.2026: reicht zum Messen; vor einer Auslieferung rechtlich bestätigen.",
-    "massstab_vorab": "Festgelegt vor dem ersten Lauf. Vergleichsgröße ist Qwen3.5-9B aus demselben Durchgang auf derselben Hülle, beide Antworten je Aufgabe verdeckt und zufällig vertauscht gelesen. Weiter verfolgt wird Gemma nur, wenn alle fünf gelten: (1) still falsch höchstens zwei Drittel von Qwen; (2) richtig und korrekt abgelehnt zusammen mindestens fünf Aufgaben mehr; (3) nicht mehr schwere Fehler; (4) Median der Sekunden je Aufgabe höchstens 1,25-mal Qwen, für Fundstellen und Schreiben je für sich; (5) Spitzen-Arbeitsspeicher von Modellserver und Dienst zusammen höchstens 12 GB."
+    "massstab_vorab": "Festgelegt vor dem ersten Lauf. Vergleichsgröße ist Qwen3.5-9B aus demselben Durchgang auf derselben Hülle, beide Antworten je Aufgabe verdeckt und zufällig vertauscht gelesen. Weiter verfolgt wird Gemma nur, wenn alle fünf gelten: (1) still falsch höchstens zwei Drittel von Qwen; (2) richtig und korrekt abgelehnt zusammen mindestens fünf Aufgaben mehr; (3) nicht mehr schwere Fehler; (4) Median der Sekunden je Aufgabe höchstens 1,25-mal Qwen, für Fundstellen und Schreiben je für sich; (5) Spitzen-Arbeitsspeicher von Modellserver und Dienst zusammen höchstens 12 GB.",
+    "ergebnis": "25.12.2026, Lauf 51785509781: Qualität deutlich besser (39 gegen 30 von 47), Tempo und Spitzenspeicher verfehlt; nach Maßstab nicht weiter verfolgt, Entscheidung über Konfigurationsversuche beim Eigentümer (research/results/pruefstand-gemma-4-12b-qat-2026-12-25.json)"
    }
   ]
  }

@@ -169,7 +169,7 @@ def test_die_eingecheckte_aufnahme_gibt_bei_unveraendertem_produkt_jeden_text_wi
 
 
 def test_das_replay_findet_eine_aenderung_an_der_huelle_ohne_modell(tmp_path, monkeypatch):
-    monkeypatch.setattr(P.D.Dienst, "_mit_rechtsquellen", staticmethod(lambda ans, *a: ans.text))
+    monkeypatch.setattr(P.D.fundstelle, "anfuegen", lambda antwort, frage, texte: antwort)
     aus = _gegen_die_aufnahme(tmp_path, "t37-2", "r03-1")
     assert aus["t37-2"] == (False, 0) and aus["r03-1"][1] == 0
 

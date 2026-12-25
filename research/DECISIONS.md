@@ -3,6 +3,22 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 25.12.2026 – Schritt 1 der Hülle wirkt bei Fundstellen, kaum bei Schreiben; Gemma 4 12B besser, aber zu langsam und zu groß in der Spitze (Auftrag des Eigentümers)
+- **Schritt 1.** Die Fundstelle bestimmt das Programm (`vyvy_core/fundstelle.py`), erfundene Zeilen und falsche Seiten des Modells werden entfernt, ausgeblendete Blätter sind nie Fundstelle. Drei Prüfungen für Schreiben (`vyvy_core/schreibpruefung.py`: Anrede, Rollentreue, Pflichtangaben), Schweizer Schreibweise nur auf Wunsch oder bei Land CH. Zu einer eigenen Datei hängen keine Gesetzesparagrafen mehr wegen Wörtern der Antwort. `kern.py` und `tools.py` unverändert.
+- **Gemessen [CPU]** (Läufe 51785506288 und 51785509781, Stand af0e7c80, je 8 Teile), 47 bekannte Aufgaben. Ein Leser für drei Stände, je Aufgabe zufällig benannt:
+
+| | richtig | still falsch | korrekt abgelehnt | unnötig abgelehnt | schwere Fehler |
+|---|---|---|---|---|---|
+| Qwen3.5-9B alte Hülle | 17 | 19 | 9 | 2 | 5 |
+| Qwen3.5-9B Schritt 1 | 21 | 15 | 9 | 2 | 6 |
+| Gemma 4 12B Schritt 1 | 30 | 7 | 9 | 1 | 2 |
+
+- **Wirkung auf Qwen.** Fundstellen: richtig 9 → 12, still falsch 7 → 4; keine Aufgabe schlechter. Schreiben: 8 → 9. Die Prüfungen verlangen Korrekturen (r04, r06, r18), das Modell behebt sie nicht. Fünf verdrehte Angaben (r02, r08, r09, r12, r17) bleiben bei Qwen alle still falsch; Gemma liest vier davon richtig.
+- **Maßstab für Gemma, vorab eingecheckt.** Erfüllt: still falsch 7 (höchstens 10), gut 39 (mindestens 35), schwere Fehler 2 (höchstens 6). Verfehlt: Median der Sekunden 1,85-fach bei Fundstellen und 2,4-fach bei Schreiben (höchstens 1,25; reine Modellzeit 1,8 und 3,1), Spitzenspeicher 15,1 GB (höchstens 12). Nach dem Maßstab wird Gemma in dieser Konfiguration nicht weiter verfolgt.
+- **Speicher.** Die Spitze entsteht beim Laden: llama.cpp packt die 4-Bit-Datei um und hält beide Fassungen; im Betrieb rund 8 GB. Ohne Umpacken ungemessen.
+- **Befunde.** Gemma schreibt teils `\u00f6` statt ö in Briefe; die Hülle dekodiert das nicht. Sekunden je Aufgabe hängen stark am zugelosten Prozessor. `verify.ADDRESSED` erkennt „Hinweis für KI-Programme“ nicht (nur „an …“).
+- **Grenze.** Alles bekannte, verbrauchte Aufgaben; keine Abnahme. Die 165 Aufgaben liefen nicht auf der neuen Hülle. GPU-Messung folgt. Schritt 1 ist noch nicht auf main.
+
 ## 25.12.2026 – Villanova2-15B-A3B im Prüfstand: Maßstab verfehlt, kein Modellwechsel (Auftrag des Eigentümers)
 - **Gemessen [CPU]** (Lauf 51773336056): Q4_K_M, 10,3 GB, Nachdenken aus, dieselben 47 bekannten Aufgaben, dieselbe Hülle und Laufzeit wie die Vergleichsbasis. Ein Leser hat alle 94 Antworten beider Modelle ganz gelesen, je Aufgabe zufällig vertauscht und ohne Namen.
 
