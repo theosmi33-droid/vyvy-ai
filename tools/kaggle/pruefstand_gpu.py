@@ -41,7 +41,7 @@ def zahlen(datei: Path, spitze: int, leer: int) -> dict:
     """Nur Zahlen aus dem Ergebnis eines Laufs: Sekunden je Art, Token je Sekunde, Grafikspeicher."""
     d = json.loads(datei.read_text(encoding="utf-8"))
     t = [a["antwort"].get("timings") or {} for a in d["aufnahmen"]]
-    rate = lambda n, ms, mindestens: round(statistics.median(x[n] / x[ms] * 1000 for x in t if x.get(n, 0) > mindestens and x.get(ms)), 1)  # noqa: E731
+    rate = lambda n, ms, mindestens: round(statistics.median(w), 1) if (w := [x[n] / x[ms] * 1000 for x in t if x.get(n, 0) > mindestens and x.get(ms)]) else None  # noqa: E731
     sekunden = {a: [r["sekunden"] for r in d["aufgaben"] if r["art"] == a] for a in ("fundstelle", "mail")}
     return {"modell": d["lauf"]["modell"], "aufgaben": len(d["aufgaben"]), "median_s": {a: round(statistics.median(v), 1) for a, v in sekunden.items() if v}, "laengste_s": max(r["sekunden"] for r in d["aufgaben"]),
             "schreiben_token_je_s": rate("predicted_n", "predicted_ms", 20), "lesen_token_je_s": rate("prompt_n", "prompt_ms", 200), "grafikspeicher_spitze_mib": spitze, "davon_vorher_belegt_mib": leer}
