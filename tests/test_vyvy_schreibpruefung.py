@@ -70,3 +70,9 @@ def test_eine_rueckfrage_und_eine_rechenfrage_sind_kein_schreiben():
     assert not S.ist_auftrag("bis wann könnten wir da noch gratis absagen")
     assert not S.ist_auftrag("wenn ich noch vor silvester kündige, wann ist dann mein letzter arbeitstag?")
     assert S.ist_auftrag("kündige unseren wartungsvertrag zum nächstmöglichen termin") and S.ist_auftrag("kannst du ihr schreiben dass wir absagen?")
+
+
+def test_stueckpreis_und_steuersatz_muessen_nicht_wiederholt_werden():
+    vorgabe = "drei Tische zu je 100 Euro netto plus 19 Prozent Umsatzsteuer"
+    assert S.fehlende_angaben(vorgabe, "netto 300,00 Euro, zuzüglich 57,00 Euro Umsatzsteuer, brutto 357,00 Euro.") == []
+    assert S.fehlende_angaben("Anfahrt 45 Euro berechnen wir nicht", "Die Anfahrt berechnen wir nicht.") == ["45"]

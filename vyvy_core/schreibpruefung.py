@@ -20,6 +20,8 @@ _OHNE_ANREDE = re.compile(r"(?i)\b(?:notiz|aushang|karte|sms|liste|whatsapp|text
 _ANREDE = re.compile(r"(?i)(?:^|\n|[.:!]\s+)\W{0,3}(?:sehr\s+geehrte\w*|liebe\w*|hallo|hi\b|guten\s+(?:tag|morgen|abend)|servus|grüezi|moin|dear|werte\w*|an\s+das\s+team)")
 _SCHWEIZ = re.compile(r"(?i)\bschweizer\s+(?:schreib|rechtschreib|deutsch|schreibung)\w*|\bschweizerisch\b")
 _VERSCHWIEGEN = re.compile(r"(?i)\b(?:nicht|kein\w*|niemals|auf\s+(?:gar\s+)?keinen\s+fall)\b[^.!?;]{0,30}\b(?:dazu)?(?:schreib|erwähn|nenn|sag|rein)\w*[^!?;]*?(?=(?<=[a-zäöü])\.\s|[!?;]|$)|\b(?:nicht|kein\w*)\b[^.!?;]{0,40}\b(?:erwähnen|reinschreiben|nennen)\b")
+_STUECKPREIS = re.compile(r"(?i)(?:\bzu\s+)?\b(?:je|à)\s+\d+(?:[.,]\d+)*\s*(?:€|euro\b|chf\b|franken\b)?")
+_STEUERSATZ = re.compile(r"(?i)\d+(?:,\d+)?\s*(?:%|prozent)\s*(?:umsatzsteuer|mehrwertsteuer|mwst|ust)\b")
 _STIL = re.compile(r"(?i)\b(?:max\.?|höchstens|mindestens)?\s*\d+(?:\s*(?:-|–|bis)\s*\d+)?\s*(?:sätze?n?|zeilen)\b")
 _MONATE = {"jan": 1, "jän": 1, "feb": 2, "mär": 3, "apr": 4, "mai": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "okt": 10, "nov": 11, "dez": 12}
 _MONAT = re.compile(r"(?i)(?<=\d\.\s)(januar|jänner|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)")
@@ -81,6 +83,9 @@ def _wichtig(t: str) -> set[str]:
 def fehlende_angaben(worte: str, text: str) -> list[str]:
     """Termine und Zahlen der Vorgabe, die im Schreiben nicht vorkommen; eine Zahl in Worten oder eine Dauer als Endzeit zählt."""
     vorgabe = _STIL.sub(" ", _VERSCHWIEGEN.sub(" ", worte))
+    vorgabe = _STUECKPREIS.sub(" ", vorgabe)  # „drei Tische zu je 100 Euro“: Im Schreiben darf die Summe stehen
+    if re.search(r"(?i)steuer|mwst|\bust\b", text):
+        vorgabe = _STEUERSATZ.sub(" ", vorgabe)
     ziffernform = E._in_ziffern(vorgabe, ab=2)
     daten, zahlen = _werte(ziffernform)
     zahlen &= _wichtig(ziffernform)
