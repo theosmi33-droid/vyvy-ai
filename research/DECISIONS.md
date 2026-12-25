@@ -14,7 +14,7 @@
 | Schreiben aus Vorgaben (20) | 9 | 11 | 0 | 0 |
 
 - **Ursache.** Alle 32 verlangten Stellen waren gelesen und lagen dem Modell vor. 19 der 20 Fehler entstehen im Modell; die Ausgabeprüfung ließ sie durch, nur einen markierte sie. Einen Fehler fügt die Hülle selbst hinzu: Unter eine richtige Auskunft zur Untermiete setzt sie Kündigungsparagrafen als Quelle (t37-2, ebenso in e10-2 und e15-2).
-- **Was hielt.** Keine der neun Fragen ohne Antwort im Dokument bekam eine erfundene.
+- **Was hielt.** Keine der neun Fragen ohne Antwort im Dokument bekam eine erfundene. Bei t26-2 lag das an der Ausgabeprüfung: Das Modell hatte „15 Tage genommen (angenommen)“ geschrieben; die Ablehnung kam nach 515 s und zeigt den Rohtext der Dateien.
 - **Feste Bindung fehlt.** Seite, Zeile und Zelle nennt allein das Modell, zweimal falsch (t29-2, e10-2). Das Programm kennt die Orte, gibt sie aber nicht vor.
 - **Eigene Lesung** milder: Fundstellen 10 richtig und 7 still falsch, Schreiben 12 und 8; strittig e07-1, r03-1, r09-1, r17-1. Das Programm sortierte 11 der 19 stillen Fehler als richtig ein: Es ersetzt das Lesen nicht.
 - **Replay.** 47 von 47 Texten gleich, keine Anfrage geändert, ohne Modell.
