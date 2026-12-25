@@ -256,12 +256,13 @@
  },
  "betriebsarten": {
   "stand": "25.12.2026",
-  "status": "Vorschlag (Eigentümer 25.12.2026), nichts davon ist aktiv oder freigegeben. Der Start des Produkts bleibt core/live_start.json (Qwen3.5-9B). Gemma 4 12B ist Referenz-Kandidat für den Blindtest des Auditors.",
+  "status": "Vorschlag (Eigentümer 25.12.2026), nichts davon ist aktiv oder freigegeben. Vyvy läuft zu 100 % lokal, ohne Online-Dienste; die Regel vom 17.12.2026 (vyvy_core/llm.py, nur_lokal) gilt unverändert. Der Start des Produkts bleibt core/live_start.json (Qwen3.5-9B). Gemma 4 12B ist Referenz-Kandidat für den Blindtest des Auditors.",
   "lokal": [
    {
     "klasse": "8 GB ohne Grafikkarte",
     "kandidat": null,
-    "betrieb": "nur die Hülle, kein Sprachmodell"
+    "betrieb": "bis zur Qualifizierung nur die Hülle, kein Sprachmodell",
+    "spaeter": "ein kleineres lokales Modell ist erlaubt (Eigentümer 25.12.2026); naheliegend aus dem Bestand: Qwen3.5-4B, im Produkt bereits das Referenzmodell (Datei 2,7 GB), auf dem Prüfstand nicht gemessen"
    },
    {
     "klasse": "16 GB ohne Grafikkarte",
@@ -311,20 +312,6 @@
     "offen": "Karte mit 12 GB (RTX 3060, RTX 5060) und Mac ungemessen"
    }
   ],
-  "extern": {
-   "art": "OpenAI-kompatibler Endpunkt in der EU oder der Schweiz ohne Speicherung; dieselbe lokale Hülle",
-   "kandidaten": [
-    "Gemma 4 12B",
-    "Gemma 4 26B (nicht gemessen)"
-   ],
-   "stand": "nicht gebaut",
-   "sperre": "vyvy_core/llm.py (nur_lokal) lässt nur diesen Rechner zu: DS-02, Eigentümerauftrag 17.12.2026. Ein externer Endpunkt braucht eine ausdrückliche Änderung dieser Regel.",
-   "vor_echten_daten": [
-    "Auftragsverarbeitungsvertrag, Datenstandort, DACH-Rechtsprüfung",
-    "vertraglich zugesicherte Speicherung von nichts",
-    "Qualität und Tempo am gewählten Endpunkt gemessen (die 50 Token/s sind ein Ziel, kein Messwert)",
-    "laufende Kosten je Nutzung beziffert"
-   ]
-  }
+  "nach_dem_blindtest": "Nur wenn Gemma 4 12B den 100er-Blindtest besteht: je Klasse das nächstbeste lokale Modell, Anpassung von Kern und Hülle (ein Durchlauf statt Korrekturschleifen, harter Kontext-Deckel, Aufgaben erst nach bestandener Prüfstand-Qualifizierung). Ziel: so nah wie möglich an 30 Token/s, ohne stille Fehler. Jetzt nicht gebaut."
  }
 }
