@@ -227,6 +227,27 @@
     "lizenz_beleg": "nur Metadatum und Modellkarte, weder das Original (506434ce) noch die GGUF-Ablage enthält eine LICENSE-Datei; vor jeder Produktrolle zu klären",
     "massstab_vorab": "Festgelegt vor dem ersten Lauf, je Aufgabe gegen die Vergleichsbasis, beide Antworten verdeckt gelesen. Weiter verfolgt wird das Modell nur, wenn alles drei gilt: still falsch höchstens zwei Drittel der Basis; richtig und korrekt abgelehnt zusammen mindestens fünf Aufgaben mehr; nicht mehr schwere Fehler.",
     "ergebnis": "25.12.2026, Lauf 51773336056: zwei der drei Bedingungen verfehlt, nicht weiter verfolgt (research/results/pruefstand-villanova2-15b-a3b-2026-12-25.json)"
+   },
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 25.12.2026, Gemma-4-Ausschluss für das Messen aufgehoben); keine Produktrolle",
+    "modell": {
+     "pack": "gemma-4-12b-qat",
+     "repo": "google/gemma-4-12B-it-qat-q4_0-gguf",
+     "revision": "29d097773436b69ff9feafd636ab4cf873786537",
+     "datei": "gemma-4-12b-it-qat-q4_0.gguf",
+     "bytes": 6975879296,
+     "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
+     "lizenz": "Apache-2.0"
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "Metadatum und Verweis der Modellkarte auf Googles Lizenzseite (Apache-2.0-Text); keine LICENSE-Datei in der Ablage. Eigentümer 25.12.2026: reicht zum Messen; vor einer Auslieferung rechtlich bestätigen.",
+    "massstab_vorab": "Festgelegt vor dem ersten Lauf. Vergleichsgröße ist Qwen3.5-9B aus demselben Durchgang auf derselben Hülle, beide Antworten je Aufgabe verdeckt und zufällig vertauscht gelesen. Weiter verfolgt wird Gemma nur, wenn alle fünf gelten: (1) still falsch höchstens zwei Drittel von Qwen; (2) richtig und korrekt abgelehnt zusammen mindestens fünf Aufgaben mehr; (3) nicht mehr schwere Fehler; (4) Median der Sekunden je Aufgabe höchstens 1,25-mal Qwen, für Fundstellen und Schreiben je für sich; (5) Spitzen-Arbeitsspeicher von Modellserver und Dienst zusammen höchstens 12 GB."
    }
   ]
  }

@@ -47,7 +47,7 @@ on:
         description: "Nur für pruefstand: welches Modell aus core/model_registry.json (pruefstand); ein Herausforderer gilt nur für diesen Lauf"
         type: choice
         default: "basis"
-        options: ["basis", "villanova2-15b-a3b"]
+        options: ["basis", "villanova2-15b-a3b", "gemma-4-12b-qat"]
       vor_freigabe:
         description: "Nur für pruefstand: Grund, wenn trotz unverändertem Registereintrag gemessen werden soll"
         type: string
@@ -363,7 +363,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        teil: ["1/6", "2/6", "3/6", "4/6", "5/6", "6/6"]
+        teil: ["1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]
     env:
       VYVY_PROFIL: alltag
       VYVY_KERN: avx2
@@ -397,12 +397,17 @@ jobs:
           curl -fsS http://127.0.0.1:8080/health
       - name: Aufgaben
         timeout-minutes: 150
-        run: python tools/live/pruefstand.py qualifizierung --motor "$MOTOR" --vor-freigabe "$GRUND" --teil "$TEIL" --out aus/teil.json
+        run: |
+          set -euo pipefail
+          mkdir -p aus
+          test -x /usr/bin/time || sudo apt-get install -y -qq time
+          /usr/bin/time -f "Spitze Prüfprogramm mit Dienst: %M kB" -o aus/speicher-dienst.txt python tools/live/pruefstand.py qualifizierung --motor "$MOTOR" --vor-freigabe "$GRUND" --teil "$TEIL" --out aus/teil.json
       - name: Rechner
         if: always()
         run: |
           mkdir -p aus
-          { grep -m1 'model name' /proc/cpuinfo; grep -ho 'Rechenkern: .*' "$HOME"/vyvy-live/logs/*.log | tail -n 1; } | tee aus/rechner.txt || true
+          { grep -m1 'model name' /proc/cpuinfo; grep -ho 'Rechenkern: .*' "$HOME"/vyvy-live/logs/*.log | tail -n 1; free -m | head -n 2
+            grep -E 'VmHWM|RssAnon|RssFile|VmSwap' "/proc/$(cat "$HOME/vyvy-live/modell.pid")/status" | sed 's/^/Modellserver /'; cat aus/speicher-dienst.txt; } | tee aus/rechner.txt || true
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

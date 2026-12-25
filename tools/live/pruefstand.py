@@ -52,6 +52,7 @@ from vyvy_core import bueroweg as BW  # noqa: E402
 from vyvy_core import dienst as D  # noqa: E402
 from vyvy_core import faktenkarte, model_registry  # noqa: E402
 from vyvy_core import gespraechsdateien as GD  # noqa: E402
+from vyvy_core.fundstelle import zeilen_mit_ort  # noqa: E402
 from vyvy_core import verify as V  # noqa: E402
 from vyvy_core.llm import LlamaServer, _Mitleser  # noqa: E402
 
@@ -249,31 +250,6 @@ class Mitschreiber:
 # ---------------------------------------------------------------- Stufe 1 und 2: was gelesen wurde und wo es steht
 def _norm(t) -> str:
     return re.sub(r"[\s|]+", "", str(t).replace("’", "'").replace("‑", "-").replace("*", "")).casefold()
-
-
-def zeilen_mit_ort(name: str, text: str) -> list[dict]:
-    """Der gelesene Text mit seinem Ort: Seite und Zeile (PDF), Blatt und Zelle (Excel), Absatz oder Tabellenzeile (Word), Zeile (E-Rechnung)."""
-    aus, seite, blatt, tabelle, n, spalten = [], 0, "", False, 0, []
-    for z in text.split("\n"):
-        if m := re.match(r"\[Seite (\d+)\] ?", z):
-            seite, n, z = int(m[1]), 0, z[m.end():]
-        if not z.strip():
-            continue
-        if name.lower().endswith(".xlsx"):
-            if m := re.fullmatch(r"\[(.+)\]", z.strip()):
-                blatt = m[1]
-            elif z.startswith("| Zeile |"):
-                spalten = [c.strip() for c in z.strip().strip("|").split("|")][1:]
-            elif m := re.match(r"\| (\d+) \|(.*)\|\s*$", z):
-                aus += [{"ort": {"blatt": blatt, "zelle": f"{s}{m[1]}"}, "text": c.strip()} for s, c in zip(spalten, m[2].split("|")) if c.strip()]
-            continue
-        if name.lower().endswith(".docx") and z.strip() == "Tabellen:":
-            tabelle, n = True, 0
-            continue
-        n += 1
-        ort = {"seite": seite, "zeile": n} if seite else {"tabellenzeile" if tabelle else "absatz" if name.lower().endswith(".docx") else "zeile": n}
-        aus.append({"ort": ort, "text": z.strip()})
-    return aus
 
 
 def lies(dateien: list[dict]) -> list[dict]:

@@ -364,9 +364,9 @@ def abzug_und_rest(text: str, lauf) -> list[str]:
 
 
 def beanstande(text: str, werte: dict, lauf) -> list[str]:
-    from . import bedeutung, befundabgleich, entwurf
+    from . import bedeutung, befundabgleich, entwurf, schreibpruefung
 
-    return befundabgleich.beanstande(text, lauf) + bedeutung.beanstande(text, lauf) + bedeutung.zeugnis_verkehrt(text, lauf) + nur_angekuendigt(text, lauf) + abzug_und_rest(text, lauf) + ende_uebergangen(text, lauf) + ungeprueft_uebernommen(text, lauf) + entwurf.ungepruefter_betrag(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + rollen_vertauscht(text, lauf) + formeln(text)
+    return befundabgleich.beanstande(text, lauf) + bedeutung.beanstande(text, lauf) + bedeutung.zeugnis_verkehrt(text, lauf) + nur_angekuendigt(text, lauf) + abzug_und_rest(text, lauf) + ende_uebergangen(text, lauf) + ungeprueft_uebernommen(text, lauf) + entwurf.ungepruefter_betrag(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + rollen_vertauscht(text, lauf) + formeln(text) + schreibpruefung.beanstande(text, lauf)
 
 
 # ---------------------------------------------------------------- wer an wen schreibt
@@ -391,6 +391,10 @@ def rollenzeile(frage: str, nachricht: str) -> str:
     """Wer der mitgeschickten Nachricht schrieb und an wen: Das Modell redete sonst die Person selbst an und unterschrieb mit dem Namen des Empfängers (23.12.2026). Nur wenn die Person eine Antwort will und die Nachricht
     genau eine Anrede und eine Unterschrift hat. Eine weitergeleitete oder eigene Nachricht, ein anderer Mensch in der Frage, der Name des Angeredeten in der Frage (außer „ich bin …“): keine Zeile."""
     unten, oben = list(_GEZEICHNET.finditer(nachricht)), list(_ANGEREDET.finditer(nachricht))
+    if len(unten) == 1 and not oben and re.search(r"(?i)sehr\s+geehrte\s+damen\s+und\s+herren", nachricht) and (_ANTWORT_VERLANGT.search(frage) or re.search(r"(?i)\bantwort\w*", frage)) and not (_EIGENE_NACHRICHT.search(frage) or _WEITERGELEITET.search(nachricht)):
+        wer = " ".join(unten[0][1].split())  # eine Bewerbung, eine Ratenbitte: an „Damen und Herren“, unterschrieben von einer Person, das ist der Empfänger der Antwort (25.12.2026, r04, r18)
+        if not _KEINE_PERSON.search(wer) and not re.search(rf"(?i)\b{re.escape(_nachname(wer))}\b", frage):
+            return f"(Die mitgeschickte Nachricht hat {wer} geschickt. Du schreibst die Antwort an {wer}, für die Person, die fragt.)"
     if len(unten) != 1 or len(oben) != 1 or not _ANTWORT_VERLANGT.search(frage) or _EIGENE_NACHRICHT.search(frage) or _WEITERGELEITET.search(nachricht) or nachricht[unten[0].end():].count("\n") > 6:
         return ""
     absender, angeredet, nur_fest = " ".join(unten[0][1].split()), " ".join(oben[0][1].split()), False

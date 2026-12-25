@@ -59,6 +59,7 @@ from . import kern as K
 from . import schnellweg as SW
 from . import antwortpruefung, bedeutung, belegabgleich, beleghinweis, buerodatei, dateien, dialog, faktenkarte, model_pack, vorschau, vorspann
 from . import entwurf
+from . import fundstelle, schreibpruefung
 from . import startkontext
 from . import verify
 from . import gespraechsdateien as GD
@@ -631,6 +632,13 @@ class Dienst:
             return fehler
         rq, abgeschnitten = ans.trace.get("rechtsquellen") or [], bool(ans.trace.get("abgeschnitten"))
         text = self._mit_rechtsquellen(ans, rq, frage, auswahl, abgeschnitten, bool(vorhanden), land)
+        if vorhanden and texte and ans.status == "answered" and not abgeschnitten and not schreibpruefung.ist_auftrag(frage) and not auswahl.strip():  # die Stelle bestimmt das Programm, nicht das Modell
+            echt = {v: k for k, v in GD.anzeigenamen(vorhanden).items()}
+            text = fundstelle.anfuegen(text, frage, {echt.get(n, n): t for n, t in texte.items()})
+        if ans.status in ("answered", "written", "partial") and schreibpruefung.ist_auftrag(frage):
+            if schreibpruefung.schweizer(frage, land):
+                text = schreibpruefung.ohne_scharfes_s(text, f"{frage} {auswahl} {' '.join(texte.values())}")
+            hinweise = [*hinweise, *schreibpruefung.hinweise(text, frage, auswahl)]
         return 200, {"text": text, "ungeprueft": verify.UNGEPRUEFT.findall(text), **fuer_pruefer, "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
 
@@ -647,7 +655,8 @@ class Dienst:
             return f"{wort}\n\nEine geprüfte Einordnung für Ihren Fall habe ich dazu nicht."
         if not rq or ans.trace.get("tool") == "text_edit" or not (ans.status in ("answered", "written") or abgeschnitten):
             return ans.text
-        ueberfluessig = antwortpruefung.ist_schreiben(ans.text, frage) or (not QP.thema(frage) and not QP.rechtlich(frage) and not re.search(r"§|\bArt\.\s*\d|(?i:gesetz|rechtlich|vorgeschrieben|zulässig|erlaubt)", f"{ans.text} {frage}"))
+        wo = frage if mit_dateien else f"{ans.text} {frage}"  # zur eigenen Datei entscheidet nur die Frage: Ein „erlaubt“ im Antworttext zog Kündigungsparagrafen unter eine Auskunft zur Untermiete (25.12.2026, t37-2, e10-2)
+        ueberfluessig = antwortpruefung.ist_schreiben(ans.text, frage) or (not QP.thema(frage) and not QP.rechtlich(frage) and not re.search(r"§|\bArt\.\s*\d|(?i:gesetz|rechtlich|vorgeschrieben|zulässig|erlaubt)", wo))
         return ans.text if ueberfluessig else f"{ans.text}\n\n{QP.fusszeile(rq)}"
 
     def _warte_auf_karten(self, sitzung: str, abbruch: threading.Event | None, melde, hoechstens: float = 60.0) -> None:
