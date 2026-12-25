@@ -201,7 +201,8 @@
    "messdaten": [
     "research/results/belege-60-2026-12-24.json",
     "research/results/bueroalltag-60-2026-12-24.json",
-    "research/results/zeitabschnitte-2026-12-25.json"
+    "research/results/zeitabschnitte-2026-12-25.json",
+    "research/results/pruefstand-qwen3.5-9b-2026-12-25.json"
    ]
   }
  }

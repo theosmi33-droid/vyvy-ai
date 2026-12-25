@@ -3,6 +3,24 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 25.12.2026 – Prüfstand, Meilenstein 1: Die Dokumente werden gelesen und vorgelegt, gescheitert wird im Modell (Auftrag des Eigentümers)
+- **Entscheidung.** Kein Modellwechsel und kein Produktumbau, bevor ein Prüfstand zeigt, welche Stufe scheitert. Vergleichsbasis ist d55895be mit Qwen3.5-9B; sie steht in `core/model_registry.json` (`pruefstand`), ein Test hält sie mit `core/live_start.json` gleich.
+- **Zwei Wege** (`tools/live/pruefstand.py`). Replay: gegen gespeicherte Rohantworten, ohne Modell, für Änderungen an der Hülle. Qualifizierung: mit dem Modell, nur bei neuem Registereintrag oder vor einer Freigabe. Je Aufgabe liegen Dokumenterkennung, Zuordnung, Rohantwort und Ausgabeprüfung getrennt vor.
+- **Gemessen [CPU]** (Lauf 51758823333, Produkt unverändert, 47 bekannte Aufgaben, alle Antworten ganz gelesen, maßgeblich ist die Zweitlesung):
+
+| | richtig | still falsch | korrekt abgelehnt | unnötig abgelehnt |
+|---|---|---|---|---|
+| Fundstellen (27, davon 9 ohne Antwort im Dokument) | 9 | 8 | 9 | 1 |
+| Schreiben aus Vorgaben (20) | 9 | 11 | 0 | 0 |
+
+- **Ursache.** Alle 32 verlangten Stellen waren gelesen und lagen dem Modell vor. 19 der 20 Fehler entstehen im Modell; die Ausgabeprüfung ließ sie durch, nur einen markierte sie. Einen Fehler fügt die Hülle selbst hinzu: Unter eine richtige Auskunft zur Untermiete setzt sie Kündigungsparagrafen als Quelle (t37-2, ebenso in e10-2 und e15-2).
+- **Was hielt.** Keine der neun Fragen ohne Antwort im Dokument bekam eine erfundene.
+- **Feste Bindung fehlt.** Seite, Zeile und Zelle nennt allein das Modell, zweimal falsch (t29-2, e10-2). Das Programm kennt die Orte, gibt sie aber nicht vor.
+- **Eigene Lesung** milder: Fundstellen 10 richtig und 7 still falsch, Schreiben 12 und 8; strittig e07-1, r03-1, r09-1, r17-1. Das Programm sortierte 11 der 19 stillen Fehler als richtig ein: Es ersetzt das Lesen nicht.
+- **Replay.** 47 von 47 Texten gleich, keine Anfrage geändert, ohne Modell.
+- **Rahmen, jetzt nicht umgebaut.** Zuerst nur Fundstellen zeigen und Mailentwürfe aus klaren Vorgaben; keine freien Belegurteile. Als Beleg zählt später nur die feste Bindung aus Dokument, Seite, Zeile oder Zelle und Feld; „Zahl steht im Text“ genügt nicht. Villanova2-15B-A3B wird erst nach dem Prüfstand als Herausforderer gemessen. 8 GB: Betrieb ohne Sprachmodell. 16 und 24 GB: Freigabe erst nach Messung auf einem echten Büro-PC.
+- **Hygiene.** Verbrauchte Proben sind nur Regressionstests. Den Abnahmesatz hält allein der Auditor außerhalb dieses Repositorys zurück; keine echten Kundendokumente. Bericht: `research/results/pruefstand-qwen3.5-9b-2026-12-25.json`.
+
 ## 25.12.2026 – Wo die Zeit bleibt: Ohne Grafikkarte wird das Zeitziel verfehlt, mit einer Karte der Klasse Tesla T4 erreicht (Auftrag des Eigentümers)
 - **Gemessen** wurde das unveränderte Produkt mit den 60 Fragen des verbrauchten Belegsatzes, nur Zeiten, keine Richtigkeit (`tools/live/zeitabschnitte.py`, Zahlen: `research/results/zeitabschnitte-2026-12-25.json`). Ziel: fertige Antwort im Median nach höchstens 30 s.
 - **[CPU]** (Läufe 51680463447 und 51691515138, GitHub, nur AVX2): Median 97 s, 5 von 60 bis 30 s. Einlesen 54 %, letzte Fassung 21 %, Zwischenschritte und frühere Fassungen 20 %, Rest 5 %.

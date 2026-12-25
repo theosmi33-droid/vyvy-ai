@@ -288,8 +288,9 @@ def gezeigt(stelle: dict, ort: dict | None, antwort: str) -> dict:
     """Wie die Antwort die Stelle nennt. Ein kurzer Wert allein ist noch kein Wortlaut: „Zahl steht im Text“ genügt nicht."""
     a = _norm(antwort)
     namen = [stelle["datei"], Path(stelle["datei"]).stem]
-    worte = [*stelle.get("abschnitt", []), *([f"Seite {ort['seite']}"] if ort and "seite" in ort else []), *([ort["zelle"], f"Zeile {ort['zelle'].lstrip('ABCDEFGHIJKLMNOPQRSTUVWXYZ')}"] if ort and "zelle" in ort else [])]
-    return {"dokument": any(_norm(n) in a for n in namen), "ort": any(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", antwort) for w in worte), "wortlaut": len(_norm(stelle["text"])) >= 15 and "zelle" not in stelle and _norm(stelle["text"]) in a}
+    worte = [*stelle.get("abschnitt", []), *([f"Seite {ort['seite']}"] if ort and "seite" in ort else []), *([ort["zelle"]] if ort and "zelle" in ort else [])]
+    zeile = re.sub(r"\D", "", ort["zelle"]) if ort and "zelle" in ort else ""
+    return {"dokument": any(_norm(n) in a for n in namen), "ort": any(re.search(rf"(?<!\w){re.escape(w)}(?!\w)", antwort) for w in worte) or bool(zeile and re.search(rf"\bZeilen? (?:\d+(?:, | und ))*{zeile}\b", antwort)), "wortlaut": len(_norm(stelle["text"])) >= 15 and "zelle" not in stelle and _norm(stelle["text"]) in a}
 
 
 # ---------------------------------------------------------------- Klasse und Ursache

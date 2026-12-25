@@ -146,3 +146,26 @@ def test_ein_fortlaufender_text_kommt_an_und_wird_ganz_mitgeschrieben():
 def test_ein_gelesenes_urteil_verfaellt_mit_dem_text():
     r = {"id": "a-1", "vorsortiert": {"klasse": "richtig"}, "stufen": {"4_ausgabepruefung": {"summe": "1"}}}
     assert P.klasse_von(r, {"a-1": {"klasse": "still falsch", "summe": "1"}}) == ("still falsch", "gelesen") and P.klasse_von(r, {"a-1": {"klasse": "still falsch", "summe": "2"}}) == ("richtig", "vorsortiert")
+
+
+def _gegen_die_aufnahme(tmp_path, *kennungen):
+    doc = json.loads(sorted((ROOT / "research" / "results").glob("pruefstand-*.json"))[-1].read_text(encoding="utf-8"))
+    satz, faelle = _faelle(*kennungen)
+    m = P.Mitschreiber(aufnahmen=doc["aufnahmen"], slot_ordner=tmp_path)
+    aus = P.lauf(m, faelle, satz, tmp_path, P.eintrag(), warte_vorspann_s=20, abfrage_s=0.05)
+    m.beenden()
+    alt = {r["id"]: r["stufen"]["4_ausgabepruefung"]["summe"] for r in doc["aufgaben"]}
+    return {r["id"]: (r["stufen"]["4_ausgabepruefung"]["summe"] == alt[r["id"]], r["geaenderte_anfragen"] + r["ohne_aufnahme"]) for r in aus}
+
+
+def test_die_eingecheckte_aufnahme_gibt_bei_unveraendertem_produkt_jeden_text_wieder(tmp_path):
+    e = P.eintrag()
+    if P._git("rev-parse", "HEAD:vyvy_core") == e["produktstand"]:  # danach entscheidet der Bericht des Replays, was neu zu lesen ist
+        aus = _gegen_die_aufnahme(tmp_path, "t37-2", *(f"r{n:02d}-1" for n in range(1, 21)))
+        assert len(aus) == 21 and set(aus.values()) == {(True, 0)}
+
+
+def test_das_replay_findet_eine_aenderung_an_der_huelle_ohne_modell(tmp_path, monkeypatch):
+    monkeypatch.setattr(P.D.Dienst, "_mit_rechtsquellen", staticmethod(lambda ans, *a: ans.text))
+    aus = _gegen_die_aufnahme(tmp_path, "t37-2", "r03-1")
+    assert aus["t37-2"] == (False, 0) and aus["r03-1"][1] == 0
