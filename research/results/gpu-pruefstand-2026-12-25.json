@@ -1,0 +1,29 @@
+{
+ "datum": "25.12.2026",
+ "was": "GPU-Gegenmessung: 47 bekannte Aufgaben durch den echten Dienst, nur Tempo und Grafikspeicher",
+ "lauf": "Kaggle, privates Notebook, Version 21",
+ "stand": "7f595281ea0019998d0d0f12cc216552d3a3140b",
+ "nachweisstand": "[GPU] eine Tesla T4 (16 GB), 2 Plätze zu 8192 Token; keine Karte mit 12 GB, kein Mac, kein Büro-PC; Antworten nicht gelesen",
+ "modelle": {
+  "qwen3.5-9b-q6_k": {
+   "median_s": {
+    "fundstelle": 4.5,
+    "mail": 7.2
+   },
+   "laengste_s": 31.1,
+   "schreiben_token_je_s": 21.3,
+   "lesen_token_je_s": 683.7,
+   "grafikspeicher_spitze_mib": 7179
+  },
+  "gemma-4-12b-qat-q4_0": {
+   "median_s": {
+    "fundstelle": 5.5,
+    "mail": 11.3
+   },
+   "laengste_s": 23.6,
+   "schreiben_token_je_s": 21.6,
+   "lesen_token_je_s": 386.5,
+   "grafikspeicher_spitze_mib": 8149
+  }
+ }
+}

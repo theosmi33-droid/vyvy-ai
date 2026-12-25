@@ -160,9 +160,9 @@
  "pruefstand": {
   "note": "Prüfstand (Eigentümer 25.12.2026): Vergleichsbasis für tools/live/pruefstand.py. Kein zweites Profilsystem: Gestartet wird weiter nach core/live_start.json, tests/test_pruefstand.py hält beide gleich. Ein Lauf mit Modell ist nur fällig, wenn sich modell, laufzeit, server oder anfrage ändern, oder vor einer Freigabe.",
   "basis": {
-   "rolle": "Vergleichsbasis, keine Freigabe",
-   "commit": "af0e7c80a4bc74d320813252583f55afc4860c73",
-   "produktstand": "08a17333965fe30a0c619768a87f23cffd5262b8",
+   "rolle": "Vergleichsbasis, keine Freigabe; zugleich der am 25.12.2026 eingefrorene Produktstand",
+   "commit": "3dfe468b6d4d9e3dd9cc4d0c4137d1467def196b",
+   "produktstand": "45f1afb94dfce3c1a10f21b7ad56eede2bfcb6f2",
    "modell": {
     "pack": "qwen3.5-9b",
     "profil": "alltag",
@@ -203,7 +203,8 @@
     "research/results/bueroalltag-60-2026-12-24.json",
     "research/results/zeitabschnitte-2026-12-25.json",
     "research/results/pruefstand-qwen3.5-9b-2026-12-25.json",
-    "research/results/pruefstand-qwen3.5-9b-2026-12-25b.json"
+    "research/results/pruefstand-qwen3.5-9b-2026-12-25b.json",
+    "research/results/gpu-pruefstand-2026-12-25.json"
    ]
   },
   "herausforderer": [
@@ -252,5 +253,78 @@
     "ergebnis": "25.12.2026, Lauf 51785509781: Qualität deutlich besser (39 gegen 30 von 47), Tempo und Spitzenspeicher verfehlt; nach Maßstab nicht weiter verfolgt, Entscheidung über Konfigurationsversuche beim Eigentümer (research/results/pruefstand-gemma-4-12b-qat-2026-12-25.json)"
    }
   ]
+ },
+ "betriebsarten": {
+  "stand": "25.12.2026",
+  "status": "Vorschlag (Eigentümer 25.12.2026), nichts davon ist aktiv oder freigegeben. Der Start des Produkts bleibt core/live_start.json (Qwen3.5-9B). Gemma 4 12B ist Referenz-Kandidat für den Blindtest des Auditors.",
+  "lokal": [
+   {
+    "klasse": "8 GB ohne Grafikkarte",
+    "kandidat": null,
+    "betrieb": "nur die Hülle, kein Sprachmodell"
+   },
+   {
+    "klasse": "16 GB ohne Grafikkarte",
+    "kandidat": "gemma-4-12b-qat",
+    "umpacken": "aus",
+    "betrieb": "nur Vorarbeit im Hintergrund, kein Versprechen zur Antwortzeit",
+    "gemessen_cpu": {
+     "gemma": {
+      "modellserver_spitze_gb": 8.7,
+      "lesen_token_je_s": 5.4,
+      "schreiben_token_je_s": 2.6
+     },
+     "qwen": {
+      "modellserver_spitze_gb": 8.7,
+      "lesen_token_je_s": 14.3,
+      "schreiben_token_je_s": 4.5,
+      "median_s": {
+       "fundstelle": 66.9,
+       "mail": 89.2
+      }
+     }
+    },
+    "offen": "Sekunden je Aufgabe und Qualität ohne Umpacken ungemessen; GitHub-Maschine, kein Büro-PC"
+   },
+   {
+    "klasse": "16 bis 24 GB mit Grafikkarte ab 12 GB oder Mac",
+    "kandidat": "gemma-4-12b-qat",
+    "betrieb": "lokal und direkt",
+    "gemessen_t4": {
+     "gemma": {
+      "grafikspeicher_spitze_gb": 8.5,
+      "median_s": {
+       "fundstelle": 5.5,
+       "mail": 11.3
+      },
+      "laengste_s": 23.6
+     },
+     "qwen": {
+      "grafikspeicher_spitze_gb": 7.5,
+      "median_s": {
+       "fundstelle": 4.5,
+       "mail": 7.2
+      },
+      "laengste_s": 31.1
+     }
+    },
+    "offen": "Karte mit 12 GB (RTX 3060, RTX 5060) und Mac ungemessen"
+   }
+  ],
+  "extern": {
+   "art": "OpenAI-kompatibler Endpunkt in der EU oder der Schweiz ohne Speicherung; dieselbe lokale Hülle",
+   "kandidaten": [
+    "Gemma 4 12B",
+    "Gemma 4 26B (nicht gemessen)"
+   ],
+   "stand": "nicht gebaut",
+   "sperre": "vyvy_core/llm.py (nur_lokal) lässt nur diesen Rechner zu: DS-02, Eigentümerauftrag 17.12.2026. Ein externer Endpunkt braucht eine ausdrückliche Änderung dieser Regel.",
+   "vor_echten_daten": [
+    "Auftragsverarbeitungsvertrag, Datenstandort, DACH-Rechtsprüfung",
+    "vertraglich zugesicherte Speicherung von nichts",
+    "Qualität und Tempo am gewählten Endpunkt gemessen (die 50 Token/s sind ein Ziel, kein Messwert)",
+    "laufende Kosten je Nutzung beziffert"
+   ]
+  }
  }
 }

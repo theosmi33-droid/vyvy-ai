@@ -2,7 +2,7 @@
 schreibt keine Frage und keine Antwort in ein Protokoll.
 
     !git clone -q https://github.com/theosmi33-droid/vyvy-ai /kaggle/working/repo && git -C /kaggle/working/repo checkout -q <COMMIT>
-    !python /kaggle/working/repo/tools/kaggle/blackbox.py start --commit <COMMIT>
+    !python /kaggle/working/repo/tools/kaggle/blackbox.py start --commit <COMMIT> [--motor gemma-4-12b-qat]
     !python /kaggle/working/repo/tools/live/blackbox.py --datei beleg.pdf --frage "Stimmt die Rechnung?" --land AT > antwort.json
     !python /kaggle/working/repo/tools/kaggle/blackbox.py probe        drei erfundene Scans: liest die Texterkennung Nummer und Betrag, kommt ein vollständiges JSON zurück?
     !python /kaggle/working/repo/tools/kaggle/blackbox.py stop
@@ -82,12 +82,22 @@ def start(a) -> int:
     if (BETRIEB / "pids").exists():
         raise SystemExit("Vyvy läuft hier schon: zuerst „stop“.")
     plan, wahl = M.lade_plan(), SimpleNamespace(commit=a.commit, modell="qwen35-9b", arch="", trotzdem=False)
+    if a.motor != "basis":
+        import pruefstand_gpu
+
+        anderes = pruefstand_gpu.modell_des_motors(a.motor)  # vor dem Bau: ein Tippfehler soll nicht erst nach 30 Minuten auffallen
+        plan = {**plan, "slots": 2, "kontext_je_slot": 8192}
     info = M.schritt_umgebung(wahl, a.arbeit)
     py, m = M.python_312(a.arbeit, OCR), M.modell(plan, "qwen35-9b")
     texterkennung(py)  # vor dem Bau, der über eine halbe Stunde dauert
     server = M.schritt_bauen(wahl, a.arbeit, info["arch"])
     modelle = M.waehle_ordner([Path("/tmp/modelle"), a.arbeit / "modelle"], m["bytes"])
-    M.lauf(M.messwerkzeug(py, a.arbeit, modelle, server, "Kaggle", "kontrast", "laden", m["key"]), cwd=ROOT)
+    if a.motor == "basis":
+        M.lauf(M.messwerkzeug(py, a.arbeit, modelle, server, "Kaggle", "kontrast", "laden", m["key"]), cwd=ROOT)
+    else:
+        m = anderes
+        modelle = M.waehle_ordner([Path("/tmp/modelle"), a.arbeit / "modelle"], m["bytes"])
+        subprocess.run([py, str(ROOT / "tools" / "hf_fetch_pinned.py"), "--repo", m["repo"], "--revision", m["revision"], "--pattern", m["datei"], "--out", str(modelle), "--max-bytes", str(m["bytes"] + 1_000_000), "--verify-sha", "--workers", "1"], check=True)
     (BETRIEB / "slots").mkdir(parents=True, exist_ok=True, mode=0o700)
     umgebung = {**os.environ, "CUDA_VISIBLE_DEVICES": "0", "VYVY_STAND": a.commit}
     p = []
@@ -106,7 +116,7 @@ def start(a) -> int:
                 print(f"--- {log}\n" + "\n".join((BETRIEB / log).read_text(encoding="utf-8", errors="replace").splitlines()[-25:]))
         raise
     (BETRIEB / "pids").write_text(" ".join(str(x.pid) for x in reversed(p)))
-    print(f"Vyvy {a.commit[:8]} ist bereit: python tools/live/blackbox.py --datei … --frage … --land DE|AT|CH")
+    print(f"Vyvy {a.commit[:8]} mit {m['datei']} ist bereit: python tools/live/blackbox.py --datei … --frage … --land DE|AT|CH")
     return 0
 
 
@@ -150,6 +160,7 @@ def main(argv: list[str] | None = None) -> int:
     s = sub.add_parser("start")
     s.add_argument("--commit", required=True)
     s.add_argument("--arbeit", type=Path, default=Path("/kaggle/working"))
+    s.add_argument("--motor", default="basis", help="basis (Qwen3.5-9B) oder ein Paket aus core/model_registry.json (pruefstand), z. B. gemma-4-12b-qat")
     sub.add_parser("probe").add_argument("--url", default=f"http://127.0.0.1:{P_DIENST}")
     sub.add_parser("stop")
     a = ap.parse_args(argv)
