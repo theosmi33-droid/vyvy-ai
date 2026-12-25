@@ -25,6 +25,8 @@ NICHT_FREI = {  # Phase 1.1: 80 von 108 frei (Ausgangswert 70), nach Ursache
                          "u15-1"},  # Recht seit 24.12.2026: nur der geprüfte Wortlaut, ohne das ausgerechnete Datum
     "entwicklung": {"e10-1", "e13-2"},
 }
+# Eigentümer 25.12.2026: Über Belege urteilt das Modell nicht. Auf diese Prüffragen antwortet das Programm mit dem, was es selbst gefunden hat (am 25.12.2026 gelesen: in allen fünf steht die Abweichung mit den richtigen Beträgen).
+BELEGURTEIL = {"alltag-ungesehen": {"u02-1", "u06-1"}, "alltag-ungesehen-2": {"v13-1"}, "entwicklung": {"e08-1", "e13-1"}}
 FALSCH_DURCH = {"v15-1", "u10-1", "e19-1"}  # gezählte Zeilen, eine Durchwahl, eine Uhrzeit: Diese Angaben prüft noch nichts
 
 
@@ -34,7 +36,7 @@ FALSCH_DURCH = {"v15-1", "u10-1", "e19-1"}  # gezählte Zeilen, eine Durchwahl, 
 def test_richtige_antworten_bleiben_frei_und_falsche_aufgehalten(satz, teil):
     erg = M.lauf(json.loads((ORDNER / f"{satz}.json").read_text(encoding="utf-8"))["faelle"][teil::3])
     da = {r["id"] for r in erg}
-    nicht_frei, soll = {r["id"] for r in erg if not r["falsch"] and not r["frei"]}, NICHT_FREI[satz] & da
+    nicht_frei, soll = {r["id"] for r in erg if not r["falsch"] and not r["frei"]}, (NICHT_FREI[satz] | BELEGURTEIL[satz]) & da
     durch, bekannt = {r["id"] for r in erg if r["falsch"] and r["gezeigt"]}, FALSCH_DURCH & da
     assert nicht_frei == soll, f"neu blockiert: {sorted(nicht_frei - soll)}; jetzt frei, bitte hier streichen: {sorted(soll - nicht_frei)}"
     assert durch == bekannt, f"neu durchgekommen: {sorted(durch - bekannt)}; jetzt aufgehalten, bitte hier streichen: {sorted(bekannt - durch)}"

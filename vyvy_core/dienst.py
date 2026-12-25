@@ -59,7 +59,7 @@ from . import kern as K
 from . import schnellweg as SW
 from . import antwortpruefung, bedeutung, belegabgleich, beleghinweis, buerodatei, dateien, dialog, faktenkarte, model_pack, vorschau, vorspann
 from . import entwurf
-from . import fundstelle, schreibpruefung
+from . import belegurteil, fundstelle, schreibpruefung
 from . import startkontext
 from . import verify
 from . import gespraechsdateien as GD
@@ -522,7 +522,7 @@ class Dienst:
 
         def zeige_gerechnetes() -> None:
             if melde is not None and (zeilen := list(dict.fromkeys([*gerechnet, *aus_der_frage()]))):
-                melde({"art": "gerechnet", "zeilen": zeilen})
+                melde({"art": "gerechnet", "zeilen": [belegurteil.neutral(z) for z in zeilen]})
 
         def buero(auftrag: str) -> str:
             auftrag = GD.auftrag_mit_dateinamen(auftrag, vorhanden)
@@ -582,8 +582,9 @@ class Dienst:
             a.mit_unterlagen, a.country = bool(vorhanden), land or None
             a.buero_sink = buero if vorhanden else None  # the tool exists only when the person put office files into the conversation
             a.dienst_chat.abbruch = abbruch
-            if melde is not None and not QP.pruefe(frage, "", vorige[0] if vorige else "").quellen:  # zu einer Rechtsfrage gibt es keinen ungeprüften Entwurf
-                a.dienst_chat.mitlesen = lambda text: melde({"art": "entwurf", "text": text})
+            pruefauftrag = belegurteil.urteil_verlangt(frage) and not schreibpruefung.ist_auftrag(frage)
+            if melde is not None and not QP.pruefe(frage, "", vorige[0] if vorige else "").quellen and not (pruefauftrag and (vorhanden or auswahl.strip())):  # zu einer Rechtsfrage gibt es keinen ungeprüften Entwurf, zu einer Prüffrage keinen mit einem Urteil
+                a.dienst_chat.mitlesen = lambda text: melde({"art": "entwurf", "text": belegurteil.ohne_urteil(belegurteil.ohne_etikett(text)) if vorhanden else belegurteil.ohne_etikett(text)})
             a.nativ_verlauf = self.nativ  # im Weg N bekommt das Modell seine früheren Schritte als eigene Funktionsaufrufe zurück (vyvy_core/nativ_verlauf.py)
             try:
                 antwort = dialog.antworte(a, self.who, frage, self.katalog, web=False, verlauf=a.dienst_verlauf, frist=self.frist_s, auswahl=auswahl, nativ=self.nativ, abbruch=abbruch, melde=melde, start=startkontext.Startkontext(rechtsraum=land).als_erinnerung() if land else None)
@@ -605,6 +606,27 @@ class Dienst:
                     antwort.status, fehler = "partial", None
                     if len(a.dienst_verlauf) > bisher and a.dienst_verlauf[-1].get("role") == "assistant":
                         a.dienst_verlauf[-1]["content"] = antwort.text
+            if fehler is None and not schreibpruefung.ist_auftrag(frage):  # über Belege urteilt das Modell nicht (vyvy_core/belegurteil.py)
+                with self._lock_k:
+                    belegkarten = [(n, d["karte"]) for (s, n), d in self._karten.items() if s == sitzung and d["status"] == "fertig" and n in vorhanden]
+                zum_beleg = any(belegurteil.ist_beleg(t) for t in [*texte.values(), auswahl, frage, *(str(k.get("kurztext") or "") for _, k in belegkarten)])
+                if zum_beleg:
+                    neu = antwort.text
+                    if not pruefauftrag:
+                        neu = belegurteil.ohne_urteil(neu)
+                    if pruefauftrag or not neu:
+                        h12 = fuer_pruefer["hinweise_12"]  # was die Schnellspur nach dem Beweisprüfer noch gelten lässt, nicht ihre ersten Befunde
+                        befunde = [{"text": b.text, "urteil": "stimmt" if b.stimmt and not b.auffaellig else "auffaellig"} for b in nachgerechnet]
+                        offen = beleghinweis.OFFEN if h12["geprueft"] and h12["status"] != "SICHER" and not h12["hinweise"] else ""
+                        neu, antwort.status = belegurteil.programmsatz(befunde, belegkarten, h12["hinweise"], offen), "answered"
+                        antwort.trace["belegurteil"] = True
+                    if neu != antwort.text:
+                        antwort.text = neu
+                        if len(a.dienst_verlauf) > bisher and a.dienst_verlauf[-1].get("role") == "assistant":
+                            a.dienst_verlauf[-1]["content"] = neu  # sonst läse das Modell beim Nachfragen sein eigenes Urteil
+            antwort.text = belegurteil.ohne_etikett(antwort.text)
+            if len(a.dienst_verlauf) > bisher and a.dienst_verlauf[-1].get("role") == "assistant":
+                a.dienst_verlauf[-1]["content"] = belegurteil.ohne_etikett(a.dienst_verlauf[-1]["content"])
             if fehler is not None:
                 del a.dienst_verlauf[bisher:]  # sonst läse das Modell beim nächsten Mal eine unbeantwortete Frage, die vielleicht gerade zu lang war
             elif antwort.trace.get("abgeschnitten") or len(a.dienst_verlauf[-1]["content"]) < len(antwort.text):
@@ -631,8 +653,8 @@ class Dienst:
         if fehler is not None:
             return fehler
         rq, abgeschnitten = ans.trace.get("rechtsquellen") or [], bool(ans.trace.get("abgeschnitten"))
-        text = self._mit_rechtsquellen(ans, rq, frage, auswahl, abgeschnitten, bool(vorhanden), land)
-        if vorhanden and texte and ans.status == "answered" and not abgeschnitten and not schreibpruefung.ist_auftrag(frage) and not auswahl.strip():  # die Stelle bestimmt das Programm, nicht das Modell
+        text = ans.text if ans.trace.get("belegurteil") else self._mit_rechtsquellen(ans, rq, frage, auswahl, abgeschnitten, bool(vorhanden), land)
+        if vorhanden and texte and ans.status == "answered" and not ans.trace.get("belegurteil") and not abgeschnitten and not schreibpruefung.ist_auftrag(frage) and not auswahl.strip():  # die Stelle bestimmt das Programm, nicht das Modell
             echt = {v: k for k, v in GD.anzeigenamen(vorhanden).items()}
             text = fundstelle.anfuegen(text, frage, {echt.get(n, n): t for n, t in texte.items()})
         if ans.status in ("answered", "written", "partial") and schreibpruefung.ist_auftrag(frage):
