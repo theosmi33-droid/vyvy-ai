@@ -25,6 +25,14 @@ BETRIEB = Path("/tmp/vyvy-pruefstand-gpu")
 PORT = 8080
 
 
+def modell_des_motors(motor: str) -> dict:
+    """Aus dem Register selbst gelesen: Dieses Programm läuft mit dem Python des Notebooks, dem die Bibliotheken des Prüfstands fehlen (Version 20: „No module named 'pruefstand'“)."""
+    p = json.loads((ROOT / "core" / "model_registry.json").read_text(encoding="utf-8"))["pruefstand"]
+    if motor == "basis":
+        return p["basis"]["modell"]
+    return next(h["modell"] for h in p["herausforderer"] if h["modell"]["pack"] == motor)
+
+
 def vram_mib() -> int:
     return int(subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits", "-i", "0"], capture_output=True, text=True, check=True).stdout.split()[0])
 
@@ -42,9 +50,8 @@ def zahlen(datei: Path, spitze: int, leer: int) -> dict:
 def messe(py: str, motor: str, server: Path, plan: dict, aus: Path) -> dict:
     import denkmodus
     import messung_qualitaet as M
-    import pruefstand
 
-    m = pruefstand.eintrag(motor)["modell"]
+    m = modell_des_motors(motor)
     ordner = M.waehle_ordner([Path("/tmp/modelle"), aus / "modelle"], m["bytes"])
     subprocess.run([py, str(ROOT / "tools" / "hf_fetch_pinned.py"), "--repo", m["repo"], "--revision", m["revision"], "--pattern", m["datei"], "--out", str(ordner), "--max-bytes", str(m["bytes"] + 1_000_000), "--verify-sha", "--workers", "1"], check=True)
     datei = next(ordner.rglob(m["datei"]))

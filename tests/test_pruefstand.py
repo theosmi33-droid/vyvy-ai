@@ -189,3 +189,11 @@ def test_ein_herausforderer_unterscheidet_sich_nur_im_modell_und_kommt_nicht_ins
     assert nachher["profile"]["alltag"]["sha256"] == neu["modell"]["sha256"] and {k: v for k, v in nachher.items() if k != "profile"} == {k: v for k, v in vorher.items() if k != "profile"}
     with pytest.raises(SystemExit):
         P.eintrag("gibt-es-nicht")
+
+
+def test_die_gpu_messung_kennt_jeden_motor_ohne_die_bibliotheken_des_pruefstands():
+    import subprocess
+
+    code = "import sys; sys.path[:0] = ['tools/kaggle']; import pruefstand_gpu as G; print(G.modell_des_motors('basis')['datei'], G.modell_des_motors('gemma-4-12b-qat')['datei']); assert 'pruefstand' not in sys.modules"
+    aus = subprocess.run([sys.executable, "-I", "-c", code], cwd=ROOT, capture_output=True, text=True)
+    assert aus.returncode == 0 and "Qwen3.5-9B" in aus.stdout and "gemma-4-12b" in aus.stdout, aus.stderr
