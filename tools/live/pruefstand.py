@@ -6,6 +6,7 @@
     python tools/live/pruefstand.py zusammen aus/*/teil.json --out <bericht.json>          Teile zu einem Bericht
     python tools/live/pruefstand.py replay --aufnahme <bericht.json> --out aus/replay.json  dieselben Aufgaben gegen die gespeicherten Rohantworten, ohne Modell
     python tools/live/pruefstand.py bericht <bericht.json> [--gelesen urteile.json]
+    python tools/live/pruefstand.py einsetzen --motor <paket>                               nur im Prüflauf auf GitHub: ein Herausforderer aus dem Register statt der Vergleichsbasis
 
 Zwischen Dienst und Modellserver sitzt ein Mitschreiber. Er reicht Anfragen durch und hält die Antworten fest; im Replay antwortet er selbst. Der Dienst dahinter ist in beiden Wegen der echte, unverändert.
 Ändert sich durch neuen Code eine Anfrage, passt die gespeicherte Antwort nicht mehr sicher: Das Replay nimmt dann die nächste derselben Aufgabe und zählt sie unter „geaendert“. Über solche Aufgaben entscheidet erst ein
@@ -28,6 +29,7 @@ import hashlib
 import http.client
 import io
 import json
+import os
 import re
 import select
 import shutil
@@ -48,7 +50,7 @@ import smoke  # noqa: E402
 
 from vyvy_core import bueroweg as BW  # noqa: E402
 from vyvy_core import dienst as D  # noqa: E402
-from vyvy_core import faktenkarte, model_pack, model_registry  # noqa: E402
+from vyvy_core import faktenkarte, model_registry  # noqa: E402
 from vyvy_core import gespraechsdateien as GD  # noqa: E402
 from vyvy_core import verify as V  # noqa: E402
 from vyvy_core.llm import LlamaServer, _Mitleser  # noqa: E402
@@ -62,8 +64,24 @@ _NICHTS_GELIEFERT = re.compile(r"\s*(?:Einen geprüften Text hat die KI dazu nic
 
 
 # ---------------------------------------------------------------- Register
-def eintrag(reg: dict | None = None) -> dict:
-    return (reg or model_registry.load())["pruefstand"]["basis"]
+def eintrag(motor: str = "") -> dict:
+    """Die Vergleichsbasis; mit `motor` ein Herausforderer, der sich nur im Modell unterscheidet: Laufzeit und Server sind die der Basis."""
+    p = model_registry.load()["pruefstand"]
+    if motor in ("", "basis", p["basis"]["modell"]["pack"]):
+        return p["basis"]
+    treffer = [h for h in p.get("herausforderer", []) if h["modell"]["pack"] == motor]
+    if not treffer:
+        raise SystemExit(f"„{motor}“ steht nicht in core/model_registry.json (pruefstand).")
+    return {**{k: p["basis"][k] for k in ("commit", "produktstand", "laufzeit", "server")}, **treffer[0]}
+
+
+def setze_ein(e: dict, start: Path) -> None:
+    """Nur im Wegwerf-Checkout eines Prüflaufs: Der gewöhnliche Start lädt dann das Modell dieses Eintrags."""
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        raise SystemExit("Einsetzen geht nur in einem Prüflauf auf GitHub: core/live_start.json gehört dem Produkt.")
+    d = json.loads(start.read_text(encoding="utf-8"))
+    d["profile"]["alltag"].update({k: e["modell"][k] for k in ("repo", "revision", "datei", "bytes", "sha256", "lizenz")})  # das Paket bleibt: Es nennt dem Dienst nur die Vorlagenwerte, und die sind gleich
+    start.write_text(json.dumps(d, ensure_ascii=False, indent=1), encoding="utf-8")
 
 
 def fingerabdruck(e: dict) -> str:
@@ -339,7 +357,7 @@ def lauf(m: Mitschreiber, faelle: list[tuple[dict, list[dict]]], satz: dict, slo
     heute = dt.date.fromisoformat(satz["heute"])
     vorher, D.heute = D.heute, lambda: heute
     with tempfile.TemporaryDirectory() as t:
-        server = LlamaServer.for_pack(model_pack.load()[e["modell"]["pack"]], m.url, timeout=300)
+        server = LlamaServer(m.url, 300, dict(e["anfrage"]["chat_template_kwargs"]))
         dienst = D.Dienst(server, Path(t) / "daten", frist_s=e["server"]["frist_s"], rate_je_minute=6000, nativ=True, slot_ordner=slot_ordner)
         httpd = D.baue(dienst, "127.0.0.1", 0)
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
@@ -398,7 +416,7 @@ def _fall(url: str, m: Mitschreiber, fall: dict, aufgaben: dict[str, dict], zusa
 
 
 def _kopf(weg: str, e: dict, **k) -> dict:
-    return {"weg": weg, "commit": _git("rev-parse", "HEAD"), "produktstand": _git("rev-parse", "HEAD:vyvy_core"), "produkt_unveraendert": _git("rev-parse", "HEAD:vyvy_core") == e["produktstand"], "fingerabdruck": fingerabdruck(e), "modell": e["modell"]["datei"], **k}
+    return {"weg": weg, "commit": _git("rev-parse", "HEAD"), "produktstand": _git("rev-parse", "HEAD:vyvy_core"), "produkt_unveraendert": _git("rev-parse", "HEAD:vyvy_core") == e["produktstand"], "fingerabdruck": fingerabdruck(e), "motor": e["modell"]["pack"], "modell": e["modell"]["datei"], **k}
 
 
 # ---------------------------------------------------------------- Bericht
@@ -431,7 +449,9 @@ def bericht(doc: dict, urteile: dict | None = None) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="befehl", required=True)
-    f, q, z, r, b = (sub.add_parser(x) for x in ("faellig", "qualifizierung", "zusammen", "replay", "bericht"))
+    f, q, z, r, b, s = (sub.add_parser(x) for x in ("faellig", "qualifizierung", "zusammen", "replay", "bericht", "einsetzen"))
+    for p in (f, q, s):
+        p.add_argument("--motor", default="", help="Paket eines Herausforderers aus core/model_registry.json; ohne Angabe die Vergleichsbasis")
     for p in (f, q):
         p.add_argument("--vor-freigabe", default="", help="Grund; misst auch ohne geänderten Eintrag")
     for p in (q, r):
@@ -447,7 +467,11 @@ def main(argv: list[str] | None = None) -> int:
     b.add_argument("datei", type=Path)
     b.add_argument("--gelesen", type=Path)
     a = ap.parse_args(argv)
-    e = eintrag()
+    e = eintrag(getattr(a, "motor", ""))
+    if a.befehl == "einsetzen":
+        setze_ein(e, ROOT / "core" / "live_start.json")
+        print(f"Für diesen Prüflauf: {e['modell']['datei']}")
+        return 0
 
     def schreibe(doc: dict) -> None:
         a.out.parent.mkdir(parents=True, exist_ok=True)
@@ -471,6 +495,7 @@ def main(argv: list[str] | None = None) -> int:
             m.beenden()
             return 0
         alt = json.loads(a.aufnahme.read_text(encoding="utf-8"))
+        e = eintrag(alt["lauf"].get("motor", ""))
         ordner = Path(tempfile.mkdtemp(prefix="vyvy-pruefstand-"))
         m = Mitschreiber(aufnahmen=alt["aufnahmen"], slot_ordner=ordner)
         with contextlib.redirect_stderr(io.StringIO()):

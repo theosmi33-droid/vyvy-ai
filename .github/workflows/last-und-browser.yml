@@ -43,6 +43,11 @@ on:
         type: choice
         default: '["1/6","2/6","3/6","4/6","5/6","6/6"]'
         options: ['["1/6","2/6","3/6","4/6","5/6","6/6"]', '["3/6","4/6","6/6"]', '["1/6"]']
+      motor:
+        description: "Nur für pruefstand: welches Modell aus core/model_registry.json (pruefstand); ein Herausforderer gilt nur für diesen Lauf"
+        type: choice
+        default: "basis"
+        options: ["basis", "villanova2-15b-a3b"]
       vor_freigabe:
         description: "Nur für pruefstand: Grund, wenn trotz unverändertem Registereintrag gemessen werden soll"
         type: string
@@ -365,16 +370,23 @@ jobs:
       VYVY_VORSPANN_ORDNER: ""
       TEIL: ${{ matrix.teil }}
       GRUND: ${{ inputs.vor_freigabe }}
+      MOTOR: ${{ inputs.motor }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Modell dieses Laufs, nur in diesem Checkout
+        run: |
+          set -euo pipefail
+          grep '==' requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > "$RUNNER_TEMP/pins.txt"
+          pip install --quiet -r "$RUNNER_TEMP/pins.txt"
+          if [ "$MOTOR" != basis ]; then python tools/live/pruefstand.py einsetzen --motor "$MOTOR"; fi
       - name: Einrichten wie im Büro
         timeout-minutes: 20
         run: python tools/live/live.py einrichten
       - name: Ist eine Messung mit dem Modell fällig?
-        run: python tools/live/pruefstand.py faellig --vor-freigabe "$GRUND"
+        run: python tools/live/pruefstand.py faellig --motor "$MOTOR" --vor-freigabe "$GRUND"
       - name: Nur der Modellserver; den Dienst startet der Prüfstand selbst
         run: |
           set -euo pipefail
@@ -385,7 +397,7 @@ jobs:
           curl -fsS http://127.0.0.1:8080/health
       - name: Aufgaben
         timeout-minutes: 150
-        run: python tools/live/pruefstand.py qualifizierung --vor-freigabe "$GRUND" --teil "$TEIL" --out aus/teil.json
+        run: python tools/live/pruefstand.py qualifizierung --motor "$MOTOR" --vor-freigabe "$GRUND" --teil "$TEIL" --out aus/teil.json
       - name: Rechner
         if: always()
         run: |
@@ -429,12 +441,16 @@ jobs:
           set -euo pipefail
           if [ "$UMFANG" = pruefstand ]; then
             python tools/live/pruefstand.py zusammen teile/*/teil.json --out aus/bericht.json | tee -a "$GITHUB_STEP_SUMMARY"
-            aufnahme=aus/bericht.json
+            aufnahmen=(aus/bericht.json)
           else
-            aufnahme="$(ls research/results/pruefstand-*.json | tail -n 1)"
+            mkdir -p aus
+            aufnahmen=(research/results/pruefstand-*.json)
           fi
-          python tools/live/pruefstand.py replay --aufnahme "$aufnahme" --out aus/replay.json > aus/replay.txt
-          sed -n '/^###/,$p' aus/replay.txt | tee -a "$GITHUB_STEP_SUMMARY"
+          for aufnahme in "${aufnahmen[@]}"; do
+            name="replay-$(basename "$aufnahme" .json)"
+            python tools/live/pruefstand.py replay --aufnahme "$aufnahme" --out "aus/$name.json" > "aus/$name.txt"
+            sed -n '/^###/,$p' "aus/$name.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

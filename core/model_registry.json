@@ -204,6 +204,29 @@
     "research/results/zeitabschnitte-2026-12-25.json",
     "research/results/pruefstand-qwen3.5-9b-2026-12-25.json"
    ]
-  }
+  },
+  "herausforderer": [
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 25.12.2026); keine Produktrolle, kein neuer Standard",
+    "modell": {
+     "pack": "villanova2-15b-a3b",
+     "repo": "VillanovaAI/Villanova2-15B-A3B-GGUF",
+     "revision": "4ce1353eac0ebf1600685b197356c7cfd8042a37",
+     "datei": "Villanova2-15B-A3B-Q4_K_M.gguf",
+     "bytes": 10307598784,
+     "sha256": "5132a66c893519d2de57a0fa8804b481c3c48b1b4a1a5336e57ee11d6fc0b28e",
+     "lizenz": "Apache-2.0"
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "nur Metadatum und Modellkarte, weder das Original (506434ce) noch die GGUF-Ablage enthält eine LICENSE-Datei; vor jeder Produktrolle zu klären",
+    "massstab_vorab": "Festgelegt vor dem ersten Lauf, je Aufgabe gegen die Vergleichsbasis, beide Antworten verdeckt gelesen. Weiter verfolgt wird das Modell nur, wenn alles drei gilt: still falsch höchstens zwei Drittel der Basis; richtig und korrekt abgelehnt zusammen mindestens fünf Aufgaben mehr; nicht mehr schwere Fehler."
+   }
+  ]
  }
 }

@@ -5,11 +5,14 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "live"), str(ROOT / "tests" / "fixtures")]
 import pruefstand as P  # noqa: E402
 from slot_server import SlotServer  # noqa: E402
 
+from vyvy_core import model_pack  # noqa: E402
 from vyvy_core.llm import LlamaServer  # noqa: E402
 
 ERINNERUNG = "Sehr geehrte Frau Dussler,\n\nfür die Rechnung 2026-0418 über 386,40 Euro, fällig am 10.12.2026, haben wir noch keine Zahlung erhalten. Bitte überweisen Sie den Betrag bis zum 08.01.2027.\n\nMit freundlichen Grüßen"
@@ -41,7 +44,7 @@ def test_der_eintrag_im_register_ist_genau_das_was_gestartet_wird():
 
 def test_die_anfrage_an_das_modell_traegt_die_eingetragenen_werte(tmp_path):
     m = Modell(slot_ordner=tmp_path)
-    LlamaServer.for_pack(P.model_pack.load()[P.eintrag()["modell"]["pack"]], m.url).complete([{"role": "user", "content": "Hallo"}])
+    LlamaServer.for_pack(model_pack.load()[P.eintrag()["modell"]["pack"]], m.url).complete([{"role": "user", "content": "Hallo"}])
     m.beenden()
     assert {k: m.anfragen[""][0][k] for k in ("temperature", "seed", "chat_template_kwargs")} == P.eintrag()["anfrage"]
 
@@ -149,7 +152,7 @@ def test_ein_gelesenes_urteil_verfaellt_mit_dem_text():
 
 
 def _gegen_die_aufnahme(tmp_path, *kennungen):
-    doc = json.loads(sorted((ROOT / "research" / "results").glob("pruefstand-*.json"))[-1].read_text(encoding="utf-8"))
+    doc = json.loads(sorted((ROOT / "research" / "results").glob("pruefstand-qwen3.5-9b-*.json"))[-1].read_text(encoding="utf-8"))
     satz, faelle = _faelle(*kennungen)
     m = P.Mitschreiber(aufnahmen=doc["aufnahmen"], slot_ordner=tmp_path)
     aus = P.lauf(m, faelle, satz, tmp_path, P.eintrag(), warte_vorspann_s=20, abfrage_s=0.05)
@@ -169,3 +172,20 @@ def test_das_replay_findet_eine_aenderung_an_der_huelle_ohne_modell(tmp_path, mo
     monkeypatch.setattr(P.D.Dienst, "_mit_rechtsquellen", staticmethod(lambda ans, *a: ans.text))
     aus = _gegen_die_aufnahme(tmp_path, "t37-2", "r03-1")
     assert aus["t37-2"] == (False, 0) and aus["r03-1"][1] == 0
+
+
+def test_ein_herausforderer_unterscheidet_sich_nur_im_modell_und_kommt_nicht_ins_produkt(tmp_path, monkeypatch):
+    basis, neu, start = P.eintrag(), P.eintrag("villanova2-15b-a3b"), ROOT / "core" / "live_start.json"
+    assert neu["laufzeit"] == basis["laufzeit"] and neu["server"] == basis["server"] and neu["anfrage"] == basis["anfrage"] and P.fingerabdruck(neu) != P.fingerabdruck(basis)
+    assert neu["massstab_vorab"] and "villanova" not in start.read_text(encoding="utf-8").casefold()
+    kopie = tmp_path / "live_start.json"
+    kopie.write_bytes(start.read_bytes())
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    with pytest.raises(SystemExit):
+        P.setze_ein(neu, kopie)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    P.setze_ein(neu, kopie)
+    vorher, nachher = json.loads(start.read_text(encoding="utf-8")), json.loads(kopie.read_text(encoding="utf-8"))
+    assert nachher["profile"]["alltag"]["sha256"] == neu["modell"]["sha256"] and {k: v for k, v in nachher.items() if k != "profile"} == {k: v for k, v in vorher.items() if k != "profile"}
+    with pytest.raises(SystemExit):
+        P.eintrag("gibt-es-nicht")
