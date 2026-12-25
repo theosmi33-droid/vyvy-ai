@@ -23,8 +23,6 @@ ZEILEN = """10.43.216.485 I slot launch_slot_: id  0 | task 175 | processing tas
 """
 
 
-
-
 def test_aufrufe_nennen_lesen_und_schreiben_getrennt():
     a = Z.aufrufe(ZEILEN)
     assert [(x["gelesen"], x["geschrieben"]) for x in a] == [(35, 47), (282, 28)]
@@ -42,15 +40,14 @@ def test_die_letzte_fassung_steht_getrennt_von_den_frueheren():
     assert Z.zerlege(0.5, []) == {"lesen_s": 0, "schreiben_letzte_s": 0.0, "schreiben_davor_s": 0, "rest_s": 0.5, "aufrufe": 0, "gelesen": 0, "geschrieben": 0}
 
 
-def test_die_drosselung_naehert_sich_dem_ziel_und_gibt_nie_mehr_als_die_ganze_maschine(monkeypatch):
-    stand = {"quote": 400.0}
-    monkeypatch.setattr(Z, "tempo", lambda: {"lesen_tok_s": 14.0, "schreiben_tok_s": min(5.4, stand["quote"] / 70)})
-    monkeypatch.setattr(Z.subprocess, "run", lambda argv, check: stand.update(quote=float(argv[6].split("=")[1].rstrip("%"))))
-    e = Z.drosseln("mini-n150", "x.scope", 400.0)
-    assert e["passt"] and abs(e["erreicht"]["schreiben_tok_s"] - 2.7) < 0.15 and e["verlauf"][0]["quote"] is None
-    monkeypatch.setattr(Z, "tempo", lambda: {"lesen_tok_s": 14.0, "schreiben_tok_s": 2.0})
-    zu_langsam = Z.drosseln("buero-gebraucht", "x.scope", 400.0)
-    assert not zu_langsam["passt"] and len(zu_langsam["verlauf"]) == 1
+def test_die_umrechnung_aendert_nur_lesen_und_schreiben():
+    r = {"id": "a-1", "sekunden": 50.0, "erstes_s": 25.0, **Z.zerlege(50.0, Z.aufrufe(ZEILEN))}
+    halb = Z.umgerechnet(r, 2 * 317 / 27.1, 2 * 75 / 17.8)
+    assert halb["sekunden"] == pytest.approx(5.0 + 45.0 / 2, abs=0.1) and halb["rest_s"] == 5.0 and halb["erstes_s"] == pytest.approx(13.75, abs=0.1)
+    assert halb["schreiben_davor_s"] / halb["schreiben_letzte_s"] == pytest.approx(11.2 / 6.6)
+    assert Z.umgerechnet({**r, "erstes_s": 0.5}, 1.0, 1.0)["erstes_s"] == 0.5
+    ohne = {"sekunden": 0.5, "erstes_s": None, **Z.zerlege(0.5, [])}
+    assert Z.umgerechnet(ohne, 1.0, 1.0) == ohne
 
 
 def test_der_bericht_nennt_anteile_und_antworten_ohne_modell():

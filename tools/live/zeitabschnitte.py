@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Wo bleibt die Zeit einer Antwort, und wie lange dauert sie auf kleiner Hardware? Misst den unveränderten Dienst von außen; die Zeiten je Modellaufruf stehen im Protokoll des Modellservers.
 
-    python tools/live/zeitabschnitte.py drosseln --geraet mini-n150 --einheit vyvy-geraet.scope --out aus/geraet.json    Rechenzeit der laufenden Gruppe senken, bis das Schreibtempo zur Geräteklasse passt
     python tools/live/zeitabschnitte.py lauf --satz research/acceptance/dateifragen/belege-60.json --teil 1/6 --out aus/zeiten.json
-    python tools/live/zeitabschnitte.py bericht aus/*/zeiten.json
+    python tools/live/zeitabschnitte.py bericht aus/*/zeiten.json                              wie gemessen
+    python tools/live/zeitabschnitte.py bericht --lesen 17 --schreiben 4.3 aus/*/zeiten.json   umgerechnet auf das Tempo eines anderen Geräts (Token je Sekunde)
 
-Nachgestellt ist nur das Schreibtempo: Es hängt an der Speicherbandbreite, die sich auf einer fremden Maschine nicht einstellen lässt, wohl aber die Rechenzeit. Das Lesetempo sinkt dabei im selben Verhältnis mit;
-beim echten Gerät kann es anders liegen. Nachweisstand: virtuelle Maschine, auf eine Geräteklasse gedrosselt, kein Messwert dieses Geräts."""
+Die Umrechnung gilt, weil dieselbe Frage auf jeder Maschine dieselben Token liest und schreibt (Lauf 51680463447: 32 von 33 Fragen); gegen die echte Messung auf der anderen Maschine wich sie im Median um 1 bis 2 % ab,
+höchstens um 7 %. Sie ist so gut wie die beiden Tempi, die man ihr gibt. Nicht enthalten: Abbrüche nach Zeit, die ein langsameres Gerät zusätzlich hätte, und das Drosseln bei Wärme."""
 
 from __future__ import annotations
 
@@ -14,10 +14,8 @@ import argparse
 import json
 import re
 import statistics
-import subprocess
 import sys
 import time
-import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
@@ -26,11 +24,6 @@ import dateifragen as DF  # noqa: E402
 import live  # noqa: E402
 import smoke  # noqa: E402
 
-#: Schreibtempo des 9B Q6_K (7,46 GB je Token) in Token je Sekunde, GERECHNET, nicht gemessen: nutzbare Speicherbandbreite durch Dateigröße
-GERAETE = {
-    "buero-gebraucht": {"tok_s": 4.3, "was": "gebrauchter Büro-PC, 16 GB DDR4-2666 im Zweikanal (Klasse i5-8500): drei Viertel von 42,7 GB/s"},
-    "mini-n150": {"tok_s": 2.7, "was": "Kleinst-PC mit Intel N150 und 16 GB: aus fremdem Messwert, Llama 3.1 8B Q4 mit 4,2 Token/s"},
-}
 _ZEIT = r"^(?:(\d+)\.)?(\d+)\.(\d+)\.(\d{3})\.(\d{3}) \w slot +"
 _START = re.compile(_ZEIT + r"launch_slot_: id +\d+ \| task (\d+) \|")
 _ENDE = re.compile(_ZEIT + r"release: id +\d+ \| task (\d+) \|")
@@ -89,28 +82,14 @@ def lauf(url: str, faelle: list[dict], protokoll: Path) -> list[dict]:
     return aus
 
 
-def tempo() -> dict:
-    """Lese- und Schreibtempo des laufenden Modellservers an einem festen Text."""
-    inhalt = json.dumps({"prompt": "Der Betrieb liefert die Ware am Montag und stellt danach eine Rechnung aus. " * 12, "n_predict": 48, "ignore_eos": True, "cache_prompt": False, "temperature": 0}).encode()
-    req = urllib.request.Request(f"http://127.0.0.1:{live.CFG['ports']['modell']}/completion", data=inhalt, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as r:
-        t = json.loads(r.read())["timings"]
-    return {"lesen_tok_s": round(t["prompt_per_second"], 2), "schreiben_tok_s": round(t["predicted_per_second"], 2)}
-
-
-def naechste_quote(quote: float, ist: float, soll: float, voll: float) -> float:
-    return max(20.0, min(voll, quote * soll / ist))
-
-
-def drosseln(geraet: str, einheit: str, voll: float) -> dict:
-    soll, quote = GERAETE[geraet]["tok_s"], voll
-    verlauf = [{"quote": None, **tempo()}]
-    while verlauf[-1]["schreiben_tok_s"] > soll * 1.05 and len(verlauf) < 7:
-        quote = naechste_quote(quote, verlauf[-1]["schreiben_tok_s"], soll, voll)
-        subprocess.run(["sudo", "-n", "systemctl", "set-property", "--runtime", einheit, f"CPUQuota={quote:.0f}%", "CPUQuotaPeriodSec=20ms"], check=True)
-        verlauf.append({"quote": round(quote), **tempo()})
-    ist = verlauf[-1]["schreiben_tok_s"]
-    return {"geraet": geraet, **GERAETE[geraet], "erreicht": verlauf[-1], "passt": abs(ist - soll) <= 0.15 * soll, "verlauf": verlauf}
+def umgerechnet(r: dict, lesen: float, schreiben: float) -> dict:
+    """Dieselbe Antwort bei anderem Tempo. Der Rest (Programm, Warten) bleibt; die ersten Zeilen wandern im Verhältnis der ganzen Antwort mit, sofern sie nicht sofort kamen."""
+    if not r["aufrufe"]:
+        return r
+    letzte, davor = ((r[k] / ((r["schreiben_letzte_s"] + r["schreiben_davor_s"]) or 1.0)) * r["geschrieben"] / schreiben for k in ("schreiben_letzte_s", "schreiben_davor_s"))
+    neu = r["gelesen"] / lesen + letzte + davor + r["rest_s"]
+    erstes = r["erstes_s"]
+    return {**r, "sekunden": neu, "lesen_s": r["gelesen"] / lesen, "schreiben_letzte_s": letzte, "schreiben_davor_s": davor, "erstes_s": erstes if erstes is None or erstes <= 1.0 else erstes * neu / r["sekunden"]}
 
 
 def bericht(name: str, erg: list[dict]) -> str:
@@ -129,27 +108,25 @@ def bericht(name: str, erg: list[dict]) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="befehl", required=True)
-    d, l, b = sub.add_parser("drosseln"), sub.add_parser("lauf"), sub.add_parser("bericht")
-    d.add_argument("--geraet", choices=sorted(GERAETE), required=True)
-    d.add_argument("--einheit", required=True)
-    d.add_argument("--out", type=Path, required=True)
+    l, b = sub.add_parser("lauf"), sub.add_parser("bericht")
     l.add_argument("--satz", type=Path, required=True)
     l.add_argument("--teil", default="1/1", help="i/n: jeder n-te Fall, beginnend mit dem i-ten")
     l.add_argument("--url", default=f"http://127.0.0.1:{live.CFG['ports']['dienst']}")
     l.add_argument("--protokoll", type=Path, default=live.HOME / "logs" / "modell.log")
     l.add_argument("--out", type=Path, required=True)
+    b.add_argument("--lesen", type=float, help="Token je Sekunde beim Einlesen; nur zusammen mit --schreiben")
+    b.add_argument("--schreiben", type=float, help="Token je Sekunde beim Schreiben")
     b.add_argument("dateien", type=Path, nargs="+")
     a = ap.parse_args(argv)
     if a.befehl == "bericht":
-        print(bericht("alle Teile", [r for p in a.dateien for r in json.loads(p.read_text(encoding="utf-8"))]))
+        if (a.lesen is None) != (a.schreiben is None):
+            ap.error("--lesen und --schreiben gehören zusammen")
+        erg = [r for p in a.dateien for r in json.loads(p.read_text(encoding="utf-8"))]
+        print(bericht("alle Teile", erg) if a.lesen is None else bericht(f"umgerechnet auf Lesen {a.lesen:g}, Schreiben {a.schreiben:g} Token/s", [umgerechnet(r, a.lesen, a.schreiben) for r in erg]))
         return 0
-    if a.befehl == "drosseln":
-        erg = drosseln(a.geraet, a.einheit, 100.0 * live.threads())
-        print(json.dumps(erg, ensure_ascii=False), flush=True)
-    else:
-        i, n = map(int, a.teil.split("/"))
-        smoke.FRIST_S = 1200
-        erg = lauf(a.url, json.loads(a.satz.read_text(encoding="utf-8"))["faelle"][i - 1 :: n], a.protokoll)
+    i, n = map(int, a.teil.split("/"))
+    smoke.FRIST_S = 1200
+    erg = lauf(a.url, json.loads(a.satz.read_text(encoding="utf-8"))["faelle"][i - 1 :: n], a.protokoll)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(erg, ensure_ascii=False, indent=1), encoding="utf-8")
     return 0
