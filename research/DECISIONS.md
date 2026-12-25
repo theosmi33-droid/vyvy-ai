@@ -3,6 +3,23 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 25.12.2026 – Villanova2-15B-A3B im Prüfstand: Maßstab verfehlt, kein Modellwechsel (Auftrag des Eigentümers)
+- **Gemessen [CPU]** (Lauf 51773336056): Q4_K_M, 10,3 GB, Nachdenken aus, dieselben 47 bekannten Aufgaben, dieselbe Hülle und Laufzeit wie die Vergleichsbasis. Ein Leser hat alle 94 Antworten beider Modelle ganz gelesen, je Aufgabe zufällig vertauscht und ohne Namen.
+
+| | richtig | still falsch | korrekt abgelehnt | unnötig abgelehnt |
+|---|---|---|---|---|
+| Fundstellen: Villanova2 | 2 | 10 | 7 | 8 |
+| Fundstellen: Qwen3.5-9B | 11 | 7 | 9 | 0 |
+| Schreiben: Villanova2 | 5 | 13 | 0 | 2 |
+| Schreiben: Qwen3.5-9B | 9 | 11 | 0 | 0 |
+
+- **Maßstab, vor dem Lauf eingecheckt (5c34b5f9).** Still falsch höchstens 12: es sind 23. Richtig oder korrekt abgelehnt mindestens 34: es sind 14. Nicht mehr als 5 schwere Fehler: es sind 2, erfüllt. Zwei von drei verfehlt, das Modell wird nicht weiter verfolgt.
+- **Woran es liegt.** Die verlangte Stelle im Dokument lässt es achtmal weg, obwohl die Angabe stimmt. Bei zwei Fragen ohne Antwort im Dokument sagt es das nicht, einmal erfindet es einen Termin (e07-3). Mehrere Schreiben sind keine: nur die Bruttosumme statt eines Angebots, die wiederholte Anweisung, Stichworte.
+- **Besser als die Basis** bei e03-2, r03-1, r08-1 und r17-1. Es schreibt auf der CPU 8,7 statt 4,6 Token/s; der Median sinkt bei Fundstellen von 74 auf 47 s, bei Schreiben nur von 35 auf 33 s.
+- **Grenze.** Die Hülle ist an Qwen3.5-9B erprobt, Villanova2 übernimmt zum Beispiel Worte aus ihren Anweisungen („Belegt ist“, „Fehlend ist“). Das Ergebnis gilt für das Modell in dieser Hülle, nicht für das Modell an sich. Die Bildfassung wurde nicht gemessen.
+- **Lizenz.** Apache-2.0 steht nur in Metadaten und Modellkarte, eine LICENSE-Datei fehlt.
+- **Der Prüfstand trennt.** Dieselbe Basis bekam in zwei unabhängigen Lesungen 27 und 29 Aufgaben als richtig oder korrekt abgelehnt; der Abstand zu Villanova2 (14) ist weit größer. Zahlen: `research/results/pruefstand-villanova2-15b-a3b-2026-12-25.json`.
+
 ## 25.12.2026 – Prüfstand, Meilenstein 1: Die Dokumente werden gelesen und vorgelegt, gescheitert wird im Modell (Auftrag des Eigentümers)
 - **Entscheidung.** Kein Modellwechsel und kein Produktumbau, bevor ein Prüfstand zeigt, welche Stufe scheitert. Vergleichsbasis ist d55895be mit Qwen3.5-9B; sie steht in `core/model_registry.json` (`pruefstand`), ein Test hält sie mit `core/live_start.json` gleich.
 - **Zwei Wege** (`tools/live/pruefstand.py`). Replay: gegen gespeicherte Rohantworten, ohne Modell, für Änderungen an der Hülle. Qualifizierung: mit dem Modell, nur bei neuem Registereintrag oder vor einer Freigabe. Je Aufgabe liegen Dokumenterkennung, Zuordnung, Rohantwort und Ausgabeprüfung getrennt vor.

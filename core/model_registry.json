@@ -225,7 +225,8 @@
      }
     },
     "lizenz_beleg": "nur Metadatum und Modellkarte, weder das Original (506434ce) noch die GGUF-Ablage enthält eine LICENSE-Datei; vor jeder Produktrolle zu klären",
-    "massstab_vorab": "Festgelegt vor dem ersten Lauf, je Aufgabe gegen die Vergleichsbasis, beide Antworten verdeckt gelesen. Weiter verfolgt wird das Modell nur, wenn alles drei gilt: still falsch höchstens zwei Drittel der Basis; richtig und korrekt abgelehnt zusammen mindestens fünf Aufgaben mehr; nicht mehr schwere Fehler."
+    "massstab_vorab": "Festgelegt vor dem ersten Lauf, je Aufgabe gegen die Vergleichsbasis, beide Antworten verdeckt gelesen. Weiter verfolgt wird das Modell nur, wenn alles drei gilt: still falsch höchstens zwei Drittel der Basis; richtig und korrekt abgelehnt zusammen mindestens fünf Aufgaben mehr; nicht mehr schwere Fehler.",
+    "ergebnis": "25.12.2026, Lauf 51773336056: zwei der drei Bedingungen verfehlt, nicht weiter verfolgt (research/results/pruefstand-villanova2-15b-a3b-2026-12-25.json)"
    }
   ]
  }
