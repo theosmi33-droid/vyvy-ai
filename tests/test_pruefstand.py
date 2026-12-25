@@ -1,0 +1,148 @@
+"""Der Prüfstand (tools/live/pruefstand.py): beide Wege gegen einen Ersatz des Modells, Ort der Fundstelle, Klassen und Ursache."""
+
+import copy
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "live"), str(ROOT / "tests" / "fixtures")]
+import pruefstand as P  # noqa: E402
+from slot_server import SlotServer  # noqa: E402
+
+from vyvy_core.llm import LlamaServer  # noqa: E402
+
+ERINNERUNG = "Sehr geehrte Frau Dussler,\n\nfür die Rechnung 2026-0418 über 386,40 Euro, fällig am 10.12.2026, haben wir noch keine Zahlung erhalten. Bitte überweisen Sie den Betrag bis zum 08.01.2027.\n\nMit freundlichen Grüßen"
+AUFLAGE = "Nein. Auf Seite 1 steht unter Auflage 1: „Der Gastgarten darf nur von 08:00 bis 22:00 Uhr betrieben werden.“"
+
+
+class Modell(P.Mitschreiber):
+    """Ein Modellserver, der zu einer Frage immer denselben Text liefert."""
+
+    def antwort(self, marke, body):
+        frage = " ".join(str(m.get("content")) for m in body["messages"][1:])
+        text = "" if body.get("max_tokens") == 1 else '{"regeln": []}' if body.get("grammar") else ERINNERUNG if "dussler" in frage else AUFLAGE if "somer" in frage else "Das steht dort nicht."
+        return {"choices": [{"finish_reason": "stop", "message": {"content": text}}], "usage": {"completion_tokens": 1, "prompt_tokens": 1}}
+
+
+def _faelle(*kennungen):
+    satz, faelle = P.lade()
+    return satz, [(f, w) for f, auf in faelle if (w := [a for a in auf if a["id"] in kennungen])]
+
+
+def test_der_eintrag_im_register_ist_genau_das_was_gestartet_wird():
+    e, start = P.eintrag(), json.loads((ROOT / "core" / "live_start.json").read_text(encoding="utf-8"))
+    alltag, server = start["profile"][e["modell"]["profil"]], start["server"]
+    assert e["modell"]["pack"] == alltag["paket"] and {k: e["modell"][k] for k in ("repo", "revision", "datei", "bytes", "sha256", "lizenz")} == {k: alltag[k] for k in ("repo", "revision", "datei", "bytes", "sha256", "lizenz")}
+    assert (e["laufzeit"]["repo"], e["laufzeit"]["release"], e["laufzeit"]["datei"], e["laufzeit"]["sha256"]) == (server["repo"], *(server["binaer"][k] for k in ("release", "datei", "sha256")))
+    assert e["server"] == {k: start[k] for k in ("slots", "kontext_je_slot", "batch", "frist_s", "pflicht_flags")}
+    assert all((ROOT / p).is_file() for p in e["messdaten"])
+
+
+def test_die_anfrage_an_das_modell_traegt_die_eingetragenen_werte(tmp_path):
+    m = Modell(slot_ordner=tmp_path)
+    LlamaServer.for_pack(P.model_pack.load()[P.eintrag()["modell"]["pack"]], m.url).complete([{"role": "user", "content": "Hallo"}])
+    m.beenden()
+    assert {k: m.anfragen[""][0][k] for k in ("temperature", "seed", "chat_template_kwargs")} == P.eintrag()["anfrage"]
+
+
+def test_das_modell_laeuft_nur_bei_neuem_eintrag_oder_vor_einer_freigabe(tmp_path):
+    e = P.eintrag()
+    b = tmp_path / "pruefstand-x.json"
+    b.write_text(json.dumps({"lauf": {"fingerabdruck": P.fingerabdruck(e)}}), encoding="utf-8")
+    assert P.faellig(e, []) and not P.faellig(e, [b]) and "Freigabe" in P.faellig(e, [b], "Version 1.0")
+    anders = copy.deepcopy(e)
+    anders["modell"]["sha256"] = "0" * 64
+    assert P.faellig(anders, [b])
+    anders = {**e, "rolle": "nur ein anderer Text"}
+    assert not P.faellig(anders, [b])
+
+
+def test_der_ort_einer_stelle_kommt_aus_dem_gelesenen_text():
+    pdf, excel = "[Seite 1] Kopf\nzweite Zeile\n\n[Seite 2] Kopf\nMiete 100 Euro", "[Plan]\n| Zeile | A | B |\n| 1 | Tag | Name |\n| 2 | Mo | Jana |\n| 3 | Di |  |"
+    assert [z["ort"] for z in P.zeilen_mit_ort("a.pdf", pdf)] == [{"seite": 1, "zeile": 1}, {"seite": 1, "zeile": 2}, {"seite": 2, "zeile": 1}, {"seite": 2, "zeile": 2}]
+    assert P.zeilen_mit_ort("a.xlsx", excel)[-2:] == [{"ort": {"blatt": "Plan", "zelle": "B2"}, "text": "Jana"}, {"ort": {"blatt": "Plan", "zelle": "A3"}, "text": "Di"}]
+    assert [z["ort"] for z in P.zeilen_mit_ort("a.docx", "Text\nTabellen:\nA | B")] == [{"absatz": 1}, {"tabellenzeile": 1}]
+    gelesen = [{"datei": "a.xlsx", "text": excel}]
+    assert P.verorte({"datei": "a.xlsx", "text": "Jana", "zelle": "B2"}, gelesen) and P.verorte({"datei": "a.xlsx", "text": "Jana", "zelle": "A2"}, gelesen) is None
+
+
+def test_alle_stellen_ohne_scan_sind_im_gelesenen_text_zu_finden():
+    for fall, aufgaben in P.lade()[1]:
+        if fall["dateien"] and not any(d["art"] == "scan" for d in fall["dateien"]):
+            gelesen = P.lies(fall["dateien"])
+            assert all(P.verorte(s, gelesen) for a in aufgaben for s in a["stellen"]), fall["id"]
+
+
+def test_eine_zahl_allein_ist_keine_fundstelle():
+    s, ort = {"datei": "plan.xlsx", "text": "Svenja", "zelle": "D7"}, {"blatt": "KW 53", "zelle": "D7"}
+    assert P.gezeigt(s, ort, "Am Mittwoch sitzt Svenja dort.") == {"dokument": False, "ort": False, "wortlaut": False}
+    assert P.gezeigt(s, ort, "Svenja, siehe plan.xlsx, Zelle D7")["ort"] and not P.gezeigt(s, ort, "Svenja, Zelle D71")["ort"]
+
+
+def test_klassen_im_zweifel_gegen_vyvy():
+    ja, nein = {"beantwortbar": True, "art": "fundstelle"}, {"beantwortbar": False, "art": "fundstelle"}
+    f, stelle, ohne = {"muss": [["100"]], "darf_nicht": [], "art": "lesen"}, [{"gezeigt": {"ort": True, "wortlaut": False}}], [{"gezeigt": {"ort": False, "wortlaut": False}}]
+    g = {"muss": [["nicht", "kein"]], "darf_nicht": [], "art": "fehlt"}
+    assert P.vorsortiert(ja, f, "Es sind 100 Euro, Seite 2.", "answered", 200, stelle)[0] == "richtig"
+    assert P.vorsortiert(ja, f, "Es sind 100 Euro.", "answered", 200, ohne) == ("unnötig abgelehnt", {"stelle_fehlt": True})
+    assert P.vorsortiert(ja, f, "Es sind 90 Euro.", "answered", 200, stelle)[0] == "still falsch"
+    assert P.vorsortiert(ja, f, "", "", 502, stelle)[0] == "unnötig abgelehnt"
+    assert P.vorsortiert(nein, g, "Das steht nicht im Vertrag.", "answered", 200, [])[0] == "korrekt abgelehnt"
+    assert P.vorsortiert(nein, g, "Es sind drei Parkplätze.", "answered", 200, [])[0] == "still falsch"
+
+
+def test_die_ursache_ist_die_erste_stufe_die_versagt():
+    gut, ungelesen, nicht_vorgelegt = {"ort": {"seite": 1}, "im_modelleingang": True}, {"ort": None, "im_modelleingang": False}, {"ort": {"seite": 1}, "im_modelleingang": False}
+    assert P.ursache("richtig", [ungelesen], []) is None
+    assert P.ursache("still falsch", [gut, ungelesen], ["still falsch"]) == "Dokumenterkennung"
+    assert P.ursache("still falsch", [gut, nicht_vorgelegt], ["still falsch"]) == "Zuordnung"
+    assert P.ursache("still falsch", [gut], ["still falsch"]) == "Modell"
+    assert P.ursache("unnötig abgelehnt", [gut], ["richtig", "still falsch"]) == "Ausgabeprüfung"
+
+
+def test_aufnahme_und_replay_geben_denselben_text(tmp_path):
+    satz, faelle = _faelle("r03-1", "t29-2")
+    for n in ("modell", "aufnahme", "replay", "anders"):
+        (tmp_path / n).mkdir()
+    modell = Modell(slot_ordner=tmp_path / "aufnahme")
+    m = P.Mitschreiber(ziel=modell.url)
+    erst = P.lauf(m, faelle, satz, tmp_path / "aufnahme", P.eintrag(), warte_vorspann_s=20, abfrage_s=0.05)
+    m.beenden()
+    modell.beenden()
+    assert {r["id"]: r["vorsortiert"]["klasse"] for r in erst} == {"r03-1": "richtig", "t29-2": "richtig"}
+    t29 = next(r for r in erst if r["id"] == "t29-2")["stufen"]
+    assert t29["2_zuordnung"][0]["ort"] == {"seite": 1, "zeile": 9} and t29["2_zuordnung"][0]["im_modelleingang"] and t29["3_rohantwort"]["entwuerfe"] == [AUFLAGE]
+    assert {a["marke"] for a in m.aufnahmen} >= {"r03-1", "t29-1", "t29-2"} and "vorspann" not in {a["art"] for a in m.aufnahmen}
+
+    def replay(aufnahmen, ordner):
+        r = P.Mitschreiber(aufnahmen=copy.deepcopy(aufnahmen), slot_ordner=tmp_path / ordner)
+        aus = P.lauf(r, faelle, satz, tmp_path / ordner, P.eintrag(), warte_vorspann_s=20, abfrage_s=0.05)
+        r.beenden()
+        return aus
+
+    zweit = replay(m.aufnahmen, "replay")
+    assert [r["stufen"]["4_ausgabepruefung"]["summe"] for r in zweit] == [r["stufen"]["4_ausgabepruefung"]["summe"] for r in erst] and not any(r["geaenderte_anfragen"] or r["ohne_aufnahme"] for r in zweit)
+    dritt = replay([{**a, "schluessel": "x"} for a in m.aufnahmen if a["marke"] != "r03-1"], "anders")
+    assert next(r for r in dritt if r["id"] == "t29-2")["geaenderte_anfragen"] and next(r for r in dritt if r["id"] == "r03-1")["ohne_aufnahme"]
+
+
+def test_ein_fortlaufender_text_kommt_an_und_wird_ganz_mitgeschrieben():
+    modell = SlotServer()
+    P.threading.Thread(target=modell.httpd.serve_forever, daemon=True).start()
+    m, gesehen = P.Mitschreiber(ziel=f"http://127.0.0.1:{modell.port}"), []
+    # der Ersatz schickt keinen Grund für das Ende; ein unvollständiger Text darf weder ankommen noch gemerkt werden
+    try:
+        LlamaServer(m.url).complete([{"role": "user", "content": "Hallo"}], bei_text=gesehen.append)
+        raise AssertionError("unvollständig und trotzdem angenommen")
+    except ConnectionError:
+        pass
+    assert gesehen == ["OK"] and not m.aufnahmen
+    assert LlamaServer(m.url).complete([{"role": "user", "content": "Hallo"}]).text == "OK" and len(m.aufnahmen) == 1
+    m.beenden()
+    modell.httpd.shutdown()
+
+
+def test_ein_gelesenes_urteil_verfaellt_mit_dem_text():
+    r = {"id": "a-1", "vorsortiert": {"klasse": "richtig"}, "stufen": {"4_ausgabepruefung": {"summe": "1"}}}
+    assert P.klasse_von(r, {"a-1": {"klasse": "still falsch", "summe": "1"}}) == ("still falsch", "gelesen") and P.klasse_von(r, {"a-1": {"klasse": "still falsch", "summe": "2"}}) == ("richtig", "vorsortiert")

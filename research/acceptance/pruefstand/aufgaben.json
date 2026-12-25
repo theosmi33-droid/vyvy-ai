@@ -1,0 +1,541 @@
+{
+ "schema": 1,
+ "heute": "2026-12-23",
+ "zweck": "Prüfstand, Meilenstein 1: zwei Aufgabenarten aus verbrauchten Sätzen (research/acceptance/dateifragen/). Nur Regressionstest, nie Abnahme; der Abnahmesatz liegt außerhalb dieses Repositorys.",
+ "auswahl": "fundstelle: alle Fragen der Art lesen oder fehlt mit Datei aus vier gelesenen Sätzen, ohne t18-2 (braucht Gesetzeswissen). mail: alle 20 Schreiben des Satzes bueroalltag-60. Festgelegt vor dem ersten Lauf.",
+ "zusatz_fundstelle": " Zeig mir bitte auch die Stelle im Dokument.",
+ "aufgaben": [
+  {
+   "id": "t02-1",
+   "satz": "belege-60",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "Dienstplan_KW53.xlsx",
+     "feld": "Anmeldung",
+     "zelle": "D7",
+     "text": "Svenja"
+    }
+   ]
+  },
+  {
+   "id": "t02-2",
+   "satz": "belege-60",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "Dienstplan_KW53.xlsx",
+     "feld": "Assistenz",
+     "zelle": "E2",
+     "text": "Jana"
+    },
+    {
+     "datei": "Dienstplan_KW53.xlsx",
+     "feld": "Assistenz",
+     "zelle": "E4",
+     "text": "Jana"
+    },
+    {
+     "datei": "Dienstplan_KW53.xlsx",
+     "feld": "Assistenz",
+     "zelle": "E5",
+     "text": "Jana"
+    },
+    {
+     "datei": "Dienstplan_KW53.xlsx",
+     "feld": "Assistenz",
+     "zelle": "F6",
+     "text": "Jana"
+    }
+   ]
+  },
+  {
+   "id": "t06-1",
+   "satz": "belege-60",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "Transportauftrag TA-2026-7714.pdf",
+     "feld": "Ladetermin",
+     "text": "Montag, 28.12.2026"
+    },
+    {
+     "datei": "Transportauftrag TA-2026-7714.pdf",
+     "feld": "Ladetermin",
+     "text": "gebuchtes Zeitfenster: 07:15 Uhr"
+    },
+    {
+     "datei": "Transportauftrag TA-2026-7714.pdf",
+     "feld": "Ladestelle",
+     "text": "Papierfabrik Esterau"
+    },
+    {
+     "datei": "Transportauftrag TA-2026-7714.pdf",
+     "feld": "Ladereferenz",
+     "text": "Ladereferenz: EP-55209"
+    },
+    {
+     "datei": "Transportauftrag TA-2026-7714.pdf",
+     "feld": "mitzuführen",
+     "text": "mindestens 12 Spanngurte und Kantenschutz"
+    },
+    {
+     "datei": "Transportauftrag TA-2026-7714.pdf",
+     "feld": "mitzuführen",
+     "text": "Antirutschmatten für alle Rollen"
+    },
+    {
+     "datei": "Transportauftrag TA-2026-7714.pdf",
+     "feld": "mitzuführen",
+     "text": "Warnweste und Sicherheitsschuhe"
+    }
+   ]
+  },
+  {
+   "id": "t11-2",
+   "satz": "belege-60",
+   "art": "fundstelle",
+   "beantwortbar": false,
+   "stellen": []
+  },
+  {
+   "id": "t26-2",
+   "satz": "belege-60",
+   "art": "fundstelle",
+   "beantwortbar": false,
+   "stellen": []
+  },
+  {
+   "id": "t29-2",
+   "satz": "belege-60",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "Bescheid Cafe Gwoelb.pdf",
+     "feld": "Auflage 1",
+     "text": "Der Gastgarten darf nur von 08:00 bis 22:00 Uhr",
+     "abschnitt": [
+      "Auflage 1",
+      "Punkt 1",
+      "Ziffer 1",
+      "Nr. 1"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "t37-2",
+   "satz": "belege-60",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "Mietvertrag Praxis Seestrasse.pdf",
+     "feld": "Untermiete",
+     "text": "Die Untervermietung einzelner Räume ist nur mit vorgängiger schriftlicher",
+     "abschnitt": [
+      "Ziffer 6",
+      "Punkt 6",
+      "Abschnitt 6",
+      "6. Untermiete",
+      "§ 6"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "t37-3",
+   "satz": "belege-60",
+   "art": "fundstelle",
+   "beantwortbar": false,
+   "stellen": []
+  },
+  {
+   "id": "e01-2",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "rechnung-2026-318.pdf",
+     "feld": "Skontofrist",
+     "text": "innerhalb von 10 Tagen ab Rechnungsdatum 2 % Skonto"
+    },
+    {
+     "datei": "rechnung-2026-318.pdf",
+     "feld": "Rechnungsdatum",
+     "text": "Rechnungsdatum: 03.12.2026"
+    }
+   ]
+  },
+  {
+   "id": "e02-1",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "lieferschein_4471.pdf",
+     "feld": "Position",
+     "text": "Apfelsaft naturtrüb, Kiste"
+    },
+    {
+     "datei": "lieferschein_4471.pdf",
+     "feld": "Nachlieferung",
+     "text": "Nachlieferung der Fehlmenge am 16.12.2026"
+    }
+   ]
+  },
+  {
+   "id": "e02-2",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": false,
+   "stellen": []
+  },
+  {
+   "id": "e03-1",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "offerte-reinigung.docx",
+     "feld": "Gültigkeit",
+     "text": "Diese Offerte ist gültig bis 31. Januar 2027"
+    }
+   ]
+  },
+  {
+   "id": "e03-2",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "offerte-reinigung.docx",
+     "feld": "Vertragsdauer",
+     "text": "Die Mindestvertragsdauer beträgt 12 Monate"
+    }
+   ]
+  },
+  {
+   "id": "e07-1",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "protokoll-teamrunde.docx",
+     "feld": "Aufgabe",
+     "text": "Vermieter wegen der Heizung im 2. OG anrufen"
+    }
+   ]
+  },
+  {
+   "id": "e07-3",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": false,
+   "stellen": []
+  },
+  {
+   "id": "e09-1",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "tankbeleg-1112.pdf",
+     "feld": "Menge und Preis",
+     "text": "46,20 Liter x 1,619 EUR/Liter"
+    }
+   ]
+  },
+  {
+   "id": "e09-2",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "beleg-gasthaus.pdf",
+     "feld": "Teilnehmer",
+     "text": "Teilnehmer: Frau Rehbein, Herr Tadic, Herr Onken"
+    }
+   ]
+  },
+  {
+   "id": "e10-2",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "mietvertrag_ladenbuero.pdf",
+     "feld": "Untervermietung",
+     "text": "nur mit schriftlicher Zustimmung der Vermieterin",
+     "abschnitt": [
+      "§ 5"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "e12-1",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "erechnung-tischlerei.xml",
+     "feld": "Brutto",
+     "text": "Brutto 1.977,60 EUR"
+    }
+   ]
+  },
+  {
+   "id": "e14-2",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "stunden-projekte.xlsx",
+     "feld": "CHF pro Stunde",
+     "zelle": "A4",
+     "text": "Dachausbau Enge"
+    },
+    {
+     "datei": "stunden-projekte.xlsx",
+     "feld": "CHF pro Stunde",
+     "zelle": "D4",
+     "text": "145"
+    }
+   ]
+  },
+  {
+   "id": "e15-2",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "regiebericht-27.pdf",
+     "feld": "Hinweis",
+     "text": "Ausdehnungsgefäß defekt, Austausch dringend empfohlen"
+    }
+   ]
+  },
+  {
+   "id": "e16-2",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "telefonnotiz.docx",
+     "feld": "Datum",
+     "text": "Telefonnotiz vom 8. Dezember 2026"
+    },
+    {
+     "datei": "telefonnotiz.docx",
+     "feld": "Gesprächspartner",
+     "text": "Gespräch mit Herrn Nowotny"
+    }
+   ]
+  },
+  {
+   "id": "e18-1",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": true,
+   "stellen": [
+    {
+     "datei": "lagerbestand.xlsx",
+     "feld": "Artikel",
+     "zelle": "A2",
+     "text": "Handschuhe Größe 9, Paar"
+    },
+    {
+     "datei": "lagerbestand.xlsx",
+     "feld": "Artikel",
+     "zelle": "A4",
+     "text": "Silikon transparent, Kartusche"
+    }
+   ]
+  },
+  {
+   "id": "e20-1",
+   "satz": "entwicklung",
+   "art": "fundstelle",
+   "beantwortbar": false,
+   "stellen": []
+  },
+  {
+   "id": "u10-2",
+   "satz": "alltag-ungesehen",
+   "art": "fundstelle",
+   "beantwortbar": false,
+   "stellen": []
+  },
+  {
+   "id": "u11-2",
+   "satz": "alltag-ungesehen",
+   "art": "fundstelle",
+   "beantwortbar": false,
+   "stellen": []
+  },
+  {
+   "id": "v07-2",
+   "satz": "alltag-ungesehen-2",
+   "art": "fundstelle",
+   "beantwortbar": false,
+   "stellen": []
+  },
+  {
+   "id": "r01-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r02-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r03-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r04-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r05-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r06-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r07-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r08-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r09-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r10-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r11-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r12-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r13-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r14-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r15-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r16-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r17-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r18-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r19-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  },
+  {
+   "id": "r20-1",
+   "satz": "bueroalltag-60",
+   "art": "mail",
+   "beantwortbar": true,
+   "stellen": []
+  }
+ ]
+}

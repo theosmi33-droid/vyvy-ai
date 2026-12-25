@@ -19,10 +19,10 @@ on:
         default: "1,2,3,4"
         options: ["1,2,3,4", "1,2", "1,4"]
       umfang:
-        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien; zeitabschnitte: wo die Zeit je Antwort bleibt, nur mit AVX2 wie auf kleinen Büro-PCs"
+        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien; zeitabschnitte: wo die Zeit je Antwort bleibt, nur mit AVX2 wie auf kleinen Büro-PCs; pruefstand: Fundstellen und Mailentwürfe je Stufe mit dem Modell, danach das Replay (nur bei neuem Registereintrag oder vor einer Freigabe); pruefstand-replay: nur gegen die eingecheckte Aufnahme, ohne Modell"
         type: choice
         default: "last-und-browser"
-        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "zeitabschnitte"]
+        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "zeitabschnitte", "pruefstand", "pruefstand-replay"]
       dateisatz:
         description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte), alltag (18 Gespräche, bekannt), alltag-ungesehen (24 Vorgänge von fremder Hand, seit dem 23.12.2026 gelesen), alltag-ungesehen-2 (dasselbe, nach der einen Messung am 23.12.2026 gelesen, nur noch Diagnose), bedeutung-recht (48 Aufgaben von fremder Hand, eine Messung am 24.12.2026)"
         type: choice
@@ -43,6 +43,10 @@ on:
         type: choice
         default: '["1/6","2/6","3/6","4/6","5/6","6/6"]'
         options: ['["1/6","2/6","3/6","4/6","5/6","6/6"]', '["3/6","4/6","6/6"]', '["1/6"]']
+      vor_freigabe:
+        description: "Nur für pruefstand: Grund, wenn trotz unverändertem Registereintrag gemessen werden soll"
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -341,6 +345,100 @@ jobs:
         if: always()
         with:
           name: zeitabschnitte-${{ strategy.job-index }}
+          path: aus/
+          retention-days: 30
+          if-no-files-found: warn
+
+  pruefstand:
+    # tools/live/pruefstand.py, Weg 2: der unveränderte Dienst am echten Modell; jede Rohantwort wird mitgeschrieben. Nur AVX2, damit jede Maschine mit demselben Rechenkern rechnet.
+    if: ${{ inputs.umfang == 'pruefstand' }}
+    name: pruefstand ${{ matrix.teil }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: ["1/6", "2/6", "3/6", "4/6", "5/6", "6/6"]
+    env:
+      VYVY_PROFIL: alltag
+      VYVY_KERN: avx2
+      VYVY_VORSPANN_ORDNER: ""
+      TEIL: ${{ matrix.teil }}
+      GRUND: ${{ inputs.vor_freigabe }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Einrichten wie im Büro
+        timeout-minutes: 20
+        run: python tools/live/live.py einrichten
+      - name: Ist eine Messung mit dem Modell fällig?
+        run: python tools/live/pruefstand.py faellig --vor-freigabe "$GRUND"
+      - name: Nur der Modellserver; den Dienst startet der Prüfstand selbst
+        run: |
+          set -euo pipefail
+          python tools/live/live.py start
+          kill "$(cat "$HOME/vyvy-live/dienst.pid")"
+          sleep 5
+          mkdir -p /dev/shm/vyvy-slots && find /dev/shm/vyvy-slots -type f -delete
+          curl -fsS http://127.0.0.1:8080/health
+      - name: Aufgaben
+        timeout-minutes: 150
+        run: python tools/live/pruefstand.py qualifizierung --vor-freigabe "$GRUND" --teil "$TEIL" --out aus/teil.json
+      - name: Rechner
+        if: always()
+        run: |
+          mkdir -p aus
+          { grep -m1 'model name' /proc/cpuinfo; grep -ho 'Rechenkern: .*' "$HOME"/vyvy-live/logs/*.log | tail -n 1; } | tee aus/rechner.txt || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pruefstand-teil-${{ strategy.job-index }}
+          path: aus/
+          retention-days: 30
+          if-no-files-found: warn
+
+  pruefstand-auswerten:
+    # Teile zusammenlegen und Weg 1: dieselben Aufgaben gegen die Aufnahme, ohne Modell. Ohne Codeänderung muss jeder Text gleich sein.
+    if: ${{ !cancelled() && (inputs.umfang == 'pruefstand' && needs.pruefstand.result == 'success' || inputs.umfang == 'pruefstand-replay') }}
+    needs: pruefstand
+    name: pruefstand, Replay und Bericht
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      UMFANG: ${{ inputs.umfang }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Bibliotheken und Texterkennung, kein Modell
+        run: |
+          set -euo pipefail
+          grep '==' requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > "$RUNNER_TEMP/pins.txt"
+          pip install --quiet -r "$RUNNER_TEMP/pins.txt"
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu > /dev/null
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ inputs.umfang == 'pruefstand' }}
+        with:
+          pattern: pruefstand-teil-*
+          path: teile
+      - name: Bericht und Replay
+        run: |
+          set -euo pipefail
+          if [ "$UMFANG" = pruefstand ]; then
+            python tools/live/pruefstand.py zusammen teile/*/teil.json --out aus/bericht.json | tee -a "$GITHUB_STEP_SUMMARY"
+            aufnahme=aus/bericht.json
+          else
+            aufnahme="$(ls research/results/pruefstand-*.json | tail -n 1)"
+          fi
+          python tools/live/pruefstand.py replay --aufnahme "$aufnahme" --out aus/replay.json > aus/replay.txt
+          sed -n '/^###/,$p' aus/replay.txt | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pruefstand-bericht
           path: aus/
           retention-days: 30
           if-no-files-found: warn
