@@ -3,6 +3,14 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 25.12.2026 – Wo die Zeit bleibt: Ohne Grafikkarte wird das Zeitziel verfehlt, mit einer Karte der Klasse Tesla T4 erreicht (Auftrag des Eigentümers)
+- **Gemessen** wurde das unveränderte Produkt mit den 60 Fragen des verbrauchten Belegsatzes, nur Zeiten, keine Richtigkeit (`tools/live/zeitabschnitte.py`, Zahlen: `research/results/zeitabschnitte-2026-12-25.json`). Ziel: fertige Antwort im Median nach höchstens 30 s.
+- **[CPU]** (Läufe 51680463447 und 51691515138, GitHub, nur AVX2): Median 97 s, 5 von 60 bis 30 s. Einlesen 54 %, letzte Fassung 21 %, Zwischenschritte und frühere Fassungen 20 %, Rest 5 %.
+- **[CPU], umgerechnet, kein Messwert dieser Geräte:** gebrauchter Büro-PC der Klasse i5-8500 58 bis 81 s, Kleinst-PC mit Intel N150 88 bis 123 s. Die Spanne steht für das unbekannte Lesetempo. Für 30 s bräuchte es rund 13,5 Token/s beim Schreiben und 54 beim Lesen, etwa das Dreifache des Büro-PCs.
+- **[GPU]** (privates Kaggle-Notebook, Version 19, eine Tesla T4, 7,8 GB belegt): Median 9 s, 53 von 60 bis 30 s, erste Zeilen bei 59 von 60 bis 10 s. Dort kostet das Schreiben 83 % der Zeit, das Einlesen 13 %.
+- **Panne.** Die geplante Drosselung auf Geräteklassen griff nicht: Die Tempoprobe lief, während der Dienst noch Vorspanne für die kommenden Tage rechnete. Stattdessen wird umgerechnet; zwischen zwei CPU-Maschinen stimmt das im Median auf 1 bis 2 %.
+- **Grenze.** Schneller heißt nicht richtiger: Die Richtigkeit dieses Satzes (21 von 60, 26 falsch ohne Hinweis) wurde nicht neu gemessen. Eine Entscheidung über Hardware oder Umfang ist das nicht; sie liegt beim Eigentümer.
+
 ## 24.12.2026 – Prüfung von außen: ein Befehl, ein JSON; keine Anweisung an das Modell im sichtbaren Text (Auftrag des Eigentümers)
 - **Befehl.** `tools/live/blackbox.py` nimmt Dateien, Frage und Land und gibt genau ein JSON aus, auch bei Fehlern. Der Dienst liefert dafür zusätzlich `befunde`, `hinweise_12` und `ungeprueft` und nimmt `land` an; ohne diese Angabe bleibt alles, wie es war. `tools/kaggle/blackbox.py` stellt den Dienst im privaten Kaggle-Notebook bereit, mit Texterkennung.
 - **Erste Probe [GPU], Kaggle Version 14:** Aufruf und JSON gingen, gelesen wurden 0 von 3 erfundenen Scans, weil zwei Bibliotheken der Texterkennung fehlten; das JSON nannte die Dateien trotzdem gelesen. Beides ist behoben: Der Start prüft jetzt den ganzen Leseweg vor dem Bau, `gelesen` gilt nur ohne ungelesene Seite. Frühere GPU-Messungen enthielten keine Scans.

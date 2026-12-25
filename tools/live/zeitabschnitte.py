@@ -5,8 +5,8 @@
     python tools/live/zeitabschnitte.py bericht aus/*/zeiten.json                              wie gemessen
     python tools/live/zeitabschnitte.py bericht --lesen 17 --schreiben 4.3 aus/*/zeiten.json   umgerechnet auf das Tempo eines anderen Geräts (Token je Sekunde)
 
-Die Umrechnung gilt, weil dieselbe Frage auf jeder Maschine dieselben Token liest und schreibt (Lauf 51680463447: 32 von 33 Fragen); gegen die echte Messung auf der anderen Maschine wich sie im Median um 1 bis 2 % ab,
-höchstens um 7 %. Sie ist so gut wie die beiden Tempi, die man ihr gibt. Nicht enthalten: Abbrüche nach Zeit, die ein langsameres Gerät zusätzlich hätte, und das Drosseln bei Wärme."""
+Die Umrechnung gilt zwischen Maschinen ohne Grafikkarte, weil dieselbe Frage dort dieselben Token liest und schreibt (Lauf 51680463447: 32 von 33 Fragen); gegen die echte Messung auf der anderen Maschine wich sie im
+Median um 1 bis 2 % ab, höchstens um 7 %. Auf eine Grafikkarte lässt sich so nicht rechnen: Dort waren nur 8 von 60 Fragen gleich. Sie ist so gut wie die beiden Tempi, die man ihr gibt. Nicht enthalten: Abbrüche nach Zeit, die ein langsameres Gerät zusätzlich hätte, und das Drosseln bei Wärme."""
 
 from __future__ import annotations
 
