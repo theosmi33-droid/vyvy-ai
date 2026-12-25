@@ -491,7 +491,12 @@ jobs:
         run: python tools/live/live.py einrichten
       - name: Messen
         timeout-minutes: 30
-        run: python tools/live/speicherprobe.py --out aus/speicher.json | tee -a "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -euo pipefail
+          mkdir -p aus
+          # in eine Datei statt durch eine Leitung: Ein Prozess des Modellservers hielt sie offen, der Schritt lief in die Zeitgrenze (Lauf 51796668727)
+          python tools/live/speicherprobe.py --out aus/speicher.json > aus/ausgabe.txt 2>&1 < /dev/null || { cat aus/ausgabe.txt; exit 1; }
+          cat aus/ausgabe.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

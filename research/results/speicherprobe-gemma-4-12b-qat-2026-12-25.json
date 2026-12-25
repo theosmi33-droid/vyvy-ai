@@ -1,0 +1,52 @@
+{
+ "datum": "25.12.2026",
+ "was": "Gemma 4 12B QAT Q4_0: Modellserver mit und ohne Umpacken der Gewichte, derselbe Rechner nacheinander, je drei gleiche Anfragen",
+ "lauf": "51796668727",
+ "nachweisstand": "[CPU] GitHub, AVX2; kein Büro-PC; der Schritt lief nach dem Speichern der Zahlen in die Zeitgrenze (offener Prozess), die Messung selbst ist vollständig",
+ "modell": "gemma-4-12b-it-qat-q4_0.gguf",
+ "rechner": "AMD EPYC 7763 64-Core Processor",
+ "messungen": [
+  {
+   "umpacken": "an",
+   "start_s": 12.3,
+   "nach_dem_laden_kb": {
+    "VmHWM": 14061988,
+    "VmRSS": 14061988,
+    "RssAnon": 7241572,
+    "RssFile": 6820416,
+    "VmSwap": 0
+   },
+   "nach_drei_anfragen_kb": {
+    "VmHWM": 14719840,
+    "VmRSS": 14719840,
+    "RssAnon": 7899644,
+    "RssFile": 6820196,
+    "VmSwap": 0
+   },
+   "lesen_token_je_s": 7.2,
+   "schreiben_token_je_s": 3.2,
+   "gelesen_token": 1557
+  },
+  {
+   "umpacken": "aus",
+   "start_s": 6.2,
+   "nach_dem_laden_kb": {
+    "VmHWM": 8074308,
+    "VmRSS": 8074308,
+    "RssAnon": 1254044,
+    "RssFile": 6820264,
+    "VmSwap": 0
+   },
+   "nach_drei_anfragen_kb": {
+    "VmHWM": 8732392,
+    "VmRSS": 8732392,
+    "RssAnon": 1912128,
+    "RssFile": 6820264,
+    "VmSwap": 0
+   },
+   "lesen_token_je_s": 5.4,
+   "schreiben_token_je_s": 2.6,
+   "gelesen_token": 1557
+  }
+ ]
+}
