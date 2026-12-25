@@ -8,7 +8,7 @@
 - **Geprüft, ohne Modell.** Replay der Aufnahmen von Qwen und Gemma: geändert nur das Etikett, die Umlaute und die Folge davon im Gesprächsverlauf (e03-2, u11-2 erst mit Modell zu entscheiden; t26-2 wie zuvor an der Zeitgrenze). Fünf Musteraufgaben sind echte Prüffragen und antworten jetzt aus dem Programm, mit der Abweichung und den richtigen Beträgen.
 - **Berichtigung.** In der Startprobe hatte das Programm den falschen Posten (800 statt 900) sehr wohl gefunden; die frühere Angabe „kein Hinweis“ betraf nur die Prüfung im Hintergrund. Gemma hatte den Befund übergangen.
 - **Bleibt.** Die Faktenkarte zeigt für denselben Beleg „Offene Prüfungen: keine“, weil ihre Prüfungen nur Summe und Steuer umfassen. Die Erkennung der Prüffrage ist ein Muster; anders formulierte Fragen beantwortet weiter das Modell, ohne die Urteilssätze.
-- **Stand** 470b3568 (`vyvy_core`), Nachfolger von 3e7f8d48.
+- **Stand** a4d58ab1 (`vyvy_core`), Nachfolger von 3e7f8d48. Die volle Testsuite fand im ersten Anlauf (11e93a4f) eine Lücke: Zu eingefügtem Text sagte der Programmsatz „nichts nachgerechnet“, obwohl das Programm die Abweichung kannte. Behoben; der betroffene Test erwartet jetzt den Programmsatz und prüft weiter die Beträge.
 
 ## 25.12.2026 – Vorgemerkt für die kleine Hardware-Stufe, erst nach bestandenem Blindtest (Entscheidung des Eigentümers)
 - **Kandidaten, jetzt nicht testen.** Gemma 4 E2B als Hauptkandidat für 8-GB-Windows-PCs, Qwen3.5-4B als Vergleich für 8-GB-Linux und leichte 16-GB-CPUs. Nanbeige4.3-3B ist raus (Deutsch nicht belegt, zu groß und langsam für 8 GB).
