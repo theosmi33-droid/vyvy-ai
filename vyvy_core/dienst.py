@@ -59,7 +59,7 @@ from . import kern as K
 from . import schnellweg as SW
 from . import antwortpruefung, bedeutung, belegabgleich, beleghinweis, buerodatei, dateien, dialog, faktenkarte, model_pack, vorschau, vorspann
 from . import entwurf
-from . import angaben, belegurteil, entwurfstreue, fundstelle, schreibpruefung
+from . import angaben, belegurteil, entwurfstreue, fundstelle, schreibpruefung, schutz
 from . import startkontext
 from . import verify
 from . import gespraechsdateien as GD
@@ -630,6 +630,14 @@ class Dienst:
             antwort.text = belegurteil.ohne_etikett(antwort.text)
             if len(a.dienst_verlauf) > bisher and a.dienst_verlauf[-1].get("role") == "assistant":
                 a.dienst_verlauf[-1]["content"] = belegurteil.ohne_etikett(a.dienst_verlauf[-1]["content"])
+            auskunft = fehler is None and vorhanden and antwort.status in ("answered", "partial") and not auswahl.strip() and not antwort.trace.get("belegurteil")
+            if auskunft and not schreibpruefung.ist_auftrag(frage) and not antwortpruefung.ist_schreiben(antwort.text, frage):  # Auskunft aus Dateien (vyvy_core/schutz.py)
+                kern = antwort.trace.get("kern") or {}
+                quelle = "\n".join([*texte.values(), *gerechnet, *aus_der_frage(), *(b.text for b in nachgerechnet), *(str(x[2]) for x in kern.get("rechenlog") or [] if len(x) > 2), *(kern.get("quellen_voll") or [])])
+                antwort.text, weg = schutz.sperre(antwort.text, quelle, frage) if texte and antwort.status == "answered" else (antwort.text, 0)  # ohne neu gelesene Datei und in den eigenen Sätzen des Programms wird nichts gestrichen: dort bleibt der Hinweis
+                if weg and len(a.dienst_verlauf) > bisher and a.dienst_verlauf[-1].get("role") == "assistant":
+                    a.dienst_verlauf[-1]["content"] = schutz.sperre(a.dienst_verlauf[-1]["content"], quelle, frage)[0]
+                antwort.trace["schutz"] = {"quelle": quelle, "entfallen": weg}
             if fehler is not None:
                 del a.dienst_verlauf[bisher:]  # sonst läse das Modell beim nächsten Mal eine unbeantwortete Frage, die vielleicht gerade zu lang war
             elif antwort.trace.get("abgeschnitten") or len(a.dienst_verlauf[-1]["content"]) < len(antwort.text):
@@ -657,9 +665,12 @@ class Dienst:
             return fehler
         rq, abgeschnitten = ans.trace.get("rechtsquellen") or [], bool(ans.trace.get("abgeschnitten"))
         text = ans.text if ans.trace.get("belegurteil") else self._mit_rechtsquellen(ans, rq, frage, auswahl, abgeschnitten, bool(vorhanden), land)
+        gesagt = ans.text if text.startswith(ans.text) else text  # was die Schutzschichten prüfen: die Antwort, nicht die darunter gesetzten Quellen
         if vorhanden and texte and ans.status == "answered" and not ans.trace.get("belegurteil") and not abgeschnitten and not schreibpruefung.ist_auftrag(frage) and not auswahl.strip():  # die Stelle bestimmt das Programm, nicht das Modell
             echt = {v: k for k, v in GD.anzeigenamen(vorhanden).items()}
             text = fundstelle.anfuegen(text, frage, {echt.get(n, n): t for n, t in texte.items()})
+        if (geschuetzt := ans.trace.get("schutz")) and (zusatz := schutz.anhang(frage, gesagt, texte, f"{geschuetzt['quelle']}\n{frage}", geschuetzt["entfallen"])):
+            text = f"{text}\n\n{zusatz}"
         if ans.status in ("answered", "written", "partial") and schreibpruefung.ist_auftrag(frage):
             if schreibpruefung.schweizer(frage, land):
                 text = schreibpruefung.ohne_scharfes_s(text, f"{frage} {auswahl} {' '.join(texte.values())}")

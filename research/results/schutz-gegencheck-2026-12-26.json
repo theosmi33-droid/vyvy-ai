@@ -1,0 +1,37 @@
+{
+ "weg": "replay",
+ "geraet": "ohne Modell",
+ "aufnahme": "pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+ "aufgaben": 47,
+ "nachweisstand": "bekannte, verbrauchte Aufgaben; keine Abnahme; ein Leser (Urteile der Aufnahme, gültig weil jeder Antworttext unverändert ist)",
+ "antworttext_geaendert": 0,
+ "saetze_gestrichen": 0,
+ "anfragen_geaendert": 0,
+ "schwere_fehler": 0,
+ "klassen": {
+  "richtig": 34,
+  "korrekt abgelehnt": 9,
+  "still falsch": 4,
+  "unnötig abgelehnt": 0
+ },
+ "warnhinweis": {
+  "richtig": 2,
+  "korrekt abgelehnt": 2,
+  "still falsch": 0
+ },
+ "warnhinweis_kennungen": [
+  "t06-1",
+  "t26-2",
+  "e14-2",
+  "v07-2"
+ ],
+ "bedingungsliste_kennungen": [
+  "t06-1"
+ ],
+ "still_falsch_ohne_hinweis": [
+  "t02-2",
+  "r01-1",
+  "r09-1",
+  "r12-1"
+ ]
+}
