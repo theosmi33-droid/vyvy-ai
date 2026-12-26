@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 26.12.2026 – Alle Kandidaten mit freier Lizenz und Deutsch werden gleich gemessen (Entscheidung des Eigentümers; die breite Modellsuche ist dafür wieder offen)
+- **Dazu** (Umfang `klassen-weitere`): Qwen3.5 0.8B, 2B, 4B; Gemma 4 E2B, E4B; Ministral 3 3B, 8B; Granite 4.2 3B, 8B; SmolLM3 3B; Phi-4-mini; dazu Qwen3.5-9B als heutiger Produktstand. Alle Apache-2.0, Phi MIT, GGUF vom Hersteller oder von unsloth, Architektur in llama.cpp b13065. Wie die 12B-Basis mit `erster_entwurf`, Qwen3.5-9B wie im Produkt ohne.
+- **Nicht dabei.** Nanbeige4.3-3B und MiniCPM5 (Hersteller nennt kein Deutsch); Apertus v1.5 und EuroLLM 2512 (Zugang nur nach Annahme von Bedingungen); Apertus v1.1, EuroMoE, Teuken, Aion (keine Umwandlung aus bekannter Hand oder keine Werkzeugaufrufe); LFM (eigene Lizenz); gpt-oss-20b und alles ab 27B (zu groß für die Maschine).
+- **Training.** Nicht beauftragt. Die 47 Aufgaben bleiben reine Messaufgaben.
+
 ## 26.12.2026 – RAM-Klassen und ik_llama.cpp am Prüfstand, nur auf `lokal/ram-klassen-matrix` (Entscheidung des Eigentümers)
 - **Ziel.** Eine Hülle für alle Rechner; 8, 16 und 24 GB unterscheiden sich nur durch Profile und freigegebene Aufgaben. `main` bleibt eingefroren, Kaggle unberührt, bis die Vorprüfung fertig ist.
 - **Quellencheck.** Granite 4.0 H-Micro und H-Tiny: Apache-2.0, Deutsch genannt, `granitehybrid` in llama.cpp b13065, Q4_K_M 1,9 und 4,2 GB. Gemma 4 26B-A4B: Apache-2.0, Googles QAT q4_0 14,4 GB, passt nicht auf die 16-GB-Maschine, also später auf Kaggle.

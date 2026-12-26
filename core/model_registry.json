@@ -318,6 +318,248 @@
     },
     "lizenz_beleg": "Metadatum und Modellkarte von Google; vor einer Auslieferung rechtlich bestätigen.",
     "massstab_vorab": "Gegen Gemma 4 12B aus demselben Durchgang auf denselben Karten: mindestens 43 von 47 richtig oder korrekt abgelehnt, 0 schwer, und deutlich schneller."
+   },
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 26.12.2026, alle Kandidaten gleich messen); keine Produktrolle",
+    "modell": {
+     "pack": "qwen3.5-0.8b",
+     "repo": "unsloth/Qwen3.5-0.8B-GGUF",
+     "revision": "6ab461498e2023f6e3c1baea90a8f0fe38ab64d0",
+     "datei": "Qwen3.5-0.8B-Q4_K_M.gguf",
+     "bytes": 532517120,
+     "sha256": "bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517",
+     "lizenz": "Apache-2.0",
+     "erster_entwurf": true
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "Metadatum und Modellkarte des Herstellers (Deutsch genannt); vor einer Auslieferung rechtlich bestätigen.",
+    "massstab_vorab": "Grob-Sieb über die 47 bekannten Aufgaben gegen Gemma 4 12B: ein schwerer Fehler in einer Aufgabenart sperrt sie."
+   },
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 26.12.2026, alle Kandidaten gleich messen); keine Produktrolle",
+    "modell": {
+     "pack": "qwen3.5-2b",
+     "repo": "unsloth/Qwen3.5-2B-GGUF",
+     "revision": "f6d5376be1edb4d416d56da11e5397a961aca8ae",
+     "datei": "Qwen3.5-2B-Q4_K_M.gguf",
+     "bytes": 1280835840,
+     "sha256": "aaf42c8b7c3cab2bf3d69c355048d4a0ee9973d48f16c731c0520ee914699223",
+     "lizenz": "Apache-2.0",
+     "erster_entwurf": true
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "Metadatum und Modellkarte des Herstellers (Deutsch genannt); vor einer Auslieferung rechtlich bestätigen.",
+    "massstab_vorab": "Grob-Sieb über die 47 bekannten Aufgaben gegen Gemma 4 12B: ein schwerer Fehler in einer Aufgabenart sperrt sie."
+   },
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 26.12.2026, alle Kandidaten gleich messen); keine Produktrolle",
+    "modell": {
+     "pack": "qwen3.5-4b",
+     "repo": "unsloth/Qwen3.5-4B-GGUF",
+     "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+     "datei": "Qwen3.5-4B-Q4_K_M.gguf",
+     "bytes": 2740937888,
+     "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+     "lizenz": "Apache-2.0",
+     "erster_entwurf": true
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "Metadatum und Modellkarte des Herstellers (Deutsch genannt); vor einer Auslieferung rechtlich bestätigen.",
+    "massstab_vorab": "Grob-Sieb über die 47 bekannten Aufgaben gegen Gemma 4 12B: ein schwerer Fehler in einer Aufgabenart sperrt sie."
+   },
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 26.12.2026, alle Kandidaten gleich messen); keine Produktrolle",
+    "modell": {
+     "pack": "gemma-4-e2b-qat",
+     "repo": "google/gemma-4-E2B-it-qat-q4_0-gguf",
+     "revision": "675cff42a74c774d6cb76f76d8eacb49b48c9b93",
+     "datei": "gemma-4-E2B_q4_0-it.gguf",
+     "bytes": 3349516256,
+     "sha256": "fa401b55b07ee70a54c6dae3903c783a6e65064312529ea57175cb5f8dec6634",
+     "lizenz": "Apache-2.0",
+     "erster_entwurf": true
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "Metadatum und Modellkarte des Herstellers (Deutsch genannt); vor einer Auslieferung rechtlich bestätigen.",
+    "massstab_vorab": "Grob-Sieb über die 47 bekannten Aufgaben gegen Gemma 4 12B: ein schwerer Fehler in einer Aufgabenart sperrt sie."
+   },
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 26.12.2026, alle Kandidaten gleich messen); keine Produktrolle",
+    "modell": {
+     "pack": "gemma-4-e4b-qat",
+     "repo": "google/gemma-4-E4B-it-qat-q4_0-gguf",
+     "revision": "4b4a2c1d584be7264f87aac328a1bc739ce81b6c",
+     "datei": "gemma-4-E4B_q4_0-it.gguf",
+     "bytes": 5154941280,
+     "sha256": "676c35070db6dbe52f93e9c864ee0fba4eddea94b9c875d9cb10daff453fbaee",
+     "lizenz": "Apache-2.0",
+     "erster_entwurf": true
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "Metadatum und Modellkarte des Herstellers (Deutsch genannt); vor einer Auslieferung rechtlich bestätigen.",
+    "massstab_vorab": "Grob-Sieb über die 47 bekannten Aufgaben gegen Gemma 4 12B: ein schwerer Fehler in einer Aufgabenart sperrt sie."
+   },
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 26.12.2026, alle Kandidaten gleich messen); keine Produktrolle",
+    "modell": {
+     "pack": "ministral-3-3b",
+     "repo": "mistralai/Ministral-3-3B-Instruct-2512-GGUF",
+     "revision": "eb599d408350ea2bb60452cb86be7c7b2fc28227",
+     "datei": "Ministral-3-3B-Instruct-2512-Q4_K_M.gguf",
+     "bytes": 2147023008,
+     "sha256": "9ed150d4367e68df0ac8e1540f6ddc65b42d0ee26378329d1ecbca60f93fc5f8",
+     "lizenz": "Apache-2.0",
+     "erster_entwurf": true
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "Metadatum und Modellkarte des Herstellers (Deutsch genannt); vor einer Auslieferung rechtlich bestätigen.",
+    "massstab_vorab": "Grob-Sieb über die 47 bekannten Aufgaben gegen Gemma 4 12B: ein schwerer Fehler in einer Aufgabenart sperrt sie."
+   },
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 26.12.2026, alle Kandidaten gleich messen); keine Produktrolle",
+    "modell": {
+     "pack": "ministral-3-8b",
+     "repo": "mistralai/Ministral-3-8B-Instruct-2512-GGUF",
+     "revision": "0102285ad796bd99af90f58de616092e5630e970",
+     "datei": "Ministral-3-8B-Instruct-2512-Q4_K_M.gguf",
+     "bytes": 5198911904,
+     "sha256": "33e7a72cf5e6e2cfc2f2847075acc013d68bba023e35310cef86b5cf8fdca761",
+     "lizenz": "Apache-2.0",
+     "erster_entwurf": true
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "Metadatum und Modellkarte des Herstellers (Deutsch genannt); vor einer Auslieferung rechtlich bestätigen.",
+    "massstab_vorab": "Grob-Sieb über die 47 bekannten Aufgaben gegen Gemma 4 12B: ein schwerer Fehler in einer Aufgabenart sperrt sie."
+   },
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 26.12.2026, alle Kandidaten gleich messen); keine Produktrolle",
+    "modell": {
+     "pack": "granite-4.2-3b",
+     "repo": "ibm-granite/granite-4.2-3b-GGUF",
+     "revision": "c40945d71cd90f249a56985e8155551a9188dc30",
+     "datei": "granite-4.2-3b-Q4_K_M.gguf",
+     "bytes": 2244011552,
+     "sha256": "e0406663965846ae22a403456eb826ccce5f450840491f71952f18a7cb78e7d5",
+     "lizenz": "Apache-2.0",
+     "erster_entwurf": true
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "Metadatum und Modellkarte des Herstellers (Deutsch genannt); vor einer Auslieferung rechtlich bestätigen.",
+    "massstab_vorab": "Grob-Sieb über die 47 bekannten Aufgaben gegen Gemma 4 12B: ein schwerer Fehler in einer Aufgabenart sperrt sie."
+   },
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 26.12.2026, alle Kandidaten gleich messen); keine Produktrolle",
+    "modell": {
+     "pack": "granite-4.2-8b",
+     "repo": "ibm-granite/granite-4.2-8b-GGUF",
+     "revision": "40810e10af3567962da08f06a982d795f4238bd5",
+     "datei": "granite-4.2-8b-Q4_K_M.gguf",
+     "bytes": 5347917952,
+     "sha256": "16a9369d0805f80b7377d25d87f937a90c05dc04ad79173a52001e42c9aab311",
+     "lizenz": "Apache-2.0",
+     "erster_entwurf": true
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "Metadatum und Modellkarte des Herstellers (Deutsch genannt); vor einer Auslieferung rechtlich bestätigen.",
+    "massstab_vorab": "Grob-Sieb über die 47 bekannten Aufgaben gegen Gemma 4 12B: ein schwerer Fehler in einer Aufgabenart sperrt sie."
+   },
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 26.12.2026, alle Kandidaten gleich messen); keine Produktrolle",
+    "modell": {
+     "pack": "smollm3-3b",
+     "repo": "unsloth/SmolLM3-3B-GGUF",
+     "revision": "a7bc17204c8a326d6bd6e466e076959eddae2025",
+     "datei": "SmolLM3-3B-Q4_K_M.gguf",
+     "bytes": 1915306528,
+     "sha256": "4de907d2d388a5508fb7cb443a06effe14cce3518b0a78d3bdd9e74d9edce989",
+     "lizenz": "Apache-2.0",
+     "erster_entwurf": true
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "Metadatum und Modellkarte des Herstellers (Deutsch genannt); vor einer Auslieferung rechtlich bestätigen.",
+    "massstab_vorab": "Grob-Sieb über die 47 bekannten Aufgaben gegen Gemma 4 12B: ein schwerer Fehler in einer Aufgabenart sperrt sie."
+   },
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 26.12.2026, alle Kandidaten gleich messen); keine Produktrolle",
+    "modell": {
+     "pack": "phi-4-mini",
+     "repo": "unsloth/Phi-4-mini-instruct-GGUF",
+     "revision": "78eb92a46fc37e6b524df991ed9aca9bc6aa7b80",
+     "datei": "Phi-4-mini-instruct-Q4_K_M.gguf",
+     "bytes": 2491874272,
+     "sha256": "88c00229914083cd112853aab84ed51b87bdf6b9ce42f532d8c85c7c63b1730a",
+     "lizenz": "MIT",
+     "erster_entwurf": true
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "Metadatum und Modellkarte des Herstellers (Deutsch genannt); vor einer Auslieferung rechtlich bestätigen.",
+    "massstab_vorab": "Grob-Sieb über die 47 bekannten Aufgaben gegen Gemma 4 12B: ein schwerer Fehler in einer Aufgabenart sperrt sie."
    }
   ]
  },

@@ -19,10 +19,10 @@ on:
         default: "1,2,3,4"
         options: ["1,2,3,4", "1,2", "1,4"]
       umfang:
-        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien; zeitabschnitte: wo die Zeit je Antwort bleibt, nur mit AVX2 wie auf kleinen Büro-PCs; pruefstand: Fundstellen und Mailentwürfe je Stufe mit dem Modell, danach das Replay (nur bei neuem Registereintrag oder vor einer Freigabe); pruefstand-replay: nur gegen die eingecheckte Aufnahme, ohne Modell; speicherprobe: Speicher und Tempo des Modellservers mit und ohne Umpacken (motor wie bei pruefstand); klassen: Prüfstand je Maschine mit Granite Micro, Granite Tiny, Gemma 12B und Gemma 12B unter ik_llama.cpp, nur AVX2"
+        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien; zeitabschnitte: wo die Zeit je Antwort bleibt, nur mit AVX2 wie auf kleinen Büro-PCs; pruefstand: Fundstellen und Mailentwürfe je Stufe mit dem Modell, danach das Replay (nur bei neuem Registereintrag oder vor einer Freigabe); pruefstand-replay: nur gegen die eingecheckte Aufnahme, ohne Modell; speicherprobe: Speicher und Tempo des Modellservers mit und ohne Umpacken (motor wie bei pruefstand); klassen: Prüfstand je Maschine mit Granite Micro, Granite Tiny, Gemma 12B und Gemma 12B unter ik_llama.cpp, nur AVX2; klassen-weitere: alle weiteren Kandidaten in drei Größengruppen"
         type: choice
         default: "last-und-browser"
-        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "zeitabschnitte", "pruefstand", "pruefstand-replay", "speicherprobe", "tempo", "tempo-ik", "klassen"]
+        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "zeitabschnitte", "pruefstand", "pruefstand-replay", "speicherprobe", "tempo", "tempo-ik", "klassen", "klassen-weitere"]
       dateisatz:
         description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte), alltag (18 Gespräche, bekannt), alltag-ungesehen (24 Vorgänge von fremder Hand, seit dem 23.12.2026 gelesen), alltag-ungesehen-2 (dasselbe, nach der einen Messung am 23.12.2026 gelesen, nur noch Diagnose), bedeutung-recht (48 Aufgaben von fremder Hand, eine Messung am 24.12.2026)"
         type: choice
@@ -575,6 +575,57 @@ jobs:
         with:
           name: klassen-ik-teil-${{ strategy.job-index }}
           path: aus/ik/
+          retention-days: 30
+          if-no-files-found: warn
+
+  klassen-weitere:
+    # tools/live/klassen_lauf.sh: alle weiteren Kandidaten mit freier Lizenz und Deutsch (Eigentümer 26.12.2026). Jede Maschine beginnt mit Granite 4.0 H-Micro, dem gemeinsamen Maß für das Tempo über beide Läufe.
+    # „basis“ ist die Vergleichsbasis des Prüfstands (Qwen3.5-9B, wie das Produkt heute startet).
+    if: ${{ inputs.umfang == 'klassen-weitere' }}
+    name: klassen ${{ matrix.gruppe.name }} ${{ matrix.teil }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        teil: ["1/6", "2/6", "3/6", "4/6", "5/6", "6/6"]
+        gruppe:
+          - { name: klein, modelle: "qwen3.5-0.8b qwen3.5-2b gemma-4-e2b-qat granite-4.2-3b ministral-3-3b smollm3-3b" }
+          - { name: mittel, modelle: "qwen3.5-4b phi-4-mini gemma-4-e4b-qat" }
+          - { name: gross, modelle: "ministral-3-8b granite-4.2-8b basis" }
+    env:
+      VYVY_PROFIL: alltag
+      VYVY_KERN: avx2
+      VYVY_VORSPANN_ORDNER: ""
+      TEIL: ${{ matrix.teil }}
+      MODELLE: ${{ matrix.gruppe.modelle }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Bibliotheken
+        run: |
+          set -euo pipefail
+          grep '==' requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > "$RUNNER_TEMP/pins.txt"
+          pip install --quiet -r "$RUNNER_TEMP/pins.txt"
+      - name: Modelle nacheinander
+        timeout-minutes: 335
+        run: |
+          set -uo pipefail
+          fehler=()
+          for motor in granite-4.0-h-micro $MODELLE; do
+            echo "::group::$motor"
+            bash tools/live/klassen_lauf.sh "$motor" "$motor" || fehler+=("$motor")
+            echo "::endgroup::"
+            rm -f "$HOME"/vyvy-live/modelle/*
+          done
+          if [ "${#fehler[@]}" -gt 0 ]; then echo "Nicht gelaufen: ${fehler[*]}"; exit 1; fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ !cancelled() }}
+        with:
+          name: klassen-${{ matrix.gruppe.name }}-teil-${{ strategy.job-index }}
+          path: aus/
           retention-days: 30
           if-no-files-found: warn
 
