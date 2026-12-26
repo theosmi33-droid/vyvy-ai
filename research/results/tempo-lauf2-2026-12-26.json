@@ -1,0 +1,120 @@
+{
+ "lauf": {
+  "nummer": 51984209123,
+  "commit": "5f286e929577286adccd6c573692736dd97abe30",
+  "klasse": "Cloud",
+  "maschine": "GitHub ubuntu-latest, AMD EPYC 7763, AVX2, ohne GPU, 4 Teile",
+  "modell": "gemma-4-12b-qat",
+  "anfragen": "die 47 Anfragen aus pruefstand-gemma-4-12b-qat-2026-12-26b.json, direkt am Modellserver"
+ },
+ "bericht": [
+  "| Stufe | Art | Aufgaben | Median s | Summe s | Zeit gegen Basis | Lesen Tok/s | Schreiben Tok/s | Vorgriff angenommen | Antworten gleich |",
+  "|---|---|---|---|---|---|---|---|---|---|",
+  "| basis | fundstelle | 27 | 114.2 | 3705 | +0.0 % | 7.4 | 3.10 | – | 27/27 |",
+  "| basis | mail | 20 | 34.8 | 727 | +0.0 % | 9.6 | 4.38 | – | 20/20 |",
+  "| dflash | fundstelle | 27 | 182.4 | 5387 | +45.4 % | 7.4 | 0.78 | 3/6848 | 18/27 |",
+  "| dflash | mail | 20 | 104.5 | 2194 | +201.6 % | 9.5 | 1.05 | 0/8048 | 10/20 |",
+  "| ohne-mmap | fundstelle | 27 | 113.9 | 3670 | -1.0 % | 7.5 | 3.11 | – | 27/27 |",
+  "| ohne-mmap | mail | 20 | 33.3 | 710 | -2.4 % | 9.7 | 4.51 | – | 20/20 |",
+  "",
+  "| Stufe | Vorspann kalt, s je Anfang | Spitze GiB (VmHWM) | davon anonym GiB am Ende |",
+  "|---|---|---|---|",
+  "| basis | 224 | 14.6 | 8.7 |",
+  "| dflash | 222 | 14.7 | 9.6 |",
+  "| ohne-mmap | 220 | 9.6 | 9.6 |",
+  "",
+  "Andere Antwort in „dflash“ (lesen): e02-2, e03-1, e07-1, e07-3, e14-2, e15-2, r02-1, r04-1, r05-1, r06-1, r08-1, r09-1, r10-1, r11-1, r13-1, r14-1, t11-2, t26-2, v07-2"
+ ],
+ "speicher_gib_je_maschine": {
+  "basis": [
+   {
+    "VmHWM": 14.6,
+    "VmRSS": 14.5,
+    "RssAnon": 8.4,
+    "RssFile": 6.1,
+    "VmSwap": 0.1
+   },
+   {
+    "VmHWM": 14.3,
+    "VmRSS": 14.2,
+    "RssAnon": 8.5,
+    "RssFile": 5.7,
+    "VmSwap": 0.0
+   },
+   {
+    "VmHWM": 14.3,
+    "VmRSS": 13.9,
+    "RssAnon": 8.2,
+    "RssFile": 5.8,
+    "VmSwap": 0.0
+   },
+   {
+    "VmHWM": 14.4,
+    "VmRSS": 14.3,
+    "RssAnon": 8.7,
+    "RssFile": 5.6,
+    "VmSwap": 0.1
+   }
+  ],
+  "dflash": [
+   {
+    "VmHWM": 14.7,
+    "VmRSS": 14.4,
+    "RssAnon": 8.4,
+    "RssFile": 6.1,
+    "VmSwap": 0.9
+   },
+   {
+    "VmHWM": 14.7,
+    "VmRSS": 14.3,
+    "RssAnon": 8.1,
+    "RssFile": 6.2,
+    "VmSwap": 1.1
+   },
+   {
+    "VmHWM": 14.7,
+    "VmRSS": 14.4,
+    "RssAnon": 8.1,
+    "RssFile": 6.3,
+    "VmSwap": 0.8
+   },
+   {
+    "VmHWM": 14.6,
+    "VmRSS": 14.4,
+    "RssAnon": 9.6,
+    "RssFile": 4.8,
+    "VmSwap": 0.0
+   }
+  ],
+  "ohne-mmap": [
+   {
+    "VmHWM": 9.3,
+    "VmRSS": 9.3,
+    "RssAnon": 9.3,
+    "RssFile": 0.0,
+    "VmSwap": 0.0
+   },
+   {
+    "VmHWM": 9.3,
+    "VmRSS": 9.3,
+    "RssAnon": 9.3,
+    "RssFile": 0.0,
+    "VmSwap": 0.0
+   },
+   {
+    "VmHWM": 9.3,
+    "VmRSS": 9.0,
+    "RssAnon": 8.9,
+    "RssFile": 0.0,
+    "VmSwap": 0.0
+   },
+   {
+    "VmHWM": 9.6,
+    "VmRSS": 9.6,
+    "RssAnon": 9.6,
+    "RssFile": 0.0,
+    "VmSwap": 0.0
+   }
+  ]
+ }
+}
