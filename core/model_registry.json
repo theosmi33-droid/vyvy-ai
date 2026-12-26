@@ -252,6 +252,50 @@
     "lizenz_beleg": "Metadatum und Verweis der Modellkarte auf Googles Lizenzseite (Apache-2.0-Text); keine LICENSE-Datei in der Ablage. Eigentümer 25.12.2026: reicht zum Messen; vor einer Auslieferung rechtlich bestätigen.",
     "massstab_vorab": "Festgelegt vor dem ersten Lauf. Vergleichsgröße ist Qwen3.5-9B aus demselben Durchgang auf derselben Hülle, beide Antworten je Aufgabe verdeckt und zufällig vertauscht gelesen. Weiter verfolgt wird Gemma nur, wenn alle fünf gelten: (1) still falsch höchstens zwei Drittel von Qwen; (2) richtig und korrekt abgelehnt zusammen mindestens fünf Aufgaben mehr; (3) nicht mehr schwere Fehler; (4) Median der Sekunden je Aufgabe höchstens 1,25-mal Qwen, für Fundstellen und Schreiben je für sich; (5) Spitzen-Arbeitsspeicher von Modellserver und Dienst zusammen höchstens 12 GB.",
     "ergebnis": "25.12.2026, Lauf 51785509781: Qualität deutlich besser (39 gegen 30 von 47), Tempo und Spitzenspeicher verfehlt; nach Maßstab nicht weiter verfolgt, Entscheidung über Konfigurationsversuche beim Eigentümer (research/results/pruefstand-gemma-4-12b-qat-2026-12-25.json)"
+   },
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 26.12.2026, RAM-Klassen); keine Produktrolle",
+    "modell": {
+     "pack": "granite-4.0-h-micro",
+     "repo": "ibm-granite/granite-4.0-h-micro-GGUF",
+     "revision": "4a3531463f3d8d2294ee6f629e2f691f15f8f5c3",
+     "datei": "granite-4.0-h-micro-Q4_K_M.gguf",
+     "bytes": 1942564512,
+     "sha256": "bcc78b9b25450101d1ad90d4b9a264e1bac892f534dfb76066f4eec792fdf023",
+     "lizenz": "Apache-2.0",
+     "erster_entwurf": true
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "Metadatum und Modellkarte von IBM (Deutsch genannt); keine LICENSE-Datei in der GGUF-Ablage.",
+    "massstab_vorab": "Grob-Sieb über die 47 bekannten Aufgaben gegen Gemma 4 12B aus demselben Lauf: ein schwerer Fehler in einer Aufgabenart sperrt sie. Eine Freigabe braucht größere Sätze je Aufgabenart."
+   },
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 26.12.2026, RAM-Klassen); keine Produktrolle",
+    "modell": {
+     "pack": "granite-4.0-h-tiny",
+     "repo": "ibm-granite/granite-4.0-h-tiny-GGUF",
+     "revision": "240a43d5efe7bdcfa4205b0019bb95e4cc6e5315",
+     "datei": "granite-4.0-h-tiny-Q4_K_M.gguf",
+     "bytes": 4230976352,
+     "sha256": "5a38b08c441ae1adbafb1d2b8a7167e0d48734d83af68b268cefea1eec553dcd",
+     "lizenz": "Apache-2.0",
+     "erster_entwurf": true
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "Metadatum und Modellkarte von IBM (Deutsch genannt); keine LICENSE-Datei in der GGUF-Ablage.",
+    "massstab_vorab": "Grob-Sieb über die 47 bekannten Aufgaben gegen Gemma 4 12B aus demselben Lauf: ein schwerer Fehler in einer Aufgabenart sperrt sie. Eine Freigabe braucht größere Sätze je Aufgabenart."
    }
   ]
  },

@@ -259,3 +259,17 @@ def test_die_gpu_messung_prueft_die_pruefsummen_und_haelt_das_protokoll_privat(t
     with pytest.raises(RuntimeError) as fehler:
         G.pruefstand([sys.executable, "-c", kind, "1"], None, tmp_path / "p.log")
     assert "".join(capfd.readouterr()) == "3 Aufgaben fertig\n" * 2 and "Zitronenfalter" not in str(fehler.value) and (tmp_path / "p.log").read_text(encoding="utf-8").count("Zitronenfalter") == 2
+
+
+def test_mit_plattenordner_liegt_der_vorgerechnete_systemtext_als_kopie_vor(tmp_path):
+    """Wie im Betrieb (tools/live/live.py --vorspann-ordner): ohne die Kopie rechnet der Prüfstand verdrängte Fassungen neu, und diese Zeit landete in den Sekunden je Aufgabe."""
+    from vyvy_core import vorspann
+
+    satz, faelle = _faelle("t29-2")
+    slots, platte, kopf, tage = tmp_path / "slots", tmp_path / "platte", {}, vorspann.kommende_tage
+    slots.mkdir()
+    m = Modell(slot_ordner=slots)
+    stand = {"modell": "m", "server": "version: 1", "kontext": 8192, "kv": "f16/f16"}
+    P.lauf(m, faelle, satz, slots, P.eintrag(), warte_vorspann_s=60, abfrage_s=0.05, platte=(platte, stand), kopf=kopf)
+    m.beenden()
+    assert kopf["vorspann_auf_platte"] and kopf["vorspann_vollstaendig"] and list(platte.glob("vorspann-*.bin")) and vorspann.kommende_tage is tage

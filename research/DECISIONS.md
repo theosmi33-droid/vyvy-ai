@@ -3,6 +3,13 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 26.12.2026 – RAM-Klassen und ik_llama.cpp am Prüfstand, nur auf `lokal/ram-klassen-matrix` (Entscheidung des Eigentümers)
+- **Ziel.** Eine Hülle für alle Rechner; 8, 16 und 24 GB unterscheiden sich nur durch Profile und freigegebene Aufgaben. `main` bleibt eingefroren, Kaggle unberührt, bis die Vorprüfung fertig ist.
+- **Quellencheck.** Granite 4.0 H-Micro und H-Tiny: Apache-2.0, Deutsch genannt, `granitehybrid` in llama.cpp b13065, Q4_K_M 1,9 und 4,2 GB. Gemma 4 26B-A4B: Apache-2.0, Googles QAT q4_0 14,4 GB, passt nicht auf die 16-GB-Maschine, also später auf Kaggle.
+- **Aufbau** (Umfang `klassen`, `tools/live/klassen_lauf.sh`). 12 Maschinen, je Maschine Micro, Tiny, Gemma 12B und Gemma 12B unter ik_llama.cpp nacheinander; nur AVX2 (ik ohne AVX-512 gebaut), Plattenordner für den Systemtext. Die Fassungen kommender Tage rechnet der Prüfstand nicht mit.
+- **Gleiche Einstellungen.** Granite läuft wie die Basis mit `erster_entwurf`; die Hülle ist unverändert.
+- **Gewicht.** 47 bekannte Aufgaben sind ein Grob-Sieb: Ein schwerer Fehler sperrt, eine Freigabe braucht größere Sätze je Aufgabenart. Die Hülle wurde an diesen Aufgaben mit Gemma nachgebessert.
+
 ## 26.12.2026 – ik_llama.cpp: schneller gemessen, aber nicht fair verglichen; nichts aktiv
 - **Messung [CPU]** (Lauf 51991718634, b6784378, `research/results/tempo-ik-2026-12-26.json`, 47 Anfragen direkt am Modellserver, je Maschine alle Stufen). Median Fundstelle 147 s (llama.cpp), 58 s (ik), 50 s (ik mit `-rtr`); Briefe 46, 29, 30 s. Spitze 14,3, 11,9, 11,9 GiB; davon anonym 8,5, 5,4, 11,9 GiB.
 - **Einschränkung.** Die Basis lief mit `VYVY_KERN=avx2` (wie auf kleinen Büro-PCs), ik_llama.cpp war mit AVX-512 gebaut. Wie viel ohne AVX-512 bleibt, ist offen; die Zahlen tragen keine Entscheidung.

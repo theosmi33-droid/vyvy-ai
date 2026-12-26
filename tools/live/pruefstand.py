@@ -55,6 +55,7 @@ from vyvy_core import faktenkarte, model_registry  # noqa: E402
 from vyvy_core import gespraechsdateien as GD  # noqa: E402
 from vyvy_core.fundstelle import zeilen_mit_ort  # noqa: E402
 from vyvy_core import verify as V  # noqa: E402
+from vyvy_core import vorspann as VS  # noqa: E402
 from vyvy_core.llm import LlamaServer, _Mitleser  # noqa: E402
 
 AUFGABEN = ROOT / "research" / "acceptance" / "pruefstand" / "aufgaben.json"
@@ -331,20 +332,28 @@ def lade(aufgabenliste: Path | None = None, satzdatei: Path | None = None) -> tu
     return satz, [(quellen[s][i], aufgaben) for (s, i), aufgaben in je_fall.items()]
 
 
-def lauf(m: Mitschreiber, faelle: list[tuple[dict, list[dict]]], satz: dict, slot_ordner: Path, e: dict, warte_vorspann_s: float = 0.0, abfrage_s: float = 0.5, still: bool = False) -> list[dict]:
+def lauf(m: Mitschreiber, faelle: list[tuple[dict, list[dict]]], satz: dict, slot_ordner: Path, e: dict, warte_vorspann_s: float = 0.0, abfrage_s: float = 0.5, still: bool = False, platte: tuple[Path, dict] | None = None, kopf: dict | None = None) -> list[dict]:
+    """`platte`: Ordner und Stand für die Kopie des vorgerechneten Systemtexts, wie ihn der Betrieb hat (tools/live/live.py --vorspann-ordner). `kopf` bekommt, wie lange das Vorrechnen dauerte."""
     aus: list[dict] = []
     heute = dt.date.fromisoformat(satz["heute"])
     vorher, D.heute = D.heute, lambda: heute
+    tage = VS.kommende_tage
+    if platte:  # die Fassungen kommender Tage rechnet das Büro in Ruhepausen; zwischen zwei Messungen verfälschten sie die Zeiten
+        VS.kommende_tage = lambda h: []
     with tempfile.TemporaryDirectory() as t:
         server = LlamaServer(m.url, 300, dict(e["anfrage"]["chat_template_kwargs"]))
-        dienst = D.Dienst(server, Path(t) / "daten", frist_s=e["server"]["frist_s"], rate_je_minute=6000, nativ=True, slot_ordner=slot_ordner, erster_entwurf=bool(e["modell"].get("erster_entwurf")))
+        dienst = D.Dienst(server, Path(t) / "daten", frist_s=e["server"]["frist_s"], rate_je_minute=6000, nativ=True, slot_ordner=slot_ordner, erster_entwurf=bool(e["modell"].get("erster_entwurf")),
+                          vorspann_ordner=platte[0] if platte else None, vorspann_stand=platte[1] if platte else None)
         httpd = D.baue(dienst, "127.0.0.1", 0)
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
         url = f"http://127.0.0.1:{httpd.server_address[1]}"
         try:
-            ende = time.monotonic() + warte_vorspann_s
-            while time.monotonic() < ende and dienst._naechste_fassung() is not None:
+            beginn = time.monotonic()
+            while time.monotonic() < beginn + warte_vorspann_s and dienst._naechste_fassung() is not None:
                 time.sleep(2)
+            if kopf is not None:
+                kopf.update(vorspann_s=round(time.monotonic() - beginn), vorspann_vollstaendig=dienst._naechste_fassung() is None, vorspann_auf_platte=bool(dienst.broker.vorspann and dienst.broker.vorspann.schreibt))
+                print(json.dumps(kopf, ensure_ascii=False), flush=True)
             for fall, aufgaben in faelle:
                 aus += _fall(url, m, fall, {a["id"]: a for a in aufgaben}, satz["zusatz_fundstelle"], abfrage_s, still)
                 if still:  # ein versiegelter Satz: keine Kennung, keine Klasse, nur wie weit der Lauf ist
@@ -354,6 +363,7 @@ def lauf(m: Mitschreiber, faelle: list[tuple[dict, list[dict]]], satz: dict, slo
             httpd.server_close()
             dienst.beenden()
             D.heute = vorher
+            VS.kommende_tage = tage
     return aus
 
 
@@ -446,6 +456,8 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--geraet", default="CPU", choices=["CPU", "GPU"])
     q.add_argument("--satz", type=Path, help="versiegelter Satz außerhalb des Repositorys, nur zusammen mit --aufgaben")
     q.add_argument("--aufgaben", type=Path, help="Aufgabenliste dazu")
+    q.add_argument("--vorspann-ordner", type=Path, help="Kopien des vorgerechneten Systemtexts auf der Platte, wie im Betrieb; dazu --vorspann-stand")
+    q.add_argument("--vorspann-stand", type=Path, help="die Datei modell.stand, die tools/live/live.py beim Start des Modellservers schreibt")
     z.add_argument("dateien", type=Path, nargs="+")
     r.add_argument("--aufnahme", type=Path, required=True)
     b.add_argument("datei", type=Path)
@@ -479,8 +491,10 @@ def main(argv: list[str] | None = None) -> int:
         smoke.FRIST_S = 900
         if a.befehl == "qualifizierung":
             m = Mitschreiber(ziel=a.modell_url)
-            aufgaben = lauf(m, faelle, satz, a.slot_ordner, e, warte_vorspann_s=2700, still=bool(privat))
-            schreibe({"lauf": _kopf("qualifizierung", e, geraet=a.geraet, grund=grund), "aufgaben": aufgaben, "aufnahmen": m.aufnahmen})
+            platte = (a.vorspann_ordner, json.loads(a.vorspann_stand.read_text(encoding="utf-8"))) if a.vorspann_ordner else None
+            kopf: dict = {}
+            aufgaben = lauf(m, faelle, satz, a.slot_ordner, e, warte_vorspann_s=7200 if platte else 2700, still=bool(privat), platte=platte, kopf=kopf)
+            schreibe({"lauf": _kopf("qualifizierung", e, geraet=a.geraet, grund=grund, **kopf), "aufgaben": aufgaben, "aufnahmen": m.aufnahmen})
             m.beenden()
             return 0
         alt = json.loads(a.aufnahme.read_text(encoding="utf-8"))
