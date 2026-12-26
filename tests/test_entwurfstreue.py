@@ -76,7 +76,7 @@ def test_rechtsquellen_nur_zur_aktuellen_frage():
         angaben.AKTUELLE_FRAGE.reset(marke)
 
 
-@pytest.mark.parametrize("roh", ["aktion antwort mit text (wissen)\nHallo Frau Sommer", "Hallo Frau Sommer\n\nwissen = Text", "Hallo Frau Sommer\nart = wissen"])
+@pytest.mark.parametrize("roh", ["aktion antwort mit text (wissen)\nHallo Frau Sommer", "Hallo Frau Sommer\n\nwissen = Text", "Hallo Frau Sommer\nart = wissen", "Hallo Frau Sommer\n\nwissen = absage"])
 def test_steuerzeilen_des_modells_kommen_nicht_an(roh):
     assert llm.ohne_geruest(roh) == "Hallo Frau Sommer"
 

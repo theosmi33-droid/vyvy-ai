@@ -179,7 +179,7 @@ def ohne_zeichencodes(text: str, nachrichten: list[dict]) -> str:
 
 
 #: Zeilen aus dem inneren Antwortformat, die das Modell in den Text schreibt („aktion antwort mit text (wissen)“, „aktion = schreiben; art = text“); nur ganz am Anfang oder Ende, nur klein geschrieben
-_GERUEST_ZEILE = r"[ \t]*(?:aktion(?:[ \t]*=)?[ \t]+(?:antwort|schreiben)\b[^\n]{0,60}|art[ \t]*=[ \t]*\w+|wissen(?:[ \t]*=[ \t]*[Tt]ext)?|\(wissen\))[ \t]*"
+_GERUEST_ZEILE = r"[ \t]*(?:aktion(?:[ \t]*=)?[ \t]+(?:antwort|schreiben)\b[^\n]{0,60}|art[ \t]*=[ \t]*\w+|wissen(?:[ \t]*=[ \t]*\w+)?|\(wissen\))[ \t]*"
 _GERUEST = re.compile(rf"\A(?:\s*{_GERUEST_ZEILE}\n)+|(?:\n{_GERUEST_ZEILE})+\s*\Z")
 
 

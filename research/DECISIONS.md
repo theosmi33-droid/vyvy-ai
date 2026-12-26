@@ -3,6 +3,13 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 26.12.2026 – Die Rolle steht auch ohne namentliche Anrede an der Frage; übliche Kurzformen der Frage sind eine Quelle (Entscheidung des Eigentümers)
+- **Entscheidung.** Rollen-Fix in beiden Teilen, Steuerzeilen-Rest entfernen, die vier falschen „nicht geprüft“-Marken an der Ursache beheben, danach genau ein Gegenlauf über die 47. Der versiegelte 30er-Satz wartet auf das „Go“.
+- **Rolle.** Die Rollenzeile braucht nur die Unterschrift; ohne namentliche Anrede nennt sie allein den Absender. „bitte so antworten“ und ein führendes „antwort …“ sind ein Antwortwunsch (`vyvy_core/antwortpruefung.py`). Gilt auch für das Produktmodell.
+- **Marken.** Ursache war die Quellenerkennung: „1. bis 5. März“, „von 8 bis 12“, „erst ab 9“, „statt am 11.“ und „bis Ende 2027“ wurden nicht gelesen. Eine Spanne gilt nur, wenn die Quelle genau diese Spanne nennt; zwei bekannte Tage allein sind keine.
+- **Ohne Modell geprüft.** Die vier Marken und die Zeile „wissen = absage“ sind weg. Ob r04, r14, r17 und r18 mit der neuen Rollenzeile richtig schreiben, entscheidet erst der Lauf.
+- **Bleibt.** r15 bekommt keine Rollenzeile, weil „nochmal“ als Hinweis auf eine eigene Nachricht gilt.
+
 ## 26.12.2026 – 47 bekannte Aufgaben auf der neuen Hülle; der versiegelte 30er-Satz bleibt gesperrt (Entscheidung des Eigentümers)
 - **Messung [CPU]** (Lauf 51930155387, Stand 8a7a9b34, `research/results/pruefstand-gemma-4-12b-qat-2026-12-26.json`, alle 47 gelesen): 33 richtig, 9 korrekt abgelehnt, 5 still falsch (t02-2, r01-1, r09-1, r12-1, r18-1), 0 unnötig abgelehnt, davon schwer 1 (r18-1). Vorher 30 / 9 / 7 / 1, schwer 2. Modellaufrufe 47 statt 65; Median Schreiben 63 statt 215 s, Fundstellen 139 statt 124 s (andere Maschinen, gleiche Aufrufzahl). Bekannte Aufgaben, keine Abnahme.
 - **Entscheidung.** Die versiegelte Vorprüfung wird nicht gemessen, solange ein bekannter schwerer Fehler offen ist. Über den Rollen-Fix entscheidet der Eigentümer nach diesem Bericht; bis dahin nichts gebaut.

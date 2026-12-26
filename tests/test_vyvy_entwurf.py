@@ -425,3 +425,21 @@ def test_eine_erfundene_frist_in_worten_wird_markiert(frage, text, markiert):
     lauf = SimpleNamespace(anfrage=frage, kontext="", menschlich=frage, daten="", heute="2026-12-24", rechnungen={}, rechenlog=[], cache={}, prozente=[], genutzt=set(), zeiten={})
     stellen, _ = entwurf._pruefe(text, lauf)
     assert [text[a:b] for a, b, _ in stellen] == ([markiert] if markiert else [])
+
+
+@pytest.mark.parametrize("frage,text,offen", [
+    ("zusage, 1. bis 5. märz 2027, halbtags von 8 bis 12", "Vom 01.03. bis 05.03.2027, von 08:00 bis 12:00 Uhr.", []),
+    ("8. bis 12.2. ist ok", "Vom 8.2. bis 12.2. passt es.", []),
+    ("der 5.1. geht, aber erst ab 9. ins lager nur mit begleitung", "Am 5.1. erst ab 09:00 Uhr.", []),
+    ("die tür kommt erst am 18. januar statt am 11.", "Sie kommt am 18. Januar statt am 11. Januar.", []),
+    ("der preis soll bis ende 2027 fest bleiben", "Guten Tag,\nfest bis zum Ende des Jahres 2027.\nMit freundlichen Grüßen", []),
+    # Gegenproben: Was die Frage nicht nennt, bleibt markiert
+    ("zusage, 1. bis 5. märz 2027, halbtags von 8 bis 12", "Am 03.04.2027 um 07:00 Uhr.", ["03.04.2027", "07:00 Uhr"]),
+    ("erst ab 5 personen und von 2 bis 3 tage", "Ab 05:00 Uhr, von 02:00 Uhr an.", ["05:00 Uhr", "02:00 Uhr"]),
+    ("der preis soll bis ende 2027 fest bleiben", "Guten Tag,\nfest bis zum Ende des Jahres 2026.\nMit freundlichen Grüßen", ["bis zum Ende des Jahres"]),
+    ("die tür kommt erst am 18. januar statt am 11.", "Sie kommt am 11. Februar.", ["11. Februar"]),
+    ("betrieb zu vom 28.12. bis 31.12.2026", "Zu vom 28.12. bis zum 31.12.2026.", []),
+    ("rechnung vom 1.3.2027, fällig am 31.3.2027", "Urlaub vom 01.03. bis 31.03.2027.", ["01.03. bis 31.03.2027"])])
+def test_uebliche_kurzformen_der_frage_sind_eine_quelle(frage, text, offen):
+    assert [text[a:b] for a, b, _ in entwurf._pruefe(text, K.Lauf(frage, "2026-12-26"))[0]] == offen
+

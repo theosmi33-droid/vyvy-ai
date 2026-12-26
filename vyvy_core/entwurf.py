@@ -44,6 +44,32 @@ ZU_VIELE = "Diesen Text zeige ich nicht: Er enthält zu viele Angaben, die weder
 _WAEHRUNG = r"(?:€|(?:euro?|chf|franken|rappen|cent)\b|fr\.)"
 _ANDERE_EINHEIT = r"(?:%|(?:prozent|uhr|h|tage?n?|wochen?|monate?n?|jahre?n?|stunden?|std|minuten?|min|stück|personen|mitarbeiter\w*|gäste|seiten|mal|km|kg|liter|quadratmeter|qm|m²|m|raten?|stühle|geräte|positionen|cm|mm|kwh|kw|gb|mb|grad|gramm|g|tonnen|t|kilometer|meter|mann|leute|kisten|paletten|teile)\b)"
 _BIS_UHR = r"(?:\s?(?:–|-|bis|und|oder)\s?\d{1,2}(?:[:.]\d{2})?\s?uhr\b)"
+# Übliche Kurzformen in den Worten der Person, die sonst als „nicht in Ihrer Frage“ markiert wurden (26.12.2026). Jede nennt Tag oder Uhrzeit eindeutig; eine Zahl mit Einheit („ab 5 Personen“) ist keine Uhrzeit.
+_MONATSWORT = r"(?:januar|jänner|februar|feber|märz|april|mai|juni|juli|august|september|oktober|november|dezember)"
+_KEINE_UHRZEIT = rf"(?![.,:]?\d)(?!\.?\s*(?:€|%|(?:euro|franken|prozent|tag\w*|woche\w*|monat\w*|jahr\w*|person\w*|leute\w*|stück|stk|mal|seiten|kg|km|zimmer|raten|og|stock|{_MONATSWORT})\b))"
+_AB_UHR = re.compile(rf"(?i)\b(?:erst\s+ab|schon\s+ab|nicht\s+vor|nicht\s+nach)\s+(\d{{1,2}}){_KEINE_UHRZEIT}")
+_VON_BIS = re.compile(rf"(?i)\bvon\s+(\d{{1,2}})\s+bis\s+(\d{{1,2}}){_KEINE_UHRZEIT}")
+_TAGE_SPANNE = re.compile(rf"(?i)(?<![\d.,])(\d{{1,2}})\.\s*(?:bis|–|-)\s*(?:zum\s+)?\d{{1,2}}\.\s*(?:(\d{{1,2}})\.(\d{{4}})?|({_MONATSWORT})\b(?:\s+(\d{{4}}))?)")
+_STATT_TAG = re.compile(rf"(?i)(?<![\d.,])\d{{1,2}}\.\s*(?:(\d{{1,2}})\.|({_MONATSWORT}))(?:\s+\d{{4}})?\s+statt\s+(?:wie\s+geplant\s+)?(?:am\s+|dem\s+)?(\d{{1,2}})\.(?!\s*(?:\d|{_MONATSWORT}))")
+
+
+_SPANNE = re.compile(rf"(?i)(?<![\d.,])(\d{{1,2}})\.(?:\s?(\d{{1,2}})\.(?:\d{{4}}|\d{{2}})?|\s?({_MONATSWORT}))?(?:\s+\d{{4}})?\s*(?:bis|–|-)\s*(?:zum\s+|einschließlich\s+)?(?=(\d{{1,2}})\.\s?(?:(\d{{1,2}})\.|({_MONATSWORT})))")
+
+
+def _spannen(text: str) -> set[tuple[int, int, int, int]]:
+    """Jede Spanne „von Tag bis Tag“ als (Tag, Monat, Tag, Monat); „1. bis 5. März“ hat für beide den März."""
+    def monat(zahl, wort):
+        return int(zahl) if zahl else termine.MONATE[wort.lower()] if wort else 0
+    return {(int(m[1]), monat(m[2], m[3]) or monat(m[5], m[6]), int(m[4]), monat(m[5], m[6])) for m in _SPANNE.finditer(text)}
+
+
+def _kurzformen(worte: str) -> str:
+    """Die Tage aus „1. bis 5. März 2027“ und „am 18. Januar statt am 11.“, einzeln ausgeschrieben."""
+    aus = [f"{m[1]}.{m[2]}.{m[3] or ''}" if m[2] else f"{m[1]}. {m[4]} {m[5] or ''}" for m in _TAGE_SPANNE.finditer(worte)]
+    aus += [f"{m[3]}.{m[1]}." if m[1] else f"{m[3]}. {m[2]}" for m in _STATT_TAG.finditer(worte)]
+    return "".join(f"\n{t.strip()}" for t in aus)
+
+
 _GROESSE = r"(?:Mio|Mrd|Tsd|Millionen|Tausend)\.?\s?"
 _MIT_EINHEIT = re.compile(rf"\s?(?:(?:{_GROESSE})?{_WAEHRUNG}|{_ANDERE_EINHEIT})|{_BIS_UHR}", re.I)
 _KEIN_GELD = re.compile(rf"\s?{_ANDERE_EINHEIT}|{_BIS_UHR}", re.I)
@@ -213,6 +239,9 @@ class _Quellen:
 
     def _zeit(self, alles: str, lauf) -> None:
         heute = dt.date.fromisoformat(self.heute)
+        worte = f"{getattr(lauf, 'menschlich', '')}\n{lauf.anfrage}"
+        self.spannen = _spannen(alles)
+        alles += _kurzformen(worte)
         probe = copy.copy(lauf)
         probe.daten, probe.kontext = alles, ""
         fest, offen = set(), []
@@ -240,6 +269,7 @@ class _Quellen:
         self.zeiten = {f"{int(a)}:{b or '00'}" for a, b in re.findall(r"(?i)(?<![\d.,:])(\d{1,2})(?:[:.](\d{2}))?\s*(?:uhr|h)\b", alles)} | {f"{int(a)}:{b}" for a, b in re.findall(r"(?<![\d.,:])(\d{1,2}):(\d{2})(?!\d)", alles)}
         self.zeiten |= {f"{int(a)}:{b or '00'}" for a, b in re.findall(r"(?i)\bum\s+(\d{1,2})(?:[:.](\d{2}))?(?!\d|[.,]\d|\s*(?:€|euro|prozent|%|tage|wochen|personen))", alles)}  # „am Dienstag um 10“
         self.zeiten |= {f"{int(a)}:{b or '00'}" for a, b in re.findall(rf"(?i)(?<![\d.,:])(\d{{1,2}})(?:[:.](\d{{2}}))?(?={_BIS_UHR})", alles)}
+        self.zeiten |= {f"{int(a)}:00" for a in _AB_UHR.findall(worte) if int(a) <= 24} | {f"{int(x)}:00" for a, b in _VON_BIS.findall(worte) if int(a) < int(b) <= 24 for x in (a, b)}
         dauern = alles + "\n" + re.sub(r"(?i)\beine[rnms]?\s+(?=woche)", "1 ", alles)
         for n, einheit in re.findall(r"(?i)\b(\d{1,2})\s+(woche|tag)", dauern):  # „binnen einer Woche“ sind 7 Tage
             n = int(n)
@@ -289,7 +319,7 @@ def _pruefe(text: str, lauf, trotzdem: bool = False) -> tuple[list[tuple[int, in
         davor = _SPANNE_DAVOR.search(text[:von])
         ohne_jahr = not V._dates(text[von:bis])
         ok = d.isoformat()[5:] in q.tag_und_monat if ohne_jahr else d.isoformat() in q.tage
-        if davor and not q.hat_wort(text[davor.start():bis]):
+        if davor and not q.hat_wort(text[davor.start():bis]) and not (_spannen(text[davor.start():bis]) & q.spannen):  # die Spanne selbst muss dastehen, wörtlich oder in anderer Schreibweise; zwei bekannte Tage allein sind keine
             von, ok = davor.start(), False
         belegt.append((von, bis))
         if not ok:
@@ -341,7 +371,15 @@ _FRIST_IN_WORTEN = re.compile(rf"(?i)\b(?:bis\s+(?:spätestens\s+)?(?:zum\s+|zur
 
 def _fristen_in_worten(text: str, q: _Quellen) -> list[tuple[int, int, bool]]:
     """„bis zum nächsten Werktag“ (Lauf 51491830897, k13), wo niemand eine Frist genannt hat. Steht das Tagwort in der Quelle, gilt die Frist als verlangt."""
-    return [(m.start(), m.end(), False) for m in _FRIST_IN_WORTEN.finditer(text) if not any(q.nennt(g[:5]) for g in m.groupdict().values() if g)]
+    return [(m.start(), m.end(), False) for m in _FRIST_IN_WORTEN.finditer(text) if not any(q.nennt(g[:5]) for g in m.groupdict().values() if g) and not _jahresende_genannt(m, text, q)]
+
+
+def _jahresende_genannt(m: re.Match, text: str, q: _Quellen) -> bool:
+    """„bis zum Ende des Jahres 2027“ zur Vorgabe „bis Ende 2027“; ein anderes Jahr dahinter bleibt markiert."""
+    if not (m["c"] or "").lower().startswith("jahres"):
+        return False
+    jahr = re.match(r"\s*(20\d\d)", text[m.end():])
+    return re.search(rf"\bende\s+{jahr[1]}\b" if jahr else r"\bjahresende\b|\bende\s+(?:des\s+jahres|20\d\d)\b", q.text) is not None
 
 
 def merke(text: str, lauf) -> None:

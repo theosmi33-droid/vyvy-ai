@@ -370,7 +370,9 @@ def beanstande(text: str, werte: dict, lauf) -> list[str]:
 
 
 # ---------------------------------------------------------------- wer an wen schreibt
-_ANTWORT_VERLANGT = re.compile(r"(?i)\b(?:antworte|beantworte|absagen?|zusagen?|abzusagen|zuzusagen|bestätigen?|reagiere)\b|\bschreib\w*\b[^.?!\n]{0,40}\bzurück\b|\bsag\w*\b[^.?!\n]{0,40}\b(?:ab|zu)\b|\blehn\w*\b[^.?!\n]{0,40}\bab\b|\bnimm\b[^.?!\n]{0,40}\ban\b")
+_ANTWORT_VERLANGT = re.compile(r"(?i)\b(?:antworte|beantworte|absagen?|zusagen?|abzusagen|zuzusagen|bestätigen?|reagiere)\b|\bschreib\w*\b[^.?!\n]{0,40}\bzurück\b|\bsag\w*\b[^.?!\n]{0,40}\b(?:ab|zu)\b|\blehn\w*\b[^.?!\n]{0,40}\bab\b|\bnimm\b[^.?!\n]{0,40}\ban\b|"
+                               r"(?<!soll )(?<!sollen )\b(?:bitte|so)\s+(?:(?:so|bitte|kurz|freundlich|höflich|sachlich|entsprechend|darauf|ihm|ihr|denen)\s+)*antworten\b|"  # „bitte so antworten“ (26.12.2026)
+                               r"^\W*antwort(?:en)?(?=\s*(?::|(?:bitte|ihm|ihr|denen|kurz|freundlich|höflich|sachlich)\b))")  # „antwort bitte: …“; „die Antwort fehlt“ ist keiner
 _EIGENE_NACHRICHT = re.compile(r"(?i)\b(?:hab(?:e)?\s+ich|ich\s+hab(?:e)?|wir\s+haben|haben\s+wir)\b[^.?!\n]*\b(?:geschickt|geschrieben|gesendet|gemailt|verschickt)\b|\bzurückgeschrieben\b|\bfür\s+mich\b|\bmeine[rn]?\s+(?:mail|nachricht)\b|\bwarte\b|\bnicht\s+geantwortet\b|\b(?:so|das)\s+(?:schicken|senden|rausschicken|abschicken)\b|\bnochmals?\b|\bnoch\s+mal\b")
 _WEITERGELEITET = re.compile(r"(?im)^\s*(?:-{3,}|_{3,}|>|von:|an:|gesendet:|from:|betreff:.*\n.*von:)|\bursprüngliche\s+nachricht\b|\bweitergeleitet|\bschrieb\s*:")
 _PERSONENNAME = r"(?:(?:Dr\.|Prof\.|Mag\.|Ing\.|DI|Dipl\.-Ing\.)\s+)*(?:[A-ZÄÖÜ]\.\s*|[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)?[ ]+){0,2}[A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)?"
@@ -389,21 +391,23 @@ def _nachname(name: str) -> str:
 
 def rollenzeile(frage: str, nachricht: str) -> str:
     """Wer der mitgeschickten Nachricht schrieb und an wen: Das Modell redete sonst die Person selbst an und unterschrieb mit dem Namen des Empfängers (23.12.2026). Nur wenn die Person eine Antwort will und die Nachricht
-    genau eine Anrede und eine Unterschrift hat. Eine weitergeleitete oder eigene Nachricht, ein anderer Mensch in der Frage, der Name des Angeredeten in der Frage (außer „ich bin …“): keine Zeile."""
+    genau eine Unterschrift hat. Ohne namentliche Anrede („Sehr geehrte Damen und Herren“, „Guten Tag“) steht nur da, von wem sie kommt: Daran hängt die Rolle nicht (26.12.2026, das Büro schrieb als sein eigener Kunde). Eine weitergeleitete oder eigene Nachricht, ein anderer Mensch in der Frage, der Name des Angeredeten in der Frage (außer „ich bin …“): keine Zeile."""
     unten, oben = list(_GEZEICHNET.finditer(nachricht)), list(_ANGEREDET.finditer(nachricht))
-    if len(unten) != 1 or len(oben) != 1 or not _ANTWORT_VERLANGT.search(frage) or _EIGENE_NACHRICHT.search(frage) or _WEITERGELEITET.search(nachricht) or nachricht[unten[0].end():].count("\n") > 6:
+    if len(unten) != 1 or len(oben) > 1 or not _ANTWORT_VERLANGT.search(frage) or _EIGENE_NACHRICHT.search(frage) or _WEITERGELEITET.search(nachricht) or nachricht[unten[0].end():].count("\n") > 6:
         return ""
-    absender, angeredet, nur_fest = " ".join(unten[0][1].split()), " ".join(oben[0][1].split()), False
+    absender, angeredet, nur_fest = " ".join(unten[0][1].split()), " ".join(oben[0][1].split()) if oben else "", False
     if re.search(r"(?i)\b(?:ihm|ihn|er)\b", frage) and angeredet.startswith("Herr") or re.search(r"(?i)\b(?:ihr|sie)\b", frage) and angeredet.startswith("Frau"):  # „Sag ihm ab“ zu einer Nachricht an Herrn Lohse: Meist ist er die Person selbst, vielleicht aber der Empfänger. Dann steht nur da, was sicher ist
         nur_fest = True
-    if _KEINE_PERSON.search(absender) or _KEINE_PERSON.search(angeredet) or _nachname(absender) == _nachname(angeredet):
+    if _KEINE_PERSON.search(absender) or angeredet and (_KEINE_PERSON.search(angeredet) or _nachname(absender) == _nachname(angeredet)):
         return ""
     ich = re.search(r"(?i)\b(?:ich\s+bin|mein\s+name\s+ist|ich\s+heiße)\s+(?:(?:der|die|das)\s+)?((?:[\wäöüß.-]+\s*){1,3})", frage)
     if ich and any(w in ich[1].lower() for w in re.findall(r"[a-zäöüß]{3,}", absender.lower())):  # der eigene Text
         return ""
     rest = frage.replace(ich[0], " ") if ich else frage
-    if re.search(rf"(?i)\b{re.escape(_nachname(angeredet))}\b", rest) or any(_nachname(absender) not in (m[1] or m[2]).lower() for m in _JEMAND.finditer(rest)):
+    if angeredet and re.search(rf"(?i)\b{re.escape(_nachname(angeredet))}\b", rest) or any(_nachname(absender) not in (m[1] or m[2]).lower() for m in _JEMAND.finditer(rest)):
         return ""
+    if not angeredet:
+        return f"(Die mitgeschickte Nachricht kommt von {absender}. Du schreibst die Antwort für die Person, die sie bekommen hat, nicht aus Sicht von {absender}; dein Text geht an {absender}.)"
     siezen = f" und kommt von {angeredet}. Beide siezen sich, also Nachname statt Vorname" if re.match(r"(?:Herr|Frau)", angeredet) and re.search(r"\b(?:Sie|Ihnen|Ihre?[nmrs]?)\b", nachricht) else f" und kommt von {angeredet}"
     if nur_fest:
         return f"(Die mitgeschickte Nachricht hat {absender} an {angeredet} gerichtet.)"
@@ -418,10 +422,10 @@ def rolle_gilt_weiter(frage: str, verlauf: list) -> str:
     """Die Rollenzeile aus der Frage davor, wenn die Person ihre Antwort nur umentscheidet („halt, doch nicht absagen, wir kommen zu zweit“). Nennt sie einen anderen Menschen als Ziel, einen Betrag oder etwas Neues, gilt sie
     nicht: Sonst ginge die Mahnung an Frau Lohr an den Absender der Einladung."""
     letzte = next((str(m.get("content") or "") for m in reversed(verlauf) if m.get("role") == "user"), "")
-    zeile = re.search(r"\(Die mitgeschickte Nachricht hat [^()\n]+ ist die Person, für die du schreibst; [^()\n]+\)", letzte)
+    zeile = re.search(r"\(Die mitgeschickte Nachricht (?:hat [^()\n]+ ist die Person, für die du schreibst; |kommt von [^()\n]+ Du schreibst die Antwort )[^()\n]+\)", letzte)
     if not zeile or not _UMENTSCHIEDEN.search(frage) or len(frage.split()) > 25 or frage.rstrip().endswith("?") or re.search(r"(?i)€|\beuro\b|\bfranken\b|\bprozent\b|%|\brechne\b|\bmahn", frage):
         return ""
-    absender = _ROLLENZEILE.search(zeile[0])[1]
+    absender = (_ROLLENZEILE.search(zeile[0]) or re.search(r"kommt von ([^()\n]{2,60}?)\. Du schreibst", zeile[0]))[1]
     return "" if any(_nachname(absender) not in m[0].lower() for m in _ANDERER_NAME.finditer(frage)) else zeile[0]
 
 

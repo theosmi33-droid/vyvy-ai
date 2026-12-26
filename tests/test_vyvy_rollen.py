@@ -17,12 +17,24 @@ def test_die_rollen_stehen_als_zeile_an_der_frage(frage, nachricht):
 
 
 @pytest.mark.parametrize("frage,nachricht", [
-    ("Fass das zusammen.", NACHRICHT), ("Schreib eine Absage an den Elektriker Brandl.", NACHRICHT), ("ich bin Theres Imhof, antworte für mich kürzer", NACHRICHT), ("sag bitte ab", "Guten Tag,\nkommen Sie?\nGrüße\nTheres Imhof"),
+    ("Fass das zusammen.", NACHRICHT), ("Schreib eine Absage an den Elektriker Brandl.", NACHRICHT), ("ich bin Theres Imhof, antworte für mich kürzer", NACHRICHT), 
     ("Bestätige Herrn Lohse den Termin.", NACHRICHT), ("Herr Lohse hat mir zurückgeschrieben. Schreib ihm danke und bestätige.", NACHRICHT), ("ich bin die Theres, antworte mal für mich", NACHRICHT), ("Er hat nicht geantwortet, sag den Termin ab", NACHRICHT), ("Bestätige den Termin nochmal", NACHRICHT), ("Kann ich das so schicken? Bestätige kurz", NACHRICHT), ("Ich habe das geschickt und warte noch auf eine Antwort", NACHRICHT),
     ("Schreib dem Kunden Brandl eine Absage", NACHRICHT), ("Sag dem Hausmeister Brandl ab", NACHRICHT), ("antworte ihr", NACHRICHT + "\n\n-----Ursprüngliche Nachricht-----\nSehr geehrte Frau Imhof,\nja.\nGrüße\nJan Lohse"),
-    ("sag bitte ab", "Sehr geehrte Damen und Herren,\nkommen Sie?\nGrüße\nTheres Imhof"), ("sag bitte ab", "Lieber Herr Lohse,\nkommen Sie?"), ("sag bitte ab", "Liebe Frau Imhof,\nkommst du?\nGrüße\nTheres Imhof")])
+     ("sag bitte ab", "Lieber Herr Lohse,\nkommen Sie?"), ("sag bitte ab", "Liebe Frau Imhof,\nkommst du?\nGrüße\nTheres Imhof")])
 def test_ohne_klare_rollen_keine_zeile(frage, nachricht):
     assert P.rollenzeile(frage, nachricht) == ""
+
+
+@pytest.mark.parametrize("frage", ["sag bitte ab", "bitte so antworten, sachlich", "antwort bitte: freitag passt"])
+@pytest.mark.parametrize("anrede", ["Sehr geehrte Damen und Herren,", "Guten Tag,", "Hallo zusammen,"])
+def test_ohne_namentliche_anrede_steht_da_von_wem_die_nachricht_kommt(frage, anrede):
+    zeile = P.rollenzeile(frage, f"{anrede}\ndie Rechnung kann ich nicht auf einmal zahlen.\nGrüße\nTheres Imhof")
+    assert zeile.startswith("(Die mitgeschickte Nachricht kommt von Theres Imhof.") and "dein Text geht an Theres Imhof" in zeile
+
+
+@pytest.mark.parametrize("frage", ["die antwort von ihr fehlt noch, fass das zusammen", "was soll ich antworten?", "sie soll bitte antworten, fass zusammen"])
+def test_ein_blosses_wort_antwort_ist_noch_kein_antwortwunsch(frage):
+    assert P.rollenzeile(frage, NACHRICHT) == ""
 
 
 def _lauf(anfrage="sag ihr zu", kontext=""):
