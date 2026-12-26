@@ -21,7 +21,7 @@ NICHT_FREI = {  # Phase 1.1: 80 von 108 frei (Ausgangswert 70), nach Ursache
                            "v20-1", "v21-1", "v21-2",  # die amtliche Quelle fehlt im Bestand
                            "v22-1"},  # Recht seit 24.12.2026: ohne geprüfte Vorschrift Ablehnung, auch wenn die Antwort des Modells stimmt
     "alltag-ungesehen": {"u07-1", "u20-1", "u21-1", "u24-1", "u12-1", "u14-1",  # Rechnen und Fristen aus Sätzen
-                         "u05-1", "u13-1", "u16-1", "u17-1", "u18-1", "u19-1", "u22-1", "u23-1",  # Form, Anrede und weggelassene Angaben
+                         "u05-1", "u16-1", "u17-1", "u18-1", "u19-1", "u22-1", "u23-1",  # Form, Anrede und weggelassene Angaben
                          "u15-1"},  # Recht seit 24.12.2026: nur der geprüfte Wortlaut, ohne das ausgerechnete Datum
     "entwicklung": {"e10-1", "e13-2"},
 }
