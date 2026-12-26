@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 26.12.2026 – Kein fester Prüfhinweis; Schutzschichten ruhen, bis die Messungen ausgewertet sind (Entscheidung des Eigentümers)
+- **Entscheidung.** Kein Hinweis unter jeder Auskunft aus Dateien, nur gezielte, begründete Hinweise an konkreten Risikofeldern, vor allem beim Schreiben. Auf `lokal/schutzschichten` (6016fc05) wird nichts nachgebaut, bis die öffentlichen Tests, beide Matrix-Läufe und der 26B-Lauf ausgewertet sind.
+- **Danach.** Je Modellklasse entscheiden, welche Aufgabenarten freigegeben werden und wo der gezielte Hinweis in `vyvy_core/schutz.py` greift.
+- **Grund.** Ein Hinweis unter jeder Antwort stumpft ab und sagt nicht, was unsicher ist.
+
 ## 26.12.2026 – Gemma 4 26B-A4B läuft jetzt auf Kaggle (Entscheidung des Eigentümers)
 - **Start.** Nach Ende des versiegelten Laufs, ohne auf die Auswertung der Matrix zu warten. Privates Notebook `vyvy-ram-klasse-24gb`, 2× T4, Stand 9b762ced, Gemma 4 12B und 26B-A4B über die 47 bekannten Aufgaben mit Plattenordner. Ergebnis steht noch aus.
 
