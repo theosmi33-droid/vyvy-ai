@@ -3,6 +3,12 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 26.12.2026 – ik_llama.cpp: schneller gemessen, aber nicht fair verglichen; nichts aktiv
+- **Messung [CPU]** (Lauf 51991718634, b6784378, `research/results/tempo-ik-2026-12-26.json`, 47 Anfragen direkt am Modellserver, je Maschine alle Stufen). Median Fundstelle 147 s (llama.cpp), 58 s (ik), 50 s (ik mit `-rtr`); Briefe 46, 29, 30 s. Spitze 14,3, 11,9, 11,9 GiB; davon anonym 8,5, 5,4, 11,9 GiB.
+- **Einschränkung.** Die Basis lief mit `VYVY_KERN=avx2` (wie auf kleinen Büro-PCs), ik_llama.cpp war mit AVX-512 gebaut. Wie viel ohne AVX-512 bleibt, ist offen; die Zahlen tragen keine Entscheidung.
+- **Antworten.** Zeichengleich nur 17 (ik) und 19 (`-rtr`) von 47. Die abweichenden Rohantworten gelesen: kein neuer schwerer Fehler erkennbar; t02-2 bleibt still falsch und enthält jetzt eine falsche Angabe, r09-1 bleibt still falsch. Keine Gegenprobe durch die Hülle.
+- **Nächster Schritt erst nach dem 30er-Ergebnis** (Eigentümer): Wiederholung mit AVX2-Bau von ik_llama.cpp auf beiden Seiten oder verwerfen.
+
 ## 26.12.2026 – DFlash wird nicht weiterverfolgt, das Vorlesen nicht gemessen; bis zum 30er-Ergebnis keine neuen Experimente (Entscheidung des Eigentümers)
 - **DFlash.** Lizenz und Risiko geänderter Antworten. Der schon laufende Lauf 51984209123 läuft aus.
 - **Ergebnis des Laufs [CPU]** (`research/results/tempo-lauf2-2026-12-26.json`). DFlash: 45 % mehr Zeit bei Fundstellen, 202 % bei Briefen, von 14.896 vorgeschlagenen Token 3 angenommen. Laden ohne mmap (`--load-mode none`): gleich schnell, alle 47 Antworten zeichengleich, Spitze 9,6 statt 14,6 GiB; nicht freigebbar sind damit 9,6 statt 8,7 GiB, weil die 14,6 GiB rund 6 GiB freigebbare Dateiseiten enthalten.

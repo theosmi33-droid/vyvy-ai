@@ -277,8 +277,8 @@
     "hinweis": "steht für das angefragte beellama+dflash: llama.cpp b13065 kann DFlash selbst"
    },
    "ik_llama.cpp": {
-    "stand": "in Messung",
-    "festgelegt_in": ".github/workflows/last-und-browser.yml (Umfang tempo-ik)"
+    "stand": "gemessen, nicht vergleichbar (AVX-512 gegen AVX2), nicht aktiv",
+    "festgelegt_in": ".github/workflows/last-und-browser.yml (Umfang tempo-ik), research/results/tempo-ik-2026-12-26.json"
    },
    "mlx-lm": {
     "stand": "später, nicht begonnen"

@@ -1,0 +1,132 @@
+{
+ "lauf": {
+  "nummer": 51991718634,
+  "commit": "b6784378523590d06fd762d7f4de474ab3e7aaaa",
+  "klasse": "Cloud",
+  "maschine": "GitHub ubuntu-latest, 4 Teile, ohne GPU, alle mit AVX-512: Intel(R) Xeon(R) 6973P-C, INTEL(R) XEON(R) PLATINUM 8573C, AMD EPYC 9V45 96-Core Processor, AMD EPYC 9V74 80-Core Processor",
+  "modell": "gemma-4-12b-qat",
+  "anfragen": "die 47 Anfragen aus pruefstand-gemma-4-12b-qat-2026-12-26b.json, direkt am Modellserver",
+  "laufzeit_ik": "ik_llama.cpp fa3ca5b621458ef41a038d2454e2024a81cb89e4, GGML_NATIVE=ON"
+ },
+ "einschraenkung": "Die Basis (llama.cpp b13065) lief mit VYVY_KERN=avx2, ik_llama.cpp war mit AVX-512 gebaut. Der Zeitunterschied enthält beides und gilt nicht für Büro-PCs ohne AVX-512.",
+ "bericht": [
+  "| Stufe | Art | Aufgaben | Median s | Summe s | Zeit gegen Basis | Lesen Tok/s | Schreiben Tok/s | Vorgriff angenommen | Antworten gleich |",
+  "|---|---|---|---|---|---|---|---|---|---|",
+  "| basis | fundstelle | 27 | 147.3 | 4167 | +0.0 % | 6.7 | 2.52 | – | 27/27 |",
+  "| basis | mail | 20 | 45.6 | 923 | +0.0 % | 7.2 | 3.55 | – | 20/20 |",
+  "| ik | fundstelle | 27 | 57.6 | 1623 | -61.1 % | 22.6 | 2.73 | – | 12/27 |",
+  "| ik | mail | 20 | 29.4 | 573 | -37.9 % | 22.2 | 4.27 | – | 5/20 |",
+  "| ik-rtr | fundstelle | 27 | 49.9 | 1410 | -66.2 % | 24.0 | 3.53 | – | 14/27 |",
+  "| ik-rtr | mail | 20 | 29.5 | 590 | -36.0 % | 21.5 | 4.19 | – | 5/20 |",
+  "",
+  "| Stufe | Vorspann kalt, s je Anfang | Spitze GiB (VmHWM) | davon anonym GiB am Ende |",
+  "|---|---|---|---|",
+  "| basis | 239 | 14.3 | 8.5 |",
+  "| ik | 67 | 11.9 | 5.4 |",
+  "| ik-rtr | 65 | 11.9 | 11.9 |",
+  "",
+  "Andere Antwort in „ik“ (lesen): e02-2, e07-1, e10-2, e14-2, e16-2, r02-1, r03-1, r04-1, r06-1, r07-1, r08-1, r09-1, r10-1, r12-1, r13-1, r14-1, r15-1, r16-1, r17-1, r20-1, t02-1, t02-2, t06-1, t11-2, t26-2, t29-2, t37-3, u10-2, u11-2, v07-2",
+  "",
+  "Andere Antwort in „ik-rtr“ (lesen): e02-1, e02-2, e03-1, e07-1, e10-2, e14-2, e16-2, r02-1, r03-1, r04-1, r06-1, r07-1, r08-1, r09-1, r10-1, r11-1, r12-1, r13-1, r14-1, r16-1, r17-1, r18-1, t02-2, t06-1, t11-2, t26-2, t37-3, v07-2"
+ ],
+ "speicher_gib_je_maschine": {
+  "basis": [
+   {
+    "VmHWM": 14.0,
+    "VmRSS": 13.7,
+    "RssAnon": 7.5,
+    "RssFile": 6.2,
+    "VmSwap": 0.9
+   },
+   {
+    "VmHWM": 14.0,
+    "VmRSS": 13.8,
+    "RssAnon": 8.1,
+    "RssFile": 5.7,
+    "VmSwap": 0.3
+   },
+   {
+    "VmHWM": 14.3,
+    "VmRSS": 13.8,
+    "RssAnon": 7.9,
+    "RssFile": 6.0,
+    "VmSwap": 0.3
+   },
+   {
+    "VmHWM": 14.2,
+    "VmRSS": 14.1,
+    "RssAnon": 8.5,
+    "RssFile": 5.6,
+    "VmSwap": 0.3
+   }
+  ],
+  "ik": [
+   {
+    "VmHWM": 11.9,
+    "VmRSS": 11.9,
+    "RssAnon": 5.4,
+    "RssFile": 6.5,
+    "VmSwap": 0.0
+   },
+   {
+    "VmHWM": 11.9,
+    "VmRSS": 11.9,
+    "RssAnon": 5.4,
+    "RssFile": 6.5,
+    "VmSwap": 0.0
+   },
+   {
+    "VmHWM": 11.9,
+    "VmRSS": 11.9,
+    "RssAnon": 5.4,
+    "RssFile": 6.5,
+    "VmSwap": 0.0
+   },
+   {
+    "VmHWM": 11.9,
+    "VmRSS": 11.9,
+    "RssAnon": 5.4,
+    "RssFile": 6.5,
+    "VmSwap": 0.0
+   }
+  ],
+  "ik-rtr": [
+   {
+    "VmHWM": 11.9,
+    "VmRSS": 11.9,
+    "RssAnon": 11.9,
+    "RssFile": 0.0,
+    "VmSwap": 0.0
+   },
+   {
+    "VmHWM": 11.9,
+    "VmRSS": 11.9,
+    "RssAnon": 11.9,
+    "RssFile": 0.0,
+    "VmSwap": 0.0
+   },
+   {
+    "VmHWM": 11.9,
+    "VmRSS": 11.9,
+    "RssAnon": 11.9,
+    "RssFile": 0.0,
+    "VmSwap": 0.0
+   },
+   {
+    "VmHWM": 11.9,
+    "VmRSS": 11.9,
+    "RssAnon": 11.9,
+    "RssFile": 0.0,
+    "VmSwap": 0.0
+   }
+  ]
+ },
+ "gelesen": {
+  "umfang": "alle abweichenden Rohantworten beider ik-Stufen, ohne die Hülle",
+  "schwer": "keine neuen erkennbar",
+  "t02-2": "bleibt still falsch; beide ik-Stufen nennen zusätzlich eine falsche Angabe (Di 14:00–17:30 als Zimmer 2)",
+  "r09-1": "wie in der Basis still falsch",
+  "uebrige": "Wortlaut, Auslassungen von Nebensachen, einzelne ungelenke oder fehlerhafte Formulierungen (ik-rtr r03-1: „{=386,40} Euro“)",
+  "offen": "keine Gegenprobe durch die Hülle"
+ }
+}
