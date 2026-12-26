@@ -3,6 +3,12 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 26.12.2026 – Gegenlauf über die 47 nach dem Rollen-Fix; der versiegelte 30er-Satz wartet weiter auf das „Go“ (Entscheidung des Eigentümers)
+- **Messung [CPU]** (Lauf 51941875702, Stand 9c66218a, `research/results/pruefstand-gemma-4-12b-qat-2026-12-26b.json`, alle 47 gelesen): 34 richtig, 9 korrekt abgelehnt, 4 still falsch (t02-2, r01-1, r09-1, r12-1), 0 unnötig abgelehnt, 0 schwer. Obere 95-%-Grenze: schwer rund 6 %, still falsch rund 18 %. Bekannte, verbrauchte Aufgaben, keine Abnahme.
+- **Rolle und Marken.** r18-1 schreibt jetzt aus der richtigen Sicht; Grenzfall: die Bedingung steht an den Zahlungsterminen statt an der Zusage. r04, r14, r15, r17 richtig. Keine „nicht geprüft“-Marke mehr in r02, r12, r13, r17.
+- **Zeiten.** 47 Modellaufrufe; Median Schreiben 59 s, Fundstellen 119 s. Bei gleichem Text liefen die Maschinen rund 10 % schneller als im ersten Lauf, die Änderung ist also kein Gewinn des Programms.
+- **Störung.** GitHub hat Teil 4 von 8 abgeschaltet; nur dieser Teil wurde im selben Lauf nachgeholt.
+
 ## 26.12.2026 – Die Rolle steht auch ohne namentliche Anrede an der Frage; übliche Kurzformen der Frage sind eine Quelle (Entscheidung des Eigentümers)
 - **Entscheidung.** Rollen-Fix in beiden Teilen, Steuerzeilen-Rest entfernen, die vier falschen „nicht geprüft“-Marken an der Ursache beheben, danach genau ein Gegenlauf über die 47. Der versiegelte 30er-Satz wartet auf das „Go“.
 - **Rolle.** Die Rollenzeile braucht nur die Unterschrift; ohne namentliche Anrede nennt sie allein den Absender. „bitte so antworten“ und ein führendes „antwort …“ sind ein Antwortwunsch (`vyvy_core/antwortpruefung.py`). Gilt auch für das Produktmodell.
