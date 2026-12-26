@@ -366,7 +366,7 @@ def abzug_und_rest(text: str, lauf) -> list[str]:
 def beanstande(text: str, werte: dict, lauf) -> list[str]:
     from . import bedeutung, befundabgleich, entwurf, schreibpruefung
 
-    return befundabgleich.beanstande(text, lauf) + bedeutung.beanstande(text, lauf) + bedeutung.zeugnis_verkehrt(text, lauf) + nur_angekuendigt(text, lauf) + abzug_und_rest(text, lauf) + ende_uebergangen(text, lauf) + ungeprueft_uebernommen(text, lauf) + entwurf.ungepruefter_betrag(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + rollen_vertauscht(text, lauf) + formeln(text) + schreibpruefung.beanstande(text, lauf)
+    return befundabgleich.beanstande(text, lauf) + bedeutung.zeugnis_verkehrt(text, lauf) + nur_angekuendigt(text, lauf) + abzug_und_rest(text, lauf) + ende_uebergangen(text, lauf) + ungeprueft_uebernommen(text, lauf) + entwurf.ungepruefter_betrag(text, lauf) + summen(text, werte, lauf) + nachgerechnet(text, f"{lauf.kontext}\n{lauf.anfrage}") + erfundener_kontakt(text, lauf) + rollen_vertauscht(text, lauf) + formeln(text) + schreibpruefung.beanstande(text, lauf)
 
 
 # ---------------------------------------------------------------- wer an wen schreibt

@@ -337,7 +337,7 @@ def lauf(m: Mitschreiber, faelle: list[tuple[dict, list[dict]]], satz: dict, slo
     vorher, D.heute = D.heute, lambda: heute
     with tempfile.TemporaryDirectory() as t:
         server = LlamaServer(m.url, 300, dict(e["anfrage"]["chat_template_kwargs"]))
-        dienst = D.Dienst(server, Path(t) / "daten", frist_s=e["server"]["frist_s"], rate_je_minute=6000, nativ=True, slot_ordner=slot_ordner)
+        dienst = D.Dienst(server, Path(t) / "daten", frist_s=e["server"]["frist_s"], rate_je_minute=6000, nativ=True, slot_ordner=slot_ordner, erster_entwurf=bool(e["modell"].get("erster_entwurf")))
         httpd = D.baue(dienst, "127.0.0.1", 0)
         threading.Thread(target=httpd.serve_forever, daemon=True).start()
         url = f"http://127.0.0.1:{httpd.server_address[1]}"

@@ -6,6 +6,7 @@ oder der Unterlagen sie decken. Das zweite ist absichtlich weit: Im Zweifel gilt
 from __future__ import annotations
 
 import re
+from types import SimpleNamespace
 from dataclasses import dataclass
 
 
@@ -56,6 +57,12 @@ def beanstande(text: str, lauf) -> list[str]:
                 funde.append(f"„{' '.join(m[0].split())[:90]}“ ist rechtlich folgenreich ({k.name}) und steht nicht im Auftrag. {k.hinweis}")
                 break
     return funde
+
+
+def hinweise(text: str, frage: str, auswahl: str, daten: str = "") -> list[str]:
+    """Dieselben Funde als Satz an die Person. Seit 26.12.2026 gehen sie nicht mehr als Anweisung an das Modell: „Schreib, dass die Forderung vorerst ruht“ machte aus einem richtigen Entwurf einen schweren Fehler."""
+    lauf = SimpleNamespace(anfrage=f"{frage}\n{auswahl}", kontext="", menschlich="", daten=daten)
+    return [f"Bitte prüfen: {f.split('. ')[0].replace(' und steht nicht im Auftrag', ' und steht so nicht in Ihrer Vorgabe')}." for f in beanstande(text, lauf)]
 
 
 # ---------------------------------------------------------------- Zeugnissprache

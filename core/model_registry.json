@@ -239,7 +239,8 @@
      "datei": "gemma-4-12b-it-qat-q4_0.gguf",
      "bytes": 6975879296,
      "sha256": "93567e57a8fe10b23569b9d9ec38cd005deedf71e29477c421a4b83f418a538b",
-     "lizenz": "Apache-2.0"
+     "lizenz": "Apache-2.0",
+     "erster_entwurf": true
     },
     "anfrage": {
      "temperature": 0,

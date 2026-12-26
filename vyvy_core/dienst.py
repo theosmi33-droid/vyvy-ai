@@ -59,7 +59,7 @@ from . import kern as K
 from . import schnellweg as SW
 from . import antwortpruefung, bedeutung, belegabgleich, beleghinweis, buerodatei, dateien, dialog, faktenkarte, model_pack, vorschau, vorspann
 from . import entwurf
-from . import belegurteil, fundstelle, schreibpruefung
+from . import angaben, belegurteil, entwurfstreue, fundstelle, schreibpruefung
 from . import startkontext
 from . import verify
 from . import gespraechsdateien as GD
@@ -291,10 +291,11 @@ def _status_aus(m: dict) -> tuple[str, str] | None:
 class Dienst:
     def __init__(self, server: LlamaServer, daten: Path, *, mandant: str = "live", max_sitzungen: int = 50, warten_s: float = 8.0, frist_s: float = 120.0, rate_je_minute: float = 20.0,
                  stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False, verwaist_s: float = 45.0,
-                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0, dateihilfe: str = "lesen", praxistest: Path | None = None) -> None:
+                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0, dateihilfe: str = "lesen", praxistest: Path | None = None, erster_entwurf: bool = False) -> None:
         if dateihilfe not in GD.STUFEN:
             raise ValueError(f"Dateihilfe: {', '.join(GD.STUFEN)}")
         self.dateihilfe = dateihilfe
+        self.erster_entwurf = erster_entwurf  # bei diesem Modell wird ein Schreiben nicht zum Umschreiben zurückgegeben (vyvy_core/entwurfstreue.py)
         self.praxistest = Protokoll(praxistest) if praxistest else None  # nur im Test mit erfundenen Unterlagen; sonst wird nichts festgehalten
         self.lesemenge = max(4500, min(LESEN_HOECHSTENS, 3 * ((server.slot_kontext() if server is not None else 0) - 2400)))  # Zeichen aus Dateien je Frage: rund drei je Token, 2.400 Token für Anweisungen, Gespräch und Antwort
         self.server, self.daten, self.mandant, self.frist_s, self.token = server, Path(daten), mandant, frist_s, token
@@ -564,6 +565,8 @@ class Dienst:
 
         def lauf(a: Assistant):
             vorhanden[:] = BW.liste(ordner)
+            entwurfstreue.ERSTER_ENTWURF.set(self.erster_entwurf)
+            angaben.AKTUELLE_FRAGE.set(f"{frage}\n{auswahl}")
             vorige[:] = [str(m["content"]) for m in a.dienst_verlauf if m["role"] == "user"][-1:]
             a.dienst_chat.neuer_zug(vorhanden if self.dateihilfe != "aus" else None, GD.vorab(frage, vorhanden) if self.dateihilfe == "lesen" else None)
             BW.hinweise_der_frage(ordner)  # Reste einer abgebrochenen Frage
@@ -660,7 +663,7 @@ class Dienst:
         if ans.status in ("answered", "written", "partial") and schreibpruefung.ist_auftrag(frage):
             if schreibpruefung.schweizer(frage, land):
                 text = schreibpruefung.ohne_scharfes_s(text, f"{frage} {auswahl} {' '.join(texte.values())}")
-            hinweise = [*hinweise, *schreibpruefung.hinweise(text, frage, auswahl)]
+            hinweise = [*hinweise, *schreibpruefung.hinweise(text, frage, auswahl), *entwurfstreue.abgleich(frage, text), *bedeutung.hinweise(text, frage, auswahl, "\n".join(texte.values()))]
         return 200, {"text": text, "ungeprueft": verify.UNGEPRUEFT.findall(text), **fuer_pruefer, "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
 

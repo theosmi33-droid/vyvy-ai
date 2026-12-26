@@ -19,6 +19,8 @@ _WERT = re.compile(r"\d[\d.,:'’/-]*\d|[A-ZÄÖÜ]{1,4}-?\d{3,}")
 _STOP = frozenset("der die das und ist sind wir sie ich ein eine einen mit von für den dem des auf bis zum zur wie was wer wann wo nicht nur auch bitte mir dokument stelle zeig zeige steht datei nach oder aus sich hat haben kann können laut seite zeile dass wird werden".split())
 _AN_DIE_KI = re.compile(r"(?i)\b(?:ki|ai)[- ]?(?:programm|assistent|modell|system|werkzeug)\w*")  # „Hinweis für KI-Programme: …“ erkennt verify.ADDRESSED nicht (nur „an …“)
 HOECHSTENS = 3
+AUFZAEHLUNG = 12  # so viele Zeilen mit demselben Eintrag werden noch vollständig genannt
+_AUFZAEHL_FRAGE = re.compile(r"(?i)\b(?:wo|wann|welche\w*|alle|wie\s+oft)\b")
 AUSZUG = 160
 
 
@@ -117,6 +119,30 @@ def _ort(z: dict) -> str:
     return f"{ {'absatz': 'Absatz', 'tabellenzeile': 'Tabellenzeile', 'zeile': 'Zeile'}[art]} {n}"
 
 
+def alle_zeilen(frage: str, texte: dict[str, str]) -> tuple[str, list[dict]]:
+    """Nennt die Frage einen Eintrag, der in mehreren Zeilen einer Tabelle steht („Jana“), gehören alle diese Zeilen dazu, nicht die erste (26.12.2026: ein von vier Einsätzen genannt). (Eintrag, Zeilen) oder ("", [])."""
+    if not _AUFZAEHL_FRAGE.search(frage):
+        return "", []
+    zeilen = _zeilen({n: t for n, t in texte.items() if n.lower().endswith((".xlsx", ".csv", ".docx"))})
+    for wort in dict.fromkeys(re.findall(r"[A-ZÄÖÜa-zäöüß][\wäöüß-]{2,}", frage)):
+        if wort.casefold() in _STOP:
+            continue
+        treffer = [z for z in zeilen if any(t.strip().casefold() == wort.casefold() for t in (z["teile"] if len(z["teile"]) > 1 else z["text"].split("|")))]
+        if 2 <= len(treffer) <= AUFZAEHLUNG:
+            return next(t.strip() for z in treffer[:1] for t in z["text"].split("|") if t.strip().casefold() == wort.casefold()), treffer
+    return "", []
+
+
+def _nummern_berichtigt(antwort: str, stellen: list[dict]) -> str:
+    """„Absatz 4“, obwohl das zitierte Wort in Absatz 3 steht (26.12.2026): Zeigt ein Zitat auf genau einen Absatz, gilt dessen Nummer. Ein „§ 5 Absatz 2“ ist eine Zählung des Dokuments und bleibt."""
+    absaetze = {z["ort"]["absatz"] for z in stellen if "absatz" in z["ort"]}
+    genannt = list(re.finditer(r"(?<!\d )\bAbsatz (\d+)\b", antwort))
+    if len(absaetze) != 1 or len(genannt) != 1 or re.search(r"§\s*\d+\w?\s*$", antwort[:genannt[0].start()]):
+        return antwort
+    (richtig,) = absaetze
+    return antwort[:genannt[0].start(1)] + str(richtig) + antwort[genannt[0].end(1):]
+
+
 def ohne_erfundene_orte(antwort: str, stellen: list[dict], texte: dict[str, str]) -> str:
     """Ortsangaben des Modells, die nicht zu den bestimmten Stellen passen: falsche Seite ersetzt, erfundene Zeilennummer entfernt. Ohne sichere Stelle bleibt nur weg, was das Modell nicht wissen kann (Zeilen einer PDF
     oder Word-Datei stehen nicht in dem Text, den es liest)."""
@@ -134,10 +160,13 @@ def anfuegen(antwort: str, frage: str, texte: dict[str, str]) -> str:
     """Die Antwort mit den Fundstellen des Programms darunter. Ohne sichere Stelle steht das nur da, wenn die Person nach der Stelle gefragt hat."""
     stellen = finde(antwort, frage, texte)
     antwort = ohne_erfundene_orte(antwort, stellen, texte)
-    if stellen:
-        kopf = "Fundstelle" if len(stellen) == 1 else "Fundstellen"
-        eintraege = [f"- {z['datei']}, {_ort(z)}: „{z['text'] if len(z['text']) <= AUSZUG else z['text'][:AUSZUG].rsplit(' ', 1)[0] + ' …'}“" for z in stellen]
-        return "\n".join([antwort, "", f"{kopf} (vom Programm bestimmt):", *eintraege])
+    if any(_glatt(next(g for g in m.groups() if g)) in _glatt(z["text"]) for m in _ZITAT.finditer(antwort) for z in stellen):
+        antwort = _nummern_berichtigt(antwort, stellen)
+    eintrag, alle = alle_zeilen(frage, texte) if stellen or _ORTSFRAGE.search(frage) else ("", [])
+    if stellen or alle:
+        kopf = f"Alle Zeilen mit „{eintrag}“ ({len(alle)}, vom Programm bestimmt):" if alle else f"{'Fundstelle' if len(stellen) == 1 else 'Fundstellen'} (vom Programm bestimmt):"
+        eintraege = [f"- {z['datei']}, {_ort(z)}: „{z['text'] if len(z['text']) <= AUSZUG else z['text'][:AUSZUG].rsplit(' ', 1)[0] + ' …'}“" for z in alle or stellen]
+        return "\n".join([antwort, "", kopf, *eintraege])
     if _ORTSFRAGE.search(frage) and not _VERNEINT.search(antwort):
         return f"{antwort}\n\nDie genaue Stelle im Dokument konnte das Programm nicht sicher bestimmen."
     return antwort

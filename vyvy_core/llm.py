@@ -178,6 +178,16 @@ def ohne_zeichencodes(text: str, nachrichten: list[dict]) -> str:
     return _ZEICHENCODE.sub(lambda m: chr(int(m[1], 16)), text)
 
 
+#: Zeilen aus dem inneren Antwortformat, die das Modell in den Text schreibt („aktion antwort mit text (wissen)“, „aktion = schreiben; art = text“); nur ganz am Anfang oder Ende, nur klein geschrieben
+_GERUEST_ZEILE = r"[ \t]*(?:aktion(?:[ \t]*=)?[ \t]+(?:antwort|schreiben)\b[^\n]{0,60}|art[ \t]*=[ \t]*\w+|wissen(?:[ \t]*=[ \t]*[Tt]ext)?|\(wissen\))[ \t]*"
+_GERUEST = re.compile(rf"\A(?:\s*{_GERUEST_ZEILE}\n)+|(?:\n{_GERUEST_ZEILE})+\s*\Z")
+
+
+def ohne_geruest(text: str) -> str:
+    """Der Text ohne Gerüstzeilen: Sie standen unter Briefen und ließen die Prüfung auf Anrede scheitern (25.12.2026, Gemma 4 12B)."""
+    return _GERUEST.sub("", text).strip() if _GERUEST.search(text) else text
+
+
 class LlamaServer:
     liest_mit = True  # `complete(bei_text=…)` geht: Der Text ist schon zu sehen, während das Modell schreibt
 
@@ -305,7 +315,7 @@ class LlamaServer:
                 calls.append((str(f["name"]), {k: ohne_zeichencodes(v, messages) if isinstance(v, str) else v for k, v in args.items()}))
             except (KeyError, TypeError, ValueError):
                 continue
-        return Completion(rechenschrift.normalisiere(ohne_zeichencodes(msg.get("content") or "", messages), messages), usage.get("completion_tokens"), usage.get("prompt_tokens"), time.time() - t0, keep, reason if isinstance(reason, str) else "stop", str(msg.get("reasoning_content") or ""), calls)
+        return Completion(rechenschrift.normalisiere(ohne_geruest(ohne_zeichencodes(msg.get("content") or "", messages)), messages), usage.get("completion_tokens"), usage.get("prompt_tokens"), time.time() - t0, keep, reason if isinstance(reason, str) else "stop", str(msg.get("reasoning_content") or ""), calls)
 
 
 class OpenAiServer:

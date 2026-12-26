@@ -12,6 +12,7 @@ from pathlib import Path
 
 import datetime as dt
 import re
+from contextvars import ContextVar
 from decimal import Decimal
 
 MONATE = ("januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember")
@@ -140,6 +141,10 @@ def ungedeckte_gruppe(anfrage: str, text: str) -> str:
     return next((name for name, rx in _personengruppen() if rx.search(anfrage) and not rx.search(text)), "")
 
 
+#: die Frage dieses Zuges ohne das, was davor gesagt wurde; vom Dienst gesetzt, leer heißt unbekannt
+AKTUELLE_FRAGE: ContextVar[str] = ContextVar("aktuelle_frage", default="")
+
+
 def rechtseintraege(anfrage: str, land: str = "", alle_gruppen: bool = False) -> list[dict]:
     """The checked statements of law a request touches (core/rechtsbestand.json): an entry counts when the request holds a word of each of its groups. With a country (named or the region)
     only that country's entries and the European ones; without one the only country named in a message about the SAME matter (`anfrage` can hold the messages before: „bin in Wien angestellt und will kündigen“, then „und wenn der Chef
@@ -164,8 +169,10 @@ def rechtseintraege(anfrage: str, land: str = "", alle_gruppen: bool = False) ->
 
 
 def rechtsquellen(anfrage: str, land: str = "") -> list[str]:
-    """The entries of `rechtseintraege` as source lines for the run."""
-    return [f"Geprüfte Rechtsquelle ({e['quelle']}): {e['text']}" for e in rechtseintraege(anfrage, land)]
+    """The entries of `rechtseintraege` as source lines for the run. `anfrage` may carry the messages before; with the current question known, an entry it does not touch at all stays out (26.12.2026: "Muss da noch
+    was gemacht werden?" about a work report got the working time law of the question before and answered about breaks)."""
+    jetzt = (AKTUELLE_FRAGE.get() or "").lower()
+    return [f"Geprüfte Rechtsquelle ({e['quelle']}): {e['text']}" for e in rechtseintraege(anfrage, land) if not jetzt or any(re.search(r"(?<!\w)(?:" + w + ")", jetzt) for gruppe in e["wenn"] for w in gruppe)]
 
 
 def rechtsquellen_nach_id(ids: list[str]) -> list[str]:

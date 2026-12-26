@@ -31,6 +31,7 @@ from . import dateien as dateien_modul
 from . import feiertage
 from . import geschuetzt as G
 from . import bueroweg as Bueroweg
+from . import entwurfstreue
 from . import unterlagen_pruefung as U
 from . import suche as suche_modul
 from .schritt import ARTEN, lies as lies_schritt
@@ -1322,10 +1323,11 @@ def auslassungen(text: str, lauf: Lauf) -> list[str]:
     ("2026-114"). A letter that drops the provider or the date is no usable draft (suite datei d09: "kündige ich meinen Mobilfunkvertrag" without the provider). Only for a text to write."""
     if not schreibauftrag(lauf.anfrage):
         return []
-    fehlt = [m.group(0) for m in _NAME_CAMEL.finditer(lauf.anfrage) if m.group(0).lower() not in text.lower()]
-    fehlt += [m.group(0) for m in _DATUM_ANGABE.finditer(lauf.anfrage) if _tage(m.group(0)) and not _tage(m.group(0)) <= _tage(text)]
-    fehlt += [m.group(0) for m in _WOCHENTAG_ANGABE.finditer(lauf.anfrage) if m.group(0).lower() not in text.lower()]  # "bis Freitag" is the promise of the mail
-    fehlt += [m.group(0) for m in _KENNZEICHEN.finditer(lauf.anfrage) if re.sub(r"\s+", "", m.group(0)).lower() not in re.sub(r"\s+", "", text).lower()]
+    vorgabe = entwurfstreue.vorgabe(lauf.anfrage)  # what an incoming message says is not what the person asked for (26.12.2026: "14.01." of the other side forced into the reply)
+    fehlt = [m.group(0) for m in _NAME_CAMEL.finditer(vorgabe) if m.group(0).lower() not in text.lower()]
+    fehlt += [m.group(0) for m in _DATUM_ANGABE.finditer(vorgabe) if _tage(m.group(0)) and not _tage(m.group(0)) <= _tage(text)]
+    fehlt += [m.group(0) for m in _WOCHENTAG_ANGABE.finditer(vorgabe) if m.group(0).lower() not in text.lower()]  # "bis Freitag" is the promise of the mail
+    fehlt += [m.group(0) for m in _KENNZEICHEN.finditer(vorgabe) if re.sub(r"\s+", "", m.group(0)).lower() not in re.sub(r"\s+", "", text).lower()]
     return [f"Der Text lässt Angaben der Anfrage aus: {', '.join(dict.fromkeys(fehlt))}; nenne sie im Text"] if fehlt else []
 
 
@@ -1347,7 +1349,7 @@ def angaben_erhalten(text: str, lauf: Lauf) -> list[str]:
     def steht(wort: str) -> bool:
         return wort.lower()[:6] in low
 
-    fehlt = [m.group(1) for m in _THEMA.finditer(lauf.anfrage) if not steht(m.group(1))]
+    fehlt = [m.group(1) for m in _THEMA.finditer(entwurfstreue.vorgabe(lauf.anfrage)) if not steht(m.group(1))]
     if lauf.mit_unterlagen and _ZUSAMMENFASSEN.search(lauf.anfrage):
         for m in _KENNUNG.finditer(lauf.daten):
             if m.group(1).lower() in low and not _EINHEIT_NACH_ZAHL.match(m.group(1)) and m.group(2).lower() not in low:
@@ -1987,6 +1989,9 @@ def loese(chat, anfrage: str, heute: str, unterlagen=None, fetch=None, web: bool
                 gekennzeichnet = art == "wissen" and not echte_funde(lauf) and not lauf.rechnungen and not lauf.mit_unterlagen and not lauf.befunde and re.search(r"\d", text) and not arbeitsauftrag(lauf.anfrage, lauf.kontext)  # a calculated answer is no general knowledge (live 17.12.2026: 12 × 35 = 420 marked "Allgemeinwissen")  # a draft, a plan or a list from the person's material states no knowledge; an answer about the attached files neither (live 17.12.2026: the log book check was marked "Allgemeinwissen")
                 return fertig(text, art, "\n\n_Allgemeinwissen, ohne Quellenprüfung._" if gekennzeichnet else "")
             z.setdefault("pruefverlauf", []).append([p[:60] for p in probleme[:3]])  # what each failed check found: the yield of a correction can be told from it (19.12.2026: 18 of 19 tasks with two corrections stayed red)
+            if entwurfstreue.bleibt(lauf.anfrage, text, probleme):  # for this model a rewrite made letters worse (5 of 11): the first draft stays, the person gets the hint (vyvy_core/entwurfstreue.py)
+                lauf.offen = probleme
+                return fertig(brief_zeilen(text) if brief_rahmen(text, lauf) else text, art)
             if korrekturen >= 2:
                 lauf.offen = probleme
                 if all(p.startswith(("Anrede", "Ein Brief", "Für die Datei", "Der Text lässt Angaben", "Der Dateiname")) for p in probleme):  # only the form of address or the frame of a letter is off: shown as it is, a usable text beats none

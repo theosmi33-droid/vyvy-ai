@@ -92,6 +92,7 @@ def fehlende_angaben(worte: str, text: str) -> list[str]:
     ganz_text = E._in_ziffern(re.sub(r"(?i)\bhalb acht\b", "19.30", re.sub(r"(?i)\bbeiden?\b", "2", text)), ab=2)
     d_text, z_text = _werte(ganz_text)
     ziffern = set(re.findall(r"\d+", ganz_text))
+    ziffern |= {str(t // 60) for t in _minuten(ganz_text)}  # „um 9“ steht als „09:00 Uhr“ im Schreiben (26.12.2026: als fehlend gemeldet)
     for m in _DAUER.finditer(vorgabe):
         dauer = int(float(m[1].replace(",", ".")) * (60 if m[2].lower().startswith(("h", "st")) else 1))
         zeiten = _minuten(text)

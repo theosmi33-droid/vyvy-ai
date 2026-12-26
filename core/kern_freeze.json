@@ -4,8 +4,15 @@
  "beschluss": "Eigentümer 21.12.2026 nach Version 8 (9B 115/140, kritisch 0, Halluzination 1, Kontrollsatz 18/25)",
  "regel": "Kein Feintuning mehr auf den 140 Entwicklungsfällen. Eingriffe nur bei einem reproduzierbaren, allgemeinen Fehler aus echtem Produkt- oder Alltagsbetrieb, mit rotem Test vorher; dann diese Datei mit neuer Prüfsumme und dem Grund fortschreiben.",
  "dateien": {
-  "vyvy_core/kern.py": "484d4eac6bc9377c0d255a40dfaff2d4de07bee88682708d0a59d3f2a00735cb",
+  "vyvy_core/kern.py": "cd55bcecfe271741808aae55b0cd96a3df42c6c7896b84fa772a390565152b7e",
   "vyvy_core/tools.py": "10d69df4d0d850706b36061487f40ae010a87f62d435e4656c2e36f05226ee07"
  },
- "aenderungen": []
+ "aenderungen": [
+  {
+   "datum": "2026-12-26",
+   "datei": "vyvy_core/kern.py",
+   "freigabe": "Eigentümer 26.12.2026",
+   "grund": "Reproduzierbar an 47 bekannten Aufgaben mit Gemma 4 12B: Angaben aus der eingegangenen Mail wurden als Vorgabe der Person gewertet und per Korrektur in die Antwort gezwungen; von 11 Korrekturrunden an Schreiben halfen 2 und schadeten 5. Vorgabe zählt jetzt ohne die eingegangene Nachricht; bei Modellen mit `erster_entwurf` bleibt der erste Entwurf eines Schreibens, wenn nur Form, Vollständigkeit oder Rolle beanstandet sind (vyvy_core/entwurfstreue.py, tests/test_entwurfstreue.py)."
+  }
+ ]
 }
