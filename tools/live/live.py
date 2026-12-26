@@ -15,6 +15,7 @@ Schalter in der Umgebung, die am Modellserver etwas ändern (ohne Angabe bleibt 
     VYVY_KERN=avx2|avx512|amx      Rechenkern der CPU; sonst wählt der Modellserver selbst, nur AMX (Intel-Server) nimmt der Start aus. Gemessen am 9B Q6_K: AVX-512 liest 1,5- bis 2-mal so schnell wie AVX2;
                                    beim Erzeugen ist es auf AMD gleich schnell, auf Intel Xeon langsamer (2,8 statt 3,8 Token/s). AMX ist nicht schneller als AVX-512 und braucht 13,3 statt 7,9 GB
     VYVY_REPACK=aus                Gewichte beim Laden nicht umpacken. Einzelmessung auf AVX2: Q4_K_M las so 15,7 statt 13,7 Token/s
+    VYVY_VORGRIFF=wiederholung     Der Modellserver rät die nächsten Wörter aus dem Text desselben Platzes und prüft sie in einem Zug. Ohne Angabe aus; nur zum Messen
 """
 
 from __future__ import annotations
@@ -49,6 +50,10 @@ AVX2 = {"avx2", "fma", "f16c", "bmi2"}
 _AVX512 = AVX2 | {"avx512f", "avx512cd", "avx512vl", "avx512dq", "avx512bw"}
 BEFEHLE = {"avx2": AVX2, "avx512": _AVX512, "amx": _AVX512 | {"amx_int8"}}
 LADER = Path("/lib64/ld-linux-x86-64.so.2")
+
+
+#: llama.cpp docs/speculative.md, Stand core/live_start.json. Nie ngram-mod oder --spec-default: deren Tabelle teilen sich alle Plätze, also alle Gespräche
+VORGRIFF = {"wiederholung": ["--spec-type", "ngram-simple", "--spec-ngram-simple-size-n", "5", "--spec-ngram-simple-size-m", "16"]}
 
 
 def sha256(pfad: Path) -> str:
@@ -208,7 +213,8 @@ def server_befehl(server_bin: str, modell: str, mit_reasoning_flag: bool, thread
 
     n, ctx = int(CFG["slots"]), int(CFG["kontext_je_slot"])
     argv = [server_bin, "-m", modell, "-c", str(n * ctx), "-np", str(n), "-t", str(threads), "-b", str(CFG["batch"]), "-ub", str(CFG["batch"]), "--jinja", *(["--reasoning", "off"] if mit_reasoning_flag else []), "--host", "127.0.0.1",
-            "--port", str(CFG["ports"]["modell"]), "--slot-save-path", str(slot_ordner()), "--cache-ram", "0", "--no-cache-idle-slots", *(["--no-repack"] if wahl("VYVY_REPACK", "aus") == "aus" else [])]
+            "--port", str(CFG["ports"]["modell"]), "--slot-save-path", str(slot_ordner()), "--cache-ram", "0", "--no-cache-idle-slots", *(["--no-repack"] if wahl("VYVY_REPACK", "aus") == "aus" else []),
+            *VORGRIFF.get(wahl("VYVY_VORGRIFF", *VORGRIFF), [])]
     if (fehlt := flags_missing(argv)):
         raise SystemExit(f"Der Serverbefehl enthält die Pflicht-Flags nicht: {fehlt}")
     return argv

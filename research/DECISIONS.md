@@ -3,6 +3,13 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 26.12.2026 – Tempo-Hebel werden einzeln auf `lokal/tempo-offensive` gemessen; `main` ruht bis zum 30er-Ergebnis (Entscheidung des Eigentümers)
+- **Regel.** Keine Änderung an Fach- oder Prüfregeln. Ein Hebel bleibt nur, wenn er auf derselben Maschine mindestens 20 % Zeit spart und die Antworten nicht schlechter werden. Cloud-Messungen nur kostenlos.
+- **Aus den Daten des Gegenlaufs (Lauf 51941875702).** Der Präfix-Cache ist aktiv (74 % der Prompt-Token bei Fundstellen, 93 % bei Briefen). Neun Aufgaben haben den Systemtext kalt gelesen: 2082 von 6782 s. Ohne diese Kaltanfänge: Fundstelle Median 119 s (Lesen 85 %, Schreiben 14 %), Brief Median 48 s (Lesen 36 %, Schreiben 62 %). Das Umpacken der Gewichte ist an; der Modellserver braucht in der Spitze 15,0 GB.
+- **Folge.** Prompt-Lookup kann bei Fundstellen höchstens 14 % sparen. Der Hebel für Fundstellen ist das Lesetempo.
+- **Messweg.** `tools/live/tempo_hebel.py` und Umfang `tempo` in `last-und-browser.yml`: dieselben 47 Anfragen direkt an den Modellserver, Stufen `basis`, `wiederholung` (ngram-simple), `ohne-umpacken` (Speicher).
+- **Schon verworfen, nicht wiederholt.** n-Gramm-Vorgriff und ik_llama.cpp mit kleineren Modellen (E-026, E-028, E-126). Neu ist nur die Messung am 12B.
+
 ## 26.12.2026 – Gegenlauf über die 47 nach dem Rollen-Fix; der versiegelte 30er-Satz wartet weiter auf das „Go“ (Entscheidung des Eigentümers)
 - **Messung [CPU]** (Lauf 51941875702, Stand 9c66218a, `research/results/pruefstand-gemma-4-12b-qat-2026-12-26b.json`, alle 47 gelesen): 34 richtig, 9 korrekt abgelehnt, 4 still falsch (t02-2, r01-1, r09-1, r12-1), 0 unnötig abgelehnt, 0 schwer. Obere 95-%-Grenze: schwer rund 6 %, still falsch rund 18 %. Bekannte, verbrauchte Aufgaben, keine Abnahme.
 - **Rolle und Marken.** r18-1 schreibt jetzt aus der richtigen Sicht; Grenzfall: die Bedingung steht an den Zahlungsterminen statt an der Zusage. r04, r14, r15, r17 richtig. Keine „nicht geprüft“-Marke mehr in r02, r12, r13, r17.
