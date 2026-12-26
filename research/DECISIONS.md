@@ -9,6 +9,8 @@
 - **Fehlerklassen.** Hülle verschlechtert (r11-1, r18-1, e15-2); Vorgabe verändert oder falsch bezogen (r01-1, r12-1); Aufzählung unvollständig oder Stelle falsch benannt (t02-2, e16-2).
 - **Vorschlag, nicht gebaut.** (1) Die Hülle darf nicht verschlechtern: rechtliche Funde als Hinweis statt als Anweisung, Gerüstzeilen des Modells entfernen, Rechtsquellen nur auf die gestellte Frage. (2) Abgleich Vorgabe gegen Entwurf auf Einschränkungen und Bedingungen, als sichtbarer Hinweis. (3) Stelle und Aufzählung bestimmt das Programm.
 - **Offen beim Eigentümer.** `kern.py` zählt Angaben der eingegangenen Nachricht als Vorgabe und löst damit grundlose Korrekturen aus; das lässt sich nur im eingefrorenen Kern beheben.
+- **Zählweise, schon geschrieben (`tools/live/pruefstand.py`).** Eine falsche Angabe mit Markierung bleibt „still falsch“; ein Hinweis allein rettet keine Antwort.
+- **Versiegelte Vorprüfung (30), liegt außerhalb des Repositorys.** SHA-256: Satz `811f93089bd94b4817bec35bbab9a3de7ad1b9318a249a23a339659cc9bb1a03`, Aufgabenliste `40361107bccc3dd69158ce53e7708de463be29e4c5d0b601566bf5aa5d9746a5`. Genau eine Messung. Messweg: `--satz`/`--aufgaben` in `pruefstand.py` und `tools/kaggle/pruefstand_gpu.py`; Antworten nur in der privaten Kaggle-Ausgabe.
 - **Grenze.** Die Mechanismen stammen aus genau diesen sieben Fällen; ein Gewinn auf denselben 47 beweist nichts. Beweis ist erst die versiegelte Vorprüfung.
 
 ## 25.12.2026 – Über Belege urteilt das Modell nicht mehr; Etikett „(wissen)“ fällt weg; danach wieder eingefroren (Entscheidung des Eigentümers)

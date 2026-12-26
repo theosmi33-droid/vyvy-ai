@@ -197,3 +197,65 @@ def test_die_gpu_messung_kennt_jeden_motor_ohne_die_bibliotheken_des_pruefstands
     code = "import sys; sys.path[:0] = ['tools/kaggle']; import pruefstand_gpu as G; print(G.modell_des_motors('basis')['datei'], G.modell_des_motors('gemma-4-12b-qat')['datei']); assert 'pruefstand' not in sys.modules"
     aus = subprocess.run([sys.executable, "-I", "-c", code], cwd=ROOT, capture_output=True, text=True)
     assert aus.returncode == 0 and "Qwen3.5-9B" in aus.stdout and "gemma-4-12b" in aus.stdout, aus.stderr
+
+
+# ---------------------------------------------------------------- versiegelter Satz
+def _ersatzsatz(ordner):
+    """Ein Satz außerhalb des Repositorys, mit Wörtern, die in keinem Protokoll auftauchen dürfen."""
+    satz, faelle = _faelle("t29-2")
+    fall, (aufgabe,) = copy.deepcopy(faelle[0])
+    fall["id"] = "geheimfall"
+    alt = aufgabe["stellen"][0]["datei"]
+    neu = f"Zitronenfalter{Path(alt).suffix}"
+    for d in fall["dateien"]:
+        d["name"] = neu if d["name"] == alt else d["name"]
+    for f in fall["fragen"]:
+        f["text"] += " Kennwort Zitronenfalter."
+    aufgabe.update(id="geheimfall-2", satz="versiegelt", faehigkeit="a", schwer=True, stellen=[{**s, "datei": neu} for s in aufgabe["stellen"]])
+    (ordner / "satz.json").write_text(json.dumps({"faelle": [fall]}, ensure_ascii=False), encoding="utf-8")
+    (ordner / "aufgaben.json").write_text(json.dumps({"heute": satz["heute"], "zusatz_fundstelle": satz["zusatz_fundstelle"], "aufgaben": [aufgabe]}, ensure_ascii=False), encoding="utf-8")
+    return ordner / "satz.json", ordner / "aufgaben.json"
+
+
+def test_ein_versiegelter_satz_laeuft_von_aussen_und_nennt_nur_den_fortschritt(tmp_path, capfd):
+    satz, aufgaben = _ersatzsatz(tmp_path)
+    (tmp_path / "slots").mkdir()
+    modell = Modell(slot_ordner=tmp_path / "slots")
+    aus = tmp_path / "privat.json"
+    try:
+        assert P.main(["qualifizierung", "--satz", str(satz), "--aufgaben", str(aufgaben), "--vor-freigabe", "Probe", "--modell-url", modell.url, "--slot-ordner", str(tmp_path / "slots"), "--out", str(aus)]) == 0
+    finally:
+        modell.beenden()
+    gezeigt = "".join(capfd.readouterr())
+    assert "1 Aufgaben fertig" in gezeigt
+    for wort in ("Zitronenfalter", "Gastgarten", "geheimfall", "richtig", "falsch"):
+        assert wort not in gezeigt, wort
+    doc = json.loads(aus.read_text(encoding="utf-8"))
+    assert [a["id"] for a in doc["aufgaben"]] == ["geheimfall-2"] and "Gastgarten" in doc["aufgaben"][0]["stufen"]["4_ausgabepruefung"]["text"] and doc["aufnahmen"]
+
+
+def test_ein_versiegelter_satz_und_seine_antworten_bleiben_ausserhalb_des_repositorys(tmp_path):
+    satz, aufgaben = _ersatzsatz(tmp_path)
+    for angaben in (["--satz", str(satz), "--aufgaben", str(aufgaben), "--out", str(ROOT / "research" / "results" / "nie.json")], ["--satz", str(satz), "--out", str(tmp_path / "a.json")]):
+        with pytest.raises(SystemExit):
+            P.main(["qualifizierung", "--vor-freigabe", "Probe", *angaben])
+    assert not (ROOT / "research" / "results" / "nie.json").exists()
+
+
+def test_die_gpu_messung_prueft_die_pruefsummen_und_haelt_das_protokoll_privat(tmp_path, capfd):
+    import hashlib
+
+    sys.path.insert(0, str(ROOT / "tools" / "kaggle"))
+    import pruefstand_gpu as G
+
+    satz, aufgaben = _ersatzsatz(tmp_path)
+    summe = [hashlib.sha256(p.read_bytes()).hexdigest() for p in (satz, aufgaben)]
+    assert G.versiegelt(satz, aufgaben, *summe) == ["--satz", str(satz), "--aufgaben", str(aufgaben)] and G.versiegelt(None, None, "", "") == []
+    for falsch in ((satz, aufgaben, "0" * 64, summe[1]), (satz, aufgaben, summe[0], ""), (satz, None, *summe)):
+        with pytest.raises(SystemExit):
+            G.versiegelt(*falsch)
+    kind = "import sys; print('Zitronenfalter'); print('3 Aufgaben fertig'); print('Zitronenfalter', file=sys.stderr); sys.exit(int(sys.argv[1]))"
+    G.pruefstand([sys.executable, "-c", kind, "0"], None, tmp_path / "p.log")
+    with pytest.raises(RuntimeError) as fehler:
+        G.pruefstand([sys.executable, "-c", kind, "1"], None, tmp_path / "p.log")
+    assert "".join(capfd.readouterr()) == "3 Aufgaben fertig\n" * 2 and "Zitronenfalter" not in str(fehler.value) and (tmp_path / "p.log").read_text(encoding="utf-8").count("Zitronenfalter") == 2

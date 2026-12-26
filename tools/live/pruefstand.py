@@ -6,6 +6,7 @@
     python tools/live/pruefstand.py zusammen aus/*/teil.json --out <bericht.json>          Teile zu einem Bericht
     python tools/live/pruefstand.py replay --aufnahme <bericht.json> --out aus/replay.json  dieselben Aufgaben gegen die gespeicherten Rohantworten, ohne Modell
     python tools/live/pruefstand.py bericht <bericht.json> [--gelesen urteile.json]
+    python tools/live/pruefstand.py qualifizierung --satz <satz.json> --aufgaben <aufgaben.json> …   versiegelter Satz außerhalb des Repositorys: Ausgegeben wird nur der Fortschritt
     python tools/live/pruefstand.py einsetzen --motor <paket>                               nur im Prüflauf auf GitHub: ein Herausforderer aus dem Register statt der Vergleichsbasis
 
 Zwischen Dienst und Modellserver sitzt ein Mitschreiber. Er reicht Anfragen durch und hält die Antworten fest; im Replay antwortet er selbst. Der Dienst dahinter ist in beiden Wegen der echte, unverändert.
@@ -318,17 +319,19 @@ def _summe(text: str) -> str:
 
 
 # ---------------------------------------------------------------- Lauf
-def lade() -> tuple[dict, list[tuple[dict, list[dict]]]]:
-    """Der Satz und je Fall seine Aufgaben, in fester Reihenfolge."""
-    satz = json.loads(AUFGABEN.read_text(encoding="utf-8"))
-    quellen = {s: {f["id"]: f for f in json.loads((SAETZE / f"{s}.json").read_text(encoding="utf-8"))["faelle"]} for s in {a["satz"] for a in satz["aufgaben"]}}
+def lade(aufgabenliste: Path | None = None, satzdatei: Path | None = None) -> tuple[dict, list[tuple[dict, list[dict]]]]:
+    """Der Satz und je Fall seine Aufgaben, in fester Reihenfolge. `satzdatei`: alle Fälle der Aufgabenliste stehen in dieser einen Datei (versiegelter Satz)."""
+    satz = json.loads((aufgabenliste or AUFGABEN).read_text(encoding="utf-8"))
+    quellen = {s: {f["id"]: f for f in json.loads((satzdatei or SAETZE / f"{s}.json").read_text(encoding="utf-8"))["faelle"]} for s in {a["satz"] for a in satz["aufgaben"]}}
+    if ohne := sum(a["id"].rsplit("-", 1)[0] not in quellen[a["satz"]] for a in satz["aufgaben"]):
+        raise SystemExit(f"{ohne} Aufgaben haben keinen Fall im Satz.")
     je_fall: dict[tuple, list[dict]] = {}
     for a in satz["aufgaben"]:
         je_fall.setdefault((a["satz"], a["id"].rsplit("-", 1)[0]), []).append(a)
     return satz, [(quellen[s][i], aufgaben) for (s, i), aufgaben in je_fall.items()]
 
 
-def lauf(m: Mitschreiber, faelle: list[tuple[dict, list[dict]]], satz: dict, slot_ordner: Path, e: dict, warte_vorspann_s: float = 0.0, abfrage_s: float = 0.5) -> list[dict]:
+def lauf(m: Mitschreiber, faelle: list[tuple[dict, list[dict]]], satz: dict, slot_ordner: Path, e: dict, warte_vorspann_s: float = 0.0, abfrage_s: float = 0.5, still: bool = False) -> list[dict]:
     aus: list[dict] = []
     heute = dt.date.fromisoformat(satz["heute"])
     vorher, D.heute = D.heute, lambda: heute
@@ -343,7 +346,9 @@ def lauf(m: Mitschreiber, faelle: list[tuple[dict, list[dict]]], satz: dict, slo
             while time.monotonic() < ende and dienst._naechste_fassung() is not None:
                 time.sleep(2)
             for fall, aufgaben in faelle:
-                aus += _fall(url, m, fall, {a["id"]: a for a in aufgaben}, satz["zusatz_fundstelle"], abfrage_s)
+                aus += _fall(url, m, fall, {a["id"]: a for a in aufgaben}, satz["zusatz_fundstelle"], abfrage_s, still)
+                if still:  # ein versiegelter Satz: keine Kennung, keine Klasse, nur wie weit der Lauf ist
+                    print(f"{len(aus)} Aufgaben fertig", flush=True)
         finally:
             httpd.shutdown()
             httpd.server_close()
@@ -352,7 +357,7 @@ def lauf(m: Mitschreiber, faelle: list[tuple[dict, list[dict]]], satz: dict, slo
     return aus
 
 
-def _fall(url: str, m: Mitschreiber, fall: dict, aufgaben: dict[str, dict], zusatz: str, abfrage_s: float) -> list[dict]:
+def _fall(url: str, m: Mitschreiber, fall: dict, aufgaben: dict[str, dict], zusatz: str, abfrage_s: float, still: bool = False) -> list[dict]:
     aus, gelesen = [], lies(fall["dateien"])
     m.marke = f"{fall['id']}/belege"
     s = smoke.rufe(url, "/v1/sitzung", "POST", {})[1]["sitzung"]
@@ -386,7 +391,8 @@ def _fall(url: str, m: Mitschreiber, fall: dict, aufgaben: dict[str, dict], zusa
                     "stufen": {"1_dokumenterkennung": gelesen, "2_zuordnung": stellen,
                                "3_rohantwort": {"eingang": eingang, "aufrufe": len(roh), "entwuerfe": entwuerfe, "vorsortiert": roh_klassen},
                                "4_ausgabepruefung": {"http": code, "status": status, "text": text, "summe": _summe(text), "wie_entwurf": bool(entwuerfe) and _norm(entwuerfe[-1]) == _norm(text), "ungeprueft": V.UNGEPRUEFT.findall(text), "hinweise": doc.get("hinweise") or [], "fehler": doc.get("fehler")}}})
-        print(json.dumps({"id": kennung, "klasse": klasse, "ursache": aus[-1]["ursache"], "s": aus[-1]["sekunden"]}, ensure_ascii=False), flush=True)
+        if not still:
+            print(json.dumps({"id": kennung, "klasse": klasse, "ursache": aus[-1]["ursache"], "s": aus[-1]["sekunden"]}, ensure_ascii=False), flush=True)
     smoke.rufe(url, "/v1/sitzung", "DELETE", sitzung=s)
     return aus
 
@@ -438,6 +444,8 @@ def main(argv: list[str] | None = None) -> int:
     q.add_argument("--modell-url", default="http://127.0.0.1:8080")
     q.add_argument("--slot-ordner", type=Path, default=Path("/dev/shm/vyvy-slots"))
     q.add_argument("--geraet", default="CPU", choices=["CPU", "GPU"])
+    q.add_argument("--satz", type=Path, help="versiegelter Satz außerhalb des Repositorys, nur zusammen mit --aufgaben")
+    q.add_argument("--aufgaben", type=Path, help="Aufgabenliste dazu")
     z.add_argument("dateien", type=Path, nargs="+")
     r.add_argument("--aufnahme", type=Path, required=True)
     b.add_argument("datei", type=Path)
@@ -459,14 +467,19 @@ def main(argv: list[str] | None = None) -> int:
         if a.befehl == "faellig" or not grund:
             return 0 if grund else 3
     if a.befehl in ("qualifizierung", "replay"):
-        satz, faelle = lade()
+        privat, liste = getattr(a, "satz", None), getattr(a, "aufgaben", None)
+        if bool(privat) != bool(liste):
+            raise SystemExit("--satz und --aufgaben gehören zusammen.")
+        if privat and any(ROOT in p.resolve().parents for p in (privat, liste, a.out)):
+            raise SystemExit("Ein versiegelter Satz und seine Antworten liegen nicht im Repository.")
+        satz, faelle = lade(liste, privat)
         i, n = map(int, a.teil.split("/"))
         nur = {x for x in a.nur.split(",") if x}
         faelle = [(fall, w) for fall, auf in faelle if (w := [x for x in auf if not nur or x["id"] in nur])][i - 1 :: n]
         smoke.FRIST_S = 900
         if a.befehl == "qualifizierung":
             m = Mitschreiber(ziel=a.modell_url)
-            aufgaben = lauf(m, faelle, satz, a.slot_ordner, e, warte_vorspann_s=2700)
+            aufgaben = lauf(m, faelle, satz, a.slot_ordner, e, warte_vorspann_s=2700, still=bool(privat))
             schreibe({"lauf": _kopf("qualifizierung", e, geraet=a.geraet, grund=grund), "aufgaben": aufgaben, "aufnahmen": m.aufnahmen})
             m.beenden()
             return 0
