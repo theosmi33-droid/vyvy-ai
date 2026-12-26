@@ -505,7 +505,7 @@ jobs:
       VYVY_KERN: avx2
       VYVY_VORSPANN_ORDNER: ""
       TEIL: ${{ matrix.teil }}
-      STUFEN: ${{ inputs.umfang == 'tempo-ik' && 'basis ik ik-rtr' || 'basis dflash ohne-mmap' }}
+      STUFEN: ${{ inputs.umfang == 'tempo-ik' && 'ik ik-rtr basis' || 'basis dflash ohne-mmap' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -548,6 +548,8 @@ jobs:
           mkdir -p aus
           modell=$(VYVY_PROFIL=alltag python -c 'import sys; sys.path[:0] = ["tools/live"]; import live; print(live.modell_pfad())')
           for stufe in $STUFEN; do
+            # ohne eine einzige ik-Messung braucht es die Basis nicht
+            if [ "$stufe" = basis ] && [[ "$STUFEN" == ik* ]] && ! compgen -G 'aus/ik*.json' > /dev/null; then break; fi
             python tools/live/live.py stop || true
             rm -f "$HOME/vyvy-live/logs/modell.log"
             schalter=(VYVY_VORGRIFF= VYVY_LADEN=)
@@ -557,14 +559,15 @@ jobs:
               # ik_llama.cpp kennt --no-cache-idle-slots nicht; sonst dieselben Einstellungen wie im Betrieb (core/live_start.json)
               zusatz=(); if [ "$stufe" = ik-rtr ]; then zusatz=(-rtr); fi
               mkdir -p "/dev/shm/ik-$stufe"
-              "$HOME/ik/build/bin/llama-server" -m "$modell" -c 16384 -np 2 -t "$(nproc)" -b 128 -ub 128 --jinja --reasoning off --host 127.0.0.1 --port 8080 \
+              # eigener Anschluss: nach dem Ende des ersten Servers ist 8080 noch eine Weile belegt, und ik_llama.cpp bindet dann nicht
+              "$HOME/ik/build/bin/llama-server" -m "$modell" -c 16384 -np 2 -t "$(nproc)" -b 128 -ub 128 --jinja --reasoning off --host 127.0.0.1 --port 8090 \
                 --slot-save-path "/dev/shm/ik-$stufe/" --cache-ram 0 "${zusatz[@]}" > "aus/$stufe.log" 2>&1 &
               pid=$!
-              for _ in $(seq 900); do curl -fs http://127.0.0.1:8080/health > /dev/null && break; kill -0 "$pid" 2> /dev/null || break; sleep 1; done
-              if ! curl -fs http://127.0.0.1:8080/health > /dev/null; then
+              for _ in $(seq 900); do curl -fs http://127.0.0.1:8090/health > /dev/null && break; kill -0 "$pid" 2> /dev/null || break; sleep 1; done
+              if ! curl -fs http://127.0.0.1:8090/health > /dev/null; then
                 { echo "Stufe $stufe startet nicht"; tail -n 40 "aus/$stufe.log"; } | tee "aus/startet-nicht-$stufe.txt"; kill "$pid" 2> /dev/null || true; continue
               fi
-              python tools/live/tempo_hebel.py messen --anfragen anfragen/anfragen.json --teil "$TEIL" --pid "$pid" --out "aus/$stufe.json" || echo "Stufe $stufe abgebrochen" | tee "aus/abgebrochen-$stufe.txt"
+              python tools/live/tempo_hebel.py messen --anfragen anfragen/anfragen.json --teil "$TEIL" --url http://127.0.0.1:8090 --pid "$pid" --out "aus/$stufe.json" || echo "Stufe $stufe abgebrochen" | tee "aus/abgebrochen-$stufe.txt"
               kill "$pid"; wait "$pid" || true
               continue
             fi
@@ -577,7 +580,8 @@ jobs:
           done
           grep -m1 'model name' /proc/cpuinfo >> aus/rechner.txt
           cat aus/rechner.txt
-          if ls aus/abgebrochen-* aus/startet-nicht-* > /dev/null 2>&1; then exit 1; fi  # eine fehlende Stufe macht den Teil rot
+          # eine fehlende Stufe macht den Teil rot; je Muster einzeln, sonst zählt ein leeres Muster als „kein Fehler“
+          if compgen -G 'aus/abgebrochen-*' > /dev/null || compgen -G 'aus/startet-nicht-*' > /dev/null; then exit 1; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
