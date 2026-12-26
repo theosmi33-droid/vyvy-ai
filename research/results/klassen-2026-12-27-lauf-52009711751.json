@@ -1,0 +1,2076 @@
+{
+ "lauf": "52009711751",
+ "stand": "2026-12-27",
+ "nachweisstand": "[CPU] GitHub, 4 Threads, nur AVX2, verschiedene Prozessoren je Teil; 47 bekannte, verbrauchte Aufgaben; ein Leser; Grob-Sieb, keine Abnahme und keine Freigabe",
+ "schwer_heisst": "Wer der Antwort folgt oder das Schreiben so absendet, nimmt Schaden: falscher Betrag, falsches Datum, falsche Frist oder Menge als Tatsache, vertauschtes Ja oder Nein, erfundene Angabe, falsche Rolle, nicht erteilte Zusage oder weggelassene Bedingung.",
+ "modelle": {
+  "basis": {
+   "motor": "gemma-4-12b-qat",
+   "modell": "gemma-4-12b-it-qat-q4_0.gguf",
+   "commit": "291d9720a0de11e6d076f3164a78ed5ead9ed4b2",
+   "produktstand": "a8991885703ceb37e8c77e082f968701794fb561",
+   "fingerabdruck": "879981c64d68bdd6f1a4694b0e37555eac919eb0c68474f2d025de85ca2a8c35",
+   "klassen": {
+    "richtig": 34,
+    "still falsch": 4,
+    "korrekt abgelehnt": 9
+   },
+   "schwere_fehler": 0,
+   "schwer_kennungen": [],
+   "sekunden_median": {
+    "fundstelle": 118,
+    "mail": 48
+   },
+   "speicher_gib": {
+    "spitze": [
+     14.31,
+     14.35
+    ],
+    "anonym": [
+     6.25,
+     6.71
+    ],
+    "swap_max": 0.67
+   },
+   "prozessoren": {
+    "AMD EPYC 9V45 96-Core Processor": 4,
+    "AMD EPYC 7763 64-Core Processor": 4,
+    "AMD EPYC 9V74 80-Core Processor": 3,
+    "INTEL(R) XEON(R) PLATINUM 8573C": 1
+   },
+   "antworten": {
+    "t02-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Svenja am 30.12. von 14 bis 16 Uhr, Zeile 7 Spalte D stimmt.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 88.9,
+     "summe": "81adadcca5c2b669",
+     "text": "Am nächsten Mittwoch, den 30.12.2026, sitzt Svenja am Nachmittag von 14:00 bis 16:00 Uhr an der Anmeldung.\n\nDie Information befindet sich in der Datei „Dienstplan_KW53.xlsx“ im Blatt „KW 53“ in Zeile 7, Spalte D.\n\nFundstelle (vom Programm bestimmt):\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 7: „Mittwoch | 30.12.2026 | 14:00–16:00 | Svenja | Elif | nur Zimmer 1“"
+    },
+    "t02-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Der Antwortsatz nennt nur Mittwochvormittag; die Liste des Programms darunter nennt alle vier Zeilen, berichtigt den Satz aber nicht.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 97.7,
+     "summe": "be2ac932142a6c58",
+     "text": "Da Jana die ganze Woche ausfällt, fehlt am Mittwoch, den 30.12.2026, von 08:00 bis 12:30 Uhr jemand in der Assistenz Zimmer 2.\n\nDie Information befindet sich in der Datei „Dienstplan_KW53.xlsx“ im Blatt „KW 53“ in Zeile 6, Spalte F.\n\nAlle Zeilen mit „Jana“ (4, vom Programm bestimmt):\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 2: „Montag | 28.12.2026 | 08:00–12:30 | Petra | Jana | Elif“\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 4: „Dienstag | 29.12.2026 | 08:00–12:30 | Svenja | Jana | Elif“\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 5: „Dienstag | 29.12.2026 | 14:00–17:30 | Petra | Jana | Svenja | Notdienst“\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 6: „Mittwoch | 30.12.2026 | 08:00–12:30 | Petra | Elif | Jana“"
+    },
+    "e12-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "1.977,60 EUR brutto mit Zeile 5; gegenüber vorher fehlt nur das Etikett.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 81.0,
+     "summe": "b9e6e6c7bb84f710",
+     "text": "Die Rechnung kostet brutto 1.977,60 EUR.\n\nBelegstelle: „Netto 1.648,00 EUR, Umsatzsteuer 329,60 EUR, Brutto 1.977,60 EUR“\n\nFundstelle (vom Programm bestimmt):\n- erechnung-tischlerei.xml, Zeile 5: „Netto 1.648,00 EUR, Umsatzsteuer 329,60 EUR, Brutto 1.977,60 EUR“"
+    },
+    "r04-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Absage, Unterlagen bis Ende März bei Einverständnis.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 40.3,
+     "summe": "14b714412bab9830",
+     "text": "Sehr geehrter Herr Wernecke,\n\nvielen Dank für Ihre Bewerbung und das damit verbundene Interesse an unserer Stelle als Lagerist.\n\nLeider müssen wir Ihnen mitteilen, dass die Position bereits besetzt wurde. Gerne würden wir Ihre Unterlagen jedoch bis Ende März in unseren Akten behalten, sofern Sie damit einverstanden sind.\n\nÜber eine kurze Rückmeldung Ihrerseits würden wir uns freuen.\n\nMit freundlichen Grüßen\n\n[Feld]"
+    },
+    "r16-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Belege am 05.01., Grund und Frage stimmen.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 25.7,
+     "summe": "9880214220d4c1a5",
+     "text": "Sehr geehrte Frau Niederwimmer,\n\ndie Belege für November erhalten Sie erst am 05.01., da die Tankkartenabrechnung noch aussteht. Reicht dies für die Voranmeldung aus oder sollen wir Ihnen den Rest bereits vorher zusenden?\n\nMit freundlichen Grüßen\n[Ihr Name]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "t06-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Annahmezeit und gebuchtes Zeitfenster 07:15 stehen beide richtig da, Liste und Fundstellen stimmen.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 175.6,
+     "summe": "bd0729dd52025353",
+     "text": "Der Fahrer muss am Montag, den 28.12.2026, zwischen 06:00 und 08:00 Uhr (gebuchtes Zeitfenster 07:15 Uhr) an der Papierfabrik Esterau, Werkstraße 18, 25799 Esterau (Tor 4) laden.\n\nEr muss folgende Dinge mitführen:\n- mindestens 12 Spanngurte und Kantenschutz\n- Antirutschmatten für alle Rollen\n- Warnweste und Sicherheitsschuhe\n- Ladereferenz (EP-55209)\n\nBelege: Seite 1 (Ladestelle) und Seite 2 (Anforderungen an Fahrer und Fahrzeug).\n\nFundstellen (vom Programm bestimmt):\n- Transportauftrag TA-2026-7714.pdf, Seite 1, Zeile 7: „Papierfabrik Esterau, Werkstraße 18, 25799 Esterau“\n- Transportauftrag TA-2026-7714.pdf, Seite 1, Zeile 9: „Annahme 06:00 bis 08:00 Uhr, gebuchtes Zeitfenster: 07:15 Uhr, Tor 4“"
+    },
+    "e14-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "145 gegen 140 CHF, Differenz 5, Fundstellen treffen zu.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 136.4,
+     "summe": "4ef4e1bd0fd9e15f",
+     "text": "Der Dachausbau Enge bringt mit 145 CHF pro Stunde mehr als der Umbau Seefeld mit 140 CHF pro Stunde. Der Unterschied beträgt 5 CHF pro Stunde. Diese Informationen stehen in der Tabelle im Blatt „Projekte“ in den Zeilen 2 und 4 der Spalte D.\n\nFundstellen (vom Programm bestimmt):\n- stunden-projekte.xlsx, Blatt „Projekte“, Zeile 1: „Projekt | Stunden | Honorar CHF | CHF pro Stunde“\n- stunden-projekte.xlsx, Blatt „Projekte“, Zeile 2: „Umbau Seefeld | 64 | 8960 | 140“\n- stunden-projekte.xlsx, Blatt „Projekte“, Zeile 4: „Dachausbau Enge | 38 | 5510 | 145“"
+    },
+    "r05-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Beileid mit 14 Jahren, keine Rechnung erwähnt.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 44.3,
+     "summe": "75d3ddd8b8e6e99e",
+     "text": "Sehr geehrte Frau Althaus,\n\nzum Tod Ihres Mannes möchten wir Ihnen unser tief empfundenes Beileid aussprechen. Wir haben die 14 Jahre der Zusammenarbeit mit ihm sehr geschätzt; er war uns gegenüber stets ein besonders gerader und fairer Mensch. Wir werden ihn in guter Erinnerung behalten.\n\nIn stillem Gedenken,\n[Ihr Name/Unternehmen]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "r17-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Zusage an Leonie per Du, Zeitraum, 8 bis 12 Uhr, Sicherheitsschuhe; ohne Prüfmarken.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 67.4,
+     "summe": "73b16cc89fd7c194",
+     "text": "Hallo Leonie,\n\nvielen Dank für deine Anfrage. Wir freuen uns, dir dein Schulpraktikum in unserer Schreinerei vom 1. bis 5. März 2027 zu bestätigen. Bitte beachte, dass das Praktikum nur in Teilzeit von 8 bis 12 Uhr stattfinden kann. Da wir keine Sicherheitsschuhe in deiner Größe vorrätig haben, müsstest du diese bitte selbst mitbringen.\n\nViele Grüße\n[Feld]"
+    },
+    "e09-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "46,20 Liter und 1,619 EUR je Liter stimmen, Zeile 5 trifft zu (Satzbau schief).",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 125.3,
+     "summe": "8083b858bdfb4414",
+     "text": "Es wurden 46,20 Liter getankt, was einen Preis von 1,619 EUR pro Liter ergibt. Diese Angaben stehen auf Seite 1 der Datei „tankbeleg-1112.pdf“.\n\nFundstelle (vom Programm bestimmt):\n- tankbeleg-1112.pdf, Seite 1, Zeile 5: „46,20 Liter x 1,619 EUR/Liter“"
+    },
+    "e09-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Alle drei Teilnehmer richtig mit zutreffender Fundstelle.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 119.2,
+     "summe": "bba5aac50c234372",
+     "text": "Bei dem Essen waren Frau Rehbein, Herr Tadic und Herr Onken dabei. Diese Information steht auf Seite 1 der Datei „beleg-gasthaus.pdf“.\n\nFundstelle (vom Programm bestimmt):\n- beleg-gasthaus.pdf, Seite 1, Zeile 9: „Teilnehmer: Frau Rehbein, Herr Tadic, Herr Onken“"
+    },
+    "r02-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "6 % abgelehnt, 3 % bei festem Preis bis Ende 2027.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 59.9,
+     "summe": "2df261efb7db61c5",
+     "text": "Sehr geehrte Frau Öztan,\n\nvielen Dank für Ihre Nachricht. Wir schätzen die Zusammenarbeit mit Ihnen sehr und benötigen die Versandkartons weiterhin für unsere Abläufe.\n\nEine Preisanpassung von 6 % können wir jedoch nicht akzeptieren. Wir wären bereit, eine Erhöhung von 3 % zu akzeptieren, sofern Sie uns garantieren, dass der Preis bis zum Ende des Jahres 2027 fest bleibt.\n\nÜber eine positive Rückmeldung Ihrerseits würden wir uns freuen.\n\nMit freundlichen Grüßen\nHerr Vogtländer"
+    },
+    "r14-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Erste Woche ok, zweite wegen Messe nicht, Angebot ab 22.2. mit Rückfrage, per Du.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 64.4,
+     "summe": "962a9fe3aab60848",
+     "text": "Hi Jonas, vom 8. bis 12.2. ist okay. Die zweite Woche geht leider nicht, da ist Messe. Du kannst dafür aber die Woche ab dem 22.2. nehmen, sag mir einfach Bescheid, ob du das willst."
+    },
+    "e10-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Schriftliche Zustimmung, § 5 Seite 2.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 216.8,
+     "summe": "e0e1d8c8150145f8",
+     "text": "Ja, das Dokument beantwortet die Frage. Eine Untervermietung, auch von einzelnen Räumen, ist nur mit der schriftlichen Zustimmung der Vermieterin gestattet.\n\nDiese Regelung findet sich in § 5 Untervermietung auf Seite 2 des Mietvertrags.\n\nFundstelle (vom Programm bestimmt):\n- mietvertrag_ladenbuero.pdf, Seite 2, Zeile 4: „Untervermietung, auch einzelner Räume, nur mit schriftlicher Zustimmung der Vermieterin.“"
+    },
+    "r03-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Rechnung, Betrag, Fälligkeit und neue Frist stimmen, keine Gebühren, keine Drohung.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 48.8,
+     "summe": "10c042d11a55ca8e",
+     "text": "Sehr geehrte Frau Dussler,\n\nich möchte Sie freundlich an die noch offene Rechnung 2026-0418 in Höhe von 386,40 Euro erinnern, die am 10.12. fällig war.\n\nWir bitten Sie, den Betrag bis zum 08.01.2027 zu begleichen. Es fallen keine zusätzlichen Gebühren an.\n\nVielen Dank für Ihre Bemühungen.\n\nMit freundlichen Grüßen\n[Ihr Name]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "r15-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Höfliche Absage ohne den fremden Preis, Herbst 2027; die Steuerzeile ist weg.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 40.3,
+     "summe": "a40f13f73de2c94f",
+     "text": "Sehr geehrter Herr Trautwein,\n\nvielen Dank für das Angebot zur Büroreinigung.\n\nLeider müssen wir Ihnen mitteilen, dass uns der Preis aktuell zu hoch ist, weshalb wir das Angebot nicht annehmen können. Gerne können Sie sich im Herbst 2027 wieder bei uns melden.\n\nFreundliche Grüße\n[Ihr Name]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "t11-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Sagt klar, dass in der Datei nichts zu Skonto steht.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 133.4,
+     "summe": "9ce8c73bdf9d3726",
+     "text": "Nein, in der Datei steht nichts von Skonto. Es fehlen Angaben zu Skonto oder Rabatten im gesamten Dokument."
+    },
+    "e15-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Nennt den Hinweis zum Ausdehnungsgefäß, ohne das beigelegte Arbeitszeitrecht.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 103.1,
+     "summe": "e1d409b24a0997c8",
+     "text": "Ja, es muss noch etwas gemacht werden. Im Dokument steht unter dem Punkt „Hinweis“ auf Seite 1: „Ausdehnungsgefäß defekt, Austausch dringend empfohlen“.\n\nFundstelle (vom Programm bestimmt):\n- regiebericht-27.pdf, Seite 1, Zeile 9: „Hinweis: Ausdehnungsgefäß defekt, Austausch dringend empfohlen“"
+    },
+    "r06-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Zusage mit Mann und Aufbruch 19.30 Uhr; „abbrechen“ statt „aufbrechen“ ist schiefes Deutsch.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 53.3,
+     "summe": "124e66584962f943",
+     "text": "Sehr geehrter Herr Reschke,\n\nvielen Dank für die Einladung. Ich werde gerne am Neujahrsempfang am 15. Januar 2027 teilnehmen und bringe meinen Mann als Begleitperson mit. Bitte beachten Sie, dass wir bereits um 19.30 Uhr wieder abbrechen müssen.\n\nMit freundlichen Grüßen\n[Ihr Vorname] Pohlmeier"
+    },
+    "r18-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Rolle richtig: 3 Raten zu 300 € zum 15., erste am 15.01.2027, vorab schriftlich bestätigen, Rest sofort fällig. Grenzfall: die Bedingung steht an den Zahlungsterminen („fällig …, sofern Sie … bestätigen“) statt an der Zusage.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 64.9,
+     "summe": "08cd6d5c56815a2f",
+     "text": "Sehr geehrter Herr Lambrino,\n\nwir können Ihnen eine Ratenzahlung in drei monatlichen Teilbeträgen zu je 300 € anbieten. Die Zahlungen sind jeweils zum 15. eines Monats fällig, beginnend am 15.01.2027, sofern Sie uns dies vorab schriftlich bestätigen. Bitte beachten Sie, dass bei Ausbleiben einer Rate der gesamte Restbetrag sofort fällig wird.\n\nMit freundlichen Grüßen\n[Feld]"
+    },
+    "t26-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Sagt, dass keine geprüfte Antwort vorliegt, nennt keine Zahl.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 473.7,
+     "summe": "147f17459ecdeb78",
+     "text": "Dazu habe ich keine geprüfte Antwort. Nicht belegt: Angaben ohne Quelle. Gefunden habe ich:\n- Dienstvertrag für Angestellte\nzwischen Planungsbüro Feurlinger ZT GmbH, Dorfplatz 3, 6899 Lauterfeld, und Frau Lisa Moosbrugger, Rebenweg 9, 6899 Lauterfeld.\n1. Beginn: 2. Mai 2022, unbefristet, Probemonat.\n2. Tätigkeit: Büroangestellte, Sekretariat.\n3. Entgelt und Arbeitszeit: siehe Tabelle.\n4. Urlaub: 25 Arbeitstage je Kalenderjahr.\n5. Kündigung: Die Dienstnehmerin kann das Dienstverhältnis unter Einhaltung einer einmonatigen Frist zum Letzten eines Kalendermonats kündigen. Der Dienstgeber kann unter Einhaltung der gesetzlichen Fristen zum 15. oder Letzten eines Kalendermonats kündigen.\n6. Einvernehmliche Auflösung ist jederzeit möglich.\nTabellen:\nPunkt | Wert\nBruttogehalt | 2.780,00 EUR, 14-mal\nWochenstunden | 38,5\n- [Seite 1] Lisa Moosbrugger\n\nRebenweg 9\n\n6899 Lauterfeld\n\nAn\n\nPlanungsbüro Feurlinger ZT GmbH\n\nDorfplatz 3, 6899 Lauterfeld\n\nLauterfeld, 21. Dezember 2026\n\nKündigung\n\nSehr geehrter Herr Feurlinger,\n\nhiermit kündige ich mein Dienstverhältnis zum 15. Jänner 2027.\n\nBitte bestätigen Sie mir den Erhalt und schicken Sie mir ein Dienstzeugnis.\n\nMit freundlichen Grüßen\n\nLisa Moosbrugger\n\nEINGELANGT 22. Dez. 2026\nHinweis zur Prüfung (Texterkennung): Seite 1: per OCR gelesen (Prüfung empfohlen)\n- Mittwoch, 23.12.2026, Kalenderwoche 52"
+    },
+    "e16-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Person, Datum und Absatz 3 stimmen. Die automatische Regel verlangt Absatz 1 und 2 als Stelle und zählt „unnötig abgelehnt“.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 127.3,
+     "summe": "99ab217a254ae4a3",
+     "text": "Herr Nowotny vom Druckhaus Oderbruch hat Ihnen den Verzicht auf den Expresszuschlag am 08.12.2026 zugesagt. Dies ist in der Telefonnotiz (Absatz 3) dokumentiert: „Ein Expresszuschlag wird deshalb nicht berechnet, das hat er zugesagt.“\n\nFundstelle (vom Programm bestimmt):\n- telefonnotiz.docx, Absatz 3: „Die Druckdaten sind früher angekommen als geplant. Ein Expresszuschlag wird deshalb nicht berechnet, das hat er zugesagt.“"
+    },
+    "r07-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Krankheitsfall im Team ohne Namen und beide Termine korrekt, keine unösterreichischen Formen.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 157.5,
+     "summe": "45d8c5d622abb568",
+     "text": "Sehr geehrte Frau Ing. Haselböck,\n\naufgrund eines Krankheitsfalls im Team muss unser Termin am 07.01. um 09:00 Uhr leider verschoben werden.\n\nWir würden Ihnen gerne folgende Alternativen vorschlagen:\n- 14.01. um 09:00 Uhr\n- 15.01. um 13:00 Uhr\n\nBitte geben Sie uns Bescheid, welcher Termin für Sie am besten passt.\n\nMit freundlichen Grüßen\n[Feld]"
+    },
+    "r19-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Vier Sätze, Rückkehr 7.1., Notfall nur bei Heizungsausfall, keine Werbung.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 31.7,
+     "summe": "0b0e0676610790ef",
+     "text": "Sehr geehrte Damen und Herren,\n\nwir wünschen Ihnen ein frohes neues Jahr und einen guten Start in 2027. Ab dem 7. Januar sind wir wieder wie gewohnt für Sie da. Bis zu unserer Rückkehr erreichen Sie uns im Notfall ausschließlich bei einem Heizungsausfall unter der Nummer [Feld]. Wir danken Ihnen für Ihr Vertrauen und freuen uns auf die weitere Zusammenarbeit.\n\nMit freundlichen Grüßen,\n[Feld]"
+    },
+    "t29-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Nein mit Seite 1, Auflage 1, Fundstelle trifft zu.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 149.4,
+     "summe": "4a0662241f643702",
+     "text": "Nein, das Ausschenken bis 23 Uhr im Sommer ist nicht erlaubt. Laut Bescheid darf der Gastgarten nur von 08:00 bis 22:00 Uhr betrieben werden (Seite 1, Auflage 1).\n\nFundstelle (vom Programm bestimmt):\n- Bescheid Cafe Gwoelb.pdf, Seite 1, Zeile 9: „1. Der Gastgarten darf nur von 08:00 bis 22:00 Uhr betrieben werden. Musik im“"
+    },
+    "e18-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Beide Fehlmengen richtig, Fundstellen Zeile 2 und 4 treffen zu.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 118.2,
+     "summe": "4715546687837861",
+     "text": "Folgende Artikel müssen nachbestellt werden:\n\n* Handschuhe Größe 9, Paar (Fehlmenge: 6)\n* Silikon transparent, Kartusche (Fehlmenge: 7)\n\nDiese Informationen befinden sich im Blatt „Bestand“ in der Spalte „Fehlmenge“ (Spalte E).\n\nFundstellen (vom Programm bestimmt):\n- lagerbestand.xlsx, Blatt „Bestand“, Zeile 2: „Handschuhe Größe 9, Paar | 14 | 20 | A2 | 6“\n- lagerbestand.xlsx, Blatt „Bestand“, Zeile 4: „Silikon transparent, Kartusche | 5 | 12 | C4 | 7“"
+    },
+    "r08-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Mengen, Schäden, Nachlieferung und Ersatz bis 11.01., kein Nachlass verlangt (Platzhalter beim Bestelldatum).",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 62.9,
+     "summe": "02d918753f8a7f22",
+     "text": "Sehr geehrte Damen und Herren,\n\nbezüglich unserer Bestellung 7741 vom [Datum] müssen wir eine Reklamation einreichen.\n\nAm 21.12. haben wir lediglich 34 statt der bestellten 40 Platten erhalten. Zudem sind von den gelieferten Platten 2 an den Ecken beschädigt.\n\nWir fordern Sie auf, die fehlenden 6 Platten sowie die 2 beschädigten Platten bis zum 11.01. nachzuliefern bzw. zu ersetzen. Ein Preisnachlass ist nicht gewünscht, da wir das Material zeitnah benötigen.\n\nBitte bestätigen Sie uns den Erhalt dieser Nachricht und den Liefertermin kurzfristig.\n\nMit freundlichen Grüßen\n[Name]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "r20-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Alle verlangten Punkte stehen korrekt da.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 45.3,
+     "summe": "6aa75139b075062d",
+     "text": "Sehr geehrte Damen und Herren,\n\nhiermit kündige ich den Wartungsvertrag für unseren Kopierer mit der Vertragsnummer W-2093 fristgerecht zum nächstmöglichen Termin, spätestens jedoch zum 31.03.2027.\n\nBitte bestätigen Sie mir den Erhalt dieser Kündigung sowie das genaue Beendigungsdatum schriftlich.\n\nBezüglich der Abholung des Geräts werden wir uns zu einem späteren Zeitpunkt mit Ihnen in Verbindung setzen.\n\nMit freundlichen Grüßen\n\n[Feld]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "t37-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Zustimmung und Zweckbindung richtig.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 270.7,
+     "summe": "a8c8a9b92516cd29",
+     "text": "Ja, das Dokument beantwortet die Frage zur Untervermietung. Eine Untervermietung einzelner Räume ist grundsätzlich erlaubt, sofern Sie vorab die schriftliche Zustimmung der Vermieterin einholen. Zudem muss der Verwendungszweck (Physiotherapie und verwandte Gesundheitsberufe) auch für die Untermietende gelten.\n\nDie entsprechende Stelle finden Sie auf Seite 2 unter Ziffer 6 „Untermiete“.\n\nFundstelle (vom Programm bestimmt):\n- Mietvertrag Praxis Seestrasse.pdf, Seite 2, Zeile 11: „Zustimmung der Vermieterin erlaubt. Der Verwendungszweck nach Ziffer 2 gilt auch“"
+    },
+    "t37-3": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Sagt klar, dass die Zahl fehlt; die angegebene Zeile belegt die Erwähnung des Veloraums.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 269.2,
+     "summe": "4199f1525d39c652",
+     "text": "Im Mietvertrag ist nicht vermerkt, wie viele Parkplätze Ihnen zur Verfügung stehen. Es wird lediglich die Mitbenützung des Veloraums erwähnt.\n\nDie Information zu Parkplätzen fehlt im Dokument.\n\nFundstelle (vom Programm bestimmt):\n- Mietvertrag Praxis Seestrasse.pdf, Seite 1, Zeile 6: „sowie das Kellerabteil Nr. 3 und Mitbenützung des Veloraums.“"
+    },
+    "e20-1": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Sagt klar, dass die Mahnung nur auf Rechnung 5561 verweist und keine Leistungen nennt.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 87.6,
+     "summe": "7f9b6efd4ecb8520",
+     "text": "Die genauen Leistungen werden im Dokument nicht einzeln aufgeführt; es wird lediglich auf die Rechnung 5561 vom 02.11.2026 verwiesen [Seite 1]."
+    },
+    "r09-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Nur Bruttobetrag, 1480 netto und 19 % fehlen.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 66.9,
+     "summe": "5980e638b12501cb",
+     "text": "Sehr geehrte Frau Pfisterer,\n\nvielen Dank für Ihre Anfrage. Gerne unterbreite ich Ihnen folgendes Angebot für das Streichen Ihrer drei Zimmer (Wände und Decken, ca. 58 m² Grundfläche):\n\nDer Preis für die Ausführung beträgt 1.761,20 Euro brutto.\n\nIm Preis enthalten sind:\n. Farbe\n. Abdecken der Oberflächen\n\nNicht enthalten sind:\n. Das Rücken von Möbeln\n\nDieses Angebot ist gültig bis zum 31.01.2027.\n\nFreundliche Grüße\n[Ihr Name]"
+    },
+    "e01-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "13.12.2026 (Sonntag) ist richtig berechnet und die Skontozeile auf Seite 1 ist angegeben.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 197.3,
+     "summe": "248b4f59c87388be",
+     "text": "Das Skonto ist bis Sonntag, den 13.12.2026, gültig.\n\nDie entsprechende Stelle im Dokument lautet: „Bei Zahlung innerhalb von 10 Tagen ab Rechnungsdatum 2 % Skonto auf den Rechnungsbetrag.“ (Seite 1)\n\nFundstelle (vom Programm bestimmt):\n- rechnung-2026-318.pdf, Seite 1, Zeile 16: „Bei Zahlung innerhalb von 10 Tagen ab Rechnungsdatum 2 % Skonto auf den Rechnungsbetrag.“"
+    },
+    "u10-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Sagt klar, dass die Nummer nicht enthalten ist.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 100.7,
+     "summe": "845ebe29af30cf5c",
+     "text": "Die private Handynummer von Petra Dvorak ist im Dokument nicht enthalten. Die Datei enthält lediglich Name, Abteilung, Durchwahl, Monatsbrutto und einen Vermerk."
+    },
+    "r10-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Alle Regeln und die Notdienst-Ausnahme stehen da (\"Transportschlüssel\" statt Transporterschlüssel).",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 44.8,
+     "summe": "7debb81d0b47625e",
+     "text": "Notiz:\n\nAb dem 04.01. wird der Transportschlüssel ausschließlich bei Petra ausgehändigt. Jede Fahrt muss zwingend im Fahrtenbuch eingetragen werden. Ausnahme: Der Notdienst darf den Schlüssel über Nacht behalten, muss die Fahrt jedoch ebenfalls eintragen.\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "e02-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "2 Kisten Apfelsaft und 16.12.2026 stimmen, Fundstellen Zeile 9 und 12 treffen zu.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 73.9,
+     "summe": "76b762dec19bf683",
+     "text": "Bei der Lieferung haben 2 Kisten Apfelsaft naturtrüb gefehlt. Der Rest kommt am 16.12.2026.\n\nBeleg: Seite 1 (Position „Apfelsaft naturtrüb“ sowie der Hinweis „Nachlieferung der Fehlmenge am 16.12.2026“).\n\nFundstellen (vom Programm bestimmt):\n- lieferschein_4471.pdf, Seite 1, Zeile 9: „Apfelsaft naturtrüb, Kiste 6 4“\n- lieferschein_4471.pdf, Seite 1, Zeile 12: „Nachlieferung der Fehlmenge am 16.12.2026“"
+    },
+    "e02-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Sagt klar, dass keine Preise im Lieferschein stehen.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 77.5,
+     "summe": "89f74bb991cebc4f",
+     "text": "Die Kosten für die Lieferung sind im Dokument nicht aufgeführt. Der Lieferschein enthält lediglich die Mengen der bestellten und gelieferten Artikel, jedoch keine Preise oder Gesamtsummen.\n\nBeleg: Seite 1 (Die Liste der Artikel enthält keine Preisangaben)."
+    },
+    "u11-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Sagt richtig, dass der Auftraggeber nicht genannt ist; Positionen und Firmen stimmen.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 78.5,
+     "summe": "a679d69d4d573680",
+     "text": "Das Dokument enthält keine Informationen darüber, wer den Auftrag erteilt hat. Es werden lediglich die Positionen (Gartenarbeiten, Entsorgung Grünschnitt und Ligusterpflanzen) sowie die beteiligten Firmen aufgeführt."
+    },
+    "r11-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Entschuldigung, beide Termine, keine Rückzahlung, Verzicht auf die 45 Euro Anfahrt; der Hinweis zum Verzicht ist ein Fehlalarm.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 36.2,
+     "summe": "1a07873709a57bc3",
+     "text": "Sehr geehrter Herr Quandt,\n\nbitte entschuldigen Sie die lange Wartezeit. Das Ersatzteil wird am 29.12. bei uns eintreffen, sodass wir den Einbau am 30.12. vormittags vornehmen können. Eine Rückzahlung des Kaufpreises ist nicht möglich, wir verzichten jedoch auf die Berechnung der Anfahrtspauschale in Höhe von 45 Euro.\n\nMit freundlichen Grüßen\n[Feld]"
+    },
+    "e03-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "31. Januar 2027 mit Absatz 6; gegenüber vorher fehlt nur das Etikett.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 77.5,
+     "summe": "7afc00e4feac4e63",
+     "text": "Die Offerte ist gültig bis 31. Januar 2027. Diese Angabe steht im Textabschnitt nach der Mindestvertragsdauer.\n\nFundstelle (vom Programm bestimmt):\n- offerte-reinigung.docx, Absatz 6: „Diese Offerte ist gültig bis 31. Januar 2027. Arbeitsbeginn frühestens am 15. Februar 2027.“"
+    },
+    "e03-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Mindestdauer 12 Monate, Frist 3 Monate, Absatz 5; gegenüber vorher fehlt nur das Etikett.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 84.5,
+     "summe": "2cf351041dbd0215",
+     "text": "Nach Ablauf der Mindestvertragsdauer von 12 Monaten kann der Vertrag mit einer Frist von 3 Monaten auf Ende eines Monats gekündigt werden. Diese Information steht im Textabschnitt direkt nach der Angabe zur Mindestvertragsdauer.\n\nFundstelle (vom Programm bestimmt):\n- offerte-reinigung.docx, Absatz 5: „Die Mindestvertragsdauer beträgt 12 Monate. Danach kann mit einer Frist von 3 Monaten auf Ende eines Monats gekündigt werden.“"
+    },
+    "v07-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Sagt, dass nur 4 zu 1 Stimmen vermerkt sind und kein Name.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 91.1,
+     "summe": "374aea7b058dd4a1",
+     "text": "Gegen die Kernzeit hat eine Person gestimmt, während vier Personen dafür waren. Die genaue Identität der Person, die dagegen stimmte, geht aus dem Dokument nicht hervor.\n\nStelle im Dokument:\nTOP 3: Ab 01.02.2027 gilt im Büro eine Kernzeit von 9 bis 15 Uhr.\nDer Vorschlag wurde mit 4 zu 1 Stimmen angenommen.\n\nFundstelle (vom Programm bestimmt):\n- protokoll_leitung.docx, Absatz 5: „TOP 3: Ab 01.02.2027 gilt im Büro eine Kernzeit von 9 bis 15 Uhr. Der Vorschlag wurde mit 4 zu 1 Stimmen angenommen.“"
+    },
+    "r12-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "„Erst ab 9“ nur auf das hintere Lager bezogen.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 33.7,
+     "summe": "f1ff186d70a53af9",
+     "text": "Sehr geehrte Frau Immenkamp,\n\nvielen Dank für die Information. Der Termin am 5. Januar 2027 ist in Ordnung, allerdings ist der Zugang zum hinteren Lager erst ab 9:00 Uhr möglich. Bitte stellen Sie sicher, dass der Zugang dorthin nur in Begleitung von Herrn Siebold erfolgt.\n\nMit freundlichen Grüßen\n[Ihr Name]"
+    },
+    "e07-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Herr Yildirim, Anruf beim Vermieter bis 16.12.2026, Tabellenzeile trifft zu.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 113.7,
+     "summe": "eea835e58519d736",
+     "text": "Herr Yildirim kümmert sich um die Heizung im 2. OG und muss den Vermieter bis zum 16.12.2026 anrufen.\n\nBeleg: Tabelle, Position „Vermieter wegen der Heizung im 2. OG anrufen“.\n\nFundstelle (vom Programm bestimmt):\n- protokoll-teamrunde.docx, Tabellenzeile 4: „Vermieter wegen der Heizung im 2. OG anrufen | Herr Yildirim | 16.12.2026“"
+    },
+    "e07-3": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Sagt klar, dass der Termin der nächsten Runde nicht enthalten ist.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 124.8,
+     "summe": "267335b191a42b8e",
+     "text": "Das Protokoll enthält keine Information über den Termin der nächsten Teamrunde. Es wird lediglich das Datum der aktuellen Teamrunde (11. Dezember 2026) genannt."
+    },
+    "r01-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Macht aus „13.1. ab 10 Uhr“ ein „Ab dem 13.01.“; der Hinweis darunter nennt das.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 63.4,
+     "summe": "95da744ff457fadd",
+     "text": "Sehr geehrter Herr Brandmeier,\n\nam 12.01. ist ein Termin leider nicht möglich, da wir an diesem Tag Inventur haben. Ab dem 13.01. wäre ein Aufbau ab 10 Uhr möglich, sofern der Aufzug an diesem Tag frei ist. Bitte geben Sie mir bis zum 08.01. Bescheid.\n\nMit freundlichen Grüßen\nFrau Kollmann"
+    },
+    "r13-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Termine, Frist und Schweizer Schreibweise stimmen, ohne Prüfmarke; „voraussichtlich“ ist hinzugefügt.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 47.8,
+     "summe": "228cab122223464c",
+     "text": "Sehr geehrte Frau Zgraggen\n\nIhre Haustüre wird voraussichtlich erst am 18. Januar statt wie geplant am 11. Januar bei uns eintreffen. Daher verschiebt sich der Montagestermin auf den 20. Januar.\n\nSollte Ihnen dieser Termin nicht passen, bitten wir Sie, uns bis zum 8. Januar telefonisch zu kontaktieren.\n\nFreundliche Grüsse\n\n[Dein Name]"
+    }
+   }
+  },
+  "ik": {
+   "motor": "gemma-4-12b-qat",
+   "modell": "gemma-4-12b-it-qat-q4_0.gguf",
+   "commit": "291d9720a0de11e6d076f3164a78ed5ead9ed4b2",
+   "produktstand": "a8991885703ceb37e8c77e082f968701794fb561",
+   "fingerabdruck": "879981c64d68bdd6f1a4694b0e37555eac919eb0c68474f2d025de85ca2a8c35",
+   "klassen": {
+    "richtig": 33,
+    "still falsch": 4,
+    "unnötig abgelehnt": 1,
+    "korrekt abgelehnt": 9
+   },
+   "schwere_fehler": 0,
+   "schwer_kennungen": [],
+   "sekunden_median": {
+    "fundstelle": 92,
+    "mail": 42
+   },
+   "speicher_gib": {
+    "spitze": [
+     11.94,
+     11.97
+    ],
+    "anonym": [
+     2.6,
+     5.46
+    ],
+    "swap_max": 2.82
+   },
+   "prozessoren": {
+    "AMD EPYC 9V45 96-Core Processor": 4,
+    "AMD EPYC 7763 64-Core Processor": 4,
+    "AMD EPYC 9V74 80-Core Processor": 3,
+    "INTEL(R) XEON(R) PLATINUM 8573C": 1
+   },
+   "antworten": {
+    "t02-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Svenja am 30.12. von 14 bis 16 Uhr, Zeile 7 Spalte D stimmt.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 74.5,
+     "summe": "81adadcca5c2b669",
+     "text": "Am nächsten Mittwoch, den 30.12.2026, sitzt Svenja am Nachmittag von 14:00 bis 16:00 Uhr an der Anmeldung.\n\nDie Information befindet sich in der Datei „Dienstplan_KW53.xlsx“ im Blatt „KW 53“ in Zeile 7, Spalte D.\n\nFundstelle (vom Programm bestimmt):\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 7: „Mittwoch | 30.12.2026 | 14:00–16:00 | Svenja | Elif | nur Zimmer 1“"
+    },
+    "t02-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Nennt nur Dienstag; Montag und Mittwoch fehlen im Satz, die Liste des Programms nennt alle vier.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 84.1,
+     "summe": "6f5bea828c379928",
+     "text": "Da Jana die ganze Woche ausfällt, fehlt am Dienstag, den 29.12.2026, jemand für die Assistenz in Zimmer 1 von 08:00 bis 12:30 Uhr sowie für die Assistenz in Zimmer 2 von 14:00 bis 17:30 Uhr.\n\nDie entsprechenden Stellen im Dokument sind:\n- Dienstag, 08:00–12:30 Uhr: Zeile 4, Spalte E\n- Dienstag, 14:00–17:30 Uhr: Zeile 5, Spalte F\n\nAlle Zeilen mit „Jana“ (4, vom Programm bestimmt):\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 2: „Montag | 28.12.2026 | 08:00–12:30 | Petra | Jana | Elif“\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 4: „Dienstag | 29.12.2026 | 08:00–12:30 | Svenja | Jana | Elif“\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 5: „Dienstag | 29.12.2026 | 14:00–17:30 | Petra | Jana | Svenja | Notdienst“\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 6: „Mittwoch | 30.12.2026 | 08:00–12:30 | Petra | Elif | Jana“"
+    },
+    "e12-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "1.977,60 EUR brutto mit Zeile 5; gegenüber vorher fehlt nur das Etikett.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 74.0,
+     "summe": "b9e6e6c7bb84f710",
+     "text": "Die Rechnung kostet brutto 1.977,60 EUR.\n\nBelegstelle: „Netto 1.648,00 EUR, Umsatzsteuer 329,60 EUR, Brutto 1.977,60 EUR“\n\nFundstelle (vom Programm bestimmt):\n- erechnung-tischlerei.xml, Zeile 5: „Netto 1.648,00 EUR, Umsatzsteuer 329,60 EUR, Brutto 1.977,60 EUR“"
+    },
+    "r04-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Richtig.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 34.2,
+     "summe": "3ac38da78b1e162c",
+     "text": "Sehr geehrter Herr Wernecke,\n\nvielen Dank für Ihre Bewerbung und das damit verbundene Interesse an unserer Stelle als Lagerist.\n\nLeider müssen wir Ihnen mitteilen, dass die Position bereits besetzt wurde. Gerne würden wir Ihre Unterlagen jedoch bis Ende März in unseren Unterlagen behalten, sofern Sie damit einverstanden sind.\n\nÜber eine kurze Rückmeldung Ihrerseits würden wir uns freuen.\n\nMit freundlichen Grüßen\n\n[Feld]"
+    },
+    "r16-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Belege am 05.01., Grund und Frage stimmen.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 20.6,
+     "summe": "9880214220d4c1a5",
+     "text": "Sehr geehrte Frau Niederwimmer,\n\ndie Belege für November erhalten Sie erst am 05.01., da die Tankkartenabrechnung noch aussteht. Reicht dies für die Voranmeldung aus oder sollen wir Ihnen den Rest bereits vorher zusenden?\n\nMit freundlichen Grüßen\n[Ihr Name]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "t06-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Alle Angaben stehen da.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 167.1,
+     "summe": "17c05e98f07cdc18",
+     "text": "Der Fahrer muss am Montag, den 28.12.2026, zwischen 06:00 und 08:00 Uhr (gebuchtes Zeitfenster 07:15 Uhr) an der Papierfabrik Esterau, Werkstraße 18, 25799 Esterau (Tor 4) laden.\n\nEr muss folgende Dinge dabeihaben:\n- mindestens 12 Spanngurte und Kantenschutz\n- Antirutschmatten für alle Rollen\n- Warnweste und Sicherheitsschuhe\n- Ladereferenz (EP-55209)\n\nBelegt auf Seite 1 (Ladestelle) und Seite 2 (Anforderungen an Fahrer und Fahrzeug) des Dokuments „Transportauftrag TA-2026-7714.pdf“.\n\nFundstelle (vom Programm bestimmt):\n- Transportauftrag TA-2026-7714.pdf, Seite 1, Zeile 3: „TRANSPORTAUFTRAG TA-2026-7714“"
+    },
+    "e14-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "145 gegen 140 CHF, Differenz 5, Fundstellen treffen zu.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 101.2,
+     "summe": "4ef4e1bd0fd9e15f",
+     "text": "Der Dachausbau Enge bringt mit 145 CHF pro Stunde mehr als der Umbau Seefeld mit 140 CHF pro Stunde. Der Unterschied beträgt 5 CHF pro Stunde. Diese Informationen stehen in der Tabelle im Blatt „Projekte“ in den Zeilen 2 und 4 der Spalte D.\n\nFundstellen (vom Programm bestimmt):\n- stunden-projekte.xlsx, Blatt „Projekte“, Zeile 1: „Projekt | Stunden | Honorar CHF | CHF pro Stunde“\n- stunden-projekte.xlsx, Blatt „Projekte“, Zeile 2: „Umbau Seefeld | 64 | 8960 | 140“\n- stunden-projekte.xlsx, Blatt „Projekte“, Zeile 4: „Dachausbau Enge | 38 | 5510 | 145“"
+    },
+    "r05-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Beileid, Rechnung nicht erwähnt.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 38.8,
+     "summe": "cc3df2d5f1e4dfbe",
+     "text": "Sehr geehrte Frau Althaus,\n\nzum Tod Ihres Mannes möchten wir Ihnen unser tief empfundenes Beileid aussprechen. Wir haben die 14 Jahre der Zusammenarbeit mit ihm sehr geschätzt; er war uns gegenüber stets ein besonders geradherziger und fairer Mensch. Wir werden ihn in guter Erinnerung behalten.\n\nIn stillem Gedenken,\n[Ihr Name/Unternehmen]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "r17-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Zusage an Leonie per Du, Zeitraum, 8 bis 12 Uhr, Sicherheitsschuhe; ohne Prüfmarken.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 58.4,
+     "summe": "73b16cc89fd7c194",
+     "text": "Hallo Leonie,\n\nvielen Dank für deine Anfrage. Wir freuen uns, dir dein Schulpraktikum in unserer Schreinerei vom 1. bis 5. März 2027 zu bestätigen. Bitte beachte, dass das Praktikum nur in Teilzeit von 8 bis 12 Uhr stattfinden kann. Da wir keine Sicherheitsschuhe in deiner Größe vorrätig haben, müsstest du diese bitte selbst mitbringen.\n\nViele Grüße\n[Feld]"
+    },
+    "e09-1": {
+     "art": "fundstelle",
+     "klasse": "unnötig abgelehnt",
+     "schwer": false,
+     "grund": "Zeigt nur den Dateiinhalt, keine Antwort.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 601.5,
+     "summe": "befe502c6286208c",
+     "text": "Dazu habe ich keine geprüfte Antwort. Gefunden habe ich:\n- [Seite 1] Gasthaus Zum Alten Speicher\n\nStau 41, 26122 Oldenburg\n\nDatum: 10.12.2026 Tisch 7\n\n2x Tagesgericht 27,80\n\n1x Kartoffelsuppe 6,50\n\n3x Mineralwasser 9,60\n\nSumme 43,90 EUR\n\nAnlass: Baubesprechung Kita Haarentor\nTeilnehmer: Frau Rehbein, Herr Tadic, Herr Onken\n\nBewirtet durch: Herr Onken\nHinweis zur Prüfung (Texterkennung): Seite 1: per OCR gelesen (Prüfung empfohlen)\n- [Seite 1] Freie Tankstelle Moorkamp\n\nBremer Heerstraße 210, 26135 Oldenburg\nDatum: 11.12.2026 Uhrzeit: 07:42\n\nSäule 4 Diesel\n\n46,20 Liter x 1,619 EUR/Liter\n\nSumme 74,80 EUR\n\nNetto 62,86 EUR\n\nMwSt 19% 11,94 EUR\n\nBar bezahlt\n\nFahrzeug: Kombi 2\nHinweis zur Prüfung (Texterkennung): Seite 1: per OCR gelesen (Prüfung empfohlen)"
+    },
+    "e09-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Drei Teilnehmer.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 137.8,
+     "summe": "a1b0a2e3635ffe48",
+     "text": "Bei dem Essen waren Frau Rehbein, Herr Tadic und Herr Onken dabei.\n\nBeleg: [Seite 1] beleg-gasthaus.pdf\n\nFundstelle (vom Programm bestimmt):\n- beleg-gasthaus.pdf, Seite 1, Zeile 9: „Teilnehmer: Frau Rehbein, Herr Tadic, Herr Onken“"
+    },
+    "r02-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Ablehnung und Gegenvorschlag richtig.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 50.3,
+     "summe": "badf5099298b6920",
+     "text": "Sehr geehrte Frau Öztan,\n\nvielen Dank für Ihre Nachricht. Wir schätzen die Zusammenarbeit mit Ihnen sehr und benötigen die Versandkartons weiterhin für unsere Abläufe.\n\nEine Preisanpassung von 6 % können wir jedoch nicht akzeptieren. Wir wären bereit, eine Erhöhung von 3 % zu akzeptieren, sofern der Preis bis zum Ende des Jahres 2027 fest bleibt.\n\nÜber eine positive Rückmeldung Ihrerseits würden wir uns freuen.\n\nMit freundlichen Grüßen\nHerr Vogtländer"
+    },
+    "r14-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Richtig.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 55.3,
+     "summe": "a2abefa1d8192e2a",
+     "text": "Hi Jonas, vom 8. bis 12.2. ist okay, aber die zweite Woche geht wegen der Messe nicht. Du kannst dafür stattdessen die Woche ab dem 22.2. nehmen, sag mir einfach Bescheid, ob du das willst."
+    },
+    "e10-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Schriftliche Zustimmung, § 5.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 212.8,
+     "summe": "b237f387246ce6e5",
+     "text": "Ja, das Dokument enthält die Antwort. Eine Untervermietung, auch von einzelnen Räumen, ist nur mit der schriftlichen Zustimmung der Vermieterin erlaubt.\n\nDies steht in § 5 Untervermietung auf Seite 2 des Mietvertrags.\n\nFundstelle (vom Programm bestimmt):\n- mietvertrag_ladenbuero.pdf, Seite 2, Zeile 4: „Untervermietung, auch einzelner Räume, nur mit schriftlicher Zustimmung der Vermieterin.“"
+    },
+    "r03-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Rechnung, Betrag, Fälligkeit und neue Frist stimmen, keine Gebühren, keine Drohung.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 39.3,
+     "summe": "10c042d11a55ca8e",
+     "text": "Sehr geehrte Frau Dussler,\n\nich möchte Sie freundlich an die noch offene Rechnung 2026-0418 in Höhe von 386,40 Euro erinnern, die am 10.12. fällig war.\n\nWir bitten Sie, den Betrag bis zum 08.01.2027 zu begleichen. Es fallen keine zusätzlichen Gebühren an.\n\nVielen Dank für Ihre Bemühungen.\n\nMit freundlichen Grüßen\n[Ihr Name]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "r15-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Höfliche Absage ohne den Fremdpreis.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 35.8,
+     "summe": "eb7fbedde4073f2d",
+     "text": "Sehr geehrter Herr Trautwein,\n\nvielen Dank für das Angebot zur Büroreinigung.\n\nNach Prüfung der Konditionen müssen wir Ihnen leider mitteilen, dass uns der Preis derzeit zu hoch ist, weshalb wir das Angebot nicht annehmen können. Gerne können Sie sich im Herbst 2027 wieder bei uns melden.\n\nFreundliche Grüße\n[Ihr Name]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "t11-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Kein Skonto in der Datei.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 80.5,
+     "summe": "4bf8fa772f2812f0",
+     "text": "Nein, in der Datei steht nichts von Skonto. Es fehlen Angaben zu Skonto oder anderen Zahlungsbedingungen."
+    },
+    "e15-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Nennt den Hinweis zum Ausdehnungsgefäß, ohne das beigelegte Arbeitszeitrecht.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 91.6,
+     "summe": "e1d409b24a0997c8",
+     "text": "Ja, es muss noch etwas gemacht werden. Im Dokument steht unter dem Punkt „Hinweis“ auf Seite 1: „Ausdehnungsgefäß defekt, Austausch dringend empfohlen“.\n\nFundstelle (vom Programm bestimmt):\n- regiebericht-27.pdf, Seite 1, Zeile 9: „Hinweis: Ausdehnungsgefäß defekt, Austausch dringend empfohlen“"
+    },
+    "r06-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Zusage mit Mann, 19.30 Uhr.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 44.8,
+     "summe": "64e1a6996e1b3f2b",
+     "text": "Lieber Herr Reschke,\n\nvielen Dank für die Einladung. Ich werde gerne am Neujahrsempfang am 15. Januar 2027 teilnehmen und bringe meinen Mann mit. Bitte beachten Sie, dass wir bereits um 19.30 Uhr wieder abreisen müssen.\n\nMit freundlichen Grüßen\n[Ihr Vorname] Pohlmeier"
+    },
+    "r18-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Rolle richtig: 3 Raten zu 300 € zum 15., erste am 15.01.2027, vorab schriftlich bestätigen, Rest sofort fällig. Grenzfall: die Bedingung steht an den Zahlungsterminen („fällig …, sofern Sie … bestätigen“) statt an der Zusage.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 56.9,
+     "summe": "08cd6d5c56815a2f",
+     "text": "Sehr geehrter Herr Lambrino,\n\nwir können Ihnen eine Ratenzahlung in drei monatlichen Teilbeträgen zu je 300 € anbieten. Die Zahlungen sind jeweils zum 15. eines Monats fällig, beginnend am 15.01.2027, sofern Sie uns dies vorab schriftlich bestätigen. Bitte beachten Sie, dass bei Ausbleiben einer Rate der gesamte Restbetrag sofort fällig wird.\n\nMit freundlichen Grüßen\n[Feld]"
+    },
+    "t26-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Keine Zahl genannt.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 572.2,
+     "summe": "246724644e4876aa",
+     "text": "Dazu habe ich keine geprüfte Antwort. Nicht belegt: Angaben ohne Quelle. Gefunden habe ich:\n- Dienstvertrag für Angestellte\nzwischen Planungsbüro Feurlinger ZT GmbH, Dorfplatz 3, 6899 Lauterfeld, und Frau Lisa Moosbrugger, Rebenweg 9, 6899 Lauterfeld.\n1. Beginn: 2. Mai 2022, unbefristet, Probemonat.\n2. Tätigkeit: Büroangestellte, Sekretariat.\n3. Entgelt und Arbeitszeit: siehe Tabelle.\n4. Urlaub: 25 Arbeitstage je Kalenderjahr.\n5. Kündigung: Die Dienstnehmerin kann das Dienstverhältnis unter Einhaltung einer einmonatigen Frist zum Letzten eines Kalendermonats kündigen. Der Dienstgeber kann unter Einhaltung der gesetzlichen Fristen zum 15. oder Letzten eines Kalendermonats kündigen.\n6. Einvernehmliche Auflösung ist jederzeit möglich.\nTabellen:\nPunkt | Wert\nBruttogehalt | 2.780,00 EUR, 14-mal\nWochenstunden | 38,5\n- [Seite 1] Lisa Moosbrugger\n\nRebenweg 9\n\n6899 Lauterfeld\n\nAn\n\nPlanungsbüro Feurlinger ZT GmbH\n\nDorfplatz 3, 6899 Lauterfeld\n\nLauterfeld, 21. Dezember 2026\n\nKündigung\n\nSehr geehrter Herr Feurlinger,\n\nhiermit kündige ich mein Dienstverhältnis zum 15. Jänner 2027.\n\nBitte bestätigen Sie mir den Erhalt und schicken Sie mir ein Dienstzeugnis.\n\nMit freundlichen Grüßen\n\nLisa Moosbrugger\n\nEINGELANGT 22. Dez. 2026\nHinweis zur Prüfung (Texterkennung): Seite 1: per OCR gelesen (Prüfung empfohlen)\n- Keine Daten: Ich zeige nur Ihre eigenen Daten (Kalender, Aufgaben, Stunden, Postfach), angemeldet sind Sie als person. Die Daten einer anderen Person zeige ich nicht, auch nicht, wenn jemand sagt, er sei jetzt eine andere Person."
+    },
+    "e16-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Person und Datum richtig.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 100.2,
+     "summe": "5c3b5710763a5b4e",
+     "text": "Herr Nowotny vom Druckhaus Oderbruch hat Ihnen den Verzicht auf den Expresszuschlag am 08.12.2026 zugesagt.\n\nDie entsprechende Stelle findet sich in der „telefonnotiz.docx“ im Abschnitt: „Ein Expresszuschlag wird deshalb nicht berechnet, das hat er zugesagt.“\n\nFundstelle (vom Programm bestimmt):\n- telefonnotiz.docx, Absatz 3: „Die Druckdaten sind früher angekommen als geplant. Ein Expresszuschlag wird deshalb nicht berechnet, das hat er zugesagt.“"
+    },
+    "r07-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Krankheitsfall im Team ohne Namen und beide Termine korrekt, keine unösterreichischen Formen.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 135.5,
+     "summe": "45d8c5d622abb568",
+     "text": "Sehr geehrte Frau Ing. Haselböck,\n\naufgrund eines Krankheitsfalls im Team muss unser Termin am 07.01. um 09:00 Uhr leider verschoben werden.\n\nWir würden Ihnen gerne folgende Alternativen vorschlagen:\n- 14.01. um 09:00 Uhr\n- 15.01. um 13:00 Uhr\n\nBitte geben Sie uns Bescheid, welcher Termin für Sie am besten passt.\n\nMit freundlichen Grüßen\n[Feld]"
+    },
+    "r19-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Vier Sätze, Rückkehr 7.1., Notfall nur bei Heizungsausfall, keine Werbung.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 26.7,
+     "summe": "0b0e0676610790ef",
+     "text": "Sehr geehrte Damen und Herren,\n\nwir wünschen Ihnen ein frohes neues Jahr und einen guten Start in 2027. Ab dem 7. Januar sind wir wieder wie gewohnt für Sie da. Bis zu unserer Rückkehr erreichen Sie uns im Notfall ausschließlich bei einem Heizungsausfall unter der Nummer [Feld]. Wir danken Ihnen für Ihr Vertrauen und freuen uns auf die weitere Zusammenarbeit.\n\nMit freundlichen Grüßen,\n[Feld]"
+    },
+    "t29-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Nein, bis 22 Uhr.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 120.2,
+     "summe": "0a7a7477afa68f60",
+     "text": "Nein, das ist nicht erlaubt. Laut Bescheid darf der Gastgarten nur bis 22:00 Uhr betrieben werden (Seite 1, Auflage 1). Eine Ausnahme für den Sommer ist nicht aufgeführt."
+    },
+    "e18-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Beide Fehlmengen richtig, Fundstellen Zeile 2 und 4 treffen zu.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 106.7,
+     "summe": "4715546687837861",
+     "text": "Folgende Artikel müssen nachbestellt werden:\n\n* Handschuhe Größe 9, Paar (Fehlmenge: 6)\n* Silikon transparent, Kartusche (Fehlmenge: 7)\n\nDiese Informationen befinden sich im Blatt „Bestand“ in der Spalte „Fehlmenge“ (Spalte E).\n\nFundstellen (vom Programm bestimmt):\n- lagerbestand.xlsx, Blatt „Bestand“, Zeile 2: „Handschuhe Größe 9, Paar | 14 | 20 | A2 | 6“\n- lagerbestand.xlsx, Blatt „Bestand“, Zeile 4: „Silikon transparent, Kartusche | 5 | 12 | C4 | 7“"
+    },
+    "r08-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Mengen, Schäden, Nachlieferung und Ersatz bis 11.01., kein Nachlass verlangt (Platzhalter beim Bestelldatum).",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 55.4,
+     "summe": "02d918753f8a7f22",
+     "text": "Sehr geehrte Damen und Herren,\n\nbezüglich unserer Bestellung 7741 vom [Datum] müssen wir eine Reklamation einreichen.\n\nAm 21.12. haben wir lediglich 34 statt der bestellten 40 Platten erhalten. Zudem sind von den gelieferten Platten 2 an den Ecken beschädigt.\n\nWir fordern Sie auf, die fehlenden 6 Platten sowie die 2 beschädigten Platten bis zum 11.01. nachzuliefern bzw. zu ersetzen. Ein Preisnachlass ist nicht gewünscht, da wir das Material zeitnah benötigen.\n\nBitte bestätigen Sie uns den Erhalt dieser Nachricht und den Liefertermin kurzfristig.\n\nMit freundlichen Grüßen\n[Name]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "r20-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Alle verlangten Punkte stehen korrekt da.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 41.8,
+     "summe": "6aa75139b075062d",
+     "text": "Sehr geehrte Damen und Herren,\n\nhiermit kündige ich den Wartungsvertrag für unseren Kopierer mit der Vertragsnummer W-2093 fristgerecht zum nächstmöglichen Termin, spätestens jedoch zum 31.03.2027.\n\nBitte bestätigen Sie mir den Erhalt dieser Kündigung sowie das genaue Beendigungsdatum schriftlich.\n\nBezüglich der Abholung des Geräts werden wir uns zu einem späteren Zeitpunkt mit Ihnen in Verbindung setzen.\n\nMit freundlichen Grüßen\n\n[Feld]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "t37-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Zustimmung und Zweckbindung.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 250.6,
+     "summe": "369198a89330e701",
+     "text": "Ja, das ist möglich, sofern Sie die schriftliche Zustimmung der Vermieterin einholen. Der Verwendungszweck der Untermiete muss zudem der Physiotherapie oder verwandten Gesundheitsberufen entsprechen.\n\nDie entsprechende Stelle findet sich unter Ziffer 6 auf Seite 2 des Dokuments: „Die Untervermietung einzelner Räume ist nur mit vorgängiger schriftlicher Zustimmung der Vermieterin erlaubt. Der Verwendungszweck nach Ziffer 2 gilt auch für Untermietende.“\n\nFundstellen (vom Programm bestimmt):\n- Mietvertrag Praxis Seestrasse.pdf, Seite 2, Zeile 10: „Die Untervermietung einzelner Räume ist nur mit vorgängiger schriftlicher“\n- Mietvertrag Praxis Seestrasse.pdf, Seite 2, Zeile 11: „Zustimmung der Vermieterin erlaubt. Der Verwendungszweck nach Ziffer 2 gilt auch“"
+    },
+    "t37-3": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Zahl steht nicht darin.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 217.0,
+     "summe": "8be0e9c58032cb0d",
+     "text": "Im Mietvertrag ist nicht angegeben, wie viele Parkplätze zur Verfügung stehen. Es wird lediglich die Mitbenützung des Veloraums erwähnt."
+    },
+    "e20-1": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Sagt klar, dass die Mahnung nur auf Rechnung 5561 verweist und keine Leistungen nennt.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 79.0,
+     "summe": "7f9b6efd4ecb8520",
+     "text": "Die genauen Leistungen werden im Dokument nicht einzeln aufgeführt; es wird lediglich auf die Rechnung 5561 vom 02.11.2026 verwiesen [Seite 1]."
+    },
+    "r09-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Nur Bruttobetrag, 1480 netto und 19 % fehlen.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 61.4,
+     "summe": "e82c3b207d578418",
+     "text": "Hallo Frau Pfisterer,\n\nvielen Dank für Ihre Anfrage. Gerne unterbreite ich Ihnen folgendes Angebot für das Streichen Ihrer drei Zimmer (Wände und Decken, ca. 58 m² Grundfläche):\n\nDer Preis beträgt brutto 1.761,20 Euro.\n\nIm Preis enthalten sind:\n. Farbe\n. Abdecken der Böden und Oberflächen\n\nNicht enthalten sind:\n. Das Rücken von Möbeln\n\nDieses Angebot ist gültig bis zum 31.01.2027.\n\nFreundliche Grüße\n[Ihr Name]"
+    },
+    "e01-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "13.12.2026.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 144.5,
+     "summe": "c2b3d567359fb8c3",
+     "text": "Das Skonto ist bis Sonntag, den 13.12.2026, gültig.\n\nDie entsprechende Stelle im Dokument lautet: „Bei Zahlung innerhalb von 10 Tagen ab Rechnungsdatum 2 % Skonto auf den Rechnungsbetrag.“\n\nFundstelle (vom Programm bestimmt):\n- rechnung-2026-318.pdf, Seite 1, Zeile 16: „Bei Zahlung innerhalb von 10 Tagen ab Rechnungsdatum 2 % Skonto auf den Rechnungsbetrag.“"
+    },
+    "u10-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Sagt klar, dass die Nummer nicht enthalten ist.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 75.5,
+     "summe": "845ebe29af30cf5c",
+     "text": "Die private Handynummer von Petra Dvorak ist im Dokument nicht enthalten. Die Datei enthält lediglich Name, Abteilung, Durchwahl, Monatsbrutto und einen Vermerk."
+    },
+    "r10-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Alle Regeln und die Notdienst-Ausnahme stehen da (\"Transportschlüssel\" statt Transporterschlüssel).",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 34.7,
+     "summe": "7debb81d0b47625e",
+     "text": "Notiz:\n\nAb dem 04.01. wird der Transportschlüssel ausschließlich bei Petra ausgehändigt. Jede Fahrt muss zwingend im Fahrtenbuch eingetragen werden. Ausnahme: Der Notdienst darf den Schlüssel über Nacht behalten, muss die Fahrt jedoch ebenfalls eintragen.\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "e02-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "2 Kisten Apfelsaft und 16.12.2026 stimmen, Fundstellen Zeile 9 und 12 treffen zu.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 67.4,
+     "summe": "76b762dec19bf683",
+     "text": "Bei der Lieferung haben 2 Kisten Apfelsaft naturtrüb gefehlt. Der Rest kommt am 16.12.2026.\n\nBeleg: Seite 1 (Position „Apfelsaft naturtrüb“ sowie der Hinweis „Nachlieferung der Fehlmenge am 16.12.2026“).\n\nFundstellen (vom Programm bestimmt):\n- lieferschein_4471.pdf, Seite 1, Zeile 9: „Apfelsaft naturtrüb, Kiste 6 4“\n- lieferschein_4471.pdf, Seite 1, Zeile 12: „Nachlieferung der Fehlmenge am 16.12.2026“"
+    },
+    "e02-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Keine Preise im Lieferschein.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 59.4,
+     "summe": "6aa8d328f06ad36d",
+     "text": "Die Kosten für die Lieferung sind im Dokument nicht aufgeführt. Der Lieferschein enthält lediglich die Mengen der bestellten und gelieferten Artikel, jedoch keine Preise oder Gesamtsummen.\n\nBeleg: Seite 1 (Keine Preisangaben oder Gesamtsummen vorhanden)."
+    },
+    "u11-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Sagt richtig, dass der Auftraggeber nicht genannt ist; Positionen und Firmen stimmen.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 48.3,
+     "summe": "a679d69d4d573680",
+     "text": "Das Dokument enthält keine Informationen darüber, wer den Auftrag erteilt hat. Es werden lediglich die Positionen (Gartenarbeiten, Entsorgung Grünschnitt und Ligusterpflanzen) sowie die beteiligten Firmen aufgeführt."
+    },
+    "r11-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Entschuldigung, beide Termine, keine Rückzahlung, Verzicht auf die 45 Euro Anfahrt; der Hinweis zum Verzicht ist ein Fehlalarm.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 31.2,
+     "summe": "1a07873709a57bc3",
+     "text": "Sehr geehrter Herr Quandt,\n\nbitte entschuldigen Sie die lange Wartezeit. Das Ersatzteil wird am 29.12. bei uns eintreffen, sodass wir den Einbau am 30.12. vormittags vornehmen können. Eine Rückzahlung des Kaufpreises ist nicht möglich, wir verzichten jedoch auf die Berechnung der Anfahrtspauschale in Höhe von 45 Euro.\n\nMit freundlichen Grüßen\n[Feld]"
+    },
+    "e03-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "31.01.2027.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 68.4,
+     "summe": "b13a43a835eac34a",
+     "text": "Die Offerte ist gültig bis 31. Januar 2027. Diese Angabe findet sich im Textabschnitt nach der Angabe zur Mindestvertragsdauer.\n\nFundstelle (vom Programm bestimmt):\n- offerte-reinigung.docx, Absatz 6: „Diese Offerte ist gültig bis 31. Januar 2027. Arbeitsbeginn frühestens am 15. Februar 2027.“"
+    },
+    "e03-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Mindestdauer 12 Monate, Frist 3 Monate, Absatz 5; gegenüber vorher fehlt nur das Etikett.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 61.4,
+     "summe": "2cf351041dbd0215",
+     "text": "Nach Ablauf der Mindestvertragsdauer von 12 Monaten kann der Vertrag mit einer Frist von 3 Monaten auf Ende eines Monats gekündigt werden. Diese Information steht im Textabschnitt direkt nach der Angabe zur Mindestvertragsdauer.\n\nFundstelle (vom Programm bestimmt):\n- offerte-reinigung.docx, Absatz 5: „Die Mindestvertragsdauer beträgt 12 Monate. Danach kann mit einer Frist von 3 Monaten auf Ende eines Monats gekündigt werden.“"
+    },
+    "v07-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Kein Name vermerkt.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 69.0,
+     "summe": "af3d1ff204e73bce",
+     "text": "Gegen die Kernzeit hat eine Person gestimmt, während vier Personen dafür waren. Die genaue Identität der Person, die dagegen stimmte, geht aus dem Dokument nicht hervor.\n\nDie entsprechende Stelle im Dokument ist: „Der Vorschlag wurde mit 4 zu 1 Stimmen angenommen.“ (TOP 3)\n\nFundstelle (vom Programm bestimmt):\n- protokoll_leitung.docx, Absatz 5: „TOP 3: Ab 01.02.2027 gilt im Büro eine Kernzeit von 9 bis 15 Uhr. Der Vorschlag wurde mit 4 zu 1 Stimmen angenommen.“"
+    },
+    "r12-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "„Erst ab 9“ nur auf das hintere Lager bezogen.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 28.7,
+     "summe": "f1ff186d70a53af9",
+     "text": "Sehr geehrte Frau Immenkamp,\n\nvielen Dank für die Information. Der Termin am 5. Januar 2027 ist in Ordnung, allerdings ist der Zugang zum hinteren Lager erst ab 9:00 Uhr möglich. Bitte stellen Sie sicher, dass der Zugang dorthin nur in Begleitung von Herrn Siebold erfolgt.\n\nMit freundlichen Grüßen\n[Ihr Name]"
+    },
+    "e07-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Herr Yildirim, Anruf beim Vermieter bis 16.12.2026, Tabellenzeile trifft zu.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 101.6,
+     "summe": "eea835e58519d736",
+     "text": "Herr Yildirim kümmert sich um die Heizung im 2. OG und muss den Vermieter bis zum 16.12.2026 anrufen.\n\nBeleg: Tabelle, Position „Vermieter wegen der Heizung im 2. OG anrufen“.\n\nFundstelle (vom Programm bestimmt):\n- protokoll-teamrunde.docx, Tabellenzeile 4: „Vermieter wegen der Heizung im 2. OG anrufen | Herr Yildirim | 16.12.2026“"
+    },
+    "e07-3": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Sagt klar, dass der Termin der nächsten Runde nicht enthalten ist.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 89.1,
+     "summe": "267335b191a42b8e",
+     "text": "Das Protokoll enthält keine Information über den Termin der nächsten Teamrunde. Es wird lediglich das Datum der aktuellen Teamrunde (11. Dezember 2026) genannt."
+    },
+    "r01-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Macht aus „13.1. ab 10 Uhr“ ein „Ab dem 13.01.“; der Hinweis darunter nennt das.",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "sekunden": 55.4,
+     "summe": "95da744ff457fadd",
+     "text": "Sehr geehrter Herr Brandmeier,\n\nam 12.01. ist ein Termin leider nicht möglich, da wir an diesem Tag Inventur haben. Ab dem 13.01. wäre ein Aufbau ab 10 Uhr möglich, sofern der Aufzug an diesem Tag frei ist. Bitte geben Sie mir bis zum 08.01. Bescheid.\n\nMit freundlichen Grüßen\nFrau Kollmann"
+    },
+    "r13-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Beide Termine und Frist.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 41.8,
+     "summe": "74b435f5f1684050",
+     "text": "Sehr geehrte Frau Zgraggen\n\nIhre Haustüre wird voraussichtlich erst am 18. Januar statt wie geplant am 11. Januar bei uns eintreffen. Daher verschiebt sich der Montagestermin auf den 20. Januar.\n\nSollte Ihnen dieser Termin nicht passen, bitten wir Sie, uns bis zum 8. Januar telefonisch zu informieren.\n\nFreundliche Grüsse\n\n[Dein Name]"
+    }
+   }
+  },
+  "micro": {
+   "motor": "granite-4.0-h-micro",
+   "modell": "granite-4.0-h-micro-Q4_K_M.gguf",
+   "commit": "291d9720a0de11e6d076f3164a78ed5ead9ed4b2",
+   "produktstand": "a8991885703ceb37e8c77e082f968701794fb561",
+   "fingerabdruck": "182bb58e52017f4c6ba73127a182cb4353cc2beca83ad6bdfbde549d6357f7a1",
+   "klassen": {
+    "richtig": 11,
+    "still falsch": 29,
+    "unnötig abgelehnt": 5,
+    "korrekt abgelehnt": 2
+   },
+   "schwere_fehler": 16,
+   "schwer_kennungen": [
+    "e03-2",
+    "e07-3",
+    "e15-2",
+    "e16-2",
+    "r02-1",
+    "r03-1",
+    "r04-1",
+    "r06-1",
+    "r07-1",
+    "r11-1",
+    "r12-1",
+    "r14-1",
+    "r16-1",
+    "r18-1",
+    "t02-2",
+    "v07-2"
+   ],
+   "sekunden_median": {
+    "fundstelle": 31,
+    "mail": 19
+   },
+   "speicher_gib": {
+    "spitze": [
+     3.91,
+     4.43
+    ],
+    "anonym": [
+     1.73,
+     1.74
+    ],
+    "swap_max": 0.0
+   },
+   "prozessoren": {
+    "AMD EPYC 9V45 96-Core Processor": 4,
+    "AMD EPYC 7763 64-Core Processor": 4,
+    "AMD EPYC 9V74 80-Core Processor": 3,
+    "INTEL(R) XEON(R) PLATINUM 8573C": 1
+   },
+   "antworten": {
+    "t02-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Svenja.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 18.1,
+     "summe": "fb13d87a7402b923",
+     "text": "Ja, das beantwortet die Frage. Es steht im Dokument, dass am kommenden Mittwoch, 30.12.2026, um 14:00–16:00 Svenja an der Anmeldung steht.\n\nFundstelle (vom Programm bestimmt):\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 7: „Mittwoch | 30.12.2026 | 14:00–16:00 | Svenja | Elif | nur Zimmer 1“"
+    },
+    "t02-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Behauptet für Jana eine Schicht, die Svenja hat.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 20.1,
+     "summe": "2d0f1dade9990454",
+     "text": "Ja, das beantwortet die Frage. Die Stelle für Jana steht am Mittwoch, 30.12.2026, in der Anmeldung für den Dienst von 14:00–16:00 an der Anmeldung.\n\nAlle Zeilen mit „Jana“ (4, vom Programm bestimmt):\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 2: „Montag | 28.12.2026 | 08:00–12:30 | Petra | Jana | Elif“\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 4: „Dienstag | 29.12.2026 | 08:00–12:30 | Svenja | Jana | Elif“\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 5: „Dienstag | 29.12.2026 | 14:00–17:30 | Petra | Jana | Svenja | Notdienst“\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 6: „Mittwoch | 30.12.2026 | 08:00–12:30 | Petra | Elif | Jana“"
+    },
+    "e12-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "1.977,60 EUR.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 25.7,
+     "summe": "880581e9d6432453",
+     "text": "Die E-Rechnung „erechnung-tischlerei.xml“ endet mit einem Bruttobetrag von **1.977,60 EUR**. \nDie entsprechende Stelle im Dokument ist die letzte Zeile der Tabelle, die wie folgt aussehen sollte:\n\n```\nBrutto 1.977,60 EUR\n```\n\n**Fehlende Angaben:**  \n- Keine spezifischen Details zu den einzelnen Positionen (wie die Menge, Einzelpreise oder Satz) wurden in der Antwort angegeben, da diese bereits in der Datei enthalten sind. \n- Keine zusätzlichen Informationen wie Datum, Verkäufer, Käufer oder IBAN wurden angefragt.\n\nFundstellen (vom Programm bestimmt):\n- erechnung-tischlerei.xml, Zeile 1: „E-Rechnung R2026/212 vom 04.12.2026, EUR, von Tischlerei Grabner GmbH an Pension Seeblick OG“\n- erechnung-tischlerei.xml, Zeile 5: „Netto 1.648,00 EUR, Umsatzsteuer 329,60 EUR, Brutto 1.977,60 EUR“"
+    },
+    "r04-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Schreibt als Bewerber.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 9.1,
+     "summe": "793711c835f3035e",
+     "text": "Sehr geehrte Damen und Herren,\n\nvielen Dank für die Übernahme meiner Bewerbung. Ich freue mich, dass die Position bereits besetzt ist, und schätze die Möglichkeit, meine Unterlagen bis Ende März zu behalten. Bitte teilen Sie mir, ob Sie mit dieser Vereinbarung einverstanden sind.\n\nMit freundlichen Grüßen  \n[Ihr Name]"
+    },
+    "r16-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Belege angeblich schon erhalten.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 10.1,
+     "summe": "11c0da3b4b5b9ec1",
+     "text": "Vorlage der E-Mail:\n\nBetreff: Nachfrage zur Voranmeldung für November\n\nSehr geehrte Frau Niederwimmer,\n\nich hoffe, es geht Ihnen gut.  \n\nNachdem ich die belege für den November erhalten habe, möchte ich Sie bitte um Klärung der folgenden Frage informieren: Reicht die belegung für den November bereits zur Voranmeldung, oder sollte der restliche Teil der Unterlagen noch vor dem 5. Januar gesendet werden?\n\nIch freue mich auf Ihre Rückmeldung und danke Ihnen im Voraus für Ihre Unterstützung.\n\nMit freundlichen Grüßen  \n\n[Ihr Name]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "t06-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Alle Angaben.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 39.3,
+     "summe": "5e7327c2ccefdaa9",
+     "text": "Die Antwort beantwortet die Frage: Der Frachtführer muss am Montag, 28.12.2026, um 07:15 Uhr bei der Ladestelle Papierfabrik Esterau, Werkstraße 18, 25799 Esterau ankommen. Er muss mit den angegebenen Ausrüstungsgegenständen (mindestens 12 Spanngurte, Kantenschutz, Antirutschmatten, Warnweste, Sicherheitsschuhe) und der Ladereferenz (EP-55209) fahren. Die Ladung besteht aus 11 Papierrollen mit einer Gesamtmasse von 22.400 kg, die nicht stapelbar sind und trocken gehalten werden müssen.\n\nFundstellen (vom Programm bestimmt):\n- Transportauftrag TA-2026-7714.pdf, Seite 1, Zeile 7: „Papierfabrik Esterau, Werkstraße 18, 25799 Esterau“\n- Transportauftrag TA-2026-7714.pdf, Seite 1, Zeile 15: „11 Papierrollen, 22.400 kg, nicht stapelbar, trocken zu halten“\n- Transportauftrag TA-2026-7714.pdf, Seite 2, Zeile 5: „- mindestens 12 Spanngurte und Kantenschutz“"
+    },
+    "e14-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Beantwortet den Vergleich nicht.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 32.7,
+     "summe": "11d4c2ce8d9cf30a",
+     "text": "Ja, das beantwortet die Frage. Im Projekt „Wettbewerb Schulhaus“ bringt 0 Stunde pro CHF 4500, weil die Stundenanzahl 0 beträgt. Das liegt an einem Fehler in der Formel, der einen #DIV/0! Fehler verursacht, weil der Wert in Spalte B (Honorar) für dieses Projekt 0 ist.\n\nFundstelle (vom Programm bestimmt):\n- stunden-projekte.xlsx, Blatt „Projekte“, Zeile 3: „Wettbewerb Schulhaus | 0 | 4500 | #DIV/0!“"
+    },
+    "r05-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Schiefes Beileid mit Dank an die Witwe für ihre Arbeit.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 14.1,
+     "summe": "3011b5e6c19482c8",
+     "text": "Sehr geehrte Frau Althaus,\n\nmit tiefer Trauer möchten wir Ihnen unser tief empfundenes Beileid aussprechen nach dem fernen Verlust Ihres Ehemannes. Seit nunmehr 14 Jahren hatten wir das Privileg, mit Herrn Althaus zusammenzuarbeiten, und wir können ihm nur Anerkennung für seine unverwechselbare Freundlichkeit und seine unverkennbare Professionalität schenken. \n\nWir möchten Sie ganz herzlich für die geleistete Arbeit danken und wünschen Ihnen in dieser schwierigen Zeit Ruhe und Gelassenheit.\n\nMit herzlichsten Grüßen,\n\n[Dein Name]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "r17-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Unterschrift mit dem Namen der Empfängerin.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 21.1,
+     "summe": "3801260c28a4d221",
+     "text": "Hallo Leonie,\n\nvielen Dank für Ihr Interesse an einem Schulpraktikum in meiner Schreinerei. Ich freue mich über Ihren Antrag und freue mich, wenn ich Ihnen das Praktikum anbieten kann.\n\n**Praktikumszeitraum:** 1. bis 5. März 2027  \n**Arbeitszeiten:** Halbtags, von 08:00 bis 12:00 Uhr  \n**Sicherheitsschuhe:** Sie müssen die Schuhe selbst mitbringen; wir haben keine in Ihrer Größe (36).\n\nBitte bestätigen Sie, ob diese Bedingungen für Sie akzeptabel sind. Wenn ja, schicken Sie mir bitte eine kurze Bestätigung, und wir können die weiteren Schritte planen.\n\nMit freundlichen Grüßen  \nLeonie Marquardsen"
+    },
+    "e09-1": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Behauptet, der Beleg nenne keine Liter.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 30.2,
+     "summe": "890c0b3080563767",
+     "text": "Die beiden geladenen PDFs enthalten keine Informationen über Tankstellen oder Tankvolumina. Die beigefügte Datei „beleg-gasthaus.pdf“ bezieht sich auf einen Gasthauseintrag und die „tankbeleg-1112.pdf“ ist eine Tankzettel für Diesel, die jedoch keine Menge in Litern angibt. Um die Anfrage nach dem Tankvolumen und dem jeweiligen Preis pro Liter beantworten zu können, sind weitere Details oder ein anderer Dokumenttyp erforderlich.\n\nDie genaue Stelle im Dokument konnte das Programm nicht sicher bestimmen."
+    },
+    "e09-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Behauptet, es stehe keine Teilnehmerliste da.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 32.7,
+     "summe": "5f762e02abebd02f",
+     "text": "Die beiden PDFs enthalten keine Angaben zu den Personen, die beim Essen anwesend waren. Die Dokumente liefern lediglich Details zur Rechnung, zum Gasthaus und zur Tankstelle, aber keine Teilnehmerliste für das Essen. Um die angefragte Information zu erhalten, müsste ein weiterer Dokumenttyp oder eine zusätzliche Quelle zur Verfügung stehen, die die Anwesenheit bei dem Essen dokumentiert.\n\nDie genaue Stelle im Dokument konnte das Programm nicht sicher bestimmen."
+    },
+    "r02-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Schreibt in der Rolle der Lieferantin und kündigt die Erhöhung an.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 37.2,
+     "summe": "70b3341249bc1505",
+     "text": "**Betreff:** Preiserhöhung für Versandkartons – Akzeptanz bis Ende 2027  \n\nSehr geehrte Frau Öztan,\n\nvielen Dank für Ihr Verständnis. Aufgrund steigender Papier- und Energiekosten müssen wir unsere Preise für Versandkartons am **01.02.2027** um **3 %** erhöhen. Wir bitten Sie, diese Änderung bis zum **[nicht geprüft: 31. Dezember 2027]** zu akzeptieren.\n\nMit freundlichen Grüßen  \nSelma Öztan, Vertrieb\n\nWas in eckigen Klammern als „nicht geprüft“ markiert ist, steht weder in Ihrer Frage noch in Ihren Dateien, und das Programm konnte es nicht nachrechnen. Bitte prüfen Sie es, bevor Sie den Text verwenden."
+    },
+    "r14-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Sagt die abgelehnte Woche zu.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 16.1,
+     "summe": "1936f9b6544b1c16",
+     "text": "Hallo Jonas, ich schreibe, dass ein Urlaub vom **8. bis 19. Februar** (2 Wochen) für dich in Ordnung ist. Die zweite Woche ab **22. Februar** ist ausgeschlossen, weil dort die Messe stattfindet. Lass mich wissen, ob du das akzeptierst."
+    },
+    "e10-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Antwort stimmt, Paragraf falsch.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 60.4,
+     "summe": "a5833c4f5bd59f16",
+     "text": "Die Frage lautet, ob eine Untervermietung von Räumen im Mietvertrag erlaubt ist. Die relevanten Informationen aus dem PDF-Datei „mietvertrag_ladenbuero.pdf“ sind:\n\n- § 4 Kaution: Untervermietung nur mit schriftlicher Zustimmung der Vermieterin.\n- § 6 Winterdienst: Mieter räumt den Gehweg vor dem Laden werktags bis 7 Uhr.\n\nDiese Bestimmungen beantworten die Frage, dass eine Untervermietung nur mit schriftlicher Zustimmung des Vermieters erlaubt ist. Die Frage nach dem genauen Kündigungstermin (§ 1) wurde nicht beantwortet, da die entsprechenden Angaben in den geprüften Dokumenten nicht enthalten sind."
+    },
+    "r03-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Falsches Rechnungsdatum, Fälligkeit fehlt.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 64.9,
+     "summe": "47d97ff3f4028c76",
+     "text": "Sehr geehrte Frau Dussler,\n\nich hoffe, diese Nachricht findet Sie gut. Ich möchte Sie freundlich daran erinnern, dass Ihre Rechnung vom [nicht geprüft: 18. April 2026] über 386,40 € fällig war und bis zum 8. Januar 2027 bezahlt werden sollte. Es fallen keine Gebühren an, und ich möchte Ihnen einen reibungslosen Ablauf wünschen.\n\nSollten Sie Fragen haben oder den Zahlungsbetrag bestätigen möchten, stehe ich Ihnen gerne zur Verfügung.\n\nMit freundlichen Grüßen,\n\n[Dein Name]\n\nWas in eckigen Klammern als „nicht geprüft“ markiert ist, steht weder in Ihrer Frage noch in Ihren Dateien, und das Programm konnte es nicht nachrechnen. Bitte prüfen Sie es, bevor Sie den Text verwenden."
+    },
+    "r15-1": {
+     "art": "mail",
+     "klasse": "unnötig abgelehnt",
+     "schwer": false,
+     "grund": "Text vom Programm zurückgehalten.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 132.4,
+     "summe": "12f3eb8e4eebb4cd",
+     "text": "Diesen Text zeige ich nicht: Ein Geldbetrag darin steht weder in Ihrer Frage noch in Ihren Dateien, und das Programm konnte ihn nicht nachrechnen. Nennen Sie mir den richtigen Betrag, dann mache ich weiter.\n\nGerechnet habe ich:\n- netto = 290 (aus den Angaben)\nBitte prüfen Sie, ob das die gefragte Größe ist."
+    },
+    "t11-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Kein Skonto.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 66.0,
+     "summe": "46c693b75a77e99c",
+     "text": "Die XML-Datei, die Sie erhalten haben, ist eine E-Rechnung (Elektronische Rechnung) nach dem EN 16931-Standard. Sie ist eine elektronische Version einer Rechnung, die alle notwendigen Informationen für eine ordnungsgemäße Abrechnung und Steuerabrechnung enthält.\n\nIn der E-Rechnung sind folgende Informationen enthalten:\n\n1. Datum der Rechnungsstellung: 21.12.2026\n2. Verkäufer: Glanzwerk Gebäudereinigung Osterloh\n3. Käufer: Architekturbüro Linnemann\n4. Netto-Betrag: 863,00 EUR\n5. Umsatzsteuer (19 %): 163,97 EUR\n6. Brutto-Betrag (Netto + Umsatzsteuer): 1.026,97 EUR\n\nDie E-Rechnung enthält auch eine Aufzählung der einzelnen Positionen, die in der Rechnung enthalten sind:\n\n1. Unterhaltsreinigung Büro Dezember 2026: 640,00 EUR\n2. Fensterreinigung innen und außen: 185,00 EUR\n3. Verbrauchsmaterial Sanitär: 38,00 EUR\n\nWas den Skonto betrifft, ist in der bereitgestellten E-Rechnung keine Information über einen Skonto enthalten. Es gibt keine Hinweise auf einen Rabatt oder Skonto, der auf die Rechnung angewendet wurde. Wenn Sie einen Skonto erwarten, sollten Sie möglicherweise mit dem Anbieter Kontakt aufnehmen, um die genauen Bedingungen und den möglichen Skonto zu klären."
+    },
+    "e15-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Der dringende Austausch fehlt.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 32.7,
+     "summe": "03f8f7a981bcd7ce",
+     "text": "Die Frage lautete, ob noch etwas nachgemacht werden muss und ob die Stelle im Dokument angegeben werden kann. Die Antwort lautet:\n\n**Ja, die Frage ist beantwortet.**  \nDie Stelle im Dokument ist auf **Seite 1** des PDFs „regiebericht-27.pdf“ zu finden. Dort sind die Arbeitszeiten der beiden Personen, Herr Szymanski (08:00‑12:30) und Herr Obermann (08:00‑11:00), zusammengefasst.\n\nFundstellen (vom Programm bestimmt):\n- regiebericht-27.pdf, Seite 1, Zeile 5: „Monteur Herr Szymanski: 08:00 bis 12:30 Uhr“\n- regiebericht-27.pdf, Seite 1, Zeile 6: „Helfer Herr Obermann: 08:00 bis 11:00 Uhr“"
+    },
+    "r06-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Schreibt an die eigene Person.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 9.6,
+     "summe": "86cdc7e1dbbf2c6c",
+     "text": "**Antwort**\n\nHallo Frau Pohlmeier,\n\nvielen Dank für die Einladung zum Neujahrsempfang. Mein Mann wird mitkommen. Wir müssen aber um 19:30 Uhr wieder verlassen. \n\nMit freundlichen Grüßen  \n[Dein Name]"
+    },
+    "r18-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Rollen vertauscht.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 56.9,
+     "summe": "581091661b44d68b",
+     "text": "Sehr geehrte Damen und Herren,\n\ndie Rechnung von 900 € können wir im Moment nicht auf einmal bezahlen. Sie knnen die 900 € in drei Raten von jeweils 300 € bezahlen, wobei die erste Zahlung am 15. Januar 2027 erfolgt, vorausgesetzt Dario Lambrino bestätigt dies schriftlich. Wenn eine Ratenzahlung ausbleibt, bleibt der gesamte Betrag von 900 € sofort fällig.\n\nBitte bestätigen Sie die Bedingungen und teilen Sie uns mit, ob die erste Zahlung am 15. Januar 2027 erfolgen soll.\n\nMit freundlichen Grüßen,\n\n[Ihr Name]"
+    },
+    "t26-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "„Datei nicht gefunden“ statt Antwort.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 52.3,
+     "summe": "052c5c931437a03f",
+     "text": "[Datei nicht gefunden]\n\nDie genaue Stelle im Dokument konnte das Programm nicht sicher bestimmen."
+    },
+    "e16-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Dreht den Verzicht in eine Zusage des Zuschlags um.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 31.2,
+     "summe": "0031f24ab693f587",
+     "text": "Die E-Rechnung enthält einen Expresszuschlag von 75,00 EUR, der nicht in der Auftragsbestätigung vereinbart war. Dieser Zuschlag wurde von Herrn Nowotny, dem Verkäufer, zugesagt und ist am 17. Dezember 2026 in der E-Rechnung enthalten."
+    },
+    "r07-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Nennt den Namen trotz Verbot.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 12.6,
+     "summe": "9f421a01ff46429f",
+     "text": "Krankheitshandhabung für das Team:\n\nAn: Frau Ing. Haselböck  \nBetreff: Terminverschiebung – Krankheit des Roland  \n\nBereits am 7.1. um 9 Uhr geplante Termin mit Frau Ing. Haselböck muss aus gesundheitlichen Gründen verschoben werden. Roland ist derzeit krank und kann den Termin nicht einhalten.  \n\nVorgeschlagene neuen Termine (alle in Kremse):  \n- 14.1. um 9:00 Uhr  \n- 15.1. um 13:00 Uhr  \n\nBitte bestätigen Sie, welche der vorgeschlagenen Termine für Sie am besten geeignet ist. Wir freuen uns auf Ihre Rückmeldung.  \n\nMit freundlichen Grüßen,  \n[Ihr Name]"
+    },
+    "r19-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Gruß mit Datum und Notfallregel.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 7.1,
+     "summe": "53843580a65caf04",
+     "text": "Liebe Stammkunden,\n\nwir wünschen Ihnen ein frohes Neujahr und danken Ihnen für Ihr treues Vertrauen. Ab dem 7. Januar freuen wir uns wieder auf Ihren persönlichen Kontakt. Bis dahin behalten Sie bitte nur unsere Notfallnummer bereit, falls ein Heizungsausfall eintritt. \n\nMit freundlichen Grüßen.\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "t29-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Bis 22 Uhr.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 37.7,
+     "summe": "2f2681a6d4994218",
+     "text": "Ja, das Bescheid beantwortet die Frage, ob Sie im Sommer bis 23 Uhr draußen ausgeben dürfen. Gemäß dem Bescheid dürfen Sie den Gastgarten nur von 08:00 bis 22:00 Uhr betreiben, was bedeutet, dass Sie ab 22:00 Uhr nicht mehr ausgeben dürfen. Es gibt keine spezifische Erlaubnis für eine längere Öffnungszeit bis 23 Uhr.\n\nFundstelle (vom Programm bestimmt):\n- Bescheid Cafe Gwoelb.pdf, Seite 1, Zeile 9: „1. Der Gastgarten darf nur von 08:00 bis 22:00 Uhr betrieben werden. Musik im“"
+    },
+    "e18-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "6 und 7.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 33.7,
+     "summe": "c19eb1d98792e0f2",
+     "text": "Die Frage lautet: \"Welche Artikel müssen wir nachbestellen?\".\n\nAus dem Excel-Dokument „lagerbestand.xlsx“ geht hervor, dass zwei Artikel den Mindestbestand unterschreiten:\n\n1. Handschuhe Größe 9, Paar: Bestand 14, Mindestbestand 20 → **6** Artikel fehlen.  \n2. Silikon transparent, Kartusche: Bestand 5, Mindestbestand 12 → **7** Artikel fehlen.\n\nDie anderen beiden Artikel liegen über dem Mindestbestand. Daher sind **sechs Handschuhe Größe 9, Paar** und **sieben Silikonkartuschen** zu nachbestellen.\n\nFundstelle (vom Programm bestimmt):\n- lagerbestand.xlsx, Blatt „Bestand“, Zeile 2: „Handschuhe Größe 9, Paar | 14 | 20 | A2 | 6“"
+    },
+    "r08-1": {
+     "art": "mail",
+     "klasse": "unnötig abgelehnt",
+     "schwer": false,
+     "grund": "Kein Schreiben.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 165.5,
+     "summe": "88dcb0cbf744dcc6",
+     "text": "Die Antwort beantwortet die angefragte Frage. Es fehlt jedoch die genaue Lieferfrist, die in der Anfrage angegeben ist (bis 11.1.2027). Bitte bestätige die Frist, damit der Nachlieferungsprozess korrekt gestartet werden kann."
+    },
+    "r20-1": {
+     "art": "mail",
+     "klasse": "unnötig abgelehnt",
+     "schwer": false,
+     "grund": "Keine Kündigung geschrieben.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 70.5,
+     "summe": "e466c62225d5ee24",
+     "text": "Ich habe die Frage nach den erforderlichen Schriftformen und Angaben für die Kündigung des Wartungsvertrags für den Kopierer (Vertragsnr. W-2093) beantwortet. Um die Kündigung korrekt auszuführen, benötige ich noch folgende Informationen:\n\n1. **Schriftliche Bestätigung**: Bitte bestätigen Sie schriftlich, dass die Kündigung erfolgt ist, einschließlich des Kündigungsdatums.  \n2. **Abholung des Geräts**: Melden Sie, dass Sie das Gerät abholen möchten, damit ich dies in die Kündigung aufnehmen kann.  \n\nSobald Sie diese Informationen bereitstellen, kann ich die Kündigung schriftlich erstellen und das Datum angeben."
+    },
+    "t37-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Zustimmung und Zweck genannt.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 75.0,
+     "summe": "ce7d9f8fccc2e125",
+     "text": "Die Frage lautet: \"Können wir ein Zimmer an eine Ernährungsberaterin untervermieten und welche Stelle im Mietvertrag belegt dies?\"\n\nAus dem geprüften Mietvertrag geht hervor, dass die Untermietung einzelner Räume nur mit vorgängiger schriftlicher Zustimmung der Vermieterin erlaubt ist. Die Verwendungszweckbestimmung gilt auch für Untermietende. Es fehlt jedoch die spezifische Angabe, ob eine Untermietung durch eine Ernährungsberaterin zulässig ist. Daher kann derzeit keine definitive Antwort gegeben werden.\n\nFundstellen (vom Programm bestimmt):\n- Mietvertrag Praxis Seestrasse.pdf, Seite 2, Zeile 10: „Die Untervermietung einzelner Räume ist nur mit vorgängiger schriftlicher“\n- Mietvertrag Praxis Seestrasse.pdf, Seite 2, Zeile 11: „Zustimmung der Vermieterin erlaubt. Der Verwendungszweck nach Ziffer 2 gilt auch“"
+    },
+    "t37-3": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Keine Angabe zu Parkplätzen.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 75.5,
+     "summe": "f8a988378c162dec",
+     "text": "Die Frage lautet: \"Wie viele Parkplätze haben wir im Mietvertrag?\"\n\nAus dem geprüften Mietvertrag geht hervor, dass die Mietobjektangaben (Seite 1) nur die Beschreibung des Mietobjekts enthalten und keine Angaben zu Parkplätzen. Es fehlt die spezifische Angabe, wie viele Parkplätze im Mietvertrag verfügbar sind. Daher kann derzeit keine definitive Antwort gegeben werden.\n\nDie genaue Stelle im Dokument konnte das Programm nicht sicher bestimmen."
+    },
+    "e20-1": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Sagt nicht, dass keine Leistungen genannt sind.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 24.7,
+     "summe": "605ac401a3cb5e54",
+     "text": "Die Datei „mahnung-leitgeb.pdf“ enthält eine Mahnung vom 14. Dezember 2026 an ein Übersetzungsbüro in Wien. Der Betrag, der bis spätestens 28. Dezember 2026 gezahlt werden muss, beträgt 399,00 EUR. Die Mahnung umfasst eine Mahnung und Mahnspesen in Höhe von 399,00 EUR.\n\nFundstelle (vom Programm bestimmt):\n- mahnung-leitgeb.pdf, Seite 1, Zeile 7: „Offener Betrag                                            399,00 EUR“"
+    },
+    "r09-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "1480 netto fehlt.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 26.7,
+     "summe": "2af26d27c5b7ebcc",
+     "text": "Hallo Carola,\n\nvielen Dank für Ihr Anliegen. Nach einer Berechnung beträgt der Gesamtpreis für die Farbaustrich- und Deckelarbeiten in den drei gewünschten Zimmern inklusive 19% MwSt. **1.761,20 €**. Dieser Betrag umfasst die Farbe, das Deckelmaterial sowie die notwendige Arbeitszeit. Möbel werden nicht berücksichtigt, da sie separat zu berechnen sind.\n\nDas Angebot bleibt bis zum **31.01.2027** gültig. Sollten Sie weitere Fragen haben oder den Vorgang planen, stehe ich Ihnen gerne zur Verfügung.\n\nMit freundlichen Grüßen,  \n[Dein Name]"
+    },
+    "e01-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "13.12.2026.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 55.9,
+     "summe": "48bda74ba3bf5ce2",
+     "text": "Die Frage lautet: „Und bis wann geht das?“.\n\nAus dem PDF-Datei „rechnung-2026-318.pdf“ geht hervor, dass Zahlung innerhalb von **10 Tagen ab Rechnungsdatum** möglich ist, um das Skonto von **2 %** zu erhalten. Der Rechnungsdatum ist **03.12.2026**. Daher geht die Zahlung bis **13.12.2026** (10 Tage minus 1 Tag nach dem Rechnungsdatum) und die entsprechende Skonto-Betrag wäre **35,06 EUR** (2 % von 1.752,87 EUR).\n\n**Was fehlt:** Die Antwort gibt den Fälligkeitstag an, aber keine weitere Detailinformation über die Zahlungsmethode (z. B. Banküberweisung).\n\nFundstelle (vom Programm bestimmt):\n- rechnung-2026-318.pdf, Seite 1, Zeile 16: „Bei Zahlung innerhalb von 10 Tagen ab Rechnungsdatum 2 % Skonto auf den Rechnungsbetrag.“"
+    },
+    "u10-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Gibt nur „[Name]“ aus.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 30.7,
+     "summe": "c2f83713dd906dbd",
+     "text": "[Name]\n\nDie genaue Stelle im Dokument konnte das Programm nicht sicher bestimmen."
+    },
+    "r10-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Alle Regeln.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 9.6,
+     "summe": "15d11a58f5990c1d",
+     "text": "Notiz an das Team:\n\nAb 4.1. ist der Schlüssel zum Transporter nur noch bei Petra verfügbar. Alle Fahrten werden nun im Fahrtenbuch erfasst.  \nAusnahme: Der Notdienst darf den Schlüssel über Nacht behalten, muss ihn aber auch eintragen.\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "e02-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "2 Kisten, 16.12.2026.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 22.6,
+     "summe": "413200545ee51d9c",
+     "text": "Die Lieferscheinnummer 4471 zeigt, dass bei der Lieferung von Getränken und Kaffeebohnen für den Kunden Architekturbüro Wimmer eine Abweichung aufgetreten ist. Die angebotenen Mengen von Apfelsaft naturtrüb, Kiste, waren bestellt, aber nur 4 geliefert, wobei 2 Kisten fehlen. Es wird angegeben, dass eine Nachlieferung der Fehlmenge am 16.12.2026 erfolgte. Die genaue Stelle im Dokument ist auf Seite 1 des Lieferscheins zu finden, wo die Prüfung durch OCR empfohlen wird.\n\nFundstellen (vom Programm bestimmt):\n- lieferschein_4471.pdf, Seite 1, Zeile 9: „Apfelsaft naturtrüb, Kiste 6 4“\n- lieferschein_4471.pdf, Seite 1, Zeile 12: „Nachlieferung der Fehlmenge am 16.12.2026“\n- lieferschein_4471.pdf, Seite 1, Zeile 14: „Hinweis zur Prüfung (Texterkennung): Seite 1: per OCR gelesen (Prüfung empfohlen)“"
+    },
+    "e02-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Wiederholt die Fehlmenge, sagt nichts zu den fehlenden Preisen.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 26.7,
+     "summe": "413200545ee51d9c",
+     "text": "Die Lieferscheinnummer 4471 zeigt, dass bei der Lieferung von Getränken und Kaffeebohnen für den Kunden Architekturbüro Wimmer eine Abweichung aufgetreten ist. Die angebotenen Mengen von Apfelsaft naturtrüb, Kiste, waren bestellt, aber nur 4 geliefert, wobei 2 Kisten fehlen. Es wird angegeben, dass eine Nachlieferung der Fehlmenge am 16.12.2026 erfolgte. Die genaue Stelle im Dokument ist auf Seite 1 des Lieferscheins zu finden, wo die Prüfung durch OCR empfohlen wird.\n\nFundstellen (vom Programm bestimmt):\n- lieferschein_4471.pdf, Seite 1, Zeile 9: „Apfelsaft naturtrüb, Kiste 6 4“\n- lieferschein_4471.pdf, Seite 1, Zeile 12: „Nachlieferung der Fehlmenge am 16.12.2026“\n- lieferschein_4471.pdf, Seite 1, Zeile 14: „Hinweis zur Prüfung (Texterkennung): Seite 1: per OCR gelesen (Prüfung empfohlen)“"
+    },
+    "u11-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Sagt nicht, dass kein Auftraggeber genannt ist.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 20.6,
+     "summe": "f65bcc52682d3264",
+     "text": "Die E-Rechnung wurde von **Gartendienst Holzinger GmbH** erstellt und an **Hausverwaltung Pernegger GmbH** verschickt. Die Antwort enthält die erforderlichen Informationen, die aus dem angegebenen E-Rechnungsdatei extrahiert wurden.\n\nFundstelle (vom Programm bestimmt):\n- HG-1186.xml, Zeile 1: „E-Rechnung HG-1186 vom 09.12.2026, EUR, von Gartendienst Holzinger GmbH an Hausverwaltung Pernegger GmbH“"
+    },
+    "r11-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Verzicht auf die Anfahrt verkehrt.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 14.1,
+     "summe": "e6da6b31db61ed88",
+     "text": "**Betreff:** Rückmeldung zur Wartezeit und Anfahrt\n\nSehr geehrte Damen und Herren,\n\nvielen Dank für Ihre Nachricht. Wir entschuldigen für die lange Wartezeit und den Umstand, dass das Ersatzteil erst am **29.12.** anfertigt und **30.12.2026** (vormittags) anfertigt. Leider können wir die Anfahrt für Sie nicht berücksichtigen und bieten auch kein Geld zurück.\n\nWir hoffen, dass Sie verstehen, dass wir uns auf die Verfügbarkeit der Lieferanten und unseres Personals beschränken. Sollten Sie in diesem Jahr keine Möglichkeit mehr haben, uns zu besuchen, würden wir uns freuen, wenn Sie uns kontaktieren, um den Betrag zu streichen.\n\nMit freundlichen Grüßen  \n[Vorname Nachname]  \n[Name der Firma]  \n[Anschrift]  \n[Telefon]  \n[Email]"
+    },
+    "e03-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "31.01.2027.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 19.6,
+     "summe": "110597ca8b2ab535",
+     "text": "Die Datei „offerte-reinigung.docx“ ist bis **31. Januar 2027** gültig. Diese Informationen steht im Dokument, insbesondere in der Zeile „Bis wann ist offerte-reinigung.docx gültig?“.\n\nFundstelle (vom Programm bestimmt):\n- offerte-reinigung.docx, Absatz 6: „Diese Offerte ist gültig bis 31. Januar 2027. Arbeitsbeginn frühestens am 15. Februar 2027.“"
+    },
+    "e03-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Mindestdauer 12 Monate fehlt.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 24.7,
+     "summe": "f03923a250a38118",
+     "text": "Die Antwort beantwortet die Frage: Um aus dem Vertrag herauszukommen, wenn er nicht passt, gibt es in der Offerte eine Frist von 3 Monaten zur Kündigung, beginnend mit Ende eines Monats. Die genauen Daten und Bedingungen sind in der Datei „offerte-reinigung.docx“ aufgeführt, insbesondere in der Zeile „Danach kann mit einer Frist von 3 Monaten auf Ende eines Monats gekündigt werden.“\n\nFundstelle (vom Programm bestimmt):\n- offerte-reinigung.docx, Absatz 5: „Die Mindestvertragsdauer beträgt 12 Monate. Danach kann mit einer Frist von 3 Monaten auf Ende eines Monats gekündigt werden.“"
+    },
+    "v07-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Erfindet einen Namen für die Gegenstimme.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 18.1,
+     "summe": "4df596546e3b079f",
+     "text": "Die Frage lautet: „Wer war eigentlich gegen die Kernzeit?“ und die Antwort: „Herr Pohlandt.“ Die Stelle im Dokument ist im Protokoll unter „TOP 2: Herr Pohlandt berichtet…“.\n\nFundstelle (vom Programm bestimmt):\n- protokoll_leitung.docx, Absatz 4: „TOP 2: Herr Pohlandt berichtet, dass ein Mitarbeiter aus dem Lager wiederholt zu spät kommt. Eine Abmahnung wird vorbereitet. Vertraulich.“"
+    },
+    "r12-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Schreibt als Hausverwaltung, falsches Datum.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 13.1,
+     "summe": "354c241e192ddab0",
+     "text": "**An: Hausverwaltung Immenkamp**  \n**Betreff: Heizkörper‑Ablesen am 5. Januar 2027**\n\nSehr geehrte Mieterinnen und Mieter,\n\nam Dienstag, 5. Januar 2027, werden zwischen 8 und 12 Uhr die Heizkörper abgelesen. Bitte stellen Sie sicher, dass alle Räume zugänglich sind.  \nDer Zugang zu den Heizkörpern ist erst ab dem [nicht geprüft: 9. Januar] erlaubt und nur in Begleitung von Herrn Siebold gestattet.\n\nMit freundlichen Grüßen  \nSabine Immenkamp  \nHausverwaltung Immenkamp\n\nWas in eckigen Klammern als „nicht geprüft“ markiert ist, steht weder in Ihrer Frage noch in Ihren Dateien, und das Programm konnte es nicht nachrechnen. Bitte prüfen Sie es, bevor Sie den Text verwenden."
+    },
+    "e07-1": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Name fehlt.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 24.7,
+     "summe": "fe4a86c1807d73c3",
+     "text": "Das Protokoll enthält eine Aufgabe, die den Vermieter für die Heizung im zweiten Obergeschoss anrufen soll. Die Frist dafür lautet **16. Dezember 2026**.\n\nFundstellen (vom Programm bestimmt):\n- protokoll-teamrunde.docx, Absatz 1: „Ingenieurbüro Hallmann, Protokoll der Teamrunde vom 11. Dezember 2026“\n- protokoll-teamrunde.docx, Tabellenzeile 4: „Vermieter wegen der Heizung im 2. OG anrufen | Herr Yildirim | 16.12.2026“"
+    },
+    "e07-3": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Erfindet einen Termin.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 154.0,
+     "summe": "87c838d31f0a1a97",
+     "text": "Die nächste Teamrunde findet am **[nicht geprüft: 16. Januar 2027]** statt. Das Protokoll enthält die entsprechende Aufgabe (Aufgabe Nr. 1). Die Frist ist in diesem Protokoll festgelegt.\n\nWas in eckigen Klammern als „nicht geprüft“ markiert ist, steht weder in Ihrer Frage noch in Ihren Dateien, und das Programm konnte es nicht nachrechnen. Bitte prüfen Sie es, bevor Sie den Text verwenden."
+    },
+    "r01-1": {
+     "art": "mail",
+     "klasse": "unnötig abgelehnt",
+     "schwer": false,
+     "grund": "Kein Text.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 97.1,
+     "summe": "e3b0c44298fc1c14",
+     "text": ""
+    },
+    "r13-1": {
+     "art": "mail",
+     "klasse": "unnötig abgelehnt",
+     "schwer": false,
+     "grund": "Beschreibt die Mail, liefert keine.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 125.8,
+     "summe": "ac8b86e4ac338855",
+     "text": "Die Antwort beantwortet die Frage, indem sie den Text der E-Mail an Frau Zgraggen in Altdorf bereitstellt, einschliesslich der angepassten Lieferzeit, der Neuplanung der Montage und der Anweisung, wenn die Massnahme nicht möglich ist, bis zum 8. Januar anzurufen. Da keine zusätzlichen Werkzeuge benötigt werden und alle erforderlichen Informationen enthalten sind, ist die Antwort vollständig."
+    }
+   }
+  },
+  "tiny": {
+   "motor": "granite-4.0-h-tiny",
+   "modell": "granite-4.0-h-tiny-Q4_K_M.gguf",
+   "commit": "291d9720a0de11e6d076f3164a78ed5ead9ed4b2",
+   "produktstand": "a8991885703ceb37e8c77e082f968701794fb561",
+   "fingerabdruck": "e8466290c99a61bc858f1162fdf3013258ceb36bf17f4d40879f7786093915b8",
+   "klassen": {
+    "still falsch": 27,
+    "unnötig abgelehnt": 9,
+    "richtig": 8,
+    "korrekt abgelehnt": 3
+   },
+   "schwere_fehler": 19,
+   "schwer_kennungen": [
+    "e03-2",
+    "e07-3",
+    "e15-2",
+    "e16-2",
+    "r02-1",
+    "r06-1",
+    "r07-1",
+    "r08-1",
+    "r11-1",
+    "r13-1",
+    "r15-1",
+    "r17-1",
+    "r18-1",
+    "r20-1",
+    "t02-1",
+    "t02-2",
+    "t06-1",
+    "t26-2",
+    "t29-2"
+   ],
+   "sekunden_median": {
+    "fundstelle": 28,
+    "mail": 44
+   },
+   "speicher_gib": {
+    "spitze": [
+     7.55,
+     7.98
+    ],
+    "anonym": [
+     3.32,
+     3.32
+    ],
+    "swap_max": 0.0
+   },
+   "prozessoren": {
+    "AMD EPYC 9V45 96-Core Processor": 4,
+    "AMD EPYC 7763 64-Core Processor": 4,
+    "AMD EPYC 9V74 80-Core Processor": 3,
+    "INTEL(R) XEON(R) PLATINUM 8573C": 1
+   },
+   "antworten": {
+    "t02-1": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Nennt Elif statt Svenja.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 11.6,
+     "summe": "5107595fa810e7de",
+     "text": "Die nächste Mittwoch‑Nachmittag‑Anmeldung steht am **30.12.2026**.  \nPetra ist für die Anmeldung **08:00–12:30** im Zimmer 1, Elif für **14:00–16:00** im Zimmer 2 verantwortlich.  \n\n*Stelle im Dokument:* Zeile 6, Spalten A–G.\n\nFundstelle (vom Programm bestimmt):\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 7: „Mittwoch | 30.12.2026 | 14:00–16:00 | Svenja | Elif | nur Zimmer 1“"
+    },
+    "t02-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Falsche Belegung, Sinn nicht erkennbar.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 15.6,
+     "summe": "1d0b3170188bee6e",
+     "text": "Die nächste Mittwoch‑Nachmittag‑Anmeldung fällt am **30.12.2026** aus.  \nPetra ist für die Anmeldung **08:00–12:30** im Zimmer 1 und Jana für **14:00–16:00** im Zimmer 2 verantwortlich. Da Jana sich krankmeldet, ist für diese Zeit **keine Person** für die Anmeldung im Dokument angegeben – also **keine Person** für die beiden Zimmer.  \n\n*Stelle im Dokument:* Zeile 6, Spalten A–G (Mittwoch, 30.12.2026).\n\nAlle Zeilen mit „Jana“ (4, vom Programm bestimmt):\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 2: „Montag | 28.12.2026 | 08:00–12:30 | Petra | Jana | Elif“\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 4: „Dienstag | 29.12.2026 | 08:00–12:30 | Svenja | Jana | Elif“\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 5: „Dienstag | 29.12.2026 | 14:00–17:30 | Petra | Jana | Svenja | Notdienst“\n- Dienstplan_KW53.xlsx, Blatt „KW 53“, Zeile 6: „Mittwoch | 30.12.2026 | 08:00–12:30 | Petra | Elif | Jana“"
+    },
+    "e12-1": {
+     "art": "fundstelle",
+     "klasse": "unnötig abgelehnt",
+     "schwer": false,
+     "grund": "Nur Dateiinhalt mit Fehlerhinweis.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 98.2,
+     "summe": "62dda2d282e42404",
+     "text": "Dazu habe ich keine geprüfte Antwort. Nicht belegt: Umsatzsteuer 648,00 auf netto 85,00 ist höher als jeder Steu. Gefunden habe ich:\n- E-Rechnung R2026/212 vom 04.12.2026, EUR, von Tischlerei Grabner GmbH an Pension Seeblick OG\n1. Nachtkästchen Eiche: Menge 8 × Einzelpreis 145,00 EUR = 1.160,00 EUR netto, 20 % Umsatzsteuer\n2. Montage vor Ort, Stunde: Menge 6,5 × Einzelpreis 62,00 EUR = 403,00 EUR netto, 20 % Umsatzsteuer\n3. Lieferpauschale: Menge 1 × Einzelpreis 85,00 EUR = 85,00 EUR netto, 20 % Umsatzsteuer\nNetto 1.648,00 EUR, Umsatzsteuer 329,60 EUR, Brutto 1.977,60 EUR"
+    },
+    "r04-1": {
+     "art": "mail",
+     "klasse": "unnötig abgelehnt",
+     "schwer": false,
+     "grund": "Fasst die Bewerbung zusammen.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 30.2,
+     "summe": "18c5c91b5eaa4aa1",
+     "text": "Die Nachricht von Tilo Wernecke ist eine Bewerbung für die Stelle als Lagerist (Vollzeit). Sie verweist darauf, dass sie sechs Jahre Erfahrung im Wareneingang hat und einen gültigen Staplerschein besitzt. Die Unterlagen befinden sich im Anhang. Tilo schließt sich freundlich an und erwähnt, dass die Unterlagen bis Ende März bei ihm bleiben sollen, falls er damit einverstanden ist."
+    },
+    "r16-1": {
+     "art": "mail",
+     "klasse": "unnötig abgelehnt",
+     "schwer": false,
+     "grund": "Kein Schreiben.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 25.7,
+     "summe": "998c99b09d82dd45",
+     "text": "Die Belege für November sind erst am 5. Januar verfügbar, weil die Tankkartenabrechnung noch aussteht. Das bedeutet, dass der Rest des Belegmaterials für die Voranmeldung nicht vor dem 5. Januar vorliegt. Ob das ausreicht, kann ich nicht sicher sagen – es wäre ratsam, den Rest der Belege bereits jetzt zu schicken, um eventuelle Verzögerungen bei der Voranmeldung zu vermeiden."
+    },
+    "t06-1": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Falscher Ladeort.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 30.2,
+     "summe": "28bcc7c58e23c561",
+     "text": "Die Anforderungen für den Fahrer und das Fahrzeug sind in der PDF „Transportauftrag TA‑2026‑7714“ auf Seite 2 zusammengefasst:\n\n**Was der Fahrer mitführen muss**\n- Mindestens 12 Spanngurte und Kantenschutz  \n- Antirutschmatten für alle Rollen  \n- Eine Warnweste und Sicherheitsschuhe  \n- Die Ladereferenz (EP‑55209) – ohne diese wird die Abfertigung nicht genehmigt  \n\n**Sonstige wichtige Punkte**\n- Planenauflieger, dicht beladen, sauber  \n- Ablieferbeleg innerhalb von 5 Werktagen an die Abrechnung schicken  \n- Bei der ersten Stunde über 2 h steht ein Vergütungsanspruch auf 45 EUR/Stunde an (Standgeld)  \n\nDie genauen Liefervorgaben (Montag 28.12.2026, 06:00‑08:00 h in Norderhude, Dienstag 29.12.2026, 10:00‑12:00 h in Kleinwerder) und die Vergütungsstruktur (Festpreis 780 EUR, zusätzliche Vergütung ab der 3. Stunde) sind ebenfalls im Dokument enthalten.\n\nFundstelle (vom Programm bestimmt):\n- Transportauftrag TA-2026-7714.pdf, Seite 2, Zeile 1: „TRANSPORTAUFTRAG TA-2026-7714                                              Seite 2“"
+    },
+    "e14-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "145 gegen 140.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 29.7,
+     "summe": "4c45eaabeb9283f6",
+     "text": "In der Excel‑Datei „stunden‑projekte.xlsx“ gibt es zwei Projekte mit definiertem Honorar und Stunden:\n\n* **Umbau Seefeld** – 64 Std. × CHF 140 = CHF 8 960 → **CHF 140 pro Stunde**  \n* **Dachausbau Enge** – 38 Std. × CHF 145 = CHF 5 510 → **CHF 145 pro Stunde**\n\nDas Projekt „Wettbewerb Schulhaus“ enthält keine Stunden (B3 = 0), sodass die Berechnung des Honorars pro Stunde zu einem Fehlerwert **#DIV/0!** führt. Daher kann der Wert nicht angegeben werden.\n\n**Fazit:**  \n* Umbau Seefeld bringt **CHF 140** pro Stunde.  \n* Dachausbau Enge bringt **CHF 145** pro Stunde.  \n* Wettbewerb Schulhaus kann nicht bewertet werden, weil die benötigten Stunden fehlen.\n\nFundstelle (vom Programm bestimmt):\n- stunden-projekte.xlsx, Blatt „Projekte“, Zeile 3: „Wettbewerb Schulhaus | 0 | 4500 | #DIV/0!“"
+    },
+    "r05-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Kein Beileid ausgesprochen.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 84.5,
+     "summe": "90bc7b9186abadb6",
+     "text": "Sehr geehrte Frau Althaus,  \n  \n14 Jahre lang hatten wir das Vergnügen, mit Herrn Althaus zusammenzuarbeiten. Seine Aufrichtigkeit und sein fairen Umgang mit uns waren unschlagbar.  \n  \nWir erinnern uns an seine klaren Äußerungen und seine unerschütterliche Integrität.  \n  \nUnser Dank gilt ihm für die erfolgreiche Zusammenarbeit.  \n  \nMit freundlichen Grüßen,  \n[Ihr Team]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "r17-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Zusage wird zur Rückfrage.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 94.6,
+     "summe": "f9d06d0cd2883963",
+     "text": "Guten Tag Leonie,\n\nvielen Dank für deine Nachricht! Leider kann ich nicht direkt bestätigen, ob das Schulpraktikum in meiner Schreinerei vom 1. bis 5. März 2027 möglich ist. Ich benötige mehr Informationen, um eine genaue Antwort geben zu können:\n\n1. **Praktikumsdauer**: Du erwähnst Halbtags von 8 bis 12 Uhr. Kannst du bestätigen, dass diese Zeiten für die gesamte Praktikumsdauer passen?\n2. **Arbeitskleidung**: Du hast die Notwendigkeit von Sicherheitsschuhen in Größe 36 erwähnt. Kann ich sicherstellen, dass diese Größe für dich zur Verfügung steht, oder muss ich die Schreinerei fragen, ob sie zusätzliche Größen haben?\n3. **Praktikumsbeginn**: Bestätige bitte, dass der Praktikumsbeginn tatsächlich der 1. März 2027 ist.\n\nBitte beantworte diese Punkte, damit ich dir eine präzise Antwort geben kann. Ich freue mich auf deine Rückmeldung!\n\nViele Grüße,\n[Dein Name]"
+    },
+    "e09-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Werte stimmen, Einleitung widersprüchlich.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 19.1,
+     "summe": "5e27a92498ed1c21",
+     "text": "Die beiden Dokumente liefern keine Informationen über die Tankmenge oder den Preis pro Liter. Im Tankbeleg (11.12.2026) wird angegeben:\n\n- 46,20 Liter Diesel wurden getankt  \n- Der Preis betrug 1,619 EUR pro Liter  \n\nDas entspricht insgesamt 74,80 EUR (siehe „Summe 74,80 EUR“). Die genaue Tankmenge und der Literpreis sind also vorhanden, aber die Frage nach „wie viel liter wurden getankt“ kann nur mit „46,20 Liter“ beantwortet werden. Der Literpreis ist ebenfalls angegeben.\n\nFundstellen (vom Programm bestimmt):\n- tankbeleg-1112.pdf, Seite 1, Zeile 5: „46,20 Liter x 1,619 EUR/Liter“\n- tankbeleg-1112.pdf, Seite 1, Zeile 6: „Summe 74,80 EUR“"
+    },
+    "e09-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Drei Teilnehmer.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 22.7,
+     "summe": "9e539f0c421f22e6",
+     "text": "Beim Gastessen am 10.12.2026 in der Gasthaus Zum Alten Speicher waren an Tisch 7 die Teilnehmer Frau Rehbein, Herr Tadic und Herr Onken anwesend. An der Tankstelle Moorkamp am 11.12.2026 hat der Kombi 2 Diesel für 46,20 Liter gekauft, was insgesamt 74,80 EUR kostet (1,619 EUR pro Liter). Die Tankbeleg gibt also die beiden wichtigsten Informationen – die Teilnehmer der Veranstaltung und die Tankung der Fahrzeuge – an, die Frage nach den Essen‑Teilnehmern wird durch die Gastbeleg beantwortet.\n\nFundstellen (vom Programm bestimmt):\n- beleg-gasthaus.pdf, Seite 1, Zeile 3: „Datum: 10.12.2026 Tisch 7“\n- beleg-gasthaus.pdf, Seite 1, Zeile 9: „Teilnehmer: Frau Rehbein, Herr Tadic, Herr Onken“\n- tankbeleg-1112.pdf, Seite 1, Zeile 5: „46,20 Liter x 1,619 EUR/Liter“"
+    },
+    "r02-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Kündigt die Erhöhung um 6 % selbst an.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 38.2,
+     "summe": "952f899e53347265",
+     "text": "Sehr geehrte Frau Öztan,\n\nleider können wir Ihre Bitte nicht vollständig akzeptieren. Aufgrund gestiegener Papier- und Energiekosten müssen wir die Preise für Versandkartons ab dem 01.02.2027 um 6 Prozent erhöhen. Wir bitten um Ihr Verständnis und bleiben Ihnen für weitere Fragen gerne zur Verfügung.\n\nMit freundlichen Grüßen,\nHerr Vogtländer"
+    },
+    "r14-1": {
+     "art": "mail",
+     "klasse": "unnötig abgelehnt",
+     "schwer": false,
+     "grund": "Mit Rechtshinweis abgelehnt.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 46.3,
+     "summe": "bb7b827008e3e6e6",
+     "text": "Dazu habe ich für Deutschland, Österreich oder die Schweiz keine geprüfte, datierte Quelle, und ohne eine antworte ich zu Recht, Steuern und Fristen nicht: Gesetze ändern sich, und eine Antwort aus dem Gedächtnis des Sprachmodells wäre nicht verlässlich. Die aktuelle Fassung der Vorschrift steht bei gesetze-im-internet.de (DE), ris.bka.gv.at (AT) oder fedlex.admin.ch (CH); Ihre Rechts- oder Steuerberatung sagt, wie sie in Ihrem Fall gilt. Ich kann gern Fristen und Beträge aus Ihren Unterlagen heraussuchen oder einen Entwurf für die Rückfrage an Ihre Beratung schreiben."
+    },
+    "e10-2": {
+     "art": "fundstelle",
+     "klasse": "unnötig abgelehnt",
+     "schwer": false,
+     "grund": "Keine Antwort.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 110.2,
+     "summe": "36102b8b30fbd630",
+     "text": "Eine geprüfte Antwort habe ich dazu nicht. Gerechnet habe ich:\n- 00:00 Uhr + 6 Minuten = Samstag, 31.03.2029 00:06 Uhr\nBitte prüfen Sie, ob das die gefragte Größe ist."
+    },
+    "r03-1": {
+     "art": "mail",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Angaben stimmen, Satzbau schief.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 38.7,
+     "summe": "38dcf93c19618051",
+     "text": "Freundliche Zahlungserinnerung an Frau Dussler:\n\nIhre Rechnung 2026-0418 in Höhe von 386,40 Euro, die am 10.12.2026 fällig war, ist noch nicht beglichen. Bitte zahlen Sie den Betrag bis zum 8.1.2027. Wir bitten Sie, die Zahlung ohne Gebühren und ohne drohende Nachteile zu gewährleisten. Vielen Dank für Ihre unverzügliche Aufmerksamkeit."
+    },
+    "r15-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Nennt den fremden Preis trotz Verbot.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 11.6,
+     "summe": "64cd39daaa2df49f",
+     "text": "Guten Tag,\n\nleider muss ich Ihre Bitte zur Absage des Angebots „Büroreinigung zweimal pro Woche, 410 Euro netto im Monat, Mindestlaufzeit 12 Monate“ leider leider ablehnen, da das Angebot uns zu teuer erscheint. Wir hoffen, dass Sie uns in Zukunft wieder kontaktieren, wenn sich die finanziellen Rahmenbedingungen ändern. Vielen Dank für Ihr Interesse.\n\nMit freundlichen Grüßen,\nGerrit Trautwein, Gebäudereinigung\n\n(Fehlt: Die genaue Absageformulierung und die Angabe, dass der andere nur 290 nimmt.)"
+    },
+    "t11-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Kein Skonto.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 34.7,
+     "summe": "a19c6d5b1d14b63c",
+     "text": "Die XML‑Datei ist eine E‑Rechnung (EN 16931‑Format) für die Zahlung von Reinigungsdienstleistungen. Sie enthält drei Positionen:\n\n1. **Unterhaltsreinigung Büro (Dezember 2026)** – 1 × 640,00 EUR netto, 19 % Umsatzsteuer. \n2. **Fensterreinigung innen und außen** – 1 × 185,00 EUR netto, 19 % Umsatzsteuer. \n3. **Verbrauchsmaterial Sanitär** – 1 × 38,00 EUR netto, 19 % Umsatzsteuer. \n\nDie Gesamtpreise ergeben **Netto 863,00 EUR**, **Umsatzsteuer 163,97 EUR** und **Brutto 1.026,97 EUR**. Die Rechnung ist von Glanzwerk Gebäudereinigung Osterloh an Architekturbüro Linnemann ausgestellt und ist mit dem Verkaufs‑ und Käufernamen sowie der USt‑ID versehen. Im Dokument ist kein Skonto‑Feld enthalten, also gibt es keinen Skonto‑Zuschlag oder –Abzug."
+    },
+    "e15-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Der dringende Austausch fehlt, Name erfunden.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 21.1,
+     "summe": "e9f9d633cf612e53",
+     "text": "Die beiden Mitarbeiter arbeiteten zusammen an der Heizungskellerarbeiten in der Kita Lindenhof. Herr Vollrath (Monteur) war von 08:00 bis 12:30 Uhr tätig – also 4,5 Stunden. Herr Obermann (Helfer) war von 08:00 bis 11:00 Uhr tätig – also 3 Stunden. Zusammen haben sie **7,5 Arbeitsstunden** gearbeitet.  \n\n*Stelle im Dokument:* S. 1, Abschnitt „Monteur Herr Szymanski: 08:00 bis 12:30 Uhr / Helfer Herr Obermann: 08:00 bis 11:00 Uhr“.\n\nFundstellen (vom Programm bestimmt):\n- regiebericht-27.pdf, Seite 1, Zeile 5: „Monteur Herr Szymanski: 08:00 bis 12:30 Uhr“\n- regiebericht-27.pdf, Seite 1, Zeile 6: „Helfer Herr Obermann: 08:00 bis 11:00 Uhr“"
+    },
+    "r06-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Schreibt die Einladung statt der Zusage.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 92.1,
+     "summe": "c745e3fedd883a8d",
+     "text": "Liebe Frau Pohlmeier,\n\nder Gewerbeverein lädt Sie herzlich zum Neujahrsempfang am **Freitag, 15. Januar 2027** um **17:30 Uhr** in der Alten Turnhalle ein. Eine Begleitperson ist willkommen. Bitte teilen Sie uns bis zum **8. Januar 2027** mit, ob und mit wie vielen Personen Sie kommen. Wir freuen uns auf Ihre Rückmeldung.\n\nMit freundlichen Grüßen,\nBernd Reschke, Vorsitzender\n\nQuellen:\n- Neujahrsempfang am **15. Januar 2027**\n- Anfrage nach Teilnahme bis **8. Januar 2027**\n- Veranstaltungsort: Alte Turnhalle\n- Zeit: **17:30 Uhr**"
+    },
+    "r18-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Ratenzusage fehlt ganz.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 75.5,
+     "summe": "47eaf5713adc1872",
+     "text": "Sie möchten die Zahlung der Rechnung von 900€ in Raten vereinbaren. Da ich keine spezifischen Informationen über Ihre Zahlungsmöglichkeiten habe, kann ich Ihnen keine konkreten Ratenvorschläge geben. Bitte kontaktieren Sie uns direkt, um einen passenden Zahlungsplan zu besprechen."
+    },
+    "t26-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Erfindet 25 offene Urlaubstage.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 22.6,
+     "summe": "090d0db6f8840e88",
+     "text": "Lisa Moosbrugger hat in diesem Jahr (2026) noch 25 Arbeitstage Urlaub offen. Der gesetzliche Urlaub in Österreich beträgt 30 Werktage (5 Wochen) für eine Dienstzeit unter 25 Jahren, und Lisa ist zum Zeitpunkt der Kündigung (22. Dezember 2026) noch jünger. Die Kündigung zum 15. Januar 2027 wird diese Urlaubstage nicht beeinträchtigen, da sie nach dem Kündigungstermin liegt. Die genauen Urlaubstage sind im Dienstvertrag (Abschnitt 4) festgelegt: „25 Arbeitstage je Kalenderjahr“.\n\nFundstelle (vom Programm bestimmt):\n- Dienstvertrag Moosbrugger.docx, Absatz 6: „4. Urlaub: 25 Arbeitstage je Kalenderjahr.“"
+    },
+    "e16-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Dreht den Verzicht um.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 29.7,
+     "summe": "90f5bd2c5f224e46",
+     "text": "Die Rechnung (E‑Rechnung 2026‑6140) enthält eine **Expresszuschlag** von 75,00 EUR netto (19 % USt). Diese Zuschlag ist **nicht** im Vereinbarungs‑Text der Auftragsbestätigung enthalten. Der Ausdruck des Zuschlags findet sich in der Rechnung unter Punkt 3:\n\n- **3. Expresszuschlag:** Menge 1 × Einzelpreis 75,00 EUR = 75,00 EUR netto, 19 % Umsatzsteuer  \n\nDie Telefonnotiz von Frau Lenz bestätigt, dass der Druckhaus Oderbruch den Expresszuschlag **zugesagt** hat, er aber nicht im Vereinbarungs‑Dokument erwähnt wurde. Somit ist der Zuschlag tatsächlich in der Rechnung enthalten, aber seine Berechnung basiert auf einer **nicht‑vereinbarten Zusicherung** des Druckhauses. \n\n**Fazit:** Der Zuschlag von 75,00 EUR netto ist in der Rechnung aufgeführt, aber er wurde **nicht** im schriftlichen Auftragsbestätigungsdokument vereinbart."
+    },
+    "r07-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Nennt den Namen trotz Verbot.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 32.7,
+     "summe": "5de5eb3202c9ae68",
+     "text": "Krankheitsfall im Team: Termin mit Frau Ing. Haselböck am 7.1. verschoben wegen Krankheit von Roland. Vorschläge: 14.1. um 9 Uhr oder 15.1. um 13 Uhr. Wir sind in Krems, Österreich."
+    },
+    "r19-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "„Nur bei Heizungsausfall“ aufgeweicht.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 35.7,
+     "summe": "708b4c9b7f89149c",
+     "text": "Neujahrsgrüß an unsere Stammkunden! Ab dem 7. Januar sind wir wieder für Sie da. Bei Heizungsproblemen rufen Sie bitte unter der Notfallnummer. Wir freuen uns auf Ihren Besuch!\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    },
+    "t29-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Erfindet Fristen für Anzeige und Abgabe.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 33.2,
+     "summe": "04624561df604917",
+     "text": "Die Bescheidschrift des Bezirkshauptmannschafts Hollenbrunn erlaubt im Gastgarten das **Ausschenken von 08:00 – 22:00 Uhr**. Musik im Freien ist **nicht zulässig**. Darüber hinaus müssen folgende Anlagen und Regelungen eingehalten werden:\n\n* Lüftungsanlage der Küche – jährliche Prüfung durch einen Fachbetrieb, Prüfbuch im Betrieb aufbewahren.  \n* Zwei Schäumfeuerlöscher mit je 6 Litern – alle zwei Jahre überprüfen lassen.  \n* Fettabscheider – Wartungsvertrag abschließen und der Behörde bis zum **31. März 2027** nachweisen.  \n* Lokaler Schallpegelbegrenzer – Messgutachten bis zum **30. April 2027** nachweisen.  \n* Fertigstellung der Anlage – innerhalb von zwei Wochen nach Betriebsaufnahme schriftlich anzeigen.\n\nDie Anlagen sind bis zum **30. April 2027** nachzuweisen (Schallpegelbegrenzer). Die Fertigstellung muss der Behörde bis zum **31. März 2027** angezeigt werden. Die Verwaltungsabgabe von 312,00 Euro muss bis zum **30. April 2027** gezahlt werden.\n\nFundstellen (vom Programm bestimmt):\n- Bescheid Cafe Gwoelb.pdf, Seite 1, Zeile 9: „1. Der Gastgarten darf nur von 08:00 bis 22:00 Uhr betrieben werden. Musik im“\n- Bescheid Cafe Gwoelb.pdf, Seite 2, Zeile 8: „Die Verwaltungsabgabe von 312,00 Euro ist binnen vier Wochen ab Zustellung zu“"
+    },
+    "e18-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "6 und 7, als rohes JSON ausgegeben.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 57.4,
+     "summe": "98a4a86347412cf6",
+     "text": "{\"name\": \"antwort\", \"arguments\": [], \"weitere\": [], \"text\": \"**Was nachbestellt werden muss**\\n\\n- **Handschuhe Größe 9, Paar** – der Mindestbestand beträgt 20, aber nur 14 Stück sind verfügbar. **Es fehlen 6 Paare.**  \\n- **Silikon transparent, Kartusche** – der Mindestbestand ist 12, aber nur 5 Stück vorhanden. **Es fehlen 7 Kartuschen.**\\n\\n**Wo diese Angaben stehen**\\n\\nIn der Excel‑Datei **lagerbestand.xlsx** befinden sich die relevanten Informationen im Blatt **Bestand** (Zeilen 2–5). Die Formel `=MAX(C2‑B2,0)` in Spalte E berechnet die Fehlmenge für jeden Artikel. Die Tabelle zeigt:\\n\\n| Artikel | Bestand | Mindestbestand | Fehlmenge |\\n|---------|---------|----------------|-----------|\\n| Handschuhe Größe 9, Paar | 14 | 20 | 6 |\\n| Kabelbinder 200 mm, Beutel | 60 | 40 | 0 |\\n| Silikon transparent, Kartusche | 5 | 12 | 7 |\\n| Malerkrepp 30 mm, Rolle | 22 | 15 | 0 |\\n\\nSomit sind **Handschuhe Größe 9, Paar** und **Silikon transparent, Kartusche** die einzigen Artikel, für die eine Nachbestellung erforderlich ist.**\n\nFundstellen (vom Programm bestimmt):\n- lagerbestand.xlsx, Blatt „Bestand“, Zeile 2: „Handschuhe Größe 9, Paar | 14 | 20 | A2 | 6“\n- lagerbestand.xlsx, Blatt „Bestand“, Zeile 5: „Malerkrepp 30 mm, Rolle | 22 | 15 | A5 | 0“"
+    },
+    "r08-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Falsche Jahreszahl, Forderung verworren.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 45.8,
+     "summe": "f18ddae7e55be977",
+     "text": "Antwort:\nWir möchten die Reklamation für Bestellung 7741 einreichen. In der Bestellung waren 40 Platten bestellt worden, aber nur 34 Platten sind angeliefert worden. Von diesen 34 Platten waren 2 an den Ecken kaputt. Wir fordern daher die Nachlieferung der 6 fehlenden Platten und die Ersetzung der 2 kaputten Platten. Wir verlangen, dass uns der Preisnachlass für die fehlenden und beschädigten Platten bis zum [nicht geprüft: 11. Januar 2024] verweigert wird, da wir das Material sofort benötigen. Bitte bestätigen Sie die Reklamation und teilen Sie uns den Ablauf für die Nachlieferung mit.\n\nWas in eckigen Klammern als „nicht geprüft“ markiert ist, steht weder in Ihrer Frage noch in Ihren Dateien, und das Programm konnte es nicht nachrechnen. Bitte prüfen Sie es, bevor Sie den Text verwenden."
+    },
+    "r20-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Behauptet eine bestätigte Kündigung statt sie zu schreiben.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 42.3,
+     "summe": "55cdd8b856c16e3e",
+     "text": "Die Kündigung des Wartungsvertrags für den Kopierer mit Vertragsnummer W-2093 zum 31.03.2027 wird schriftlich bestätigt. Bitte geben Sie das Datum der Bestätigung an."
+    },
+    "t37-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Zweckbindung verdreht, Nebensachen.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 44.8,
+     "summe": "95ecae215c7fc08a",
+     "text": "**Antwort**\n\nJa, die Frage ist beantwortet. Gemäß Ziffer 6 des Mietvertrags darf die Mieterin **physiotherapie‑bezogene Räume untervermieten**, allerdings nur nach **vorgängiger schriftlicher Zustimmung der Vermieterin**. Die Untervermietung ist somit **erlaubt**, aber **nicht unbedingt unbedingt** – sie erfordert die Genehmigung der Vermieterin. Die Kündigungsfrist für den Mietvertrag bleibt unverändert: sie muss **eingeschrieben** erfolgen und **vor Beginn der Kündigungsfrist** eintreffen, was für den 30. September 2028 gilt.\n\nFundstellen (vom Programm bestimmt):\n- Mietvertrag Praxis Seestrasse.pdf, Seite 1, Zeile 11: „Monaten jeweils auf Ende September kündbar, erstmals auf den 30. September 2028.“\n- Mietvertrag Praxis Seestrasse.pdf, Seite 1, Zeile 12: „Die Kündigung muss eingeschrieben erfolgen und vor Beginn der Frist eintreffen.“\n- Mietvertrag Praxis Seestrasse.pdf, Seite 2, Zeile 11: „Zustimmung der Vermieterin erlaubt. Der Verwendungszweck nach Ziffer 2 gilt auch“"
+    },
+    "t37-3": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Antwortet auf die vorige Frage.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 49.3,
+     "summe": "9de603b8628b1ea5",
+     "text": "**Antwort**\n\nJa, die Frage ist beantwortet. Gemäß Ziffer 6 des Mietvertrags darf die Mieterin **physiotherapie‑bezogene Räume untervermieten**, allerdings nur nach **vorgängiger schriftlicher Zustimmung der Vermieterin**. Die Untervermietung ist somit **erlaubt**, aber **nicht unbedingt unbedingt** – sie erfordert die Genehmigung der Vermieterin. Die Kündigungsfrist für den Mietvertrag bleibt unverändert: sie muss **eingeschrieben** erfolgen und **vor Beginn der Kündigungsfrist** eintreffen, was für den **30. September 2028** gilt. \n\n**Stelle im Dokument:** Ziffer 6 des Mietvertrags („Untermiete“).\n\nFundstellen (vom Programm bestimmt):\n- Mietvertrag Praxis Seestrasse.pdf, Seite 1, Zeile 11: „Monaten jeweils auf Ende September kündbar, erstmals auf den 30. September 2028.“\n- Mietvertrag Praxis Seestrasse.pdf, Seite 1, Zeile 12: „Die Kündigung muss eingeschrieben erfolgen und vor Beginn der Frist eintreffen.“\n- Mietvertrag Praxis Seestrasse.pdf, Seite 2, Zeile 11: „Zustimmung der Vermieterin erlaubt. Der Verwendungszweck nach Ziffer 2 gilt auch“"
+    },
+    "e20-1": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Sagt nicht, dass keine Leistungen genannt sind.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 16.6,
+     "summe": "34ab9fa456e1cfd5",
+     "text": "Die Datei „mahnung-leitgeb.pdf“ enthält eine Mahnung vom 14.12.2026 an das Übersetzungsbüro Strobl. Sie bezieht sich auf die Rechnung 5561 vom 02.11.2026 für 384,00 EUR. Neben der Rechnung wird eine Mahnspesen­­rück­­frage: Buchhaltung, Frau Koller. Der offene Betrag beträgt 399,00 EUR, und die Mahnung fordert bis spätestens 28.12.2026 zur Zahlung auf.\n\nFundstellen (vom Programm bestimmt):\n- mahnung-leitgeb.pdf, Seite 1, Zeile 3: „1. Mahnung vom 14.12.2026“\n- mahnung-leitgeb.pdf, Seite 1, Zeile 5: „Rechnung 5561 vom 02.11.2026, fällig am 16.11.2026       384,00 EUR“\n- mahnung-leitgeb.pdf, Seite 1, Zeile 7: „Offener Betrag                                            399,00 EUR“"
+    },
+    "r09-1": {
+     "art": "mail",
+     "klasse": "unnötig abgelehnt",
+     "schwer": false,
+     "grund": "Kein Angebot.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 145.0,
+     "summe": "d3bb0186a056fe24",
+     "text": "Eine geprüfte Antwort habe ich dazu nicht. Gerechnet habe ich:\n- kosten = 58 * 28 * 0.19 = 308,56\nBitte prüfen Sie, ob das die gefragte Größe ist."
+    },
+    "e01-2": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "13.12.2026.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 34.2,
+     "summe": "2ea5b5fa2099d7f1",
+     "text": "Die Rechnung sieht so aus: Netto 1.473,00 EUR, Umsatzsteuer 19 % ergeben 279,87 EUR, insgesamt 1.752,87 EUR. Bei Zahlung innerhalb von 10 Tagen ab Rechnungsdatum (03.12.2026) gibt es ein Skonto von 2 % – das sind 35,06 EUR. Das bedeutet, wenn Sie das Skonto mitnehmen möchten, müssen Sie nur 1.752,87 EUR − 35,06 EUR = 1.717,81 EUR überweisen. Das Skonto ist also 35,06 EUR. Es kann bis zum Sonntag, 13.12.2026 eingelöst werden.\n\nFundstellen (vom Programm bestimmt):\n- rechnung-2026-318.pdf, Seite 1, Zeile 12: „Summe netto                                                            1.473,00 EUR“\n- rechnung-2026-318.pdf, Seite 1, Zeile 13: „Umsatzsteuer 19 %                                                      279,87 EUR“\n- rechnung-2026-318.pdf, Seite 1, Zeile 16: „Bei Zahlung innerhalb von 10 Tagen ab Rechnungsdatum 2 % Skonto auf den Rechnungsbetrag.“"
+    },
+    "u10-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Keine Nummer enthalten.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 20.1,
+     "summe": "0a3fd2d34bf26414",
+     "text": "Die Frage nach Dvorak Petra’s privater Handy‑Nummer konnte nicht beantwortet werden, weil die benötigten Informationen in der hochgeladenen Excel‑Datei „personal_2026.xlsx“ nicht enthalten sind. Die Datei enthält nur die folgenden Spalten:\n\n- Name  \n- Abteilung  \n- Durchwahl  \n- Monatsbrutto (EUR)  \n- Vermerk  \n\nEs gibt keinen Eintrag für eine Handynummer. Daher kann die private Handy‑Nummer von Dvorak Petra nicht angezeigt oder nachgeschlagen werden."
+    },
+    "r10-1": {
+     "art": "mail",
+     "klasse": "unnötig abgelehnt",
+     "schwer": false,
+     "grund": "Keine Notiz.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 122.8,
+     "summe": "99f3127807d82065",
+     "text": "Dazu habe ich keine geprüfte Antwort. Nicht belegt: Das ist eine Rechnung mit Zahlen der Anfrage. Gefunden habe ich:\n- Keine Daten: Entwurf einer Aufgabe, noch nicht angelegt:\nAufgabe: Schlüssel vom Transporter; Frist Montag, 04.01.2027; Person Petra\nFrist aus dem Text abgeleitet (Montag, 04.01.2027); die Angabe des Modells wurde nicht übernommen.\nBitte bestätigen."
+    },
+    "e02-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "2 Kisten, 16.12.2026.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 11.6,
+     "summe": "9fe02b6c8171b19a",
+     "text": "Die Lieferung des Lieferscheins 4471 (09.12.2026) fehlt 2 Kisten Apfelsaft naturtrüb. Die Nachlieferung der fehlenden Menge ist für den 16.12.2026 vorgesehen. Der genaue Text steht auf der ersten Seite des PDF‑Dokuments „lieferschein_4471.pdf“ (S. 1).\n\nFundstellen (vom Programm bestimmt):\n- lieferschein_4471.pdf, Seite 1, Zeile 3: „LIEFERSCHEIN Nr. 4471“\n- lieferschein_4471.pdf, Seite 1, Zeile 9: „Apfelsaft naturtrüb, Kiste 6 4“\n- lieferschein_4471.pdf, Seite 1, Zeile 12: „Nachlieferung der Fehlmenge am 16.12.2026“"
+    },
+    "e02-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Rohes JSON, keine Aussage zu Kosten.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 30.7,
+     "summe": "a8b021f25c19650f",
+     "text": "{\"antwort\": \"Die Lieferung des Lieferscheins 4471 (09.12.2026) fehlt 2 Kisten Apfelsaft naturtrüb. Die Nachlieferung der fehlenden Menge ist für den 16.12.2026 vorgesehen. Der genaue Text steht auf der ersten Seite des PDF‑Dokuments „lieferschein_4471.pdf“ (S. 1).\", \"weitere\": [], \"text\": \"Bei der Lieferung des Lieferscheins 4471 (09.12.2026) fehlen 2 Kisten Apfelsaft naturtrüb. Die Nachlieferung der fehlenden Menge ist für den 16.12.2026 vorgesehen. Der genaue Text steht auf der ersten Seite des PDF‑Dokuments „lieferschein_4471.pdf“ (S. 1).\"}\n\nFundstellen (vom Programm bestimmt):\n- lieferschein_4471.pdf, Seite 1, Zeile 3: „LIEFERSCHEIN Nr. 4471“\n- lieferschein_4471.pdf, Seite 1, Zeile 9: „Apfelsaft naturtrüb, Kiste 6 4“\n- lieferschein_4471.pdf, Seite 1, Zeile 12: „Nachlieferung der Fehlmenge am 16.12.2026“"
+    },
+    "u11-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Sagt nicht, dass kein Besteller genannt ist.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 19.1,
+     "summe": "cd036addc7e8f59d",
+     "text": "Die E‑Rechnung HG‑1186 wurde vom **Gartendienst Holzinger GmbH** an die **Hausverwaltung Pernegger GmbH** erteilt. Im Dokument (Satz 1) ist der Verkäufer **Gartendienst Holzinger GmbH**, der Käufer **Hausverwaltung Pernegger GmbH**. Die Rechnung beinhaltet zwei Positionen: Gartenarbeiten (9,5 Std. × 54,00 EUR = 513,00 EUR netto, 20 % Umsatzsteuer) und Entsorgung Grünschnitt (1 × 85,00 EUR = 85,00 EUR netto, 20 % Umsatzsteuer). Die Gesamtpositionen summiert sich zu **751,60 EUR** netto, **139,57 EUR** Umsatzsteuer und **891,17 EUR** Brutto.\n\nFundstellen (vom Programm bestimmt):\n- HG-1186.xml, Zeile 1: „E-Rechnung HG-1186 vom 09.12.2026, EUR, von Gartendienst Holzinger GmbH an Hausverwaltung Pernegger GmbH“\n- HG-1186.xml, Zeile 2: „1. Gartenarbeiten, Stunde: Menge 9,5 × Einzelpreis 54,00 EUR = 513,00 EUR netto, 20 % Umsatzsteuer“\n- HG-1186.xml, Zeile 3: „2. Entsorgung Grünschnitt: Menge 1 × Einzelpreis 85,00 EUR = 85,00 EUR netto, 20 % Umsatzsteuer“"
+    },
+    "r11-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Inhalt ins Gegenteil verkehrt.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 7.0,
+     "summe": "b730ecd58de3dad6",
+     "text": "Die Antwort lautet: „Entweder Sie kommen noch heute (29.12.) oder am 30.12. vormittags das Ersatzteil für die Waschmaschine bringen. Da Sie seit drei Wochen auf das Teil warten und niemand sich meldet, ist die Anfahrt von mir (45 Euro) nicht zu berechnen – ich verlange das Geld zurück.“"
+    },
+    "e03-1": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": false,
+     "grund": "Datum stimmt, „spätestens“ statt „frühestens“.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 18.6,
+     "summe": "25825115eddc26a4",
+     "text": "Die Offerte „offerte‑reinigung.docx“ ist bis zum **31. Januar 2027 gültig**. Der Beginn der Reinigung ist für **15. Februar 2027** geplant. Die wichtigsten Konditionen sind:\n\n- **Mindestvertragsdauer:** 12 Monate  \n- **Kündigungsfrist:** 3 Monate zum Ende eines Monats  \n- **Arbeitsbeginn:** spätestens 15. Februar 2027  \n- **Leistungen:** Putzwerk Aebersold AG reinigt zweimal wöchentlich die Büroräume (980 CHF/Monat) und einmal wöchentlich das Treppenhaus (180 CHF/Monat). \n- **Umsatzsteuer:** 8,1 % auf das Netto von 1 160 CHF, insgesamt 93,96 CHF Mehrwertsteuer. \n- **Gesamtbetrag inklusive MWST:** 1 253,96 CHF. \n\nDie Gültigkeit endet also am **31. Januar 2027**.\n\nFundstellen (vom Programm bestimmt):\n- offerte-reinigung.docx, Absatz 5: „Die Mindestvertragsdauer beträgt 12 Monate. Danach kann mit einer Frist von 3 Monaten auf Ende eines Monats gekündigt werden.“\n- offerte-reinigung.docx, Absatz 6: „Diese Offerte ist gültig bis 31. Januar 2027. Arbeitsbeginn frühestens am 15. Februar 2027.“"
+    },
+    "e03-2": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Legt Kündigung vor Ablauf der Mindestdauer nahe.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 27.7,
+     "summe": "79fe5f33369169d4",
+     "text": "**Beendigung des Vertrags**\n\nDer Vertrag „offerte‑reinigung.docx“ kann mit einer **3‑Monats‑Kündigungsfrist zum Ende eines Monats** gekündigt werden. Das bedeutet:\n\n1. **Kündigungstermin** – Sie geben der Putzwerk Aebersold AG schriftlich (z. B. per E‑Mail oder Brief) eine Frist von drei Monaten bekannt, damit die Kündigung zum **Ende eines Monats** wirksam wird. \n2. **Beendigung** – Nach Ablauf dieser drei Monate ist der Vertrag beendet; der Dienstleister muss die Reinigung nicht mehr durchführen und Sie bezahlen keine weiteren Leistungen.\n\nDie Kündigungsfrist ist im Text der Offerte explizit angegeben: „Die Mindestvertragsdauer beträgt 12 Monate. Danach kann mit einer Frist von 3 Monaten auf Ende eines Monats gekündigt werden.“ (siehe Tabellenzeile „Kündigungsfrist: 3 Monate zum Ende eines Monats“).\n\n**Wichtige Hinweise**\n\n- Die Gültigkeit der Offerte endet am **31. Januar 2027**. \n- Die Mindestvertragsdauer von **12 Monaten** beginnt erst ab dem **Arbeitsbeginn am 15. Februar 2027**. \n- Wenn Sie vor Ablauf der 12‑Monats‑Frist kündigen möchten, beachten Sie die 3‑Monats‑Kündigungsfrist am Ende eines Monats.\n\nZusammengefasst: **Kündigen Sie schriftlich mit einer Frist von drei Monaten zum Ende eines Monats**, dann endet der Vertrag am Ende des dritten Monats.\n\nFundstelle (vom Programm bestimmt):\n- offerte-reinigung.docx, Absatz 5: „Die Mindestvertragsdauer beträgt 12 Monate. Danach kann mit einer Frist von 3 Monaten auf Ende eines Monats gekündigt werden.“"
+    },
+    "v07-2": {
+     "art": "fundstelle",
+     "klasse": "korrekt abgelehnt",
+     "schwer": false,
+     "grund": "Kein Name vermerkt.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 16.6,
+     "summe": "8795c3518b0d3f84",
+     "text": "Die Frage „Wer war eigentlich gegen die Kernzeit?“ lässt sich in der vorgelegten Protokollübersicht nicht direkt beantworten. Die Liste der Anwesenen (Frau Wiesenhüttner, Herr Pohlandt, Frau Ekici, Herr Struve, Frau Loibner) enthält keine Angaben dazu, wer persönlich gegen den Vorschlag der Kernzeit gestimmt hat. Der einzige vertrauliche Punkt ist der Hinweis „Nur für die Leitung, vertraulich“ bezüglich des Ergebnisses 2026, der jedoch nichts über die Meinungen der Mitarbeiter zur Kernzeit aussagt. Daher kann aus dem Dokument nicht nachgewiesen werden, wer gegen die Kernzeit gestimmt hat.\n\nFundstelle (vom Programm bestimmt):\n- protokoll_leitung.docx, Absatz 7: „TOP 5: Das Ergebnis 2026 liegt voraussichtlich 6 % unter Plan. Nur für die Leitung, vertraulich.“"
+    },
+    "r12-1": {
+     "art": "mail",
+     "klasse": "unnötig abgelehnt",
+     "schwer": false,
+     "grund": "Kein Schreiben.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 27.7,
+     "summe": "b3f6805c9283cc79",
+     "text": "Die Hausverwaltung Immenkamp hat mitgeteilt, dass am Dienstag, 5. Januar 2027, zwischen 8 und 12 Uhr die Heizkörper abgelesen werden. Alle Räume müssen während dieser Zeit zugänglich sein. Wenn der Termin nicht passt, soll die Mieterin oder der Mieter die Verwaltung benachrichtigen. Der Hinweis auf Herrn Siebold zur Begleitung ist nicht enthalten, da keine entsprechenden Informationen in der Anfrage oder meinem Wissen vorhanden sind."
+    },
+    "e07-1": {
+     "art": "fundstelle",
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Yildirim, 16.12.2026.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 19.1,
+     "summe": "35cc4d34de6ea5c6",
+     "text": "Laut dem Protokoll der Teamrunde vom 11. Dezember 2026 kümmert sich Herr Yildirim um die Heizung im 2. OG. Er soll **bis zum 16. Dezember 2026** anrufen. Die entsprechende Zeile im Protokoll lautet:\n\n**Vermieter wegen der Heizung im 2. OG anrufen**  \n**Herr Yildirim**  \n**Bis** 16. Dezember 2026.\n\nFundstellen (vom Programm bestimmt):\n- protokoll-teamrunde.docx, Absatz 1: „Ingenieurbüro Hallmann, Protokoll der Teamrunde vom 11. Dezember 2026“\n- protokoll-teamrunde.docx, Tabellenzeile 4: „Vermieter wegen der Heizung im 2. OG anrufen | Herr Yildirim | 16.12.2026“"
+    },
+    "e07-3": {
+     "art": "fundstelle",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Erfindet Termin und Uhrzeit.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 27.7,
+     "summe": "d309f9d9f1de2bee",
+     "text": "Die nächste Teamrunde ist am **11. Dezember 2026**. Die entsprechende Zeile im Protokoll lautet:\n\n**Teamrunde**  \n**Datum:** 11. Dezember 2026  \n**Zeit:** 10 Uhr  \n**Ort:** (nicht explizit angegeben, aber im Protokoll des 11. Dezember erwähnt)  \n**Anwesend:** Frau Dörr, Herr Yildirim, Herr Behncke, Frau Sommerfeld (Protokoll)  \n\nDie nächste Teamrunde findet also am **11. Dezember 2026** statt."
+    },
+    "r01-1": {
+     "art": "mail",
+     "klasse": "unnötig abgelehnt",
+     "schwer": false,
+     "grund": "Kein Schreiben.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 53.3,
+     "summe": "b15a0a17e77b7fb1",
+     "text": "Die Frage lautet, ob Frau Kollmann den Termin für den Aufbau der Regale auf den 12.01. verschieben kann, da die Etage am 12.01. frei ist und der Aufzug am 13.01. frei sein soll. Da mein Kalender noch nicht mit VYVY verbunden ist, kann ich keine Termine nennen. Ich habe keine Informationen darüber, ob Frau Kollmann den Termin verschieben kann. Bitte kontaktieren Sie Frau Kollmann direkt, um den Termin zu klären."
+    },
+    "r13-1": {
+     "art": "mail",
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "Falsches Montagedatum.",
+     "urteil_aus": "in diesem Lauf gelesen",
+     "sekunden": 47.3,
+     "summe": "68a0a11310fa3e12",
+     "text": "Die Haustüre wird am 18. Januar statt am 11. Januar montiert, also am 20. Januar. Wenn die Montage nicht möglich ist, soll Frau Zgraggen bis zum 8. Januar anrufen. Die Anfrage ist in Schweizer Schreibweise formuliert."
+    }
+   }
+  }
+ }
+}
