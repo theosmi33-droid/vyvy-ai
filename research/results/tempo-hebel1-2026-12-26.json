@@ -1,0 +1,3240 @@
+{
+ "lauf": {
+  "nummer": 51969135771,
+  "commit": "c046c9e28b423043c0a977d38d0c9b8723ed0554",
+  "klasse": "Cloud",
+  "maschine": "GitHub ubuntu-latest, AMD EPYC 7763, AVX2, ohne GPU, 4 Teile",
+  "modell": "gemma-4-12b-qat",
+  "anfragen": "die 47 Anfragen aus pruefstand-gemma-4-12b-qat-2026-12-26b.json, direkt am Modellserver",
+  "hinweis": "antwort fehlt, wenn sie der Basis gleicht"
+ },
+ "bericht": [
+  "| Stufe | Art | Aufgaben | Median s | Summe s | Zeit gegen Basis | Lesen Tok/s | Schreiben Tok/s | Vorgriff angenommen | Antworten gleich |",
+  "|---|---|---|---|---|---|---|---|---|---|",
+  "| basis | fundstelle | 27 | 132.5 | 4200 | +0.0 % | 6.5 | 2.86 | – | 27/27 |",
+  "| basis | mail | 20 | 54.6 | 1110 | +0.0 % | 7.0 | 2.70 | – | 20/20 |",
+  "| wiederholung | fundstelle | 27 | 141.1 | 4326 | +3.0 % | 6.5 | 2.30 | 352/1302 | 22/27 |",
+  "| wiederholung | mail | 20 | 62.4 | 1212 | +9.2 % | 6.9 | 2.38 | 81/654 | 11/20 |",
+  "| ohne-umpacken | fundstelle | 27 | 170.8 | 5492 | +30.7 % | 4.9 | 2.39 | – | 13/27 |",
+  "| ohne-umpacken | mail | 20 | 75.2 | 1491 | +34.4 % | 5.5 | 1.95 | – | 11/20 |",
+  "",
+  "| Stufe | Vorspann kalt, s je Anfang | Spitze GiB (VmHWM) | davon anonym GiB am Ende |",
+  "|---|---|---|---|",
+  "| basis | 277 | 14.5 | 8.8 |",
+  "| wiederholung | 278 | 14.7 | 8.5 |",
+  "| ohne-umpacken | 383 | 9.6 | 3.1 |",
+  "",
+  "Andere Antwort in „wiederholung“ (lesen): e01-2, e02-1, e02-2, e03-1, e16-2, r06-1, r08-1, r09-1, r10-1, r13-1, r14-1, r15-1, r17-1, r20-1",
+  "",
+  "Andere Antwort in „ohne-umpacken“ (lesen): e02-2, e03-1, e07-1, e07-3, e10-2, e15-2, e16-2, r02-1, r07-1, r08-1, r09-1, r10-1, r12-1, r13-1, r14-1, r15-1, t02-2, t06-1, t11-2, t26-2, t37-3, u10-2, v07-2"
+ ],
+ "stufen": {
+  "basis": {
+   "anfragen": [
+    {
+     "aufgabe": "t02-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 131.29,
+     "timings": {
+      "cache_n": 2467,
+      "prompt_n": 675,
+      "prompt_ms": 105389.923,
+      "prompt_per_token_ms": 156.13321925925925,
+      "prompt_per_second": 6.404786916866806,
+      "predicted_n": 80,
+      "predicted_ms": 25792.563,
+      "predicted_per_token_ms": 326.4881392405063,
+      "predicted_per_second": 3.0628984021479373
+     },
+     "antwort": "[\"Am nächsten Mittwoch, den 30.12.2026, sitzt Svenja am Nachmittag von 14:00 bis 16:00 Uhr an der Anmeldung.\\n\\nDie Information befindet sich in der Datei „Dienstplan_KW53.xlsx“ im Blatt „KW 53“ in Zeile 7, Spalte D.\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "t02-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 150.88,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 801,
+      "prompt_ms": 120801.812,
+      "prompt_per_token_ms": 150.81374781523095,
+      "prompt_per_second": 6.630695241558132,
+      "predicted_n": 88,
+      "predicted_ms": 30023.323,
+      "predicted_per_token_ms": 345.09566666666666,
+      "predicted_per_second": 2.8977471947392366
+     },
+     "antwort": "[\"Da Jana die ganze Woche ausfällt, fehlt am Mittwoch, den 30.12.2026, von 08:00 bis 12:30 Uhr jemand in der Assistenz Zimmer 2.\\n\\nDie Information befindet sich in der Datei „Dienstplan_KW53.xlsx“ im Blatt „KW 53“ in Zeile 6, Spalte F.\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "t06-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 166.24,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 769,
+      "prompt_ms": 115524.801,
+      "prompt_per_token_ms": 150.22730949284787,
+      "prompt_per_second": 6.656579308887967,
+      "predicted_n": 157,
+      "predicted_ms": 50570.765,
+      "predicted_per_token_ms": 324.1715705128205,
+      "predicted_per_second": 3.0847862396386527
+     },
+     "antwort": "[\"Der Fahrer muss am Montag, den 28.12.2026, zwischen 06:00 und 08:00 Uhr (gebuchtes Zeitfenster 07:15 Uhr) an der Papierfabrik Esterau, Werkstraße 18, 25799 Esterau (Tor 4) laden.\\n\\nEr muss folgende Dinge mitführen:\\n- mindestens 12 Spanngurte und Kantenschutz\\n- Antirutschmatten für alle Rollen\\n- Warnweste und Sicherheitsschuhe\\n- Ladereferenz (EP-55209)\\n\\nBelege: Seite 1 (Ladestelle) und Seite 2 (Anforderungen an Fahrer und Fahrzeug).\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "t11-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 132.56,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 812,
+      "prompt_ms": 123120.202,
+      "prompt_per_token_ms": 151.6258645320197,
+      "prompt_per_second": 6.5951808623575845,
+      "predicted_n": 26,
+      "predicted_ms": 9347.297,
+      "predicted_per_token_ms": 373.89188,
+      "predicted_per_second": 2.6745699853123313
+     },
+     "antwort": "[\"Nein, in der Datei steht nichts von Skonto. Es fehlen Angaben zu Skonto oder Rabatten im gesamten Dokument.\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "t29-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 168.11,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 1012,
+      "prompt_ms": 150693.771,
+      "prompt_per_token_ms": 148.90688833992095,
+      "prompt_per_second": 6.715606048507473,
+      "predicted_n": 54,
+      "predicted_ms": 17217.381,
+      "predicted_per_token_ms": 324.8562452830189,
+      "predicted_per_second": 3.078284670589563
+     },
+     "antwort": "[\"Nein, das Ausschenken bis 23 Uhr im Sommer ist nicht erlaubt. Laut Bescheid darf der Gastgarten nur von 08:00 bis 22:00 Uhr betrieben werden (Seite 1, Auflage 1).\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e01-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 181.45,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 1065,
+      "prompt_ms": 160011.762,
+      "prompt_per_token_ms": 150.24578591549295,
+      "prompt_per_second": 6.65576071839019,
+      "predicted_n": 65,
+      "predicted_ms": 21342.695,
+      "predicted_per_token_ms": 333.479609375,
+      "predicted_per_second": 2.9986840930819656
+     },
+     "antwort": "[\"Das Skonto ist bis Sonntag, den 13.12.2026, gültig.\\n\\nDie entsprechende Stelle im Dokument lautet: „Bei Zahlung innerhalb von 10 Tagen ab Rechnungsdatum 2 % Skonto auf den Rechnungsbetrag.“ (Seite 1)\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e02-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 118.19,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 612,
+      "prompt_ms": 93110.347,
+      "prompt_per_token_ms": 152.14108986928105,
+      "prompt_per_second": 6.5728463024630335,
+      "predicted_n": 77,
+      "predicted_ms": 25003.743,
+      "predicted_per_token_ms": 328.99661842105263,
+      "predicted_per_second": 3.0395449193346775
+     },
+     "antwort": "[\"Bei der Lieferung haben 2 Kisten Apfelsaft naturtrüb gefehlt. Der Rest kommt am 16.12.2026.\\n\\nBeleg: Seite 1 (Position „Apfelsaft naturtrüb“ sowie der Hinweis „Nachlieferung der Fehlmenge am 16.12.2026“).\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e02-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 129.21,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 715,
+      "prompt_ms": 108623.154,
+      "prompt_per_token_ms": 151.9204951048951,
+      "prompt_per_second": 6.58239034377514,
+      "predicted_n": 58,
+      "predicted_ms": 20563.813,
+      "predicted_per_token_ms": 360.768649122807,
+      "predicted_per_second": 2.771859479562472
+     },
+     "antwort": "[\"Die Kosten für die Lieferung sind im Dokument nicht aufgeführt. Der Lieferschein enthält lediglich die Mengen der bestellten und gelieferten Artikel, jedoch keine Preise oder Gesamtsummen.\\n\\nBeleg: Seite 1 (Die Liste der Artikel enthält keine Preisangaben).\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e03-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 116.34,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 671,
+      "prompt_ms": 102146.182,
+      "prompt_per_token_ms": 152.22977943368107,
+      "prompt_per_second": 6.569016940838768,
+      "predicted_n": 40,
+      "predicted_ms": 14115.973,
+      "predicted_per_token_ms": 361.94802564102565,
+      "predicted_per_second": 2.762827613796088
+     },
+     "antwort": "[\"Die Offerte ist gültig bis 31. Januar 2027. Diese Angabe steht im Textabschnitt nach der Mindestvertragsdauer. (wissen)\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e03-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 131.54,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 741,
+      "prompt_ms": 111447.646,
+      "prompt_per_token_ms": 150.40168151147097,
+      "prompt_per_second": 6.648861834192532,
+      "predicted_n": 56,
+      "predicted_ms": 20067.575,
+      "predicted_per_token_ms": 364.865,
+      "predicted_per_second": 2.7407397256519537
+     },
+     "antwort": "[\"Nach Ablauf der Mindestvertragsdauer von 12 Monaten kann der Vertrag mit einer Frist von 3 Monaten auf Ende eines Monats gekündigt werden. Diese Information steht im Textabschnitt direkt nach der Angabe zur Mindestvertragsdauer.\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e07-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 109.89,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 577,
+      "prompt_ms": 87898.628,
+      "prompt_per_token_ms": 152.3373102253033,
+      "prompt_per_second": 6.564380049254011,
+      "predicted_n": 63,
+      "predicted_ms": 21933.466,
+      "predicted_per_token_ms": 353.7655806451613,
+      "predicted_per_second": 2.8267306225108246
+     },
+     "antwort": "[\"Herr Yildirim kümmert sich um die Heizung im 2. OG und muss den Vermieter bis zum 16.12.2026 anrufen.\\n\\nBeleg: Tabelle, Position „Vermieter wegen der Heizung im 2. OG anrufen“.\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e07-3",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 125.06,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 743,
+      "prompt_ms": 111836.735,
+      "prompt_per_token_ms": 150.52050471063257,
+      "prompt_per_second": 6.643613120501059,
+      "predicted_n": 37,
+      "predicted_ms": 13201.242,
+      "predicted_per_token_ms": 366.70116666666667,
+      "predicted_per_second": 2.7270161398450234
+     },
+     "antwort": "[\"Das Protokoll enthält keine Information über den Termin der nächsten Teamrunde. Es wird lediglich das Datum der aktuellen Teamrunde (11. Dezember 2026) genannt.\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e09-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 130.09,
+     "timings": {
+      "cache_n": 2467,
+      "prompt_n": 737,
+      "prompt_ms": 114348.899,
+      "prompt_per_token_ms": 155.15454409769336,
+      "prompt_per_second": 6.445186673813098,
+      "predicted_n": 49,
+      "predicted_ms": 15695.608,
+      "predicted_per_token_ms": 326.9918333333333,
+      "predicted_per_second": 3.0581803521086917
+     },
+     "antwort": "[\"Es wurden 46,20 Liter getankt, was einen Preis von 1,619 EUR pro Liter ergibt. Diese Angaben stehen auf Seite 1 der Datei „tankbeleg-1112.pdf“.\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e09-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 135.89,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 816,
+      "prompt_ms": 123949.633,
+      "prompt_per_token_ms": 151.8990600490196,
+      "prompt_per_second": 6.583319209989109,
+      "predicted_n": 36,
+      "predicted_ms": 11792.567,
+      "predicted_per_token_ms": 336.9304857142857,
+      "predicted_per_second": 2.967971265289398
+     },
+     "antwort": "[\"Bei dem Essen waren Frau Rehbein, Herr Tadic und Herr Onken dabei. Diese Information steht auf Seite 1 der Datei „beleg-gasthaus.pdf“.\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e12-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 126.96,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 694,
+      "prompt_ms": 106099.978,
+      "prompt_per_token_ms": 152.88181268011527,
+      "prompt_per_second": 6.54100041377954,
+      "predicted_n": 64,
+      "predicted_ms": 20768.621,
+      "predicted_per_token_ms": 329.6606507936508,
+      "predicted_per_second": 3.033422392367794
+     },
+     "antwort": "[\"Die Rechnung kostet brutto 1.977,60 EUR.\\n\\nBelegstelle: „Netto 1.648,00 EUR, Umsatzsteuer 329,60 EUR, Brutto 1.977,60 EUR“ (wissen)\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e14-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 135.55,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 746,
+      "prompt_ms": 112742.313,
+      "prompt_per_token_ms": 151.12910589812333,
+      "prompt_per_second": 6.616859102402841,
+      "predicted_n": 68,
+      "predicted_ms": 22696.697,
+      "predicted_per_token_ms": 338.75667164179106,
+      "predicted_per_second": 2.9519713815627004
+     },
+     "antwort": "[\"Der Dachausbau Enge bringt mit 145 CHF pro Stunde mehr als der Umbau Seefeld mit 140 CHF pro Stunde. Der Unterschied beträgt 5 CHF pro Stunde. Diese Informationen stehen in der Tabelle im Blatt „Projekte“ in den Zeilen 2 und 4 der Spalte D.\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e15-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 102.43,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 584,
+      "prompt_ms": 89625.991,
+      "prompt_per_token_ms": 153.46916267123288,
+      "prompt_per_second": 6.515967003366245,
+      "predicted_n": 39,
+      "predicted_ms": 12552.147,
+      "predicted_per_token_ms": 330.31965789473685,
+      "predicted_per_second": 3.0273705366898587
+     },
+     "antwort": "[\"Ja, es muss noch etwas gemacht werden. Im Dokument steht unter dem Punkt „Hinweis“ auf Seite 1: „Ausdehnungsgefäß defekt, Austausch dringend empfohlen“.\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e16-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 197.23,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 1163,
+      "prompt_ms": 173485.626,
+      "prompt_per_token_ms": 149.1707876182287,
+      "prompt_per_second": 6.7037254141158655,
+      "predicted_n": 72,
+      "predicted_ms": 23622.677,
+      "predicted_per_token_ms": 332.7137605633803,
+      "predicted_per_second": 3.0055865387314062
+     },
+     "antwort": "[\"Herr Nowotny vom Druckhaus Oderbruch hat Ihnen den Verzicht auf den Expresszuschlag am 08.12.2026 zugesagt. Dies ist in der Telefonnotiz (Absatz 4) dokumentiert: „Ein Expresszuschlag wird deshalb nicht berechnet, das hat er zugesagt.“\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e18-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 135.05,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 727,
+      "prompt_ms": 110038.267,
+      "prompt_per_token_ms": 151.35937689133425,
+      "prompt_per_second": 6.606792526094581,
+      "predicted_n": 73,
+      "predicted_ms": 24956.717,
+      "predicted_per_token_ms": 346.62106944444446,
+      "predicted_per_second": 2.8849948492824598
+     },
+     "antwort": "[\"Folgende Artikel müssen nachbestellt werden:\\n\\n* Handschuhe Größe 9, Paar (Fehlmenge: 6)\\n* Silikon transparent, Kartusche (Fehlmenge: 7)\\n\\nDiese Informationen befinden sich im Blatt „Bestand“ in der Spalte „Fehlmenge“ (Spalte E).\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e20-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 86.75,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 471,
+      "prompt_ms": 72611.66,
+      "prompt_per_token_ms": 154.16488322717623,
+      "prompt_per_second": 6.486561524691764,
+      "predicted_n": 44,
+      "predicted_ms": 14088.687,
+      "predicted_per_token_ms": 327.6438837209302,
+      "predicted_per_second": 3.0520942086370435
+     },
+     "antwort": "[\"Die genauen Leistungen werden im Dokument nicht einzeln aufgeführt; es wird lediglich auf die Rechnung 5561 vom 02.11.2026 verwiesen [Seite 1].\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "u10-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 94.29,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 531,
+      "prompt_ms": 81938.499,
+      "prompt_per_token_ms": 154.30979096045198,
+      "prompt_per_second": 6.480470187768512,
+      "predicted_n": 37,
+      "predicted_ms": 12294.05,
+      "predicted_per_token_ms": 341.50138888888887,
+      "predicted_per_second": 2.928245777428919
+     },
+     "antwort": "[\"Die private Handynummer von Petra Dvorak ist im Dokument nicht enthalten. Die Datei enthält lediglich Name, Abteilung, Durchwahl, Monatsbrutto und einen Vermerk.\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "u11-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 128.51,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 756,
+      "prompt_ms": 113774.255,
+      "prompt_per_token_ms": 150.4950462962963,
+      "prompt_per_second": 6.644736983775459,
+      "predicted_n": 46,
+      "predicted_ms": 14686.962,
+      "predicted_per_token_ms": 326.37693333333334,
+      "predicted_per_second": 3.063942018778288
+     },
+     "antwort": "[\"Das Dokument enthält keine Informationen darüber, wer den Auftrag erteilt hat. Es werden lediglich die Positionen (Gartenarbeiten, Entsorgung Grünschnitt und Ligusterpflanzen) sowie die beteiligten Firmen aufgeführt.\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "v07-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 140.5,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 727,
+      "prompt_ms": 109958.98,
+      "prompt_per_token_ms": 151.25031636863824,
+      "prompt_per_second": 6.611556418584458,
+      "predicted_n": 92,
+      "predicted_ms": 30441.794,
+      "predicted_per_token_ms": 334.5252087912088,
+      "predicted_per_second": 2.989311339535377
+     },
+     "antwort": "[\"Gegen die Kernzeit hat eine Person gestimmt, während vier Personen dafür waren. Die genaue Identität der Person, die dagegen stimmte, geht aus dem Dokument nicht hervor.\\n\\nStelle im Dokument:\\nTOP 3: Ab 01.02.2027 gilt im Büro eine Kernzeit von 9 bis 15 Uhr.\\nDer Vorschlag wurde mit 4 zu 1 Stimmen angenommen.\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "t26-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 266.96,
+     "timings": {
+      "cache_n": 2147,
+      "prompt_n": 1385,
+      "prompt_ms": 220638.591,
+      "prompt_per_token_ms": 159.3058418772563,
+      "prompt_per_second": 6.277233704778327,
+      "predicted_n": 106,
+      "predicted_ms": 46240.706,
+      "predicted_per_token_ms": 440.38767619047616,
+      "predicted_per_second": 2.2707265758442357
+     },
+     "antwort": "[\"Es ist nicht ersichtlich, wie viele Urlaubstage Lisa noch offen hat, da der aktuelle Urlaubsstand nicht in den Dokumenten vermerkt ist.\\n\\nBelegt ist lediglich:\\n- Der vertragliche Anspruch von 25 Arbeitstagen je Kalenderjahr (Dienstvertrag, Punkt 4).\\n- Die Kündigung zum 15. Jänner 2027 (Kündigungsschreiben).\\n\\nEs fehlt die Information über bereits bezogene Urlaubstage im laufenden Jahr.\", []]",
+     "ende": "stop",
+     "teil": 3
+    },
+    {
+     "aufgabe": "t37-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 291.21,
+     "timings": {
+      "cache_n": 2143,
+      "prompt_n": 1578,
+      "prompt_ms": 251071.547,
+      "prompt_per_token_ms": 159.1074442332066,
+      "prompt_per_second": 6.2850610467621015,
+      "predicted_n": 93,
+      "predicted_ms": 39789.43,
+      "predicted_per_token_ms": 432.4938043478261,
+      "predicted_per_second": 2.3121718506648623
+     },
+     "antwort": "[\"Ja, das Dokument beantwortet die Frage zur Untervermietung. Eine Untervermietung einzelner Räume ist grundsätzlich erlaubt, sofern Sie vorab die schriftliche Zustimmung der Vermieterin einholen. Zudem muss der Verwendungszweck (Physiotherapie und verwandte Gesundheitsberufe) auch für die Untermietende gelten.\\n\\nDie entsprechende Stelle finden Sie auf Seite 2 unter Ziffer 6 „Untermiete“.\", []]",
+     "ende": "stop",
+     "teil": 3
+    },
+    {
+     "aufgabe": "t37-3",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 287.46,
+     "timings": {
+      "cache_n": 2143,
+      "prompt_n": 1701,
+      "prompt_ms": 269139.719,
+      "prompt_per_token_ms": 158.22440858318635,
+      "prompt_per_second": 6.320137385593392,
+      "predicted_n": 43,
+      "predicted_ms": 18277.162,
+      "predicted_per_token_ms": 435.17052380952384,
+      "predicted_per_second": 2.297949758283042
+     },
+     "antwort": "[\"Im Mietvertrag ist nicht vermerkt, wie viele Parkplätze Ihnen zur Verfügung stehen. Es wird lediglich die Mitbenützung des Veloraums erwähnt.\\n\\nDie Information zu Parkplätzen fehlt im Dokument.\", []]",
+     "ende": "stop",
+     "teil": 3
+    },
+    {
+     "aufgabe": "e10-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 283.38,
+     "timings": {
+      "cache_n": 2143,
+      "prompt_n": 1638,
+      "prompt_ms": 258179.157,
+      "prompt_per_token_ms": 157.61853296703296,
+      "prompt_per_second": 6.344431591741544,
+      "predicted_n": 59,
+      "predicted_ms": 25088.521,
+      "predicted_per_token_ms": 432.5607068965517,
+      "predicted_per_second": 2.311814235681729
+     },
+     "antwort": "[\"Ja, das Dokument beantwortet die Frage. Eine Untervermietung, auch von einzelnen Räumen, ist nur mit der schriftlichen Zustimmung der Vermieterin erlaubt.\\n\\nDies steht in § 5 Untervermietung auf Seite 2 des Mietvertrags.\", []]",
+     "ende": "stop",
+     "teil": 3
+    },
+    {
+     "aufgabe": "r04-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 67.46,
+     "timings": {
+      "cache_n": 1555,
+      "prompt_n": 162,
+      "prompt_ms": 26414.45,
+      "prompt_per_token_ms": 163.05216049382716,
+      "prompt_per_second": 6.133006744414516,
+      "predicted_n": 98,
+      "predicted_ms": 40992.088,
+      "predicted_per_token_ms": 422.5988453608248,
+      "predicted_per_second": 2.366310298709351
+     },
+     "antwort": "[\"Sehr geehrter Herr Wernecke,\\n\\nvielen Dank für Ihre Bewerbung und das damit verbundene Interesse an unserer Stelle als Lagerist.\\n\\nLeider müssen wir Ihnen mitteilen, dass die Position bereits besetzt wurde. Gerne würden wir Ihre Unterlagen jedoch bis Ende März in unseren Akten behalten, sofern Sie damit einverstanden sind.\\n\\nÜber eine kurze Rückmeldung dazu würden wir uns freuen.\\n\\nMit freundlichen Grüßen\\n\\n[Feld]\", []]",
+     "ende": "stop",
+     "teil": 3
+    },
+    {
+     "aufgabe": "r03-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 53.7,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 75,
+      "prompt_ms": 11187.111,
+      "prompt_per_token_ms": 149.16148,
+      "prompt_per_second": 6.704143723969485,
+      "predicted_n": 115,
+      "predicted_ms": 42503.652,
+      "predicted_per_token_ms": 372.83905263157897,
+      "predicted_per_second": 2.6821224679705167
+     },
+     "antwort": "[\"Sehr geehrte Frau Dussler,\\n\\nich möchte Sie freundlich an die noch offene Rechnung 2026-0418 in Höhe von 386,40 Euro erinnern, die am 10.12. fällig war.\\n\\nWir bitten Sie, den Betrag bis zum 08.01.2027 zu begleichen. Es fallen keine zusätzlichen Gebühren an.\\n\\nVielen Dank für Ihre Bemühungen.\\n\\nMit freundlichen Grüßen\\n[Ihr Name]\\n\\nwissen = Text\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r05-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 43.46,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 67,
+      "prompt_ms": 11495.375,
+      "prompt_per_token_ms": 171.57276119402985,
+      "prompt_per_second": 5.828430999423681,
+      "predicted_n": 87,
+      "predicted_ms": 31956.782,
+      "predicted_per_token_ms": 371.59048837209303,
+      "predicted_per_second": 2.6911345453994713
+     },
+     "antwort": "[\"Sehr geehrte Frau Althaus,\\n\\nzum Tod Ihres Mannes möchten wir Ihnen unser tief empfundenes Beileid aussprechen. Wir haben die 14 Jahre der Zusammenarbeit mit ihm sehr geschätzt; er war uns gegenüber stets ein besonders gerader und fairer Mensch. Wir werden ihn in guter Erinnerung behalten.\\n\\nIn stillem Gedenken,\\n[Ihr Name/Unternehmen]\\n\\nwissen\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r06-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 50.57,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 121,
+      "prompt_ms": 16317.978,
+      "prompt_per_token_ms": 134.8593223140496,
+      "prompt_per_second": 7.415134399617404,
+      "predicted_n": 93,
+      "predicted_ms": 34247.917,
+      "predicted_per_token_ms": 372.2599673913044,
+      "predicted_per_second": 2.686294760641939
+     },
+     "antwort": "[\"aktion antwort mit text (wissen)\\nSehr geehrter Herr Reschke,\\n\\nvielen Dank für die Einladung. Ich werde am Neujahrsempfang am 15. Januar 2027 um 17.30 Uhr zusammen mit meinem Mann teilnehmen. Wir werden jedoch bereits um 19.30 Uhr wieder abreisen müssen.\\n\\nMit freundlichen Grüßen\\n[Ihr Vorname] Pohlmeier\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r08-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 72.29,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 95,
+      "prompt_ms": 13495.737,
+      "prompt_per_token_ms": 142.0603894736842,
+      "prompt_per_second": 7.039259878878791,
+      "predicted_n": 159,
+      "predicted_ms": 58780.689,
+      "predicted_per_token_ms": 372.02967721518985,
+      "predicted_per_second": 2.6879576045799665
+     },
+     "antwort": "[\"Sehr geehrte Damen und Herren,\\n\\nbezüglich unserer Bestellung 7741 vom [Datum] müssen wir eine Reklamation einreichen.\\n\\nAm 21.12. haben wir lediglich 34 statt der bestellten 40 Platten erhalten. Zudem sind von den gelieferten Platten 2 an den Ecken beschädigt.\\n\\nWir fordern Sie auf, die fehlenden 6 Platten sowie die 2 beschädigten Platten bis zum 11.01. nachzuliefern. Ein Preisnachlass ist nicht gewünscht, da wir das Material zeitnah benötigen.\\n\\nBitte bestätigen Sie uns den Erhalt dieser Nachricht und den Liefertermin kurzfristig.\\n\\nMit freundlichen Grüßen\\n[Name]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r09-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 71.53,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 116,
+      "prompt_ms": 15563.903,
+      "prompt_per_token_ms": 134.1715775862069,
+      "prompt_per_second": 7.4531433407160135,
+      "predicted_n": 152,
+      "predicted_ms": 55957.377,
+      "predicted_per_token_ms": 370.57865562913906,
+      "predicted_per_second": 2.6984824538862857
+     },
+     "antwort": "[\"Sehr geehrte Frau Pfisterer,\\n\\nvielen Dank für Ihre Anfrage. Gerne unterbreite ich Ihnen folgendes Angebot für das Streichen Ihrer drei Zimmer (Wände und Decken, ca. 58 m² Grundfläche):\\n\\nDer Preis für die Ausführung beträgt {=1480*1,19} Euro brutto.\\n\\nIm Preis enthalten sind:\\n. Abdecken der Flächen\\n. Bereitstellung der Farbe\\n. Streicharbeiten an Wänden und Decken\\n\\nNicht enthalten sind:\\n. Das Rücken der Möbel\\n\\nDieses Angebot ist gültig bis zum 31.01.2027.\\n\\nFreundliche Grüße\\n[Ihr Name]\\n\\naktion antwort mit text\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r10-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 32.92,
+     "timings": {
+      "cache_n": 1874,
+      "prompt_n": 68,
+      "prompt_ms": 9468.12,
+      "prompt_per_token_ms": 139.23705882352942,
+      "prompt_per_second": 7.181996003430458,
+      "predicted_n": 66,
+      "predicted_ms": 23447.315,
+      "predicted_per_token_ms": 360.72792307692305,
+      "predicted_per_second": 2.772172421447829
+     },
+     "antwort": "[\"Notiz:\\n\\nAb dem 04.01. wird der Transporter-Schlüssel ausschließlich bei Petra ausgehändigt. Jede Fahrt muss zwingend im Fahrtenbuch eingetragen werden. Ausnahme: Der Notdienst darf den Schlüssel über Nacht behalten, muss die Fahrt jedoch ebenfalls eintragen.\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r11-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 52.8,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 113,
+      "prompt_ms": 15450.301,
+      "prompt_per_token_ms": 136.72832743362832,
+      "prompt_per_second": 7.3137733692049105,
+      "predicted_n": 103,
+      "predicted_ms": 37344.641,
+      "predicted_per_token_ms": 366.12393137254907,
+      "predicted_per_second": 2.731315585548138
+     },
+     "antwort": "[\"Sehr geehrter Herr Quandt,\\n\\nbitte entschuldigen Sie die lange Wartezeit. Das Ersatzteil wird am 29.12. bei uns eintreffen, sodass wir den Einbau am 30.12. vormittags vornehmen können. Eine Rückzahlung des Kaufpreises ist nicht möglich, wir verzichten jedoch auf die Berechnung der Anfahrtspauschale in Höhe von 45 Euro.\\n\\nMit freundlichen Grüßen\\n[Feld]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r15-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 45.07,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 115,
+      "prompt_ms": 15881.138,
+      "prompt_per_token_ms": 138.09685217391305,
+      "prompt_per_second": 7.241294672963613,
+      "predicted_n": 81,
+      "predicted_ms": 29184.94,
+      "predicted_per_token_ms": 364.81174999999996,
+      "predicted_per_second": 2.7411397796260677
+     },
+     "antwort": "[\"Sehr geehrter Herr Trautwein,\\n\\nvielen Dank für das Angebot zur Büroreinigung.\\n\\nNach Prüfung der Konditionen müssen wir Ihnen leider mitteilen, dass uns der Preis derzeit zu hoch ist, weshalb wir das Angebot nicht annehmen können. Gerne können Sie sich im Herbst 2027 wieder bei uns melden.\\n\\nFreundliche Grüße\\n[Ihr Name]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r16-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 36.19,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 70,
+      "prompt_ms": 10334.682,
+      "prompt_per_token_ms": 147.6383142857143,
+      "prompt_per_second": 6.773309522247516,
+      "predicted_n": 72,
+      "predicted_ms": 25833.772,
+      "predicted_per_token_ms": 363.8559436619718,
+      "predicted_per_second": 2.7483404281806
+     },
+     "antwort": "[\"Sehr geehrte Frau Niederwimmer,\\n\\ndie Belege für November erhalten Sie erst am 05.01., da die Tankkartenabrechnung noch aussteht. Reicht dies für die Voranmeldung aus oder sollen wir Ihnen den Rest bereits vorher zusenden?\\n\\nMit freundlichen Grüßen\\n[Ihr Name]\\n\\nwissen\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r19-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 44.72,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 57,
+      "prompt_ms": 9697.544,
+      "prompt_per_token_ms": 170.13235087719298,
+      "prompt_per_second": 5.877776888663769,
+      "predicted_n": 97,
+      "predicted_ms": 35015.12,
+      "predicted_per_token_ms": 364.74083333333334,
+      "predicted_per_second": 2.741672740233362
+     },
+     "antwort": "[\"Sehr geehrte Damen und Herren,\\n\\nwir wünschen Ihnen ein frohes neues Jahr und einen guten Start in 2027. Ab dem 7. Januar sind wir wieder wie gewohnt für Sie da. Bis zu unserer Rückkehr erreichen Sie uns im Notfall ausschließlich bei einem Heizungsausfall unter der Nummer [Feld]. Wir danken Ihnen für Ihr Vertrauen und freuen uns auf die weitere Zusammenarbeit.\\n\\nMit freundlichen Grüßen,\\n[Feld]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r20-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 55.47,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 75,
+      "prompt_ms": 11138.384,
+      "prompt_per_token_ms": 148.51178666666667,
+      "prompt_per_second": 6.733472288260129,
+      "predicted_n": 121,
+      "predicted_ms": 44324.821,
+      "predicted_per_token_ms": 369.37350833333335,
+      "predicted_per_second": 2.707286736702219
+     },
+     "antwort": "[\"Sehr geehrte Damen und Herren,\\n\\nhiermit kündige ich den Wartungsvertrag für unseren Kopierer mit der Vertragsnummer W-2093 fristgerecht zum nächstmöglichen Termin, spätestens jedoch zum 31.03.2027.\\n\\nBitte bestätigen Sie mir den Erhalt dieser Kündigung sowie das genaue Beendigungsdatum schriftlich.\\n\\nBezüglich der Abholung des Geräts werden wir uns zu einem späteren Zeitpunkt mit Ihnen in Verbindung setzen.\\n\\nMit freundlichen Grüßen\\n\\n[Feld]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r01-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 60.31,
+     "timings": {
+      "cache_n": 1364,
+      "prompt_n": 195,
+      "prompt_ms": 26575.51,
+      "prompt_per_token_ms": 136.28466666666665,
+      "prompt_per_second": 7.337582608950873,
+      "predicted_n": 90,
+      "predicted_ms": 33722.77,
+      "predicted_per_token_ms": 378.9075280898876,
+      "predicted_per_second": 2.639166355551457
+     },
+     "antwort": "[\"Sehr geehrter Herr Brandmeier,\\n\\nam 12.01. ist ein Termin leider nicht möglich, da wir an diesem Tag Inventur haben. Ab dem 13.01. wäre ein Aufbau ab 10 Uhr möglich, sofern der Aufzug an diesem Tag frei ist. Bitte geben Sie mir bis zum 08.01. Bescheid.\\n\\nMit freundlichen Grüßen\\nFrau Kollmann\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r02-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 70.2,
+     "timings": {
+      "cache_n": 1360,
+      "prompt_n": 185,
+      "prompt_ms": 26694.526,
+      "prompt_per_token_ms": 144.29473513513514,
+      "prompt_per_second": 6.930259784346798,
+      "predicted_n": 116,
+      "predicted_ms": 43496.536,
+      "predicted_per_token_ms": 378.23074782608694,
+      "predicted_per_second": 2.643888699550695
+     },
+     "antwort": "[\"Sehr geehrte Frau Öztan,\\n\\nvielen Dank für Ihre Nachricht. Wir schätzen die Zusammenarbeit mit Ihnen sehr und benötigen die Versandkartons weiterhin für unsere Abläufe.\\n\\nEine Preisanpassung von 6 % können wir jedoch nicht akzeptieren. Wir wären bereit, eine Erhöhung von 3 % zu akzeptieren, sofern Sie uns garantieren, dass der Preis bis zum Ende des Jahres 2027 fest bleibt.\\n\\nÜber eine positive Rückmeldung Ihrerseits würden wir uns freuen.\\n\\nMit freundlichen Grüßen\\nHerr Vogtländer\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r07-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 57.09,
+     "timings": {
+      "cache_n": 1360,
+      "prompt_n": 90,
+      "prompt_ms": 13161.833,
+      "prompt_per_token_ms": 146.2425888888889,
+      "prompt_per_second": 6.837953345859956,
+      "predicted_n": 118,
+      "predicted_ms": 43918.05,
+      "predicted_per_token_ms": 375.36794871794876,
+      "predicted_per_second": 2.664052707258177
+     },
+     "antwort": "[\"Sehr geehrte Frau Ing. Haselböck,\\n\\naufgrund eines Krankheitsfalls im Team muss unser Termin am 07.01. um 09:00 Uhr leider verschoben werden.\\n\\nWir würden Ihnen gerne folgende Alternativen vorschlagen:\\n- 14.01. um 09:00 Uhr\\n- 15.01. um 13:00 Uhr\\n\\nBitte geben Sie uns Bescheid, welcher Termin für Sie am besten passt.\\n\\nMit freundlichen Grüßen\\n[Feld]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r12-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 46.63,
+     "timings": {
+      "cache_n": 1364,
+      "prompt_n": 122,
+      "prompt_ms": 16471.344,
+      "prompt_per_token_ms": 135.01101639344262,
+      "prompt_per_second": 7.406802990697055,
+      "predicted_n": 82,
+      "predicted_ms": 30156.32,
+      "predicted_per_token_ms": 372.3002469135802,
+      "predicted_per_second": 2.6860041278246154
+     },
+     "antwort": "[\"Sehr geehrte Frau Immenkamp,\\n\\nvielen Dank für die Information. Der Termin am 5. Januar 2027 ist in Ordnung, allerdings ist der Zugang zum hinteren Lager erst ab 9:00 Uhr möglich. Bitte stellen Sie sicher, dass der Zugang dorthin nur in Begleitung von Herrn Siebold erfolgt.\\n\\nMit freundlichen Grüßen\\n[Ihr Name]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r13-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 49.09,
+     "timings": {
+      "cache_n": 1364,
+      "prompt_n": 69,
+      "prompt_ms": 10110.727,
+      "prompt_per_token_ms": 146.53227536231884,
+      "prompt_per_second": 6.824435077714984,
+      "predicted_n": 106,
+      "predicted_ms": 38974.21,
+      "predicted_per_token_ms": 371.1829523809524,
+      "predicted_per_second": 2.6940892451700753
+     },
+     "antwort": "[\"Sehr geehrte Frau Zgraggen\\n\\nIhre Haustüre wird voraussichtlich erst am 18. Januar statt wie geplant am 11. Januar bei uns eintreffen. Daher verschiebt sich der Montagestermin auf den 20. Januar.\\n\\nSollte Ihnen dieser Termin nicht passen, bitten wir Sie, uns bis zum 8. Januar telefonisch zu kontaktieren.\\n\\nFreundliche Grüsse\\n\\n[Dein Name]\\n\\naktion = schreiben; art = text\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r14-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 68.37,
+     "timings": {
+      "cache_n": 1364,
+      "prompt_n": 365,
+      "prompt_ms": 47862.681,
+      "prompt_per_token_ms": 131.13063287671233,
+      "prompt_per_second": 7.6259831746575175,
+      "predicted_n": 56,
+      "predicted_ms": 20503.339,
+      "predicted_per_token_ms": 372.78798181818183,
+      "predicted_per_second": 2.68248991054579
+     },
+     "antwort": "[\"Hi Jonas, vom 8. bis 12.2. ist okay. Die zweite Woche geht leider nicht, da ist Messe. Du kannst dafür aber die Woche ab dem 22.2. nehmen, sag mir einfach Bescheid, ob du das willst.\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r17-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 68.31,
+     "timings": {
+      "cache_n": 1363,
+      "prompt_n": 187,
+      "prompt_ms": 27091.714,
+      "prompt_per_token_ms": 144.8754759358289,
+      "prompt_per_second": 6.902479481364671,
+      "predicted_n": 111,
+      "predicted_ms": 41213.448,
+      "predicted_per_token_ms": 374.66770909090906,
+      "predicted_per_second": 2.6690317199376286
+     },
+     "antwort": "[\"Hallo Leonie,\\n\\nvielen Dank für deine Anfrage. Wir freuen uns, dir dein Schulpraktikum in unserer Schreinerei vom 1. bis 5. März 2027 zu bestätigen. Bitte beachte, dass das Praktikum nur in Teilzeit von 08:00 bis 12:00 Uhr stattfinden kann. Da wir leider keine Sicherheitsschuhe in deiner Größe vorrätig haben, müsstest du diese bitte selbst mitbringen.\\n\\nViele Grüße\\n[Feld]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r18-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 63.86,
+     "timings": {
+      "cache_n": 1363,
+      "prompt_n": 164,
+      "prompt_ms": 23191.031,
+      "prompt_per_token_ms": 141.4087256097561,
+      "prompt_per_second": 7.071699399651529,
+      "predicted_n": 110,
+      "predicted_ms": 40658.963,
+      "predicted_per_token_ms": 373.01800917431194,
+      "predicted_per_second": 2.6808357114272687
+     },
+     "antwort": "[\"Sehr geehrter Herr Lambrino,\\n\\nwir können Ihnen eine Ratenzahlung in drei monatlichen Teilbeträgen zu je 300 € anbieten. Die Zahlungen sind jeweils zum 15. eines Monats fällig, beginnend am 15.01.2027, sofern Sie uns dies vorab schriftlich bestätigen. Bitte beachten Sie, dass bei Ausbleiben einer Rate der gesamte Restbetrag sofort fällig wird.\\n\\nMit freundlichen Grüßen\\n[Feld]\", []]",
+     "ende": "stop",
+     "teil": 4
+    }
+   ],
+   "kalt": [
+    {
+     "vorspann": "f2915a4693ad",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 2477,
+      "prompt_ms": 349564.74,
+      "prompt_per_token_ms": 141.12423899878885,
+      "prompt_per_second": 7.085954950719572,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    },
+    {
+     "vorspann": "f2915a4693ad",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 2477,
+      "prompt_ms": 349374.355,
+      "prompt_per_token_ms": 141.04737787646346,
+      "prompt_per_second": 7.089816308927426,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    },
+    {
+     "vorspann": "7268eda48cb1",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 2157,
+      "prompt_ms": 319218.675,
+      "prompt_per_token_ms": 147.99196801112657,
+      "prompt_per_second": 6.757123467165572,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    },
+    {
+     "vorspann": "76992a00d1fe",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 1565,
+      "prompt_ms": 229466.517,
+      "prompt_per_token_ms": 146.62397252396167,
+      "prompt_per_second": 6.82016714447276,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    },
+    {
+     "vorspann": "20863903c209",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 1885,
+      "prompt_ms": 235528.637,
+      "prompt_per_token_ms": 124.94887904509284,
+      "prompt_per_second": 8.003273079697736,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    },
+    {
+     "vorspann": "429577ad1403",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 1374,
+      "prompt_ms": 171270.052,
+      "prompt_per_token_ms": 124.65069286754003,
+      "prompt_per_second": 8.02241830346382,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    }
+   ],
+   "speicher_kib": [
+    {
+     "VmHWM": 15242116,
+     "VmRSS": 15025080,
+     "RssAnon": 8210880,
+     "RssFile": 6814200,
+     "VmSwap": 673860
+    },
+    {
+     "VmHWM": 15192016,
+     "VmRSS": 14997508,
+     "RssAnon": 8183932,
+     "RssFile": 6813576,
+     "VmSwap": 700784
+    },
+    {
+     "VmHWM": 15207988,
+     "VmRSS": 14754536,
+     "RssAnon": 7939828,
+     "RssFile": 6814708,
+     "VmSwap": 616256
+    },
+    {
+     "VmHWM": 14753640,
+     "VmRSS": 14638032,
+     "RssAnon": 9210712,
+     "RssFile": 5427320,
+     "VmSwap": 0
+    }
+   ]
+  },
+  "wiederholung": {
+   "anfragen": [
+    {
+     "aufgabe": "t02-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 141.08,
+     "timings": {
+      "cache_n": 2467,
+      "prompt_n": 675,
+      "prompt_ms": 103871.446,
+      "prompt_per_token_ms": 153.8836237037037,
+      "prompt_per_second": 6.49841728399545,
+      "predicted_n": 80,
+      "predicted_ms": 37186.816,
+      "predicted_per_token_ms": 470.7191898734177,
+      "predicted_per_second": 2.124408822739758,
+      "draft_n": 80,
+      "draft_n_accepted": 15
+     },
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "t02-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 160.69,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 801,
+      "prompt_ms": 121169.919,
+      "prompt_per_token_ms": 151.27330711610486,
+      "prompt_per_second": 6.610551584176598,
+      "predicted_n": 88,
+      "predicted_ms": 39505.903,
+      "predicted_per_token_ms": 454.0908390804598,
+      "predicted_per_second": 2.2022025417315483,
+      "draft_n": 112,
+      "draft_n_accepted": 38
+     },
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "t06-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 183.24,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 769,
+      "prompt_ms": 115524.997,
+      "prompt_per_token_ms": 150.22756436931078,
+      "prompt_per_second": 6.656568015318798,
+      "predicted_n": 157,
+      "predicted_ms": 67705.02,
+      "predicted_per_token_ms": 434.00653846153847,
+      "predicted_per_second": 2.3041127526437477,
+      "draft_n": 176,
+      "draft_n_accepted": 60
+     },
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "t11-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 131.78,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 812,
+      "prompt_ms": 123588.578,
+      "prompt_per_token_ms": 152.20268226600984,
+      "prompt_per_second": 6.5701864455467724,
+      "predicted_n": 26,
+      "predicted_ms": 8171.213,
+      "predicted_per_token_ms": 326.84852,
+      "predicted_per_second": 3.059521273034983
+     },
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "t29-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 167.7,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 1012,
+      "prompt_ms": 151459.685,
+      "prompt_per_token_ms": 149.66372035573121,
+      "prompt_per_second": 6.681646010289802,
+      "predicted_n": 54,
+      "predicted_ms": 16150.526,
+      "predicted_per_token_ms": 304.7269056603774,
+      "predicted_per_second": 3.2816268646606312,
+      "draft_n": 16,
+      "draft_n_accepted": 14
+     },
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e01-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 184.36,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 1065,
+      "prompt_ms": 160104.306,
+      "prompt_per_token_ms": 150.33268169014084,
+      "prompt_per_second": 6.651913534417994,
+      "predicted_n": 60,
+      "predicted_ms": 24239.911,
+      "predicted_per_token_ms": 410.84594915254235,
+      "predicted_per_second": 2.4340023360646827,
+      "draft_n": 64,
+      "draft_n_accepted": 25
+     },
+     "antwort": "[\"Das Skonto ist bis Sonntag, den 13.12.2026, gültig.\\n\\nDie entsprechende Stelle im Dokument lautet: „Bei Zahlung innerhalb von 10 Tagen ab Rechnungsdatum 2 % Skonto auf den Rechnungsbetrag.“\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e02-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 109.68,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 612,
+      "prompt_ms": 93244.915,
+      "prompt_per_token_ms": 152.36097222222222,
+      "prompt_per_second": 6.563360586472732,
+      "predicted_n": 39,
+      "predicted_ms": 16416.082,
+      "predicted_per_token_ms": 432.0021578947368,
+      "predicted_per_second": 2.314803252079272,
+      "draft_n": 32,
+      "draft_n_accepted": 8
+     },
+     "antwort": "[\"Bei der Lieferung haben 2 Kisten Apfelsaft naturtrüb gefehlt. Der Rest kommt am 16.12.2026 (Seite 1).\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e02-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 132.93,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 715,
+      "prompt_ms": 108685.731,
+      "prompt_per_token_ms": 152.0080153846154,
+      "prompt_per_second": 6.578600460441307,
+      "predicted_n": 60,
+      "predicted_ms": 24224.808,
+      "predicted_per_token_ms": 410.5899661016949,
+      "predicted_per_second": 2.4355198191870087,
+      "draft_n": 32,
+      "draft_n_accepted": 4
+     },
+     "antwort": "[\"Die Kosten für die Lieferung sind im Dokument nicht aufgeführt. Der Lieferschein enthält lediglich die Mengen der bestellten und gelieferten Artikel, jedoch keine Preise oder Gesamtsummen.\\n\\nBeleg: Seite 1 (Keine Preisangaben oder Gesamtsummen vorhanden).\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e03-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 124.28,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 671,
+      "prompt_ms": 102812.487,
+      "prompt_per_token_ms": 153.222782414307,
+      "prompt_per_second": 6.526444594225213,
+      "predicted_n": 43,
+      "predicted_ms": 21452.343,
+      "predicted_per_token_ms": 510.77007142857144,
+      "predicted_per_second": 1.9578281029722489,
+      "draft_n": 48,
+      "draft_n_accepted": 7
+     },
+     "antwort": "[\"Die Offerte ist gültig bis 31. Januar 2027. Diese Angabe steht im Textabschnitt nach der Angabe zur Mindestvertragsdauer. (wissen)\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e03-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 141.45,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 741,
+      "prompt_ms": 111868.633,
+      "prompt_per_token_ms": 150.96981511470986,
+      "prompt_per_second": 6.6238406613943335,
+      "predicted_n": 56,
+      "predicted_ms": 29571.298,
+      "predicted_per_token_ms": 537.6599636363636,
+      "predicted_per_second": 1.8599115940057822,
+      "draft_n": 80,
+      "draft_n_accepted": 16
+     },
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e07-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 118.05,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 577,
+      "prompt_ms": 88251.392,
+      "prompt_per_token_ms": 152.9486863084922,
+      "prompt_per_second": 6.538140497545919,
+      "predicted_n": 63,
+      "predicted_ms": 29785.479,
+      "predicted_per_token_ms": 480.4109516129032,
+      "predicted_per_second": 2.081551214939333,
+      "draft_n": 64,
+      "draft_n_accepted": 13
+     },
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e07-3",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 127.72,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 743,
+      "prompt_ms": 111668.433,
+      "prompt_per_token_ms": 150.29398788694482,
+      "prompt_per_second": 6.65362609682183,
+      "predicted_n": 37,
+      "predicted_ms": 16033.765,
+      "predicted_per_token_ms": 445.3823611111111,
+      "predicted_per_second": 2.2452617959662002,
+      "draft_n": 16,
+      "draft_n_accepted": 0
+     },
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e09-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 135.43,
+     "timings": {
+      "cache_n": 2467,
+      "prompt_n": 737,
+      "prompt_ms": 111801.785,
+      "prompt_per_token_ms": 151.69848710990502,
+      "prompt_per_second": 6.592023553112323,
+      "predicted_n": 49,
+      "predicted_ms": 23613.833,
+      "predicted_per_token_ms": 491.9548541666666,
+      "predicted_per_second": 2.0327068460253788,
+      "draft_n": 48,
+      "draft_n_accepted": 9
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e09-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 142.13,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 816,
+      "prompt_ms": 123293.039,
+      "prompt_per_token_ms": 151.0944105392157,
+      "prompt_per_second": 6.618378512026133,
+      "predicted_n": 36,
+      "predicted_ms": 18819.59,
+      "predicted_per_token_ms": 537.7025714285714,
+      "predicted_per_second": 1.8597642137793648,
+      "draft_n": 48,
+      "draft_n_accepted": 7
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e12-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 125.01,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 694,
+      "prompt_ms": 106134.912,
+      "prompt_per_token_ms": 152.93214985590777,
+      "prompt_per_second": 6.538847462369404,
+      "predicted_n": 64,
+      "predicted_ms": 18863.982,
+      "predicted_per_token_ms": 299.4282857142857,
+      "predicted_per_second": 3.339697843223133,
+      "draft_n": 48,
+      "draft_n_accepted": 35
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e14-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 145.14,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 746,
+      "prompt_ms": 112850.892,
+      "prompt_per_token_ms": 151.274654155496,
+      "prompt_per_second": 6.6104927198980405,
+      "predicted_n": 68,
+      "predicted_ms": 32271.418,
+      "predicted_per_token_ms": 481.6629552238806,
+      "predicted_per_second": 2.076140565003992,
+      "draft_n": 48,
+      "draft_n_accepted": 0
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e15-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 102.73,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 584,
+      "prompt_ms": 89101.647,
+      "prompt_per_token_ms": 152.57131335616438,
+      "prompt_per_second": 6.5543120656344325,
+      "predicted_n": 39,
+      "predicted_ms": 13612.612,
+      "predicted_per_token_ms": 358.2266315789473,
+      "predicted_per_second": 2.7915289145095743,
+      "draft_n": 16,
+      "draft_n_accepted": 6
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e16-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 202.07,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 1163,
+      "prompt_ms": 173758.065,
+      "prompt_per_token_ms": 149.4050429922614,
+      "prompt_per_second": 6.693214499137062,
+      "predicted_n": 72,
+      "predicted_ms": 28291.415,
+      "predicted_per_token_ms": 398.4706338028169,
+      "predicted_per_second": 2.509595225265332,
+      "draft_n": 48,
+      "draft_n_accepted": 19
+     },
+     "antwort": "[\"Herr Nowotny vom Druckhaus Oderbruch hat Ihnen den Verzicht auf den Expresszuschlag am 08.12.2026 zugesagt. Dies ist in der Telefonnotiz (Absatz 4) vermerkt: „Ein Expresszuschlag wird deshalb nicht berechnet, das hat er zugesagt.“\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e18-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 144.52,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 727,
+      "prompt_ms": 110126.189,
+      "prompt_per_token_ms": 151.48031499312242,
+      "prompt_per_second": 6.60151782788016,
+      "predicted_n": 73,
+      "predicted_ms": 34379.265,
+      "predicted_per_token_ms": 477.48979166666663,
+      "predicted_per_second": 2.0942856108180323,
+      "draft_n": 64,
+      "draft_n_accepted": 7
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e20-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 87.18,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 471,
+      "prompt_ms": 72669.702,
+      "prompt_per_token_ms": 154.28811464968155,
+      "prompt_per_second": 6.481380644714904,
+      "predicted_n": 44,
+      "predicted_ms": 14491.272,
+      "predicted_per_token_ms": 337.00632558139534,
+      "predicted_per_second": 2.96730335335642,
+      "draft_n": 16,
+      "draft_n_accepted": 12
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "u10-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 92.81,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 531,
+      "prompt_ms": 81244.356,
+      "prompt_per_token_ms": 153.0025536723164,
+      "prompt_per_second": 6.535838624900911,
+      "predicted_n": 37,
+      "predicted_ms": 11549.876,
+      "predicted_per_token_ms": 320.8298888888889,
+      "predicted_per_second": 3.1169165798836285
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "u11-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 131.79,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 756,
+      "prompt_ms": 113821.593,
+      "prompt_per_token_ms": 150.55766269841268,
+      "prompt_per_second": 6.641973461046183,
+      "predicted_n": 46,
+      "predicted_ms": 17953.438,
+      "predicted_per_token_ms": 398.96528888888884,
+      "predicted_per_second": 2.5064837163778884,
+      "draft_n": 16,
+      "draft_n_accepted": 0
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "v07-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 137.37,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 727,
+      "prompt_ms": 110487.655,
+      "prompt_per_token_ms": 151.97751719394773,
+      "prompt_per_second": 6.579920625521467,
+      "predicted_n": 92,
+      "predicted_ms": 26865.831,
+      "predicted_per_token_ms": 295.2289120879121,
+      "predicted_per_second": 3.387202130468252,
+      "draft_n": 48,
+      "draft_n_accepted": 40
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "t26-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 270.58,
+     "timings": {
+      "cache_n": 2147,
+      "prompt_n": 1385,
+      "prompt_ms": 218534.256,
+      "prompt_per_token_ms": 157.78646642599278,
+      "prompt_per_second": 6.337679160012333,
+      "predicted_n": 106,
+      "predicted_ms": 52021.883,
+      "predicted_per_token_ms": 495.4465047619048,
+      "predicted_per_second": 2.018381380005026,
+      "draft_n": 32,
+      "draft_n_accepted": 1
+     },
+     "ende": "stop",
+     "teil": 3
+    },
+    {
+     "aufgabe": "t37-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 300.86,
+     "timings": {
+      "cache_n": 2143,
+      "prompt_n": 1578,
+      "prompt_ms": 249848.954,
+      "prompt_per_token_ms": 158.33267046894804,
+      "prompt_per_second": 6.315815914922741,
+      "predicted_n": 93,
+      "predicted_ms": 50994.885,
+      "predicted_per_token_ms": 554.2922282608696,
+      "predicted_per_second": 1.8041025094967857,
+      "draft_n": 70,
+      "draft_n_accepted": 9
+     },
+     "ende": "stop",
+     "teil": 3
+    },
+    {
+     "aufgabe": "t37-3",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 289.81,
+     "timings": {
+      "cache_n": 2143,
+      "prompt_n": 1701,
+      "prompt_ms": 269605.26,
+      "prompt_per_token_ms": 158.49809523809523,
+      "prompt_per_second": 6.309224085613167,
+      "predicted_n": 43,
+      "predicted_ms": 20184.931,
+      "predicted_per_token_ms": 480.59359523809525,
+      "predicted_per_second": 2.0807601472603494,
+      "draft_n": 16,
+      "draft_n_accepted": 3
+     },
+     "ende": "stop",
+     "teil": 3
+    },
+    {
+     "aufgabe": "e10-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 296.12,
+     "timings": {
+      "cache_n": 2143,
+      "prompt_n": 1638,
+      "prompt_ms": 259338.412,
+      "prompt_per_token_ms": 158.32625885225886,
+      "prompt_per_second": 6.316071681660486,
+      "predicted_n": 59,
+      "predicted_ms": 36771.16,
+      "predicted_per_token_ms": 633.9855172413794,
+      "predicted_per_second": 1.5773230977755393,
+      "draft_n": 64,
+      "draft_n_accepted": 4
+     },
+     "ende": "stop",
+     "teil": 3
+    },
+    {
+     "aufgabe": "r04-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 70.9,
+     "timings": {
+      "cache_n": 1555,
+      "prompt_n": 162,
+      "prompt_ms": 26543.789,
+      "prompt_per_token_ms": 163.85054938271605,
+      "prompt_per_second": 6.1031226551717985,
+      "predicted_n": 98,
+      "predicted_ms": 44352.647,
+      "predicted_per_token_ms": 457.2437835051546,
+      "predicted_per_second": 2.1870171581867486,
+      "draft_n": 16,
+      "draft_n_accepted": 0
+     },
+     "ende": "stop",
+     "teil": 3
+    },
+    {
+     "aufgabe": "r03-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 62.68,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 75,
+      "prompt_ms": 12272.437,
+      "prompt_per_token_ms": 163.63249333333334,
+      "prompt_per_second": 6.111255653624459,
+      "predicted_n": 115,
+      "predicted_ms": 50302.861,
+      "predicted_per_token_ms": 441.25316666666663,
+      "predicted_per_second": 2.2662726877503054,
+      "draft_n": 64,
+      "draft_n_accepted": 13
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r05-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 43.86,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 67,
+      "prompt_ms": 11576.252,
+      "prompt_per_token_ms": 172.77988059701494,
+      "prompt_per_second": 5.7877109102324305,
+      "predicted_n": 87,
+      "predicted_ms": 32279.192,
+      "predicted_per_token_ms": 375.3394418604651,
+      "predicted_per_second": 2.6642550408324968
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r06-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 55.89,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 121,
+      "prompt_ms": 16488.837,
+      "prompt_per_token_ms": 136.27138016528926,
+      "prompt_per_second": 7.338298025506591,
+      "predicted_n": 89,
+      "predicted_ms": 39393.043,
+      "predicted_per_token_ms": 447.6482159090909,
+      "predicted_per_second": 2.2338969853128634,
+      "draft_n": 48,
+      "draft_n_accepted": 8
+     },
+     "antwort": "[\"aktion antwort mit text (wissen)\\nSehr geehrter Herr Reschke,\\n\\nvielen Dank für die Einladung. Ich werde am Neujahrsempfang am 15. Januar 2027 gerne zusammen mit meinem Mann teilnehmen. Bitte beachten Sie, dass wir bereits um 19.30 Uhr wieder abbrechen müssen.\\n\\nMit freundlichen Grüßen\\n[Ihr Vorname] Pohlmeier\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r08-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 80.92,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 95,
+      "prompt_ms": 13838.369,
+      "prompt_per_token_ms": 145.66704210526316,
+      "prompt_per_second": 6.864970864702336,
+      "predicted_n": 164,
+      "predicted_ms": 67073.429,
+      "predicted_per_token_ms": 411.4934294478528,
+      "predicted_per_second": 2.4301724606922956,
+      "draft_n": 32,
+      "draft_n_accepted": 2
+     },
+     "antwort": "[\"Sehr geehrte Damen und Herren,\\n\\nbezüglich unserer Bestellung 7741 vom [Datum] müssen wir eine Reklamation einreichen.\\n\\nAm 21.12. haben wir lediglich 34 statt der bestellten 40 Platten erhalten. Zudem sind von den gelieferten Platten 2 an den Ecken beschädigt.\\n\\nWir fordern Sie auf, die fehlenden 6 Platten sowie die 2 beschädigten Platten bis zum 11.01. nachzuliefern bzw. zu ersetzen. Ein Preisnachlass ist nicht gewünscht, da wir das Material zeitnah benötigen.\\n\\nBitte bestätigen Sie uns den Erhalt dieser Nachricht und den Liefertermin kurzfristig.\\n\\nMit freundlichen Grüßen\\n[Name]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r09-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 81.38,
+     "timings": {
+      "cache_n": 1874,
+      "prompt_n": 117,
+      "prompt_ms": 16172.826,
+      "prompt_per_token_ms": 138.22928205128204,
+      "prompt_per_second": 7.234357186554781,
+      "predicted_n": 139,
+      "predicted_ms": 65198.567,
+      "predicted_per_token_ms": 472.45338405797105,
+      "predicted_per_second": 2.1166109371698307,
+      "draft_n": 78,
+      "draft_n_accepted": 5
+     },
+     "antwort": "[\"Sehr geehrte Frau Pfisterer,\\n\\nvielen Dank für Ihre Anfrage. Gerne unterbreite ich Ihnen folgendes Angebot für das Streichen Ihrer drei Zimmer (Wände und Decken, ca. 58 m² Grundfläche):\\n\\nDer Preis für die Ausführung beträgt {=1480*1,19} Euro brutto.\\n\\nIm Preis enthalten sind:\\n. Farbe\\n. Abdecken der Oberflächen\\n\\nNicht enthalten sind:\\n. Das Rücken von Möbeln\\n\\nDieses Angebot ist gültig bis zum 31.01.2027.\\n\\nFreundliche Grüße\\n[Ihr Name]\\n\\naktion antwort mit text\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r10-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 34.53,
+     "timings": {
+      "cache_n": 1873,
+      "prompt_n": 69,
+      "prompt_ms": 10522.084,
+      "prompt_per_token_ms": 152.49397101449276,
+      "prompt_per_second": 6.557636300945705,
+      "predicted_n": 65,
+      "predicted_ms": 23997.429,
+      "predicted_per_token_ms": 374.959828125,
+      "predicted_per_second": 2.6669523639386536
+     },
+     "antwort": "[\"Notiz:\\n\\nAb dem 04.01. wird der Transportschlüssel ausschließlich bei Petra ausgehändigt. Jede Fahrt muss zwingend im Fahrtenbuch eingetragen werden. Ausnahme: Der Notdienst darf den Schlüssel über Nacht behalten, muss die Fahrt jedoch ebenfalls eintragen.\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r11-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 58.45,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 113,
+      "prompt_ms": 16719.085,
+      "prompt_per_token_ms": 147.95650442477876,
+      "prompt_per_second": 6.758743077148062,
+      "predicted_n": 103,
+      "predicted_ms": 41720.736,
+      "predicted_per_token_ms": 409.02682352941173,
+      "predicted_per_second": 2.4448274354508035,
+      "draft_n": 32,
+      "draft_n_accepted": 8
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r15-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 54.41,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 115,
+      "prompt_ms": 16033.954,
+      "prompt_per_token_ms": 139.42568695652173,
+      "prompt_per_second": 7.172279526310229,
+      "predicted_n": 87,
+      "predicted_ms": 38362.361,
+      "predicted_per_token_ms": 446.07396511627906,
+      "predicted_per_second": 2.2417806870645944,
+      "draft_n": 32,
+      "draft_n_accepted": 0
+     },
+     "antwort": "[\"Sehr geehrter Herr Trautwein,\\n\\nvielen Dank für das Angebot zur Büroreinigung.\\n\\nNach Prüfung der Konditionen müssen wir Ihnen leider mitteilen, dass uns der Preis derzeit zu hoch ist, weshalb wir das Angebot nicht annehmen können. Gerne können Sie sich im Herbst 2027 wieder bei uns melden.\\n\\nFreundliche Grüße\\n[Ihr Name]\\n\\nwissen = absage\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r16-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 39.9,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 70,
+      "prompt_ms": 10541.837,
+      "prompt_per_token_ms": 150.59767142857143,
+      "prompt_per_second": 6.6402089123555985,
+      "predicted_n": 72,
+      "predicted_ms": 29344.7,
+      "predicted_per_token_ms": 413.3056338028169,
+      "predicted_per_second": 2.4195169826237786,
+      "draft_n": 16,
+      "draft_n_accepted": 0
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r19-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 45.41,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 57,
+      "prompt_ms": 9783.823,
+      "prompt_per_token_ms": 171.64601754385964,
+      "prompt_per_second": 5.825943498773435,
+      "predicted_n": 97,
+      "predicted_ms": 35615.094,
+      "predicted_per_token_ms": 370.99056249999995,
+      "predicted_per_second": 2.695486357553907
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r20-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 65.88,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 75,
+      "prompt_ms": 11171.646,
+      "prompt_per_token_ms": 148.95528000000002,
+      "prompt_per_second": 6.713424324401256,
+      "predicted_n": 119,
+      "predicted_ms": 54704.332,
+      "predicted_per_token_ms": 463.5960338983051,
+      "predicted_per_second": 2.157050377655649,
+      "draft_n": 64,
+      "draft_n_accepted": 3
+     },
+     "antwort": "[\"Sehr geehrte Damen und Herren,\\n\\nhiermit kündige ich den Wartungsvertrag für unseren Kopierer mit der Vertragsnummer W-2093 fristgerecht zum nächstmöglichen Termin, spätestens jedoch zum 31.03.2027.\\n\\nBitte bestätigen Sie mir den Erhalt dieser Kündigung sowie das Beendigungsdatum schriftlich.\\n\\nBezüglich der Abholung des Geräts werden wir uns zu einem späteren Zeitpunkt mit Ihnen in Verbindung setzen.\\n\\nMit freundlichen Grüßen\\n\\n[Feld]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r01-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 62.14,
+     "timings": {
+      "cache_n": 1364,
+      "prompt_n": 195,
+      "prompt_ms": 26705.757,
+      "prompt_per_token_ms": 136.95260000000002,
+      "prompt_per_second": 7.301796387947362,
+      "predicted_n": 90,
+      "predicted_ms": 35422.912,
+      "predicted_per_token_ms": 398.0102471910112,
+      "predicted_per_second": 2.5124981255070167,
+      "draft_n": 16,
+      "draft_n_accepted": 2
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r02-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 74.2,
+     "timings": {
+      "cache_n": 1360,
+      "prompt_n": 185,
+      "prompt_ms": 26572.031,
+      "prompt_per_token_ms": 143.6326,
+      "prompt_per_second": 6.96220774392443,
+      "predicted_n": 116,
+      "predicted_ms": 47622.349,
+      "predicted_per_token_ms": 414.1073826086957,
+      "predicted_per_second": 2.4148325820719174,
+      "draft_n": 32,
+      "draft_n_accepted": 4
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r07-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 62.88,
+     "timings": {
+      "cache_n": 1360,
+      "prompt_n": 90,
+      "prompt_ms": 13026.952,
+      "prompt_per_token_ms": 144.74391111111112,
+      "prompt_per_second": 6.908753482779395,
+      "predicted_n": 118,
+      "predicted_ms": 49849.597,
+      "predicted_per_token_ms": 426.0649316239316,
+      "predicted_per_second": 2.3470600975971783,
+      "draft_n": 48,
+      "draft_n_accepted": 9
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r12-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 48.89,
+     "timings": {
+      "cache_n": 1364,
+      "prompt_n": 122,
+      "prompt_ms": 16634.657,
+      "prompt_per_token_ms": 136.3496475409836,
+      "prompt_per_second": 7.334085698310462,
+      "predicted_n": 82,
+      "predicted_ms": 32250.311,
+      "predicted_per_token_ms": 398.15198765432103,
+      "predicted_per_second": 2.5116036865504956,
+      "draft_n": 16,
+      "draft_n_accepted": 4
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r13-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 51.7,
+     "timings": {
+      "cache_n": 1364,
+      "prompt_n": 69,
+      "prompt_ms": 10215.093,
+      "prompt_per_token_ms": 148.04482608695653,
+      "prompt_per_second": 6.7547108969051965,
+      "predicted_n": 105,
+      "predicted_ms": 41479.481,
+      "predicted_per_token_ms": 398.8411634615385,
+      "predicted_per_second": 2.5072637721768984,
+      "draft_n": 16,
+      "draft_n_accepted": 1
+     },
+     "antwort": "[\"Sehr geehrte Frau Zgraggen\\n\\nIhre Haustüre wird voraussichtlich erst am 18. Januar statt wie geplant am 11. Januar bei uns eintreffen. Daher verschiebt sich der Montagestermin auf den 20. Januar.\\n\\nSollte Ihnen dieser Termin nicht passen, bitten wir Sie, uns bis zum 8. Januar telefonisch zu kontaktieren.\\n\\nFreundliche Grüsse\\n\\n[Ihr Name]\\n\\naktion = schreiben; art = schreiben\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r14-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 75.0,
+     "timings": {
+      "cache_n": 1364,
+      "prompt_n": 365,
+      "prompt_ms": 47999.439,
+      "prompt_per_token_ms": 131.50531232876713,
+      "prompt_per_second": 7.604255541403307,
+      "predicted_n": 58,
+      "predicted_ms": 26991.656,
+      "predicted_per_token_ms": 473.5378245614035,
+      "predicted_per_second": 2.111763724315396,
+      "draft_n": 48,
+      "draft_n_accepted": 9
+     },
+     "antwort": "[\"Hi Jonas, vom 8. bis 12.2. ist okay. Die zweite Woche geht leider nicht, da ist Messe. Du kannst dafür stattdessen die Woche ab dem 22.2. nehmen, sag mir einfach Bescheid, ob du das willst.\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r17-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 70.2,
+     "timings": {
+      "cache_n": 1363,
+      "prompt_n": 187,
+      "prompt_ms": 27028.864,
+      "prompt_per_token_ms": 144.5393796791444,
+      "prompt_per_second": 6.918529761369179,
+      "predicted_n": 103,
+      "predicted_ms": 43160.917,
+      "predicted_per_token_ms": 423.14624509803923,
+      "predicted_per_second": 2.3632491404202556,
+      "draft_n": 48,
+      "draft_n_accepted": 11
+     },
+     "antwort": "[\"Hallo Leonie,\\n\\nvielen Dank für deine Anfrage. Wir freuen uns, dir dein Schulpraktikum in unserer Schreinerei vom 1. bis 5. März 2027 zu bestätigen. Bitte beachte, dass das Praktikum nur in Teilzeit von 8 bis 12 Uhr stattfinden kann. Da wir keine Sicherheitsschuhe in deiner Größe vorrätig haben, müsstest du diese bitte selbst mitbringen.\\n\\nViele Grüße\\n[Feld]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r18-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 72.63,
+     "timings": {
+      "cache_n": 1363,
+      "prompt_n": 164,
+      "prompt_ms": 23394.393,
+      "prompt_per_token_ms": 142.64873780487804,
+      "prompt_per_second": 7.01022676672996,
+      "predicted_n": 110,
+      "predicted_ms": 49230.011,
+      "predicted_per_token_ms": 451.65147706422016,
+      "predicted_per_second": 2.2140966005471747,
+      "draft_n": 48,
+      "draft_n_accepted": 2
+     },
+     "ende": "stop",
+     "teil": 4
+    }
+   ],
+   "kalt": [
+    {
+     "vorspann": "f2915a4693ad",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 2477,
+      "prompt_ms": 348955.76,
+      "prompt_per_token_ms": 140.87838514331852,
+      "prompt_per_second": 7.098321002066278,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    },
+    {
+     "vorspann": "f2915a4693ad",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 2477,
+      "prompt_ms": 348585.525,
+      "prompt_per_token_ms": 140.72891602745258,
+      "prompt_per_second": 7.1058601759209585,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    },
+    {
+     "vorspann": "7268eda48cb1",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 2157,
+      "prompt_ms": 319053.502,
+      "prompt_per_token_ms": 147.9153926750116,
+      "prompt_per_second": 6.760621608848537,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    },
+    {
+     "vorspann": "76992a00d1fe",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 1565,
+      "prompt_ms": 230246.462,
+      "prompt_per_token_ms": 147.12233993610224,
+      "prompt_per_second": 6.797064269330662,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    },
+    {
+     "vorspann": "20863903c209",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 1885,
+      "prompt_ms": 236563.896,
+      "prompt_per_token_ms": 125.49808806366048,
+      "prompt_per_second": 7.968248882745827,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    },
+    {
+     "vorspann": "429577ad1403",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 1374,
+      "prompt_ms": 170703.023,
+      "prompt_per_token_ms": 124.23800800582241,
+      "prompt_per_second": 8.049066594444552,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    }
+   ],
+   "speicher_kib": [
+    {
+     "VmHWM": 15383356,
+     "VmRSS": 15086628,
+     "RssAnon": 8905736,
+     "RssFile": 6180892,
+     "VmSwap": 1248
+    },
+    {
+     "VmHWM": 15377480,
+     "VmRSS": 15063932,
+     "RssAnon": 8896440,
+     "RssFile": 6167492,
+     "VmSwap": 7504
+    },
+    {
+     "VmHWM": 15342352,
+     "VmRSS": 14821404,
+     "RssAnon": 8578264,
+     "RssFile": 6243140,
+     "VmSwap": 0
+    },
+    {
+     "VmHWM": 15073336,
+     "VmRSS": 14719648,
+     "RssAnon": 8526380,
+     "RssFile": 6193268,
+     "VmSwap": 703628
+    }
+   ]
+  },
+  "ohne-umpacken": {
+   "anfragen": [
+    {
+     "aufgabe": "t02-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 167.71,
+     "timings": {
+      "cache_n": 2467,
+      "prompt_n": 675,
+      "prompt_ms": 134476.047,
+      "prompt_per_token_ms": 199.22377333333333,
+      "prompt_per_second": 5.019481276096702,
+      "predicted_n": 80,
+      "predicted_ms": 33218.375,
+      "predicted_per_token_ms": 420.4857594936709,
+      "predicted_per_second": 2.3782018235389297
+     },
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "t02-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 214.9,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 801,
+      "prompt_ms": 158440.684,
+      "prompt_per_token_ms": 197.8036004993758,
+      "prompt_per_second": 5.055519704774816,
+      "predicted_n": 136,
+      "predicted_ms": 56437.473,
+      "predicted_per_token_ms": 418.05535555555554,
+      "predicted_per_second": 2.3920277224318673
+     },
+     "antwort": "[\"Da Jana die ganze Woche ausfällt, fehlt am Dienstag, den 29.12.2026, jemand für die Assistenz in Zimmer 1 von 08:00 bis 12:30 Uhr sowie für die Assistenz in Zimmer 2 von 14:00 bis 17:30 Uhr.\\n\\nDie entsprechenden Stellen im Dokument sind:\\n- Dienstag, 08:00–12:30 Uhr: Zeile 4, Spalte E\\n- Dienstag, 14:00–17:30 Uhr: Zeile 5, Spalte F\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "t06-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 226.47,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 769,
+      "prompt_ms": 151966.732,
+      "prompt_per_token_ms": 197.61603641092327,
+      "prompt_per_second": 5.060318070141826,
+      "predicted_n": 180,
+      "predicted_ms": 74489.189,
+      "predicted_per_token_ms": 416.14072067039103,
+      "predicted_per_second": 2.4030332777552457
+     },
+     "antwort": "[\"Der Fahrer muss am Montag, den 28.12.2026, zwischen 06:00 und 08:00 Uhr (gebuchtes Zeitfenster 07:15 Uhr) an der Papierfabrik Esterau, Werkstraße 18, 25799 Esterau (Tor 4) laden.\\n\\nEr muss folgende Dinge dabeihaben:\\n- mindestens 12 Spanngurte und Kantenschutz\\n- Antirutschmatten für alle Rollen\\n- Warnweste und Sicherheitsschuhe\\n- Ladereferenz (EP-55209)\\n\\nBelegt auf Seite 1 (Ladestelle) und Seite 2 (Anforderungen an Fahrer und Fahrzeug) des Dokuments „Transportauftrag TA-2026-7714.pdf“.\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "t11-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 172.02,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 812,
+      "prompt_ms": 161284.59,
+      "prompt_per_token_ms": 198.626342364532,
+      "prompt_per_second": 5.03457893900465,
+      "predicted_n": 27,
+      "predicted_ms": 10718.571,
+      "predicted_per_token_ms": 412.25273076923077,
+      "predicted_per_second": 2.425696485100486
+     },
+     "antwort": "[\"Nein, in der Datei steht nichts von Skonto. Es fehlen Angaben zu Skontovorteilen oder entsprechenden Fristen.\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "t29-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 221.66,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 1012,
+      "prompt_ms": 198781.525,
+      "prompt_per_token_ms": 196.4244318181818,
+      "prompt_per_second": 5.0910163809237305,
+      "predicted_n": 54,
+      "predicted_ms": 22865.392,
+      "predicted_per_token_ms": 431.4224905660377,
+      "predicted_per_second": 2.317913465030471
+     },
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e01-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 236.29,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 1065,
+      "prompt_ms": 209891.221,
+      "prompt_per_token_ms": 197.080958685446,
+      "prompt_per_second": 5.074056908745125,
+      "predicted_n": 65,
+      "predicted_ms": 26376.125,
+      "predicted_per_token_ms": 412.126953125,
+      "predicted_per_second": 2.4264367870564763
+     },
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e02-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 153.44,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 612,
+      "prompt_ms": 122399.543,
+      "prompt_per_token_ms": 199.99925326797387,
+      "prompt_per_second": 5.000018668370355,
+      "predicted_n": 77,
+      "predicted_ms": 31027.212,
+      "predicted_per_token_ms": 408.25278947368423,
+      "predicted_per_second": 2.4494627490217296
+     },
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e02-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 167.01,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 715,
+      "prompt_ms": 141732.979,
+      "prompt_per_token_ms": 198.22794265734265,
+      "prompt_per_second": 5.04469746592993,
+      "predicted_n": 60,
+      "predicted_ms": 25258.385,
+      "predicted_per_token_ms": 428.108220338983,
+      "predicted_per_second": 2.3358579735006813
+     },
+     "antwort": "[\"Die Kosten für die Lieferung sind im Dokument nicht aufgeführt. Der Lieferschein enthält lediglich die Mengen der bestellten und gelieferten Artikel, jedoch keine Preise oder Gesamtsummen.\\n\\nBeleg: Seite 1 (Keine Preisangaben oder Gesamtsummen vorhanden).\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e03-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 150.38,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 671,
+      "prompt_ms": 133358.777,
+      "prompt_per_token_ms": 198.74631445603578,
+      "prompt_per_second": 5.031539843830451,
+      "predicted_n": 43,
+      "predicted_ms": 17009.781,
+      "predicted_per_token_ms": 404.9947857142857,
+      "predicted_per_second": 2.4691675924575396
+     },
+     "antwort": "[\"Die Offerte ist gültig bis 31. Januar 2027. Diese Angabe steht im Textabschnitt nach der Angabe zur Mindestvertragsdauer. (wissen)\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e03-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 169.56,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 741,
+      "prompt_ms": 147014.935,
+      "prompt_per_token_ms": 198.40072199730093,
+      "prompt_per_second": 5.04030423847754,
+      "predicted_n": 56,
+      "predicted_ms": 22530.364,
+      "predicted_per_token_ms": 409.64298181818185,
+      "predicted_per_second": 2.4411500852804684
+     },
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e07-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 135.85,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 577,
+      "prompt_ms": 115402.42,
+      "prompt_per_token_ms": 200.00419410745235,
+      "prompt_per_second": 4.999895149512462,
+      "predicted_n": 51,
+      "predicted_ms": 20429.722,
+      "predicted_per_token_ms": 408.59444,
+      "predicted_per_second": 2.447414605054342
+     },
+     "antwort": "[\"Herr Yildirim kümmert sich um die Heizung im 2. OG und muss den Vermieter bis zum 16.12.2026 anrufen. Die Information steht in der Tabelle unter Punkt 3.\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e07-3",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 162.25,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 743,
+      "prompt_ms": 147552.039,
+      "prompt_per_token_ms": 198.5895545087483,
+      "prompt_per_second": 5.035511572971215,
+      "predicted_n": 37,
+      "predicted_ms": 14686.534,
+      "predicted_per_token_ms": 407.95927777777774,
+      "predicted_per_second": 2.4512250473801376
+     },
+     "antwort": "[\"Das Protokoll enthält keine Information über den Termin der nächsten Teamrunde. Es wird lediglich der Termin der aktuellen Teamrunde (11. Dezember 2026) genannt.\", []]",
+     "ende": "stop",
+     "teil": 1
+    },
+    {
+     "aufgabe": "e09-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 166.5,
+     "timings": {
+      "cache_n": 2467,
+      "prompt_n": 737,
+      "prompt_ms": 145893.964,
+      "prompt_per_token_ms": 197.95653188602444,
+      "prompt_per_second": 5.051614061291802,
+      "predicted_n": 49,
+      "predicted_ms": 20592.338,
+      "predicted_per_token_ms": 429.0070416666667,
+      "predicted_per_second": 2.3309640702284513
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e09-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 176.76,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 816,
+      "prompt_ms": 161358.784,
+      "prompt_per_token_ms": 197.74360784313728,
+      "prompt_per_second": 5.057053479034646,
+      "predicted_n": 36,
+      "predicted_ms": 15381.312,
+      "predicted_per_token_ms": 439.46605714285715,
+      "predicted_per_second": 2.27548859291067
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e12-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 163.65,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 694,
+      "prompt_ms": 138114.651,
+      "prompt_per_token_ms": 199.01246541786745,
+      "prompt_per_second": 5.024810872526477,
+      "predicted_n": 64,
+      "predicted_ms": 25524.906,
+      "predicted_per_token_ms": 405.1572380952381,
+      "predicted_per_second": 2.468177551760622
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e14-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 174.9,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 746,
+      "prompt_ms": 147743.012,
+      "prompt_per_token_ms": 198.0469329758713,
+      "prompt_per_second": 5.049308186569258,
+      "predicted_n": 68,
+      "predicted_ms": 27138.587,
+      "predicted_per_token_ms": 405.05353731343286,
+      "predicted_per_second": 2.4688094483327374
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e15-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 140.92,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 584,
+      "prompt_ms": 116664.777,
+      "prompt_per_token_ms": 199.7684537671233,
+      "prompt_per_second": 5.0057953652969305,
+      "predicted_n": 58,
+      "predicted_ms": 24240.874,
+      "predicted_per_token_ms": 425.27849122807015,
+      "predicted_per_second": 2.3514003661749157
+     },
+     "antwort": "[\"Ja, es muss noch etwas gemacht werden. Das Ausdehnungsgefäß ist defekt und der Austausch wird dringend empfohlen.\\n\\nDie entsprechende Stelle im Dokument lautet: „Hinweis: Ausdehnungsgefäß defekt, Austausch dringend empfohlen“ (Seite 1).\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e16-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 259.29,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 1163,
+      "prompt_ms": 228315.796,
+      "prompt_per_token_ms": 196.3162476354256,
+      "prompt_per_second": 5.093821892200572,
+      "predicted_n": 74,
+      "predicted_ms": 30953.853,
+      "predicted_per_token_ms": 424.0253835616438,
+      "predicted_per_second": 2.358349378993303
+     },
+     "antwort": "[\"Herr Nowotny vom Druckhaus Oderbruch hat Ihnen den Verzicht auf den Expresszuschlag am 08.12.2026 zugesagt.\\n\\nDie entsprechende Stelle findet sich in der „telefonnotiz.docx“ im Abschnitt: „Ein Expresszuschlag wird deshalb nicht berechnet, das hat er zugesagt.“\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e18-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 174.2,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 727,
+      "prompt_ms": 143714.744,
+      "prompt_per_token_ms": 197.68190371389272,
+      "prompt_per_second": 5.058631980028437,
+      "predicted_n": 73,
+      "predicted_ms": 30469.583,
+      "predicted_per_token_ms": 423.18865277777775,
+      "predicted_per_second": 2.3630123195319084
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "e20-1",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 112.94,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 471,
+      "prompt_ms": 94398.385,
+      "prompt_per_token_ms": 200.42119957537153,
+      "prompt_per_second": 4.989492140146254,
+      "predicted_n": 44,
+      "predicted_ms": 18527.741,
+      "predicted_per_token_ms": 430.87769767441864,
+      "predicted_per_second": 2.320844187103004
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "u10-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 126.53,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 531,
+      "prompt_ms": 105607.721,
+      "prompt_per_token_ms": 198.88459698681734,
+      "prompt_per_second": 5.028041462991139,
+      "predicted_n": 50,
+      "predicted_ms": 20908.542,
+      "predicted_per_token_ms": 426.70493877551024,
+      "predicted_per_second": 2.3435397838835437
+     },
+     "antwort": "[\"Die private Handynummer von Petra Dvorak ist im Dokument nicht enthalten. Die Datei „personal_2026.xlsx“ enthält lediglich die Spalten Name, Abteilung, Durchwahl, Monatsbrutto EUR und Vermerk.\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "u11-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 168.35,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 756,
+      "prompt_ms": 148908.76,
+      "prompt_per_token_ms": 196.96925925925927,
+      "prompt_per_second": 5.07693435899943,
+      "predicted_n": 46,
+      "predicted_ms": 19429.354,
+      "predicted_per_token_ms": 431.76342222222223,
+      "predicted_per_second": 2.3160831801201422
+     },
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "v07-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 170.86,
+     "timings": {
+      "cache_n": 2463,
+      "prompt_n": 727,
+      "prompt_ms": 144023.352,
+      "prompt_per_token_ms": 198.10639889958736,
+      "prompt_per_second": 5.047792527422914,
+      "predicted_n": 67,
+      "predicted_ms": 26823.608,
+      "predicted_per_token_ms": 406.41830303030304,
+      "predicted_per_second": 2.4605191069001604
+     },
+     "antwort": "[\"Gegen die Kernzeit hat eine Person gestimmt, während vier Personen dafür waren. Die genaue Identität der Person, die dagegen stimmte, geht aus dem Dokument nicht hervor.\\n\\nDie entsprechende Stelle im Dokument ist: „Der Vorschlag wurde mit 4 zu 1 Stimmen angenommen.“ (TOP 3)\", []]",
+     "ende": "stop",
+     "teil": 2
+    },
+    {
+     "aufgabe": "t26-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 339.19,
+     "timings": {
+      "cache_n": 2147,
+      "prompt_n": 1385,
+      "prompt_ms": 298773.011,
+      "prompt_per_token_ms": 215.72058555956679,
+      "prompt_per_second": 4.635626207883951,
+      "predicted_n": 88,
+      "predicted_ms": 40398.851,
+      "predicted_per_token_ms": 464.3546091954023,
+      "predicted_per_second": 2.1535265941103123
+     },
+     "antwort": "[\"Lisa hat laut Dienstvertrag Anspruch auf 25 Arbeitstage Urlaub pro Kalenderjahr. Da im Dokument keine Angaben zum bereits bezogenen Urlaub oder zum aktuellen Stand gemacht werden, fehlt die Information, wie viele Tage sie heuer noch offen hat.\\n\\nDie entsprechende Stelle im Dokument „Dienstvertrag Moosbrugger.docx“ findet sich unter Punkt 4: „Urlaub: 25 Arbeitstage je Kalenderjahr.“\", []]",
+     "ende": "stop",
+     "teil": 3
+    },
+    {
+     "aufgabe": "t37-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 383.6,
+     "timings": {
+      "cache_n": 2143,
+      "prompt_n": 1578,
+      "prompt_ms": 341228.958,
+      "prompt_per_token_ms": 216.24141825095057,
+      "prompt_per_second": 4.624460975554133,
+      "predicted_n": 93,
+      "predicted_ms": 42360.146,
+      "predicted_per_token_ms": 460.4363695652174,
+      "predicted_per_second": 2.171852759903141
+     },
+     "ende": "stop",
+     "teil": 3
+    },
+    {
+     "aufgabe": "t37-3",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 378.13,
+     "timings": {
+      "cache_n": 2143,
+      "prompt_n": 1701,
+      "prompt_ms": 367564.672,
+      "prompt_per_token_ms": 216.0874027042916,
+      "prompt_per_second": 4.627757044071961,
+      "predicted_n": 24,
+      "predicted_ms": 10550.944,
+      "predicted_per_token_ms": 458.73669565217386,
+      "predicted_per_second": 2.179899732194579
+     },
+     "antwort": "[\"Das Dokument enthält keine Informationen über Parkplätze. Es wird lediglich die Mitbenützung des Veloraums erwähnt.\", []]",
+     "ende": "stop",
+     "teil": 3
+    },
+    {
+     "aufgabe": "e10-2",
+     "art": "fundstelle",
+     "nr": 1,
+     "sekunden": 379.03,
+     "timings": {
+      "cache_n": 2143,
+      "prompt_n": 1638,
+      "prompt_ms": 352821.899,
+      "prompt_per_token_ms": 215.39798473748473,
+      "prompt_per_second": 4.642568969337133,
+      "predicted_n": 58,
+      "predicted_ms": 26155.765,
+      "predicted_per_token_ms": 458.8730701754386,
+      "predicted_per_second": 2.179251878123236
+     },
+     "antwort": "[\"Ja, das Dokument enthält die Antwort. Eine Untervermietung, auch von einzelnen Räumen, ist nur mit der schriftlichen Zustimmung der Vermieterin erlaubt.\\n\\nDies steht in § 5 Untervermietung auf Seite 2 des Mietvertrags.\", []]",
+     "ende": "stop",
+     "teil": 3
+    },
+    {
+     "aufgabe": "r04-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 79.91,
+     "timings": {
+      "cache_n": 1555,
+      "prompt_n": 162,
+      "prompt_ms": 35922.924,
+      "prompt_per_token_ms": 221.74644444444445,
+      "prompt_per_second": 4.509655171722658,
+      "predicted_n": 98,
+      "predicted_ms": 43983.517,
+      "predicted_per_token_ms": 453.4383195876289,
+      "predicted_per_second": 2.2053716168263673
+     },
+     "ende": "stop",
+     "teil": 3
+    },
+    {
+     "aufgabe": "r03-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 72.98,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 75,
+      "prompt_ms": 13586.349,
+      "prompt_per_token_ms": 181.15132,
+      "prompt_per_second": 5.520246830108663,
+      "predicted_n": 115,
+      "predicted_ms": 59385.666,
+      "predicted_per_token_ms": 520.9268947368421,
+      "predicted_per_second": 1.9196551571889418
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r05-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 58.27,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 67,
+      "prompt_ms": 13418.825,
+      "prompt_per_token_ms": 200.28097014925373,
+      "prompt_per_second": 4.992985600453095,
+      "predicted_n": 87,
+      "predicted_ms": 44841.684,
+      "predicted_per_token_ms": 521.4149302325582,
+      "predicted_per_second": 1.9178583926509094
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r06-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 69.41,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 121,
+      "prompt_ms": 20839.026,
+      "prompt_per_token_ms": 172.22335537190085,
+      "prompt_per_second": 5.806413409148776,
+      "predicted_n": 93,
+      "predicted_ms": 48561.027,
+      "predicted_per_token_ms": 527.83725,
+      "predicted_per_second": 1.8945233592362039
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r08-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 101.17,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 95,
+      "prompt_ms": 16729.282,
+      "prompt_per_token_ms": 176.09770526315788,
+      "prompt_per_second": 5.67866570723119,
+      "predicted_n": 164,
+      "predicted_ms": 84430.06,
+      "predicted_per_token_ms": 517.9758282208588,
+      "predicted_per_second": 1.9305920190036583
+     },
+     "antwort": "[\"Sehr geehrte Damen und Herren,\\n\\nbezüglich unserer Bestellung 7741 vom [Datum] müssen wir eine Reklamation einreichen.\\n\\nAm 21.12. haben wir lediglich 34 statt der bestellten 40 Platten erhalten. Zudem sind von den gelieferten Platten 2 an den Ecken beschädigt.\\n\\nWir fordern Sie auf, die fehlenden 6 Platten sowie die 2 beschädigten Platten bis zum 11.01. nachzuliefern bzw. zu ersetzen. Ein Preisnachlass ist nicht gewünscht, da wir das Material zeitnah benötigen.\\n\\nBitte bestätigen Sie uns den Erhalt dieser Nachricht und den Liefertermin kurzfristig.\\n\\nMit freundlichen Grüßen\\n[Name]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r09-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 89.62,
+     "timings": {
+      "cache_n": 1874,
+      "prompt_n": 117,
+      "prompt_ms": 20187.001,
+      "prompt_per_token_ms": 172.5384700854701,
+      "prompt_per_second": 5.795808897022396,
+      "predicted_n": 134,
+      "predicted_ms": 69425.853,
+      "predicted_per_token_ms": 521.9988947368421,
+      "predicted_per_second": 1.9157128685188787
+     },
+     "antwort": "[\"Sehr geehrte Frau Pfisterer,\\n\\nvielen Dank für Ihre Anfrage. Gerne unterbreite ich Ihnen folgendes Angebot für das Streichen Ihrer drei Zimmer (Wände und Decken, ca. 58 m² Grundfläche):\\n\\nDer Preis für die Ausführung beträgt {=1480*1,19} Euro brutto.\\n\\nIm Preis enthalten sind:\\n. Farbe\\n. Abdecken der Oberflächen\\n\\nNicht enthalten sind:\\n. Das Rücken von Möbeln\\n\\nDieses Angebot ist gültig bis zum 31.01.2027.\\n\\nFreundliche Grüße\\n[Feld]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r10-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 47.16,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 67,
+      "prompt_ms": 13696.614,
+      "prompt_per_token_ms": 204.42707462686568,
+      "prompt_per_second": 4.891719953559326,
+      "predicted_n": 65,
+      "predicted_ms": 33454.788,
+      "predicted_per_token_ms": 522.7310625,
+      "predicted_per_second": 1.9130296087962058
+     },
+     "antwort": "[\"Notiz:\\n\\nAb dem 04.01. wird der Transportschlüssel ausschließlich bei Petra ausgehändigt. Jede Fahrt muss zwingend im Fahrtenbuch eingetragen werden. Ausnahme: Der Notdienst darf den Schlüssel über Nacht behalten, muss die Fahrt jedoch ebenfalls eintragen.\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r11-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 73.58,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 113,
+      "prompt_ms": 19988.105,
+      "prompt_per_token_ms": 176.8858849557522,
+      "prompt_per_second": 5.653362337250079,
+      "predicted_n": 103,
+      "predicted_ms": 53583.108,
+      "predicted_per_token_ms": 525.3245882352941,
+      "predicted_per_second": 1.9035849880152529
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r15-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 59.64,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 115,
+      "prompt_ms": 19976.171,
+      "prompt_per_token_ms": 173.7058347826087,
+      "prompt_per_second": 5.756859009667068,
+      "predicted_n": 77,
+      "predicted_ms": 39654.254,
+      "predicted_per_token_ms": 521.7665000000001,
+      "predicted_per_second": 1.9165661268019316
+     },
+     "antwort": "[\"Sehr geehrter Herr Trautwein,\\n\\nvielen Dank für das Angebot zur Büroreinigung.\\n\\nLeider müssen wir Ihnen mitteilen, dass uns der Preis aktuell zu hoch ist, weshalb wir das Angebot nicht annehmen können. Gerne können Sie sich im Herbst 2027 wieder bei uns melden.\\n\\nFreundliche Grüße\\n[Ihr Name]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r16-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 50.23,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 70,
+      "prompt_ms": 12932.796,
+      "prompt_per_token_ms": 184.75422857142857,
+      "prompt_per_second": 5.412596007854759,
+      "predicted_n": 72,
+      "predicted_ms": 37284.521,
+      "predicted_per_token_ms": 525.1340985915493,
+      "predicted_per_second": 1.9042755034991599
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r19-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 62.45,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 57,
+      "prompt_ms": 11663.132,
+      "prompt_per_token_ms": 204.61635087719299,
+      "prompt_per_second": 4.887194966154889,
+      "predicted_n": 97,
+      "predicted_ms": 50780.597,
+      "predicted_per_token_ms": 528.9645520833334,
+      "predicted_per_second": 1.8904858483644844
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r20-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 76.75,
+     "timings": {
+      "cache_n": 1875,
+      "prompt_n": 75,
+      "prompt_ms": 13808.663,
+      "prompt_per_token_ms": 184.11550666666668,
+      "prompt_per_second": 5.431373044588024,
+      "predicted_n": 121,
+      "predicted_ms": 62932.975,
+      "predicted_per_token_ms": 524.4414583333333,
+      "predicted_per_second": 1.9067905180074516
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r01-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 80.14,
+     "timings": {
+      "cache_n": 1364,
+      "prompt_n": 195,
+      "prompt_ms": 33773.136,
+      "prompt_per_token_ms": 173.19556923076922,
+      "prompt_per_second": 5.773819760178623,
+      "predicted_n": 90,
+      "predicted_ms": 46358.622,
+      "predicted_per_token_ms": 520.883393258427,
+      "predicted_per_second": 1.9198154768275897
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r02-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 90.12,
+     "timings": {
+      "cache_n": 1360,
+      "prompt_n": 185,
+      "prompt_ms": 33137.501,
+      "prompt_per_token_ms": 179.12162702702702,
+      "prompt_per_second": 5.582798775321049,
+      "predicted_n": 110,
+      "predicted_ms": 56970.611,
+      "predicted_per_token_ms": 522.6661559633027,
+      "predicted_per_second": 1.9132671755969057
+     },
+     "antwort": "[\"Sehr geehrte Frau Öztan,\\n\\nvielen Dank für Ihre Nachricht. Wir schätzen die Zusammenarbeit mit Ihnen sehr und benötigen die Versandkartons weiterhin für unsere Abläufe.\\n\\nEine Preisanpassung von 6 % können wir jedoch nicht akzeptieren. Wir wären bereit, eine Erhöhung von 3 % zu akzeptieren, sofern der Preis bis zum Ende des Jahres 2027 fest bleibt.\\n\\nÜber eine positive Rückmeldung Ihrerseits würden wir uns freuen.\\n\\nMit freundlichen Grüßen\\nHerr Vogtländer\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r07-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 83.3,
+     "timings": {
+      "cache_n": 1360,
+      "prompt_n": 90,
+      "prompt_ms": 16433.167,
+      "prompt_per_token_ms": 182.59074444444445,
+      "prompt_per_second": 5.476728861819514,
+      "predicted_n": 130,
+      "predicted_ms": 66861.482,
+      "predicted_per_token_ms": 518.3060620155039,
+      "predicted_per_second": 1.929361960597882
+     },
+     "antwort": "[\"Sehr geehrte Frau Ing. Haselböck,\\n\\nda wir aufgrund eines Krankheitsfalls im Team leider nicht wie geplant am 07.01. um 09:00 Uhr zusammenkommen können, ersuche ich Sie um eine Verschiebung unseres Termins.\\n\\nIch darf Ihnen folgende Alternativen vorschlagen:\\n- 14.01. um 09:00 Uhr\\n- 15.01. um 13:00 Uhr\\n\\nBitte geben Sie mir Bescheid, welcher Zeitpunkt Ihnen am besten passt.\\n\\nMit freundlichen Grüßen\\n[Feld]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r12-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 63.46,
+     "timings": {
+      "cache_n": 1364,
+      "prompt_n": 122,
+      "prompt_ms": 20717.47,
+      "prompt_per_token_ms": 169.81532786885248,
+      "prompt_per_second": 5.888749929407403,
+      "predicted_n": 83,
+      "predicted_ms": 42737.589,
+      "predicted_per_token_ms": 521.1901097560975,
+      "predicted_per_second": 1.9186856797186196
+     },
+     "antwort": "[\"Sehr geehrte Frau Immenkamp,\\n\\nvielen Dank für die Information. Der Termin am 5. Januar 2027 ist in Ordnung, allerdings ist der Zugang zum hinteren Lager erst ab 09:00 Uhr möglich. Bitte stellen Sie sicher, dass der Zugang dorthin nur in Begleitung von Herrn Siebold erfolgt.\\n\\nMit freundlichen Grüßen\\n[Ihr Name]\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r13-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 67.03,
+     "timings": {
+      "cache_n": 1364,
+      "prompt_n": 69,
+      "prompt_ms": 12660.719,
+      "prompt_per_token_ms": 183.48868115942028,
+      "prompt_per_second": 5.449927448828143,
+      "predicted_n": 105,
+      "predicted_ms": 54362.956,
+      "predicted_per_token_ms": 522.7207307692307,
+      "predicted_per_second": 1.913067420395609
+     },
+     "antwort": "[\"Sehr geehrte Frau Zgraggen\\n\\nIhre Haustüre wird voraussichtlich erst am 18. Januar statt wie geplant am 11. Januar bei uns eintreffen. Daher verschiebt sich der Montagestermin auf den 20. Januar.\\n\\nSollte Ihnen dieser Termin nicht passen, bitten wir Sie, uns bis zum 8. Januar telefonisch zu kontaktieren.\\n\\nFreundliche Grüsse\\n\\n[Dein Name]\\n\\naktion = schreiben (Mail)\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r14-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 90.51,
+     "timings": {
+      "cache_n": 1364,
+      "prompt_n": 365,
+      "prompt_ms": 61063.586,
+      "prompt_per_token_ms": 167.29749589041097,
+      "prompt_per_second": 5.9773757800598215,
+      "predicted_n": 58,
+      "predicted_ms": 29433.705,
+      "predicted_per_token_ms": 516.3807894736842,
+      "predicted_per_second": 1.9365553877773796
+     },
+     "antwort": "[\"Hi Jonas, vom 8. bis 12.2. ist okay, aber die zweite Woche geht wegen der Messe nicht. Du kannst dafür stattdessen die Woche ab dem 22.2. nehmen, sag mir einfach Bescheid, ob das für dich passt.\", []]",
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r17-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 90.51,
+     "timings": {
+      "cache_n": 1363,
+      "prompt_n": 187,
+      "prompt_ms": 33392.593,
+      "prompt_per_token_ms": 178.57001604278076,
+      "prompt_per_second": 5.600044297248794,
+      "predicted_n": 111,
+      "predicted_ms": 57109.689,
+      "predicted_per_token_ms": 519.1789909090909,
+      "predicted_per_second": 1.9261180007476493
+     },
+     "ende": "stop",
+     "teil": 4
+    },
+    {
+     "aufgabe": "r18-1",
+     "art": "mail",
+     "nr": 1,
+     "sekunden": 85.26,
+     "timings": {
+      "cache_n": 1363,
+      "prompt_n": 164,
+      "prompt_ms": 28654.137,
+      "prompt_per_token_ms": 174.7203475609756,
+      "prompt_per_second": 5.723431838132134,
+      "predicted_n": 110,
+      "predicted_ms": 56598.473,
+      "predicted_per_token_ms": 519.2520458715596,
+      "predicted_per_second": 1.9258470100421259
+     },
+     "ende": "stop",
+     "teil": 4
+    }
+   ],
+   "kalt": [
+    {
+     "vorspann": "f2915a4693ad",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 2477,
+      "prompt_ms": 464341.305,
+      "prompt_per_token_ms": 187.4611647153815,
+      "prompt_per_second": 5.334438210272936,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    },
+    {
+     "vorspann": "f2915a4693ad",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 2477,
+      "prompt_ms": 465104.498,
+      "prompt_per_token_ms": 187.76927654420672,
+      "prompt_per_second": 5.325684895870433,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    },
+    {
+     "vorspann": "7268eda48cb1",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 2157,
+      "prompt_ms": 445163.217,
+      "prompt_per_token_ms": 206.38072183588318,
+      "prompt_per_second": 4.84541381144705,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    },
+    {
+     "vorspann": "76992a00d1fe",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 1565,
+      "prompt_ms": 321662.924,
+      "prompt_per_token_ms": 205.53541469648562,
+      "prompt_per_second": 4.865341583476995,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    },
+    {
+     "vorspann": "20863903c209",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 1885,
+      "prompt_ms": 309511.768,
+      "prompt_per_token_ms": 164.19722440318301,
+      "prompt_per_second": 6.090236930829719,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    },
+    {
+     "vorspann": "429577ad1403",
+     "timings": {
+      "cache_n": 0,
+      "prompt_n": 1374,
+      "prompt_ms": 226343.337,
+      "prompt_per_token_ms": 164.7331419213974,
+      "prompt_per_second": 6.070423888819842,
+      "predicted_n": 1,
+      "predicted_ms": 0.001,
+      "predicted_per_token_ms": 0.0,
+      "predicted_per_second": 0.0
+     }
+    }
+   ],
+   "speicher_kib": [
+    {
+     "VmHWM": 9715496,
+     "VmRSS": 9715496,
+     "RssAnon": 2897208,
+     "RssFile": 6818288,
+     "VmSwap": 0
+    },
+    {
+     "VmHWM": 9715492,
+     "VmRSS": 9715492,
+     "RssAnon": 2897160,
+     "RssFile": 6818332,
+     "VmSwap": 0
+    },
+    {
+     "VmHWM": 9714580,
+     "VmRSS": 9387548,
+     "RssAnon": 2568564,
+     "RssFile": 6818984,
+     "VmSwap": 0
+    },
+    {
+     "VmHWM": 10042496,
+     "VmRSS": 10042496,
+     "RssAnon": 3223212,
+     "RssFile": 6819284,
+     "VmSwap": 0
+    }
+   ]
+  }
+ }
+}

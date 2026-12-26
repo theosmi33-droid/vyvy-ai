@@ -5,9 +5,10 @@
 
 ## 26.12.2026 – Tempo-Hebel werden einzeln auf `lokal/tempo-offensive` gemessen; `main` ruht bis zum 30er-Ergebnis (Entscheidung des Eigentümers)
 - **Regel.** Keine Änderung an Fach- oder Prüfregeln. Ein Hebel bleibt nur, wenn er auf derselben Maschine mindestens 20 % Zeit spart und die Antworten nicht schlechter werden. Cloud-Messungen nur kostenlos.
-- **Aus den Daten des Gegenlaufs (Lauf 51941875702).** Der Präfix-Cache ist aktiv (74 % der Prompt-Token bei Fundstellen, 93 % bei Briefen). Neun Aufgaben haben den Systemtext kalt gelesen: 2082 von 6782 s. Ohne diese Kaltanfänge: Fundstelle Median 119 s (Lesen 85 %, Schreiben 14 %), Brief Median 48 s (Lesen 36 %, Schreiben 62 %). Das Umpacken der Gewichte ist an; der Modellserver braucht in der Spitze 15,0 GB.
-- **Folge.** Prompt-Lookup kann bei Fundstellen höchstens 14 % sparen. Der Hebel für Fundstellen ist das Lesetempo.
-- **Messweg.** `tools/live/tempo_hebel.py` und Umfang `tempo` in `last-und-browser.yml`: dieselben 47 Anfragen direkt an den Modellserver, Stufen `basis`, `wiederholung` (ngram-simple), `ohne-umpacken` (Speicher).
+- **Hebel 1 [CPU]** (Lauf 51969135771, c046c9e2, `research/results/tempo-hebel1-2026-12-26.json`): 47 Anfragen direkt am Modellserver, je Maschine alle Stufen. Der Präfix-Cache war schon an. Prompt-Lookup (ngram-simple): 3,0 % mehr Zeit bei Fundstellen, 9,2 % bei Briefen, 14 von 47 Antworten anders; verworfen. Ohne Umpacken: 30,7 % und 34,4 % mehr Zeit, Spitze 9,6 statt 14,5 GiB, 23 von 47 anders (alle 23 gelesen: meist Wortlaut, t02-2 in beiden falsch); kein Tempo-Hebel.
+- **Nebenbefund.** Die Basis gibt alle 47 aufgezeichneten Antworten zeichengleich wieder. Die 14,5 GiB zählen die eingeblendete Modelldatei mit (anonym 8,8 GiB); sie sind kein Mindestbedarf.
+- **Hebel 2.** llama.cpp b13065 kann DFlash selbst (`draft-dflash`); BeeLlama ist dafür unnötig und führt laut Versionshinweisen TurboQuant und CopySpec seit v0.4.0 nicht mehr. Drafter: williamliao/gemma-4-12B-it-DFlash-GGUF, Q4_K_M, Apache-2.0 (Rev 05cc859a, SHA-256 1c579921…); die Anbeeld-Datei nennt keine Lizenz. Im selben Lauf: Laden ohne mmap (`--load-mode none`) gegen den Speicherbedarf.
+- **Messweg.** `tools/live/tempo_hebel.py` und Umfang `tempo` in `last-und-browser.yml`.
 - **Schon verworfen, nicht wiederholt.** n-Gramm-Vorgriff und ik_llama.cpp mit kleineren Modellen (E-026, E-028, E-126). Neu ist nur die Messung am 12B.
 
 ## 26.12.2026 – Gegenlauf über die 47 nach dem Rollen-Fix; der versiegelte 30er-Satz wartet weiter auf das „Go“ (Entscheidung des Eigentümers)
