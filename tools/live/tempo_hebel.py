@@ -100,7 +100,8 @@ def speicher(pid: int | None) -> dict:
 def messen(anfragen: list[dict], url: str, pid: int | None = None, frist_s: float = 1800.0) -> dict:
     kalt, zeilen, warm = [], [], None
     for a in anfragen:
-        body = {**a["body"], "id_slot": 0, "cache_prompt": True}
+        # ohne Datenstrom: die Antwort kommt als ein Dokument mit den Zeiten; der Text ist derselbe
+        body = {**{k: v for k, v in a["body"].items() if k not in ("stream", "stream_options")}, "id_slot": 0, "cache_prompt": True}
         gruppe = vorspann_von(body)
         if gruppe != warm:
             warm = gruppe

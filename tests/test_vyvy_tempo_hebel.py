@@ -30,7 +30,10 @@ def test_je_anfang_wird_einmal_vorgewaermt_und_nicht_gezaehlt(monkeypatch):
     geleert = []
     monkeypatch.setattr(T, "frage", falsch)
     monkeypatch.setattr(T, "leeren", lambda url, frist_s: geleert.append(url))
-    doc = T.messen([_anfrage("x", "s"), _anfrage("y", "s")], "http://unbenutzt")
+    strom = _anfrage("x", "s")
+    strom["body"].update(stream=True, stream_options={"include_usage": True})
+    doc = T.messen([strom, _anfrage("y", "s")], "http://unbenutzt")
+    assert not any("stream" in b or "stream_options" in b for b in gesehen)
     assert [b["max_tokens"] for b in gesehen] == [1, 9, 9] and gesehen[0]["messages"][-1]["content"] == "Hallo"
     assert len(geleert) == 1 and len(doc["kalt"]) == 1 and [z["aufgabe"] for z in doc["anfragen"]] == ["x", "y"]
 

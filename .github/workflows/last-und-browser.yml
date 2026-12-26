@@ -543,6 +543,7 @@ jobs:
           done
           grep -m1 'model name' /proc/cpuinfo >> aus/rechner.txt
           cat aus/rechner.txt
+          if ls aus/abgebrochen-* aus/startet-nicht-* > /dev/null 2>&1; then exit 1; fi  # eine fehlende Stufe macht den Teil rot
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
