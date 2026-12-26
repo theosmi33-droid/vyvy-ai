@@ -150,7 +150,8 @@ def bericht(stufen: dict[str, list[dict]]) -> str:
     for name, docs in stufen.items():
         kalt = [(k["timings"].get("prompt_ms", 0) + k["timings"].get("predicted_ms", 0)) / 1000 for d in docs for k in d["kalt"]]
         gib = lambda k: max((d["speicher_kib"].get(k, 0) for d in docs), default=0) / 1024 / 1024
-        aus.append(f"| {name} | {statistics.median(kalt) if kalt else 0:.0f} | {gib('VmHWM'):.1f} | {gib('RssAnon'):.1f} |")
+        speicher = " | ".join(f"{gib(k):.1f}" if gib(k) else "–" for k in ("VmHWM", "RssAnon"))  # ohne /proc (Windows) gibt es keinen Wert
+        aus.append(f"| {name} | {statistics.median(kalt) if kalt else 0:.0f} | {speicher} |")
     for name, ids in abweichend.items():
         if ids:
             aus += ["", f"Andere Antwort in „{name}“ (lesen): {', '.join(ids)}"]
