@@ -523,17 +523,23 @@ jobs:
         with:
           name: tempo-anfragen
           path: anfragen
+      - name: DFlash-Drafter in fester Fassung mit Prüfsumme (williamliao/gemma-4-12B-it-DFlash-GGUF, Apache-2.0)
+        timeout-minutes: 10
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/drafter.gguf" https://huggingface.co/williamliao/gemma-4-12B-it-DFlash-GGUF/resolve/05cc859a6ef67e83e415a6094b9e0b26ec7d8156/gemma-4-12B-it-DFlash-Q4_K_M.gguf
+          echo "1c5799214d6516238ebd4847b26a960930bc85de1e72e109326f6a0e993dd452  $RUNNER_TEMP/drafter.gguf" | sha256sum -c -
       - name: Stufen nacheinander
         timeout-minutes: 290
         run: |
           set -euo pipefail
           mkdir -p aus
-          for stufe in basis wiederholung ohne-umpacken; do
+          for stufe in basis dflash ohne-mmap; do
             python tools/live/live.py stop || true
             rm -f "$HOME/vyvy-live/logs/modell.log"
-            schalter=(VYVY_VORGRIFF= VYVY_REPACK=)
-            if [ "$stufe" = wiederholung ]; then schalter=(VYVY_VORGRIFF=wiederholung VYVY_REPACK=); fi
-            if [ "$stufe" = ohne-umpacken ]; then schalter=(VYVY_VORGRIFF= VYVY_REPACK=aus); fi
+            schalter=(VYVY_VORGRIFF= VYVY_LADEN=)
+            if [ "$stufe" = dflash ]; then schalter=(VYVY_VORGRIFF=dflash VYVY_LADEN= "VYVY_DRAFTER=$RUNNER_TEMP/drafter.gguf"); fi
+            if [ "$stufe" = ohne-mmap ]; then schalter=(VYVY_VORGRIFF= VYVY_LADEN=ohne-mmap); fi
             if ! env "${schalter[@]}" python tools/live/live.py start; then
               { echo "Stufe $stufe startet nicht"; tail -n 40 "$HOME/vyvy-live/logs/modell.log"; } | tee "aus/startet-nicht-$stufe.txt"; continue
             fi
@@ -572,7 +578,7 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           stufen=()
-          for stufe in basis wiederholung ohne-umpacken; do
+          for stufe in basis dflash ohne-mmap; do
             dateien=(teile/*/"$stufe".json)
             if [ "${#dateien[@]}" -gt 0 ]; then stufen+=("$stufe=$(IFS=,; echo "${dateien[*]}")"); fi
           done

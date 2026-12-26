@@ -45,3 +45,18 @@ def test_bericht_vergleicht_je_anfrage_und_nennt_andere_antworten():
 
     text = T.bericht({"basis": [doc(1000.0, "a")], "neu": [doc(500.0, "b")]})
     assert "-50.0 %" in text and "Andere Antwort in „neu“ (lesen): x" in text and "| 2.0 |" in text
+
+
+def test_messschalter_sind_ohne_angabe_aus(monkeypatch):
+    import live
+
+    for name in ("VYVY_VORGRIFF", "VYVY_LADEN", "VYVY_DRAFTER"):
+        monkeypatch.delenv(name, raising=False)
+    ohne = live.server_befehl("llama-server", "m.gguf", True, 4)
+    assert "--spec-type" not in ohne and "--load-mode" not in ohne and "-md" not in ohne
+
+    monkeypatch.setenv("VYVY_VORGRIFF", "dflash")
+    monkeypatch.setenv("VYVY_DRAFTER", "d.gguf")
+    monkeypatch.setenv("VYVY_LADEN", "ohne-mmap")
+    mit = live.server_befehl("llama-server", "m.gguf", True, 4)
+    assert mit[-2:] == ["-md", "d.gguf"] and mit[mit.index("--load-mode") + 1] == "none" and mit[mit.index("--spec-type") + 1] == "draft-dflash"

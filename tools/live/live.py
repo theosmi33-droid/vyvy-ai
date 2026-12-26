@@ -16,6 +16,8 @@ Schalter in der Umgebung, die am Modellserver etwas ändern (ohne Angabe bleibt 
                                    beim Erzeugen ist es auf AMD gleich schnell, auf Intel Xeon langsamer (2,8 statt 3,8 Token/s). AMX ist nicht schneller als AVX-512 und braucht 13,3 statt 7,9 GB
     VYVY_REPACK=aus                Gewichte beim Laden nicht umpacken. Einzelmessung auf AVX2: Q4_K_M las so 15,7 statt 13,7 Token/s
     VYVY_VORGRIFF=wiederholung     Der Modellserver rät die nächsten Wörter aus dem Text desselben Platzes und prüft sie in einem Zug. Ohne Angabe aus; nur zum Messen
+    VYVY_VORGRIFF=dflash           Ein kleiner Entwurfsmodell-Zusatz (Pfad in VYVY_DRAFTER) schlägt Wörter vor, das große Modell prüft sie. Ohne Angabe aus; nur zum Messen
+    VYVY_LADEN=ohne-mmap           Die Modelldatei wird gelesen statt eingeblendet. Ohne Angabe aus; nur zum Messen
 """
 
 from __future__ import annotations
@@ -53,7 +55,8 @@ LADER = Path("/lib64/ld-linux-x86-64.so.2")
 
 
 #: llama.cpp docs/speculative.md, Stand core/live_start.json. Nie ngram-mod oder --spec-default: deren Tabelle teilen sich alle Plätze, also alle Gespräche
-VORGRIFF = {"wiederholung": ["--spec-type", "ngram-simple", "--spec-ngram-simple-size-n", "5", "--spec-ngram-simple-size-m", "16"]}
+VORGRIFF = {"wiederholung": ["--spec-type", "ngram-simple", "--spec-ngram-simple-size-n", "5", "--spec-ngram-simple-size-m", "16"],
+            "dflash": ["--spec-type", "draft-dflash", "--spec-draft-n-max", "4", "-md"]}  # der Pfad des Drafters kommt aus VYVY_DRAFTER
 
 
 def sha256(pfad: Path) -> str:
@@ -212,9 +215,11 @@ def server_befehl(server_bin: str, modell: str, mit_reasoning_flag: bool, thread
     from vyvy_core.slot_broker import flags_missing
 
     n, ctx = int(CFG["slots"]), int(CFG["kontext_je_slot"])
+    vorgriff = wahl("VYVY_VORGRIFF", *VORGRIFF)
+    drafter = [os.environ["VYVY_DRAFTER"]] if vorgriff == "dflash" else []
     argv = [server_bin, "-m", modell, "-c", str(n * ctx), "-np", str(n), "-t", str(threads), "-b", str(CFG["batch"]), "-ub", str(CFG["batch"]), "--jinja", *(["--reasoning", "off"] if mit_reasoning_flag else []), "--host", "127.0.0.1",
             "--port", str(CFG["ports"]["modell"]), "--slot-save-path", str(slot_ordner()), "--cache-ram", "0", "--no-cache-idle-slots", *(["--no-repack"] if wahl("VYVY_REPACK", "aus") == "aus" else []),
-            *VORGRIFF.get(wahl("VYVY_VORGRIFF", *VORGRIFF), [])]
+            *(["--load-mode", "none"] if wahl("VYVY_LADEN", "ohne-mmap") == "ohne-mmap" else []), *VORGRIFF.get(vorgriff, []), *drafter]
     if (fehlt := flags_missing(argv)):
         raise SystemExit(f"Der Serverbefehl enthält die Pflicht-Flags nicht: {fehlt}")
     return argv
