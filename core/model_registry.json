@@ -296,6 +296,28 @@
     },
     "lizenz_beleg": "Metadatum und Modellkarte von IBM (Deutsch genannt); keine LICENSE-Datei in der GGUF-Ablage.",
     "massstab_vorab": "Grob-Sieb über die 47 bekannten Aufgaben gegen Gemma 4 12B aus demselben Lauf: ein schwerer Fehler in einer Aufgabenart sperrt sie. Eine Freigabe braucht größere Sätze je Aufgabenart."
+   },
+   {
+    "rolle": "Herausforderer, nur im Prüfstand (Eigentümer 26.12.2026, RAM-Klasse 24 GB); keine Produktrolle",
+    "modell": {
+     "pack": "gemma-4-26b-a4b-qat",
+     "repo": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
+     "revision": "d1c082be9cf3c8a514acf63b8761f4b41935842e",
+     "datei": "gemma-4-26B_q4_0-it.gguf",
+     "bytes": 14439363584,
+     "sha256": "3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d",
+     "lizenz": "Apache-2.0",
+     "erster_entwurf": true
+    },
+    "anfrage": {
+     "temperature": 0,
+     "seed": 1,
+     "chat_template_kwargs": {
+      "enable_thinking": false
+     }
+    },
+    "lizenz_beleg": "Metadatum und Modellkarte von Google; vor einer Auslieferung rechtlich bestätigen.",
+    "massstab_vorab": "Gegen Gemma 4 12B aus demselben Durchgang auf denselben Karten: mindestens 43 von 47 richtig oder korrekt abgelehnt, 0 schwer, und deutlich schneller."
    }
   ]
  },

@@ -3,7 +3,7 @@
     !git clone -q https://github.com/theosmi33-droid/vyvy-ai /kaggle/working/repo && git -C /kaggle/working/repo fetch -q origin <ZWEIG> && git -C /kaggle/working/repo checkout -q <COMMIT>
     !python /kaggle/working/repo/tools/kaggle/pruefstand_gpu.py --commit <COMMIT> --motoren basis,gemma-4-12b-qat
 
-Notebook: privat, Internet an, Accelerator GPU T4 x2; genutzt wird nur Karte 0. Serverzeile wie auf dem Produkt: 2 Plätze zu 8192 Token, Nachdenken aus. Bewertet wird hier nichts; die Antworten liest der Prüfstand
+Notebook: privat, Internet an, Accelerator GPU T4 x2; ohne --karten wird nur Karte 0 genutzt. Serverzeile wie auf dem Produkt: 2 Plätze zu 8192 Token, Nachdenken aus. Bewertet wird hier nichts; die Antworten liest der Prüfstand
 auf der CPU. Ausgegeben werden nur Zahlen. Zeiten dieser Karte gelten nicht für die Zielhardware.
 
 Versiegelter Satz (Auditor, 26.12.2026): Satz und Aufgabenliste kommen aus einem privaten Datensatz, die Prüfsummen werden vor dem Lauf verglichen, Antworten und Laufprotokoll stehen nur in der privaten Ausgabe.
@@ -39,8 +39,9 @@ def modell_des_motors(motor: str) -> dict:
     return next(h["modell"] for h in p["herausforderer"] if h["modell"]["pack"] == motor)
 
 
-def vram_mib() -> int:
-    return int(subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits", "-i", "0"], capture_output=True, text=True, check=True).stdout.split()[0])
+def vram_mib(karten: str = "0") -> int:
+    """Belegter Grafikspeicher, über alle benutzten Karten addiert."""
+    return sum(map(int, subprocess.run(["nvidia-smi", "--query-gpu=memory.used", "--format=csv,noheader,nounits", "-i", karten], capture_output=True, text=True, check=True).stdout.split()))
 
 
 def zahlen(datei: Path, spitze: int, leer: int) -> dict:
@@ -79,7 +80,7 @@ def pruefstand(befehl: list[str], umgebung: dict, protokoll: Path | None) -> Non
         raise RuntimeError("Prüfstand abgebrochen; Einzelheiten nur im privaten Protokoll")
 
 
-def messe(py: str, motor: str, server: Path, plan: dict, aus: Path, privat: list[str] | None = None) -> dict:
+def messe(py: str, motor: str, server: Path, plan: dict, aus: Path, privat: list[str] | None = None, karten: str = "0", vorspann: bool = False) -> dict:
     import denkmodus
     import messung_qualitaet as M
 
@@ -87,13 +88,18 @@ def messe(py: str, motor: str, server: Path, plan: dict, aus: Path, privat: list
     ordner = M.waehle_ordner([Path("/tmp/modelle"), aus / "modelle"], m["bytes"])
     subprocess.run([py, str(ROOT / "tools" / "hf_fetch_pinned.py"), "--repo", m["repo"], "--revision", m["revision"], "--pattern", m["datei"], "--out", str(ordner), "--max-bytes", str(m["bytes"] + 1_000_000), "--verify-sha", "--workers", "1"], check=True)
     datei = next(ordner.rglob(m["datei"]))
-    leer, spitze, fertig = vram_mib(), [0], threading.Event()
+    leer, spitze, fertig = vram_mib(karten), [0], threading.Event()
 
     def messen() -> None:
         while not fertig.wait(1.0):
-            spitze[0] = max(spitze[0], vram_mib())
+            spitze[0] = max(spitze[0], vram_mib(karten))
 
-    umgebung = {**os.environ, "CUDA_VISIBLE_DEVICES": "0"}
+    umgebung = {**os.environ, "CUDA_VISIBLE_DEVICES": karten}
+    platte = []
+    if vorspann:  # wie im Betrieb: Kopie des vorgerechneten Systemtexts, je Modell ein eigener Ordner
+        stand = BETRIEB / f"stand-{motor}.json"
+        stand.write_text(json.dumps({"modell": m["sha256"], "server": f"kaggle-bau karten {karten}", "kontext": plan["kontext_je_slot"], "kv": "f16/f16"}), encoding="utf-8")
+        platte = ["--vorspann-ordner", str(BETRIEB / f"vorspann-{motor}"), "--vorspann-stand", str(stand)]
     faden = threading.Thread(target=messen, daemon=True)
     faden.start()
     with (BETRIEB / f"server-{motor}.log").open("wb") as log:
@@ -102,7 +108,7 @@ def messe(py: str, motor: str, server: Path, plan: dict, aus: Path, privat: list
             denkmodus.warte(f"http://127.0.0.1:{PORT}/health", p, 1200)
             ergebnis = aus / f"gpu-{motor}.json"
             pruefstand([py, str(ROOT / "tools" / "live" / "pruefstand.py"), "qualifizierung", "--motor", motor, "--vor-freigabe", "versiegelte Vorprüfung" if privat else "GPU-Gegenmessung", "--modell-url", f"http://127.0.0.1:{PORT}",
-                        "--slot-ordner", str(BETRIEB / "slots"), "--geraet", "GPU", "--out", str(ergebnis), *(privat or [])], umgebung, aus / f"protokoll-{motor}.log" if privat else None)
+                        "--slot-ordner", str(BETRIEB / "slots"), "--geraet", "GPU", "--out", str(ergebnis), *platte, *(privat or [])], umgebung, aus / f"protokoll-{motor}.log" if privat else None)
         finally:
             p.terminate()
             p.wait(60)
@@ -124,6 +130,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--aufgaben", type=Path)
     ap.add_argument("--sha-satz", default="")
     ap.add_argument("--sha-aufgaben", default="")
+    ap.add_argument("--karten", default="0", help="Grafikkarten, durch Komma getrennt; ein Modell über 13 GB braucht 0,1")
+    ap.add_argument("--vorspann", action="store_true", help="mit Plattenordner für den vorgerechneten Systemtext, wie im Betrieb")
     a = ap.parse_args(argv)
     M.pruefe_commit(a.commit)
     privat = versiegelt(a.satz, a.aufgaben, a.sha_satz, a.sha_aufgaben)  # vor allem anderen: falsche Datei, kein Lauf
@@ -139,7 +147,7 @@ def main(argv: list[str] | None = None) -> int:
     alle = {}
     for motor in a.motoren.split(","):
         try:
-            alle[motor] = messe(py, motor, server, plan, aus, privat)
+            alle[motor] = messe(py, motor, server, plan, aus, privat, a.karten, a.vorspann)
         except Exception as e:  # noqa: BLE001 - ein Modell, das nicht lädt, hält das andere nicht auf
             alle[motor] = {"fehler": type(e).__name__ if privat else f"{type(e).__name__}: {str(e)[:200]}"}  # eine Fehlermeldung nennt sonst Pfade oder Inhalte
         print(motor, json.dumps(alle[motor], ensure_ascii=False), flush=True)
