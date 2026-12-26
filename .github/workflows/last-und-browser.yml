@@ -22,7 +22,7 @@ on:
         description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien; zeitabschnitte: wo die Zeit je Antwort bleibt, nur mit AVX2 wie auf kleinen Büro-PCs; pruefstand: Fundstellen und Mailentwürfe je Stufe mit dem Modell, danach das Replay (nur bei neuem Registereintrag oder vor einer Freigabe); pruefstand-replay: nur gegen die eingecheckte Aufnahme, ohne Modell; speicherprobe: Speicher und Tempo des Modellservers mit und ohne Umpacken (motor wie bei pruefstand)"
         type: choice
         default: "last-und-browser"
-        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "zeitabschnitte", "pruefstand", "pruefstand-replay", "speicherprobe", "tempo"]
+        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "zeitabschnitte", "pruefstand", "pruefstand-replay", "speicherprobe", "tempo", "tempo-ik"]
       dateisatz:
         description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte), alltag (18 Gespräche, bekannt), alltag-ungesehen (24 Vorgänge von fremder Hand, seit dem 23.12.2026 gelesen), alltag-ungesehen-2 (dasselbe, nach der einen Messung am 23.12.2026 gelesen, nur noch Diagnose), bedeutung-recht (48 Aufgaben von fremder Hand, eine Messung am 24.12.2026)"
         type: choice
@@ -466,7 +466,7 @@ jobs:
 
   tempo-anfragen:
     # tools/live/tempo_hebel.py: die Anfragen der 47 Aufgaben aus dem Replay, ohne Modell, einmal für alle Teile.
-    if: ${{ inputs.umfang == 'tempo' }}
+    if: ${{ startsWith(inputs.umfang, 'tempo') }}
     name: tempo, Anfragen
     runs-on: ubuntu-latest
     timeout-minutes: 30
@@ -491,7 +491,7 @@ jobs:
 
   tempo:
     # Je Teil eine Maschine; alle Stufen nacheinander mit denselben Anfragen, ein Schalter je Stufe (tools/live/live.py).
-    if: ${{ inputs.umfang == 'tempo' }}
+    if: ${{ startsWith(inputs.umfang, 'tempo') }}
     needs: tempo-anfragen
     name: tempo ${{ matrix.teil }}
     runs-on: ubuntu-latest
@@ -505,6 +505,7 @@ jobs:
       VYVY_KERN: avx2
       VYVY_VORSPANN_ORDNER: ""
       TEIL: ${{ matrix.teil }}
+      STUFEN: ${{ inputs.umfang == 'tempo-ik' && 'basis ik ik-rtr' || 'basis dflash ohne-mmap' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -523,7 +524,18 @@ jobs:
         with:
           name: tempo-anfragen
           path: anfragen
+      - name: ik_llama.cpp aus festem Stand bauen (MIT)
+        if: ${{ inputs.umfang == 'tempo-ik' }}
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          git init -q "$HOME/ik"
+          git -C "$HOME/ik" fetch -q --depth 1 https://github.com/ikawrakow/ik_llama.cpp fa3ca5b621458ef41a038d2454e2024a81cb89e4
+          git -C "$HOME/ik" checkout -q FETCH_HEAD
+          cmake -S "$HOME/ik" -B "$HOME/ik/build" -DCMAKE_BUILD_TYPE=Release -DGGML_NATIVE=ON -DLLAMA_CURL=OFF
+          cmake --build "$HOME/ik/build" --target llama-server -j "$(nproc)"
       - name: DFlash-Drafter in fester Fassung mit Prüfsumme (williamliao/gemma-4-12B-it-DFlash-GGUF, Apache-2.0)
+        if: ${{ inputs.umfang == 'tempo' }}
         timeout-minutes: 10
         run: |
           set -euo pipefail
@@ -534,12 +546,28 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p aus
-          for stufe in basis dflash ohne-mmap; do
+          modell=$(VYVY_PROFIL=alltag python -c 'import sys; sys.path[:0] = ["tools/live"]; import live; print(live.modell_pfad())')
+          for stufe in $STUFEN; do
             python tools/live/live.py stop || true
             rm -f "$HOME/vyvy-live/logs/modell.log"
             schalter=(VYVY_VORGRIFF= VYVY_LADEN=)
             if [ "$stufe" = dflash ]; then schalter=(VYVY_VORGRIFF=dflash VYVY_LADEN= "VYVY_DRAFTER=$RUNNER_TEMP/drafter.gguf"); fi
             if [ "$stufe" = ohne-mmap ]; then schalter=(VYVY_VORGRIFF= VYVY_LADEN=ohne-mmap); fi
+            if [[ "$stufe" == ik* ]]; then
+              # ik_llama.cpp kennt --no-cache-idle-slots nicht; sonst dieselben Einstellungen wie im Betrieb (core/live_start.json)
+              zusatz=(); if [ "$stufe" = ik-rtr ]; then zusatz=(-rtr); fi
+              mkdir -p "/dev/shm/ik-$stufe"
+              "$HOME/ik/build/bin/llama-server" -m "$modell" -c 16384 -np 2 -t "$(nproc)" -b 128 -ub 128 --jinja --reasoning off --host 127.0.0.1 --port 8080 \
+                --slot-save-path "/dev/shm/ik-$stufe/" --cache-ram 0 "${zusatz[@]}" > "aus/$stufe.log" 2>&1 &
+              pid=$!
+              for _ in $(seq 900); do curl -fs http://127.0.0.1:8080/health > /dev/null && break; kill -0 "$pid" 2> /dev/null || break; sleep 1; done
+              if ! curl -fs http://127.0.0.1:8080/health > /dev/null; then
+                { echo "Stufe $stufe startet nicht"; tail -n 40 "aus/$stufe.log"; } | tee "aus/startet-nicht-$stufe.txt"; kill "$pid" 2> /dev/null || true; continue
+              fi
+              python tools/live/tempo_hebel.py messen --anfragen anfragen/anfragen.json --teil "$TEIL" --pid "$pid" --out "aus/$stufe.json" || echo "Stufe $stufe abgebrochen" | tee "aus/abgebrochen-$stufe.txt"
+              kill "$pid"; wait "$pid" || true
+              continue
+            fi
             if ! env "${schalter[@]}" python tools/live/live.py start; then
               { echo "Stufe $stufe startet nicht"; tail -n 40 "$HOME/vyvy-live/logs/modell.log"; } | tee "aus/startet-nicht-$stufe.txt"; continue
             fi
@@ -559,7 +587,7 @@ jobs:
           if-no-files-found: warn
 
   tempo-auswerten:
-    if: ${{ !cancelled() && inputs.umfang == 'tempo' && needs.tempo-anfragen.result == 'success' }}
+    if: ${{ !cancelled() && startsWith(inputs.umfang, 'tempo') && needs.tempo-anfragen.result == 'success' }}
     needs: [tempo-anfragen, tempo]
     name: tempo, Bericht
     runs-on: ubuntu-latest
@@ -578,7 +606,7 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           stufen=()
-          for stufe in basis dflash ohne-mmap; do
+          for stufe in basis dflash ohne-mmap ik ik-rtr; do
             dateien=(teile/*/"$stufe".json)
             if [ "${#dateien[@]}" -gt 0 ]; then stufen+=("$stufe=$(IFS=,; echo "${dateien[*]}")"); fi
           done

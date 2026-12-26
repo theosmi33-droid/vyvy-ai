@@ -41,7 +41,6 @@ def test_serverzeile_wie_im_betrieb(monkeypatch):
     assert mess == betrieb
 
 
-@pytest.mark.skipif(sys.platform == "win32", reason="Ersatzserver als Skript mit Shebang")
 @pytest.mark.parametrize("grafik", [True, False])
 def test_ablauf_mit_und_ohne_grafikgeraet(tmp_path, monkeypatch, grafik):
     with socket.socket() as s:
