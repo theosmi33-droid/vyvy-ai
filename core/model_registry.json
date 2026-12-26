@@ -272,7 +272,7 @@
     "festgelegt_in": "tools/live/igpu_messen.py"
    },
    "llama.cpp+dflash": {
-    "stand": "in Messung",
+    "stand": "nicht weiterverfolgt (Eigentümer 26.12.2026)",
     "festgelegt_in": "tools/live/live.py (VYVY_VORGRIFF=dflash), .github/workflows/last-und-browser.yml",
     "hinweis": "steht für das angefragte beellama+dflash: llama.cpp b13065 kann DFlash selbst"
    },

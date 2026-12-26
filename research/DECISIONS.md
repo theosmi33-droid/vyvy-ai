@@ -3,6 +3,12 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 26.12.2026 – DFlash wird nicht weiterverfolgt, das Vorlesen nicht gemessen; bis zum 30er-Ergebnis keine neuen Experimente (Entscheidung des Eigentümers)
+- **DFlash.** Lizenz und Risiko geänderter Antworten. Der schon laufende Lauf 51984209123 läuft aus.
+- **Vorlesen beim Hochladen.** Ändert den Modelleingang während der Vorprüfung, und geschätzte 91 statt 133 s lösen das CPU-Zeitproblem nicht.
+- **Kaltstarts geprüft, nichts umgebaut** (Daten aus Lauf 51941875702). Die 2082 von 6782 s sind bei 9 Aufgaben Zeit neben den aufgezeichneten Aufrufen: ein neu gerechneter Vorspann, 124 bis 335 s, passend zur Größe seiner Fassung. Der Prüfstand startet den Dienst ohne Vorspann-Ordner; dann bleiben höchstens vier Fassungen im Speicher (`vyvy_core/vorspann.py`, `MAX_IM_SPEICHER`), die Aufgaben brauchen mehr. Nachgerechnet erklärt diese Grenze 7 der 9 ohne Fehlalarm; bei r09-1 und r15-1 passt die Dauer, die Reihenfolge der Verdrängung lässt sich aus den Daten nicht nachstellen. Im Betrieb setzt `tools/live/live.py` den Ordner, dann dürfen alle 8 häufigen Fassungen bleiben (ungemessen). Das erste Vorrechnen nach einer Einrichtung dauert auf dieser CPU geschätzt eine halbe Stunde.
+- **Nebenbefund.** In Gesprächen mit mehreren Zügen liest ein Abschlussaufruf ohne Werkzeuge ab etwa Token 1.500 alles neu (t26-1, e10-1, t37-1: 190 bis 240 s).
+
 ## 26.12.2026 – Modell und Laufzeit stehen getrennt in der Registry; eine Sofort-Fundstelle ohne Modell trägt nicht (Auftrag des Eigentümers, Entwurf, nichts davon aktiv)
 - **Registry.** `core/model_registry.json`, Abschnitt `laufzeiten`: je Laufzeit Stand und Fundort, eine gemeinsame lokale Schnittstelle; jede Betriebsart nennt ihre Laufzeit. `vyvy_core/backends.py` nennt noch den früheren PrismML-Stand.
 - **Messung** (`research/results/sofortausgabe-2026-12-26.json`): Allein aus der Frage, in etwa 1 ms, zeigen die Regeln der Fundstelle die richtige Stelle in 1 von 18 beantwortbaren Fällen; die besten drei Zeilen ohne Schwelle enthalten sie in 6 von 18, in 3 nur falsche, und in 4 von 9 nicht beantwortbaren stehen Zeilen da. Ungeprüfte Zeilen werden deshalb nicht als Antwort gezeigt.
