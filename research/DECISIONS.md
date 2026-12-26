@@ -3,6 +3,9 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 26.12.2026 – Gemma 4 26B-A4B läuft jetzt auf Kaggle (Entscheidung des Eigentümers)
+- **Start.** Nach Ende des versiegelten Laufs, ohne auf die Auswertung der Matrix zu warten. Privates Notebook `vyvy-ram-klasse-24gb`, 2× T4, Stand 9b762ced, Gemma 4 12B und 26B-A4B über die 47 bekannten Aufgaben mit Plattenordner. Ergebnis steht noch aus.
+
 ## 26.12.2026 – Alle Kandidaten mit freier Lizenz und Deutsch werden gleich gemessen (Entscheidung des Eigentümers; die breite Modellsuche ist dafür wieder offen)
 - **Dazu** (Umfang `klassen-weitere`): Qwen3.5 0.8B, 2B, 4B; Gemma 4 E2B, E4B; Ministral 3 3B, 8B; Granite 4.2 3B, 8B; SmolLM3 3B; Phi-4-mini; dazu Qwen3.5-9B als heutiger Produktstand. Alle Apache-2.0, Phi MIT, GGUF vom Hersteller oder von unsloth, Architektur in llama.cpp b13065. Wie die 12B-Basis mit `erster_entwurf`, Qwen3.5-9B wie im Produkt ohne.
 - **Nicht dabei.** Nanbeige4.3-3B und MiniCPM5 (Hersteller nennt kein Deutsch); Apertus v1.5 und EuroLLM 2512 (Zugang nur nach Annahme von Bedingungen); Apertus v1.1, EuroMoE, Teuken, Aion (keine Umwandlung aus bekannter Hand oder keine Werkzeugaufrufe); LFM (eigene Lizenz); gpt-oss-20b und alles ab 27B (zu groß für die Maschine).
