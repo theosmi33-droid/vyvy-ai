@@ -1,0 +1,36 @@
+{
+ "stand": "26.12.2026",
+ "klasse": "Auswertung vorhandener Daten, kein Modellaufruf, Entwicklungs-Mac",
+ "quelle": [
+  "research/results/pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+  "research/results/tempo-hebel1-2026-12-26.json"
+ ],
+ "frage": "Findet das Programm allein aus der Frage die richtige Zeile, bevor das Modell antwortet? 27 Dateifragen, davon 18 beantwortbar.",
+ "mit_den_regeln_von_fundstelle_finde": {
+  "beantwortbar_alle_stellen": 1,
+  "beantwortbar_zeigt_nichts": 17,
+  "nicht_beantwortbar_zeigt_nichts": 9,
+  "median_ms": 1.1,
+  "laengste_ms": 3.8
+ },
+ "ohne_schwelle_beste_drei": {
+  "beantwortbar_alle_stellen": 6,
+  "beantwortbar_teilweise": 1,
+  "beantwortbar_nur_falsche_zeilen": 3,
+  "beantwortbar_zeigt_nichts": 8,
+  "nicht_beantwortbar_zeigt_zeilen": 4,
+  "nicht_beantwortbar_zeigt_nichts": 5
+ },
+ "vorlesen_beim_hochladen_schaetzung": {
+  "anteil_dateiinhalt_nach_vorspann_median": 0.36,
+  "spanne": [
+   0.2,
+   0.57
+  ],
+  "fundstelle_median_s_gemessen": 132.5,
+  "davon_lesen_s": 112.7,
+  "davon_schreiben_s": 20.8,
+  "median_s_wenn_vorgelesen": 90.6,
+  "hinweis": "Schätzung: Lesezeit nach Zeichenanteil gekürzt. Setzt voraus, dass der Dateiinhalt vor der Frage steht (andere Reihenfolge als heute) und das Vorlesen beim Eintreffen der Frage fertig ist. Nicht gemessen."
+ }
+}

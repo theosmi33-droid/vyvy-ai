@@ -134,3 +134,10 @@ def test_the_planned_cloud_classes_have_no_roles_and_cannot_be_activated_before_
     filled["classes"]["cloud-pilot"]["candidate"] = {"pack": "gemma-4-e4b-qat", "profile": "cloud-pilot"}
     assert any("geplante Klasse" in m for m in mr.validate(filled, PACKS))
     assert REG["classes"]["cloud-pilot"]["vram_gb"] == "16-24"
+
+
+def test_modell_und_laufzeit_sind_getrennt():
+    laufzeiten = REG["laufzeiten"]["backends"]
+    assert all(x["laufzeit"] in laufzeiten for x in REG["betriebsarten"]["lokal"])
+    assert all(x["stand"] for x in laufzeiten.values())
+    assert not re.search(r"(?i)\b(gemma|qwen|granite|nemotron)\b", str(REG["laufzeiten"])), "eine Laufzeit nennt kein Modell"

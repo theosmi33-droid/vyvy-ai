@@ -3,6 +3,12 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 26.12.2026 – Modell und Laufzeit stehen getrennt in der Registry; eine Sofort-Fundstelle ohne Modell trägt nicht (Auftrag des Eigentümers, Entwurf, nichts davon aktiv)
+- **Registry.** `core/model_registry.json`, Abschnitt `laufzeiten`: je Laufzeit Stand und Fundort, eine gemeinsame lokale Schnittstelle; jede Betriebsart nennt ihre Laufzeit. `vyvy_core/backends.py` nennt noch den früheren PrismML-Stand.
+- **Messung** (`research/results/sofortausgabe-2026-12-26.json`): Allein aus der Frage, in etwa 1 ms, zeigen die Regeln der Fundstelle die richtige Stelle in 1 von 18 beantwortbaren Fällen; die besten drei Zeilen ohne Schwelle enthalten sie in 6 von 18, in 3 nur falsche, und in 4 von 9 nicht beantwortbaren stehen Zeilen da. Ungeprüfte Zeilen werden deshalb nicht als Antwort gezeigt.
+- **Entwurf.** Sofort nur, was das Programm sicher bestimmt: Faktenkarte beim Hochladen und Schnellaktionen (beides vorhanden). Neu wäre das Vorlesen: beim Hochladen den Dateiinhalt in den Modellplatz rechnen, Reihenfolge Vorspann, Datei, Frage. Geschätzt Fundstelle im Median 91 statt 133 s auf der GitHub-CPU, nur wenn die Frage nach dem Vorlesen kommt. Die Fundstelle kommt weiter nach der Antwort.
+- **Offen.** Die neue Reihenfolge ändert, was das Modell liest; vor einem Einbau Messung und Lesen aller Antworten.
+
 ## 26.12.2026 – Tempo-Hebel werden einzeln auf `lokal/tempo-offensive` gemessen; `main` ruht bis zum 30er-Ergebnis (Entscheidung des Eigentümers)
 - **Regel.** Keine Änderung an Fach- oder Prüfregeln. Ein Hebel bleibt nur, wenn er auf derselben Maschine mindestens 20 % Zeit spart und die Antworten nicht schlechter werden. Cloud-Messungen nur kostenlos.
 - **Hebel 1 [CPU]** (Lauf 51969135771, c046c9e2, `research/results/tempo-hebel1-2026-12-26.json`): 47 Anfragen direkt am Modellserver, je Maschine alle Stufen. Der Präfix-Cache war schon an. Prompt-Lookup (ngram-simple): 3,0 % mehr Zeit bei Fundstellen, 9,2 % bei Briefen, 14 von 47 Antworten anders; verworfen. Ohne Umpacken: 30,7 % und 34,4 % mehr Zeit, Spitze 9,6 statt 14,5 GiB, 23 von 47 anders (alle 23 gelesen: meist Wortlaut, t02-2 in beiden falsch); kein Tempo-Hebel.
