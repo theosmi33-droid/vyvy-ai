@@ -3,12 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
-## 27.12.2026 – Messung ausgewertet: 8 GB ohne Sprachmodell (Eigentümer), übrige Profile offen
-- **Entschieden (Eigentümer).** 8 GB bekommt nur die deterministische Hülle; keine weiteren Tests kleiner Modelle.
-- **Ergebnis** (CPU-Läufe 52009711751 und 52010738396, GPU-Lauf auf Kaggle; 47 bekannte Aufgaben, ein Leser). Kein Modell ist in beiden Aufgabenarten ohne schweren Fehler. Ohne schweren Fehler sind nur die Fundstellen von Gemma 4 12B und 26B-A4B (je 0 von 27, obere 95-%-Grenze 10,5 %; je ein Grenzfall, t02-2 und t37-2). Schreiben ist bei jedem Modell gesperrt.
-- **Replay nach der Korrektur von `kern.py`** (ohne Modell). 12B unverändert, 1 schwerer Brief-Fehler (r01-1). 26B-A4B weiterhin 3 (r02-1, r07-1, r09-1): r02-1 bleibt aus anderem Grund falsch („Nachlass“ statt Aufschlag), r11-1 und r13-1 sind jetzt richtig.
-- **Hinweise beim Schreiben.** Die drei vorgeschlagenen gibt es schon; sie treffen r01-1, keinen der 26B-Fehler, und schlagen bei richtigen Briefen an (r17-1, r18-1). Umformulierungen von „ab dem“ entgehen ihnen teilweise.
-- **Offen (Eigentümer).** 24-GB-Stufe, Freigabe von Fundstellen oder Schreiben, Änderungen an den Hinweisen. Ministral-Fundstellen, 12-GB-Karte und Mac sind nicht gemessen.
+## 27.12.2026 – 26B gestrichen; 8 GB bekommt Mikro-Aufgaben mit Schema-Zwang (Entscheidung des Eigentümers)
+- **Entschieden.** Keine 24-GB-Stufe mit Gemma 4 26B-A4B (3 schwere Brief-Fehler auch nach der Korrektur). Die Korrektur der Rechenklammer ist auf `main`; `schutz.py` und `entwurfstreue.py` bleiben in diesem Schritt unverändert. Für 8 GB (höchstens 3,5 bis 4,5 GiB Spitze) kein freier Text, sondern eng umrissene Aufgaben mit festem Schema; das Programm setzt Rolle, Anrede, Daten, Beträge, Bedingungen und Ablehnung.
+- **Befund aus den fertigen Läufen** (`research/results/klein-modelle-fehlerarten-2026-12-27.json`). Kein Modell bis 4,5 GiB scheitert nur am freien Formulieren: alle verfehlen auch Textstellen. Am besten innerhalb der Grenze ist Gemma 4 E2B (Fundstellen 12 von 18 richtig, „steht nicht drin“ nur 4 von 9). Qwen3.5-4B versteht deutlich besser (15 von 18, 7 von 9), liegt mit 4,8 bis 5,1 GiB aber darüber. Granite 4.2 3B (4,8) und Ministral 3 3B (5,1) liegen ebenfalls darüber.
+- **Vorschlag, noch nichts gebaut.** Erste Aufgabe nur Fundstellen-Auswahl: das Modell liefert Zeilennummern oder „keine“, das Programm zitiert wörtlich. Messen gegen eine Suche ohne Modell, mit neuem Aufgabensatz. Kein Nachtraining vor dieser Messung.
+- **Stand des Messergebnisses.** Gemma 4 12B: Fundstellen 0 schwer von 27 (Grenzfall t02-2), Schreiben gesperrt. Nichts ist freigegeben.
 
 ## 26.12.2026 – Kein fester Prüfhinweis; Schutzschichten ruhen, bis die Messungen ausgewertet sind (Entscheidung des Eigentümers)
 - **Entscheidung.** Kein Hinweis unter jeder Auskunft aus Dateien, nur gezielte, begründete Hinweise an konkreten Risikofeldern, vor allem beim Schreiben. Auf `lokal/schutzschichten` (6016fc05) wird nichts nachgebaut, bis die öffentlichen Tests, beide Matrix-Läufe und der 26B-Lauf ausgewertet sind.
