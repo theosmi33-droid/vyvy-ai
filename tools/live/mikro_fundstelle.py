@@ -42,9 +42,12 @@ PORT = 8080
 
 
 def _lies(dateien: list[dict]) -> list[dict]:
+    """Der Leseweg der Messungen vom 27.12.2026 (ohne Tabellen-Sperre, Lesen wie der Kern): nur damit sie nachvollziehbar bleiben. Das Produkt liest mit vyvy_core/mikro_lesen.py."""
     import pruefstand as P
 
-    return MF.zeilen({g["datei"]: g["text"] for g in P.lies(dateien)})
+    from vyvy_core.fundstelle import _zeilen
+
+    return [z for z in _zeilen({g["datei"]: g["text"] for g in P.lies(dateien)}) if not z["text"].startswith("Hinweis zur Prüfung (Texterkennung)")]
 
 
 def aufgaben(satz: str = "27") -> list[dict]:

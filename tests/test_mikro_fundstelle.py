@@ -10,13 +10,14 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "live")]
 import mikro_fundstelle as W  # noqa: E402
 
 from vyvy_core import mikro_fundstelle as MF  # noqa: E402
+from vyvy_core.fundstelle import _zeilen  # noqa: E402
 from vyvy_core.llm import Scripted  # noqa: E402
 
 TEXTE = {"mietvertrag.pdf": "[Seite 1]\nDie Untervermietung ist nur mit vorgängiger schriftlicher\nZustimmung der Vermieterin erlaubt.\nNettomiete 980,00 EUR je Monat."}
 
 
 def test_das_modell_waehlt_nur_nummern_und_die_anzeige_ist_woertlich_mit_datei_und_seite():
-    z = MF.zeilen(TEXTE)
+    z = _zeilen(TEXTE)
     modell = Scripted(lambda nachrichten, schema: json.dumps({"enthalten": True, "zeilen": [1]}))
     wahl, _ = MF.waehle(modell, z, "Dürfen wir untervermieten?", [], "2026-12-23")
     assert wahl == [1]
@@ -33,7 +34,7 @@ def test_das_modell_waehlt_nur_nummern_und_die_anzeige_ist_woertlich_mit_datei_u
 
 
 def test_eine_gewaehlte_folgezeile_steht_nur_einmal():
-    z = MF.zeilen(TEXTE)
+    z = _zeilen(TEXTE)
     assert MF.anzeige(z, [1, 2]).count("Zustimmung der Vermieterin erlaubt.") == 1
 
 
@@ -42,11 +43,11 @@ def test_keine_und_unbrauchbare_antworten_zeigen_keine_zeile():
     assert MF.lies_wahl('{"enthalten": true, "zeilen": [2, 2, 1]}', 3) == [1, 2]
     for kaputt in ('{"enthalten": true, "zeilen": [4]}', '{"enthalten": true, "zeilen": []}', '{"enthalten": true, "zeilen": "keine"}', '{"enthalten": false, "zeilen": [1]}', '{"zeilen": [1]}', "Die Miete ist 980 EUR.", '{"zeilen": [1]'):
         assert MF.lies_wahl(kaputt, 3) is None
-    assert MF.anzeige(MF.zeilen(TEXTE), []) == MF.KEINE
+    assert MF.anzeige(_zeilen(TEXTE), []) == MF.KEINE
 
 
 def test_stichwortsuche_ohne_treffer_sagt_keine():
-    z = MF.zeilen(TEXTE)
+    z = _zeilen(TEXTE)
     assert MF.stichwort(z, "Wie hoch ist die Nettomiete?", []) == [len(z)]
     assert MF.stichwort(z, "Parkplätze?", []) == []
 
