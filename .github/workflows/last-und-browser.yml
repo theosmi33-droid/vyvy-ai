@@ -19,10 +19,10 @@ on:
         default: "1,2,3,4"
         options: ["1,2,3,4", "1,2", "1,4"]
       umfang:
-        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien; zeitabschnitte: wo die Zeit je Antwort bleibt, nur mit AVX2 wie auf kleinen Büro-PCs; pruefstand: Fundstellen und Mailentwürfe je Stufe mit dem Modell, danach das Replay (nur bei neuem Registereintrag oder vor einer Freigabe); pruefstand-replay: nur gegen die eingecheckte Aufnahme, ohne Modell; speicherprobe: Speicher und Tempo des Modellservers mit und ohne Umpacken (motor wie bei pruefstand)"
+        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien; zeitabschnitte: wo die Zeit je Antwort bleibt, nur mit AVX2 wie auf kleinen Büro-PCs; pruefstand: Fundstellen und Mailentwürfe je Stufe mit dem Modell, danach das Replay (nur bei neuem Registereintrag oder vor einer Freigabe); pruefstand-replay: nur gegen die eingecheckte Aufnahme, ohne Modell; speicherprobe: Speicher und Tempo des Modellservers mit und ohne Umpacken (motor wie bei pruefstand); mikro-fundstelle: 27 Fundstellen-Aufgaben als Zeilenauswahl, Stichwortsuche, Gemma 4 E2B und Qwen3.5-4B auf einer Maschine"
         type: choice
         default: "last-und-browser"
-        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "zeitabschnitte", "pruefstand", "pruefstand-replay", "speicherprobe"]
+        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "zeitabschnitte", "pruefstand", "pruefstand-replay", "speicherprobe", "mikro-fundstelle"]
       dateisatz:
         description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte), alltag (18 Gespräche, bekannt), alltag-ungesehen (24 Vorgänge von fremder Hand, seit dem 23.12.2026 gelesen), alltag-ungesehen-2 (dasselbe, nach der einen Messung am 23.12.2026 gelesen, nur noch Diagnose), bedeutung-recht (48 Aufgaben von fremder Hand, eine Messung am 24.12.2026)"
         type: choice
@@ -501,6 +501,54 @@ jobs:
         if: always()
         with:
           name: speicherprobe
+          path: aus/
+          retention-days: 30
+          if-no-files-found: warn
+
+  mikro-fundstelle:
+    # tools/live/mikro_fundstelle.py (Eigentümer 27.12.2026): alle drei Stufen nacheinander auf derselben Maschine, nur AVX2. Die Gewichte bleiben auf dem Läufer und gehen in kein Artefakt und keinen Cache.
+    if: ${{ inputs.umfang == 'mikro-fundstelle' }}
+    name: mikro-fundstelle
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      VYVY_PROFIL: alltag
+      VYVY_KERN: avx2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Bibliotheken und Texterkennung, dann Soll-Zeilen prüfen und ohne Modell suchen
+        run: |
+          set -euo pipefail
+          grep '==' requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > "$RUNNER_TEMP/pins.txt"
+          pip install --quiet -r "$RUNNER_TEMP/pins.txt"
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu > /dev/null
+          mkdir -p aus
+          python tools/live/mikro_fundstelle.py lauf --stufe stichwort --out aus/1-stichwort.json
+      - name: Gemma 4 E2B und Qwen3.5-4B
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          n=2
+          for stufe in gemma qwen; do
+            git checkout -q core/live_start.json
+            python tools/live/mikro_fundstelle.py einsetzen --modell "$stufe"
+            python tools/live/live.py einrichten
+            python tools/live/mikro_fundstelle.py lauf --stufe "$stufe" --out "aus/$n-$stufe.json"
+            n=$((n+1))
+          done
+      - name: Tabelle
+        if: always()
+        run: |
+          set -euo pipefail
+          { grep -m1 'model name' /proc/cpuinfo; nproc; free -m | head -n 2; } | tee aus/rechner.txt
+          python tools/live/mikro_fundstelle.py auswerten aus/*.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mikro-fundstelle
           path: aus/
           retention-days: 30
           if-no-files-found: warn
