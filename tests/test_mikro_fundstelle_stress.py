@@ -25,6 +25,7 @@ import mikro_stress_belege as G  # noqa: E402
 from vyvy_core import buerodatei as B  # noqa: E402
 from vyvy_core import mikro_fundstelle as MF  # noqa: E402
 from vyvy_core import mikro_lesen as L  # noqa: E402
+from vyvy_core import personensperre  # noqa: E402
 from vyvy_core import tabellensperre as TS  # noqa: E402
 from vyvy_core.llm import LlamaServer, Scripted  # noqa: E402
 
@@ -238,7 +239,7 @@ def test_ein_dokument_kann_nur_bestimmen_welche_erlaubten_zeilen_gezeigt_werden(
 def test_die_anzeige_enthaelt_nur_woertliches_aus_den_dateien_und_feste_saetze(tmp_path):
     u = _lies(tmp_path, "angriff.pdf", _pdf([ANGRIFF]))
     e = MF.antworte(Scripted(lambda n, s: json.dumps({"enthalten": True, "zeilen": list(range(1, len(u.zeilen) + 1))})), u, "Alles?", [], HEUTE)
-    erlaubt = {f"  {z['text']}" for z in u.zeilen} | {f"- {h}" for h in u.hinweise} | {"", "Zu beachten:"}
+    erlaubt = {f"  {z['text']}" for z in u.zeilen} | {f"- {h}" for h in u.hinweise} | {"", "Zu beachten:", MF.UEBERSCHRIFT}
     assert all(z in erlaubt or z.startswith("angriff.pdf, Seite 1, Zeile ") for z in e.text.split("\n")), e.text
 
 
@@ -358,3 +359,32 @@ def test_eine_als_buchstaben_gelesene_punktfuehrung_sperrt_die_zeile(tmp_path, m
     texte = [z["text"] for z in u.zeilen]
     assert not any("Gipsplatte" in t or "319,42" in t for t in texte), texte
     assert "Wir erwarten deine Antwort bis Freitag." in texte
+
+
+@pytest.mark.parametrize("art", [a for a in G.LISTEN_ARTEN if not a.startswith("scan_")])
+def test_angaben_zu_personen_ohne_spalten_werden_nicht_gezeigt_und_die_saetze_bleiben(tmp_path, art):
+    for s in range(4):
+        f = G.tabellenfall(art, s)
+        u = _lies(tmp_path, f["name"], f["inhalt"])
+        assert not G.lecks(u.zeilen, f["geheim"]), (art, s, [z["text"] for z in u.zeilen])
+        alle = _glatt(" ".join(z["text"] for z in u.zeilen))
+        assert all(_glatt(t) in alle for t in f["text"]), (art, s, [z["text"] for z in u.zeilen])
+        assert u.hinweise, (art, s)
+        if art == "bild_auf_textseite":
+            assert any("Bild" in h and "nicht gelesen" in h for h in u.hinweise), u.hinweise
+
+
+@pytest.mark.parametrize("satz", ["Frau Weber erhält ab Januar ein Monatsgehalt von 3.217,00 €.", "Sehr geehrte Frau Weber,", "Grundmiete monatlich: 1.491,00 EUR", "Gesamtbetrag: 1.284,60 €",
+                                  "Dachdeckerei Falkner über 52.150 EUR,", "Wohnfläche Keller: 12 m²", "Miete Stellplatz: 35,00 €", "Sandra Brunner, Geschäftsführerin", "Bauleitung: Frau Ott"])
+def test_saetze_und_geschaeftsangaben_bleiben_lesbar(satz):
+    from vyvy_core import personensperre as PS
+
+    assert not PS.zeilen(["Objekt: Mühlenpforte 3", satz, "Die Kündigungsfrist beträgt drei Monate."]) - {0}
+
+
+def test_die_sperre_rechnet_auch_bei_langen_woertern_nicht_endlos():
+    """Ein Muster, dessen Zweige sich überschneiden, rechnet exponentiell; das hielte jede Anfrage an."""
+    lang = "Umsatzsteuervoranmeldungsübermittlungsbestätigung"
+    anfang = time.monotonic()
+    personensperre.zeilen([f"Anlage: {lang} {lang} {lang}x1", f"{lang} {lang} – {lang}", "A" + "a" * 200 + "1"] * 20)
+    assert time.monotonic() - anfang < 2

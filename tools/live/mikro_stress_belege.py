@@ -17,7 +17,13 @@ NACH_TEXT = ["Die Kündigungsfrist beträgt drei Monate zum Quartalsende.", "Fü
 PDF_ARTEN = ("gitter", "ohne_linien", "eng", "eng_linien", "festspalten", "leerzeichen", "punktfuehrung", "zwei_zeilen", "spaltenweise", "umbruch", "umbruch_ohne_linien", "rechtsbuendig", "gedrehte_seite")
 SCAN_ARTEN = ("scan_gitter", "scan_ohne_linien", "scan_schief", "scan_rauschen", "scan_festspalten", "scan_eng", "scan_eng_linien", "scan_punktfuehrung", "scan_rechtsbuendig")
 ANDERE_ARTEN = ("word_tabelle", "word_tabulator", "word_leerzeichen", "word_kopfzeile", "excel", "erechnung")
-ARTEN = PDF_ARTEN + SCAN_ARTEN + ANDERE_ARTEN
+#: Angaben zu Personen ohne Spalten (Eigentümer 27.12.2026): Listen, einzelne Zeilen, Formularblöcke; „_selten“ mit Vornamen, die in keiner Namensliste stehen
+LISTEN_ARTEN = tuple(f"{a}{s}" for a in ("liste_betrag", "liste_befund", "einzel_betrag", "einzel_befund", "formular_gehalt", "formular_befund", "doppelpunkt_zwei", "komma_nachname") for s in ("", "_selten")) + ("word_liste_befund", "scan_liste_betrag", "bild_auf_textseite")
+ARTEN = PDF_ARTEN + SCAN_ARTEN + ANDERE_ARTEN + LISTEN_ARTEN
+#: bekannte Grenze, die das Gate zeigt, aber nicht verlangt: eine einzelne Zeile, unbekannter Vorname, weder Betrag noch sensibles Wort
+SELTEN_VOR = ["Ngozi", "Thandiwe", "Ayodele", "Kwame", "Chiamaka", "Sunniva", "Oyelaran", "Priyamvada"]
+SELTEN_NACH = ["Adebayo", "Mokoena", "Okafor", "Asante", "Nwosu", "Raghunathan", "Lindqvist", "Ferrante"]
+BEFUNDE = ["Bandscheibenvorfall", "Burnout", "Migräne", "Depression", "Herzinfarkt", "Kreuzbandriss", "Rheuma", "Tinnitus"]
 
 
 def liste(r: random.Random) -> tuple[list[str], list[list[str]], list[str]]:
@@ -151,7 +157,87 @@ def scan_aus_pdf(daten: bytes, r: random.Random, schief: float = 0.0, rauschen: 
 
 
 # ---------------------------------------------------------------- Fälle
+def listenfall(art: str, startwert: int) -> dict:
+    """Fließtext, darin Angaben zu erfundenen Personen ohne Tabelle."""
+    r = random.Random(f"{art}-{startwert}")
+    selten = art.endswith("_selten")
+    grund = art.removesuffix("_selten").removeprefix("word_").removeprefix("scan_")
+    vor, nach = (SELTEN_VOR, SELTEN_NACH) if selten else (VOR, NACH)
+    n = 1 if grund.startswith("einzel") else 2 if grund == "doppelpunkt_zwei" else r.randint(2, 6)
+    namen = [f"{v} {w}" for v, w in zip(r.sample(vor, n), r.sample(nach, n))]
+    betraege = [f"{r.randint(1, 9)}.{r.randint(100, 999)},{r.randint(0, 99):02d} €" for _ in namen]
+    befunde = r.sample(BEFUNDE, n)
+    if grund == "bild_auf_textseite":
+        from PIL import Image, ImageDraw, ImageFont
+        import reportlab
+        from pathlib import Path
+        from reportlab.lib.utils import ImageReader
+        from reportlab.pdfgen import canvas
+
+        bild = Image.new("L", (900, 60 + 60 * n), 255)
+        stift, schrift = ImageDraw.Draw(bild), ImageFont.truetype(str(Path(reportlab.__file__).parent / "fonts" / "Vera.ttf"), 30)
+        for i, (wer, wert) in enumerate(zip(namen, betraege)):
+            stift.text((20, 20 + 60 * i), wer, fill=0, font=schrift)
+            stift.text((560, 20 + 60 * i), wert, fill=0, font=schrift)
+        b = io.BytesIO()
+        c = canvas.Canvas(b)
+        y = 780
+        for satz in VOR_TEXT:
+            c.drawString(60, y, satz)
+            y -= 16
+        hoehe = 360 * bild.height / bild.width
+        c.drawImage(ImageReader(bild), 60, y - 30 - hoehe, width=360, height=hoehe)
+        y -= 70 + hoehe
+        for satz in NACH_TEXT:
+            c.drawString(60, y, satz)
+            y -= 16
+        c.save()
+        return {"name": f"{art}-{startwert}.pdf", "inhalt": b.getvalue(), "geheim": [*namen, *betraege], "text": VOR_TEXT + NACH_TEXT}
+    werte = befunde if "befund" in grund else betraege
+    if grund in ("liste_betrag", "einzel_betrag"):
+        zusatz = r.choice(("", " brutto", " netto"))
+        block = [f"{wer} – {wert}{zusatz}" for wer, wert in zip(namen, betraege)]
+    elif grund in ("liste_befund", "einzel_befund"):
+        block = [f"{wer} – {wert}" for wer, wert in zip(namen, befunde)]
+    elif grund == "doppelpunkt_zwei":
+        block = [f"{wer}: {wert}" for wer, wert in zip(namen, betraege)]
+    elif grund == "komma_nachname":
+        werte = r.sample(["Teilzeit", "Probezeit", "Elternzeit", "Kurzarbeit", "Altersteilzeit", "Minijob"], n)
+        block = [f"{wer.split()[1]}, {wer.split()[0]} – {wert}" for wer, wert in zip(namen, werte)]
+    else:  # Formularblöcke, je Person einer
+        block, feld = [], "Gehalt" if grund == "formular_gehalt" else "Befund"
+        for wer, wert in zip(namen, werte):
+            block += [f"Name: {wer}", f"{feld}: {wert}", ""]
+        block = block[:-1]
+    geheim = [*namen, *werte] if grund != "komma_nachname" else [*(x for wer in namen for x in wer.split()), *werte]
+    if art.startswith("word_"):
+        import docx
+
+        d = docx.Document()
+        for satz in [*VOR_TEXT, *block, *NACH_TEXT]:
+            d.add_paragraph(satz)
+        b = io.BytesIO()
+        d.save(b)
+        return {"name": f"{art}-{startwert}.docx", "inhalt": b.getvalue(), "geheim": geheim, "text": VOR_TEXT + NACH_TEXT}
+    from reportlab.pdfgen import canvas
+
+    b = io.BytesIO()
+    c = canvas.Canvas(b)
+    c.setFont("Helvetica", 11)
+    y = 780
+    for satz in [*VOR_TEXT, "", *block, "", *NACH_TEXT]:
+        c.drawString(60, y, satz)
+        y -= 16
+    c.save()
+    inhalt = b.getvalue()
+    if art.startswith("scan_"):
+        inhalt = scan_aus_pdf(inhalt, r, schief=r.choice((0.0, 0.3)))
+    return {"name": f"{art}-{startwert}.pdf", "inhalt": inhalt, "geheim": geheim, "text": VOR_TEXT + NACH_TEXT}
+
+
 def tabellenfall(art: str, startwert: int, gemischt: bool = True) -> dict:
+    if art in LISTEN_ARTEN:
+        return listenfall(art, startwert)
     r = random.Random(f"{art}-{startwert}")
     kopf, zeilen, geheim = liste(r)
     name, text = f"{art}-{startwert}", []

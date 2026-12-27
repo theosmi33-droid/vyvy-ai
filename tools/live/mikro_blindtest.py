@@ -112,7 +112,7 @@ def bericht(doc: dict) -> str:
     aus = [f"# Blindtest Fundstellen-Pfad, Stand {doc['commit'][:8]}", "", f"Modell {doc['modell']}, {len(doc['ergebnisse'])} Fragen."]
     for e in doc["ergebnisse"]:
         aus += ["", f"## {e['id']}", "", *([f"Vorher gefragt: {' / '.join(e['davor'])}"] if e["davor"] else []), f"**Frage:** {e['frage']}  ", f"**Dateien:** {', '.join(e['dateien'])}  ",
-                f"**Ausgang:** {e['status']}, {e['sekunden']} s", "", "**Gefundene Textstellen (Auszug):**", "", "~~~~", e["anzeige"].replace("~~~~", "~~~"), "~~~~", "",
+                f"**Ausgang:** {e['status']}, {e['sekunden']} s", "", "**Was die Person sieht:**", "", "~~~~", e["anzeige"].replace("~~~~", "~~~"), "~~~~", "",
                 "<details><summary>Alle wählbaren Zeilen</summary>", "", "~~~~", *(x.replace("~~~~", "~~~") for x in e["waehlbar"]), "~~~~", "</details>", "",
                 "**Urteil:** ☐ vollständig ☐ unvollständig ☐ zeigt Falsches oder Unnötiges ☐ Fehlalarm ☐ geschützte Angabe sichtbar"]
     return "\n".join(aus) + "\n"

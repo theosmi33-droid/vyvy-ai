@@ -103,12 +103,15 @@ def _folgezeilen(z: list[dict], i: int, gewaehlt: set[int]) -> list[str]:
     return aus
 
 
+UEBERSCHRIFT = "Gefundene Textstellen (Auszug)"  # Vorgabe des Eigentümers: ein Auszug, keine Antwort
+
+
 def anzeige(z: list[dict], wahl: list[int]) -> str:
     """Nur Wörtliches aus den Dateien: je Zeile Datei und Ort."""
     if not wahl:
         return KEINE
     gewaehlt = {n - 1 for n in wahl}
-    return "\n\n".join("\n".join([f"{z[i]['datei']}, {_ort(z[i])}:", f"  {z[i]['text']}", *(f"  {t}" for t in _folgezeilen(z, i, gewaehlt))]) for i in (n - 1 for n in wahl))
+    return UEBERSCHRIFT + "\n\n" + "\n\n".join("\n".join([f"{z[i]['datei']}, {_ort(z[i])}:", f"  {z[i]['text']}", *(f"  {t}" for t in _folgezeilen(z, i, gewaehlt))]) for i in (n - 1 for n in wahl))
 
 
 class Ergebnis(NamedTuple):

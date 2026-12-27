@@ -3,6 +3,13 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 27.12.2026 – Strengere Sperre für Angaben zu Personen außerhalb von Tabellen (eigener Zweig, Prüfling bleibt eingefroren)
+- **Auftrag des Eigentümers.** Der Prüfling auf `lokal/mikro-fundstelle` (cffaeee4) bleibt unverändert; die Nachbesserung entsteht auf `lokal/mikro-datenschutz-v2`. Welchen Stand der Auditor prüft, entscheidet der Eigentümer anhand der Messwerte.
+- **Lücken in cffaeee4.** Listen ohne Spalten, einzelne Zeilen „Name – Wert“ und Formularblöcke „Feld: Wert“ waren wählbar; ein kleines Tabellenbild auf einer Textseite wurde ohne Hinweis übergangen.
+- **Änderung.** `vyvy_core/personensperre.py` sperrt nach Wortlaut; ganze Sätze bleiben lesbar. Bild auf Textseite gibt einen Hinweis; die Ausgabe heißt „Gefundene Textstellen (Auszug)“.
+- **Messung [Entwicklungsrechner, ohne Modell].** 19 neue Muster, je 25 selbst erzeugte Dokumente: kein Leck, alle 200 Fließtextsätze je Muster erhalten. 200er-Satz: von 1.063 wählbaren Zeilen eine weniger (zu Recht); die 88 Fließtext-Aufgaben behalten dieselben 82 mit allen nötigen Zeilen.
+- **Grenzen.** Erkennung, kein Beweis: Bei unbekanntem Vornamen und Trennung nur durch Doppelpunkt, Komma oder Leerzeichen geht eine Zeile ohne Betrag und sensibles Wort durch. Ein Satz mit Gehalt bleibt wählbar. Die Muster sind selbst erzeugt und beim Bauen der Sperre benutzt worden; sie sind kein unabhängiger Beleg.
+
 ## 27.12.2026 – Gegenprüfung von 12 Fällen; Prüfpaket für den Blindtest beim Auditor
 - **Entscheidung des Eigentümers.** Von 12 nachgesehenen Fällen sind zwei inhaltlich kritisch, beide wegen Auslassungen; die Fehlalarme sind im Wörtlich-Modus unkritisch. Der Blindtest weist Unvollständigkeit deshalb getrennt aus. Kein Merge auf `main` ohne ausdrückliches Ja.
 - **Paket.** `research/results/mikro-pruefpaket/BEIBLATT.md` (Grenzen, bekannte Schwächen, Ablauf), `tools/live/mikro_blindtest.py`; Prüfling ist `vyvy_core/` wie b68a4ec6.

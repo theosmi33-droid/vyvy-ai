@@ -6,12 +6,14 @@ Nicht in die Hülle eingebaut (research/DECISIONS.md)."""
 from __future__ import annotations
 
 import statistics
+import zipfile
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from . import buerodatei as B
 from . import bueroweg as BW
 from . import einvoice as E
+from . import personensperre as PS
 from . import tabellensperre as TS
 from . import verify as V
 from .fundstelle import _AN_DIE_KI
@@ -40,6 +42,24 @@ def _nimm(u: Unterlagen, datei: str, ort: dict, text: str) -> None:
 
 def _gesperrt(u: Unterlagen, datei: str, wo: str) -> None:
     u.hinweise.append(f"{datei}{wo}: Tabellen und spaltige Listen werden auf diesem Rechner nicht durchsucht und nicht gezeigt. Bitte dort in der Datei nachsehen.")
+
+
+def _persoenlich(u: Unterlagen, datei: str, wo: str, zahl: int) -> None:
+    if zahl:
+        u.gesperrt += zahl
+        u.hinweise.append(f"{datei}{wo}: Angaben zu einzelnen Personen in Listen oder Formularfeldern werden auf diesem Rechner nicht gezeigt. Bitte dort in der Datei nachsehen.")
+
+
+def _hat_bild(seite) -> bool:
+    """Liegt auf der Textseite ein Bild, das größer als eine Zierde ist (abfotografierte Tabelle, Stempel, Unterschrift)? Es wird nicht gelesen."""
+    import pypdfium2.raw as pdfium_c
+
+    breite, hoehe = seite.get_size()
+    for o in seite.get_objects(filter=[pdfium_c.FPDF_PAGEOBJ_IMAGE], max_depth=4):
+        links, unten, rechts, oben = o.get_bounds()
+        if rechts - links >= 40 and oben - unten >= 20 and (rechts - links) * (oben - unten) >= 0.006 * breite * hoehe:
+            return True
+    return False
 
 
 # ---------------------------------------------------------------- PDF
@@ -216,12 +236,14 @@ def _seite(u: Unterlagen, datei: str, nr: int, woerter: list[TS.Wort], linien: l
     texte = [" ".join(w.text for w in r) for r in zeilen]
     verdacht = TS.nach_text(texte) | {i for i, r in enumerate(zeilen) if any(w in duenn for w in r)}
     weg = TS.nach_lage(zeilen, linien, luecke, verdacht | (_zeilen_mit_resten(rest, zeilen) if rest is not None else set()))
+    personen = PS.zeilen(texte) - weg  # nach der Lage: am Wortlaut Erkanntes zieht keine Nachbarzeilen mit
     for i, t in enumerate(texte):
-        if i not in weg:
+        if i not in weg and i not in personen:
             _nimm(u, datei, {"seite": nr, "zeile": i + 1}, t)
     if weg:
         u.gesperrt += len(weg)
         _gesperrt(u, datei, f", Seite {nr}")
+    _persoenlich(u, datei, f", Seite {nr}", len(personen))
 
 
 def _pdf(u: Unterlagen, pfad: Path, name: str) -> None:
@@ -266,6 +288,8 @@ def _pdf(u: Unterlagen, pfad: Path, name: str) -> None:
                     u.hinweise.append(f"{name}, Seite {i + 1}: per Texterkennung gelesen, bitte am Original prüfen.")
                     _seite(u, name, i + 1, w, linien, TS.LUECKE_OCR, rest, duenn)
             else:
+                if _hat_bild(seite):
+                    u.hinweise.append(f"{name}, Seite {i + 1}: Auf der Seite liegt ein Bild; was darin steht (etwa eine abfotografierte Tabelle), wurde nicht gelesen.")
                 _seite(u, name, i + 1, woerter, _linien_seite(seite), TS.LUECKE_PDF)
     finally:
         pdf.close()
@@ -278,9 +302,14 @@ def _docx(u: Unterlagen, pfad: Path, name: str) -> None:
     for titel, teile in (("Kopfzeile", d["kopfzeilen"]), ("Fußzeile", d["fusszeilen"]), ("Fußnote", d["fussnoten"])):
         zeilen += [f"{titel}: {z}" for t in teile for z in t.split("\n") if z.strip()]
     weg = TS.nach_text(zeilen)
+    personen = PS.zeilen(zeilen) - weg
     for i, t in enumerate(zeilen):
-        if i not in weg:
+        if i not in weg and i not in personen:
             _nimm(u, name, {"absatz": i + 1}, t)
+    _persoenlich(u, name, "", len(personen))
+    with zipfile.ZipFile(pfad) as z:
+        if any(x.startswith("word/media/") for x in z.namelist()):
+            u.hinweise.append(f"{name}: enthält Bilder; was darin steht (etwa eine abfotografierte Tabelle), wurde nicht gelesen.")
     if d["tabellen"] or weg:
         u.gesperrt += len(weg) + sum(len(t) for t in d["tabellen"])
         _gesperrt(u, name, "")

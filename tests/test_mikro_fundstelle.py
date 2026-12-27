@@ -24,7 +24,7 @@ def test_das_modell_waehlt_nur_nummern_und_die_anzeige_ist_woertlich_mit_datei_u
     wahl, _ = MF.waehle(modell, z, "Dürfen wir untervermieten?", [], "2026-12-23")
     assert wahl == [1]
     text = MF.anzeige(z, wahl)
-    assert text.startswith("mietvertrag.pdf, Seite 1, Zeile 1:")
+    assert text.startswith("Gefundene Textstellen (Auszug)\n\nmietvertrag.pdf, Seite 1, Zeile 1:")
     assert "Zustimmung der Vermieterin erlaubt." in text  # der umbrochene Satz geht mit
     assert "Nettomiete" not in text
     schema = modell.calls[0]["schema"]
