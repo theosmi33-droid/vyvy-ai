@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import collections
 import datetime as dt
-import http.client
 import json
 import math
 import re
@@ -145,7 +144,7 @@ def antworte(modell, u: Unterlagen, frage: str, davor: list[str], heute: str, fr
         return ende("zeit")
     except OSError as e:
         return ende("zeit" if "timed out" in str(e).lower() else "modellfehler")
-    except (ValueError, KeyError, IndexError, TypeError, AttributeError, http.client.HTTPException):
+    except Exception:  # noqa: BLE001  eine abgeschnittene oder unsinnige Antwort: auch das wird ein Satz, nie ein Absturz
         return ende("modellfehler")
     if wahl is None:
         return ende("ungueltig")

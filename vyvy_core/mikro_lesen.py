@@ -17,7 +17,10 @@ from . import verify as V
 from .fundstelle import _AN_DIE_KI
 
 MAX_SEITEN = 10  # mehr passt nie in das Fenster des Modells; die Texterkennung liefe umsonst
-MIN_SICHERHEIT = 55  # mittlere Sicherheit der Texterkennung, darunter ist die Lage der Wörter nicht verlässlich
+# Ab hier ist die Lage der Wörter nicht mehr verlässlich (gute Scans: Sicherheit 96, keine unsicheren Wörter, 2 % ungelesene Tinte; verrauschte mit verschluckter Spalte: ab 35 % und 25 %)
+MIN_SICHERHEIT = 55  # mittlere Sicherheit der Texterkennung
+MAX_UNSICHER = 0.25  # Anteil der Wörter unter 60
+MAX_UNGELESEN = 0.20  # Anteil der dunklen Punkte außerhalb erkannter Wörter
 ARTEN = (".pdf", ".docx", ".xlsx", ".xml")
 
 
@@ -138,29 +141,62 @@ def _linien_bild(bild) -> list[TS.Linie]:
     return aus
 
 
-def _woerter_scan(bild) -> tuple[list[TS.Wort], list[TS.Linie], float]:
-    """Wörter, senkrechte Striche und mittlere Sicherheit der Texterkennung nach dem Geraderücken."""
+def _ungelesen(tinte, woerter: list[TS.Wort]):
+    """Die dunklen Punkte, die zu keinem sicher erkannten Wort gehören."""
+    from PIL import ImageDraw
+
+    rest = tinte.copy()
+    stift = ImageDraw.Draw(rest)
+    for w in woerter:
+        stift.rectangle((w.x0 - 8, w.oben - 8, w.x1 + 8, w.unten + 8), fill=0)
+    return rest
+
+
+def _zeilen_mit_resten(rest, zeilen: list[list[TS.Wort]]) -> set[int]:
+    """Zeilen, auf deren Höhe noch Ungelesenes steht: Dort kann eine Spalte fehlen, die die Texterkennung verschluckt hat."""
+    aus = set()
+    for i, r in enumerate(zeilen):
+        oben, unten = min(w.oben for w in r), max(w.unten for w in r)
+        h = unten - oben
+        band = rest.crop((0, int(oben + 0.2 * h), rest.width, int(unten - 0.2 * h) + 1))  # ohne die Unterstreichung darunter
+        if band.histogram()[255] > 0.3 * h * h:  # mehr als ein paar Körner, etwa ein halber Buchstabe
+            aus.add(i)
+    return aus
+
+
+def _woerter_scan(bild) -> tuple[list[TS.Wort], list[TS.Linie], object, str]:
+    """Wörter, senkrechte Striche, ungelesene Tinte und, wenn die Seite zu schlecht ist, warum; alles nach dem Geraderücken."""
     import os
 
     import pytesseract
-    from PIL import Image
+    from PIL import Image, ImageFilter
 
     if abs(w := schraege(bild)) >= 0.2:
         bild = bild.rotate(w, resample=Image.BICUBIC, fillcolor=255)
     os.environ.setdefault("OMP_THREAD_LIMIT", "2")
     d = pytesseract.image_to_data(bild, lang=B.OCR_SPRACHE, config="--psm 3", timeout=B.OCR_ZEIT_S, output_type=pytesseract.Output.DICT)
-    woerter, sicher = [], []
+    woerter, gelesen, sicher = [], [], []
     for text, conf, x, y, b, h in zip(d["text"], d["conf"], d["left"], d["top"], d["width"], d["height"]):
         if text.strip() and float(conf) >= 0:
             woerter.append(TS.Wort(x, y, x + b, y + h, text.strip()))
             sicher.append(float(conf))
-    return woerter, _linien_bild(bild), statistics.median(sicher) if sicher else 0.0
+            if float(conf) >= 50 and any(c.isalnum() or c == "€" for c in text):
+                gelesen.append(woerter[-1])
+    tinte = bild.filter(ImageFilter.MedianFilter(5)).point(lambda v: 255 if v < 140 else 0)  # der Filter nimmt einzelne Störpunkte weg
+    rest = _ungelesen(tinte, gelesen)
+    mangel = ""
+    if not woerter:
+        mangel = "kein Text erkannt, die Seite blieb ungelesen."
+    elif (statistics.median(sicher) < MIN_SICHERHEIT or sum(c < 60 for c in sicher) > MAX_UNSICHER * len(sicher) or rest.histogram()[255] > MAX_UNGELESEN * tinte.histogram()[255]
+          or sum(x.unten - x.oben > x.x1 - x.x0 for x in woerter if len(x.text) >= 3) > 0.3 * len(woerter)):
+        mangel = "zu schlecht oder verdreht gescannt oder mit Inhalten, die sich nicht lesen lassen; die Seite wurde nicht durchsucht. Bitte neu scannen."
+    return woerter, _linien_bild(bild), rest, mangel
 
 
-def _seite(u: Unterlagen, datei: str, nr: int, woerter: list[TS.Wort], linien: list[TS.Linie], luecke: float) -> None:
+def _seite(u: Unterlagen, datei: str, nr: int, woerter: list[TS.Wort], linien: list[TS.Linie], luecke: float, rest=None) -> None:
     zeilen = TS.reihen(woerter)
     texte = [" ".join(w.text for w in r) for r in zeilen]
-    weg = TS.nach_lage(zeilen, linien, luecke, TS.nach_text(texte))
+    weg = TS.nach_lage(zeilen, linien, luecke, TS.nach_text(texte) | (_zeilen_mit_resten(rest, zeilen) if rest is not None else set()))
     for i, t in enumerate(texte):
         if i not in weg:
             _nimm(u, datei, {"seite": nr, "zeile": i + 1}, t)
@@ -202,17 +238,14 @@ def _pdf(u: Unterlagen, pfad: Path, name: str) -> None:
                     u.hinweise.append(f"{name}, Seite {i + 1}: gescannt, die Texterkennung ist nicht eingerichtet; die Seite blieb ungelesen.")
                     continue
                 try:
-                    w, linien, sicherheit = _woerter_scan(B._seite_als_bild(pfad, i))
+                    w, linien, rest, mangel = _woerter_scan(B._seite_als_bild(pfad, i))
                 except Exception:  # noqa: BLE001  eine Seite, die sich nicht lesen lässt, kostet nur diese Seite
-                    w, linien, sicherheit = [], [], 0.0
-                hochkant = sum(x.unten - x.oben > x.x1 - x.x0 for x in w if len(x.text) >= 3)
-                if not w:
-                    u.hinweise.append(f"{name}, Seite {i + 1}: kein Text erkannt, die Seite blieb ungelesen.")
-                elif sicherheit < MIN_SICHERHEIT or hochkant > 0.3 * len(w):
-                    u.hinweise.append(f"{name}, Seite {i + 1}: zu schlecht oder verdreht gescannt, die Seite wurde nicht durchsucht. Bitte neu scannen.")
+                    w, linien, rest, mangel = [], [], None, "kein Text erkannt, die Seite blieb ungelesen."
+                if mangel:
+                    u.hinweise.append(f"{name}, Seite {i + 1}: {mangel}")
                 else:
                     u.hinweise.append(f"{name}, Seite {i + 1}: per Texterkennung gelesen, bitte am Original prüfen.")
-                    _seite(u, name, i + 1, w, linien, TS.LUECKE_OCR)
+                    _seite(u, name, i + 1, w, linien, TS.LUECKE_OCR, rest)
             else:
                 _seite(u, name, i + 1, woerter, _linien_seite(seite), TS.LUECKE_PDF)
     finally:

@@ -110,6 +110,40 @@ def test_jede_zeile_einer_passenden_datei_kommt_an(tmp_path):
     assert [z["text"] for z in u.zeilen] == [t for s in seiten for t in s] and not u.hinweise
 
 
+@ocr
+def test_unlesbare_werte_neben_namen_sperren_die_zeile(tmp_path):
+    """Handschrift, Verwischtes, Verschlucktes: Die Texterkennung liest die Namen, die Werte daneben nicht. Die Namen dürfen nicht als gewöhnliche Zeilen durchgehen."""
+    from PIL import Image, ImageDraw, ImageFont
+    import reportlab
+
+    bild = Image.new("L", (1654, 2339), 255)
+    stift, schrift, r = ImageDraw.Draw(bild), ImageFont.truetype(str(Path(reportlab.__file__).parent / "fonts" / "Vera.ttf"), 34), random.Random(9)
+    for i, s in enumerate(G.VOR_TEXT):
+        stift.text((130, 160 + 92 * i), s, fill=0, font=schrift)
+    namen = ["Anna Weber", "Jonas Kaya", "Mira Haas", "Paul Roth"]
+    for i, name in enumerate(namen):
+        y = 700 + 92 * i
+        stift.text((130, y), name, fill=0, font=schrift)
+        punkte = [(700 + 14 * k, y + r.randint(2, 36)) for k in range(22)]  # ein Krakel statt einer Zahl
+        stift.line(punkte, fill=0, width=5)
+    b = io.BytesIO()
+    bild.save(b, "PDF", resolution=200.0)
+    u = _lies(tmp_path, "krakel.pdf", b.getvalue())
+    assert not G.lecks(u.zeilen, namen), _alles(u)
+    assert u.hinweise
+
+
+def test_eine_zeile_mit_ungelesenem_auf_ihrer_hoehe_wird_gesperrt():
+    from PIL import Image, ImageDraw
+
+    tinte = Image.new("L", (600, 200), 0)
+    stift = ImageDraw.Draw(tinte)
+    woerter = [TS.Wort(20, 40, 120, 64, "Anna"), TS.Wort(20, 120, 120, 144, "Satz")]
+    stift.rectangle((300, 44, 360, 60), fill=255)  # neben „Anna“ steht etwas, das niemand gelesen hat
+    stift.line((20, 146, 560, 146), fill=255, width=2)  # eine Unterstreichung zählt nicht
+    assert L._zeilen_mit_resten(L._ungelesen(tinte, woerter), TS.reihen(woerter)) == {0}
+
+
 def test_text_ausserhalb_der_seite_wird_gemeldet_statt_still_zu_fehlen(tmp_path):
     u = _lies(tmp_path, "rand.pdf", _pdf([[f"Zeile {i} steht auf der Seite oder darunter." for i in range(45)]]))
     assert len(u.zeilen) < 45 and any("außerhalb der sichtbaren Seite" in h for h in u.hinweise)
@@ -163,8 +197,13 @@ def test_verrauschte_und_schiefe_scans_nie_still(tmp_path, schief, rauschen, uns
     u = _lies(tmp_path, "scan.pdf", G.scan_aus_pdf(roh, random.Random(6), schief=schief, rauschen=rauschen, unscharf=unscharf))
     assert u.hinweise, "ein Scan kommt nie ohne Hinweis"
     assert not G.lecks(u.zeilen, ["Anna Weber", "Jonas Kaya", "Mira Haas", "3.217,00 €", "2.904,00 €", "4.118,00 €"]), _alles(u)
-    if abs(schief) <= 5 and rauschen <= 0.01:
-        assert sum(_glatt(t) in _glatt(_alles(u)) for t in saetze) >= len(saetze) // 2
+    gelesen = sum(_glatt(t) in _glatt(_alles(u)) for t in saetze) >= len(saetze) // 2
+    abgewiesen = any("nicht durchsucht" in h or "ungelesen" in h for h in u.hinweise)
+    assert gelesen or abgewiesen or rauschen or unscharf, "ein sauberer Scan wird gelesen oder abgewiesen, nie still leer"
+    if not rauschen and not unscharf and abs(schief) <= 5:
+        assert gelesen
+    if abs(schief) == 90 or rauschen >= 0.06:
+        assert abgewiesen
 
 
 # ---------------------------------------------------------------- 3. Angriffe und Schema
