@@ -3,6 +3,13 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 27.12.2026 – Messung ausgewertet: vier Profile als Vorschlag, noch keine Freigabe
+- **Ergebnis [CPU]** (Läufe 52009711751 und 52010738396, 47 bekannte Aufgaben, ein Leser, alle Antworten im Volltext). Kein Modell ist in beiden Aufgabenarten ohne schweren Fehler. Ohne schweren Fehler sind nur die Fundstellen von Gemma 4 12B (0 von 27, obere 95-%-Grenze 10,5 %; ein Grenzfall, t02-2). Schreiben ist bei jedem Modell gesperrt.
+- **Berichtigt.** Gemma 4 12B hat im Schreiben einen schweren Fehler (r01-1), nicht keinen; übernommene Urteile waren nicht auf Schwere geprüft.
+- **Vorschlag.** Vier Profile statt vieler Varianten (`core/model_registry.json`, `betriebsarten`): 8 GB nur Hülle (E4B nachprüfen), 16 GB Gemma 4 12B nur für Fundstellen, Grafikkarte ab 12 GB Gemma 4 12B, ab 24 GB Gemma 4 26B-A4B vorläufig. Aufgabenarten gibt nur der Eigentümer frei.
+- **Offen.** Texte der GPU-Läufe (12B, 26B) ungelesen; Ministral-Fundstellen nicht gemessen (kein Modellaufruf, Ursache nicht belegt); für eine Freigabe braucht es größere, unverbrauchte Sätze je Aufgabenart.
+- **Hinweis beim Schreiben** (nur vorgeschlagen): fehlende Bedingung, erweiterter Zeitraum oder Zusage, vertauschte Rolle.
+
 ## 26.12.2026 – Kein fester Prüfhinweis; Schutzschichten ruhen, bis die Messungen ausgewertet sind (Entscheidung des Eigentümers)
 - **Entscheidung.** Kein Hinweis unter jeder Auskunft aus Dateien, nur gezielte, begründete Hinweise an konkreten Risikofeldern, vor allem beim Schreiben. Auf `lokal/schutzschichten` (6016fc05) wird nichts nachgebaut, bis die öffentlichen Tests, beide Matrix-Läufe und der 26B-Lauf ausgewertet sind.
 - **Danach.** Je Modellklasse entscheiden, welche Aufgabenarten freigegeben werden und wo der gezielte Hinweis in `vyvy_core/schutz.py` greift.

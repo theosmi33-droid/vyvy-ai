@@ -564,7 +564,7 @@
   ]
  },
  "laufzeiten": {
-  "stand": "26.12.2026",
+  "stand": "27.12.2026",
   "schnittstelle": "Jede Laufzeit spricht dieselbe OpenAI-kompatible Schnittstelle, nur auf 127.0.0.1 (vyvy_core/llm.py: LlamaServer, nur_lokal). Ein Modelleintrag nennt kein Programm, ein Laufzeiteintrag kein Modell.",
   "backends": {
    "llama.cpp": {
@@ -585,8 +585,8 @@
     "hinweis": "steht für das angefragte beellama+dflash: llama.cpp b13065 kann DFlash selbst"
    },
    "ik_llama.cpp": {
-    "stand": "gemessen, nicht vergleichbar (AVX-512 gegen AVX2), nicht aktiv",
-    "festgelegt_in": ".github/workflows/last-und-browser.yml (Umfang tempo-ik), research/results/tempo-ik-2026-12-26.json"
+    "stand": "gemessen mit AVX2 auf beiden Seiten, nicht aktiv: Median Fundstelle 92 statt 118 s, Mail 42 statt 48 s, Spitze 11,9 statt 14,3 GiB, Auslagerung bis 2,8 GiB",
+    "festgelegt_in": "tools/live/klassen_lauf.sh, research/results/klassen-2026-12-27-lauf-52009711751.json"
    },
    "mlx-lm": {
     "stand": "später, nicht begonnen"
@@ -598,66 +598,85 @@
   }
  },
  "betriebsarten": {
-  "stand": "25.12.2026",
-  "status": "Vorschlag (Eigentümer 25.12.2026), nichts davon ist aktiv oder freigegeben. Vyvy läuft zu 100 % lokal, ohne Online-Dienste; die Regel vom 17.12.2026 (vyvy_core/llm.py, nur_lokal) gilt unverändert. Der Start des Produkts bleibt core/live_start.json (Qwen3.5-9B). Gemma 4 12B ist Referenz-Kandidat für den Blindtest des Auditors.",
+  "stand": "27.12.2026",
+  "status": "Vorschlag für vier Profile (Eigentümer 26.12.2026: wenige Profile statt vieler Varianten). Nichts davon ist aktiv oder freigegeben; welche Aufgabenart ein Profil bekommt, entscheidet der Eigentümer. Vyvy läuft zu 100 % lokal (vyvy_core/llm.py, nur_lokal). Der Start des Produkts bleibt core/live_start.json (Qwen3.5-9B).",
+  "stufen": "Je Aufgabenart: gesperrt = mindestens ein schwerer Fehler; im Sieb bestanden = kein schwerer Fehler in diesem Grob-Sieb; ungewertet = Texte noch nicht gelesen. Ein Profil mit nur einem Teil der Arten im Sieb heißt „nur Teilaufgaben“. Keine Stufe ist eine Freigabe: 47 bekannte Aufgaben, ein Leser, Hülle an ihnen mit Gemma nachgebessert.",
+  "messung": [
+   "research/results/klassen-2026-12-27-lauf-52009711751.json",
+   "research/results/klassen-2026-12-27-lauf-52010738396.json"
+  ],
   "lokal": [
    {
     "klasse": "8 GB ohne Grafikkarte",
     "laufzeit": "llama.cpp",
     "kandidat": null,
-    "betrieb": "bis zur Qualifizierung nur die Hülle, kein Sprachmodell",
-    "spaeter": "ein kleineres lokales Modell ist erlaubt (Eigentümer 25.12.2026); naheliegend aus dem Bestand: Qwen3.5-4B, im Produkt bereits das Referenzmodell (Datei 2,7 GB), auf dem Prüfstand nicht gemessen"
+    "betrieb": "nur die Hülle, kein Sprachmodell",
+    "nachpruefen": {
+     "pack": "gemma-4-e4b-qat",
+     "fundstelle": "gesperrt (1 schwer von 27)",
+     "mail": "gesperrt (1 schwer von 20)",
+     "median_s": {
+      "fundstelle": 31,
+      "mail": 14
+     },
+     "spitze_gib": 7.5,
+     "davon_fest_belegt_gib": 2.5
+    },
+    "offen": "Kein gemessenes Modell unter 8 GB Spitze ist ohne schweren Fehler. E4B ist der stärkste kleine Kandidat; auf einer 8-GB-Maschine ist es ungemessen, 7,5 GiB Spitze lassen dort wenig Platz."
    },
    {
     "klasse": "16 GB ohne Grafikkarte",
     "laufzeit": "llama.cpp",
     "kandidat": "gemma-4-12b-qat",
-    "umpacken": "aus",
-    "betrieb": "nur Vorarbeit im Hintergrund, kein Versprechen zur Antwortzeit",
-    "gemessen_cpu": {
-     "gemma": {
-      "modellserver_spitze_gb": 8.7,
-      "lesen_token_je_s": 5.4,
-      "schreiben_token_je_s": 2.6
-     },
-     "qwen": {
-      "modellserver_spitze_gb": 8.7,
-      "lesen_token_je_s": 14.3,
-      "schreiben_token_je_s": 4.5,
-      "median_s": {
-       "fundstelle": 66.9,
-       "mail": 89.2
-      }
-     }
+    "stufe": "nur Teilaufgaben",
+    "aufgaben": {
+     "fundstelle": "im Sieb bestanden (0 schwer von 27, obere 95-%-Grenze 10,5 %)",
+     "mail": "gesperrt (1 schwer von 20, obere 95-%-Grenze 21,6 %)"
     },
-    "offen": "Sekunden je Aufgabe und Qualität ohne Umpacken ungemessen; GitHub-Maschine, kein Büro-PC"
+    "betrieb": "Vorarbeit im Hintergrund, kein Versprechen zur Antwortzeit",
+    "median_s": {
+     "fundstelle": 118,
+     "mail": 48
+    },
+    "spitze_gib": 14.3,
+    "davon_fest_belegt_gib": 6.7,
+    "offen": "GitHub-Maschine mit 4 Threads und AVX2, kein Büro-PC. Grenzfall t02-2 (nennt eine von vier Lücken, die Liste des Programms ist vollständig) ist nicht als schwer gezählt; zählt man ihn, ist auch die Fundstelle gesperrt."
    },
    {
-    "klasse": "16 bis 24 GB mit Grafikkarte ab 12 GB oder Mac",
+    "klasse": "Grafikkarte ab 12 GB oder Mac",
     "laufzeit": "llama.cpp",
     "kandidat": "gemma-4-12b-qat",
+    "stufe": "ungewertet",
     "betrieb": "lokal und direkt",
     "gemessen_t4": {
-     "gemma": {
-      "grafikspeicher_spitze_gb": 8.5,
-      "median_s": {
-       "fundstelle": 5.5,
-       "mail": 11.3
-      },
-      "laengste_s": 23.6
+     "median_s": {
+      "fundstelle": 4.6,
+      "mail": 5.8
      },
-     "qwen": {
-      "grafikspeicher_spitze_gb": 7.5,
-      "median_s": {
-       "fundstelle": 4.5,
-       "mail": 7.2
-      },
-      "laengste_s": 31.1
-     }
+     "laengste_s": 41.7,
+     "grafikspeicher_spitze_gib": 8.4
     },
-    "offen": "Karte mit 12 GB (RTX 3060, RTX 5060) und Mac ungemessen"
+    "offen": "Texte des GPU-Laufs ungelesen; Karte mit 12 GB (RTX 3060, RTX 5060) und Mac ungemessen."
+   },
+   {
+    "klasse": "Grafikkarte mit 24 GB oder Rechner ab 24 GB (vorläufig)",
+    "laufzeit": "llama.cpp",
+    "kandidat": "gemma-4-26b-a4b-qat",
+    "stufe": "ungewertet",
+    "betrieb": "noch keiner",
+    "gemessen_t4": {
+     "median_s": {
+      "fundstelle": 3.0,
+      "mail": 3.5
+     },
+     "laengste_s": 13.1,
+     "grafikspeicher_spitze_gib": 15.1,
+     "karten": "2 × T4, zusammen"
+    },
+    "offen": "Texte des GPU-Laufs ungelesen; ohne Grafikkarte und auf einer einzelnen Karte ungemessen."
    }
   ],
-  "nach_dem_blindtest": "Nur wenn Gemma 4 12B den 100er-Blindtest besteht: je Klasse das nächstbeste lokale Modell, Anpassung von Kern und Hülle (ein Durchlauf statt Korrekturschleifen, harter Kontext-Deckel, Aufgaben erst nach bestandener Prüfstand-Qualifizierung). Ziel: so nah wie möglich an 30 Token/s, ohne stille Fehler. Jetzt nicht gebaut."
+  "gesperrt": "Schwere Fehler in beiden Aufgabenarten, keinem Profil zugeordnet (Lauf 52010738396, Fundstelle/Mail): qwen3.5-9b 2/8 (heutiger Produktstand), qwen3.5-4b 3/7, qwen3.5-2b 9/11, qwen3.5-0.8b 16/4, gemma-4-e2b-qat 8/8, granite-4.2-8b 6/10, granite-4.2-3b 5/9, granite-4.0-h-micro 6/10, smollm3-3b 5/6, phi-4-mini 7/13. Granite 4.0 H-Tiny (Lauf 52009711751) 9/10. Ministral 3 3B und 8B: Mail 10 und 5 schwer, Fundstellen nicht gemessen.",
+  "hinweis_schreiben": "Vorschlag, nicht gebaut: ein gezielter Hinweis unter Schreiben nur, wenn das Programm etwas Bestimmtes findet: eine Bedingung aus Vorgabe oder Datei fehlt im Entwurf; ein Datum oder Zeitraum wurde erweitert oder als Zusage formuliert; Absender und Empfänger passen nicht zur Vorgabe."
  }
 }
