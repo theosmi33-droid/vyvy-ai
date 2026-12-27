@@ -3,6 +3,10 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 27.12.2026 – Kriterien für den 100 % lokalen Stand in vier Stufen; verknüpfte Ordner als neue Anforderung (Auftrag des Eigentümers)
+- **Entscheidung.** Die Kriterien werden neu gefasst: 8-GB-Einstieg, lokale Ordner-Wissensschicht, 16-GB+-Vollstufe mit Software-Aktionen, Produkt- und Rechtsreife. Vyvy soll mit verknüpften lokalen Ordnern arbeiten; vorerst wird nichts programmiert.
+- **Stand.** Entwurf in `research/results/freigabekriterien-lokal-entwurf-2026-12-27.md`, noch nicht bestätigt, nicht auf `main`. Er nennt die offenen Werte und die offene Frage, wer die Ordner indexiert.
+
 ## 27.12.2026 – Nach Ablauf der Frist legt der Aufruf des Modellservers auf (Go des Eigentümers)
 - **Grund.** Beim abbrechbaren Aufruf ohne Textstrom blieb die Verbindung nach der Frist offen; der Modellserver rechnete weiter und die nächste Frage wartete (gemessen: 62 s Rechenzeit bei 1 s Frist, Lauf 52111116019).
 - **Ergebnis.** `vyvy_core/llm.py` schließt bei Ablauf und nach Fehlern; Test `tests/test_vyvy_vorschau.py`. Öffentliche Tests auf dem Zweig grün (Lauf 52123481749).
