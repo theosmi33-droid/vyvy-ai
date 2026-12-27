@@ -87,13 +87,15 @@ def stichwort(z: list[dict], frage: str, davor: list[str]) -> list[int]:
     return sorted(i + 1 for i in wahl)
 
 
-def _folgezeilen(z: list[dict], i: int) -> list[str]:
+def _folgezeilen(z: list[dict], i: int, gewaehlt: set[int]) -> list[str]:
     """Bricht ein PDF den Satz um, gehören die nächsten Zeilen derselben Seite zum Lesen dazu („nur mit vorgängiger schriftlicher“ / „Zustimmung …“)."""
     aus = []
     while len(aus) < 2 and "seite" in z[i]["ort"] and not z[i]["text"].rstrip().endswith((".", ":", ";", "!", "?")) and "   " not in z[i]["text"]:
         if i + 1 >= len(z) or z[i + 1]["datei"] != z[i]["datei"] or z[i + 1]["ort"].get("seite") != z[i]["ort"]["seite"]:
             break
         i += 1
+        if i in gewaehlt:  # steht ohnehin als eigene Fundstelle darunter
+            break
         aus.append(z[i]["text"])
     return aus
 
@@ -112,6 +114,6 @@ def anzeige(z: list[dict], wahl: list[int]) -> str:
             if kopf is not x:
                 block.append(f"  {kopf['text']}")
         block.append(f"  {x['text']}")
-        block += [f"  {t}" for t in _folgezeilen(z, i)]
+        block += [f"  {t}" for t in _folgezeilen(z, i, {n - 1 for n in wahl})]
         aus.append("\n".join(block))
     return "\n\n".join(aus)

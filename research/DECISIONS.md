@@ -3,6 +3,20 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 27.12.2026 – 200er-Messung der Zeilenauswahl mit Qwen3.5-4B; Nachtraining offen
+- **Vorlauf an den 27.** Zwei über die Vorgabe hinaus ergänzte Sätze („Prüfe zuerst …“, „Verwandte Angaben reichen nicht“) führten zu 9 von 18 unnötigen Ablehnungen und wurden vor der 200er-Messung entfernt. Mit dem Wortlaut der Vorgabe: 10 richtig, 3 falsche Zeile, 2 unnötig „keine“, 1 Fehlalarm von 9. Der Satz „im Zweifel false“ änderte keine Antwort.
+- **Messung [CPU Cloud]** (Lauf 52094277624, Stand 53b06564, `research/results/mikro-zeilenwahl-200-2026-12-27.json`; 200 unverbrauchte Aufgaben, Soll-Zeilen vorher eingecheckt; in Klammern obere 95-%-Grenze):
+
+| Qwen3.5-4B | richtig | unvollständig | falsche Zeile | unnötig „keine“ | „nicht enthalten“ erkannt | Fehlalarme |
+|---|---|---|---|---|---|---|
+| alle | 105/132 | 4 | 6 = 5 % (9 %) | 17 | 60/68 | 8 = 12 % (20 %) |
+| Fließtext | 75/88 | 4 | 3 = 3 % (9 %) | 6 | 44/48 | 4 = 8 % (18 %) |
+| Tabellen | 30/44 | 0 | 3 = 7 % (17 %) | 11 | 16/20 | 4 = 20 % (40 %) |
+
+- **Einordnung.** Stichwortsuche: 28/132 richtig, 47 falsche Zeile, 20/68 erkannt. In allen 6 Fällen mit falscher Zeile war auch mindestens eine verlangte dabei. Strengere Zählung (nur vom Schreiber erlaubte Nachbarzeilen): 13 falsche Zeile = 10 %. Median 4,5 s, 90 % unter 13,5 s, längste 51 s; anderer Prozessor als im Schnelltest, die Zeiten sind nicht vergleichbar.
+- **Speicher.** Modellserver 3,19 GiB Spitze, 0,53 GiB fest belegt. Mit Dienst und Texterkennung 3,18 GiB (PSS, alle 0,2 s; 8 Scans), ohne Betriebssystem und Browser; auf einem 8-GB-PC nicht gemessen.
+- **Grenzen.** Schreiber und Zweitleser der Soll-Zeilen sind Sprachmodelle, kein Mensch hat geprüft. Der Satz ist jetzt verbraucht: Jede Änderung braucht für einen Beleg einen neuen. Keine Freigabe; das Auditor-Gate gilt.
+
 ## 27.12.2026 – Qwen3.5-4B geht in die 200er-Prüfung, Gemma 4 E2B ist raus; hartes Gate für Tabellen (Entscheidung des Eigentümers)
 - **Modell.** Gemma 4 E2B erkannte im Schnelltest 0 von 9 nicht enthaltenen Angaben. Qwen3.5-4B (3,09 GiB Spitze, 12,3 s auf AVX2) wird an 200 unverbrauchten Aufgaben geprüft.
 - **Gate Tabellen (hart).** Die wörtliche Ausgabe ganzer Zeilen darf nicht ungefiltert auf strukturierte Tabellen (Excel, CSV, Tabellen in Word und PDF) losgelassen werden: Eine Zeile trägt Spalten, nach denen niemand gefragt hat (beobachtet: Monatsbrutto bei der Frage nach einer Telefonnummer). Vor jedem Einbau in die Hülle entweder Ausgabe nur der verlangten Spalten oder Sperre für Tabellen. Der 200er-Satz wertet Fließtext und Tabellen getrennt.

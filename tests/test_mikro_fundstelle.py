@@ -32,6 +32,11 @@ def test_das_modell_waehlt_nur_nummern_und_die_anzeige_ist_woertlich_mit_datei_u
     assert "Heute ist Mittwoch, der 23.12.2026." in modell.calls[0]["messages"][1]["content"]
 
 
+def test_eine_gewaehlte_folgezeile_steht_nur_einmal():
+    z = MF.zeilen(TEXTE)
+    assert MF.anzeige(z, [1, 2]).count("Zustimmung der Vermieterin erlaubt.") == 1
+
+
 def test_keine_und_unbrauchbare_antworten_zeigen_keine_zeile():
     assert MF.lies_wahl('{"enthalten": false, "zeilen": "keine"}', 3) == []
     assert MF.lies_wahl('{"enthalten": true, "zeilen": [2, 2, 1]}', 3) == [1, 2]
