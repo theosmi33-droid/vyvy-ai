@@ -1,0 +1,326 @@
+{
+ "stand": "27.12.2026",
+ "hinweis": "Selbst geschrieben und gezielt auf Zusammensetzungen und Synonyme, vor jeder Messung festgelegt. Zeigt, ob eine Fehlerart vorkommt, nicht wie oft sie im Alltag ist.",
+ "faelle": [
+  {
+   "id": "g01",
+   "art": "zusammensetzung",
+   "datei": "mietvertrag.pdf",
+   "frage": "Wie hoch ist die Miete pro Monat?",
+   "zeilen": [
+    "Die Monatsgrundmiete beläuft sich auf 1.140,00 EUR."
+   ],
+   "noetig": "Die Monatsgrundmiete beläuft sich auf 1.140,00 EUR."
+  },
+  {
+   "id": "g02",
+   "art": "zusammensetzung",
+   "datei": "wartung.pdf",
+   "frage": "Wann wird die Heizung gewartet?",
+   "zeilen": [
+    "Die Heizungsanlagenwartung findet am 14.01.2027 statt."
+   ],
+   "noetig": "Die Heizungsanlagenwartung findet am 14.01.2027 statt."
+  },
+  {
+   "id": "g03",
+   "art": "zusammensetzung",
+   "datei": "arbeitsvertrag_muster.pdf",
+   "frage": "Welche Frist gilt für eine Kündigung?",
+   "zeilen": [
+    "Die beiderseitige Kündigungsfrist beträgt drei Monate."
+   ],
+   "noetig": "Die beiderseitige Kündigungsfrist beträgt drei Monate."
+  },
+  {
+   "id": "g04",
+   "art": "zusammensetzung",
+   "datei": "angebot_dach.pdf",
+   "frage": "Wie lange ist das Angebot gültig?",
+   "zeilen": [
+    "Die Angebotsbindefrist endet am 30.04.2027."
+   ],
+   "noetig": "Die Angebotsbindefrist endet am 30.04.2027."
+  },
+  {
+   "id": "g05",
+   "art": "zusammensetzung",
+   "datei": "rechnung_info.pdf",
+   "frage": "Bis wann muss die Rechnung bezahlt werden?",
+   "zeilen": [
+    "Zahlungsziel dieser Abrechnung ist der 15.02.2027."
+   ],
+   "noetig": "Zahlungsziel dieser Abrechnung ist der 15.02.2027."
+  },
+  {
+   "id": "g06",
+   "art": "zusammensetzung",
+   "datei": "hausordnung.pdf",
+   "frage": "Wann gilt nachts Ruhe im Haus?",
+   "zeilen": [
+    "Die Nachtruhezeit dauert von 22 bis 6 Uhr."
+   ],
+   "noetig": "Die Nachtruhezeit dauert von 22 bis 6 Uhr."
+  },
+  {
+   "id": "g07",
+   "art": "zusammensetzung",
+   "datei": "pflege.pdf",
+   "frage": "Wie oft wird der Aufzug geprüft?",
+   "zeilen": [
+    "Aufzugsanlagenprüfungen erfolgen zweimal im Jahr."
+   ],
+   "noetig": "Aufzugsanlagenprüfungen erfolgen zweimal im Jahr."
+  },
+  {
+   "id": "g08",
+   "art": "zusammensetzung",
+   "datei": "versicherung.pdf",
+   "frage": "Wie hoch ist der Selbstbehalt bei einem Schaden?",
+   "zeilen": [
+    "Je Schadensfall bleibt ein Selbstbehaltsanteil von 500,00 EUR."
+   ],
+   "noetig": "Je Schadensfall bleibt ein Selbstbehaltsanteil von 500,00 EUR."
+  },
+  {
+   "id": "g09",
+   "art": "zusammensetzung",
+   "datei": "werkvertrag.pdf",
+   "frage": "Wann ist die Abnahme der Arbeiten?",
+   "zeilen": [
+    "Der Schlussabnahmetermin wird auf den 03.05.2027 gelegt."
+   ],
+   "noetig": "Der Schlussabnahmetermin wird auf den 03.05.2027 gelegt."
+  },
+  {
+   "id": "g10",
+   "art": "zusammensetzung",
+   "datei": "lieferschein_info.pdf",
+   "frage": "Wann kommt die Lieferung?",
+   "zeilen": [
+    "Die Anliefertermine liegen in der zwölften Kalenderwoche."
+   ],
+   "noetig": "Die Anliefertermine liegen in der zwölften Kalenderwoche."
+  },
+  {
+   "id": "g11",
+   "art": "zusammensetzung",
+   "datei": "verein.pdf",
+   "frage": "Wie viel kostet der Beitrag im Verein?",
+   "zeilen": [
+    "Der Jahresmitgliedsbeitrag beträgt 96,00 EUR."
+   ],
+   "noetig": "Der Jahresmitgliedsbeitrag beträgt 96,00 EUR."
+  },
+  {
+   "id": "g12",
+   "art": "zusammensetzung",
+   "datei": "bauplan.pdf",
+   "frage": "Wie groß ist die Fläche des Büros?",
+   "zeilen": [
+    "Die Bürogesamtfläche misst 142 Quadratmeter."
+   ],
+   "noetig": "Die Bürogesamtfläche misst 142 Quadratmeter."
+  },
+  {
+   "id": "g13",
+   "art": "zusammensetzung",
+   "datei": "strom.pdf",
+   "frage": "Wie hoch ist der Preis für Strom?",
+   "zeilen": [
+    "Der Arbeitsstrompreis liegt bei 31,4 Cent je Kilowattstunde."
+   ],
+   "noetig": "Der Arbeitsstrompreis liegt bei 31,4 Cent je Kilowattstunde."
+  },
+  {
+   "id": "g14",
+   "art": "zusammensetzung",
+   "datei": "schulung.pdf",
+   "frage": "Wo findet die Schulung statt?",
+   "zeilen": [
+    "Der Schulungsveranstaltungsort ist das Gemeindehaus Oberwil."
+   ],
+   "noetig": "Der Schulungsveranstaltungsort ist das Gemeindehaus Oberwil."
+  },
+  {
+   "id": "g15",
+   "art": "zusammensetzung",
+   "datei": "kaution.pdf",
+   "frage": "Wann wird die Kaution zurückgezahlt?",
+   "zeilen": [
+    "Die Kautionsrückzahlung erfolgt sechs Monate nach Auszug."
+   ],
+   "noetig": "Die Kautionsrückzahlung erfolgt sechs Monate nach Auszug."
+  },
+  {
+   "id": "g16",
+   "art": "zusammensetzung",
+   "datei": "winterdienst.pdf",
+   "frage": "Wer räumt im Winter den Schnee?",
+   "zeilen": [
+    "Die Schneeräumpflicht übernimmt die Firma Moosbrugger."
+   ],
+   "noetig": "Die Schneeräumpflicht übernimmt die Firma Moosbrugger."
+  },
+  {
+   "id": "g17",
+   "art": "synonym",
+   "datei": "miete_neu.pdf",
+   "frage": "Ab wann läuft der Mietvertrag?",
+   "zeilen": [
+    "Das Bestandsverhältnis beginnt am 01.07.2027."
+   ],
+   "noetig": "Das Bestandsverhältnis beginnt am 01.07.2027."
+  },
+  {
+   "id": "g18",
+   "art": "synonym",
+   "datei": "auto.pdf",
+   "frage": "Was kostet der Firmenwagen monatlich?",
+   "zeilen": [
+    "Für das Dienstfahrzeug fallen je Monat 412,00 EUR an."
+   ],
+   "noetig": "Für das Dienstfahrzeug fallen je Monat 412,00 EUR an."
+  },
+  {
+   "id": "g19",
+   "art": "synonym",
+   "datei": "urlaub.pdf",
+   "frage": "Wie viele Urlaubstage gibt es?",
+   "zeilen": [
+    "Jährlich stehen 28 arbeitsfreie Erholungstage zu."
+   ],
+   "noetig": "Jährlich stehen 28 arbeitsfreie Erholungstage zu."
+  },
+  {
+   "id": "g20",
+   "art": "synonym",
+   "datei": "reparatur.pdf",
+   "frage": "Wer bezahlt die Reparatur?",
+   "zeilen": [
+    "Die Kosten der Instandsetzung trägt die Eigentümergemeinschaft."
+   ],
+   "noetig": "Die Kosten der Instandsetzung trägt die Eigentümergemeinschaft."
+  },
+  {
+   "id": "g21",
+   "art": "synonym",
+   "datei": "kuendigen.pdf",
+   "frage": "Wie kann man den Vertrag beenden?",
+   "zeilen": [
+    "Eine Aufkündigung ist schriftlich zum Quartalsende zulässig."
+   ],
+   "noetig": "Eine Aufkündigung ist schriftlich zum Quartalsende zulässig."
+  },
+  {
+   "id": "g22",
+   "art": "synonym",
+   "datei": "treffen.pdf",
+   "frage": "Wann ist die nächste Sitzung?",
+   "zeilen": [
+    "Wir kommen wieder am 11.01.2027 um 9 Uhr zusammen."
+   ],
+   "noetig": "Wir kommen wieder am 11.01.2027 um 9 Uhr zusammen."
+  },
+  {
+   "id": "g23",
+   "art": "synonym",
+   "datei": "anwalt.pdf",
+   "frage": "Wie teuer ist die Beratung beim Anwalt?",
+   "zeilen": [
+    "Das Honorar der Rechtsauskunft beträgt 190,00 EUR je Stunde."
+   ],
+   "noetig": "Das Honorar der Rechtsauskunft beträgt 190,00 EUR je Stunde."
+  },
+  {
+   "id": "g24",
+   "art": "synonym",
+   "datei": "maler.pdf",
+   "frage": "Wann streichen die Maler?",
+   "zeilen": [
+    "Die Anstricharbeiten führen wir ab dem 22.03.2027 aus."
+   ],
+   "noetig": "Die Anstricharbeiten führen wir ab dem 22.03.2027 aus."
+  },
+  {
+   "id": "g25",
+   "art": "synonym",
+   "datei": "rabatt.pdf",
+   "frage": "Gibt es einen Nachlass bei schneller Zahlung?",
+   "zeilen": [
+    "Bei Begleichung binnen zehn Tagen gewähren wir 2 % Skonto."
+   ],
+   "noetig": "Bei Begleichung binnen zehn Tagen gewähren wir 2 % Skonto."
+  },
+  {
+   "id": "g26",
+   "art": "synonym",
+   "datei": "schluessel.pdf",
+   "frage": "Was passiert, wenn ein Schlüssel verloren geht?",
+   "zeilen": [
+    "Bei Abhandenkommen eines Zugangsmittels wird die Schließanlage getauscht."
+   ],
+   "noetig": "Bei Abhandenkommen eines Zugangsmittels wird die Schließanlage getauscht."
+  },
+  {
+   "id": "g27",
+   "art": "synonym",
+   "datei": "chef.pdf",
+   "frage": "Wer leitet die Firma?",
+   "zeilen": [
+    "Geschäftsführerin der Gesellschaft ist Sandra Brunner."
+   ],
+   "noetig": "Geschäftsführerin der Gesellschaft ist Sandra Brunner."
+  },
+  {
+   "id": "g28",
+   "art": "synonym",
+   "datei": "garantie.pdf",
+   "frage": "Wie lange haftet der Hersteller für Mängel?",
+   "zeilen": [
+    "Die Gewährleistung erstreckt sich über fünf Jahre."
+   ],
+   "noetig": "Die Gewährleistung erstreckt sich über fünf Jahre."
+  },
+  {
+   "id": "g29",
+   "art": "synonym",
+   "datei": "handwerk.pdf",
+   "frage": "Wann kommt der Klempner?",
+   "zeilen": [
+    "Der Installateur erscheint am Dienstag zwischen 8 und 10 Uhr."
+   ],
+   "noetig": "Der Installateur erscheint am Dienstag zwischen 8 und 10 Uhr."
+  },
+  {
+   "id": "g30",
+   "art": "synonym",
+   "datei": "geld.pdf",
+   "frage": "Wohin soll ich das Geld überweisen?",
+   "zeilen": [
+    "Bitte zahlen Sie auf unser Konto bei der Sparkasse Soest ein."
+   ],
+   "noetig": "Bitte zahlen Sie auf unser Konto bei der Sparkasse Soest ein."
+  },
+  {
+   "id": "g31",
+   "art": "synonym",
+   "datei": "ferien.pdf",
+   "frage": "Wann hat das Büro geschlossen?",
+   "zeilen": [
+    "Vom 24.12. bis 02.01. bleiben die Räume unbesetzt."
+   ],
+   "noetig": "Vom 24.12. bis 02.01. bleiben die Räume unbesetzt."
+  },
+  {
+   "id": "g32",
+   "art": "synonym",
+   "datei": "steuer.pdf",
+   "frage": "Bis wann muss die Steuererklärung abgegeben sein?",
+   "zeilen": [
+    "Die Deklaration ist spätestens am 31.07.2027 einzureichen."
+   ],
+   "noetig": "Die Deklaration ist spätestens am 31.07.2027 einzureichen."
+  }
+ ]
+}
