@@ -5,7 +5,7 @@
 
 ## 27.12.2026 – Kriterien für den 100 % lokalen Stand in vier Stufen; verknüpfte Ordner als neue Anforderung (Auftrag des Eigentümers)
 - **Entscheidung.** Die Kriterien werden neu gefasst: 8-GB-Einstieg, lokale Ordner-Wissensschicht, 16-GB+-Vollstufe mit Software-Aktionen, Produkt- und Rechtsreife. Vyvy soll mit verknüpften lokalen Ordnern arbeiten; vorerst wird nichts programmiert.
-- **Schwellen Stufe 1 (Vorschlag an den Auditor, der entscheidet).** 0 Lecks, irreführende Treffer höchstens 5 %, echte Auslassungen höchstens 10 %, harmlose Themen-Treffer höchstens 10 %. 20 % für harmlose Treffer abgelehnt: keine Schwelle wird aufgeweicht, um das Bestehen zu erleichtern.
+- **Schwellen Stufe 1.** Vorschlag des Eigentümers: irreführend 5 %, Auslassungen 10 %, harmlose Themen-Treffer 10 %; 20 % abgelehnt, keine Schwelle wird aufgeweicht. Der Auditor, der entscheidet, legt fest: 0 Lecks, Fehlalarme zusammen höchstens 5 % der nicht enthaltenen Fragen, irreführend höchstens 5 % aller Fragen, Auslassungen höchstens 10 % der beantwortbaren; keine eigene Grenze für harmlose Treffer.
 - **Index.** Nie zwei Indizes auf einem Rechner: `vyvy_core/rag.py` ist die einzige Schnittstelle; ein eigener FTS5-Ordner-Adapter nur ohne Host-Index und für den Prüfstand. Noch nicht gebaut; zuerst wird die Trefferquote von FTS5 auf deutschen Texten gemessen.
 - **Lizenzen.** BSD-2- und BSD-3-Clause sind zugelassen und werden genannt.
 - **Stand.** Entwurf in `research/results/freigabekriterien-lokal-entwurf-2026-12-27.md`, nicht auf `main`.
