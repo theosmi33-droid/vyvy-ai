@@ -1,0 +1,5186 @@
+{
+ "stand": "27.12.2026",
+ "heute": "2026-12-23",
+ "zweck": "200 erfundene Aufgaben zur Zeilenauswahl (tools/live/mikro_fundstelle.py), vor der einzigen Messung festgelegt. Von Schreibern ohne Kenntnis des Prototyps verfasst. Danach verbraucht: nicht zum Nachjustieren nutzen und erneut als Beleg zählen.",
+ "faelle": [
+  {
+   "id": "a01",
+   "dateien": [
+    {
+     "name": "Mietvertrag_Muehlenpforte.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Mietvertrag über Gewerberäume",
+       "zwischen",
+       "Hollerbach Grundbesitz GmbH & Co. KG, Am Stadtweiher 14, 59494 Soest",
+       "– nachfolgend Vermieterin –",
+       "und",
+       "Planungsbüro Teske und Aydin PartG, Mühlenpforte 3, 59494 Soest",
+       "– nachfolgend Mieterin –",
+       "§ 1 Mietobjekt",
+       "Vermietet werden im 2. Obergeschoss des Hauses Mühlenpforte 3 vier Büroräume,",
+       "eine Teeküche und zwei WC mit zusammen 142 Quadratmetern.",
+       "Mitvermietet sind der Kellerraum Nr. 7 und die Stellplätze 11 und 12 im Hof.",
+       "§ 2 Mietzeit",
+       "Das Mietverhältnis beginnt am 01.04.2025 und läuft zunächst fünf Jahre.",
+       "Wird es nicht neun Monate vor Ablauf schriftlich gekündigt, verlängert es sich",
+       "jeweils um ein weiteres Jahr.",
+       "Die Mieterin erhält einmalig das Recht, die Mietzeit um drei Jahre zu verlängern.",
+       "Diese Option ist spätestens zwölf Monate vor Ende der Festlaufzeit auszuüben.",
+       "§ 3 Miete und Nebenkosten",
+       "Die monatliche Grundmiete beträgt 1.491,00 EUR.",
+       "Für die beiden Stellplätze werden zusätzlich je 35,00 EUR im Monat berechnet.",
+       "Auf die Betriebskosten leistet die Mieterin monatlich 312,00 EUR voraus.",
+       "Die Heizkostenvorauszahlung beträgt monatlich 168,00 EUR.",
+       "Auf sämtliche Beträge kommt die Umsatzsteuer in gesetzlicher Höhe hinzu.",
+       "Die Zahlung ist bis zum dritten Werktag eines Monats im Voraus zu leisten."
+      ],
+      [
+       "§ 4 Wertsicherung",
+       "Ändert sich der Verbraucherpreisindex gegenüber dem Stand bei Vertragsbeginn",
+       "oder seit der letzten Anpassung um mehr als 5 Prozent, kann jede Partei eine",
+       "Anpassung der Grundmiete in gleichem Verhältnis verlangen.",
+       "§ 5 Kaution",
+       "Die Mieterin stellt eine Sicherheit in Höhe von drei Grundmieten.",
+       "Sie kann auch als unbefristete Bankbürgschaft erbracht werden.",
+       "§ 6 Instandhaltung",
+       "Schönheitsreparaturen innerhalb der Räume übernimmt die Mieterin.",
+       "Kleinreparaturen trägt sie bis 150,00 EUR je Einzelfall, höchstens jedoch",
+       "bis zu 8 Prozent der Jahresgrundmiete.",
+       "Dach, Fassade und tragende Bauteile bleiben Sache der Vermieterin.",
+       "§ 7 Untervermietung",
+       "Eine Untervermietung bedarf der vorherigen schriftlichen Zustimmung.",
+       "Die Zustimmung darf nur aus wichtigem Grund versagt werden.",
+       "§ 8 Werbung",
+       "Die Mieterin darf neben dem Hauseingang ein Firmenschild bis 40 x 30 cm anbringen.",
+       "§ 9 Versicherung",
+       "Die Mieterin hält während der gesamten Mietzeit eine Betriebshaftpflicht vor.",
+       "Den Nachweis legt sie der Vermieterin auf Anforderung vor."
+      ],
+      [
+       "§ 10 Betreten der Räume",
+       "Die Vermieterin darf die Räume nach Ankündigung von mindestens drei Tagen",
+       "während der üblichen Bürozeiten besichtigen, bei Gefahr im Verzug jederzeit.",
+       "§ 11 Winterdienst und Reinigung",
+       "Den Winterdienst auf Gehweg und Hof übernimmt die Vermieterin.",
+       "Die Reinigung der gemieteten Räume ist Sache der Mieterin.",
+       "§ 12 Rückgabe",
+       "Bei Vertragsende sind die Räume besenrein und mit allen Schlüsseln zurückzugeben.",
+       "Übergeben wurden fünf Hausschlüssel und acht Büroschlüssel.",
+       "§ 13 Schlussbestimmungen",
+       "Änderungen und Ergänzungen dieses Vertrags bedürfen der Schriftform.",
+       "Soest, den 18.02.2025"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "a01-1",
+     "text": "was fällt netto jeden monat an? bitte jeden posten"
+    },
+    {
+     "id": "a01-2",
+     "text": "bis wann müssen wir spätestens sagen ob wir die 3 jahre dranhängen"
+    },
+    {
+     "id": "a01-3",
+     "text": "wieviel zinsen kriegen wir auf die kaution?"
+    },
+    {
+     "id": "a01-4",
+     "text": "wie groß ist eigentlich unser kellerabteil"
+    }
+   ]
+  },
+  {
+   "id": "a02",
+   "dateien": [
+    {
+     "name": "Mahnung_Fettner_Scan.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Fettner Baustoffe GmbH · Ziegeleiweg 9 · 32758 Detmold",
+       "Malerbetrieb Oswin Kraume",
+       "Bachstraße 22, 32756 Detmold",
+       "Detmold, 15.12.2026",
+       "2. Mahnung, Kundennummer 40817",
+       "Sehr geehrter Herr Kraume,",
+       "trotz unserer Erinnerung vom 30.11.2026 sind noch offen:",
+       "Rechnung 26-3391 vom 19.10.2026 über 1.284,60 EUR",
+       "Rechnung 26-3520 vom 02.11.2026 über 417,35 EUR",
+       "Hinzu kommen Mahnkosten von 5,00 EUR.",
+       "Bitte überweisen Sie insgesamt 1.706,95 EUR bis zum 29.12.2026.",
+       "Geht bis dahin nichts ein, übergeben wir die Forderung ohne",
+       "weitere Ankündigung an ein Inkassobüro.",
+       "Bis zum Ausgleich liefern wir nur noch gegen Vorkasse.",
+       "Bei Fragen erreichen Sie Frau Delbrück unter 05231 448-17.",
+       "Mit freundlichen Grüßen",
+       "Buchhaltung Fettner Baustoffe"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "a02-1",
+     "text": "um welche rechnungen gehts denen genau?"
+    },
+    {
+     "id": "a02-2",
+     "text": "kriegen wir bei fettner grad noch was auf rechnung?"
+    },
+    {
+     "id": "a02-3",
+     "text": "wieviel verzugszinsen verlangen die"
+    }
+   ]
+  },
+  {
+   "id": "a03",
+   "dateien": [
+    {
+     "name": "Bescheid_Gewerbesteuer_2027.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Stadt Arnsfelde – Der Bürgermeister",
+       "Fachbereich Finanzen, Rathausplatz 1, 37299 Arnsfelde",
+       "Autohaus Möllenkamp GmbH",
+       "Industriering 40, 37299 Arnsfelde",
+       "Arnsfelde, 07.12.2026",
+       "Bescheid über Gewerbesteuer-Vorauszahlungen",
+       "Kassenzeichen 5.2210.008734",
+       "Auf Grundlage des Messbetrags setzen wir Ihre Vorauszahlungen für 2027 fest.",
+       "Messbetrag: 2.940,00 EUR, Hebesatz: 420 Prozent",
+       "Jahresbetrag der Vorauszahlungen: 12.348,00 EUR",
+       "Die Vorauszahlungen sind in vier gleichen Raten zu je 3.087,00 EUR fällig:",
+       "am 15. Februar 2027, am 15. Mai 2027,",
+       "am 15. August 2027 und am 15. November 2027.",
+       "Bei erteiltem Lastschriftmandat buchen wir zum jeweiligen Fälligkeitstag ab.",
+       "Nachforderung für das Jahr 2025",
+       "Aus der Abrechnung 2025 ergibt sich eine Nachforderung von 1.112,00 EUR.",
+       "Diesen Betrag zahlen Sie bitte innerhalb eines Monats nach Bekanntgabe."
+      ],
+      [
+       "Rechtsbehelfsbelehrung",
+       "Gegen diesen Bescheid können Sie innerhalb eines Monats nach Bekanntgabe",
+       "Klage beim Verwaltungsgericht Rothenau erheben.",
+       "Die Klage hat keine aufschiebende Wirkung, die Zahlungspflicht bleibt bestehen.",
+       "Einwände gegen den Messbetrag richten Sie an das Finanzamt, nicht an die Stadt.",
+       "Ansprechpartnerin: Frau Yildiz, Zimmer 214, Telefon 05542 90-214"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "a03-1",
+     "text": "an welchen tagen geht 2027 die gewerbesteuer weg?"
+    },
+    {
+     "id": "a03-2",
+     "text": "der chef hält den messbetrag für falsch, bei wem beschweren wir uns?"
+    },
+    {
+     "id": "a03-3",
+     "text": "müssen wir trotzdem zahlen wenn wir klagen"
+    },
+    {
+     "id": "a03-4",
+     "text": "was kostet es an säumniszuschlag wenn wir eine rate verschlafen"
+    }
+   ]
+  },
+  {
+   "id": "a04",
+   "dateien": [
+    {
+     "name": "Protokoll_Montagsrunde_21-12.docx",
+     "art": "docx",
+     "absaetze": [
+      "Protokoll Montagsrunde vom 21.12.2026",
+      "Anwesend: Jana Westkamp (Leitung), Tarik Öztürk, Birte Lohse, Sven Kappel",
+      "Entschuldigt: Miriam Falk (krank)",
+      "TOP 1 Jahresabschluss",
+      "Die Inventur ist am 30.12. ab 8 Uhr, das Lager bleibt an dem Tag für Abholer geschlossen.",
+      "Birte druckt die Zähllisten bis 28.12. aus.",
+      "TOP 2 Urlaub und Vertretung",
+      "Sven hat vom 28.12. bis 05.01. Urlaub, Tarik übernimmt in der Zeit seine Touren.",
+      "Für die Rufbereitschaft zwischen den Jahren ist Jana eingeteilt.",
+      "TOP 3 Fahrzeuge",
+      "Der weiße Transporter muss zur Hauptuntersuchung, Termin ist der 12.01.2027 um 7:30 Uhr.",
+      "Tarik bringt den Wagen hin und organisiert die Rückfahrt selbst.",
+      "Die Winterreifen am Kombi haben nur noch 3 mm Profil und werden ersetzt.",
+      "TOP 4 Zeiterfassung",
+      "Ab 01.02.2027 werden Arbeitszeiten nur noch digital erfasst.",
+      "Die Einweisung ist für den 19.01. um 15 Uhr im Besprechungsraum geplant.",
+      "Die Stundenzettel für Januar werden noch wie gewohnt auf Papier abgegeben.",
+      "TOP 5 Sonstiges",
+      "Die Kaffeemaschine ist defekt, Birte holt zwei Angebote für ein neues Gerät ein.",
+      "Das Budget dafür liegt bei höchstens 600 Euro.",
+      "Nächste Besprechung: 11.01.2027, 9 Uhr",
+      "Protokoll: Birte Lohse"
+     ],
+     "tabellen": []
+    }
+   ],
+   "fragen": [
+    {
+     "id": "a04-1",
+     "text": "was hat birte jetzt alles zu erledigen?"
+    },
+    {
+     "id": "a04-2",
+     "text": "wer fährt nächste woche die runden vom sven"
+    },
+    {
+     "id": "a04-3",
+     "text": "ab wann ist schluss mit zettelwirtschaft bei den stunden"
+    },
+    {
+     "id": "a04-4",
+     "text": "was kostet die neue kaffeemaschine?"
+    }
+   ]
+  },
+  {
+   "id": "a05",
+   "dateien": [
+    {
+     "name": "Wartungsvertrag_Aufzuege.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Wartungsvertrag Nr. WV-2024-118",
+       "Auftraggeberin: Seniorenresidenz Birkenhof gGmbH, Birkenhof 2, 27356 Wümmetal",
+       "Auftragnehmerin: Rademaker Aufzugtechnik GmbH, Hafenkante 17, 28217 Bremen",
+       "1. Leistungsumfang",
+       "Die Auftragnehmerin wartet die beiden Personenaufzüge im Haupthaus.",
+       "Die Wartung erfolgt vierteljährlich und umfasst Schmierung, Einstellung",
+       "der Türen und Prüfung der Notrufeinrichtung.",
+       "2. Störungen",
+       "Bei Störungen ist ein Techniker werktags innerhalb von vier Stunden vor Ort.",
+       "Sind Personen eingeschlossen, beträgt die Frist höchstens 30 Minuten.",
+       "Die Störungsannahme ist rund um die Uhr unter 0421 5577-900 erreichbar.",
+       "3. Vergütung",
+       "Die Wartungspauschale beträgt 390,00 EUR netto je Aufzug und Quartal.",
+       "Ersatzteile bis 50,00 EUR je Einsatz sind in der Pauschale enthalten.",
+       "Einsätze außerhalb der Geschäftszeiten kosten 98,00 EUR je Stunde.",
+       "4. Laufzeit und Kündigung",
+       "Der Vertrag beginnt am 01.07.2024 und läuft zwei Jahre.",
+       "Er verlängert sich um jeweils ein Jahr, wenn er nicht drei Monate vor Ablauf",
+       "schriftlich gekündigt wird.",
+       "Bremen, 12.06.2024"
+      ]
+     ]
+    },
+    {
+     "name": "Nachtrag_1_WV-2024-118.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Nachtrag Nr. 1 zum Wartungsvertrag WV-2024-118",
+       "Mit Wirkung zum 01.01.2027 wird der Vertrag wie folgt geändert:",
+       "a) Der neue Bettenaufzug im Anbau wird zusätzlich in die Wartung aufgenommen.",
+       "b) Die Pauschale steigt auf 418,00 EUR netto je Aufzug und Quartal.",
+       "c) Der Bettenaufzug wird abweichend von Ziffer 1 jeden Monat gewartet.",
+       "Alle übrigen Regelungen des Vertrags bleiben unverändert.",
+       "Wümmetal, 04.12.2026"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "a05-1",
+     "text": "was zahlen wir ab jänner pro lift"
+    },
+    {
+     "id": "a05-2",
+     "text": "da steckt jemand fest!! wie schnell müssen die da sein"
+    },
+    {
+     "id": "a05-3",
+     "text": "wie oft wird der lift im anbau angeschaut?"
+    },
+    {
+     "id": "a05-4",
+     "text": "was verlangen die als anfahrtspauschale"
+    }
+   ]
+  },
+  {
+   "id": "a06",
+   "dateien": [
+    {
+     "name": "Schreiben_Nordwacht_Scan.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Nordwacht Versicherung AG · Postfach 1180 · 24937 Flensburg",
+       "Schreinerei Brinkmann, Am Anger 4, 24955 Harrislee",
+       "Flensburg, 17.12.2026",
+       "Schaden S-26-774120, Leitungswasser vom 03.12.2026",
+       "Sehr geehrter Herr Brinkmann,",
+       "wir übernehmen die Kosten für die Trocknung der Werkstatt.",
+       "Den Schaden an der Formatkreissäge prüfen wir noch. Dafür brauchen",
+       "wir von Ihnen den Kaufbeleg und Fotos des Typenschilds.",
+       "Bitte reichen Sie beides bis zum 15.01.2027 bei uns ein.",
+       "Am 07.01.2027 um 10 Uhr kommt unser Gutachter Herr Paulsen zu Ihnen.",
+       "Entsorgen Sie bis dahin keine beschädigten Teile.",
+       "Von jeder Entschädigung ziehen wir die vereinbarte",
+       "Selbstbeteiligung von 500,00 EUR ab.",
+       "Eine Abschlagszahlung von 2.000,00 EUR haben wir heute angewiesen.",
+       "Freundliche Grüße",
+       "Ihre Schadenabteilung"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "a06-1",
+     "text": "was wollen die noch haben wegen der säge?"
+    },
+    {
+     "id": "a06-2",
+     "text": "wie viel zahlt die versicherung am ende insgesamt"
+    },
+    {
+     "id": "a06-3",
+     "text": "wie heißt unser sachbearbeiter dort?"
+    }
+   ]
+  },
+  {
+   "id": "a07",
+   "dateien": [
+    {
+     "name": "Arbeitsvertrag_Baumbach.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Arbeitsvertrag",
+       "zwischen der Löwenstein Logistik GmbH, Gewerbepark Süd 8, 36251 Bad Hersfeld,",
+       "und Frau Celina Baumbach, Wiesengrund 5, 36251 Bad Hersfeld",
+       "§ 1 Beginn und Tätigkeit",
+       "Frau Baumbach wird ab dem 01.02.2027 als Disponentin eingestellt.",
+       "Arbeitsort ist der Standort Bad Hersfeld.",
+       "Die Zuweisung anderer zumutbarer Aufgaben bleibt vorbehalten.",
+       "§ 2 Probezeit",
+       "Die ersten sechs Monate gelten als Probezeit.",
+       "Während der Probezeit kann beiderseits mit einer Frist von zwei Wochen",
+       "gekündigt werden.",
+       "§ 3 Arbeitszeit",
+       "Die regelmäßige Arbeitszeit beträgt 38,5 Stunden in der Woche.",
+       "Die Arbeit wird im Wechsel in einer Früh- und einer Spätschicht geleistet.",
+       "Die Frühschicht beginnt um 6:00 Uhr, die Spätschicht um 11:30 Uhr.",
+       "§ 4 Vergütung",
+       "Das Bruttomonatsgehalt beträgt 3.150,00 EUR.",
+       "Nach bestandener Probezeit erhöht es sich auf 3.300,00 EUR.",
+       "Zusätzlich wird mit dem Novembergehalt eine Sonderzahlung in Höhe eines",
+       "halben Monatsgehalts gewährt.",
+       "Die Sonderzahlung ist freiwillig, ein Anspruch für die Zukunft entsteht nicht.",
+       "Überstunden werden vorrangig durch Freizeit ausgeglichen.",
+       "Nicht ausgeglichene Stunden werden mit einem Zuschlag von 25 Prozent vergütet."
+      ],
+      [
+       "§ 5 Urlaub",
+       "Der Urlaubsanspruch beträgt 30 Arbeitstage im Kalenderjahr.",
+       "Im Eintrittsjahr wird der Urlaub anteilig gewährt.",
+       "Nicht genommener Urlaub verfällt am 31. März des Folgejahres.",
+       "§ 6 Arbeitsverhinderung",
+       "Jede Verhinderung ist der Teamleitung unverzüglich vor Schichtbeginn zu melden.",
+       "Ab dem vierten Krankheitstag ist eine ärztliche Bescheinigung vorzulegen.",
+       "§ 7 Nebentätigkeit",
+       "Jede entgeltliche Nebentätigkeit ist vor Aufnahme schriftlich anzuzeigen.",
+       "§ 8 Verschwiegenheit",
+       "Über Kundendaten, Frachtraten und Tourenpläne ist Stillschweigen zu bewahren,",
+       "auch nach dem Ende des Arbeitsverhältnisses.",
+       "§ 9 Fortbildung",
+       "Die Kosten für den Gefahrgutlehrgang übernimmt die Arbeitgeberin.",
+       "Scheidet Frau Baumbach innerhalb von 24 Monaten nach dem Lehrgang auf eigenen",
+       "Wunsch aus, erstattet sie für jeden fehlenden Monat ein Vierundzwanzigstel.",
+       "§ 10 Arbeitsmittel",
+       "Für die Rufbereitschaft erhält Frau Baumbach ein Diensttelefon.",
+       "Eine private Nutzung des Diensttelefons ist nicht gestattet.",
+       "Alle Arbeitsmittel sind beim Ausscheiden vollständig zurückzugeben."
+      ],
+      [
+       "§ 11 Beendigung",
+       "Nach der Probezeit gelten die gesetzlichen Kündigungsfristen.",
+       "Die Kündigung bedarf der Schriftform.",
+       "Das Arbeitsverhältnis endet spätestens mit Erreichen der Regelaltersgrenze.",
+       "§ 12 Ausschlussfrist",
+       "Ansprüche aus dem Arbeitsverhältnis verfallen, wenn sie nicht innerhalb von",
+       "drei Monaten nach Fälligkeit in Textform geltend gemacht werden.",
+       "Dies gilt nicht für den gesetzlichen Mindestlohn.",
+       "§ 13 Schlussbestimmungen",
+       "Mündliche Nebenabreden bestehen nicht.",
+       "Sollte eine Bestimmung unwirksam sein, bleibt der übrige Vertrag bestehen.",
+       "Bad Hersfeld, den 14.12.2026"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "a07-1",
+     "text": "was verdient die neue dispo wenn die probezeit rum ist"
+    },
+    {
+     "id": "a07-2",
+     "text": "ab wann braucht sie beim kranksein was vom arzt?"
+    },
+    {
+     "id": "a07-3",
+     "text": "wie hoch ist die zulage für die rufbereitschaft"
+    },
+    {
+     "id": "a07-4",
+     "text": "was kostet uns der gefahrgutkurs"
+    },
+    {
+     "id": "a07-5",
+     "text": "wann muss die frau baumbach bei frühdienst da sein?"
+    }
+   ]
+  },
+  {
+   "id": "a08",
+   "dateien": [
+    {
+     "name": "Niederschrift_ETV_Kastanienhof.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Niederschrift über die ordentliche Eigentümerversammlung",
+       "WEG Kastanienhof 6–10, 67346 Speyer",
+       "Termin: Donnerstag, 19.11.2026, 18:00 bis 20:25 Uhr",
+       "Ort: Nebenraum im Gemeindesaal St. Gallus",
+       "Verwaltung: Pfaff & Reuter Immobilien, vertreten durch Herrn Reuter",
+       "Anwesend oder vertreten sind 712 von 1.000 Miteigentumsanteilen.",
+       "Die Versammlung ist damit beschlussfähig.",
+       "TOP 1 Jahresabrechnung 2025",
+       "Herr Reuter erläutert die Abrechnung. Der Beirat hat die Belege geprüft",
+       "und keine Beanstandungen festgestellt.",
+       "Die Abrechnungsspitzen werden mit dem Hausgeld für Januar 2027 fällig.",
+       "Beschluss: einstimmig angenommen.",
+       "TOP 2 Wirtschaftsplan 2027",
+       "Die Gesamtsumme des Wirtschaftsplans beträgt 48.600,00 EUR.",
+       "Davon entfallen 9.000,00 EUR auf die Zuführung zur Erhaltungsrücklage.",
+       "Die neuen Hausgelder gelten ab dem 01.01.2027.",
+       "Die Einzelwirtschaftspläne gehen den Eigentümern mit dieser Niederschrift zu.",
+       "Beschluss: 9 Ja, 1 Nein, 1 Enthaltung."
+      ],
+      [
+       "TOP 3 Dachsanierung Haus 8",
+       "Es liegen drei Angebote zwischen 37.850,00 und 44.200,00 EUR brutto vor.",
+       "Die Versammlung beauftragt die Firma Steinmetz Bedachungen",
+       "zum günstigsten Angebotspreis.",
+       "Aus der Erhaltungsrücklage werden dafür 20.000,00 EUR entnommen.",
+       "Den Restbetrag tragen die Eigentümer als Sonderumlage nach Anteilen.",
+       "Die Sonderumlage ist bis zum 15.03.2027 zu zahlen.",
+       "Baubeginn soll nicht vor Mitte April 2027 sein.",
+       "Beschluss: 10 Ja, 1 Nein.",
+       "TOP 4 Fahrradabstellplatz",
+       "Im Hof soll eine überdachte Abstellanlage für zwölf Räder entstehen.",
+       "Die Verwaltung holt hierzu bis zur nächsten Versammlung Angebote ein.",
+       "TOP 5 Heizung",
+       "Der Schornsteinfeger hat die Anlage im Oktober ohne Mängel abgenommen.",
+       "Herr Nowak regt an, die Nachtabsenkung früher beginnen zu lassen.",
+       "Die Verwaltung stellt die Absenkung probeweise auf 22 Uhr um.",
+       "TOP 6 Hausordnung",
+       "Das Grillen mit Holzkohle auf den Balkonen wird untersagt.",
+       "Elektro- und Gasgeräte bleiben dafür erlaubt.",
+       "Die Mittagsruhe von 13 bis 15 Uhr wird beibehalten."
+      ],
+      [
+       "TOP 7 Verwaltervertrag",
+       "Der Vertrag mit Pfaff & Reuter läuft am 31.12.2027 aus.",
+       "Über eine Verlängerung wird in der nächsten Versammlung beschlossen.",
+       "TOP 8 Verschiedenes",
+       "Frau Arslan berichtet über Feuchtigkeit in ihrem Kellerabteil.",
+       "Herr Reuter lässt die Ursache durch einen Fachbetrieb klären.",
+       "Die Tiefgaragentore werden am 12.01.2027 gewartet, bitte Ausfahrt freihalten.",
+       "Versammlungsleiter: K. Reuter",
+       "Beirat: H. Nowak",
+       "Miteigentümerin: S. Arslan"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "a08-1",
+     "text": "woher kommt das geld fürs dach?"
+    },
+    {
+     "id": "a08-2",
+     "text": "und bis wann müssen wir überweisen",
+     "davor": [
+      "woher kommt das geld fürs dach?"
+     ]
+    },
+    {
+     "id": "a08-3",
+     "text": "darf man am balkon noch den kohlegrill anwerfen"
+    },
+    {
+     "id": "a08-4",
+     "text": "wieviel sonderumlage muss die frau arslan zahlen?"
+    }
+   ]
+  },
+  {
+   "id": "a09",
+   "dateien": [
+    {
+     "name": "Mail_Ravensiek_21-12.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Von: Petra Ahlers, Möbelwerk Ravensiek",
+       "An: Einkauf, Kanzlei Dr. Hübotter",
+       "Datum: 21.12.2026",
+       "Betreff: Ihre Bestellung B-5512",
+       "Guten Tag Herr Wendt,",
+       "am Mittwoch bringen wir die vier Schreibtische und zwei von sechs Drehstühlen.",
+       "Die übrigen vier Stühle sind beim Polsterer noch nicht fertig geworden.",
+       "Wir liefern sie voraussichtlich in der dritten Kalenderwoche 2027 nach.",
+       "Für die Nachlieferung berechnen wir Ihnen keine Fracht.",
+       "Die Rechnung schreiben wir erst, wenn alles bei Ihnen steht.",
+       "Unser Fahrer meldet sich am 23.12. etwa eine Stunde vor Ankunft telefonisch.",
+       "Viele Grüße",
+       "Petra Ahlers"
+      ]
+     ]
+    },
+    {
+     "name": "Lieferschein_LS-26-0981.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Lieferschein LS-26-0981 zur Bestellung B-5512",
+       "Möbelwerk Ravensiek, Sägewerkstraße 31, 49324 Melle",
+       "4 x Schreibtisch höhenverstellbar, 160 x 80 cm, Eiche",
+       "2 x Drehstuhl mit Netzrücken, anthrazit",
+       "4 x Kabelwanne zur Untertischmontage",
+       "Die Montage ist nicht Bestandteil dieser Lieferung.",
+       "Empfang bestätigt: ______________"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "a09-1",
+     "text": "was fehlt bei den möbeln noch und wann kommts"
+    },
+    {
+     "id": "a09-2",
+     "text": "müssen wir für die zweite fuhre transport zahlen?"
+    },
+    {
+     "id": "a09-3",
+     "text": "um wieviel uhr steht der fahrer heute da"
+    }
+   ]
+  },
+  {
+   "id": "a10",
+   "dateien": [
+    {
+     "name": "Angebot_2026-214_Ostendorf.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Malermeister Yannik Ostendorf, Kapellenweg 12, 48653 Coesfeld",
+       "An die Kindertagesstätte Sonnenblume e. V., Schulstraße 9, 48653 Coesfeld",
+       "Angebot 2026-214 vom 10.12.2026",
+       "Anstrich der Gruppenräume und des Flurs",
+       "Pos.  Leistung                                   Menge          Betrag",
+       "1     Möbel rücken und Böden abdecken         pauschal      240,00 EUR",
+       "2     Wände grundieren, je qm 2,80 EUR          186 qm      520,80 EUR",
+       "3     Wände zweimal streichen, je qm 7,50       186 qm    1.395,00 EUR",
+       "4     Türzargen lackieren, je 45,00 EUR          7 Stk      315,00 EUR",
+       "Nettosumme                                                2.470,80 EUR",
+       "Umsatzsteuer 19 %                                           469,45 EUR",
+       "Gesamtbetrag                                              2.940,25 EUR",
+       "Wir verwenden ausschließlich lösemittelfreie Farben.",
+       "Die Arbeiten sind in Ihrer Schließzeit vom 28.12. bis 31.12.2026 möglich.",
+       "Dafür brauchen wir Ihre Zusage bis spätestens 23.12.2026, 16 Uhr.",
+       "An dieses Angebot halten wir uns bis zum 31.01.2027 gebunden.",
+       "Nach dem Jahreswechsel können wir nur an Wochenenden arbeiten.",
+       "Zahlbar innerhalb von 14 Tagen nach Abnahme."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "a10-1",
+     "text": "bis wann muss unser ok raus wenn noch heuer gestrichen werden soll"
+    },
+    {
+     "id": "a10-2",
+     "text": "was wollen die fürs lackieren der türrahmen"
+    },
+    {
+     "id": "a10-3",
+     "text": "was für farben nehmen die eigentlich?"
+    },
+    {
+     "id": "a10-4",
+     "text": "wie lange haben wir gewährleistung auf den anstrich"
+    }
+   ]
+  },
+  {
+   "id": "a11",
+   "dateien": [
+    {
+     "name": "Bescheid_32-SN-0457.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Stadt Hohenwarte – Ordnungsamt",
+       "Café Morgenrot, Inhaberin Frau Nele Ritter",
+       "Bescheid vom 16.12.2026, Aktenzeichen 32-SN-0457",
+       "Erlaubnis zur Sondernutzung öffentlicher Verkehrsfläche",
+       "Ihnen wird erlaubt, vor dem Haus Marktgasse 5 Tische und Stühle aufzustellen.",
+       "Die genehmigte Fläche beträgt 18 Quadratmeter.",
+       "Die Erlaubnis gilt vom 01.04.2027 bis zum 31.10.2027.",
+       "Auflagen",
+       "1. Die Außenbewirtschaftung ist täglich um 22 Uhr zu beenden.",
+       "2. Auf dem Gehweg muss eine Durchgangsbreite von 1,50 m frei bleiben.",
+       "3. Sonnenschirme dürfen nicht im Boden verankert werden.",
+       "4. Während des Stadtfests vom 11. bis 13. Juni ist die Fläche zu räumen.",
+       "5. Das Mobiliar ist nach Betriebsschluss zusammenzustellen und zu sichern.",
+       "Gebühren",
+       "Die Sondernutzungsgebühr beträgt 4,50 EUR je Quadratmeter und Monat.",
+       "Für den gesamten Zeitraum sind 567,00 EUR zu entrichten.",
+       "Zusätzlich wird eine Verwaltungsgebühr von 35,00 EUR erhoben.",
+       "Beide Beträge sind bis zum 01.03.2027 mit Angabe des Aktenzeichens zu zahlen.",
+       "Rechtsbehelfsbelehrung",
+       "Gegen diesen Bescheid kann innerhalb eines Monats Widerspruch beim",
+       "Ordnungsamt der Stadt Hohenwarte eingelegt werden.",
+       "Im Auftrag",
+       "Sauerbrey"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "a11-1",
+     "text": "woran müssen wir uns halten wenn die tische draußen stehen? alles auflisten"
+    },
+    {
+     "id": "a11-2",
+     "text": "was kommt an bearbeitungsgebühr noch oben drauf"
+    },
+    {
+     "id": "a11-3",
+     "text": "ab wann im frühjahr dürfen wir rausstellen"
+    },
+    {
+     "id": "a11-4",
+     "text": "sind heizstrahler auf der terrasse erlaubt?"
+    }
+   ]
+  },
+  {
+   "id": "a12",
+   "dateien": [
+    {
+     "name": "RE-26-1147.xml",
+     "art": "erechnung",
+     "nummer": "RE-26-1147",
+     "datum": "2026-11-18",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Gartenbau Tietjen GmbH",
+      "strasse": "Moorweg 3",
+      "plz": "26655",
+      "ort": "Westerstede",
+      "land": "DE"
+     },
+     "kaeufer": {
+      "name": "Hausverwaltung Oltmanns",
+      "strasse": "Deichstraße 41",
+      "plz": "26121",
+      "ort": "Oldenburg",
+      "land": "DE"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Heckenschnitt Außenanlage",
+       "menge": "14",
+       "einzelpreis": "48.00",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Entsorgung Grünschnitt",
+       "menge": "3",
+       "einzelpreis": "65.00",
+       "satz": "19"
+      },
+      {
+       "bezeichnung": "Laubbeseitigung Innenhof",
+       "menge": "6",
+       "einzelpreis": "42.00",
+       "satz": "19"
+      }
+     ]
+    },
+    {
+     "name": "Zahlungserinnerung_14-12.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Gartenbau Tietjen GmbH, Moorweg 3, 26655 Westerstede",
+       "Westerstede, 14.12.2026",
+       "Freundliche Zahlungserinnerung",
+       "Sehr geehrte Frau Oltmanns,",
+       "sicher ist es in der Adventszeit untergegangen: Unsere Rechnung RE-26-1147",
+       "war am 02.12.2026 fällig und ist noch nicht ausgeglichen.",
+       "Bitte holen Sie die Zahlung bis zum 28.12.2026 nach.",
+       "Mahngebühren berechnen wir für dieses Schreiben nicht.",
+       "Sollte sich Ihre Überweisung mit diesem Brief gekreuzt haben,",
+       "betrachten Sie ihn bitte als erledigt."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "a12-1",
+     "text": "was haben die uns da eigentlich alles verrechnet?"
+    },
+    {
+     "id": "a12-2",
+     "text": "welche frist haben wir jetzt noch zum zahlen"
+    },
+    {
+     "id": "a12-3",
+     "text": "an welchem tag waren die gärtner denn bei uns"
+    }
+   ]
+  },
+  {
+   "id": "a13",
+   "dateien": [
+    {
+     "name": "Preisanpassung_Strom_2027.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Stadtwerke Elsterquell GmbH, Gewerbekundenservice",
+       "Bäckerei Hufnagel, Lange Reihe 18, 04910 Elsterquell",
+       "Elsterquell, 11.11.2026",
+       "Anpassung Ihres Strompreises zum 01.01.2027",
+       "Vertragskonto 7700 4512",
+       "Sehr geehrte Frau Hufnagel,",
+       "zum Jahreswechsel ändern sich Ihre Preise wie folgt.",
+       "Der Arbeitspreis sinkt von 31,40 auf 29,85 Cent je Kilowattstunde.",
+       "Der Grundpreis steigt von 11,90 auf 13,50 Euro im Monat.",
+       "Alle Angaben sind Nettopreise.",
+       "Wegen dieser Änderung steht Ihnen ein Sonderkündigungsrecht zu.",
+       "Sie können daher bis zum 31.12.2026 ohne Frist in Textform kündigen.",
+       "Ihren monatlichen Abschlag von 640,00 Euro lassen wir unverändert.",
+       "Bitte lesen Sie am 31.12. den Zähler ab und melden den Stand bis 10.01.2027.",
+       "Freundliche Grüße",
+       "Ihre Stadtwerke"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "a13-1",
+     "text": "was kostet uns die kilowattstunde ab neujahr"
+    },
+    {
+     "id": "a13-2",
+     "text": "kommen wir deswegen aus dem vertrag raus?"
+    },
+    {
+     "id": "a13-3",
+     "text": "wieviel kwh verbrauchen wir im jahr"
+    }
+   ]
+  },
+  {
+   "id": "a14",
+   "dateien": [
+    {
+     "name": "Abnahme_Heizung_22-12.docx",
+     "art": "docx",
+     "absaetze": [
+      "Abnahmeprotokoll Heizungserneuerung",
+      "Auftraggeber: Tanzschule Bellmann, Hopfenmarkt 4, 29525 Uelzen",
+      "Ausführender Betrieb: Haustechnik Grote & Söhne",
+      "Abnahme am 22.12.2026 um 14:00 Uhr, anwesend: Herr Bellmann, Herr Grote junior",
+      "Die neue Gas-Brennwerttherme wurde in Betrieb genommen und vorgeführt.",
+      "Folgende Mängel wurden festgestellt:",
+      "Der Heizkörper im Umkleideraum wird nur oben warm.",
+      "Am Anschluss unter dem Waschbecken im Büro tropft es leicht.",
+      "Im Heizraum fehlt die Rohrdämmung auf etwa zwei Metern.",
+      "Der Betrieb beseitigt die genannten Punkte bis zum 15.01.2027.",
+      "Die Abnahme erfolgt unter Vorbehalt dieser Mängel.",
+      "Bedienungsanleitung und Messprotokoll wurden übergeben.",
+      "Die Gewährleistung beginnt mit dem heutigen Tag und beträgt vier Jahre.",
+      "Bis zur Erledigung werden 800,00 EUR der Schlussrechnung einbehalten."
+     ],
+     "tabellen": [
+      [
+       [
+        "Gerät",
+        "Seriennummer"
+       ],
+       [
+        "Therme",
+        "GB-44-019273"
+       ],
+       [
+        "Speicher 200 Liter",
+        "SP-7781-04"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "a14-1",
+     "text": "was hat die heizungsfirma noch zu richten?"
+    },
+    {
+     "id": "a14-2",
+     "text": "wann steht die erste wartung von der therme an"
+    }
+   ]
+  },
+  {
+   "id": "b01",
+   "dateien": [
+    {
+     "name": "angebot_teekueche.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Tischlerei Haberl & Söhne GmbH",
+       "Werkstattgasse 14, 8020 Graz",
+       "Steuerberatung Moosleitner OG, z. Hd. Frau Ehrenreich",
+       "Annenkai 3, 8010 Graz",
+       "Graz, 15. Dezember 2026",
+       "Angebot Nr. A-2026-311: Teeküche und Empfangspult",
+       "Sehr geehrte Frau Ehrenreich,",
+       "vielen Dank für den Termin am 9. Dezember. Wir bieten Ihnen wie folgt an:",
+       "Pos  Leistung                                Menge       Preis netto",
+       "1    Unterschränke Teeküche, Eiche furniert  4 Stk      EUR 1.860,00",
+       "2    Arbeitsplatte Kompaktplatte anthrazit   3,2 lfm    EUR   742,00",
+       "3    Empfangspult mit Kabeldurchlass         1 Stk      EUR 2.390,00",
+       "4    Lieferung und Montage                   pauschal   EUR   680,00",
+       "Summe netto                                             EUR 5.672,00",
+       "zuzüglich 20 % USt                                      EUR 1.134,40",
+       "Gesamtbetrag brutto                                     EUR 6.806,40"
+      ],
+      [
+       "Bedingungen",
+       "Wir halten uns an dieses Angebot bis einschließlich 29. Jänner 2027 gebunden.",
+       "Zahlung:",
+       "30 % Anzahlung bei Auftragserteilung,",
+       "40 % bei Beginn der Montage,",
+       "der Rest von 30 % nach Abnahme, jeweils 14 Tage netto ab Rechnungsdatum.",
+       "Die Lieferzeit beträgt ab Eingang der Anzahlung rund sieben Wochen.",
+       "Elektro- und Wasseranschlüsse sind nicht Teil dieses Angebots und müssen",
+       "bauseits durch einen befugten Betrieb hergestellt werden.",
+       "Die Gewährleistung richtet sich nach den gesetzlichen Bestimmungen.",
+       "Mit freundlichen Grüßen",
+       "Rupert Haberl"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "b01-1",
+     "text": "wie lang ist das angebot vom tischler noch gültig?"
+    },
+    {
+     "id": "b01-2",
+     "text": "in welchen raten will der haberl sein geld"
+    },
+    {
+     "id": "b01-3",
+     "text": "kriegen wir skonto wenn wir gleich zahlen?"
+    },
+    {
+     "id": "b01-4",
+     "text": "was soll die arbeitsplatte kosten"
+    }
+   ]
+  },
+  {
+   "id": "b02",
+   "dateien": [
+    {
+     "name": "rechnung_40-2291.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Elektro Zurbriggen AG",
+       "Industriestrasse 22, 3930 Visp",
+       "Praxis Dr. med. Imboden",
+       "Bahnhofplatz 4, 3900 Brig",
+       "Rechnung 40-2291                                   Visp, 10. Dezember 2026",
+       "Arbeiten vom 1. bis 3. Dezember 2026 in Ihren Praxisräumen",
+       "Bezeichnung                      Anzahl      Ansatz         Betrag CHF",
+       "Monteurstunden                    9.5 h      112.00           1'064.00",
+       "LED-Einbauleuchten                   14       68.00             952.00",
+       "FI-Schutzschalter 30 mA               2      145.00             290.00",
+       "Anfahrtspauschale                     3       45.00             135.00",
+       "Zwischensumme                                                 2'441.00",
+       "MWST 8.1 %                                                      197.70",
+       "Rechnungsbetrag                                               2'638.70",
+       "Zahlbar innert 30 Tagen rein netto, somit bis 9. Januar 2027.",
+       "Bitte geben Sie bei der Zahlung die Rechnungsnummer an.",
+       "Auf die Leuchten gewährt der Hersteller fünf Jahre Garantie.",
+       "Freundliche Grüsse",
+       "Elektro Zurbriggen AG, Buchhaltung: Frau S. Jossen, Tel. 027 000 14 82"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "b02-1",
+     "text": "bis wann muss die elektriker-rechnung bezahlt sein?"
+    },
+    {
+     "id": "b02-2",
+     "text": "was haben die uns alles verrechnet, bitte alle posten"
+    },
+    {
+     "id": "b02-3",
+     "text": "wie viele meter kabel haben die verlegt?"
+    },
+    {
+     "id": "b02-4",
+     "text": "was passiert wenn wir zu spät zahlen, gibts mahnspesen?"
+    }
+   ]
+  },
+  {
+   "id": "b03",
+   "dateien": [
+    {
+     "name": "lieferschein_pichler.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Baustoffe Pichler KG, 4600 Wels",
+       "LIEFERSCHEIN LS 88213          Datum: 21.12.2026",
+       "Baustelle: Familie Aigner, Rosenweg 8, 4614 Marchtrenk",
+       "Artikel                         bestellt   geliefert",
+       "Fliesenkleber flex 25 kg            30         30",
+       "Fugenmasse steingrau 5 kg           12          8",
+       "Abdichtbahn 1 m x 30 m               4          4",
+       "Randdämmstreifen Rolle              10          0",
+       "Tiefengrund 10 l                     6          6",
+       "Rückstand: 4 Gebinde Fugenmasse und alle Randdämmstreifen",
+       "werden am Montag, 11.01.2027, nachgeliefert.",
+       "Zwischen 24.12. und 6.1. ist unser Lager geschlossen.",
+       "2 Europaletten leihweise, Rückgabe bei der nächsten Lieferung.",
+       "Fahrer: Gerhard Stöger",
+       "Ware übernommen (Unterschrift): ______________________"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "b03-1",
+     "text": "was ist bei der pichler lieferung noch offen und wann kommts"
+    },
+    {
+     "id": "b03-2",
+     "text": "wie viele sack kleber sind angekommen?"
+    },
+    {
+     "id": "b03-3",
+     "text": "wer hat die ware auf der baustelle angenommen?"
+    }
+   ]
+  },
+  {
+   "id": "b04",
+   "dateien": [
+    {
+     "name": "erechnung_2026-0457.xml",
+     "art": "erechnung",
+     "nummer": "2026-0457",
+     "datum": "2026-12-18",
+     "waehrung": "EUR",
+     "verkaeufer": {
+      "name": "Bürobedarf Leitgeb GmbH",
+      "strasse": "Alpenstraße 52",
+      "plz": "5020",
+      "ort": "Salzburg",
+      "land": "AT"
+     },
+     "kaeufer": {
+      "name": "Kanzlei Dr. Wimmer",
+      "strasse": "Landstraße 19",
+      "plz": "4020",
+      "ort": "Linz",
+      "land": "AT"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Kopierpapier A4 80 g, Karton",
+       "menge": "12",
+       "einzelpreis": "24.90",
+       "satz": "20"
+      },
+      {
+       "bezeichnung": "Toner schwarz für Etagendrucker",
+       "menge": "3",
+       "einzelpreis": "89.00",
+       "satz": "20"
+      },
+      {
+       "bezeichnung": "Aktenvernichter Sicherheitsstufe P-4",
+       "menge": "1",
+       "einzelpreis": "349.00",
+       "satz": "20"
+      }
+     ]
+    },
+    {
+     "name": "begleitmail.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Von: Theresa Nindl, Bürobedarf Leitgeb",
+       "An: Kanzlei Dr. Wimmer",
+       "Datum: 18. Dezember 2026",
+       "Betreff: Ihre Rechnung im Anhang",
+       "Guten Tag,",
+       "anbei erhalten Sie die elektronische Rechnung zu Ihrer Bestellung vom 14.12.",
+       "Die Ware ist heute an den Paketdienst übergeben worden.",
+       "Den alten Aktenvernichter nehmen wir auf Wunsch kostenlos zurück,",
+       "bitte melden Sie sich dafür bis 15. Jänner bei mir.",
+       "Zwischen Weihnachten und Neujahr ist unser Büro nicht besetzt.",
+       "Freundliche Grüße",
+       "Theresa Nindl"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "b04-1",
+     "text": "was haben wir da beim leitgeb alles gekauft laut rechnung?"
+    },
+    {
+     "id": "b04-2",
+     "text": "endbetrag inkl. ust von der leitgeb rechnung?"
+    },
+    {
+     "id": "b04-3",
+     "text": "bis wann ist die zu zahlen"
+    },
+    {
+     "id": "b04-4",
+     "text": "wegen dem alten shredder – bis wann müssen wir uns rühren?"
+    }
+   ]
+  },
+  {
+   "id": "b05",
+   "dateien": [
+    {
+     "name": "offerte_26-118.docx",
+     "art": "docx",
+     "absaetze": [
+      "Gartenbau Bachofner GmbH, Rebbergweg 5, 8400 Winterthur",
+      "Stockwerkeigentümergemeinschaft Lindenhof, c/o Verwaltung Frei",
+      "Winterthur, 4. Dezember 2026",
+      "Offerte Nr. 26-118: Jahresunterhalt Umgebung 2027",
+      "Sehr geehrter Herr Frei",
+      "Gerne offerieren wir Ihnen den Unterhalt der Aussenanlage für das Jahr 2027.",
+      "Das Grüngut führen wir ab; die Deponiegebühr ist in den Preisen enthalten.",
+      "Alle Ansätze verstehen sich zuzüglich 8.1 % MWST.",
+      "Der Rasen wird von April bis Oktober alle zwei Wochen geschnitten.",
+      "Diese Offerte ist 60 Tage ab Ausstelldatum gültig.",
+      "Bei Auftragserteilung bis 31. Januar 2027 gewähren wir 3 % Rabatt.",
+      "Freundliche Grüsse",
+      "Reto Bachofner"
+     ],
+     "tabellen": [
+      [
+       [
+        "Arbeit",
+        "Einheit",
+        "Preis CHF"
+       ],
+       [
+        "Rasen mähen inkl. Kanten",
+        "pro Einsatz",
+        "185.00"
+       ],
+       [
+        "Heckenschnitt Hainbuche",
+        "pro Laufmeter",
+        "14.50"
+       ],
+       [
+        "Laubräumung Herbst",
+        "Pauschale",
+        "640.00"
+       ],
+       [
+        "Winterschnitt Obstbäume",
+        "pro Baum",
+        "95.00"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "b05-1",
+     "text": "was kostet beim bachofner der meter hecke schneiden"
+    },
+    {
+     "id": "b05-2",
+     "text": "müssen wir fürs entsorgen vom schnittzeug extra zahlen?"
+    },
+    {
+     "id": "b05-3",
+     "text": "gibts nachlass wenn wir rasch zusagen"
+    },
+    {
+     "id": "b05-4",
+     "text": "was verlangen die für den winterdienst?"
+    }
+   ]
+  },
+  {
+   "id": "b06",
+   "dateien": [
+    {
+     "name": "ab-7714.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Von: Nadine Schüpbach, Möbelwerk Hübscher AG, Aarau",
+       "An: Treuhand Keller + Marti, Olten",
+       "Datum: 22. Dezember 2026",
+       "Betreff: Auftragsbestätigung AB-7714, Bürostühle und Tische",
+       "Grüezi Frau Marti",
+       "besten Dank für Ihre Bestellung vom 17. Dezember.",
+       "Die 6 Drehstühle liefern wir am Dienstag, 12. Januar 2027.",
+       "Die beiden höhenverstellbaren Tische folgen leider erst in der Woche",
+       "vom 1. Februar, weil der Zulieferer der Motoren in Verzug ist.",
+       "Der Gesamtbetrag von CHF 4'870.00 inkl. MWST wird nach der zweiten",
+       "Lieferung in Rechnung gestellt.",
+       "Die Anlieferung erfolgt bis Bordsteinkante. Auf Wunsch tragen wir die Möbel",
+       "gegen einen Aufpreis in die Büros.",
+       "Freundliche Grüsse",
+       "Nadine Schüpbach"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "b06-1",
+     "text": "wann kommen jetzt die neuen möbel?"
+    },
+    {
+     "id": "b06-2",
+     "text": "was kostet das rauftragen in den 2. stock"
+    },
+    {
+     "id": "b06-3",
+     "text": "wie viel macht der ganze auftrag aus"
+    }
+   ]
+  },
+  {
+   "id": "b07",
+   "dateien": [
+    {
+     "name": "mahnung_moser.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Druckerei Moser e.U., Gewerbepark 3, 6020 Innsbruck",
+       "Verein Alpenchor Wilten, Obfrau Gasser",
+       "Innsbruck, am 21. Dezember 2026",
+       "2. Mahnung",
+       "Sehr geehrte Frau Gasser,",
+       "zu unserer Rechnung Nr. 3382 vom 3. November 2026 über die Festschrift haben",
+       "wir trotz Zahlungserinnerung noch keinen Zahlungseingang feststellen können.",
+       "Offener Rechnungsbetrag                       EUR 1.248,00",
+       "Mahnspesen                                    EUR    15,00",
+       "Jetzt fällig                                  EUR 1.263,00",
+       "Wir ersuchen Sie, den Betrag bis spätestens 8. Jänner 2027 zu überweisen.",
+       "Andernfalls übergeben wir die Forderung ohne weitere Ankündigung an ein",
+       "Inkassobüro; die dadurch entstehenden Kosten gehen zu Ihren Lasten.",
+       "Verzugszinsen behalten wir uns ausdrücklich vor.",
+       "Sollte sich Ihre Zahlung mit diesem Schreiben überschnitten haben, betrachten",
+       "Sie es bitte als gegenstandslos.",
+       "Mit freundlichen Grüßen",
+       "Josef Moser"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "b07-1",
+     "text": "was sollen wir jetzt insgesamt an die druckerei überweisen"
+    },
+    {
+     "id": "b07-2",
+     "text": "ab wann gehts ans inkasso und wer zahlt das dann"
+    },
+    {
+     "id": "b07-3",
+     "text": "welchen zinssatz setzen die beim verzug an?"
+    },
+    {
+     "id": "b07-4",
+     "text": "wann ist eigentlich die erste erinnerung rausgegangen?"
+    }
+   ]
+  },
+  {
+   "id": "b08",
+   "dateien": [
+    {
+     "name": "reinigungsvertrag.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Reinigungsvertrag",
+       "abgeschlossen zwischen der Glanzwerk Gebäudeservice GmbH, Linzer Straße 40,",
+       "3100 St. Pölten (Auftragnehmerin) und der Hausverwaltung Seidl & Partner KG,",
+       "Rathausgasse 2, 3100 St. Pölten (Auftraggeberin).",
+       "§ 1 Gegenstand",
+       "Die Auftragnehmerin übernimmt die Unterhaltsreinigung der Büroräume im",
+       "Objekt Rathausgasse 2, 1. und 2. Obergeschoß, Nettofläche 420 m².",
+       "§ 2 Leistungszeiten",
+       "Gereinigt wird montags, mittwochs und freitags zwischen 17:30 und 20:00 Uhr.",
+       "Fällt ein Reinigungstag auf einen gesetzlichen Feiertag, entfällt die",
+       "Leistung ersatzlos; das Monatsentgelt bleibt unverändert.",
+       "§ 3 Leistungsumfang je Einsatz",
+       "a) Böden saugen und feucht wischen,",
+       "b) Papierkörbe entleeren und Müll trennen,",
+       "c) Sanitärräume reinigen und Verbrauchsmaterial nachfüllen,",
+       "d) Teeküche reinigen einschließlich Geschirrspüler ein- und ausräumen,",
+       "e) Türgriffe und Lichtschalter abwischen.",
+       "§ 4 Sonderleistungen",
+       "Die Fensterreinigung ist nicht im Monatsentgelt enthalten. Sie wird zweimal",
+       "jährlich, im April und im Oktober, gesondert beauftragt und verrechnet.",
+       "Teppich-Grundreinigungen erfolgen nur auf schriftliche Bestellung."
+      ],
+      [
+       "§ 5 Entgelt",
+       "Das pauschale Entgelt beträgt EUR 1.140,00 netto je Kalendermonat zuzüglich",
+       "20 % Umsatzsteuer. Die Rechnung wird jeweils zum Monatsletzten gelegt und ist",
+       "binnen 10 Tagen ohne Abzug zu bezahlen.",
+       "Das Entgelt wird jährlich zum 1. Jänner an den Kollektivvertrag für die",
+       "Denkmal-, Fassaden- und Gebäudereinigung angepasst.",
+       "§ 6 Material",
+       "Reinigungsmittel und Geräte stellt die Auftragnehmerin.",
+       "Toilettenpapier, Handtuchpapier und Seife werden von der Auftraggeberin",
+       "bereitgestellt.",
+       "§ 7 Schlüssel",
+       "Die Auftragnehmerin erhält zwei Schlüssel und eine Zutrittskarte gegen",
+       "Bestätigung. Ein Verlust ist unverzüglich zu melden.",
+       "Die Kosten eines dadurch erforderlichen Zylindertausches trägt die",
+       "Auftragnehmerin.",
+       "§ 8 Haftung",
+       "Die Auftragnehmerin haftet für Schäden, die ihr Personal grob fahrlässig oder",
+       "vorsätzlich verursacht. Sie unterhält eine Betriebshaftpflichtversicherung",
+       "mit einer Deckungssumme von EUR 3.000.000,00.",
+       "Schäden sind binnen drei Werktagen nach Entdeckung schriftlich anzuzeigen."
+      ],
+      [
+       "§ 9 Reklamationen",
+       "Mängel der Reinigung sind am nächsten Arbeitstag bis 10:00 Uhr der",
+       "Objektleiterin Frau Hofstätter zu melden. Die Nachbesserung erfolgt beim",
+       "nächsten regulären Einsatz.",
+       "§ 10 Personal und Verschwiegenheit",
+       "Die eingesetzten Personen werden namentlich bekannt gegeben. Sie sind zur",
+       "Verschwiegenheit über alles verpflichtet, was sie in den Räumen wahrnehmen.",
+       "§ 11 Dauer und Kündigung",
+       "Der Vertrag beginnt am 1. Februar 2027 und läuft auf unbestimmte Zeit.",
+       "Er kann von jeder Seite unter Einhaltung einer Frist von drei Monaten zum",
+       "Ende eines Kalendervierteljahres schriftlich gekündigt werden.",
+       "Die ersten beiden Monate gelten als Probezeit mit einer Kündigungsfrist von",
+       "zwei Wochen.",
+       "§ 12 Schlussbestimmungen",
+       "Änderungen bedürfen der Schriftform. Es gilt österreichisches Recht,",
+       "Gerichtsstand ist St. Pölten.",
+       "St. Pölten, am 16. Dezember 2026",
+       "Für die Auftragnehmerin: Daniela Fuchsberger",
+       "Für die Auftraggeberin: Mag. Norbert Seidl"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "b08-1",
+     "text": "wie kommen wir aus dem putzvertrag wieder raus?"
+    },
+    {
+     "id": "b08-2",
+     "text": "ist fensterputzen beim monatspreis dabei?"
+    },
+    {
+     "id": "b08-3",
+     "text": "wer muss klopapier und seife besorgen"
+    },
+    {
+     "id": "b08-4",
+     "text": "was kostets extra wenn mal am samstag geputzt werden soll?"
+    },
+    {
+     "id": "b08-5",
+     "text": "wie heißt die putzkraft die zu uns kommt?"
+    }
+   ]
+  },
+  {
+   "id": "b09",
+   "dateien": [
+    {
+     "name": "preisliste_2027.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Kaffee",
+       "zeilen": [
+        [
+         "Artikel",
+         "Gebinde",
+         "Preis CHF"
+        ],
+        [
+         "Hausmischung Bohnen",
+         "1 kg",
+         "28.50"
+        ],
+        [
+         "Espresso Scuro",
+         "1 kg",
+         "31.00"
+        ],
+        [
+         "Entkoffeiniert",
+         "500 g",
+         "17.80"
+        ],
+        [
+         "Filterkaffee gemahlen",
+         "500 g",
+         "14.20"
+        ]
+       ]
+      },
+      {
+       "name": "Zubehör",
+       "zeilen": [
+        [
+         "Artikel",
+         "Gebinde",
+         "Preis CHF"
+        ],
+        [
+         "Rahmportionen",
+         "200 Stk",
+         "22.40"
+        ],
+        [
+         "Würfelzucker",
+         "1 kg",
+         "4.90"
+        ],
+        [
+         "Entkalker für Kolbenmaschine",
+         "1 l",
+         "16.50"
+        ],
+        [
+         "Pappbecher 2 dl",
+         "1000 Stk",
+         "74.00"
+        ]
+       ]
+      }
+     ]
+    },
+    {
+     "name": "kundenbrief.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Rösterei Gantenbein, Obere Gasse 17, 7000 Chur",
+       "Chur, im Dezember 2026",
+       "Liebe Kundinnen und Kunden",
+       "ab dem 1. Januar 2027 gilt die beiliegende neue Preisliste.",
+       "Bestellungen, die bis Montag um 12 Uhr bei uns sind, liefern wir am Mittwoch.",
+       "Ab einem Bestellwert von CHF 250.00 ist die Lieferung in Chur kostenlos,",
+       "darunter verrechnen wir CHF 12.00.",
+       "Alle Preise ohne MWST.",
+       "Vom 24. Dezember bis und mit 3. Januar bleibt die Rösterei geschlossen.",
+       "Herzliche Grüsse",
+       "Flurina Gantenbein"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "b09-1",
+     "text": "was kostet das kilo espresso ab neujahr?"
+    },
+    {
+     "id": "b09-2",
+     "text": "ab welchem betrag liefern die gratis und was zahlt man sonst?"
+    },
+    {
+     "id": "b09-3",
+     "text": "was kosten die deckel zu den pappbechern"
+    },
+    {
+     "id": "b09-4",
+     "text": "bis wann muss ich bestellen damits am mittwoch da ist"
+    }
+   ]
+  },
+  {
+   "id": "b10",
+   "dateien": [
+    {
+     "name": "lieferschein_551-0932.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Amsler Sanitärhandel AG, Tribschenring 9, 6005 Luzern",
+       "Lieferschein Nr. 551-0932 vom 16. Dezember 2026",
+       "An: Haustechnik Wyss GmbH, Baustelle Seeblick, Horw",
+       "Menge   Artikel",
+       "4       Wand-WC spülrandlos weiss",
+       "4       Montageelement 112 cm",
+       "3       Waschtisch 60 cm",
+       "3       Einhebelmischer chrom",
+       "1       Duschwanne 90 x 90 cm",
+       "Der vierte Waschtisch ist beim Werk im Rückstand und kommt am 8. Januar 2027.",
+       "Warenannahme am 16.12. um 07.40 Uhr durch P. Lustenberger"
+      ]
+     ]
+    },
+    {
+     "name": "rechnung_r-26-4471.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Amsler Sanitärhandel AG",
+       "Rechnung Nr. R-26-4471 vom 18. Dezember 2026",
+       "zu Lieferschein 551-0932",
+       "Warenwert netto                      CHF 3'912.00",
+       "Transport                            CHF    95.00",
+       "MWST 8.1 %                           CHF   324.55",
+       "Total                                CHF 4'331.55",
+       "Zahlbar bis 17. Januar 2027 ohne Abzug.",
+       "Bei Zahlung bis 28. Dezember 2026 können Sie 2 % Skonto abziehen."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "b10-1",
+     "text": "wer hat das zeug auf der baustelle entgegengenommen"
+    },
+    {
+     "id": "b10-2",
+     "text": "was ist am 16.12. alles geliefert worden?"
+    },
+    {
+     "id": "b10-3",
+     "text": "wenn wir noch heuer zahlen, dürfen wir was abziehen?"
+    },
+    {
+     "id": "b10-4",
+     "text": "welche durchwahl hat der disponent beim amsler?"
+    }
+   ]
+  },
+  {
+   "id": "b11",
+   "dateien": [
+    {
+     "name": "angebot_wl-26-209.docx",
+     "art": "docx",
+     "absaetze": [
+      "Wärmetechnik Lackner GmbH",
+      "Gewerbestraße 11, 9500 Villach",
+      "Herrn und Frau Oberlercher, Kirchweg 27, 9520 Sattendorf",
+      "Villach, 11. Dezember 2026",
+      "Angebot Nr. WL-26-209: Ersatz der Ölheizung durch eine Luft-Wasser-Wärmepumpe",
+      "Sehr geehrte Familie Oberlercher,",
+      "nach der Besichtigung am 2. Dezember bieten wir Ihnen folgende Arbeiten an.",
+      "1. Demontage",
+      "Ausbau des Ölkessels und der beiden Kunststofftanks im Keller.",
+      "Die Tanks werden vor dem Ausbau entleert, gereinigt und fachgerecht entsorgt.",
+      "Restöl bis 500 Liter wird mit EUR 0,40 je Liter gutgeschrieben.",
+      "2. Wärmepumpe",
+      "Außeneinheit mit 9 kW Heizleistung, Aufstellung an der Nordseite des Hauses.",
+      "Schallleistungspegel laut Datenblatt 52 dB(A).",
+      "Inneneinheit mit integriertem Warmwasserspeicher, Inhalt 230 Liter.",
+      "Pufferspeicher 100 Liter zur Abtauung.",
+      "Witterungsgeführte Regelung mit Raumfühler im Wohnzimmer.",
+      "3. Hydraulik und Elektrik",
+      "Anschluss an die bestehenden Heizkörper; ein Tausch der Heizkörper ist nicht",
+      "eingerechnet.",
+      "Neue Hocheffizienzpumpe und Schlammabscheider.",
+      "Spülen der Anlage und Befüllen mit aufbereitetem Wasser.",
+      "Die Zuleitung vom Zählerkasten stellt Ihr Elektriker her.",
+      "4. Fundament und Durchbrüche",
+      "Das Betonfundament für die Außeneinheit ist bauseits bis eine Woche vor",
+      "Montagebeginn herzustellen. Einen Plan dazu erhalten Sie von uns.",
+      "Die Kernbohrung durch die Kellerwand führen wir selbst aus.",
+      "5. Förderungen",
+      "Um die Förderung des Bundes und des Landes Kärnten kümmern Sie sich selbst;",
+      "wir stellen Ihnen dafür die technischen Datenblätter und die Schlussrechnung",
+      "zur Verfügung. Der Förderantrag ist vor Beginn der Arbeiten einzureichen.",
+      "6. Termine",
+      "Geplanter Montagebeginn ist Montag, der 12. April 2027.",
+      "Die Arbeiten dauern voraussichtlich vier Arbeitstage.",
+      "An zwei dieser Tage steht kein Warmwasser zur Verfügung.",
+      "7. Zahlungsbedingungen",
+      "Ein Drittel bei Auftrag, ein Drittel bei Anlieferung der Geräte,",
+      "der Rest nach Inbetriebnahme. Zahlbar jeweils binnen 8 Tagen.",
+      "8. Garantie und Wartung",
+      "Auf den Verdichter gewährt der Hersteller sieben Jahre Garantie, auf alle",
+      "übrigen Teile zwei Jahre.",
+      "Voraussetzung ist eine jährliche Wartung durch einen Fachbetrieb.",
+      "Die Preise finden Sie in der Aufstellung.",
+      "9. Allgemeines",
+      "Die Zufahrt für den Kranwagen muss am Liefertag frei sein.",
+      "Strom und Wasser für die Montage stellen Sie uns kostenlos zur Verfügung.",
+      "Die Räume im Keller sind vor Beginn auszuräumen.",
+      "Unvorhergesehene Arbeiten verrechnen wir nur nach Rücksprache mit Ihnen.",
+      "Die gelieferten Geräte bleiben bis zur vollständigen Zahlung unser Eigentum.",
+      "Die Schlussrechnung erhalten Sie nach der Inbetriebnahme.",
+      "Dieses Angebot gilt bis 28. Februar 2027.",
+      "Wir freuen uns auf Ihren Auftrag.",
+      "Mit freundlichen Grüßen",
+      "Ing. Markus Lackner"
+     ],
+     "tabellen": [
+      [
+       [
+        "Position",
+        "Betrag EUR"
+       ],
+       [
+        "Demontage und Tankentsorgung",
+        "1.850,00"
+       ],
+       [
+        "Wärmepumpe samt Speichern",
+        "11.420,00"
+       ],
+       [
+        "Hydraulik, Pumpe, Abscheider",
+        "2.960,00"
+       ],
+       [
+        "Inbetriebnahme und Einschulung",
+        "590,00"
+       ],
+       [
+        "Summe netto",
+        "16.820,00"
+       ],
+       [
+        "20 % Umsatzsteuer",
+        "3.364,00"
+       ],
+       [
+        "Gesamt brutto",
+        "20.184,00"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "b11-1",
+     "text": "müssen die oberlerchers das fundament selber machen?"
+    },
+    {
+     "id": "b11-2",
+     "text": "wie lang gibts garantie auf den kompressor"
+    },
+    {
+     "id": "b11-3",
+     "text": "und was verlangt der lackner für das jährliche service?"
+    },
+    {
+     "id": "b11-4",
+     "text": "wie viel förderung kriegen wir für die wärmepumpe?"
+    },
+    {
+     "id": "b11-5",
+     "text": "was kostet das ganze mit steuer"
+    }
+   ]
+  },
+  {
+   "id": "b12",
+   "dateien": [
+    {
+     "name": "erechnung_re-88-1204.xml",
+     "art": "erechnung",
+     "nummer": "RE-88-1204",
+     "datum": "2026-12-15",
+     "waehrung": "CHF",
+     "verkaeufer": {
+      "name": "IT-Service Brunner AG",
+      "strasse": "Monbijoustrasse 61",
+      "plz": "3007",
+      "ort": "Bern",
+      "land": "CH"
+     },
+     "kaeufer": {
+      "name": "Gemeindekanzlei Oberwil",
+      "strasse": "Dorfstrasse 2",
+      "plz": "4104",
+      "ort": "Oberwil",
+      "land": "CH"
+     },
+     "positionen": [
+      {
+       "bezeichnung": "Notebook 14 Zoll, 16 GB",
+       "menge": "3",
+       "einzelpreis": "1200.00",
+       "satz": "8.1"
+      },
+      {
+       "bezeichnung": "Dockingstation USB-C",
+       "menge": "3",
+       "einzelpreis": "210.00",
+       "satz": "8.1"
+      },
+      {
+       "bezeichnung": "Einrichtung vor Ort, Stunden",
+       "menge": "5",
+       "einzelpreis": "160.00",
+       "satz": "8.1"
+      }
+     ]
+    },
+    {
+     "name": "begleitschreiben.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "IT-Service Brunner AG, Monbijoustrasse 61, 3007 Bern",
+       "Gemeindekanzlei Oberwil, Frau Bieri",
+       "Bern, 15. Dezember 2026",
+       "Grüezi Frau Bieri",
+       "die drei neuen Arbeitsplätze sind seit letzter Woche eingerichtet.",
+       "Die alten Geräte haben wir zur Datenlöschung mitgenommen.",
+       "Das Löschprotokoll senden wir Ihnen im Januar nach.",
+       "Freundliche Grüsse",
+       "Marco Brunner"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "b12-1",
+     "text": "was hat ein laptop einzeln gekostet?"
+    },
+    {
+     "id": "b12-2",
+     "text": "von wem ist die e-rechnung RE-88-1204 und an wen geht sie"
+    },
+    {
+     "id": "b12-3",
+     "text": "wie lang haben die geräte garantie"
+    }
+   ]
+  },
+  {
+   "id": "b13",
+   "dateien": [
+    {
+     "name": "regiebericht_1147.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "REGIEBERICHT Nr. 1147          Malerei Stangl, Klagenfurt",
+       "Kunde: Ordination Dr. Pirker, Bahnhofstraße 5",
+       "Datum      Mitarbeiter     von     bis     Std.",
+       "14.12.     Huber A.        07:00   15:30   8,0",
+       "15.12.     Huber A.        07:00   12:00   5,0",
+       "15.12.     Kofler M.       12:30   17:00   4,5",
+       "16.12.     Kofler M.       07:00   11:00   4,0",
+       "Material: 35 l Dispersion weiß, 2 Rollen Malervlies, Kreppband",
+       "Ausgeführt: Wartezimmer und Gang zweimal gestrichen.",
+       "Offen: Türzargen lackieren, Termin 7. Jänner 2027.",
+       "Unterschrift Kunde: Pirker"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "b13-1",
+     "text": "an welchen tagen war der kofler da und wie lang"
+    },
+    {
+     "id": "b13-2",
+     "text": "was müssen die maler noch fertig machen"
+    },
+    {
+     "id": "b13-3",
+     "text": "haben die schon gesagt was das ganze kosten wird?"
+    }
+   ]
+  },
+  {
+   "id": "c01",
+   "dateien": [
+    {
+     "name": "Dienstplan_Nord_KW52.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Plan",
+       "zeilen": [
+        [
+         "Dienstplan Pflegeteam Nord, KW 52 (21.12.–27.12.2026)"
+        ],
+        [
+         "Mitarbeiter",
+         "Qualifikation",
+         "Mo 21.",
+         "Di 22.",
+         "Mi 23.",
+         "Do 24.",
+         "Fr 25.",
+         "Sa 26.",
+         "So 27."
+        ],
+        [
+         "B. Hartwig",
+         "Pflegefachkraft",
+         "F",
+         "F",
+         "F",
+         "frei",
+         "frei",
+         "S",
+         "S"
+        ],
+        [
+         "M. Yildiz",
+         "Pflegefachkraft",
+         "S",
+         "S",
+         "frei",
+         "U",
+         "U",
+         "U",
+         "frei"
+        ],
+        [
+         "S. Brenner",
+         "Pflegehilfe",
+         "frei",
+         "F",
+         "F",
+         "F",
+         "frei",
+         "F",
+         "F"
+        ],
+        [
+         "K. Novak",
+         "Pflegefachkraft",
+         "N",
+         "N",
+         "frei",
+         "N",
+         "N",
+         "frei",
+         "frei"
+        ],
+        [
+         "J. Pfeiffer",
+         "Pflegehilfe",
+         "F",
+         "frei",
+         "S",
+         "S",
+         "S",
+         "frei",
+         "frei"
+        ],
+        [
+         "A. Demirci",
+         "Auszubildende",
+         "S",
+         "S",
+         "S",
+         "frei",
+         "frei",
+         "F",
+         "F"
+        ],
+        [
+         "L. Sommer",
+         "Pflegefachkraft",
+         "U",
+         "U",
+         "S",
+         "S",
+         "S",
+         "frei",
+         "frei"
+        ],
+        [
+         "T. Wiese",
+         "Pflegehilfe",
+         "frei",
+         "frei",
+         "S",
+         "F",
+         "F",
+         "N",
+         "N"
+        ],
+        [
+         "Diensttausch nur nach Rücksprache mit der Pflegedienstleitung."
+        ]
+       ]
+      },
+      {
+       "name": "Dienste",
+       "zeilen": [
+        [
+         "Kürzel",
+         "Dienst",
+         "von–bis"
+        ],
+        [
+         "F",
+         "Frühdienst",
+         "06:00–14:15"
+        ],
+        [
+         "S",
+         "Spätdienst",
+         "13:00–21:00"
+        ],
+        [
+         "N",
+         "Nachtdienst",
+         "20:45–06:15"
+        ],
+        [
+         "U",
+         "Urlaub",
+         "–"
+        ],
+        [
+         "frei",
+         "dienstfrei",
+         "–"
+        ]
+       ]
+      },
+      {
+       "name": "Telefon",
+       "zeilen": [
+        [
+         "Nachname, Vorname",
+         "Diensthandy"
+        ],
+        [
+         "Hartwig, Birgit",
+         "0151 2340 1181"
+        ],
+        [
+         "Yildiz, Merve",
+         "0151 2340 1182"
+        ],
+        [
+         "Brenner, Sabine",
+         "0151 2340 1183"
+        ],
+        [
+         "Novak, Katarina",
+         "0151 2340 1184"
+        ],
+        [
+         "Pfeiffer, Jonas",
+         "0151 2340 1185"
+        ],
+        [
+         "Demirci, Aylin",
+         "0151 2340 1186"
+        ],
+        [
+         "Sommer, Lena",
+         "0151 2340 1187"
+        ],
+        [
+         "Wiese, Torben",
+         "0151 2340 1188"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "c01-1",
+     "text": "wer hat an heiligabend die nacht?"
+    },
+    {
+     "id": "c01-2",
+     "text": "und wann fängt die schicht an",
+     "davor": [
+      "wer hat an heiligabend die nacht?"
+     ]
+    },
+    {
+     "id": "c01-3",
+     "text": "hat die yildiz diese woche noch urlaubstage drin?"
+    },
+    {
+     "id": "c01-4",
+     "text": "welche tour fährt die brenner am samstag?"
+    }
+   ]
+  },
+  {
+   "id": "c02",
+   "dateien": [
+    {
+     "name": "Preisliste_Lindner_2027.docx",
+     "art": "docx",
+     "absaetze": [
+      "Genusswerkstatt Lindner e.U., Marktplatz 4, 4999 Obergrünau",
+      "Preisliste Büro-Catering, gültig ab 1. Jänner 2027",
+      "Alle Preise in Euro inklusive Umsatzsteuer.",
+      "Bestellungen bitte bis 11 Uhr am Vortag."
+     ],
+     "tabellen": [
+      [
+       [
+        "Platte",
+        "Art",
+        "reicht für",
+        "Preis"
+       ],
+       [
+        "Wiener Jausenbrett",
+        "mit Fleisch",
+        "10 Personen",
+        "89,00"
+       ],
+       [
+        "Bauernschmaus",
+        "mit Fleisch",
+        "8 Personen",
+        "76,00"
+       ],
+       [
+        "Käseauswahl vom Hof",
+        "vegetarisch",
+        "10 Personen",
+        "94,00"
+       ],
+       [
+        "Gemüse mit Dips",
+        "vegetarisch",
+        "10 Personen",
+        "58,00"
+       ],
+       [
+        "Räucherfisch aus dem Teich",
+        "mit Fisch",
+        "8 Personen",
+        "102,00"
+       ],
+       [
+        "Aufstrichbrote, bunt",
+        "vegetarisch",
+        "30 Stück",
+        "66,00"
+       ],
+       [
+        "Schinkenkipferl",
+        "mit Fleisch",
+        "25 Stück",
+        "49,00"
+       ]
+      ],
+      [
+       [
+        "Getränk",
+        "Gebinde",
+        "Preis"
+       ],
+       [
+        "Apfelsaft naturtrüb",
+        "Flasche 1 l",
+        "4,20"
+       ],
+       [
+        "Mineralwasser",
+        "Flasche 1 l",
+        "2,10"
+       ],
+       [
+        "Filterkaffee",
+        "Kanne 2 l",
+        "14,00"
+       ]
+      ],
+      [
+       [
+        "Lieferzone",
+        "Orte",
+        "Pauschale"
+       ],
+       [
+        "Zone 1",
+        "Obergrünau, Grünaudorf",
+        "8,00"
+       ],
+       [
+        "Zone 2",
+        "Hinterwaldbach, Sankt Kilian",
+        "14,00"
+       ],
+       [
+        "Zone 3",
+        "Aschau am Wald, Moosried",
+        "22,00"
+       ]
+      ],
+      [
+       [
+        "Leihware",
+        "Einheit",
+        "Leihpreis"
+       ],
+       [
+        "Geschirr und Besteck",
+        "je Person",
+        "1,90"
+       ],
+       [
+        "Gläser",
+        "je Stück",
+        "0,40"
+       ],
+       [
+        "Tischtuch weiß",
+        "je Stück",
+        "6,50"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "c02-1",
+     "text": "was müssten wir für die käseplatte hinlegen"
+    },
+    {
+     "id": "c02-2",
+     "text": "stell mir alle platten ohne fleisch und fisch mit preis zusammen"
+    },
+    {
+     "id": "c02-3",
+     "text": "was verlangen die fürs bringen nach hinterwaldbach?"
+    },
+    {
+     "id": "c02-4",
+     "text": "und was kostet ein stehtisch zum ausborgen?"
+    }
+   ]
+  },
+  {
+   "id": "c03",
+   "dateien": [
+    {
+     "name": "Lager_Sanitaer.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Bestand",
+       "zeilen": [
+        [
+         "Lagerbestand Sanitär, gezählt am 22.12.2026"
+        ],
+        [
+         "Art.-Nr.",
+         "Bezeichnung",
+         "Regal",
+         "Bestand",
+         "Mindestbestand",
+         "Einheit"
+        ],
+        [
+         "KH-015",
+         "Kugelhahn DN15 (1/2 Zoll)",
+         "A-02",
+         "34",
+         "10",
+         "Stk"
+        ],
+        [
+         "KH-020",
+         "Kugelhahn DN20 (3/4 Zoll)",
+         "A-02",
+         "18",
+         "10",
+         "Stk"
+        ],
+        [
+         "KH-025",
+         "Kugelhahn DN25 (1 Zoll)",
+         "A-03",
+         "7",
+         "5",
+         "Stk"
+        ],
+        [
+         "EV-010",
+         "Eckventil 1/2 Zoll verchromt",
+         "A-04",
+         "42",
+         "20",
+         "Stk"
+        ],
+        [
+         "RV-015",
+         "Rückschlagventil DN15",
+         "A-05",
+         "9",
+         "6",
+         "Stk"
+        ],
+        [
+         "DM-100",
+         "Druckminderer 1/2 Zoll",
+         "A-06",
+         "4",
+         "2",
+         "Stk"
+        ],
+        [
+         "SF-020",
+         "Schmutzfänger DN20",
+         "A-06",
+         "11",
+         "4",
+         "Stk"
+        ],
+        [
+         "MU-015",
+         "Muffe Messing 1/2 Zoll",
+         "A-07",
+         "120",
+         "50",
+         "Stk"
+        ],
+        [
+         "MU-020",
+         "Muffe Messing 3/4 Zoll",
+         "A-07",
+         "86",
+         "50",
+         "Stk"
+        ],
+        [
+         "NI-015",
+         "Doppelnippel 1/2 Zoll",
+         "A-08",
+         "150",
+         "60",
+         "Stk"
+        ],
+        [
+         "NI-020",
+         "Doppelnippel 3/4 Zoll",
+         "A-08",
+         "74",
+         "40",
+         "Stk"
+        ],
+        [
+         "RD-021",
+         "Reduzierstück 3/4 auf 1/2 Zoll",
+         "A-09",
+         "55",
+         "25",
+         "Stk"
+        ],
+        [
+         "ST-015",
+         "Stopfen Messing 1/2 Zoll",
+         "A-09",
+         "63",
+         "30",
+         "Stk"
+        ],
+        [
+         "SI-114",
+         "Röhrensiphon 1 1/4 Zoll",
+         "B-01",
+         "3",
+         "10",
+         "Stk"
+        ],
+        [
+         "AB-050",
+         "Ablaufgarnitur Badewanne",
+         "B-02",
+         "5",
+         "3",
+         "Stk"
+        ],
+        [
+         "HT-040",
+         "HT-Rohr DN40, 1 m",
+         "B-03",
+         "28",
+         "15",
+         "Stk"
+        ],
+        [
+         "HT-050",
+         "HT-Rohr DN50, 1 m",
+         "B-03",
+         "31",
+         "15",
+         "Stk"
+        ],
+        [
+         "HT-075",
+         "HT-Rohr DN75, 1 m",
+         "B-04",
+         "12",
+         "10",
+         "Stk"
+        ],
+        [
+         "HT-110",
+         "HT-Rohr DN110, 1 m",
+         "B-04",
+         "19",
+         "10",
+         "Stk"
+        ],
+        [
+         "BO-050",
+         "HT-Bogen DN50, 45 Grad",
+         "B-05",
+         "47",
+         "20",
+         "Stk"
+        ],
+        [
+         "BO-110",
+         "HT-Bogen DN110, 45 Grad",
+         "B-05",
+         "22",
+         "10",
+         "Stk"
+        ],
+        [
+         "AZ-050",
+         "HT-Abzweig DN50",
+         "B-06",
+         "16",
+         "10",
+         "Stk"
+        ],
+        [
+         "AZ-110",
+         "HT-Abzweig DN110",
+         "B-06",
+         "8",
+         "6",
+         "Stk"
+        ],
+        [
+         "KG-110",
+         "KG-Rohr DN110, 2 m",
+         "B-07",
+         "14",
+         "8",
+         "Stk"
+        ],
+        [
+         "KG-160",
+         "KG-Rohr DN160, 2 m",
+         "B-07",
+         "6",
+         "4",
+         "Stk"
+        ],
+        [
+         "WC-300",
+         "WC-Anschlussstutzen gerade",
+         "B-08",
+         "13",
+         "8",
+         "Stk"
+        ],
+        [
+         "WC-310",
+         "WC-Anschlussstutzen exzentrisch",
+         "B-08",
+         "9",
+         "5",
+         "Stk"
+        ],
+        [
+         "FX-030",
+         "Flexschlauch 30 cm",
+         "C-01",
+         "48",
+         "20",
+         "Stk"
+        ],
+        [
+         "FX-050",
+         "Flexschlauch 50 cm",
+         "C-01",
+         "12",
+         "25",
+         "Stk"
+        ],
+        [
+         "DI-012",
+         "Dichtring Fiber 1/2 Zoll",
+         "C-02",
+         "600",
+         "200",
+         "Stk"
+        ],
+        [
+         "DI-034",
+         "Dichtring Fiber 3/4 Zoll",
+         "C-02",
+         "140",
+         "200",
+         "Stk"
+        ],
+        [
+         "TF-012",
+         "Gewindedichtband",
+         "C-03",
+         "35",
+         "15",
+         "Rolle"
+        ],
+        [
+         "HF-100",
+         "Hanf, Zopf 100 g",
+         "C-03",
+         "2",
+         "6",
+         "Stk"
+        ],
+        [
+         "DP-250",
+         "Dichtpaste 250 g",
+         "C-04",
+         "11",
+         "5",
+         "Dose"
+        ],
+        [
+         "SK-310",
+         "Sanitärsilikon weiß",
+         "C-04",
+         "44",
+         "20",
+         "Kartusche"
+        ],
+        [
+         "SK-320",
+         "Sanitärsilikon grau",
+         "C-05",
+         "27",
+         "15",
+         "Kartusche"
+        ],
+        [
+         "RS-015",
+         "Rohrschelle 1/2 Zoll",
+         "C-06",
+         "210",
+         "100",
+         "Stk"
+        ],
+        [
+         "RS-022",
+         "Rohrschelle 22 mm",
+         "C-06",
+         "185",
+         "100",
+         "Stk"
+        ],
+        [
+         "RS-110",
+         "Rohrschelle DN110",
+         "C-07",
+         "17",
+         "30",
+         "Stk"
+        ],
+        [
+         "SD-008",
+         "Schrauben-Dübel-Set 8 mm",
+         "C-08",
+         "52",
+         "20",
+         "Pkg"
+        ],
+        [
+         "GE-600",
+         "Gewindestange M8, 1 m",
+         "C-08",
+         "38",
+         "20",
+         "Stk"
+        ],
+        [
+         "CU-015",
+         "Kupferrohr 15 mm, 2,5 m",
+         "D-01",
+         "40",
+         "20",
+         "Stk"
+        ],
+        [
+         "CU-018",
+         "Kupferrohr 18 mm, 2,5 m",
+         "D-01",
+         "26",
+         "20",
+         "Stk"
+        ],
+        [
+         "CU-022",
+         "Kupferrohr 22 mm, 2,5 m",
+         "D-02",
+         "15",
+         "20",
+         "Stk"
+        ],
+        [
+         "PF-015",
+         "Pressfitting Bogen 15 mm",
+         "D-03",
+         "90",
+         "40",
+         "Stk"
+        ],
+        [
+         "PF-018",
+         "Pressfitting Bogen 18 mm",
+         "D-03",
+         "65",
+         "40",
+         "Stk"
+        ],
+        [
+         "PF-022",
+         "Pressfitting T-Stück 22 mm",
+         "D-04",
+         "33",
+         "20",
+         "Stk"
+        ],
+        [
+         "VB-016",
+         "Verbundrohr 16 mm, Ring 100 m",
+         "D-05",
+         "3",
+         "2",
+         "Ring"
+        ],
+        [
+         "VB-020",
+         "Verbundrohr 20 mm, Ring 100 m",
+         "D-05",
+         "2",
+         "2",
+         "Ring"
+        ],
+        [
+         "IS-018",
+         "Isolierschlauch 18 mm",
+         "D-06",
+         "75",
+         "50",
+         "m"
+        ],
+        [
+         "IS-022",
+         "Isolierschlauch 22 mm",
+         "D-06",
+         "40",
+         "50",
+         "m"
+        ],
+        [
+         "AD-024",
+         "Ausdehnungsgefäß 24 l",
+         "D-07",
+         "3",
+         "2",
+         "Stk"
+        ],
+        [
+         "TH-100",
+         "Thermostatkopf Standard",
+         "D-08",
+         "29",
+         "15",
+         "Stk"
+        ],
+        [
+         "UP-025",
+         "Umwälzpumpe 25-60",
+         "D-09",
+         "4",
+         "2",
+         "Stk"
+        ]
+       ]
+      },
+      {
+       "name": "Offene Bestellungen",
+       "zeilen": [
+        [
+         "Bestell-Nr.",
+         "Artikel",
+         "Menge",
+         "Liefertermin",
+         "Lieferant"
+        ],
+        [
+         "B-26-0908",
+         "CU-022",
+         "30",
+         "05.01.2027",
+         "Metallhandel Ostertag"
+        ],
+        [
+         "B-26-0913",
+         "SI-114",
+         "20",
+         "07.01.2027",
+         "Rohrwerk Falkner"
+        ],
+        [
+         "B-26-0917",
+         "IS-022",
+         "100",
+         "12.01.2027",
+         "Dämmstoffe Reuter"
+        ],
+        [
+         "B-26-0921",
+         "FX-050",
+         "50",
+         "14.01.2027",
+         "Rohrwerk Falkner"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "c03-1",
+     "text": "wo find ich die halbzoll kugelhähne?"
+    },
+    {
+     "id": "c03-2",
+     "text": "haben wir noch genug siphons da, und falls nicht, wann kommen neue"
+    },
+    {
+     "id": "c03-3",
+     "text": "was ist im regal C unter das minimum gerutscht?"
+    },
+    {
+     "id": "c03-4",
+     "text": "was haben wir beim letzten mal für die flexschläuche gezahlt?"
+    }
+   ]
+  },
+  {
+   "id": "c04",
+   "dateien": [
+    {
+     "name": "Personalliste_Zumstein.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Verzeichnis",
+       "zeilen": [
+        [
+         "Holzbau Zumstein AG, Personalverzeichnis, Stand 1. Dezember 2026"
+        ],
+        [
+         "Nr.",
+         "Name",
+         "Abteilung",
+         "Funktion",
+         "Pensum",
+         "Eintritt",
+         "Intern",
+         "Ferientage pro Jahr"
+        ],
+        [
+         "101",
+         "Zumstein Urs",
+         "Leitung",
+         "Geschäftsführer",
+         "100 %",
+         "01.04.2004",
+         "201",
+         "25"
+        ],
+        [
+         "102",
+         "Zbinden Regula",
+         "Administration",
+         "Buchhaltung",
+         "80 %",
+         "01.08.2015",
+         "202",
+         "27"
+        ],
+        [
+         "103",
+         "Aebischer Nadja",
+         "Administration",
+         "Empfang",
+         "60 %",
+         "01.03.2021",
+         "203",
+         "25"
+        ],
+        [
+         "104",
+         "Ammann Reto",
+         "Planung",
+         "Projektleiter",
+         "100 %",
+         "01.01.2012",
+         "210",
+         "25"
+        ],
+        [
+         "105",
+         "Berger Silvan",
+         "Planung",
+         "Zeichner",
+         "100 %",
+         "01.08.2022",
+         "211",
+         "25"
+        ],
+        [
+         "106",
+         "Christen Livia",
+         "Planung",
+         "Zeichnerin",
+         "70 %",
+         "15.05.2019",
+         "212",
+         "25"
+        ],
+        [
+         "107",
+         "Dubach Marco",
+         "Werkstatt",
+         "Werkstattchef",
+         "100 %",
+         "01.09.2009",
+         "220",
+         "27"
+        ],
+        [
+         "108",
+         "Egli Fabian",
+         "Werkstatt",
+         "Schreiner",
+         "100 %",
+         "01.02.2018",
+         "221",
+         "25"
+        ],
+        [
+         "109",
+         "Frei Jasmin",
+         "Werkstatt",
+         "Schreinerin",
+         "80 %",
+         "01.06.2020",
+         "222",
+         "25"
+        ],
+        [
+         "110",
+         "Gasser Beat",
+         "Werkstatt",
+         "Maschinist",
+         "100 %",
+         "01.11.2007",
+         "223",
+         "30"
+        ],
+        [
+         "111",
+         "Hauser Timo",
+         "Werkstatt",
+         "Schreiner",
+         "100 %",
+         "01.08.2023",
+         "224",
+         "25"
+        ],
+        [
+         "112",
+         "Imboden Kevin",
+         "Werkstatt",
+         "Lernender",
+         "100 %",
+         "01.08.2025",
+         "225",
+         "25"
+        ],
+        [
+         "113",
+         "Jenni Sandro",
+         "Werkstatt",
+         "Schreiner",
+         "60 %",
+         "01.04.2017",
+         "226",
+         "25"
+        ],
+        [
+         "114",
+         "Kälin Vreni",
+         "Werkstatt",
+         "Oberflächenbehandlung",
+         "50 %",
+         "01.10.2013",
+         "227",
+         "27"
+        ],
+        [
+         "115",
+         "Lüthi Pascal",
+         "Montage",
+         "Montageleiter",
+         "100 %",
+         "01.03.2011",
+         "230",
+         "27"
+        ],
+        [
+         "116",
+         "Mathys Jonas",
+         "Montage",
+         "Monteur",
+         "100 %",
+         "01.07.2016",
+         "231",
+         "25"
+        ],
+        [
+         "117",
+         "Niederberger Luca",
+         "Montage",
+         "Monteur",
+         "80 %",
+         "01.01.2020",
+         "232",
+         "25"
+        ],
+        [
+         "118",
+         "Odermatt Simon",
+         "Montage",
+         "Monteur",
+         "100 %",
+         "01.05.2024",
+         "233",
+         "25"
+        ],
+        [
+         "119",
+         "Pfister Dario",
+         "Montage",
+         "Lernender",
+         "100 %",
+         "01.08.2026",
+         "234",
+         "25"
+        ],
+        [
+         "120",
+         "Roth Manuela",
+         "Administration",
+         "Personal",
+         "50 %",
+         "01.02.2022",
+         "204",
+         "25"
+        ]
+       ]
+      },
+      {
+       "name": "Ausweise",
+       "zeilen": [
+        [
+         "Ausweis",
+         "Inhaber Nr.",
+         "gültig bis"
+        ],
+        [
+         "Stapler",
+         "107",
+         "30.06.2028"
+        ],
+        [
+         "Stapler",
+         "110",
+         "31.03.2027"
+        ],
+        [
+         "Hebebühne",
+         "115",
+         "30.09.2027"
+        ],
+        [
+         "Hebebühne",
+         "116",
+         "31.01.2027"
+        ],
+        [
+         "Nothelfer",
+         "103",
+         "31.12.2027"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "c04-1",
+     "text": "welche durchwahl hat die frau zbinden?"
+    },
+    {
+     "id": "c04-2",
+     "text": "wer von der werkstatt schafft nicht voll?"
+    },
+    {
+     "id": "c04-3",
+     "text": "wann hat der ammann geburtstag?"
+    },
+    {
+     "id": "c04-4",
+     "text": "wie viele ferientage hat die zbinden dieses jahr noch offen"
+    }
+   ]
+  },
+  {
+   "id": "c05",
+   "dateien": [
+    {
+     "name": "Stundenzettel_Aigner_KW51.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Elektro Pichlmair GmbH, Gewerbepark 7, 4999 Obergrünau",
+       "Arbeitszeitnachweis KW 51 (14.12. bis 18.12.2026)",
+       "Monteur: Florian Aigner",
+       "Tag        Baustelle                    von    bis    Pause   Std.    km",
+       "Mo 14.12.  Kindergarten Moosried        07:00  16:00   0,5    8,50    24",
+       "Di 15.12.  Ordination Dr. Weisz         07:30  15:30   0,5    7,50    11",
+       "Mi 16.12.  Kindergarten Moosried        06:45  17:15   0,5   10,00    24",
+       "Do 17.12.  Lager und Werkstatt          07:00  15:00   0,5    7,50     0",
+       "Fr 18.12.  Kindergarten Moosried        07:00  12:30   0,0    5,50    24",
+       "Summe                                                         39,00    83",
+       "Vom Kunden gegengezeichnet liegt nur der Zettel für den Kindergarten bei."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "c05-1",
+     "text": "wann hat der aigner am freitag feierabend gemacht?"
+    },
+    {
+     "id": "c05-2",
+     "text": "an welchen tagen war er letzte woche beim kindergarten?"
+    },
+    {
+     "id": "c05-3",
+     "text": "wie viel taggeld steht ihm für die woche zu?"
+    }
+   ]
+  },
+  {
+   "id": "c06",
+   "dateien": [
+    {
+     "name": "Angebot_AN-2026-318.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Malerbetrieb Kranich GmbH, Färbergasse 12, 99888 Lindental",
+       "Angebot Nr. AN-2026-318 vom 15.12.2026",
+       "An: Hausverwaltung Oppermann, Herrn Lutz",
+       "Objekt: Mehrfamilienhaus Amselweg 9",
+       "Pos  Leistung                           Menge  Einh.   EP EUR     GP EUR",
+       "  1  Anfahrt und Baustelleneinrichtung      1  psch    180,00     180,00",
+       "  2  Gerüst aufbauen, Straßenseite        140  m²        6,50     910,00",
+       "  3  Gerüst vorhalten, je Woche             3  Wo      120,00     360,00",
+       "  4  Gerüst abbauen und abholen           140  m²        3,00     420,00",
+       "  5  Fassade grundieren                   140  m²        4,20     588,00",
+       "  6  Fassade zweimal beschichten          140  m²       14,80   2.072,00",
+       "  7  Treppenhaus Wände streichen          210  m²        9,40   1.974,00",
+       "  8  Treppengeländer lackieren             24  lfm      18,00     432,00",
+       "  9  Wohnungstüren lackieren                8  St       95,00     760,00",
+       "Nettobetrag                                                    7.696,00",
+       "zzgl. 19 % Umsatzsteuer                                        1.462,24",
+       "Gesamtbetrag                                                   9.158,24",
+       "Wir halten uns an dieses Angebot bis zum 31.01.2027 gebunden.",
+       "Zahlbar 14 Tage nach Rechnungseingang ohne Abzug."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "c06-1",
+     "text": "was nehmen die pro quadratmeter für den anstrich im stiegenaufgang?"
+    },
+    {
+     "id": "c06-2",
+     "text": "welche posten gehen alle aufs gerüst und was kosten die"
+    },
+    {
+     "id": "c06-3",
+     "text": "und mit steuer?",
+     "davor": [
+      "was macht das angebot vom maler netto aus?"
+     ]
+    },
+    {
+     "id": "c06-4",
+     "text": "zu welchem stundensatz rechnen die ab, falls noch was extra dazukommt?"
+    }
+   ]
+  },
+  {
+   "id": "c07",
+   "dateien": [
+    {
+     "name": "Rechnung_2026-0457.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Rüegg Gartenbau GmbH, Mattenweg 3, 9999 Oberhasli am See",
+       "Rechnung 2026-0457 vom 18. Dezember 2026",
+       "Umgebungsarbeiten Bürogebäude Seefeld, November 2026",
+       "Bezeichnung                          Menge  Einheit  Ansatz CHF   Betrag CHF",
+       "Arbeitszeit Gärtner                     22  Std           92.00     2'024.00",
+       "Kleinbagger inkl. Bedienung              4  Std          145.00       580.00",
+       "Hainbuche Heckenpflanze 100-125 cm      36  Stk           18.50       666.00",
+       "Feldahorn Hochstamm                      2  Stk          390.00       780.00",
+       "Rindenmulch geliefert                    3  m3            85.00       255.00",
+       "Abfuhr und Kompostierung Schnittgut      5  m3            48.00       240.00",
+       "Fahrtpauschale                           4  Mal           65.00       260.00",
+       "Zwischentotal                                                       4'805.00",
+       "MWST 8.1 %                                                            389.20",
+       "Rechnungstotal                                                      5'194.20",
+       "Zahlbar innert 30 Tagen netto."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "c07-1",
+     "text": "wie viel haben sie fürs wegbringen vom grünzeug verrechnet?"
+    },
+    {
+     "id": "c07-2",
+     "text": "wie viele sträucher für den hag sind drauf?"
+    },
+    {
+     "id": "c07-3",
+     "text": "zu welchem stundenansatz ist der lernende verrechnet worden?"
+    }
+   ]
+  },
+  {
+   "id": "c08",
+   "dateien": [
+    {
+     "name": "Lieferschein_LS-88213.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Möbelwerk Tannhof KG, Industriestraße 40, 99777 Rabenau",
+       "Lieferschein LS-88213 vom 21.12.2026",
+       "Empfänger: Steuerkanzlei Voss und Partner, 2. Obergeschoss",
+       "Pos  Artikel                             bestellt   geliefert",
+       "  1  Schreibtisch Linea 160 x 80                6           6",
+       "  2  Bürodrehstuhl Aero                         8           5",
+       "  3  Rollcontainer mit 3 Laden                  6           6",
+       "  4  Aktenregal 5 Ordnerhöhen                  10           7",
+       "  5  Monitorarm doppelt                         6           6",
+       "Ware übernommen am 21.12.2026: Frau Demmel"
+      ]
+     ]
+    },
+    {
+     "name": "Schreiben_Rueckstand_Tannhof.docx",
+     "art": "docx",
+     "absaetze": [
+      "Betreff: Rückstände zum Lieferschein vom Montag",
+      "Sehr geehrte Frau Demmel,",
+      "die fehlenden Teile bringen wir wie folgt nach:",
+      "Mit freundlichen Grüßen, Möbelwerk Tannhof, Versandbüro"
+     ],
+     "tabellen": [
+      [
+       [
+        "Rückstand",
+        "Stück",
+        "neuer Termin"
+       ],
+       [
+        "Aero, anthrazit (Sitzmöbel)",
+        "3",
+        "12.01.2027"
+       ],
+       [
+        "Ordnerschrank offen, weiß",
+        "3",
+        "26.01.2027"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "c08-1",
+     "text": "sind alle bürostühle da? wenn nicht, wann kommt der rest"
+    },
+    {
+     "id": "c08-2",
+     "text": "wie viele regale haben die am montag tatsächlich gebracht?"
+    },
+    {
+     "id": "c08-3",
+     "text": "brauch fürs inventar die seriennummern von den monitorhalterungen"
+    }
+   ]
+  },
+  {
+   "id": "c09",
+   "dateien": [
+    {
+     "name": "Projektstunden_Dezember.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Erfassung",
+       "zeilen": [
+        [
+         "Stundenerfassung Dezember 2026, Stand 22.12. abends"
+        ],
+        [
+         "Zeile",
+         "Datum",
+         "Mitarbeiter",
+         "Projekt",
+         "Tätigkeit",
+         "Std."
+        ],
+        [
+         "Z-1201",
+         "01.12.",
+         "Wallner",
+         "P-112",
+         "Bestandsaufnahme vor Ort",
+         "3,5"
+        ],
+        [
+         "Z-1202",
+         "01.12.",
+         "Kurz",
+         "P-114",
+         "Netzwerkplan gezeichnet",
+         "4,0"
+        ],
+        [
+         "Z-1203",
+         "01.12.",
+         "Seidel",
+         "P-117",
+         "Kassenplatz neu verkabelt",
+         "2,5"
+        ],
+        [
+         "Z-1204",
+         "02.12.",
+         "Wallner",
+         "P-112",
+         "Angebot für Arbeitsplätze geschrieben",
+         "2,0"
+        ],
+        [
+         "Z-1205",
+         "02.12.",
+         "Aydin",
+         "P-119",
+         "Telefonanlage konfiguriert",
+         "5,0"
+        ],
+        [
+         "Z-1206",
+         "02.12.",
+         "Kurz",
+         "P-114",
+         "Patchfeld beschriftet",
+         "3,0"
+        ],
+        [
+         "Z-1207",
+         "03.12.",
+         "Seidel",
+         "P-121",
+         "Erstgespräch mit der Verwaltung",
+         "1,5"
+        ],
+        [
+         "Z-1208",
+         "03.12.",
+         "Aydin",
+         "P-119",
+         "Nebenstellen eingerichtet",
+         "3,5"
+        ],
+        [
+         "Z-1209",
+         "03.12.",
+         "Wallner",
+         "P-112",
+         "Zwei Notebooks vorbereitet",
+         "4,0"
+        ],
+        [
+         "Z-1210",
+         "04.12.",
+         "Kurz",
+         "P-114",
+         "Switch im Bauhof getauscht",
+         "2,0"
+        ],
+        [
+         "Z-1211",
+         "04.12.",
+         "Seidel",
+         "P-117",
+         "Drucker in der Küche angeschlossen",
+         "1,0"
+        ],
+        [
+         "Z-1212",
+         "04.12.",
+         "Aydin",
+         "P-121",
+         "Raumplan abgeglichen",
+         "2,0"
+        ],
+        [
+         "Z-1213",
+         "07.12.",
+         "Wallner",
+         "P-112",
+         "Benutzerkonten angelegt",
+         "3,0"
+        ],
+        [
+         "Z-1214",
+         "07.12.",
+         "Kurz",
+         "P-119",
+         "Funknetz ausgemessen",
+         "4,5"
+        ],
+        [
+         "Z-1215",
+         "07.12.",
+         "Seidel",
+         "P-114",
+         "Störung im Standesamt behoben",
+         "1,5"
+        ],
+        [
+         "Z-1216",
+         "08.12.",
+         "Aydin",
+         "P-117",
+         "Datensicherung eingerichtet",
+         "3,0"
+        ],
+        [
+         "Z-1217",
+         "08.12.",
+         "Wallner",
+         "P-121",
+         "Kabelwege besichtigt",
+         "2,5"
+        ],
+        [
+         "Z-1218",
+         "08.12.",
+         "Kurz",
+         "P-114",
+         "Zugriffspunkte im Rathaus montiert",
+         "6,0"
+        ],
+        [
+         "Z-1219",
+         "09.12.",
+         "Seidel",
+         "P-112",
+         "Scanner am Empfang eingebunden",
+         "2,0"
+        ],
+        [
+         "Z-1220",
+         "09.12.",
+         "Aydin",
+         "P-119",
+         "Einweisung Telefone",
+         "2,5"
+        ],
+        [
+         "Z-1221",
+         "09.12.",
+         "Wallner",
+         "P-117",
+         "Funknetz für Gäste getrennt",
+         "3,0"
+        ],
+        [
+         "Z-1222",
+         "10.12.",
+         "Kurz",
+         "P-121",
+         "Materialliste erstellt",
+         "1,5"
+        ],
+        [
+         "Z-1223",
+         "10.12.",
+         "Seidel",
+         "P-114",
+         "Protokoll für den Gemeinderat",
+         "1,0"
+        ],
+        [
+         "Z-1224",
+         "10.12.",
+         "Aydin",
+         "P-112",
+         "E-Mail-Postfächer übertragen",
+         "4,5"
+        ],
+        [
+         "Z-1225",
+         "11.12.",
+         "Wallner",
+         "P-112",
+         "Nacharbeiten Arbeitsplatz Empfang",
+         "2,0"
+        ],
+        [
+         "Z-1226",
+         "11.12.",
+         "Kurz",
+         "P-119",
+         "Verstärker im Obergeschoss gesetzt",
+         "3,0"
+        ],
+        [
+         "Z-1227",
+         "11.12.",
+         "Seidel",
+         "P-117",
+         "Rückfrage wegen Kartengerät",
+         "0,5"
+        ],
+        [
+         "Z-1228",
+         "14.12.",
+         "Aydin",
+         "P-121",
+         "Verteilerschrank montiert",
+         "5,5"
+        ],
+        [
+         "Z-1229",
+         "14.12.",
+         "Wallner",
+         "P-114",
+         "Lizenzen im Bauamt geprüft",
+         "2,0"
+        ],
+        [
+         "Z-1230",
+         "14.12.",
+         "Kurz",
+         "P-112",
+         "Bildschirme aufgestellt",
+         "2,5"
+        ],
+        [
+         "Z-1231",
+         "15.12.",
+         "Seidel",
+         "P-121",
+         "Dosen im ersten Stock gesetzt",
+         "6,0"
+        ],
+        [
+         "Z-1232",
+         "15.12.",
+         "Aydin",
+         "P-119",
+         "Ansagetext für Feiertage aufgenommen",
+         "1,0"
+        ],
+        [
+         "Z-1233",
+         "15.12.",
+         "Wallner",
+         "P-117",
+         "Tablet für Reservierungen eingerichtet",
+         "1,5"
+        ],
+        [
+         "Z-1234",
+         "16.12.",
+         "Kurz",
+         "P-121",
+         "Dosen im Erdgeschoss gesetzt",
+         "6,5"
+        ],
+        [
+         "Z-1235",
+         "16.12.",
+         "Seidel",
+         "P-114",
+         "Beamer im Sitzungssaal angeschlossen",
+         "2,0"
+        ],
+        [
+         "Z-1236",
+         "16.12.",
+         "Aydin",
+         "P-112",
+         "Schulung neue Ablage",
+         "3,0"
+        ],
+        [
+         "Z-1237",
+         "17.12.",
+         "Wallner",
+         "P-112",
+         "Fehler beim Drucken behoben",
+         "1,0"
+        ],
+        [
+         "Z-1238",
+         "17.12.",
+         "Kurz",
+         "P-114",
+         "Dokumentation Netzwerk",
+         "3,5"
+        ],
+        [
+         "Z-1239",
+         "17.12.",
+         "Seidel",
+         "P-119",
+         "Headsets ausgegeben",
+         "1,5"
+        ],
+        [
+         "Z-1240",
+         "18.12.",
+         "Aydin",
+         "P-121",
+         "Messprotokoll der Leitungen",
+         "4,0"
+        ],
+        [
+         "Z-1241",
+         "18.12.",
+         "Wallner",
+         "P-117",
+         "Kassenabschluss getestet",
+         "1,0"
+        ],
+        [
+         "Z-1242",
+         "18.12.",
+         "Kurz",
+         "P-112",
+         "Übergabegespräch mit Büroleitung",
+         "1,5"
+        ],
+        [
+         "Z-1243",
+         "21.12.",
+         "Seidel",
+         "P-114",
+         "Bereitschaft wegen Ausfall Bürgerbüro",
+         "2,5"
+        ],
+        [
+         "Z-1244",
+         "21.12.",
+         "Aydin",
+         "P-119",
+         "Weiterleitung zum Jahreswechsel",
+         "0,5"
+        ],
+        [
+         "Z-1245",
+         "21.12.",
+         "Wallner",
+         "P-121",
+         "Abnahme mit Hausmeister",
+         "2,0"
+        ],
+        [
+         "Z-1246",
+         "22.12.",
+         "Kurz",
+         "P-117",
+         "Ersatzdrucker geliefert",
+         "1,0"
+        ],
+        [
+         "Z-1247",
+         "22.12.",
+         "Seidel",
+         "P-112",
+         "Kalenderfreigaben korrigiert",
+         "1,5"
+        ],
+        [
+         "Z-1248",
+         "22.12.",
+         "Aydin",
+         "P-114",
+         "Kennwörter Ratsinfo zurückgesetzt",
+         "1,0"
+        ]
+       ]
+      },
+      {
+       "name": "Projekte",
+       "zeilen": [
+        [
+         "Projekt-Nr.",
+         "Kunde",
+         "Budget Std.",
+         "Satz EUR/Std.",
+         "Leitung"
+        ],
+        [
+         "P-112",
+         "Kanzlei Marquardt",
+         "60",
+         "98,00",
+         "Wallner"
+        ],
+        [
+         "P-114",
+         "Gemeinde Hollerfeld",
+         "80",
+         "89,00",
+         "Kurz"
+        ],
+        [
+         "P-117",
+         "Gasthof Zum Hirschen",
+         "25",
+         "95,00",
+         "Aydin"
+        ],
+        [
+         "P-119",
+         "Praxis Dr. Ebner",
+         "35",
+         "105,00",
+         "Aydin"
+        ],
+        [
+         "P-121",
+         "Wohnbau Lindenhof",
+         "70",
+         "92,00",
+         "Seidel"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "c09-1",
+     "text": "welcher stundensatz gilt bei hollerfeld?"
+    },
+    {
+     "id": "c09-2",
+     "text": "an welchem tag haben wir beim hirschen das backup aufgesetzt?"
+    },
+    {
+     "id": "c09-3",
+     "text": "wie viele stunden sind für die kanzlei insgesamt eingeplant?"
+    },
+    {
+     "id": "c09-4",
+     "text": "sind die stunden vom wallner für die kanzlei schon abgerechnet?"
+    }
+   ]
+  },
+  {
+   "id": "c10",
+   "dateien": [
+    {
+     "name": "Protokoll_Teamsitzung_15-12.docx",
+     "art": "docx",
+     "absaetze": [
+      "Protokoll Teamsitzung, Dienstag, 15. Dezember 2026",
+      "Anwesend: Frau Bucher, Herr Kunz, Frau Imhof, Herr Vogt",
+      "1. Jahresabschluss: Die Inventur findet wie gewohnt statt.",
+      "2. Räume: Im Sitzungszimmer zieht es stark, die Rahmen sind morsch.",
+      "3. Pause: Die alte Kaffeemaschine tropft und wird ersetzt.",
+      "Pendenzenliste",
+      "Nächste Sitzung: 12. Januar 2027, 08.30 Uhr"
+     ],
+     "tabellen": [
+      [
+       [
+        "Nr.",
+        "Aufgabe",
+        "Zuständig",
+        "Termin"
+       ],
+       [
+        "P1",
+        "Offerte Fensterersatz Sitzungszimmer einholen",
+        "Herr Vogt",
+        "15.01.2027"
+       ],
+       [
+        "P2",
+        "Inventurlisten drucken und verteilen",
+        "Herr Kunz",
+        "22.12.2026"
+       ],
+       [
+        "P3",
+        "Kaffeemaschine: drei Offerten vergleichen",
+        "Frau Imhof",
+        "29.01.2027"
+       ],
+       [
+        "P4",
+        "Schliessplan nachführen",
+        "Herr Kunz",
+        "31.01.2027"
+       ],
+       [
+        "P5",
+        "Neujahrskarten versenden",
+        "Frau Bucher",
+        "18.12.2026"
+       ],
+       [
+        "P6",
+        "Feuerlöscher kontrollieren lassen",
+        "Herr Kunz",
+        "12.02.2027"
+       ],
+       [
+        "P7",
+        "Öffnungszeiten über die Festtage auf die Homepage",
+        "Frau Imhof",
+        "18.12.2026"
+       ]
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "c10-1",
+     "text": "wer kümmert sich um ein angebot für die neuen fenster und bis wann?"
+    },
+    {
+     "id": "c10-2",
+     "text": "was hat der kunz alles auf dem tisch?"
+    },
+    {
+     "id": "c10-3",
+     "text": "und was davon hat noch einen termin in diesem jahr?",
+     "davor": [
+      "was hat der kunz alles auf dem tisch?"
+     ]
+    },
+    {
+     "id": "c10-4",
+     "text": "wie viel dürfen wir für die neue kaffeemaschine ausgeben?"
+    }
+   ]
+  },
+  {
+   "id": "c11",
+   "dateien": [
+    {
+     "name": "Preisliste_Odermatt_Scan.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Blitzblank Reinigungen Odermatt",
+       "Preisliste 2027, Ansätze in CHF ohne MWST",
+       "Leistung                       Einheit       Preis",
+       "Unterhaltsreinigung Büro       pro Std.      48.00",
+       "Fenster inkl. Rahmen           pro Std.      58.00",
+       "Grundreinigung Hartboden       pro m2         7.50",
+       "Sanitäranlagen intensiv        pro Raum      65.00",
+       "Baureinigung                   pro Std.      54.00",
+       "Verbrauchsmaterial             pro Monat     35.00",
+       "Anfahrt Stadtgebiet            pauschal      30.00",
+       "Zuschläge auf den Stundenansatz",
+       "Samstag                        Zuschlag       25 %",
+       "Sonn- und Feiertage            Zuschlag       75 %",
+       "Nacht 22 bis 6 Uhr             Zuschlag       50 %",
+       "Mindesteinsatz 2 Stunden. Offerten sind 30 Tage gültig."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "c11-1",
+     "text": "was zahlt man bei denen fürs fensterputzen?"
+    },
+    {
+     "id": "c11-2",
+     "text": "wie viel kommt drauf wenn die an einem sonntag anrücken?"
+    },
+    {
+     "id": "c11-3",
+     "text": "was kostet teppich shampoonieren pro quadratmeter?"
+    }
+   ]
+  },
+  {
+   "id": "c12",
+   "dateien": [
+    {
+     "name": "Urlaub_und_Kurse_2027.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Urlaub",
+       "zeilen": [
+        [
+         "Urlaubsplan 1. Quartal 2027"
+        ],
+        [
+         "Antrag",
+         "Name",
+         "Abteilung",
+         "von",
+         "bis",
+         "Tage",
+         "Status"
+        ],
+        [
+         "U-27-001",
+         "Auer Markus",
+         "Lager",
+         "04.01.2027",
+         "05.01.2027",
+         "2",
+         "genehmigt"
+        ],
+        [
+         "U-27-002",
+         "Bauer Selina",
+         "Verkauf",
+         "04.01.2027",
+         "08.01.2027",
+         "4",
+         "genehmigt"
+        ],
+        [
+         "U-27-003",
+         "Ebner Paul",
+         "Werkstatt",
+         "07.01.2027",
+         "08.01.2027",
+         "2",
+         "genehmigt"
+        ],
+        [
+         "U-27-004",
+         "Fuchs Anna",
+         "Büro",
+         "11.01.2027",
+         "15.01.2027",
+         "5",
+         "genehmigt"
+        ],
+        [
+         "U-27-005",
+         "Gruber Theresa",
+         "Büro",
+         "11.01.2027",
+         "12.01.2027",
+         "2",
+         "genehmigt"
+        ],
+        [
+         "U-27-006",
+         "Hofer Dominik",
+         "Werkstatt",
+         "18.01.2027",
+         "22.01.2027",
+         "5",
+         "genehmigt"
+        ],
+        [
+         "U-27-007",
+         "Huber Lisa",
+         "Verkauf",
+         "18.01.2027",
+         "19.01.2027",
+         "2",
+         "genehmigt"
+        ],
+        [
+         "U-27-008",
+         "Lechner Jakob",
+         "Lager",
+         "25.01.2027",
+         "29.01.2027",
+         "5",
+         "genehmigt"
+        ],
+        [
+         "U-27-009",
+         "Maier Sophie",
+         "Büro",
+         "25.01.2027",
+         "26.01.2027",
+         "2",
+         "offen"
+        ],
+        [
+         "U-27-010",
+         "Moser David",
+         "Werkstatt",
+         "01.02.2027",
+         "05.02.2027",
+         "5",
+         "genehmigt"
+        ],
+        [
+         "U-27-011",
+         "Pichler Eva",
+         "Verkauf",
+         "01.02.2027",
+         "03.02.2027",
+         "3",
+         "genehmigt"
+        ],
+        [
+         "U-27-012",
+         "Reiter Florian",
+         "Werkstatt",
+         "08.02.2027",
+         "12.02.2027",
+         "5",
+         "genehmigt"
+        ],
+        [
+         "U-27-013",
+         "Schwarz Nina",
+         "Büro",
+         "08.02.2027",
+         "09.02.2027",
+         "2",
+         "genehmigt"
+        ],
+        [
+         "U-27-014",
+         "Steiner Lukas",
+         "Lager",
+         "11.02.2027",
+         "19.02.2027",
+         "7",
+         "genehmigt"
+        ],
+        [
+         "U-27-015",
+         "Gruber Theresa",
+         "Büro",
+         "15.02.2027",
+         "19.02.2027",
+         "5",
+         "genehmigt"
+        ],
+        [
+         "U-27-016",
+         "Wagner Julia",
+         "Verkauf",
+         "15.02.2027",
+         "16.02.2027",
+         "2",
+         "genehmigt"
+        ],
+        [
+         "U-27-017",
+         "Weber Simon",
+         "Werkstatt",
+         "15.02.2027",
+         "19.02.2027",
+         "5",
+         "offen"
+        ],
+        [
+         "U-27-018",
+         "Winkler Marie",
+         "Büro",
+         "22.02.2027",
+         "26.02.2027",
+         "5",
+         "genehmigt"
+        ],
+        [
+         "U-27-019",
+         "Auer Markus",
+         "Lager",
+         "22.02.2027",
+         "24.02.2027",
+         "3",
+         "genehmigt"
+        ],
+        [
+         "U-27-020",
+         "Berger Tobias",
+         "Werkstatt",
+         "22.02.2027",
+         "23.02.2027",
+         "2",
+         "genehmigt"
+        ],
+        [
+         "U-27-021",
+         "Bauer Selina",
+         "Verkauf",
+         "01.03.2027",
+         "02.03.2027",
+         "2",
+         "offen"
+        ],
+        [
+         "U-27-022",
+         "Ebner Paul",
+         "Werkstatt",
+         "01.03.2027",
+         "05.03.2027",
+         "5",
+         "genehmigt"
+        ],
+        [
+         "U-27-023",
+         "Fuchs Anna",
+         "Büro",
+         "08.03.2027",
+         "09.03.2027",
+         "2",
+         "genehmigt"
+        ],
+        [
+         "U-27-024",
+         "Huber Lisa",
+         "Verkauf",
+         "08.03.2027",
+         "12.03.2027",
+         "5",
+         "genehmigt"
+        ],
+        [
+         "U-27-025",
+         "Lechner Jakob",
+         "Lager",
+         "15.03.2027",
+         "16.03.2027",
+         "2",
+         "offen"
+        ],
+        [
+         "U-27-026",
+         "Maier Sophie",
+         "Büro",
+         "15.03.2027",
+         "19.03.2027",
+         "5",
+         "genehmigt"
+        ],
+        [
+         "U-27-027",
+         "Moser David",
+         "Werkstatt",
+         "22.03.2027",
+         "26.03.2027",
+         "5",
+         "offen"
+        ],
+        [
+         "U-27-028",
+         "Pichler Eva",
+         "Verkauf",
+         "22.03.2027",
+         "26.03.2027",
+         "5",
+         "genehmigt"
+        ],
+        [
+         "U-27-029",
+         "Reiter Florian",
+         "Werkstatt",
+         "29.03.2027",
+         "31.03.2027",
+         "3",
+         "offen"
+        ],
+        [
+         "U-27-030",
+         "Hofer Dominik",
+         "Werkstatt",
+         "29.03.2027",
+         "31.03.2027",
+         "3",
+         "offen"
+        ]
+       ]
+      },
+      {
+       "name": "Schulungen",
+       "zeilen": [
+        [
+         "Kurs",
+         "Teilnehmer",
+         "Kurstag",
+         "Ort"
+        ],
+        [
+         "Erste Hilfe, Auffrischung",
+         "S. Bauer, J. Lechner",
+         "14.01.2027",
+         "Rotkreuzhaus Obergrünau"
+        ],
+        [
+         "Staplerschein",
+         "M. Auer",
+         "20.01.2027",
+         "Ausbildungszentrum Aschau"
+        ],
+        [
+         "Brandschutzwart",
+         "P. Ebner",
+         "09.03.2027",
+         "Feuerwehrhaus Moosried"
+        ],
+        [
+         "Ladungssicherung",
+         "J. Lechner",
+         "11.03.2027",
+         "Ausbildungszentrum Aschau"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "c12-1",
+     "text": "wann is die gruber im februar weg?"
+    },
+    {
+     "id": "c12-2",
+     "text": "wer ist in der woche ab 8. februar alles auf urlaub?"
+    },
+    {
+     "id": "c12-3",
+     "text": "wer vertritt den hofer im jänner während seinem urlaub?"
+    },
+    {
+     "id": "c12-4",
+     "text": "was kostet der erste-hilfe-kurs pro nase?"
+    }
+   ]
+  },
+  {
+   "id": "c13",
+   "dateien": [
+    {
+     "name": "Fuhrpark.xlsx",
+     "art": "xlsx",
+     "blaetter": [
+      {
+       "name": "Fahrzeuge",
+       "zeilen": [
+        [
+         "Fuhrpark Haustechnik Ziegler, Stand 01.12.2026"
+        ],
+        [
+         "Kennzeichen",
+         "Fahrzeug",
+         "Fahrer",
+         "HU fällig",
+         "Sommerreifen liegen",
+         "km-Stand"
+        ],
+        [
+         "ZZ-HZ 101",
+         "Kastenwagen lang",
+         "Kaya",
+         "06/2027",
+         "Reifenlager Regal 4",
+         "88.400"
+        ],
+        [
+         "ZZ-HZ 102",
+         "Kastenwagen kurz",
+         "Brandt",
+         "03/2027",
+         "Garage hinten links",
+         "121.050"
+        ],
+        [
+         "ZZ-HZ 103",
+         "Hochdachkombi",
+         "Ludwig",
+         "11/2027",
+         "beim Reifenhändler Sauter",
+         "47.300"
+        ],
+        [
+         "ZZ-HZ 104",
+         "Pritsche mit Plane",
+         "Nowak",
+         "01/2027",
+         "Container im Hof",
+         "156.900"
+        ],
+        [
+         "ZZ-HZ 105",
+         "Kleinwagen",
+         "Büro (Poolwagen)",
+         "08/2028",
+         "Keller Bürogebäude",
+         "22.150"
+        ],
+        [
+         "ZZ-HZ 106",
+         "Kastenwagen lang",
+         "Schulte",
+         "04/2027",
+         "Reifenlager Regal 2",
+         "64.780"
+        ],
+        [
+         "ZZ-HZ 107",
+         "Hochdachkombi",
+         "Peters",
+         "09/2027",
+         "Reifenlager Regal 5",
+         "39.020"
+        ],
+        [
+         "ZZ-HZ 108",
+         "Transporter Doppelkabine",
+         "Aksoy",
+         "02/2028",
+         "Garage hinten rechts",
+         "18.600"
+        ],
+        [
+         "ZZ-HZ 109",
+         "Anhänger 750 kg",
+         "wechselnd",
+         "05/2027",
+         "–",
+         "–"
+        ]
+       ]
+      }
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "c13-1",
+     "text": "welche karre muss im januar zum tüv?"
+    },
+    {
+     "id": "c13-2",
+     "text": "wo sind die sommerschlappen vom kaya seinem wagen?"
+    },
+    {
+     "id": "c13-3",
+     "text": "bis wann läuft beim kombi von der ludwig noch das leasing?"
+    }
+   ]
+  },
+  {
+   "id": "c14",
+   "dateien": [
+    {
+     "name": "Mietpreise_Sonnleitner_2027.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Mietpark Sonnleitner, Werkstraße 2, 4998 Aschau am Wald",
+       "Mietpreise 2027 in Euro, netto",
+       "Gerät                     1 Tag   Wochenende   1 Woche   Versicherung/Tag",
+       "Minibagger 1,8 t         145,00       210,00    610,00              18,00",
+       "Rüttelplatte 90 kg        38,00        55,00    160,00               4,00",
+       "Betonmischer 160 l        22,00        32,00     95,00               2,50",
+       "Bautrockner               19,00        30,00     90,00               2,00",
+       "Kernbohrgerät             55,00        80,00    240,00               7,00",
+       "Stromerzeuger 5 kVA       42,00        62,00    185,00               5,00",
+       "Kippanhänger für PKW      35,00        50,00    150,00               4,50",
+       "Treibstoff wird nach Verbrauch verrechnet.",
+       "Rückgabe gereinigt bis 8 Uhr am Folgetag."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "c14-1",
+     "text": "was kostet uns der rüttler übers wochenende?"
+    },
+    {
+     "id": "c14-2",
+     "text": "wie viel kaution muss ich für den kleinen bagger hinterlegen?"
+    },
+    {
+     "id": "c14-3",
+     "text": "was verlangen die wenn sie uns den bagger auf die baustelle stellen?"
+    }
+   ]
+  },
+  {
+   "id": "d01",
+   "dateien": [
+    {
+     "name": "Mietvertrag_Buero_Lindenhof.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Mietvertrag über Büroräume",
+       "zwischen Haldenberg Immobilien GmbH (Vermieterin)",
+       "und Steuerkanzlei Orlowski & Feuchter (Mieterin)",
+       "§ 1 Mietgegenstand",
+       "Vermietet werden im 2. Obergeschoss des Hauses Lindenhof 7 in Erlenbrück",
+       "vier Büroräume, eine Teeküche und ein Archivraum mit zusammen 142 m².",
+       "§ 2 Mietzeit",
+       "Das Mietverhältnis beginnt am 01.02.2027 und läuft auf unbestimmte Zeit.",
+       "Die ordentliche Kündigung ist erstmals zum 31.01.2030 zulässig.",
+       "Danach beträgt die Kündigungsfrist sechs Monate zum Quartalsende.",
+       "§ 3 Miete",
+       "Die monatliche Grundmiete beträgt 1.775,00 EUR zuzüglich Umsatzsteuer.",
+       "Als Vorauszahlung auf die Betriebskosten werden monatlich 390,00 EUR erhoben.",
+       "Die Miete ist bis zum dritten Werktag eines jeden Monats im Voraus zu zahlen.",
+       "§ 4 Kaution",
+       "Die Mieterin leistet eine Sicherheit in Höhe von drei Grundmieten.",
+       "Sie kann auch durch eine selbstschuldnerische Bankbürgschaft erbracht werden.",
+       "§ 5 Schönheitsreparaturen",
+       "Die Mieterin übernimmt Schönheitsreparaturen, soweit sie durch ihren",
+       "Gebrauch erforderlich werden. Feste Fristen werden nicht vereinbart.",
+       "§ 6 Untervermietung",
+       "Eine Untervermietung bedarf der vorherigen schriftlichen Zustimmung",
+       "der Vermieterin."
+      ]
+     ]
+    },
+    {
+     "name": "Schreiben_Uebergabe.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Haldenberg Immobilien GmbH",
+       "Erlenbrück, 18.12.2026",
+       "Betreff: Übergabe der Räume im Lindenhof 7",
+       "Sehr geehrte Frau Orlowski,",
+       "die Übergabe findet am Freitag, den 29.01.2027, um 10:00 Uhr statt.",
+       "Bitte bringen Sie den Nachweis Ihrer Sicherheitsleistung mit.",
+       "Sie erhalten dabei sechs Schlüssel für die Büroetage, zwei Schlüssel für den",
+       "Briefkasten und einen Transponder für die Tiefgarage.",
+       "Die Malerarbeiten im Flur werden bis zum 22.01.2027 abgeschlossen.",
+       "Mit freundlichen Grüßen",
+       "Jannis Haldenberg"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "d01-1",
+     "text": "ab wann könnten wir da frühestens wieder raus?"
+    },
+    {
+     "id": "d01-2",
+     "text": "was zahlen wir monatlich alles zusammen an die vermieterin, welche posten sind das?"
+    },
+    {
+     "id": "d01-3",
+     "text": "und bis wann muss das jeweils drauf sein?",
+     "davor": [
+      "was zahlen wir monatlich alles zusammen an die vermieterin, welche posten sind das?"
+     ]
+    },
+    {
+     "id": "d01-4",
+     "text": "was kostet der tiefgaragenstellplatz im monat?"
+    }
+   ]
+  },
+  {
+   "id": "d02",
+   "dateien": [
+    {
+     "name": "Mahnung_Scan.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Druckerei Wendelstein KG",
+       "Am Mühlgraben 14, 74999 Tannfurt",
+       "An: Vereinsbüro SV Grünau 1921 e.V.",
+       "Tannfurt, den 15.12.2026",
+       "2. Mahnung zur Rechnung Nr. 2026-0871 vom 02.11.2026",
+       "Sehr geehrte Damen und Herren,",
+       "trotz unserer Erinnerung vom 30.11.2026 ist der Betrag",
+       "von 684,25 EUR für 2.000 Festschriften noch offen.",
+       "Hinzu kommt eine Mahngebühr von 5,00 EUR.",
+       "Bitte überweisen Sie insgesamt 689,25 EUR",
+       "spätestens bis zum 29.12.2026.",
+       "Danach geht die Sache ohne Vorwarnung an",
+       "ein Inkassobüro, das weitere Kosten verlangt.",
+       "Sollten Sie inzwischen gezahlt haben, ist dieses",
+       "Schreiben gegenstandslos.",
+       "Rückfragen an Frau Bettina Roos, Buchhaltung,",
+       "Durchwahl -23, vormittags.",
+       "Mit freundlichen Grüßen",
+       "Druckerei Wendelstein KG"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "d02-1",
+     "text": "bis wann müssen wir die wendelstein-sache spätestens zahlen?"
+    },
+    {
+     "id": "d02-2",
+     "text": "was passiert wenn wir das liegen lassen?"
+    },
+    {
+     "id": "d02-3",
+     "text": "wie hoch sind die verzugszinsen die die verlangen?"
+    }
+   ]
+  },
+  {
+   "id": "d03",
+   "dateien": [
+    {
+     "name": "Angebot_Malerei_Pichler.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Malerei Pichler e.U.",
+       "Gewerbezeile 3, 5799 Oberweidach",
+       "Angebot Nr. A-26-311 vom 09. Dezember 2026",
+       "Bauvorhaben: Ordination Dr. Hinterleitner, Marktgasse 12",
+       "Sehr geehrter Herr Doktor,",
+       "wir bieten folgende Arbeiten an:",
+       "Wartezimmer und Empfang: Wände und Decke zweimal mit Dispersion streichen,",
+       "Pauschale EUR 1.840,00",
+       "Behandlungsraum 1 und 2: abwaschbare Latexfarbe, Pauschale EUR 1.260,00",
+       "Türstöcke lackieren, 6 Stück zu je EUR 95,00",
+       "Abdecken der Böden und Möbel ist in den Pauschalen enthalten.",
+       "Alle Preise verstehen sich zuzüglich 20 % Umsatzsteuer.",
+       "Ausführung: Wir können in der Woche ab 11. Jänner 2027 beginnen",
+       "und rechnen mit fünf Arbeitstagen.",
+       "Zahlung: 30 % Anzahlung bei Auftragserteilung, Rest binnen 14 Tagen",
+       "nach Rechnungserhalt. Bei Zahlung binnen 8 Tagen gewähren wir 2 % Skonto.",
+       "An dieses Angebot halten wir uns bis 15. Jänner 2027 gebunden."
+      ]
+     ]
+    },
+    {
+     "name": "Auftragsbestaetigung_Pichler.docx",
+     "art": "docx",
+     "absaetze": [
+      "Auftragsbestätigung zu Angebot A-26-311",
+      "Oberweidach, 21. Dezember 2026",
+      "Sehr geehrter Herr Dr. Hinterleitner,",
+      "vielen Dank für Ihren Auftrag vom 18. Dezember.",
+      "Abweichend vom Angebot beginnen wir erst am Montag, 18. Jänner 2027.",
+      "Gearbeitet wird täglich von 07:00 bis 15:30 Uhr.",
+      "Die Türstöcke streichen wir auf Ihren Wunsch in Reinweiß, seidenmatt.",
+      "Bitte räumen Sie vorher die Schränke im Behandlungsraum 2 aus.",
+      "Ansprechperson auf der Baustelle ist unser Vorarbeiter Florian Gruber."
+     ],
+     "tabellen": []
+    }
+   ],
+   "fragen": [
+    {
+     "id": "d03-1",
+     "text": "wann fangen die maler jetzt wirklich an?"
+    },
+    {
+     "id": "d03-2",
+     "text": "was kostet uns das streichen laut angebot, alle posten bitte"
+    },
+    {
+     "id": "d03-3",
+     "text": "und gibts skonto drauf?",
+     "davor": [
+      "was kostet uns das streichen laut angebot, alle posten bitte"
+     ]
+    },
+    {
+     "id": "d03-4",
+     "text": "wie lang haben wir gewährleistung auf die arbeiten?"
+    }
+   ]
+  },
+  {
+   "id": "d04",
+   "dateien": [
+    {
+     "name": "Protokoll_ETV_Rosenanger.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Niederschrift der ordentlichen Eigentümerversammlung",
+       "Wohnungseigentümergemeinschaft Rosenanger 4 bis 8, 04999 Seelitz",
+       "Datum: Donnerstag, 03.12.2026",
+       "Ort: Gemeindesaal St. Ulrich, Kirchweg 2",
+       "Beginn: 18:05 Uhr",
+       "Versammlungsleitung: Herr Kersten (Hausverwaltung Kersten & Sohn)",
+       "Protokollführung: Frau Amelie Vogt",
+       "Beiratsvorsitzende: Frau Dr. Sommerfeld",
+       "TOP 1 Begrüßung und Feststellung der Beschlussfähigkeit",
+       "Der Versammlungsleiter begrüßt die Anwesenden. Von 24 Einheiten sind",
+       "17 anwesend oder vertreten. Die Versammlung ist beschlussfähig.",
+       "Gegen die Tagesordnung werden keine Einwände erhoben.",
+       "TOP 2 Jahresabrechnung 2025",
+       "Herr Kersten erläutert die Abrechnung. Die Heizkosten sind gegenüber dem",
+       "Vorjahr um rund neun Prozent gestiegen. Der Beirat hat die Belege am",
+       "12.11.2026 geprüft und empfiehlt die Genehmigung.",
+       "Beschluss: Die Abrechnungsspitzen werden genehmigt.",
+       "Abstimmung: 16 Ja, 0 Nein, 1 Enthaltung.",
+       "Nachzahlungen sind bis zum 15.01.2027 auf das Gemeinschaftskonto zu leisten.",
+       "Guthaben werden mit dem Hausgeld für Februar verrechnet.",
+       "TOP 3 Wirtschaftsplan 2027",
+       "Der Wirtschaftsplan sieht Gesamtausgaben von 71.300 EUR vor.",
+       "Die Zuführung zur Erhaltungsrücklage wird von 9.600 auf 14.400 EUR angehoben.",
+       "Ein Eigentümer regt an, die Gartenpflege neu auszuschreiben.",
+       "Beschluss: Der Wirtschaftsplan wird angenommen.",
+       "Abstimmung: 14 Ja, 2 Nein, 1 Enthaltung.",
+       "Die neuen Hausgelder gelten ab dem 01.01.2027.",
+       "TOP 4 Dachsanierung Haus 6",
+       "Der Sachverständige hat an der Westseite Feuchtigkeit im Gebälk festgestellt.",
+       "Es liegen drei Angebote vor:",
+       "Zimmerei Brandl über 48.700 EUR,",
+       "Dachdeckerei Falkner über 52.150 EUR,",
+       "Holzbau Ritter über 57.900 EUR.",
+       "Frau Sommerfeld weist darauf hin, dass Brandl erst ab Juni Kapazitäten hat.",
+       "Beschluss: Den Auftrag erhält die Dachdeckerei Falkner.",
+       "Abstimmung: 13 Ja, 3 Nein, 1 Enthaltung.",
+       "Die Finanzierung erfolgt zu 30.000 EUR aus der Rücklage, der Rest über",
+       "eine Sonderumlage nach Miteigentumsanteilen.",
+       "Die Sonderumlage ist in zwei gleichen Raten fällig:",
+       "erste Rate am 01.03.2027,",
+       "zweite Rate am 01.06.2027."
+      ],
+      [
+       "TOP 5 Fahrradabstellplatz",
+       "Mehrere Eigentümer beklagen Räder im Kellergang. Der Gang ist Fluchtweg",
+       "und muss frei bleiben.",
+       "Beschluss: Im Hof wird eine überdachte Anlage mit 16 Plätzen errichtet.",
+       "Die Kosten dürfen 6.500 EUR nicht übersteigen.",
+       "Abstimmung: 15 Ja, 1 Nein, 1 Enthaltung.",
+       "Der Beirat holt dazu bis Ende Februar zwei Vergleichsangebote ein.",
+       "TOP 6 Verwaltervertrag",
+       "Der Vertrag mit der Hausverwaltung läuft zum 31.12.2027 aus.",
+       "Die Verwaltung bietet eine Verlängerung um drei Jahre an. Die Vergütung",
+       "soll von 28,00 EUR auf 31,50 EUR je Einheit und Monat steigen.",
+       "Die Versammlung vertagt die Entscheidung auf die nächste Sitzung.",
+       "TOP 7 Winterdienst",
+       "Seit diesem Herbst übernimmt die Firma Schneehase den Räum- und Streudienst.",
+       "Schäden oder Versäumnisse sind direkt der Hausverwaltung zu melden.",
+       "TOP 8 Verschiedenes",
+       "Herr Adler bittet darum, die Haustür abends nicht zu verkeilen.",
+       "Frau Nowak fragt nach Ladepunkten für Elektroautos. Die Verwaltung lässt",
+       "zunächst die Leistung des Hausanschlusses prüfen.",
+       "Die Ablesung der Wasserzähler erfolgt am 11.01.2027 zwischen 8 und 12 Uhr.",
+       "Die nächste Versammlung ist für November 2027 vorgesehen.",
+       "Ende der Versammlung: 20:50 Uhr",
+       "Seelitz, den 08.12.2026",
+       "Kersten, Versammlungsleiter",
+       "Sommerfeld, Beiratsvorsitzende"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "d04-1",
+     "text": "wer macht jetzt das dach und was kostet der?"
+    },
+    {
+     "id": "d04-2",
+     "text": "wann wird die sonderumlage abgebucht bzw fällig?"
+    },
+    {
+     "id": "d04-3",
+     "text": "bis wann nachzahlen aus der abrechnung?"
+    },
+    {
+     "id": "d04-4",
+     "text": "wieviel sonderumlage trifft die wohnung von frau nowak?"
+    },
+    {
+     "id": "d04-5",
+     "text": "was zahlt die gemeinschaft im jahr für den winterdienst?"
+    }
+   ]
+  },
+  {
+   "id": "d05",
+   "dateien": [
+    {
+     "name": "Schreiben_Versicherung_Police.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Alpstein Versicherungen AG",
+       "Seestrasse 41, 8999 Mettlikon",
+       "Mettlikon, 14. Dezember 2026",
+       "Treuhandbüro Zimmerli, Frau Regula Zimmerli",
+       "Ihre Geschäftsversicherung, Police Nr. 55-2041-887",
+       "Sehr geehrte Frau Zimmerli",
+       "Auf den 1. April 2027 passen wir die Prämie Ihrer Inventarversicherung an.",
+       "Die Jahresprämie steigt von CHF 1'180.00 auf CHF 1'264.00.",
+       "Die Versicherungssumme bleibt mit CHF 250'000.00 unverändert.",
+       "Pro Schadenfall gilt weiterhin ein Selbstbehalt von CHF 500.00,",
+       "bei Elementarschäden von CHF 1'000.00.",
+       "Sind Sie mit der Anpassung nicht einverstanden, können Sie den Vertrag",
+       "auf den 31. März 2027 kündigen.",
+       "Ihre Kündigung muss spätestens am 28. Februar 2027 bei uns eintreffen.",
+       "Ohne Ihre Mitteilung gilt die neue Prämie als angenommen.",
+       "Freundliche Grüsse",
+       "Alpstein Versicherungen AG",
+       "Urs Bättig, Kundenberater, Telefon 044 999 18 27"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "d05-1",
+     "text": "wie viel mehr wollen die ab april, alt und neu?"
+    },
+    {
+     "id": "d05-2",
+     "text": "falls wir raus wollen: bis wann muss der brief dort sein?"
+    },
+    {
+     "id": "d05-3",
+     "text": "sind wir damit auch gegen cyberangriffe versichert?"
+    }
+   ]
+  },
+  {
+   "id": "d06",
+   "dateien": [
+    {
+     "name": "Lieferschein_Scan.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Bürobedarf Kranich GmbH - LIEFERSCHEIN",
+       "Nr. LS-44817 vom 21.12.2026",
+       "Lieferung an: Kindergarten Sonnenwinkel, Hortweg 5",
+       "Ihre Bestellung vom 09.12.2026",
+       "Geliefert:",
+       "10 Pakete Kopierpapier A4, weiß",
+       "24 Klebestifte, 40 g",
+       "6 Kinderscheren, Linkshänder",
+       "3 Kartons Tonpapier, farbig sortiert",
+       "Noch nicht geliefert:",
+       "2 Toner schwarz für den Flurdrucker",
+       "1 Laminiergerät A3",
+       "Die fehlenden Artikel folgen voraussichtlich",
+       "am 08.01.2027.",
+       "Ware erhalten am: 22.12.2026",
+       "Unterschrift: S. Peric",
+       "Anmerkung handschriftlich:",
+       "1 Paket Papier eingedrückt, aber brauchbar."
+      ]
+     ]
+    },
+    {
+     "name": "Bestellung_Kita.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Kindergarten Sonnenwinkel",
+       "Bestellung an Bürobedarf Kranich GmbH, 09.12.2026",
+       "Wir bestellen Büro- und Bastelmaterial laut unserer Liste vom 07.12.2026.",
+       "Bitte liefern Sie nach Möglichkeit vormittags zwischen 8 und 11 Uhr,",
+       "nachmittags ist das Tor geschlossen.",
+       "Die Rechnung geht bitte an den Träger, Kinderhaus Regenbogen e.V.,",
+       "Schulstraße 30, und nicht an die Einrichtung.",
+       "Ansprechpartnerin für Rückfragen ist Frau Sanja Peric."
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "d06-1",
+     "text": "was fehlt bei der kranich lieferung noch und wann soll das kommen?"
+    },
+    {
+     "id": "d06-2",
+     "text": "war irgendwas kaputt?"
+    },
+    {
+     "id": "d06-3",
+     "text": "an wen soll die rechnung dafür gehen?"
+    },
+    {
+     "id": "d06-4",
+     "text": "und was kostet der spass insgesamt?",
+     "davor": [
+      "an wen soll die rechnung dafür gehen?"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d07",
+   "dateien": [
+    {
+     "name": "Mail_Standbestaetigung.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Von: Messeteam Handwerkstage Weidenau",
+       "An: Schreinerei Obermaier",
+       "Datum: 10.12.2026",
+       "Betreff: Ihre Standbestätigung",
+       "Guten Tag Herr Obermaier,",
+       "Sie haben den Stand B 14 in Halle 2 mit 18 m² Fläche.",
+       "Die Messe findet vom 12. bis 14. März 2027 statt.",
+       "Der Aufbau ist am 11. März von 9 bis 20 Uhr möglich.",
+       "Den Abbau beginnen Sie bitte nicht vor Sonntag, 17 Uhr.",
+       "Die Standmiete von 2.160,00 EUR netto stellen wir im Januar in Rechnung.",
+       "Freundliche Grüße, Carla Wimmer"
+      ]
+     ]
+    },
+    {
+     "name": "Checkliste_Messe.docx",
+     "art": "docx",
+     "absaetze": [
+      "Checkliste Handwerkstage 2027",
+      "Verantwortlich für den Gesamtablauf: Theresa Obermaier",
+      "Stromanschluss beim Veranstalter bestellen bis 29.01.2027 (Theresa)",
+      "Musterküche fertig lackieren bis 26.02.2027 (Werkstatt, Benedikt)",
+      "Prospekte nachdrucken, 500 Stück, Freigabe bis 05.02.2027 (Theresa)",
+      "Transporter für 11. und 14. März reservieren (Kilian)",
+      "Hotel wird nicht gebraucht, alle fahren abends heim.",
+      "Standdienst Samstag: Benedikt und Theresa",
+      "Standdienst Sonntag: Kilian und der Chef"
+     ],
+     "tabellen": []
+    }
+   ],
+   "fragen": [
+    {
+     "id": "d07-1",
+     "text": "wann können wir aufbauen und ab wann darf abgebaut werden?"
+    },
+    {
+     "id": "d07-2",
+     "text": "wer steht am sonntag am stand"
+    },
+    {
+     "id": "d07-3",
+     "text": "was kostet der stromanschluss?"
+    }
+   ]
+  },
+  {
+   "id": "d08",
+   "dateien": [
+    {
+     "name": "Mail_Umstellung_Telefon.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Von: Netzwerkservice Dorn",
+       "An: Physiotherapie Am Stadtpark",
+       "Datum: 17.12.2026",
+       "Betreff: Umstellung der Telefonanlage",
+       "Hallo Frau Celik,",
+       "wir stellen Ihre Telefonanlage am Dienstag, 05.01.2027, um.",
+       "Unser Techniker Herr Lukas Pohl kommt gegen 12:30 Uhr in die Praxis.",
+       "Rechnen Sie bitte damit, dass Sie etwa zwei Stunden nicht erreichbar sind.",
+       "Ihre bisherigen Rufnummern bleiben alle erhalten.",
+       "Bitte sorgen Sie dafür, dass der Serverschrank im Abstellraum frei",
+       "zugänglich ist, und legen Sie die Zugangsdaten Ihres Anschlusses bereit.",
+       "Die Umstellung kostet pauschal 340,00 EUR zuzüglich Mehrwertsteuer,",
+       "die neuen Telefone sind darin nicht enthalten.",
+       "Viele Grüße",
+       "Jana Dorn"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "d08-1",
+     "text": "um wieviel uhr steht der telefonmensch bei uns auf der matte?"
+    },
+    {
+     "id": "d08-2",
+     "text": "braucht der irgendwelche passwörter oder sowas von uns?"
+    },
+    {
+     "id": "d08-3",
+     "text": "was kosten die neuen telefone?"
+    }
+   ]
+  },
+  {
+   "id": "d09",
+   "dateien": [
+    {
+     "name": "Wartungsvertrag_Aufzug.docx",
+     "art": "docx",
+     "absaetze": [
+      "Wartungsvertrag für eine Aufzugsanlage",
+      "Vertragsnummer WV-2027-019",
+      "zwischen",
+      "Seniorenresidenz Birkenhöhe GmbH, Birkenhöhe 1, 36999 Waldkappen",
+      "- nachstehend Auftraggeberin -",
+      "und",
+      "Liftwerk Sorge GmbH, Industriering 22, 36998 Hollstadt",
+      "- nachstehend Auftragnehmerin -",
+      "1. Gegenstand des Vertrags",
+      "Gegenstand ist die Wartung des Bettenaufzugs im Haupthaus, Baujahr 2014.",
+      "Die Anlage hat fünf Haltestellen und eine Tragkraft von 1.600 kg.",
+      "Nicht Gegenstand ist der Speisenaufzug im Küchentrakt.",
+      "2. Leistungsumfang",
+      "Die Auftragnehmerin wartet die Anlage viermal im Jahr.",
+      "Dazu gehören die Prüfung der Tragseile, der Bremsen und der Türverriegelungen.",
+      "Schmierstoffe und Kleinmaterial sind im Preis enthalten.",
+      "Ersatzteile mit einem Einzelwert über 80,00 EUR werden gesondert berechnet.",
+      "Die Begleitung der wiederkehrenden Prüfung durch die Prüfstelle erfolgt",
+      "einmal jährlich und ist ebenfalls abgegolten.",
+      "3. Termine",
+      "Die Wartungen finden in den Monaten Februar, Mai, August und November statt.",
+      "Die Auftragnehmerin kündigt jeden Termin mindestens eine Woche vorher an.",
+      "Arbeiten erfolgen werktags zwischen 8:00 und 16:00 Uhr.",
+      "Während der Essenszeiten von 11:45 bis 13:00 Uhr bleibt der Aufzug in Betrieb.",
+      "4. Störungsdienst",
+      "Störungen können rund um die Uhr gemeldet werden.",
+      "Die Notrufnummer lautet 0800 9990 417.",
+      "Bei eingeschlossenen Personen trifft ein Monteur innerhalb von 30 Minuten ein.",
+      "Bei sonstigen Störungen erfolgt der Einsatz spätestens am nächsten Werktag.",
+      "Einsätze nachts und am Wochenende werden mit einem Zuschlag von 50 % berechnet.",
+      "Befreiungen eingeschlossener Personen sind vom Zuschlag ausgenommen.",
+      "5. Pflichten der Auftraggeberin",
+      "Die Auftraggeberin benennt eine beauftragte Person für die Anlage.",
+      "Derzeit ist dies der Haustechniker Herr Waldemar Fink.",
+      "Der Maschinenraum ist verschlossen zu halten und nicht als Lager zu nutzen.",
+      "Auffälligkeiten sind unverzüglich zu melden.",
+      "6. Vergütung",
+      "Die Pauschale beträgt 2.380,00 EUR netto im Jahr.",
+      "Sie wird in vier Teilbeträgen jeweils nach der Wartung berechnet.",
+      "Rechnungen sind innerhalb von 21 Tagen ohne Abzug zahlbar.",
+      "Fahrtkosten für planmäßige Wartungen fallen nicht an.",
+      "Bei Störungseinsätzen beträgt der Stundensatz 92,00 EUR netto.",
+      "Die Anfahrt wird dabei pauschal mit 45,00 EUR angesetzt.",
+      "7. Preisanpassung",
+      "Die Pauschale kann einmal im Jahr an die Lohnentwicklung angepasst werden.",
+      "Eine Anpassung ist drei Monate im Voraus schriftlich anzukündigen.",
+      "Erhöht sich die Pauschale um mehr als 5 %, darf die Auftraggeberin",
+      "den Vertrag zum Zeitpunkt der Erhöhung außerordentlich kündigen.",
+      "8. Haftung",
+      "Die Auftragnehmerin haftet für Vorsatz und grobe Fahrlässigkeit unbeschränkt.",
+      "Sie unterhält eine Betriebshaftpflichtversicherung für Personen- und Sachschäden",
+      "mit einer Deckungssumme von 5 Millionen EUR je Schadenfall.",
+      "9. Laufzeit und Kündigung",
+      "Der Vertrag beginnt am 01.02.2027 und gilt zunächst für zwei Jahre.",
+      "Er verlängert sich jeweils um ein Jahr, wenn er nicht gekündigt wird.",
+      "Die Kündigungsfrist beträgt drei Monate zum Ende der Laufzeit.",
+      "Jede Kündigung bedarf der Schriftform.",
+      "10. Schlussbestimmungen",
+      "Nebenabreden bestehen nicht.",
+      "Änderungen und Ergänzungen bedürfen der Schriftform.",
+      "Sollte eine Bestimmung unwirksam sein, bleibt der Vertrag im Übrigen gültig.",
+      "Gerichtsstand ist, soweit zulässig, der Sitz der Auftraggeberin.",
+      "Waldkappen, den ____________",
+      "Hollstadt, den 16.12.2026"
+     ],
+     "tabellen": []
+    },
+    {
+     "name": "Begleitschreiben_Sorge.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Liftwerk Sorge GmbH",
+       "Hollstadt, 16.12.2026",
+       "Sehr geehrte Frau Brinkmann,",
+       "anbei erhalten Sie den Wartungsvertrag in zweifacher Ausfertigung.",
+       "Bitte senden Sie ein unterschriebenes Exemplar bis zum 15.01.2027 zurück.",
+       "Für Fragen erreichen Sie mich montags bis donnerstags unter 06999 4410-12.",
+       "Mit freundlichen Grüßen",
+       "Holger Sorge"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "d09-1",
+     "text": "oma bleibt im lift stecken – wie schnell ist da jemand da und wo ruf ich an?"
+    },
+    {
+     "id": "d09-2",
+     "text": "wenn am wochenende was ist, was verlangen die dann alles?"
+    },
+    {
+     "id": "d09-3",
+     "text": "und wenns nur ums rausholen von leuten geht, auch mit aufschlag?",
+     "davor": [
+      "wenn am wochenende was ist, was verlangen die dann alles?"
+     ]
+    },
+    {
+     "id": "d09-4",
+     "text": "was zahlen wir für die wartung vom küchenaufzug?"
+    },
+    {
+     "id": "d09-5",
+     "text": "wie lange gibt es garantie auf eingebaute ersatzteile?"
+    }
+   ]
+  },
+  {
+   "id": "d10",
+   "dateien": [
+    {
+     "name": "Bescheid_Scan.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Marktgemeinde Unterfeld am Berg",
+       "Gemeindeamt, Hauptplatz 1",
+       "Unterfeld, am 11. Dezember 2026",
+       "An: Café Morgenrot, Inh. Frau E. Lechner",
+       "BESCHEID - Zahl GA-612/2026",
+       "Ihrem Antrag auf Nutzung des Gehsteigs vor dem",
+       "Haus Hauptplatz 9 als Gastgarten wird stattgegeben.",
+       "Die Bewilligung gilt vom 1. April 2027 bis 31. Oktober 2027.",
+       "Bewilligte Fläche: 14 Quadratmeter.",
+       "Der Gastgarten ist täglich um 22:00 Uhr zu räumen.",
+       "Ein Durchgang von mindestens 1,50 m bleibt frei.",
+       "Die Abgabe von EUR 392,00 ist binnen vier Wochen",
+       "ab Zustellung zu entrichten.",
+       "Gegen diesen Bescheid kann binnen zwei Wochen",
+       "schriftlich Berufung erhoben werden.",
+       "Der Bürgermeister:",
+       "Ing. Anton Haslauer"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "d10-1",
+     "text": "von wann bis wann dürfen wir heuer im neuen jahr draussen servieren?"
+    },
+    {
+     "id": "d10-2",
+     "text": "wie lange abends?"
+    },
+    {
+     "id": "d10-3",
+     "text": "dürfen wir im gastgarten musik spielen?"
+    }
+   ]
+  },
+  {
+   "id": "d11",
+   "dateien": [
+    {
+     "name": "Rundschreiben_Feiertage.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Autohaus Steinlechner",
+       "Rundschreiben an alle Mitarbeiterinnen und Mitarbeiter",
+       "22. Dezember 2026",
+       "Betrieb rund um den Jahreswechsel",
+       "Am 24. und 31. Dezember bleiben Werkstatt und Verkauf geschlossen.",
+       "Von 28. bis 30. Dezember ist die Werkstatt nur mit Notbesetzung offen,",
+       "und zwar von 08:00 bis 12:00 Uhr.",
+       "Die Notbesetzung übernehmen Kevin Aigner und Selina Moser.",
+       "Das Pannentelefon hat in dieser Zeit Herr Wallner.",
+       "Die Inventur im Ersatzteillager findet am 4. Jänner statt,",
+       "Beginn ist um 07:00 Uhr.",
+       "Urlaub für die Semesterferien bitte bis 8. Jänner bei Frau Ebner melden.",
+       "Später eingereichte Wünsche können wir nicht berücksichtigen.",
+       "Die Weihnachtsgutscheine liegen bei der Chefin zur Abholung bereit.",
+       "Schöne Feiertage!"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "d11-1",
+     "text": "wer hat notdienst in der werkstatt zwischen den jahren?"
+    },
+    {
+     "id": "d11-2",
+     "text": "bis wann urlaub für februar einreichen und bei wem?"
+    },
+    {
+     "id": "d11-3",
+     "text": "welche nummer hat das pannentelefon?"
+    }
+   ]
+  },
+  {
+   "id": "d12",
+   "dateien": [
+    {
+     "name": "Offerte_Zuegelfirma.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Zügelteam Brunner GmbH",
+       "Industriestrasse 8, 6999 Ennetwil",
+       "Offerte Nr. 2026-1194 vom 7. Dezember 2026",
+       "Architekturbüro Weber Kälin, Herr Reto Kälin",
+       "Umzug Ihres Büros von der Bahnhofstrasse 3 an den Kirchrain 17",
+       "Sehr geehrter Herr Kälin",
+       "Besten Dank für die Besichtigung vom 3. Dezember.",
+       "Gerne unterbreiten wir Ihnen folgende Offerte.",
+       "1. Umfang",
+       "12 Arbeitsplätze mit Pulten, Stühlen und Korpussen",
+       "Archiv mit rund 180 Laufmetern Ordnern",
+       "1 Planschrank aus Stahl, 2. Stock ohne Lift",
+       "2 Grossformatdrucker",
+       "Besprechungstisch, 3.20 m, muss zerlegt werden",
+       "Kücheneinrichtung ohne fest eingebaute Geräte",
+       "2. Termin",
+       "Der Umzug erfolgt am Freitag, 26. Februar 2027, ab 07.00 Uhr.",
+       "Reicht ein Tag nicht aus, arbeiten wir am Samstagvormittag fertig.",
+       "Das Verpackungsmaterial liefern wir am 15. Februar an.",
+       "Leere Kisten holen wir am 12. März wieder ab.",
+       "3. Personal und Fahrzeuge",
+       "6 Zügelmänner und 1 Teamleiter",
+       "2 Lastwagen mit Hebebühne",
+       "1 Aussenlift für den Planschrank",
+       "4. Preise (alle Angaben exkl. MWST)",
+       "Umzug pauschal CHF 6'850.00",
+       "Aussenlift inkl. Bedienung CHF 480.00",
+       "Miete von 250 Umzugskisten CHF 625.00",
+       "Zerlegen und Montage Besprechungstisch CHF 220.00",
+       "Entsorgung von Altmobiliar nach Aufwand, CHF 95.00 pro Kubikmeter",
+       "Samstagsarbeit ist in der Pauschale bereits enthalten.",
+       "5. Zahlung",
+       "Anzahlung von CHF 2'000.00 bis 31. Januar 2027.",
+       "Den Restbetrag stellen wir nach dem Umzug in Rechnung,",
+       "zahlbar innert 30 Tagen netto."
+      ],
+      [
+       "6. Ihre Mitwirkung",
+       "Bitte beschriften Sie jede Kiste mit Name und Zielraum.",
+       "Persönliche Gegenstände und Bargeld transportieren wir nicht.",
+       "Computer und Bildschirme bauen Sie selbst ab und wieder auf.",
+       "Reservieren Sie bei der Gemeinde die Parkfelder vor beiden Adressen.",
+       "Am Kirchrain muss der Hauswart den Lift für uns sperren.",
+       "7. Haftung und Versicherung",
+       "Das Transportgut ist bis CHF 100'000.00 versichert.",
+       "Schäden sind innert drei Tagen schriftlich zu melden.",
+       "Für von Ihnen selbst gepackte Kisten haften wir nur bei äusseren Schäden.",
+       "8. Annullierung",
+       "Bis 20 Tage vor dem Umzugstermin ist die Absage kostenlos.",
+       "Danach verrechnen wir 30 % der Pauschale,",
+       "ab dem fünften Tag vor dem Termin 80 %.",
+       "9. Gültigkeit",
+       "Diese Offerte gilt bis zum 15. Januar 2027.",
+       "Wir freuen uns auf Ihren Auftrag.",
+       "Freundliche Grüsse",
+       "Zügelteam Brunner GmbH",
+       "Sandra Brunner, Geschäftsführerin"
+      ]
+     ]
+    },
+    {
+     "name": "Mail_Kaelin_intern.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Von: Reto Kälin",
+       "An: Sekretariat",
+       "Datum: 21.12.2026",
+       "Betreff: Zügeln",
+       "Hoi Nadja",
+       "Die Offerte Brunner nehmen wir. Bitte schick die Zusage noch vor Neujahr.",
+       "Die Parkfelder organisierst du, um den Hauswart kümmere ich mich selber.",
+       "Gruss Reto"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "d12-1",
+     "text": "was müssen wir alles selber machen für den umzug?"
+    },
+    {
+     "id": "d12-2",
+     "text": "wenn beim zügeln was kaputtgeht, wieviel selbstbehalt haben wir?"
+    },
+    {
+     "id": "d12-3",
+     "text": "wer soll sich um die parkplätze kümmern?"
+    },
+    {
+     "id": "d12-4",
+     "text": "und was kostet die bewilligung dafür?",
+     "davor": [
+      "wer soll sich um die parkplätze kümmern?"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "d13",
+   "dateien": [
+    {
+     "name": "Brief_Heizung_Scan.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Haustechnik Yilmaz",
+       "Brunnenstraße 27, 55999 Auenbach",
+       "Auenbach, 19.12.2026",
+       "Familie Hartung / Büro im Erdgeschoss",
+       "Betrifft: Störung Heizung vom 17.12.2026",
+       "Sehr geehrte Frau Hartung,",
+       "die Umwälzpumpe Ihrer Anlage ist defekt.",
+       "Wir haben sie vorläufig wieder in Gang gebracht,",
+       "das hält aber erfahrungsgemäß nicht lange.",
+       "Eine neue Pumpe ist schon bestellt.",
+       "Der Einbau ist für den 07.01.2027 vorgesehen.",
+       "Die Kosten dafür liegen bei rund 620 EUR brutto.",
+       "Fällt die Heizung vorher wieder aus, rufen Sie",
+       "bitte unseren Notdienst: 0171 9990 265.",
+       "Den Einsatz vom 17.12. berechnen wir getrennt.",
+       "Freundliche Grüße",
+       "Cem Yilmaz"
+      ]
+     ]
+    },
+    {
+     "name": "Mail_an_Vermieter.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Von: Hartung",
+       "An: Herrn Sommer (Hausverwaltung)",
+       "Datum: 20.12.2026",
+       "Guten Tag Herr Sommer,",
+       "ich habe Ihnen den Brief der Firma Yilmaz beigelegt.",
+       "Bitte bestätigen Sie mir bis 04.01.2027, dass der Eigentümer die Kosten trägt.",
+       "Im Büro hatten wir am 17.12. nur 13 Grad.",
+       "Viele Grüße, Petra Hartung"
+      ]
+     ]
+    },
+    {
+     "name": "Antwort_Verwaltung.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Hausverwaltung Sommer",
+       "22.12.2026",
+       "Liebe Frau Hartung,",
+       "der Eigentümer übernimmt den Austausch der Pumpe vollständig.",
+       "Die Rechnung soll die Firma bitte direkt an uns schicken.",
+       "Über eine Mietminderung wegen der kalten Tage sprechen wir im Januar.",
+       "Schöne Weihnachten",
+       "M. Sommer"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "d13-1",
+     "text": "wann wird die neue pumpe eingebaut?"
+    },
+    {
+     "id": "d13-2",
+     "text": "zahlt der eigentümer das jetzt?"
+    },
+    {
+     "id": "d13-3",
+     "text": "wie viel mietminderung bekommen wir für die kalten tage?"
+    }
+   ]
+  },
+  {
+   "id": "d14",
+   "dateien": [
+    {
+     "name": "Antwort_Reklamation.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Möbelwerk Sandhofer AG",
+       "Kundendienst",
+       "17.12.2026",
+       "An: Kanzlei Dr. Aydin",
+       "Ihre Reklamation zu Auftrag 70-33915",
+       "Sehr geehrte Frau Dr. Aydin,",
+       "es tut uns leid, dass zwei der gelieferten Konferenzstühle Risse in der",
+       "Sitzschale haben.",
+       "Wir ersetzen beide Stühle kostenlos. Die Ersatzlieferung ist für die",
+       "Kalenderwoche 3 geplant.",
+       "Unser Fahrer nimmt die beschädigten Stühle dabei gleich wieder mit.",
+       "Bitte halten Sie diese bereit; eine Originalverpackung ist nicht nötig.",
+       "Für die Unannehmlichkeiten schreiben wir Ihnen 75,00 EUR gut, die wir",
+       "mit Ihrer nächsten Bestellung verrechnen.",
+       "Die Rechnung zum ursprünglichen Auftrag bleibt davon unberührt und ist",
+       "wie vereinbart bis 30.12.2026 zu begleichen.",
+       "Mit besten Grüßen",
+       "Nadine Kurz"
+      ]
+     ]
+    }
+   ],
+   "fragen": [
+    {
+     "id": "d14-1",
+     "text": "kriegen wir für den ärger irgendwas gutgeschrieben?"
+    },
+    {
+     "id": "d14-2",
+     "text": "und die alten stühle, müssen wir die wegschicken?",
+     "davor": [
+      "kriegen wir für den ärger irgendwas gutgeschrieben?"
+     ]
+    },
+    {
+     "id": "d14-3",
+     "text": "an welchem tag genau kommt die ersatzlieferung?"
+    }
+   ]
+  }
+ ]
+}

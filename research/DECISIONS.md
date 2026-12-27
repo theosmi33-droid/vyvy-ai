@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 27.12.2026 – Qwen3.5-4B geht in die 200er-Prüfung, Gemma 4 E2B ist raus; hartes Gate für Tabellen (Entscheidung des Eigentümers)
+- **Modell.** Gemma 4 E2B erkannte im Schnelltest 0 von 9 nicht enthaltenen Angaben. Qwen3.5-4B (3,09 GiB Spitze, 12,3 s auf AVX2) wird an 200 unverbrauchten Aufgaben geprüft.
+- **Gate Tabellen (hart).** Die wörtliche Ausgabe ganzer Zeilen darf nicht ungefiltert auf strukturierte Tabellen (Excel, CSV, Tabellen in Word und PDF) losgelassen werden: Eine Zeile trägt Spalten, nach denen niemand gefragt hat (beobachtet: Monatsbrutto bei der Frage nach einer Telefonnummer). Vor jedem Einbau in die Hülle entweder Ausgabe nur der verlangten Spalten oder Sperre für Tabellen. Der 200er-Satz wertet Fließtext und Tabellen getrennt.
+- **Vor dem Lauf, allgemein statt an den 27 ausgerichtet.** Höchstens acht statt drei Zeilen; das Schema verlangt erst `enthalten` (ja/nein), dann die Zeilen; im Zweifel „nicht enthalten“.
+
 ## 27.12.2026 – Schnelltest Zeilenauswahl auf `lokal/mikro-fundstelle`; Wahl für die 200er-Prüfung offen
 - **Ansatz.** Zeilen nummeriert, das Modell gibt per JSON-Schema höchstens drei Nummern oder „keine“ aus, das Programm zeigt die Zeilen wörtlich mit Datei und Ort (`vyvy_core/mikro_fundstelle.py`, nicht in die Hülle eingebaut).
 - **Messung [CPU Cloud]** (Lauf 52084242653, Stand 1a499c55, `research/results/mikro-fundstelle-2026-12-27.json`; 18 beantwortbare, 9 nicht enthaltene, bekannte Aufgaben, keine Abnahme; höchstens 16 von 18 vollständig erreichbar):

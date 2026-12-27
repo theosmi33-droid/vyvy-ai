@@ -69,3 +69,12 @@ def test_obere_grenze_der_fehlalarme():
     assert 0.04 < W.obere_grenze(0, 67) < 0.05
     assert W.obere_grenze(5, 5) == 1.0
     assert 0.13 < W.obere_grenze(4, 67) < 0.15
+
+
+def test_der_200er_satz_hat_zu_jeder_frage_soll_zeilen():
+    satz = json.loads(W.SATZ200.read_text(encoding="utf-8"))
+    soll = json.loads(W.SOLL["200"].read_text(encoding="utf-8"))["aufgaben"]
+    ids = [f["id"] for c in satz["faelle"] for f in c["fragen"]]
+    assert len(ids) == len(set(ids)) == 200 and sorted(ids) == sorted(soll)
+    assert all(s["beantwortbar"] == bool(s["noetig"]) and len(s["noetig"]) <= MF.HOECHSTENS and set(s["erlaubt_eng"]) <= set(s["erlaubt"]) and s["art"] in ("text", "tabelle") for s in soll.values())
+    assert 60 <= sum(not s["beantwortbar"] for s in soll.values()) <= 75

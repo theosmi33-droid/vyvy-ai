@@ -1,0 +1,2983 @@
+{
+ "stand": "27.12.2026",
+ "zweck": "Soll-Zeilen zu zeilenwahl200.json. „noetig“ vom Schreiber; „erlaubt“ aus Schreiber und unabhängigem Zweitleser ohne Kenntnis der Soll-Zeilen, „erlaubt_eng“ nur vom Schreiber (zweite, strengere Zählung). Als falsch zählt nur, was keiner der beiden für zulässig hielt. Beide Leser sind Sprachmodelle, kein Mensch hat geprüft.",
+ "aufgaben": {
+  "a01-1": {
+   "noetig": [
+    19,
+    20,
+    21,
+    22
+   ],
+   "erlaubt": [
+    11,
+    18,
+    23,
+    24
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die monatliche Grundmiete beträgt 1.491,00 EUR.",
+    "Für die beiden Stellplätze werden zusätzlich je 35,00 EUR im Monat berechnet.",
+    "Auf die Betriebskosten leistet die Mieterin monatlich 312,00 EUR voraus.",
+    "Die Heizkostenvorauszahlung beträgt monatlich 168,00 EUR."
+   ],
+   "erlaubt_eng": [
+    18,
+    23
+   ]
+  },
+  "a01-2": {
+   "noetig": [
+    17
+   ],
+   "erlaubt": [
+    12,
+    13,
+    16
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Diese Option ist spätestens zwölf Monate vor Ende der Festlaufzeit auszuüben."
+   ],
+   "erlaubt_eng": [
+    13,
+    16
+   ]
+  },
+  "a01-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a01-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a02-1": {
+   "noetig": [
+    8,
+    9
+   ],
+   "erlaubt": [
+    5,
+    7,
+    10,
+    11
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Rechnung 26-3391 vom 19.10.2026 über 1.284,60 EUR",
+    "Rechnung 26-3520 vom 02.11.2026 über 417,35 EUR"
+   ],
+   "erlaubt_eng": [
+    7
+   ]
+  },
+  "a02-2": {
+   "noetig": [
+    14
+   ],
+   "erlaubt": [
+    11
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Bis zum Ausgleich liefern wir nur noch gegen Vorkasse."
+   ],
+   "erlaubt_eng": []
+  },
+  "a02-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a03-1": {
+   "noetig": [
+    12,
+    13
+   ],
+   "erlaubt": [
+    8,
+    10,
+    11,
+    14,
+    16,
+    17
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "am 15. Februar 2027, am 15. Mai 2027,",
+    "am 15. August 2027 und am 15. November 2027."
+   ],
+   "erlaubt_eng": [
+    11,
+    14
+   ]
+  },
+  "a03-2": {
+   "noetig": [
+    22
+   ],
+   "erlaubt": [
+    9
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Einwände gegen den Messbetrag richten Sie an das Finanzamt, nicht an die Stadt."
+   ],
+   "erlaubt_eng": []
+  },
+  "a03-3": {
+   "noetig": [
+    21
+   ],
+   "erlaubt": [
+    18,
+    19,
+    20
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die Klage hat keine aufschiebende Wirkung, die Zahlungspflicht bleibt bestehen."
+   ],
+   "erlaubt_eng": []
+  },
+  "a03-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a04-1": {
+   "noetig": [
+    6,
+    19
+   ],
+   "erlaubt": [
+    18,
+    20,
+    22
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Birte druckt die Zähllisten bis 28.12. aus.",
+    "Die Kaffeemaschine ist defekt, Birte holt zwei Angebote für ein neues Gerät ein."
+   ],
+   "erlaubt_eng": [
+    20,
+    22
+   ]
+  },
+  "a04-2": {
+   "noetig": [
+    8
+   ],
+   "erlaubt": [
+    2,
+    7
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Sven hat vom 28.12. bis 05.01. Urlaub, Tarik übernimmt in der Zeit seine Touren."
+   ],
+   "erlaubt_eng": []
+  },
+  "a04-3": {
+   "noetig": [
+    15
+   ],
+   "erlaubt": [
+    14,
+    16,
+    17
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Ab 01.02.2027 werden Arbeitszeiten nur noch digital erfasst."
+   ],
+   "erlaubt_eng": [
+    14,
+    17
+   ]
+  },
+  "a04-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a05-1": {
+   "noetig": [
+    24
+   ],
+   "erlaubt": [
+    12,
+    13,
+    21,
+    22
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "b) Die Pauschale steigt auf 418,00 EUR netto je Aufzug und Quartal."
+   ],
+   "erlaubt_eng": [
+    22
+   ]
+  },
+  "a05-2": {
+   "noetig": [
+    10
+   ],
+   "erlaubt": [
+    8,
+    9,
+    11,
+    26
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Sind Personen eingeschlossen, beträgt die Frist höchstens 30 Minuten."
+   ],
+   "erlaubt_eng": [
+    11
+   ]
+  },
+  "a05-3": {
+   "noetig": [
+    25
+   ],
+   "erlaubt": [
+    6,
+    21,
+    22,
+    23,
+    26
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "c) Der Bettenaufzug wird abweichend von Ziffer 1 jeden Monat gewartet."
+   ],
+   "erlaubt_eng": [
+    23
+   ]
+  },
+  "a05-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a06-1": {
+   "noetig": [
+    8
+   ],
+   "erlaubt": [
+    7,
+    9
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "wir von Ihnen den Kaufbeleg und Fotos des Typenschilds."
+   ],
+   "erlaubt_eng": [
+    7,
+    9
+   ]
+  },
+  "a06-2": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a06-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a07-1": {
+   "noetig": [
+    18
+   ],
+   "erlaubt": [
+    9,
+    16,
+    17
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Nach bestandener Probezeit erhöht es sich auf 3.300,00 EUR."
+   ],
+   "erlaubt_eng": [
+    17
+   ]
+  },
+  "a07-2": {
+   "noetig": [
+    30
+   ],
+   "erlaubt": [
+    28,
+    29
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Ab dem vierten Krankheitstag ist eine ärztliche Bescheinigung vorzulegen."
+   ],
+   "erlaubt_eng": []
+  },
+  "a07-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a07-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a07-5": {
+   "noetig": [
+    15
+   ],
+   "erlaubt": [
+    14
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die Frühschicht beginnt um 6:00 Uhr, die Spätschicht um 11:30 Uhr."
+   ],
+   "erlaubt_eng": [
+    14
+   ]
+  },
+  "a08-1": {
+   "noetig": [
+    23,
+    24
+   ],
+   "erlaubt": [
+    19,
+    20,
+    21,
+    22,
+    25
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Aus der Erhaltungsrücklage werden dafür 20.000,00 EUR entnommen.",
+    "Den Restbetrag tragen die Eigentümer als Sonderumlage nach Anteilen."
+   ],
+   "erlaubt_eng": [
+    20,
+    22,
+    25
+   ]
+  },
+  "a08-2": {
+   "noetig": [
+    25
+   ],
+   "erlaubt": [
+    23,
+    24
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die Sonderumlage ist bis zum 15.03.2027 zu zahlen."
+   ],
+   "erlaubt_eng": []
+  },
+  "a08-3": {
+   "noetig": [
+    36
+   ],
+   "erlaubt": [
+    35,
+    37
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Das Grillen mit Holzkohle auf den Balkonen wird untersagt."
+   ],
+   "erlaubt_eng": [
+    35,
+    37
+   ]
+  },
+  "a08-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a09-1": {
+   "noetig": [
+    7,
+    8
+   ],
+   "erlaubt": [
+    6,
+    9,
+    14,
+    17
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die übrigen vier Stühle sind beim Polsterer noch nicht fertig geworden.",
+    "Wir liefern sie voraussichtlich in der dritten Kalenderwoche 2027 nach."
+   ],
+   "erlaubt_eng": [
+    6
+   ]
+  },
+  "a09-2": {
+   "noetig": [
+    9
+   ],
+   "erlaubt": [
+    7,
+    8
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Für die Nachlieferung berechnen wir Ihnen keine Fracht."
+   ],
+   "erlaubt_eng": []
+  },
+  "a09-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a10-1": {
+   "noetig": [
+    15
+   ],
+   "erlaubt": [
+    14,
+    17
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Dafür brauchen wir Ihre Zusage bis spätestens 23.12.2026, 16 Uhr."
+   ],
+   "erlaubt_eng": [
+    14
+   ]
+  },
+  "a10-2": {
+   "noetig": [
+    9
+   ],
+   "erlaubt": [
+    5,
+    11
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "4     Türzargen lackieren, je 45,00 EUR          7 Stk      315,00 EUR"
+   ],
+   "erlaubt_eng": [
+    5
+   ]
+  },
+  "a10-3": {
+   "noetig": [
+    13
+   ],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Wir verwenden ausschließlich lösemittelfreie Farben."
+   ],
+   "erlaubt_eng": []
+  },
+  "a10-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a11-1": {
+   "noetig": [
+    9,
+    10,
+    11,
+    12,
+    13
+   ],
+   "erlaubt": [
+    5,
+    6,
+    7,
+    8
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "1. Die Außenbewirtschaftung ist täglich um 22 Uhr zu beenden.",
+    "2. Auf dem Gehweg muss eine Durchgangsbreite von 1,50 m frei bleiben.",
+    "3. Sonnenschirme dürfen nicht im Boden verankert werden.",
+    "4. Während des Stadtfests vom 11. bis 13. Juni ist die Fläche zu räumen.",
+    "5. Das Mobiliar ist nach Betriebsschluss zusammenzustellen und zu sichern."
+   ],
+   "erlaubt_eng": [
+    8
+   ]
+  },
+  "a11-2": {
+   "noetig": [
+    17
+   ],
+   "erlaubt": [
+    14,
+    16,
+    18
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Zusätzlich wird eine Verwaltungsgebühr von 35,00 EUR erhoben."
+   ],
+   "erlaubt_eng": [
+    18
+   ]
+  },
+  "a11-3": {
+   "noetig": [
+    7
+   ],
+   "erlaubt": [
+    4,
+    5
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die Erlaubnis gilt vom 01.04.2027 bis zum 31.10.2027."
+   ],
+   "erlaubt_eng": []
+  },
+  "a11-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a12-1": {
+   "noetig": [
+    2,
+    3,
+    4
+   ],
+   "erlaubt": [
+    1,
+    5
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "1. Heckenschnitt Außenanlage: Menge 14 × Einzelpreis 48,00 EUR = 672,00 EUR netto, 19 % Umsatzsteuer",
+    "2. Entsorgung Grünschnitt: Menge 3 × Einzelpreis 65,00 EUR = 195,00 EUR netto, 19 % Umsatzsteuer",
+    "3. Laubbeseitigung Innenhof: Menge 6 × Einzelpreis 42,00 EUR = 252,00 EUR netto, 19 % Umsatzsteuer"
+   ],
+   "erlaubt_eng": [
+    1,
+    5
+   ]
+  },
+  "a12-2": {
+   "noetig": [
+    12
+   ],
+   "erlaubt": [
+    8,
+    10,
+    11
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Bitte holen Sie die Zahlung bis zum 28.12.2026 nach."
+   ],
+   "erlaubt_eng": [
+    11
+   ]
+  },
+  "a12-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a13-1": {
+   "noetig": [
+    8
+   ],
+   "erlaubt": [
+    4,
+    7,
+    10
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Der Arbeitspreis sinkt von 31,40 auf 29,85 Cent je Kilowattstunde."
+   ],
+   "erlaubt_eng": [
+    4,
+    10
+   ]
+  },
+  "a13-2": {
+   "noetig": [
+    12
+   ],
+   "erlaubt": [
+    4,
+    7,
+    11
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Sie können daher bis zum 31.12.2026 ohne Frist in Textform kündigen."
+   ],
+   "erlaubt_eng": [
+    11
+   ]
+  },
+  "a13-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "a14-1": {
+   "noetig": [
+    7,
+    8,
+    9
+   ],
+   "erlaubt": [
+    6,
+    10,
+    11,
+    14
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Der Heizkörper im Umkleideraum wird nur oben warm.",
+    "Am Anschluss unter dem Waschbecken im Büro tropft es leicht.",
+    "Im Heizraum fehlt die Rohrdämmung auf etwa zwei Metern."
+   ],
+   "erlaubt_eng": [
+    6,
+    10
+   ]
+  },
+  "a14-2": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b01-1": {
+   "noetig": [
+    18
+   ],
+   "erlaubt": [
+    5,
+    6,
+    17
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Wir halten uns an dieses Angebot bis einschließlich 29. Jänner 2027 gebunden."
+   ],
+   "erlaubt_eng": []
+  },
+  "b01-2": {
+   "noetig": [
+    20,
+    21,
+    22
+   ],
+   "erlaubt": [
+    14,
+    15,
+    16,
+    19
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "30 % Anzahlung bei Auftragserteilung,",
+    "40 % bei Beginn der Montage,",
+    "der Rest von 30 % nach Abnahme, jeweils 14 Tage netto ab Rechnungsdatum."
+   ],
+   "erlaubt_eng": [
+    19
+   ]
+  },
+  "b01-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b01-4": {
+   "noetig": [
+    11
+   ],
+   "erlaubt": [
+    9,
+    15
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "2    Arbeitsplatte Kompaktplatte anthrazit   3,2 lfm    EUR   742,00"
+   ],
+   "erlaubt_eng": [
+    9
+   ]
+  },
+  "b02-1": {
+   "noetig": [
+    15
+   ],
+   "erlaubt": [
+    5,
+    14
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Zahlbar innert 30 Tagen rein netto, somit bis 9. Januar 2027."
+   ],
+   "erlaubt_eng": []
+  },
+  "b02-2": {
+   "noetig": [
+    8,
+    9,
+    10,
+    11
+   ],
+   "erlaubt": [
+    5,
+    6,
+    7,
+    12,
+    13,
+    14
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Monteurstunden                    9.5 h      112.00           1'064.00",
+    "LED-Einbauleuchten                   14       68.00             952.00",
+    "FI-Schutzschalter 30 mA               2      145.00             290.00",
+    "Anfahrtspauschale                     3       45.00             135.00"
+   ],
+   "erlaubt_eng": [
+    7,
+    12
+   ]
+  },
+  "b02-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b02-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b03-1": {
+   "noetig": [
+    10,
+    11
+   ],
+   "erlaubt": [
+    2,
+    4,
+    6,
+    8
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Rückstand: 4 Gebinde Fugenmasse und alle Randdämmstreifen",
+    "werden am Montag, 11.01.2027, nachgeliefert."
+   ],
+   "erlaubt_eng": [
+    6
+   ]
+  },
+  "b03-2": {
+   "noetig": [
+    5
+   ],
+   "erlaubt": [
+    2,
+    4
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Fliesenkleber flex 25 kg 30 30"
+   ],
+   "erlaubt_eng": [
+    4
+   ]
+  },
+  "b03-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b04-1": {
+   "noetig": [
+    2,
+    3,
+    4
+   ],
+   "erlaubt": [
+    1,
+    5
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "1. Kopierpapier A4 80 g, Karton: Menge 12 × Einzelpreis 24,90 EUR = 298,80 EUR netto, 20 % Umsatzsteuer",
+    "2. Toner schwarz für Etagendrucker: Menge 3 × Einzelpreis 89,00 EUR = 267,00 EUR netto, 20 % Umsatzsteuer",
+    "3. Aktenvernichter Sicherheitsstufe P-4: Menge 1 × Einzelpreis 349,00 EUR = 349,00 EUR netto, 20 % Umsatzsteuer"
+   ],
+   "erlaubt_eng": [
+    1,
+    5
+   ]
+  },
+  "b04-2": {
+   "noetig": [
+    5
+   ],
+   "erlaubt": [
+    1,
+    2,
+    3,
+    4
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Netto 914,80 EUR, Umsatzsteuer 182,96 EUR, Brutto 1.097,76 EUR"
+   ],
+   "erlaubt_eng": []
+  },
+  "b04-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b04-4": {
+   "noetig": [
+    14
+   ],
+   "erlaubt": [
+    13,
+    15
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "bitte melden Sie sich dafür bis 15. Jänner bei mir."
+   ],
+   "erlaubt_eng": [
+    13
+   ]
+  },
+  "b05-1": {
+   "noetig": [
+    16
+   ],
+   "erlaubt": [
+    8,
+    14
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Heckenschnitt Hainbuche | pro Laufmeter | 14.50"
+   ],
+   "erlaubt_eng": [
+    8,
+    14
+   ]
+  },
+  "b05-2": {
+   "noetig": [
+    7
+   ],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Das Grüngut führen wir ab; die Deponiegebühr ist in den Preisen enthalten."
+   ],
+   "erlaubt_eng": []
+  },
+  "b05-3": {
+   "noetig": [
+    11
+   ],
+   "erlaubt": [
+    3,
+    10
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Bei Auftragserteilung bis 31. Januar 2027 gewähren wir 3 % Rabatt."
+   ],
+   "erlaubt_eng": []
+  },
+  "b05-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b06-1": {
+   "noetig": [
+    7,
+    8,
+    9
+   ],
+   "erlaubt": [
+    4,
+    6,
+    12
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die 6 Drehstühle liefern wir am Dienstag, 12. Januar 2027.",
+    "Die beiden höhenverstellbaren Tische folgen leider erst in der Woche",
+    "vom 1. Februar, weil der Zulieferer der Motoren in Verzug ist."
+   ],
+   "erlaubt_eng": []
+  },
+  "b06-2": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b06-3": {
+   "noetig": [
+    10
+   ],
+   "erlaubt": [
+    4,
+    11
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Der Gesamtbetrag von CHF 4'870.00 inkl. MWST wird nach der zweiten"
+   ],
+   "erlaubt_eng": [
+    11
+   ]
+  },
+  "b07-1": {
+   "noetig": [
+    10
+   ],
+   "erlaubt": [
+    4,
+    6,
+    8,
+    9,
+    11
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Jetzt fällig                                  EUR 1.263,00"
+   ],
+   "erlaubt_eng": [
+    8,
+    9
+   ]
+  },
+  "b07-2": {
+   "noetig": [
+    11,
+    12,
+    13
+   ],
+   "erlaubt": [
+    4,
+    10
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Wir ersuchen Sie, den Betrag bis spätestens 8. Jänner 2027 zu überweisen.",
+    "Andernfalls übergeben wir die Forderung ohne weitere Ankündigung an ein",
+    "Inkassobüro; die dadurch entstehenden Kosten gehen zu Ihren Lasten."
+   ],
+   "erlaubt_eng": []
+  },
+  "b07-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b07-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b08-1": {
+   "noetig": [
+    51,
+    52,
+    53,
+    54
+   ],
+   "erlaubt": [
+    49,
+    50
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Er kann von jeder Seite unter Einhaltung einer Frist von drei Monaten zum",
+    "Ende eines Kalendervierteljahres schriftlich gekündigt werden.",
+    "Die ersten beiden Monate gelten als Probezeit mit einer Kündigungsfrist von",
+    "zwei Wochen."
+   ],
+   "erlaubt_eng": [
+    49,
+    50
+   ]
+  },
+  "b08-2": {
+   "noetig": [
+    19
+   ],
+   "erlaubt": [
+    18,
+    20
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die Fensterreinigung ist nicht im Monatsentgelt enthalten. Sie wird zweimal"
+   ],
+   "erlaubt_eng": [
+    20
+   ]
+  },
+  "b08-3": {
+   "noetig": [
+    30
+   ],
+   "erlaubt": [
+    3,
+    4,
+    28,
+    29,
+    31
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Toilettenpapier, Handtuchpapier und Seife werden von der Auftraggeberin"
+   ],
+   "erlaubt_eng": [
+    28,
+    31
+   ]
+  },
+  "b08-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b08-5": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b09-1": {
+   "noetig": [
+    3
+   ],
+   "erlaubt": [
+    1,
+    14,
+    18
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Espresso Scuro | 1 kg | 31.00"
+   ],
+   "erlaubt_eng": [
+    14,
+    18
+   ]
+  },
+  "b09-2": {
+   "noetig": [
+    16,
+    17
+   ],
+   "erlaubt": [
+    18
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Ab einem Bestellwert von CHF 250.00 ist die Lieferung in Chur kostenlos,",
+    "darunter verrechnen wir CHF 12.00."
+   ],
+   "erlaubt_eng": []
+  },
+  "b09-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b09-4": {
+   "noetig": [
+    15
+   ],
+   "erlaubt": [
+    14,
+    19
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Bestellungen, die bis Montag um 12 Uhr bei uns sind, liefern wir am Mittwoch."
+   ],
+   "erlaubt_eng": []
+  },
+  "b10-1": {
+   "noetig": [
+    11
+   ],
+   "erlaubt": [
+    2,
+    3
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Warenannahme am 16.12. um 07.40 Uhr durch P. Lustenberger"
+   ],
+   "erlaubt_eng": []
+  },
+  "b10-2": {
+   "noetig": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ],
+   "erlaubt": [
+    2,
+    3,
+    4,
+    10,
+    11
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "4       Wand-WC spülrandlos weiss",
+    "4       Montageelement 112 cm",
+    "3       Waschtisch 60 cm",
+    "3       Einhebelmischer chrom",
+    "1       Duschwanne 90 x 90 cm"
+   ],
+   "erlaubt_eng": [
+    4,
+    10
+   ]
+  },
+  "b10-3": {
+   "noetig": [
+    20
+   ],
+   "erlaubt": [
+    13,
+    15,
+    18,
+    19
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Bei Zahlung bis 28. Dezember 2026 können Sie 2 % Skonto abziehen."
+   ],
+   "erlaubt_eng": []
+  },
+  "b10-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b11-1": {
+   "noetig": [
+    25
+   ],
+   "erlaubt": [
+    24,
+    26,
+    33
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Das Betonfundament für die Außeneinheit ist bauseits bis eine Woche vor"
+   ],
+   "erlaubt_eng": [
+    26
+   ]
+  },
+  "b11-2": {
+   "noetig": [
+    40
+   ],
+   "erlaubt": [
+    39,
+    41,
+    42
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Auf den Verdichter gewährt der Hersteller sieben Jahre Garantie, auf alle"
+   ],
+   "erlaubt_eng": [
+    41,
+    42
+   ]
+  },
+  "b11-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b11-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b11-5": {
+   "noetig": [
+    62
+   ],
+   "erlaubt": [
+    55,
+    56,
+    57,
+    58,
+    59,
+    60,
+    61
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Gesamt brutto | 20.184,00"
+   ],
+   "erlaubt_eng": [
+    55,
+    60,
+    61
+   ]
+  },
+  "b12-1": {
+   "noetig": [
+    2
+   ],
+   "erlaubt": [
+    1,
+    5
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "1. Notebook 14 Zoll, 16 GB: Menge 3 × Einzelpreis 1.200,00 CHF = 3.600,00 CHF netto, 8,1 % Umsatzsteuer"
+   ],
+   "erlaubt_eng": []
+  },
+  "b12-2": {
+   "noetig": [
+    1
+   ],
+   "erlaubt": [
+    6,
+    7,
+    14
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "E-Rechnung RE-88-1204 vom 15.12.2026, CHF, von IT-Service Brunner AG an Gemeindekanzlei Oberwil"
+   ],
+   "erlaubt_eng": []
+  },
+  "b12-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "b13-1": {
+   "noetig": [
+    6,
+    7
+   ],
+   "erlaubt": [
+    3
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "15.12. Kofler M. 12:30 17:00 4,5",
+    "16.12. Kofler M. 07:00 11:00 4,0"
+   ],
+   "erlaubt_eng": [
+    3
+   ]
+  },
+  "b13-2": {
+   "noetig": [
+    10
+   ],
+   "erlaubt": [
+    9
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Offen: Türzargen lackieren, Termin 7. Jänner 2027."
+   ],
+   "erlaubt_eng": []
+  },
+  "b13-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c01-1": {
+   "noetig": [
+    6
+   ],
+   "erlaubt": [
+    1,
+    2,
+    15,
+    22
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "K. Novak | Pflegefachkraft | N | N | frei | N | N | frei | frei"
+   ],
+   "erlaubt_eng": [
+    2,
+    15
+   ]
+  },
+  "c01-2": {
+   "noetig": [
+    15
+   ],
+   "erlaubt": [
+    2,
+    6,
+    12
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "N | Nachtdienst | 20:45–06:15"
+   ],
+   "erlaubt_eng": [
+    12
+   ]
+  },
+  "c01-3": {
+   "noetig": [
+    4
+   ],
+   "erlaubt": [
+    1,
+    2,
+    16
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "M. Yildiz | Pflegefachkraft | S | S | frei | U | U | U | frei"
+   ],
+   "erlaubt_eng": [
+    2,
+    16
+   ]
+  },
+  "c01-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c02-1": {
+   "noetig": [
+    8
+   ],
+   "erlaubt": [
+    2,
+    3,
+    5
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Käseauswahl vom Hof | vegetarisch | 10 Personen | 94,00"
+   ],
+   "erlaubt_eng": [
+    5
+   ]
+  },
+  "c02-2": {
+   "noetig": [
+    8,
+    9,
+    11
+   ],
+   "erlaubt": [
+    2,
+    3,
+    5
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Käseauswahl vom Hof | vegetarisch | 10 Personen | 94,00",
+    "Gemüse mit Dips | vegetarisch | 10 Personen | 58,00",
+    "Aufstrichbrote, bunt | vegetarisch | 30 Stück | 66,00"
+   ],
+   "erlaubt_eng": [
+    5
+   ]
+  },
+  "c02-3": {
+   "noetig": [
+    19
+   ],
+   "erlaubt": [
+    2,
+    3,
+    17
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Zone 2 | Hinterwaldbach, Sankt Kilian | 14,00"
+   ],
+   "erlaubt_eng": [
+    17
+   ]
+  },
+  "c02-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c03-1": {
+   "noetig": [
+    3
+   ],
+   "erlaubt": [
+    2
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "KH-015 | Kugelhahn DN15 (1/2 Zoll) | A-02 | 34 | 10 | Stk"
+   ],
+   "erlaubt_eng": [
+    2
+   ]
+  },
+  "c03-2": {
+   "noetig": [
+    16,
+    59
+   ],
+   "erlaubt": [
+    2,
+    57
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "SI-114 | Röhrensiphon 1 1/4 Zoll | B-01 | 3 | 10 | Stk",
+    "B-26-0913 | SI-114 | 20 | 07.01.2027 | Rohrwerk Falkner"
+   ],
+   "erlaubt_eng": [
+    2,
+    57
+   ]
+  },
+  "c03-3": {
+   "noetig": [
+    31,
+    33,
+    35,
+    41
+   ],
+   "erlaubt": [
+    2,
+    57,
+    61
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "FX-050 | Flexschlauch 50 cm | C-01 | 12 | 25 | Stk",
+    "DI-034 | Dichtring Fiber 3/4 Zoll | C-02 | 140 | 200 | Stk",
+    "HF-100 | Hanf, Zopf 100 g | C-03 | 2 | 6 | Stk",
+    "RS-110 | Rohrschelle DN110 | C-07 | 17 | 30 | Stk"
+   ],
+   "erlaubt_eng": [
+    2
+   ]
+  },
+  "c03-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c04-1": {
+   "noetig": [
+    4
+   ],
+   "erlaubt": [
+    2
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "102 | Zbinden Regula | Administration | Buchhaltung | 80 % | 01.08.2015 | 202 | 27"
+   ],
+   "erlaubt_eng": [
+    2
+   ]
+  },
+  "c04-2": {
+   "noetig": [
+    11,
+    15,
+    16
+   ],
+   "erlaubt": [
+    2
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "109 | Frei Jasmin | Werkstatt | Schreinerin | 80 % | 01.06.2020 | 222 | 25",
+    "113 | Jenni Sandro | Werkstatt | Schreiner | 60 % | 01.04.2017 | 226 | 25",
+    "114 | Kälin Vreni | Werkstatt | Oberflächenbehandlung | 50 % | 01.10.2013 | 227 | 27"
+   ],
+   "erlaubt_eng": [
+    2
+   ]
+  },
+  "c04-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c04-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c05-1": {
+   "noetig": [
+    9
+   ],
+   "erlaubt": [
+    2,
+    3,
+    4
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Fr 18.12.  Kindergarten Moosried        07:00  12:30   0,0    5,50    24"
+   ],
+   "erlaubt_eng": [
+    4
+   ]
+  },
+  "c05-2": {
+   "noetig": [
+    5,
+    7,
+    9
+   ],
+   "erlaubt": [
+    2,
+    3,
+    4,
+    11
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Mo 14.12.  Kindergarten Moosried        07:00  16:00   0,5    8,50    24",
+    "Mi 16.12.  Kindergarten Moosried        06:45  17:15   0,5   10,00    24",
+    "Fr 18.12.  Kindergarten Moosried        07:00  12:30   0,0    5,50    24"
+   ],
+   "erlaubt_eng": [
+    4
+   ]
+  },
+  "c05-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c06-1": {
+   "noetig": [
+    12
+   ],
+   "erlaubt": [
+    5
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "7  Treppenhaus Wände streichen          210  m²        9,40   1.974,00"
+   ],
+   "erlaubt_eng": [
+    5
+   ]
+  },
+  "c06-2": {
+   "noetig": [
+    7,
+    8,
+    9
+   ],
+   "erlaubt": [
+    5
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "2  Gerüst aufbauen, Straßenseite        140  m²        6,50     910,00",
+    "3  Gerüst vorhalten, je Woche             3  Wo      120,00     360,00",
+    "4  Gerüst abbauen und abholen           140  m²        3,00     420,00"
+   ],
+   "erlaubt_eng": [
+    5
+   ]
+  },
+  "c06-3": {
+   "noetig": [
+    17
+   ],
+   "erlaubt": [
+    5,
+    15,
+    16
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Gesamtbetrag                                                   9.158,24"
+   ],
+   "erlaubt_eng": [
+    15,
+    16
+   ]
+  },
+  "c06-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c07-1": {
+   "noetig": [
+    10
+   ],
+   "erlaubt": [
+    4,
+    13
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Abfuhr und Kompostierung Schnittgut      5  m3            48.00       240.00"
+   ],
+   "erlaubt_eng": [
+    4
+   ]
+  },
+  "c07-2": {
+   "noetig": [
+    7
+   ],
+   "erlaubt": [
+    4
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Hainbuche Heckenpflanze 100-125 cm      36  Stk           18.50       666.00"
+   ],
+   "erlaubt_eng": [
+    4
+   ]
+  },
+  "c07-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c08-1": {
+   "noetig": [
+    6,
+    16
+   ],
+   "erlaubt": [
+    4,
+    13,
+    15
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "2  Bürodrehstuhl Aero                         8           5",
+    "Aero, anthrazit (Sitzmöbel) | 3 | 12.01.2027"
+   ],
+   "erlaubt_eng": [
+    4,
+    15
+   ]
+  },
+  "c08-2": {
+   "noetig": [
+    8
+   ],
+   "erlaubt": [
+    2,
+    4,
+    17
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "4  Aktenregal 5 Ordnerhöhen                  10           7"
+   ],
+   "erlaubt_eng": [
+    4
+   ]
+  },
+  "c08-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c09-1": {
+   "noetig": [
+    53
+   ],
+   "erlaubt": [
+    51
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "P-114 | Gemeinde Hollerfeld | 80 | 89,00 | Kurz"
+   ],
+   "erlaubt_eng": [
+    51
+   ]
+  },
+  "c09-2": {
+   "noetig": [
+    18
+   ],
+   "erlaubt": [
+    2,
+    51,
+    54
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Z-1216 | 08.12. | Aydin | P-117 | Datensicherung eingerichtet | 3,0"
+   ],
+   "erlaubt_eng": [
+    2,
+    54
+   ]
+  },
+  "c09-3": {
+   "noetig": [
+    52
+   ],
+   "erlaubt": [
+    51
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "P-112 | Kanzlei Marquardt | 60 | 98,00 | Wallner"
+   ],
+   "erlaubt_eng": [
+    51
+   ]
+  },
+  "c09-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c10-1": {
+   "noetig": [
+    9
+   ],
+   "erlaubt": [
+    4,
+    6,
+    8
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "P1 | Offerte Fensterersatz Sitzungszimmer einholen | Herr Vogt | 15.01.2027"
+   ],
+   "erlaubt_eng": [
+    8
+   ]
+  },
+  "c10-2": {
+   "noetig": [
+    10,
+    12,
+    14
+   ],
+   "erlaubt": [
+    2,
+    6,
+    8
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "P2 | Inventurlisten drucken und verteilen | Herr Kunz | 22.12.2026",
+    "P4 | Schliessplan nachführen | Herr Kunz | 31.01.2027",
+    "P6 | Feuerlöscher kontrollieren lassen | Herr Kunz | 12.02.2027"
+   ],
+   "erlaubt_eng": [
+    8
+   ]
+  },
+  "c10-3": {
+   "noetig": [
+    10
+   ],
+   "erlaubt": [
+    6,
+    8,
+    12,
+    14
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "P2 | Inventurlisten drucken und verteilen | Herr Kunz | 22.12.2026"
+   ],
+   "erlaubt_eng": [
+    8
+   ]
+  },
+  "c10-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c11-1": {
+   "noetig": [
+    5
+   ],
+   "erlaubt": [
+    2,
+    3,
+    10,
+    15
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Fenster inkl. Rahmen pro Std. 58.00"
+   ],
+   "erlaubt_eng": [
+    3
+   ]
+  },
+  "c11-2": {
+   "noetig": [
+    13
+   ],
+   "erlaubt": [
+    2,
+    11,
+    15
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Sonn- und Feiertage Zuschlag 75%"
+   ],
+   "erlaubt_eng": [
+    11
+   ]
+  },
+  "c11-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c12-1": {
+   "noetig": [
+    17
+   ],
+   "erlaubt": [
+    1,
+    2
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "U-27-015 | Gruber Theresa | Büro | 15.02.2027 | 19.02.2027 | 5 | genehmigt"
+   ],
+   "erlaubt_eng": [
+    2
+   ]
+  },
+  "c12-2": {
+   "noetig": [
+    14,
+    15,
+    16
+   ],
+   "erlaubt": [
+    1,
+    2
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "U-27-012 | Reiter Florian | Werkstatt | 08.02.2027 | 12.02.2027 | 5 | genehmigt",
+    "U-27-013 | Schwarz Nina | Büro | 08.02.2027 | 09.02.2027 | 2 | genehmigt",
+    "U-27-014 | Steiner Lukas | Lager | 11.02.2027 | 19.02.2027 | 7 | genehmigt"
+   ],
+   "erlaubt_eng": [
+    2
+   ]
+  },
+  "c12-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c12-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c13-1": {
+   "noetig": [
+    6
+   ],
+   "erlaubt": [
+    1,
+    2
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "ZZ-HZ 104 | Pritsche mit Plane | Nowak | 01/2027 | Container im Hof | 156.900"
+   ],
+   "erlaubt_eng": [
+    2
+   ]
+  },
+  "c13-2": {
+   "noetig": [
+    3
+   ],
+   "erlaubt": [
+    2
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "ZZ-HZ 101 | Kastenwagen lang | Kaya | 06/2027 | Reifenlager Regal 4 | 88.400"
+   ],
+   "erlaubt_eng": [
+    2
+   ]
+  },
+  "c13-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c14-1": {
+   "noetig": [
+    5
+   ],
+   "erlaubt": [
+    2,
+    3,
+    11
+   ],
+   "art": "tabelle",
+   "beantwortbar": true,
+   "texte": [
+    "Rüttelplatte 90 kg        38,00        55,00    160,00               4,00"
+   ],
+   "erlaubt_eng": [
+    3
+   ]
+  },
+  "c14-2": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "c14-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "tabelle",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d01-1": {
+   "noetig": [
+    9
+   ],
+   "erlaubt": [
+    7,
+    8,
+    10
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die ordentliche Kündigung ist erstmals zum 31.01.2030 zulässig."
+   ],
+   "erlaubt_eng": []
+  },
+  "d01-2": {
+   "noetig": [
+    12,
+    13
+   ],
+   "erlaubt": [
+    11,
+    14
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die monatliche Grundmiete beträgt 1.775,00 EUR zuzüglich Umsatzsteuer.",
+    "Als Vorauszahlung auf die Betriebskosten werden monatlich 390,00 EUR erhoben."
+   ],
+   "erlaubt_eng": [
+    11
+   ]
+  },
+  "d01-3": {
+   "noetig": [
+    14
+   ],
+   "erlaubt": [
+    11,
+    12,
+    13
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die Miete ist bis zum dritten Werktag eines jeden Monats im Voraus zu zahlen."
+   ],
+   "erlaubt_eng": []
+  },
+  "d01-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d02-1": {
+   "noetig": [
+    11
+   ],
+   "erlaubt": [
+    8,
+    9,
+    10
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "spätestens bis zum 29.12.2026."
+   ],
+   "erlaubt_eng": [
+    10
+   ]
+  },
+  "d02-2": {
+   "noetig": [
+    13
+   ],
+   "erlaubt": [
+    11,
+    12
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "ein Inkassobüro, das weitere Kosten verlangt."
+   ],
+   "erlaubt_eng": [
+    12
+   ]
+  },
+  "d02-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d03-1": {
+   "noetig": [
+    22
+   ],
+   "erlaubt": [
+    13,
+    18,
+    19,
+    23
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Abweichend vom Angebot beginnen wir erst am Montag, 18. Jänner 2027."
+   ],
+   "erlaubt_eng": []
+  },
+  "d03-2": {
+   "noetig": [
+    7,
+    8,
+    9,
+    10
+   ],
+   "erlaubt": [
+    3,
+    4,
+    6,
+    11,
+    12,
+    15,
+    16,
+    17
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Wartezimmer und Empfang: Wände und Decke zweimal mit Dispersion streichen,",
+    "Pauschale EUR 1.840,00",
+    "Behandlungsraum 1 und 2: abwaschbare Latexfarbe, Pauschale EUR 1.260,00",
+    "Türstöcke lackieren, 6 Stück zu je EUR 95,00"
+   ],
+   "erlaubt_eng": [
+    12
+   ]
+  },
+  "d03-3": {
+   "noetig": [
+    16
+   ],
+   "erlaubt": [
+    15
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "nach Rechnungserhalt. Bei Zahlung binnen 8 Tagen gewähren wir 2 % Skonto."
+   ],
+   "erlaubt_eng": []
+  },
+  "d03-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d04-1": {
+   "noetig": [
+    32,
+    35
+   ],
+   "erlaubt": [
+    28,
+    30,
+    36,
+    37,
+    38
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Dachdeckerei Falkner über 52.150 EUR,",
+    "Beschluss: Den Auftrag erhält die Dachdeckerei Falkner."
+   ],
+   "erlaubt_eng": [
+    28,
+    30
+   ]
+  },
+  "d04-2": {
+   "noetig": [
+    40,
+    41
+   ],
+   "erlaubt": [
+    37,
+    38,
+    39
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "erste Rate am 01.03.2027,",
+    "zweite Rate am 01.06.2027."
+   ],
+   "erlaubt_eng": [
+    38,
+    39
+   ]
+  },
+  "d04-3": {
+   "noetig": [
+    19
+   ],
+   "erlaubt": [
+    13,
+    17,
+    20
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Nachzahlungen sind bis zum 15.01.2027 auf das Gemeinschaftskonto zu leisten."
+   ],
+   "erlaubt_eng": []
+  },
+  "d04-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d04-5": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d05-1": {
+   "noetig": [
+    8
+   ],
+   "erlaubt": [
+    5,
+    7,
+    15
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die Jahresprämie steigt von CHF 1'180.00 auf CHF 1'264.00."
+   ],
+   "erlaubt_eng": [
+    7
+   ]
+  },
+  "d05-2": {
+   "noetig": [
+    14
+   ],
+   "erlaubt": [
+    12,
+    13,
+    15
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Ihre Kündigung muss spätestens am 28. Februar 2027 bei uns eintreffen."
+   ],
+   "erlaubt_eng": [
+    13
+   ]
+  },
+  "d05-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d06-1": {
+   "noetig": [
+    11,
+    12,
+    13,
+    14
+   ],
+   "erlaubt": [
+    10
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "2 Toner schwarz für den Flurdrucker",
+    "1 Laminiergerät A3",
+    "Die fehlenden Artikel folgen voraussichtlich",
+    "am 08.01.2027."
+   ],
+   "erlaubt_eng": [
+    10
+   ]
+  },
+  "d06-2": {
+   "noetig": [
+    18
+   ],
+   "erlaubt": [
+    17
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "1 Paket Papier eingedrückt, aber brauchbar."
+   ],
+   "erlaubt_eng": [
+    17
+   ]
+  },
+  "d06-3": {
+   "noetig": [
+    24
+   ],
+   "erlaubt": [
+    25
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die Rechnung geht bitte an den Träger, Kinderhaus Regenbogen e.V.,"
+   ],
+   "erlaubt_eng": [
+    25
+   ]
+  },
+  "d06-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d07-1": {
+   "noetig": [
+    8,
+    9
+   ],
+   "erlaubt": [
+    6,
+    7
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Der Aufbau ist am 11. März von 9 bis 20 Uhr möglich.",
+    "Den Abbau beginnen Sie bitte nicht vor Sonntag, 17 Uhr."
+   ],
+   "erlaubt_eng": []
+  },
+  "d07-2": {
+   "noetig": [
+    20
+   ],
+   "erlaubt": [
+    7,
+    12,
+    19
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Standdienst Sonntag: Kilian und der Chef"
+   ],
+   "erlaubt_eng": []
+  },
+  "d07-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d08-1": {
+   "noetig": [
+    7
+   ],
+   "erlaubt": [
+    6,
+    8
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Unser Techniker Herr Lukas Pohl kommt gegen 12:30 Uhr in die Praxis."
+   ],
+   "erlaubt_eng": [
+    6
+   ]
+  },
+  "d08-2": {
+   "noetig": [
+    11
+   ],
+   "erlaubt": [
+    10
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "zugänglich ist, und legen Sie die Zugangsdaten Ihres Anschlusses bereit."
+   ],
+   "erlaubt_eng": []
+  },
+  "d08-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d09-1": {
+   "noetig": [
+    27,
+    28
+   ],
+   "erlaubt": [
+    25,
+    26,
+    31
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die Notrufnummer lautet 0800 9990 417.",
+    "Bei eingeschlossenen Personen trifft ein Monteur innerhalb von 30 Minuten ein."
+   ],
+   "erlaubt_eng": [
+    26
+   ]
+  },
+  "d09-2": {
+   "noetig": [
+    30,
+    42,
+    43
+   ],
+   "erlaubt": [
+    17,
+    29,
+    31
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Einsätze nachts und am Wochenende werden mit einem Zuschlag von 50 % berechnet.",
+    "Bei Störungseinsätzen beträgt der Stundensatz 92,00 EUR netto.",
+    "Die Anfahrt wird dabei pauschal mit 45,00 EUR angesetzt."
+   ],
+   "erlaubt_eng": [
+    31
+   ]
+  },
+  "d09-3": {
+   "noetig": [
+    31
+   ],
+   "erlaubt": [
+    28,
+    30
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Befreiungen eingeschlossener Personen sind vom Zuschlag ausgenommen."
+   ],
+   "erlaubt_eng": [
+    30
+   ]
+  },
+  "d09-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d09-5": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d10-1": {
+   "noetig": [
+    8
+   ],
+   "erlaubt": [
+    6,
+    7
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die Bewilligung gilt vom 1. April 2027 bis 31. Oktober 2027."
+   ],
+   "erlaubt_eng": []
+  },
+  "d10-2": {
+   "noetig": [
+    10
+   ],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Der Gastgarten ist täglich um 22:00 Uhr zu räumen."
+   ],
+   "erlaubt_eng": []
+  },
+  "d10-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d11-1": {
+   "noetig": [
+    8
+   ],
+   "erlaubt": [
+    6,
+    7,
+    9
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die Notbesetzung übernehmen Kevin Aigner und Selina Moser."
+   ],
+   "erlaubt_eng": [
+    6
+   ]
+  },
+  "d11-2": {
+   "noetig": [
+    12
+   ],
+   "erlaubt": [
+    13
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Urlaub für die Semesterferien bitte bis 8. Jänner bei Frau Ebner melden."
+   ],
+   "erlaubt_eng": []
+  },
+  "d11-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d12-1": {
+   "noetig": [
+    37,
+    39,
+    40,
+    41
+   ],
+   "erlaubt": [
+    36,
+    38,
+    45,
+    61,
+    62
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Bitte beschriften Sie jede Kiste mit Name und Zielraum.",
+    "Computer und Bildschirme bauen Sie selbst ab und wieder auf.",
+    "Reservieren Sie bei der Gemeinde die Parkfelder vor beiden Adressen.",
+    "Am Kirchrain muss der Hauswart den Lift für uns sperren."
+   ],
+   "erlaubt_eng": [
+    36,
+    38,
+    62
+   ]
+  },
+  "d12-2": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d12-3": {
+   "noetig": [
+    62
+   ],
+   "erlaubt": [
+    40,
+    56,
+    57,
+    60
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Die Parkfelder organisierst du, um den Hauswart kümmere ich mich selber."
+   ],
+   "erlaubt_eng": [
+    40
+   ]
+  },
+  "d12-4": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d13-1": {
+   "noetig": [
+    11
+   ],
+   "erlaubt": [
+    10,
+    13
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Der Einbau ist für den 07.01.2027 vorgesehen."
+   ],
+   "erlaubt_eng": [
+    10
+   ]
+  },
+  "d13-2": {
+   "noetig": [
+    29
+   ],
+   "erlaubt": [
+    15,
+    23,
+    30
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "der Eigentümer übernimmt den Austausch der Pumpe vollständig."
+   ],
+   "erlaubt_eng": []
+  },
+  "d13-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  },
+  "d14-1": {
+   "noetig": [
+    13
+   ],
+   "erlaubt": [
+    14
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Für die Unannehmlichkeiten schreiben wir Ihnen 75,00 EUR gut, die wir"
+   ],
+   "erlaubt_eng": [
+    14
+   ]
+  },
+  "d14-2": {
+   "noetig": [
+    11
+   ],
+   "erlaubt": [
+    9,
+    10,
+    12
+   ],
+   "art": "text",
+   "beantwortbar": true,
+   "texte": [
+    "Unser Fahrer nimmt die beschädigten Stühle dabei gleich wieder mit."
+   ],
+   "erlaubt_eng": [
+    12
+   ]
+  },
+  "d14-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "art": "text",
+   "beantwortbar": false,
+   "texte": [],
+   "erlaubt_eng": []
+  }
+ }
+}

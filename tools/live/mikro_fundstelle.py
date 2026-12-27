@@ -297,6 +297,9 @@ def auswerten(docs: list[dict], soll: dict) -> str:
             sek = [a["sekunden"] for a in x]
             aus.append(f"| {d.get('modell', d['stufe'])} | {art or 'alle'} | {z['richtig']} von {ja} | {z['unvollstaendig']} | {_quote(z['falsche_zeile'], ja)} | {z['unnoetig_keine']} | {z['erkannt']} von {nein} | {_quote(z['falsch_genannt'], nein)} | {z['ungueltig']} | "
                        f"{statistics.median(sek):.1f} / {max(sek):.1f} | {sp.get('VmHWM', '–') if art is None else ''} / {sp.get('RssAnon', '–') if art is None else ''} |")
+        if eng := {i: {**s, "erlaubt": s["erlaubt_eng"]} for i, s in soll.items() if "erlaubt_eng" in s}:
+            falsch = sum(klasse(a["wahl"], eng[a["id"]]) == "falsche_zeile" for a in d["aufgaben"])
+            einzeln.append(f"\n{d.get('modell', d['stufe'])}, strengere Zählung (nur die erlaubten Zeilen des Schreibers): falsche Zeile {_quote(falsch, sum(bool(s['noetig']) for s in eng.values()))}.")
         einzeln.append(f"\n{d.get('modell', d['stufe'])}: " + ", ".join(f"{a['id']} {a['wahl']} {k[a['id']]}" for a in d["aufgaben"] if k[a["id"]] not in ("richtig", "erkannt")))
     return "\n".join(aus + einzeln)
 
