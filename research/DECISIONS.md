@@ -3,13 +3,12 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
-## 27.12.2026 – Messung ausgewertet: drei Profile als Vorschlag, noch keine Freigabe
-- **Ergebnis** (CPU-Läufe 52009711751 und 52010738396, GPU-Lauf auf Kaggle; 47 bekannte Aufgaben, ein Leser, alle Antworten im Volltext). Kein Modell ist in beiden Aufgabenarten ohne schweren Fehler. Ohne schweren Fehler sind nur die Fundstellen von Gemma 4 12B und 26B-A4B (je 0 von 27, obere 95-%-Grenze 10,5 %; je ein Grenzfall, t02-2 und t37-2). Schreiben ist bei jedem Modell gesperrt.
-- **Berichtigt.** Gemma 4 12B hat im Schreiben einen schweren Fehler (r01-1), nicht keinen; übernommene Urteile waren nicht auf Schwere geprüft.
-- **Vorschlag.** Drei Profile (`core/model_registry.json`, `betriebsarten`): 8 GB nur Hülle (E4B nachprüfen), 16 GB Gemma 4 12B nur für Fundstellen, Grafikkarte ab 12 GB oder Mac ebenso. Gemma 4 26B-A4B bekommt kein eigenes Profil: beim Schreiben 3 schwere Fehler statt 1. Aufgabenarten gibt nur der Eigentümer frei.
-- **Programmfehler** (nicht behoben, `kern.py` ist eingefroren). `rechne_inline` wertet `{=…}` auch bei Datum und Prozentsatz aus: aus `{=29.12.2026}` wird „29“, aus `{=6/100} Prozent` wird „0,06 Prozent“. Im GPU-Lauf bei Gemma 4 26B-A4B in drei Briefen. Lösung als Fehlerklasse: ein bloßes Datum unverändert ausgeben (nach der Quellenprüfung), `x/100` vor „Prozent“ als `x` lesen.
-- **Offen.** Ministral-Fundstellen nicht gemessen (kein Modellaufruf, Ursache nicht belegt); Karte mit 12 GB und Mac ungemessen; für eine Freigabe braucht es größere, unverbrauchte Sätze je Aufgabenart.
-- **Hinweis beim Schreiben** (nur vorgeschlagen): fehlende Bedingung, erweiterter Zeitraum oder Zusage, vertauschte Rolle.
+## 27.12.2026 – Messung ausgewertet: 8 GB ohne Sprachmodell (Eigentümer), übrige Profile offen
+- **Entschieden (Eigentümer).** 8 GB bekommt nur die deterministische Hülle; keine weiteren Tests kleiner Modelle.
+- **Ergebnis** (CPU-Läufe 52009711751 und 52010738396, GPU-Lauf auf Kaggle; 47 bekannte Aufgaben, ein Leser). Kein Modell ist in beiden Aufgabenarten ohne schweren Fehler. Ohne schweren Fehler sind nur die Fundstellen von Gemma 4 12B und 26B-A4B (je 0 von 27, obere 95-%-Grenze 10,5 %; je ein Grenzfall, t02-2 und t37-2). Schreiben ist bei jedem Modell gesperrt.
+- **Replay nach der Korrektur von `kern.py`** (ohne Modell). 12B unverändert, 1 schwerer Brief-Fehler (r01-1). 26B-A4B weiterhin 3 (r02-1, r07-1, r09-1): r02-1 bleibt aus anderem Grund falsch („Nachlass“ statt Aufschlag), r11-1 und r13-1 sind jetzt richtig.
+- **Hinweise beim Schreiben.** Die drei vorgeschlagenen gibt es schon; sie treffen r01-1, keinen der 26B-Fehler, und schlagen bei richtigen Briefen an (r17-1, r18-1). Umformulierungen von „ab dem“ entgehen ihnen teilweise.
+- **Offen (Eigentümer).** 24-GB-Stufe, Freigabe von Fundstellen oder Schreiben, Änderungen an den Hinweisen. Ministral-Fundstellen, 12-GB-Karte und Mac sind nicht gemessen.
 
 ## 26.12.2026 – Kein fester Prüfhinweis; Schutzschichten ruhen, bis die Messungen ausgewertet sind (Entscheidung des Eigentümers)
 - **Entscheidung.** Kein Hinweis unter jeder Auskunft aus Dateien, nur gezielte, begründete Hinweise an konkreten Risikofeldern, vor allem beim Schreiben. Auf `lokal/schutzschichten` (6016fc05) wird nichts nachgebaut, bis die öffentlichen Tests, beide Matrix-Läufe und der 26B-Lauf ausgewertet sind.

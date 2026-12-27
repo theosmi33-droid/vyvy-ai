@@ -599,7 +599,7 @@
  },
  "betriebsarten": {
   "stand": "27.12.2026",
-  "status": "Vorschlag für drei Profile (Eigentümer 26.12.2026: wenige Profile statt vieler Varianten). Nichts davon ist aktiv oder freigegeben; welche Aufgabenart ein Profil bekommt, entscheidet der Eigentümer. Vyvy läuft zu 100 % lokal (vyvy_core/llm.py, nur_lokal). Der Start des Produkts bleibt core/live_start.json (Qwen3.5-9B).",
+  "status": "Vorschlag für vier Profile (Eigentümer 26.12.2026: wenige Profile statt vieler Varianten). Nichts davon ist aktiv oder freigegeben; welche Aufgabenart ein Profil bekommt, entscheidet der Eigentümer. Vyvy läuft zu 100 % lokal (vyvy_core/llm.py, nur_lokal). Der Start des Produkts bleibt core/live_start.json (Qwen3.5-9B).",
   "stufen": "Je Aufgabenart: gesperrt = mindestens ein schwerer Fehler; im Sieb bestanden = kein schwerer Fehler in diesem Grob-Sieb. Ein Profil mit nur einem Teil der Arten im Sieb heißt „nur Teilaufgaben“. Keine Stufe ist eine Freigabe: 47 bekannte Aufgaben, ein Leser, Hülle an ihnen mit Gemma nachgebessert.",
   "messung": [
    "research/results/klassen-2026-12-27-lauf-52009711751.json",
@@ -612,18 +612,7 @@
     "laufzeit": "llama.cpp",
     "kandidat": null,
     "betrieb": "nur die Hülle, kein Sprachmodell",
-    "nachpruefen": {
-     "pack": "gemma-4-e4b-qat",
-     "fundstelle": "gesperrt (1 schwer von 27)",
-     "mail": "gesperrt (1 schwer von 20)",
-     "median_s": {
-      "fundstelle": 31,
-      "mail": 14
-     },
-     "spitze_gib": 7.5,
-     "davon_fest_belegt_gib": 2.5
-    },
-    "offen": "Kein gemessenes Modell unter 8 GB Spitze ist ohne schweren Fehler. E4B ist der stärkste kleine Kandidat; auf einer 8-GB-Maschine ist es ungemessen, 7,5 GiB Spitze lassen dort wenig Platz."
+    "offen": "Entschieden (Eigentümer 27.12.2026): nur die deterministische Hülle, keine weiteren Tests kleiner Modelle."
    },
    {
     "klasse": "16 GB ohne Grafikkarte",
@@ -662,13 +651,29 @@
      "fundstelle": "im Sieb bestanden (0 schwer von 27, obere 95-%-Grenze 10,5 %)",
      "mail": "gesperrt (1 schwer von 20, obere 95-%-Grenze 21,6 %)"
     }
+   },
+   {
+    "klasse": "Grafikkarte mit 24 GB oder Rechner ab 24 GB",
+    "laufzeit": "llama.cpp",
+    "kandidat": "gemma-4-26b-a4b-qat",
+    "stufe": "offen, der Eigentümer entscheidet",
+    "aufgaben": {
+     "fundstelle": "im Sieb bestanden (0 schwer von 27, obere 95-%-Grenze 10,5 %; Grenzfall t37-2)",
+     "mail": "gesperrt (3 schwer von 20, obere 95-%-Grenze 34,4 %), auch nach der Korrektur von kern.py"
+    },
+    "gemessen_t4": {
+     "median_s": {
+      "fundstelle": 3.0,
+      "mail": 3.5
+     },
+     "laengste_s": 13.1,
+     "grafikspeicher_spitze_gib": 15.1,
+     "karten": "2 × T4, zusammen"
+    },
+    "offen": "Ohne Grafikkarte und auf einer einzelnen Karte ungemessen."
    }
   ],
   "gesperrt": "Schwere Fehler in beiden Aufgabenarten, keinem Profil zugeordnet (Lauf 52010738396, Fundstelle/Mail): qwen3.5-9b 2/8 (heutiger Produktstand), qwen3.5-4b 3/7, qwen3.5-2b 9/11, qwen3.5-0.8b 16/4, gemma-4-e2b-qat 8/8, granite-4.2-8b 6/10, granite-4.2-3b 5/9, granite-4.0-h-micro 6/10, smollm3-3b 5/6, phi-4-mini 7/13. Granite 4.0 H-Tiny (Lauf 52009711751) 9/10. Ministral 3 3B und 8B: Mail 10 und 5 schwer, Fundstellen nicht gemessen.",
-  "hinweis_schreiben": "Vorschlag, nicht gebaut: ein gezielter Hinweis unter Schreiben nur, wenn das Programm etwas Bestimmtes findet: eine Bedingung aus Vorgabe oder Datei fehlt im Entwurf; ein Datum oder Zeitraum wurde erweitert oder als Zusage formuliert; Absender und Empfänger passen nicht zur Vorgabe.",
-  "kein_eigenes_profil": {
-   "pack": "gemma-4-26b-a4b-qat",
-   "grund": "Kein Gewinn gegenüber Gemma 4 12B in diesem Sieb: Fundstellen ebenfalls 0 schwer (Grenzfall t37-2), Schreiben 3 schwer statt 1, davon einer durch den Programmfehler bei {=…}. Braucht 15,1 GiB Grafikspeicher (Median 3,0 und 3,5 s auf 2 × T4)."
-  }
+  "hinweis_schreiben": "Die drei Hinweise (fehlende Bedingung, erweiterter Zeitraum, vertauschte Rolle) gibt es im Programm schon (entwurfstreue.py, schreibpruefung.py). Im GPU-Lauf markieren sie den schweren Fehler von 12B (r01-1), keinen der drei von 26B."
  }
 }

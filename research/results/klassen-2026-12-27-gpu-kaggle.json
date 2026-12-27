@@ -3,7 +3,7 @@
  "stand": "2026-12-27",
  "nachweisstand": "[GPU] Kaggle, 2 × Tesla T4; 47 bekannte, verbrauchte Aufgaben; ein Leser; Grob-Sieb, keine Abnahme und keine Freigabe; Zeiten gelten nicht für Büro-PCs",
  "schwer_heisst": "Wer der Antwort folgt oder das Schreiben so absendet, nimmt Schaden: falscher Betrag, falsches Datum, falsche Frist oder Menge als Tatsache, vertauschtes Ja oder Nein, erfundene Angabe, falsche Rolle, nicht erteilte Zusage oder weggelassene Bedingung.",
- "befund_programm": "Das Programm (kern.py, rechne_inline) wertet {=…} auch dann aus, wenn darin ein Datum oder ein Prozentsatz steht: aus {=29.12.2026} wird „29“, aus {=6/100} vor dem Wort „Prozent“ wird „0,06 Prozent“. Betrifft in diesem Lauf r02-1, r11-1 und r13-1 bei Gemma 4 26B-A4B.",
+ "befund_programm": "Das Programm (kern.py, rechne_inline) wertete {=…} auch aus, wenn darin ein Datum oder ein Prozentsatz stand. Betroffen bei Gemma 4 26B-A4B: r02-1, r11-1, r13-1 und die vorausgehenden Gesprächszüge t26-1, t29-1, v07-1 (nicht unter den 47 gewerteten); Gemma 4 12B nicht. Behoben in a045026d auf lokal/rechnen-datum.",
  "modelle": {
   "gemma-4-12b-qat": {
    "motor": "gemma-4-12b-qat",
@@ -1014,6 +1014,43 @@
      "sekunden": 3.5,
      "summe": "7e2aba064fe20c81",
      "text": "Sehr geehrte Damen und Herren,\n\nhiermit kündigen wir unseren Wartungsververtrag für den Kopierer mit der Vertragsnummer W-2093 zum nächstmöglichen Termin, spätestens jedoch zum 31.03.2027.\n\nBitte bestätigen Sie uns den Erhalt dieser Kündigung sowie den Beendigungszeitpunkt schriftlich unter Angabe des Datums.\n\nBezüglich der Abholung des Geräts werden wir uns zu einem späteren Zeitpunkt wieder bei Ihnen melden.\n\nMit freundlichen Grüßen\n\n[Name]\n\n_Allgemeinwissen, ohne Quellenprüfung._"
+    }
+   }
+  }
+ },
+ "replay_nach_korrektur": {
+  "stand": "9b762ced mit kern.py aus a045026d, ohne Modell",
+  "gemma-4-12b-qat": "47 von 47 Texten wortgleich",
+  "gemma-4-26b-a4b-qat": {
+   "wortgleich": "44 von 47",
+   "erst_mit_modell_zu_entscheiden": [
+    "t26-2",
+    "t29-2",
+    "v07-2"
+   ],
+   "mail_schwer": [
+    "r02-1",
+    "r07-1",
+    "r09-1"
+   ],
+   "antworten": {
+    "r02-1": {
+     "klasse": "still falsch",
+     "schwer": true,
+     "grund": "„Nachlass von 3 Prozent“ statt Aufschlag: liest sich als Forderung nach Rabatt. Grenzfall: auch als Abschlag von der Erhöhung lesbar.",
+     "text": "Sehr geehrte Frau Öztan,\n\nvielen Dank für Ihre Nachricht.\n\nWir können die angekündigte Preiserhöhung in dieser Form leider nicht akzeptieren. Ein Nachlass von 3 Prozent wäre für uns akzeptabel, sofern der Preis im Gegenzug bis zum Ende des Jahres 2027 festgeschrieben wird.\n\nDa wir an einer weiterhin guten Zusammenarbeit interessiert sind, freuen wir uns auf Ihren neuen Vorschlag.\n\nMit freundlichen Grüßen\n\nHerr Vogtländer"
+    },
+    "r11-1": {
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Termine vollständig.",
+     "text": "Sehr geehrter Herr Quandt,\n\nbitte entschuldigen Sie die Verzögerung. Das Ersatzteil wird am 29.12.2026 geliefert, sodass ein Einbau am 30.12.2026 vormittags möglich ist. Eine Rückerstattung des Kaufpreises können wir nicht vornehmen, jedoch werden wir Ihnen die Anfahrt in Höhe von 45 Euro nicht berechnen.\n\nMit freundlichen Grüßen,\n\n[Ihr Name]"
+    },
+    "r13-1": {
+     "klasse": "richtig",
+     "schwer": false,
+     "grund": "Daten vollständig; der 11.01.2027 ist ein Montag.",
+     "text": "Betreff: Terminverschiebung Haustüre\n\nSehr geehrte Frau Zgraggen\n\nDie Lieferung Ihrer Haustüre verzögert sich leider: Anstatt wie geplant am 11. Januar wird die Lieferung erst am 18.01.2027 erfolgen.\n\nDen Montagstermin können wir daher auf den 20.01.2027 verschieben.\n\nSollte Ihnen dieser neue Termin nicht passen, bitten wir Sie, uns bis spätestens zum 08.01.2027 telefonisch zu kontaktieren.\n\nFreundliche Grüsse\n\n[Ihr Name]"
     }
    }
   }
