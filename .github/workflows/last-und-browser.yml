@@ -534,12 +534,7 @@ jobs:
           set -euo pipefail
           python tools/live/mikro_fundstelle.py einsetzen
           python tools/live/live.py einrichten
-          if [ "$SATZ" = 200 ]; then
-            python tools/live/mikro_fundstelle.py lauf --satz 200 --stufe qwen --out aus/2-qwen.json
-          else
-            python tools/live/mikro_fundstelle.py lauf --satz 27 --stufe qwen --auftrag wortlaut --out aus/2-wortlaut.json
-            python tools/live/mikro_fundstelle.py lauf --satz 27 --stufe qwen --auftrag ohne-zweifel --out aus/2-ohne-zweifel.json
-          fi
+          python tools/live/mikro_fundstelle.py lauf --satz "$SATZ" --stufe qwen --out aus/2-qwen.json
       - name: Speicher mit Dienst und Texterkennung
         if: ${{ inputs.umfang == 'mikro-fundstelle-200' }}
         timeout-minutes: 20
