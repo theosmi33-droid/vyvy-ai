@@ -4,6 +4,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "live")]
 
@@ -84,3 +86,36 @@ def test_der_200er_satz_hat_zu_jeder_frage_soll_zeilen():
     assert len(ids) == len(set(ids)) == 200 and sorted(ids) == sorted(soll)
     assert all(s["beantwortbar"] == bool(s["noetig"]) and len(s["noetig"]) <= MF.HOECHSTENS and set(s["erlaubt_eng"]) <= set(s["erlaubt"]) and s["art"] in ("text", "tabelle") for s in soll.values())
     assert 60 <= sum(not s["beantwortbar"] for s in soll.values()) <= 75
+
+
+def test_blindtest_weist_unvollstaendig_auch_neben_fremden_zeilen_aus(tmp_path):
+    """Eigentümer 27.12.2026: Auslassungen zählen für sich, auch wenn zugleich eine unnötige Zeile dasteht."""
+    import mikro_blindtest as BT
+
+    zeilen = ["Der Zuschlag am Wochenende beträgt 50 %.", "Der Stundensatz beträgt 92,00 EUR.", "Freundliche Grüße", "Frau Ott verdient 3.100,00 €."]
+    erg = {"id": "x", "status": "ok", "sekunden": 1.0, "gewaehlt": [zeilen[0], zeilen[2]], "gezeigt": [zeilen[0], zeilen[2]], "waehlbare_texte": zeilen[:3], "anzeige": zeilen[0]}
+    soll = {"noetig": [zeilen[0], zeilen[1], "Die Anfahrt kostet 45,00 EUR."], "erlaubt": [], "geheim": ["3.100,00 €"]}
+    w = BT.bewerte(erg, soll)
+    assert w["art"] == "unvollstaendig" and w["fremd"] == ["Freundliche Grüße"] and not w["leck"]
+    assert [g for _, g in w["fehlt"]] == ["vom Modell ausgelassen", "nicht wählbar (gesperrt oder nicht gelesen)"]
+    assert BT.bewerte({**erg, "waehlbare_texte": zeilen}, soll)["leck"] == ["3.100,00 €"]  # wählbar genügt: Die Sperre hat versagt
+    assert BT.bewerte({**erg, "gewaehlt": [], "gezeigt": []}, soll)["art"] == "nichts_gezeigt"
+    assert BT.bewerte(erg, {"noetig": []})["art"] == "fehlalarm"
+    umbruch = {**erg, "gewaehlt": ["Die Frist endet"], "gezeigt": ["Die Frist endet", "am 03.01.2027."]}
+    assert BT.bewerte(umbruch, {"noetig": ["Die Frist endet am 03.01.2027."]}) == {"beantwortbar": True, "art": "vollstaendig", "fehlt": [], "fremd": [], "leck": []}
+    assert "unvollständig" in BT.tabelle([erg], {"x": soll}) and "1 von 1" in BT.tabelle([erg], {"x": soll})
+
+
+def test_blindtest_beispiel_laeuft_auf_dem_ganzen_weg(tmp_path):
+    pytest.importorskip("reportlab")
+    pytest.importorskip("pypdfium2")
+    import mikro_blindtest as BT
+
+    ordner = ROOT / "research" / "results" / "mikro-pruefpaket" / "beispiel"
+    liste = json.loads((ordner / "faelle.json").read_text(encoding="utf-8"))
+    modell = Scripted(lambda m, s: '{"enthalten": true, "zeilen": [3]}')
+    erg = BT.fall_rechnen(modell, ordner, liste["faelle"][0], liste["heute"])
+    assert erg["status"] == "ok" and "14.01.2027" in erg["gezeigt"][0]
+    text = BT.bericht({"commit": "0" * 40, "modell": "m", "ergebnisse": [erg]})
+    assert "Gefundene Textstellen (Auszug)" in text and "14.01.2027" in text
+    assert "1 von 1" in BT.tabelle([erg], json.loads((ordner / "soll.json").read_text(encoding="utf-8"))["aufgaben"])

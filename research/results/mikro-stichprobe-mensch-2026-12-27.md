@@ -2,6 +2,13 @@
 
 Die Soll-Zeilen stammen von Sprachmodellen (ein Schreiber, ein blinder Zweitleser). Hier prüft ein Mensch nach: alle 7 Fehlerfälle und 5 zufällig gezogene, als richtig gewertete Fälle (Startwert 20261227, nicht ausgesucht). Die Belege sind erfunden.
 
+## Urteil des Eigentümers (27.12.2026)
+
+- #8 bis #12 (als richtig gewertet): alle fünf in Ordnung.
+- #4 bis #7 (Fehlalarme): im Wörtlich-Modus unkritisch bis hilfreich, nichts Erfundenes; die Oberfläche muss das Ergebnis als „gefundene Textstellen (Auszug)“ rahmen.
+- #1: harmloses Zuviel, die nötigen Zeilen sind vollständig.
+- #2 und #3: inhaltlich kritisch, weil Nötiges fehlt.
+
 ## Teil A: falsche Zeile (3)
 
 ### 1. d04-1 – gewertet: falsche Zeile

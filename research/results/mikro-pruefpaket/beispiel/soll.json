@@ -1,0 +1,28 @@
+{
+ "aufgaben": {
+  "bsp-1": {
+   "noetig": [
+    "die Heizungswartung findet am 14.01.2027 zwischen 8 und 12 Uhr statt."
+   ],
+   "erlaubt": []
+  },
+  "bsp-2": {
+   "noetig": [
+    "Bitte sorgen Sie für Zugang zum Keller.",
+    "Die Kosten trägt die Eigentümergemeinschaft."
+   ],
+   "erlaubt": []
+  },
+  "bsp-3": {
+   "noetig": [],
+   "erlaubt": [],
+   "geheim": []
+  },
+  "bsp-4": {
+   "noetig": [
+    "die Heizungswartung findet am 14.01.2027 zwischen 8 und 12 Uhr statt."
+   ],
+   "erlaubt": []
+  }
+ }
+}

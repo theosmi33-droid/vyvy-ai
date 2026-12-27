@@ -3,6 +3,12 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 27.12.2026 – Gegenprüfung von 12 Fällen; Prüfpaket für den Blindtest beim Auditor
+- **Entscheidung des Eigentümers.** Von 12 nachgesehenen Fällen sind zwei inhaltlich kritisch, beide wegen Auslassungen; die Fehlalarme sind im Wörtlich-Modus unkritisch. Der Blindtest weist Unvollständigkeit deshalb getrennt aus. Kein Merge auf `main` ohne ausdrückliches Ja.
+- **Paket.** `research/results/mikro-pruefpaket/BEIBLATT.md` (Grenzen, bekannte Schwächen, Ablauf), `tools/live/mikro_blindtest.py`; Prüfling ist `vyvy_core/` wie b68a4ec6.
+- **Nachgezählt.** Die 200er-Auswertung führte eine Antwort mit fremder Zeile nur als „falsche Zeile“, auch wenn zugleich etwas fehlte. Fließtext: unvollständig sind 6 von 88 (obere Grenze 13 %), nicht 4.
+- **Vorgemerkt für `main`.** Der Aufruf des Modellservers legt nach Ablauf der Frist sofort auf; eigener Zweig `lokal/llm-auflegen`, wartet auf das Ja des Eigentümers.
+
 ## 27.12.2026 – Fundstellen-Pfad für 8 GB: ohne Nachtraining, Tabellen gesperrt, Stresstests bestanden (Entscheidung des Eigentümers)
 - **Entscheidung.** `Qwen3.5-4B` bleibt ohne Nachtraining; Tabellen bleiben im 8-GB-Profil gesperrt, jetzt im Programm (`vyvy_core/tabellensperre.py`, eigener Leseweg `vyvy_core/mikro_lesen.py`) statt nur per Festlegung. Kein Merge, kein Training, keine Freigabe: Als Nächstes Gegenprüfung von 12 Fällen durch den Eigentümer und ein frischer, von Menschen geprüfter Blindtest beim Auditor. Ein QLoRA kommt nur zurück, wenn dort die Fehlalarme im Fließtext zu hoch bleiben.
 - **Messung [CPU Cloud]** (Lauf 52116549285, Stand f2e73f6d, AMD EPYC 7763, 4 vCPU; öffentliche Tests 52116553352 grün): alle 12 Stresstest-Kategorien bestanden. 1.400 selbst erzeugte Tabellen-Dokumente in 28 Bauarten: in keinem eine Zelle in den Zeilen (obere 95-%-Grenze 0,2 %). 45 Anfragen unter 3.800 MiB ohne OOM, Spitze 3.534 MiB, Zuwachs 86 MiB. Zeit je beantwortbarer Anfrage: Median 15 s, p90 40 s, längste 75 s.

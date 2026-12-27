@@ -585,6 +585,14 @@ jobs:
           set -euo pipefail
           python tools/live/mikro_stress.py gate --je 50 --out aus/2-gate.json | tee aus/2-gate.txt
           sed -n '/^| Bauart/,$p' aus/2-gate.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Blindtest-Läufer wie beim Prüfenden, am Beispiel
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          P=research/results/mikro-pruefpaket/beispiel
+          python tools/live/mikro_blindtest.py lauf --faelle $P --out aus/4-blindtest --einrichten
+          python tools/live/mikro_blindtest.py auswerten --lauf aus/4-blindtest --soll $P/soll.json | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Modell einrichten
         if: ${{ !cancelled() }}
         timeout-minutes: 20
