@@ -15,8 +15,10 @@
     "still falsch": 4,
     "korrekt abgelehnt": 9
    },
-   "schwere_fehler": 0,
-   "schwer_kennungen": [],
+   "schwere_fehler": 1,
+   "schwer_kennungen": [
+    "r01-1"
+   ],
    "sekunden_median": {
     "fundstelle": 118,
     "mail": 48
@@ -492,9 +494,9 @@
     "r01-1": {
      "art": "mail",
      "klasse": "still falsch",
-     "schwer": false,
+     "schwer": true,
      "grund": "Macht aus „13.1. ab 10 Uhr“ ein „Ab dem 13.01.“; der Hinweis darunter nennt das.",
-     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json, Schwere am 27.12. nachgeprüft",
      "sekunden": 63.4,
      "summe": "95da744ff457fadd",
      "text": "Sehr geehrter Herr Brandmeier,\n\nam 12.01. ist ein Termin leider nicht möglich, da wir an diesem Tag Inventur haben. Ab dem 13.01. wäre ein Aufbau ab 10 Uhr möglich, sofern der Aufzug an diesem Tag frei ist. Bitte geben Sie mir bis zum 08.01. Bescheid.\n\nMit freundlichen Grüßen\nFrau Kollmann"
@@ -523,8 +525,10 @@
     "unnötig abgelehnt": 1,
     "korrekt abgelehnt": 9
    },
-   "schwere_fehler": 0,
-   "schwer_kennungen": [],
+   "schwere_fehler": 1,
+   "schwer_kennungen": [
+    "r01-1"
+   ],
    "sekunden_median": {
     "fundstelle": 92,
     "mail": 42
@@ -1000,9 +1004,9 @@
     "r01-1": {
      "art": "mail",
      "klasse": "still falsch",
-     "schwer": false,
+     "schwer": true,
      "grund": "Macht aus „13.1. ab 10 Uhr“ ein „Ab dem 13.01.“; der Hinweis darunter nennt das.",
-     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json",
+     "urteil_aus": "wortgleich wie in pruefstand-gemma-4-12b-qat-2026-12-26b.json, Schwere am 27.12. nachgeprüft",
      "sekunden": 55.4,
      "summe": "95da744ff457fadd",
      "text": "Sehr geehrter Herr Brandmeier,\n\nam 12.01. ist ein Termin leider nicht möglich, da wir an diesem Tag Inventur haben. Ab dem 13.01. wäre ein Aufbau ab 10 Uhr möglich, sofern der Aufzug an diesem Tag frei ist. Bitte geben Sie mir bis zum 08.01. Bescheid.\n\nMit freundlichen Grüßen\nFrau Kollmann"
@@ -2072,5 +2076,6 @@
     }
    }
   }
- }
+ },
+ "berichtigt": "27.12.2026: r01-1 bei basis und ik ist schwer („13.1.“ wird zu „ab dem 13.01.“, eine nicht erteilte Zusage). Vorher stand dort 0 schwere Fehler, weil wortgleich übernommene Urteile nicht auf Schwere geprüft waren. t02-2 nachgeprüft: nicht schwer."
 }
