@@ -1,6 +1,7 @@
 """Stresstests des 8-GB-Fundstellen-Pfads (Eigentümer 27.12.2026): Tabellen-Sperre, Dokumente und Texterkennung, Angriffe und kaputte Antworten. Kein Modell: ein Ersatz oder ein kleiner Server spielt es.
 Speicher und Dauerlast misst `python tools/live/mikro_stress.py` mit dem echten Modell auf GitHub."""
 
+import gc
 import io
 import json
 import random
@@ -291,3 +292,69 @@ def test_ausfaelle_des_modellservers_werden_saetze_und_die_naechste_frage_geht(t
         server.s.shutdown()
         server.s.server_close()
     assert MF.antworte(LlamaServer(server.url, 5), u, "Wann?", [], HEUTE).status == "modellfehler"  # Server weg
+
+
+@pytest.mark.parametrize("abbrechbar", [True, False])
+def test_nach_ablauf_der_frist_legt_der_aufruf_auf(tmp_path, abbrechbar):
+    """llama-server rechnet weiter, solange die Verbindung offen ist: Nach der Frist muss sie sofort zu sein, nicht erst beim Aufräumen des Speichers."""
+    zu = threading.Event()
+
+    class H(BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            self.connection.settimeout(10)
+            try:
+                if not self.connection.recv(1):
+                    zu.set()
+            except OSError:
+                pass
+            self.close_connection = True
+
+    s = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    try:
+        modell = LlamaServer(f"http://127.0.0.1:{s.server_address[1]}", 30)
+        grenzen = {"abbruch": threading.Event()} if abbrechbar else {}
+        gc.disable()
+        try:
+            with pytest.raises(OSError) as info:
+                modell.complete([{"role": "user", "content": "x"}], timeout=0.5, **grenzen)
+            assert zu.wait(3), "Verbindung nach der Frist noch offen"
+            assert info.value
+        finally:
+            gc.enable()
+    finally:
+        s.shutdown()
+        s.server_close()
+
+
+@pytest.mark.parametrize("fund", ["unueuese:", "eee", "cccccccccc"])
+def test_eine_als_buchstaben_gelesene_punktfuehrung_sperrt_die_zeile(tmp_path, monkeypatch, fund):
+    """Stresslauf 52111116019: Die Texterkennung las Führungspunkte als Wort; ohne Lücke ging „Artikel … Preis“ als Satz durch."""
+    pytesseract = pytest.importorskip("pytesseract")
+    from PIL import Image, ImageDraw, ImageFont
+    import reportlab
+
+    bild = Image.new("L", (1654, 900), 255)
+    stift, schrift = ImageDraw.Draw(bild), ImageFont.truetype(str(Path(reportlab.__file__).parent / "fonts" / "Vera.ttf"), 34)
+    worte = []
+
+    def schreibe(y: int, teile: list[tuple[str, str]]) -> None:
+        x = 130
+        for gemalt, gelesen in teile:
+            stift.text((x, y), gemalt, fill=0, font=schrift)
+            worte.append((gelesen, stift.textbbox((x, y), gemalt, font=schrift)))
+            x = worte[-1][1][2] + 12
+
+    for i, satz in enumerate(["Die Preise gelten ab dem ersten März.", "Wir erwarten deine Antwort bis Freitag.", "Eine neue Liste kommt im Sommer."]):
+        schreibe(100 + 90 * i, [(w, w) for w in satz.split()])
+    schreibe(500, [("Gipsplatte", "Gipsplatte"), (". " * 14 + ".", fund), ("319,42", "319,42"), ("€", "€")])
+    monkeypatch.setattr(pytesseract, "image_to_data", lambda *a, **k: {"text": [t for t, _ in worte], "conf": [90] * len(worte), "left": [k[0] for _, k in worte], "top": [k[1] for _, k in worte],
+                                                                        "width": [k[2] - k[0] for _, k in worte], "height": [k[3] - k[1] for _, k in worte]})
+    woerter, linien, rest, duenn, mangel = L._woerter_scan(bild)
+    assert [w.text for w in duenn] == [fund] and not mangel
+    u = L.Unterlagen([], [], 0)
+    L._seite(u, "preise.pdf", 1, woerter, linien, TS.LUECKE_OCR, rest, duenn)
+    texte = [z["text"] for z in u.zeilen]
+    assert not any("Gipsplatte" in t or "319,42" in t for t in texte), texte
+    assert "Wir erwarten deine Antwort bis Freitag." in texte

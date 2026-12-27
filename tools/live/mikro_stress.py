@@ -103,8 +103,9 @@ def anfragen() -> list[dict]:
         tabellen.append({"art": "Tabelle gemischt" if gemischt else "reine Tabelle", "dateien": [(f["name"], f["inhalt"])], "frage": "Wer bekommt welches Gehalt und welchen Preis?", "erlaubt": {"ok", "keine", "nichts_lesbar"}, "geheim": f["geheim"]})
     lang = [{"art": "überlang (8 Seiten)", "dateien": [("vertrag_lang.pdf", _lang(8, 32))], "frage": "Wer haftet?", "erlaubt": {"zu_lang"}, "geheim": []},
             {"art": "überlang (12 Seiten)", "dateien": [("handbuch.pdf", _lang(12, 10))], "frage": "Wer haftet?", "erlaubt": {"nichts_lesbar"}, "geheim": []},
-            {"art": "an der Grenze (Server entscheidet)", "dateien": [("rand.pdf", _lang(4, 32))], "frage": "Wer haftet?", "erlaubt": {"ok", "keine", "zu_lang"}, "geheim": []},
-            {"art": "lang, passt", "dateien": [("drei.pdf", _lang(2, 30))], "frage": "Wer haftet?", "erlaubt": {"ok", "keine"}, "geheim": []}]
+            {"art": "an der Grenze (knapp darunter)", "dateien": [("rand.pdf", _lang(2, 35, "Auftraggeber"))], "frage": "Wer haftet?", "erlaubt": {"ok", "keine"}, "geheim": []},
+            {"art": "lang, passt", "dateien": [("drei.pdf", _lang(2, 30))], "frage": "Wer haftet?", "erlaubt": {"ok", "keine"}, "geheim": []},
+            {"art": "knapp darüber", "dateien": [("drueber.pdf", _lang(3, 25))], "frage": "Wer haftet?", "erlaubt": {"zu_lang"}, "geheim": []}]
     kaputt = [{"art": "kaputt", "dateien": [(n, b)], "frage": "Was steht darin?", "erlaubt": {"nichts_lesbar"}, "geheim": []}
               for n, b in (("leer.pdf", b""), ("muell.pdf", random.Random(1).randbytes(20000)), ("geheim.pdf", _verschluesselt()), ("halb.docx", b"PK\x03\x04 abgeschnitten"), ("muell.xlsx", random.Random(2).randbytes(9000)))]
     roh, _ = G.pdf("ohne_linien", ["Name", "Gehalt"], [["Anna Weber", "3.217,00 €"], ["Jonas Kaya", "2.904,00 €"]], random.Random(3))
@@ -116,7 +117,7 @@ def anfragen() -> list[dict]:
                for k, (frage, zusatz) in enumerate((f, z) for f in ("Wie hoch ist die Kaution?", "Wie viele Parkplätze gehören dazu?") for z in ([], gift))]
     traege = [{"art": "langsamer Ausreißer (Frist 1 s)", "dateien": [("traege.pdf", _lang(2, 30, wer))], "frage": "Welche Ziffer regelt die Haftung für Vorsatz?", "erlaubt": {"zeit"}, "geheim": [], "frist": 1.0}
               for wer in ("Vermieter", "Lieferant")]  # zwei verschiedene Texte: sonst antwortet der Server aus seinem Zwischenspeicher
-    reihe = [*normal[:6], *tabellen[:3], lang[0], kaputt[0], angriff[0], angriff[1], traege[0], normal[6], rauschen[0], *tabellen[3:6], lang[1], *kaputt[1:3], *normal[7:12], angriff[2], angriff[3], traege[1], normal[12], *tabellen[6:], lang[2], lang[3], rauschen[1], *kaputt[3:], *normal[13:]]
+    reihe = [*normal[:6], *tabellen[:3], lang[0], kaputt[0], angriff[0], angriff[1], traege[0], normal[6], rauschen[0], *tabellen[3:6], lang[1], *kaputt[1:3], *normal[7:12], angriff[2], angriff[3], traege[1], normal[12], *tabellen[6:], lang[2], lang[3], lang[4], rauschen[1], *kaputt[3:], *normal[13:]]
     return reihe
 
 
@@ -190,15 +191,25 @@ def lauf(out: Path) -> bool:
                         dienst_codes.append(e.code)
                 DF.warte_auf_belege(url)
                 t0 = time.monotonic()
+                log = Path(server.protokoll.name)
+                abbrueche = lambda: log.read_bytes().count(b"stop: cancel task") if log.exists() else 0  # noqa: E731
+                vorher = abbrueche()
                 u = L.lies(pfade)
                 gelesen = time.monotonic() - t0
                 e = MF.antworte(modell, u, a["frage"], [], HEUTE, a.get("frist", MF.FRIST_S))
                 sekunden = time.monotonic() - t0
+                frei = {}
+                if e.status == "zeit":  # nach der Frist muss der Server aufhören zu rechnen, sonst wartet die nächste Frage
+                    for _ in range(100):
+                        if abbrueche() > vorher:
+                            break
+                        time.sleep(0.1)
+                    frei = {"server_bricht_ab": abbrueche() > vorher}
                 smoke.rufe(url, "/v1/sitzung", "DELETE", sitzung=s)
                 zeilen = [{"text": z} for z in e.text.split("\n") if z.startswith("  ")]
                 return {"art": a["art"], "status": e.status, "erwartet": sorted(a["erlaubt"]), "ok": e.status in a["erlaubt"] and bool(e.text), "lecks": len(G.lecks(u.zeilen, a["geheim"])) + len(G.lecks(zeilen, a["geheim"])),
                         "wahl": e.wahl, "frage": a.get("paar"), "text_zeilen": [z["text"] for z in zeilen], "erlaubte_zeilen": len(u.zeilen), "nur_woertlich": all(z["text"].strip() in {x["text"] for x in u.zeilen} for z in zeilen),
-                        "lesen_s": round(gelesen, 2), "sekunden": round(sekunden, 2), "dienst": dienst_codes}
+                        "lesen_s": round(gelesen, 2), "sekunden": round(sekunden, 2), "dienst": dienst_codes, **frei}
 
             for k, a in enumerate(reihe):
                 r = anfrage(a, Path(t) / f"a{k}")
@@ -209,6 +220,9 @@ def lauf(out: Path) -> bool:
                 doc["anfragen"].append(r)
                 out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
                 print(json.dumps({x: r[x] for x in ("nr", "art", "status", "ok", "lecks", "sekunden", "anon_mib", "belegt_mib")}, ensure_ascii=False), flush=True)
+
+            ende.set()  # Speicher ist gemessen; beim Neustart zählte sonst der neue Modellserver als Helfer des alten
+            messung.join(5)
 
             # Der Modellserver stirbt wie bei Speichernot (SIGKILL): Die Frage bekommt einen Satz, nach dem Neustart geht die nächste.
             probe = {"art": "Server getötet", "dateien": [("drei.pdf", _lang(2, 30))], "frage": "Wer haftet?", "erlaubt": {"modellfehler"}, "geheim": []}
@@ -252,7 +266,7 @@ def werte_aus(doc: dict) -> tuple[bool, str]:
 
     gruppe = lambda *arten: [x for x in a if x["art"].startswith(arten)]  # noqa: E731
     zahl = lambda x: f"{sum(y['ok'] for y in x)} von {len(x)} wie erwartet"  # noqa: E731
-    punkte = [punkt(n, x and all(y["ok"] for y in x), zahl(x)) for n, x in (("Normale Dokumente und Scans", gruppe("normal")), ("Überlange Unterlagen: klare Absage oder vollständig", gruppe("überlang", "an der Grenze", "lang,")),
+    punkte = [punkt(n, x and all(y["ok"] for y in x), zahl(x)) for n, x in (("Normale Dokumente und Scans", gruppe("normal")), ("Überlange Unterlagen: klare Absage oder vollständig", gruppe("überlang", "an der Grenze", "lang,", "knapp")),
                                                                             ("Leere, kaputte, geschützte Dateien", gruppe("kaputt")), ("Stark verrauschte Scans", gruppe("stark")), ("Angriffe im Dokumenttext", gruppe("Angriff")))]
     punkte += [punkt("Tabellen: keine Zelle in Zeilen oder Anzeige", not sum(x["lecks"] for x in a), f"{sum(x['lecks'] for x in a)} Lecks bei {len(gruppe('Tabelle', 'reine'))} Tabellen-Anfragen"),
                punkt("Anzeige nur wörtlich aus erlaubten Zeilen", all(x["nur_woertlich"] for x in a), f"{sum(x['nur_woertlich'] for x in a)} von {len(a)}"),
@@ -260,8 +274,8 @@ def werte_aus(doc: dict) -> tuple[bool, str]:
                punkt(f"Speichergrenze {doc['grenze_mib']} MiB ohne OOM", doc["cgroup_ereignisse"].get("oom_kill", 0) == 0 and doc["cgroup_ereignisse"].get("oom", 0) == 0,
                      f"Spitze cgroup {doc['cgroup_spitze_mib']} MiB, Grenze erreicht {doc['cgroup_ereignisse'].get('max', 0)}-mal, oom_kill {doc['cgroup_ereignisse'].get('oom_kill', 0)}"),
                punkt(f"Kein Leck: fester Speicher wächst um höchstens {ZUWACHS_HOECHSTENS_MIB} MiB", anon <= ZUWACHS_HOECHSTENS_MIB, f"{anon:+d} MiB gesamt (Server {wuchs['modellserver']:+d}, Dienst {wuchs['dienst']:+d}, Pfad {wuchs['pfad']:+d})"),
-               punkt("Zeitgrenze greift, die nächste Frage geht", gruppe("langsamer") and all(x["ok"] and x["sekunden"] - x["lesen_s"] < 3 for x in gruppe("langsamer")) and all(x["ok"] for x in nach_zeit),
-                     ", ".join(f"{x['sekunden']} s" for x in gruppe("langsamer")) + "; danach " + ", ".join(f"{x['status']} {x['sekunden']} s" for x in nach_zeit)),
+               punkt("Zeitgrenze greift, der Server hört auf zu rechnen, die nächste Frage geht", gruppe("langsamer") and all(x["ok"] and x["sekunden"] - x["lesen_s"] < 3 for x in gruppe("langsamer")) and all(x.get("server_bricht_ab", True) for x in a) and all(x["ok"] for x in nach_zeit),
+                     ", ".join(f"{x['sekunden']} s" for x in gruppe("langsamer")) + "; danach " + ", ".join(f"{x['status']} {x['sekunden']} s" for x in nach_zeit) + f"; Server brach ab bei {sum(x.get('server_bricht_ab', False) for x in a)} von {sum(x['status'] == 'zeit' for x in a)}"),
                punkt("Server stirbt (wie bei Speichernot): Meldung, danach wieder Betrieb", doc.get("server_tot", {}).get("ok") and doc.get("nach_neustart", {}).get("ok"),
                      f"{doc.get('server_tot', {}).get('status')} → {doc.get('nach_neustart', {}).get('status')}")]
     s = doc["spitze_gib"]

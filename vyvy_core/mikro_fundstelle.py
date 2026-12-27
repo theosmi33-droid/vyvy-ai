@@ -17,7 +17,7 @@ from .llm import EingabeZuLang
 from .mikro_lesen import Unterlagen
 
 HOECHSTENS = 8
-MAX_ZEICHEN = 12_000  # mehr passt sicher nicht in 4096 Token; darunter entscheidet der Modellserver selbst
+MAX_ZEICHEN = 7_000  # Obergrenze der ganzen Anfrage, rund 2.000 Token: auf 4 vCPU rund 80 s (gemessen ~25 Token/s, Lauf 52111116019), also in FRIST_S mit Reserve
 FRIST_S = 120  # Gesamtdauer einer Auswahl; im 200er-Lauf lag die längste bei 51 s (4 Kerne, Cloud)
 _TAGE = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
 KEINE = "Dazu habe ich in den Unterlagen keine passende Zeile gefunden."
@@ -134,7 +134,7 @@ def antworte(modell, u: Unterlagen, frage: str, davor: list[str], heute: str, fr
 
     if not u.zeilen:
         return ende("nichts_lesbar")
-    if sum(len(x["text"]) for x in u.zeilen) + len(frage) + sum(map(len, davor)) > MAX_ZEICHEN:
+    if sum(len(m["content"]) for m in nachrichten(u.zeilen, frage, davor, heute)) > MAX_ZEICHEN:  # mit Zeilennummern und Dateinamen: viele kurze Zeilen kosten auch
         return ende("zu_lang")
     try:
         wahl, _ = waehle(modell, u.zeilen, frage, davor, heute, frist)
