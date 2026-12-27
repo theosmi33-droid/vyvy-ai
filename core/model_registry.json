@@ -599,11 +599,12 @@
  },
  "betriebsarten": {
   "stand": "27.12.2026",
-  "status": "Vorschlag für vier Profile (Eigentümer 26.12.2026: wenige Profile statt vieler Varianten). Nichts davon ist aktiv oder freigegeben; welche Aufgabenart ein Profil bekommt, entscheidet der Eigentümer. Vyvy läuft zu 100 % lokal (vyvy_core/llm.py, nur_lokal). Der Start des Produkts bleibt core/live_start.json (Qwen3.5-9B).",
-  "stufen": "Je Aufgabenart: gesperrt = mindestens ein schwerer Fehler; im Sieb bestanden = kein schwerer Fehler in diesem Grob-Sieb; ungewertet = Texte noch nicht gelesen. Ein Profil mit nur einem Teil der Arten im Sieb heißt „nur Teilaufgaben“. Keine Stufe ist eine Freigabe: 47 bekannte Aufgaben, ein Leser, Hülle an ihnen mit Gemma nachgebessert.",
+  "status": "Vorschlag für drei Profile (Eigentümer 26.12.2026: wenige Profile statt vieler Varianten). Nichts davon ist aktiv oder freigegeben; welche Aufgabenart ein Profil bekommt, entscheidet der Eigentümer. Vyvy läuft zu 100 % lokal (vyvy_core/llm.py, nur_lokal). Der Start des Produkts bleibt core/live_start.json (Qwen3.5-9B).",
+  "stufen": "Je Aufgabenart: gesperrt = mindestens ein schwerer Fehler; im Sieb bestanden = kein schwerer Fehler in diesem Grob-Sieb. Ein Profil mit nur einem Teil der Arten im Sieb heißt „nur Teilaufgaben“. Keine Stufe ist eine Freigabe: 47 bekannte Aufgaben, ein Leser, Hülle an ihnen mit Gemma nachgebessert.",
   "messung": [
    "research/results/klassen-2026-12-27-lauf-52009711751.json",
-   "research/results/klassen-2026-12-27-lauf-52010738396.json"
+   "research/results/klassen-2026-12-27-lauf-52010738396.json",
+   "research/results/klassen-2026-12-27-gpu-kaggle.json"
   ],
   "lokal": [
    {
@@ -646,7 +647,7 @@
     "klasse": "Grafikkarte ab 12 GB oder Mac",
     "laufzeit": "llama.cpp",
     "kandidat": "gemma-4-12b-qat",
-    "stufe": "ungewertet",
+    "stufe": "nur Teilaufgaben",
     "betrieb": "lokal und direkt",
     "gemessen_t4": {
      "median_s": {
@@ -656,27 +657,18 @@
      "laengste_s": 41.7,
      "grafikspeicher_spitze_gib": 8.4
     },
-    "offen": "Texte des GPU-Laufs ungelesen; Karte mit 12 GB (RTX 3060, RTX 5060) und Mac ungemessen."
-   },
-   {
-    "klasse": "Grafikkarte mit 24 GB oder Rechner ab 24 GB (vorläufig)",
-    "laufzeit": "llama.cpp",
-    "kandidat": "gemma-4-26b-a4b-qat",
-    "stufe": "ungewertet",
-    "betrieb": "noch keiner",
-    "gemessen_t4": {
-     "median_s": {
-      "fundstelle": 3.0,
-      "mail": 3.5
-     },
-     "laengste_s": 13.1,
-     "grafikspeicher_spitze_gib": 15.1,
-     "karten": "2 × T4, zusammen"
-    },
-    "offen": "Texte des GPU-Laufs ungelesen; ohne Grafikkarte und auf einer einzelnen Karte ungemessen."
+    "offen": "Gemessen auf Tesla T4 (16 GB); Karte mit 12 GB (RTX 3060, RTX 5060) und Mac ungemessen. Grenzfall t02-2 wie bei 16 GB.",
+    "aufgaben": {
+     "fundstelle": "im Sieb bestanden (0 schwer von 27, obere 95-%-Grenze 10,5 %)",
+     "mail": "gesperrt (1 schwer von 20, obere 95-%-Grenze 21,6 %)"
+    }
    }
   ],
   "gesperrt": "Schwere Fehler in beiden Aufgabenarten, keinem Profil zugeordnet (Lauf 52010738396, Fundstelle/Mail): qwen3.5-9b 2/8 (heutiger Produktstand), qwen3.5-4b 3/7, qwen3.5-2b 9/11, qwen3.5-0.8b 16/4, gemma-4-e2b-qat 8/8, granite-4.2-8b 6/10, granite-4.2-3b 5/9, granite-4.0-h-micro 6/10, smollm3-3b 5/6, phi-4-mini 7/13. Granite 4.0 H-Tiny (Lauf 52009711751) 9/10. Ministral 3 3B und 8B: Mail 10 und 5 schwer, Fundstellen nicht gemessen.",
-  "hinweis_schreiben": "Vorschlag, nicht gebaut: ein gezielter Hinweis unter Schreiben nur, wenn das Programm etwas Bestimmtes findet: eine Bedingung aus Vorgabe oder Datei fehlt im Entwurf; ein Datum oder Zeitraum wurde erweitert oder als Zusage formuliert; Absender und Empfänger passen nicht zur Vorgabe."
+  "hinweis_schreiben": "Vorschlag, nicht gebaut: ein gezielter Hinweis unter Schreiben nur, wenn das Programm etwas Bestimmtes findet: eine Bedingung aus Vorgabe oder Datei fehlt im Entwurf; ein Datum oder Zeitraum wurde erweitert oder als Zusage formuliert; Absender und Empfänger passen nicht zur Vorgabe.",
+  "kein_eigenes_profil": {
+   "pack": "gemma-4-26b-a4b-qat",
+   "grund": "Kein Gewinn gegenüber Gemma 4 12B in diesem Sieb: Fundstellen ebenfalls 0 schwer (Grenzfall t37-2), Schreiben 3 schwer statt 1, davon einer durch den Programmfehler bei {=…}. Braucht 15,1 GiB Grafikspeicher (Median 3,0 und 3,5 s auf 2 × T4)."
+  }
  }
 }
