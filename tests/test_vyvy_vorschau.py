@@ -1,6 +1,7 @@
 """Was die Person sieht, solange das Modell schreibt (vyvy_core/vorschau.py, llm._Mitleser): Zahlen bleiben verdeckt, ein abgerissener Text gilt nie als Antwort, die fertige Antwort ist dieselbe wie ohne Mitlesen."""
 
 import datetime as dt
+import gc
 import json
 import re
 import threading
@@ -187,3 +188,37 @@ def test_was_das_programm_rechnet_steht_da_bevor_das_modell_schreibt(tmp_path, m
     finally:
         httpd.shutdown()
         httpd.server_close()
+
+
+@pytest.mark.parametrize("abbrechbar", [True, False])
+def test_nach_ablauf_der_frist_legt_der_aufruf_auf(abbrechbar):
+    """llama-server rechnet weiter, solange die Verbindung offen ist: Nach der Frist muss sie sofort zu sein, nicht erst beim Aufräumen des Speichers."""
+    zu = threading.Event()
+
+    class H(BaseHTTPRequestHandler):
+        def do_POST(self):
+            self.rfile.read(int(self.headers.get("Content-Length", 0)))
+            self.connection.settimeout(10)
+            try:
+                if not self.connection.recv(1):
+                    zu.set()
+            except OSError:
+                pass
+            self.close_connection = True
+
+    s = ThreadingHTTPServer(("127.0.0.1", 0), H)
+    threading.Thread(target=s.serve_forever, daemon=True).start()
+    try:
+        modell = LlamaServer(f"http://127.0.0.1:{s.server_address[1]}", 30)
+        grenzen = {"abbruch": threading.Event()} if abbrechbar else {}
+        gc.disable()
+        try:
+            with pytest.raises(OSError) as info:
+                modell.complete([{"role": "user", "content": "x"}], timeout=0.5, **grenzen)
+            assert zu.wait(3), "Verbindung nach der Frist noch offen"
+            assert info.value
+        finally:
+            gc.enable()
+    finally:
+        s.shutdown()
+        s.server_close()

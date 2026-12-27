@@ -51,7 +51,7 @@ def _ist_zu_lang(e: urllib.error.HTTPError) -> bool:
 
 def _post_abbrechbar(url: str, body: bytes, timeout: float, abbruch: threading.Event | None, zeile: Callable[[bytes], None] | None = None) -> bytes:
     """POST an den Modellserver, der sich jederzeit abbrechen lässt: der Abbruch schließt die Verbindung, llama-server sieht das Ende und hört auf zu rechnen (CPU und Slot sind frei).
-    `zeile` bekommt jede Zeile, sobald sie da ist (fortlaufende Antwort); `timeout` gilt dann für die ganze Antwort, denn die Frist der Verbindung beginnt mit jeder Zeile neu."""
+    `zeile` bekommt jede Zeile, sobald sie da ist (fortlaufende Antwort); `timeout` gilt für die ganze Antwort, denn die Frist der Verbindung beginnt mit jeder Zeile neu; nach Ablauf wird aufgelegt."""
     if abbruch is not None and abbruch.is_set():
         raise Abgebrochen("abgebrochen")
     u = urllib.parse.urlsplit(url)
@@ -96,9 +96,10 @@ def _post_abbrechbar(url: str, body: bytes, timeout: float, abbruch: threading.E
         if abbruch is not None and abbruch.is_set():
             schliesse()
             raise Abgebrochen("abgebrochen")
-        if zeile is not None and time.monotonic() > ende:
+        if time.monotonic() > ende:
             schliesse()
             raise TimeoutError("Zeitgrenze des Modellaufrufs")
+    schliesse()  # auch nach einem Fehler: sonst rechnet der Server weiter, bis der Speicher aufgeräumt wird
     if abbruch is not None and abbruch.is_set() and "fehler" in erg:
         raise Abgebrochen("abgebrochen")
     if "fehler" in erg:
