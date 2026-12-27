@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 27.12.2026 – Rechenklammer: Datum und Prozentsatz bleiben erhalten (Entscheidung des Eigentümers, Ausnahme vom Kern-Freeze)
+- **Fehler.** `rechne_inline` wertete Datum und Prozentsatz als Rechnung: `{=29.12.2026}` wurde „29“, `{=6/100} Prozent` wurde „0,06 Prozent“, `{=6 %}` verlor das Zeichen; ohne Fehlermeldung.
+- **Lösung.** Ein bloßes Datum bleibt stehen und wird wie ohne Klammer geprüft. `x/100` vor „Prozent“ oder „%“ gilt als x; x muss weiter aus den Quellen stammen. Echte Rechnungen bleiben unverändert.
+- **Beleg.** Zwei neue Tests in `tests/test_kern.py`, vorher rot. Zweig `lokal/rechnen-datum`, nicht auf `main`.
+
 ## 26.12.2026 – Gegenlauf über die 47 nach dem Rollen-Fix; der versiegelte 30er-Satz wartet weiter auf das „Go“ (Entscheidung des Eigentümers)
 - **Messung [CPU]** (Lauf 51941875702, Stand 9c66218a, `research/results/pruefstand-gemma-4-12b-qat-2026-12-26b.json`, alle 47 gelesen): 34 richtig, 9 korrekt abgelehnt, 4 still falsch (t02-2, r01-1, r09-1, r12-1), 0 unnötig abgelehnt, 0 schwer. Obere 95-%-Grenze: schwer rund 6 %, still falsch rund 18 %. Bekannte, verbrauchte Aufgaben, keine Abnahme.
 - **Rolle und Marken.** r18-1 schreibt jetzt aus der richtigen Sicht; Grenzfall: die Bedingung steht an den Zahlungsterminen statt an der Zusage. r04, r14, r15, r17 richtig. Keine „nicht geprüft“-Marke mehr in r02, r12, r13, r17.

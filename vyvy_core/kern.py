@@ -1139,6 +1139,11 @@ _INLINE = re.compile(r"\{=\s*([^{}]+?)\s*\}")
 _DATUMSRECHNUNG = re.compile(r"(\d{1,2})\.(\d{1,2})\.(\d{4})?\s*((?:[+-]\s*[^+-]+?)+)")
 
 
+_NUR_DATUM = re.compile(r"\d{1,2}\.\d{1,2}\.(?:\d{4})?")  # "29.12." and "29.12.2026"; "29.12" without the closing dot may be a number
+_HUNDERTSTEL = re.compile(r"(-?\d+(?:\.\d+)?)\s*/\s*100")
+_PROZENTWORT = re.compile(r"\s*(?:%|Prozent)")
+
+
 def _datum_inline(d: re.Match, lauf: Lauf) -> str:
     """A date of the sources plus or minus durations (A.dauern: days, weeks, also as words), as a date: the same check as every figure – the start date must stand in the request, the
     conversation or the documents; the result is registered like a tool result."""
@@ -1163,6 +1168,8 @@ def rechne_inline(text: str, lauf: Lauf) -> str:
     conversation, the documents and earlier results; + - * / and brackets) and puts the result there. One model step instead of a tool call with its argument shapes (live 17.12.2026: the 2B model confused the
     arguments of rechne and prozent in 6 of 12 calculation turns). A result is registered like a tool result, so the checks of the sources hold. What cannot be evaluated stays as it is and is named in the correction."""
     def ersetze(m):
+        if _NUR_DATUM.fullmatch(m.group(1).strip()):  # a date is no calculation: it stays as written and is checked like a date without braces (GPU run 27.12.2026: "{=29.12.2026}" became "29")
+            return m.group(1).strip()
         if (d := _DATUMSRECHNUNG.fullmatch(m.group(1).strip())):  # a date and durations: "{=11.01.2027 + 3 Wochen + 6 Wochen}" (alltag2 b05: the second step was done in the head and wrong)
             try:
                 return _datum_inline(d, lauf)
@@ -1179,10 +1186,14 @@ def rechne_inline(text: str, lauf: Lauf) -> str:
 
         expr = operatoren(Z.ZAHL.sub(lambda z: lies(z, False), m.group(1)))
         name = f"r{len(lauf.rechnungen) + 1}"
+        prozent_folgt = bool(_PROZENTWORT.match(m.string, m.end()))
+        if prozent_folgt and (h := _HUNDERTSTEL.fullmatch(expr.strip())):  # "{=6/100} Prozent" means 6 Prozent, not 0,06 (GPU run 27.12.2026); 6 is then checked like any figure given as result
+            expr = h.group(1)
         if (nackt := re.fullmatch(r"\s*(-?\d+(?:\.\d+)?)\s*(?:[A-Za-zÄÖÜäöüß€%]{1,12}\.?)?\s*", expr)):  # the result instead of the calculation ("{=250}"; suite 50076006482 a02-1: 4500/18 done in the head)
             x = Decimal(nackt.group(1))
             if x in T.numbers_in_text(lauf.daten) or x in nachgerechnet({x}, lauf, mit_daten=True):  # a figure of the sources, or one the program reproduces from ALL figures of the request
-                return T.de_number(x) if x == x.to_integral_value() else T.de_number(x.quantize(Decimal("0.01"), ROUND_HALF_UP))
+                zahl = T.de_number(x) if x == x.to_integral_value() else T.de_number(x.quantize(Decimal("0.01"), ROUND_HALF_UP))
+                return zahl + " %" if expr.rstrip().endswith("%") and not prozent_folgt else zahl  # "{=6 %}" keeps its sign
             lauf.inline_fehler.append(f"{m.group(1)[:40]}: das ist ein Ergebnis, das ich nicht nachrechnen kann; schreibe die Rechnung aus Zahlen der Anfrage, etwa {{=Betrag / Monate}}")
             return m.group(0)
         try:

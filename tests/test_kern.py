@@ -1634,6 +1634,24 @@ def test_a_result_written_instead_of_the_calculation_is_accepted_only_when_the_p
     assert K.rechne_inline("Der Bruttobetrag ist {=490,88 EUR}.", lauf) == "Der Bruttobetrag ist 490,88." and not lauf.inline_fehler  # a figure of the sources
 
 
+def test_ein_datum_in_der_rechenklammer_bleibt_ein_datum():
+    """GPU-Lauf 27.12.2026 (Gemma 4 26B-A4B): aus „{=29.12.2026}“ wurde „29“, aus „{=18.01.2027}“ „18“ – der Brief ging ohne Monat hinaus, ohne Fehlermeldung."""
+    lauf = K.Lauf("Das Teil kommt am 29.12., anrufen bis 8. Januar.", HEUTE)
+    assert K.rechne_inline("Es kommt am {=29.12.2026}, Anruf bis {=08.01.2027}, also {=29.12.} geliefert.", lauf) == "Es kommt am 29.12.2026, Anruf bis 08.01.2027, also 29.12. geliefert."
+    assert not lauf.inline_fehler and not lauf.rechnungen  # no calculation: the date is checked like one written without braces
+    assert K.rechne_inline("am {=29.12}", lauf) == "am {=29.12}" and lauf.inline_fehler  # without the closing dot it could be a number: named in the correction as before
+
+
+def test_ein_prozentsatz_in_der_rechenklammer_behaelt_seinen_wert():
+    """GPU-Lauf 27.12.2026: „{=6/100} Prozent“ wurde „0,06 Prozent“ (der Rechenhinweis lehrt „Prozent als *19/100“); „{=6 %}“ verlor das Prozentzeichen."""
+    lauf = K.Lauf("Preiserhöhung um 6 %, 3 % wären ok. Netto 1480 Euro plus 19 % MwSt.", HEUTE)
+    assert K.rechne_inline("Die {=6/100} Prozent nicht, aber {=3/100} %.", lauf) == "Die 6 Prozent nicht, aber 3 %."
+    assert K.rechne_inline("Ein Aufschlag von {=6 %} oder {=3%} Prozent.", lauf) == "Ein Aufschlag von 6 % oder 3 Prozent."
+    assert K.rechne_inline("MwSt. {=1480*19/100} Euro, Faktor {=6/100}, {=3/100*100} Prozent.", lauf) == "MwSt. 281,20 Euro, Faktor 0,06, 3 Prozent."  # real calculations stay calculations
+    assert not lauf.inline_fehler
+    assert K.rechne_inline("um {=7/100} Prozent", lauf) == "um {=7/100} Prozent" and lauf.inline_fehler  # a rate that is in no source is still refused
+
+
 def test_a_list_of_figures_is_calculated_as_the_step_name_says_and_otherwise_the_error_shows_the_models_own_figures():
     preise = "Papier 298,80 Euro, Toner 267 Euro, Ordner 72,50 Euro"
     lauf = K.Lauf(anfrage="Welcher Artikel ist insgesamt am teuersten?", heute=HEUTE, kontext=preise)
