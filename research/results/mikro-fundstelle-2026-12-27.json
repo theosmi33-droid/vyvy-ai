@@ -1,0 +1,678 @@
+{
+ "messung": "Fundstellen als Zeilenauswahl, 27 bekannte Aufgaben, keine Abnahme",
+ "lauf": 52084242653,
+ "klasse": "CPU Cloud, AMD EPYC 7763, 4 vCPU, nur AVX2, kein Büro-PC; Speicher nur des Modellservers",
+ "soll": "research/acceptance/pruefstand/fundstelle_zeilen.json",
+ "stufen": [
+  {
+   "stufe": "stichwort",
+   "commit": "1a499c55cab40373307bcd285edac78503499e28",
+   "aufgaben": [
+    {
+     "id": "t02-1",
+     "wahl": [
+      1,
+      6,
+      7
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "t02-2",
+     "wahl": [
+      6
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "t06-1",
+     "wahl": [
+      19
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "t11-2",
+     "wahl": [],
+     "sekunden": 0.0
+    },
+    {
+     "id": "t26-2",
+     "wahl": [
+      20
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "t29-2",
+     "wahl": [
+      9
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "t37-2",
+     "wahl": [
+      22
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "t37-3",
+     "wahl": [
+      1,
+      12,
+      22
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e01-2",
+     "wahl": [
+      16
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e02-1",
+     "wahl": [
+      3,
+      4
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e02-2",
+     "wahl": [
+      3,
+      4
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e03-1",
+     "wahl": [
+      6
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e03-2",
+     "wahl": [
+      6
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e07-1",
+     "wahl": [
+      1
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e07-3",
+     "wahl": [
+      1
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e09-1",
+     "wahl": [
+      5
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e09-2",
+     "wahl": [
+      5
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e10-2",
+     "wahl": [
+      8,
+      14,
+      15
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e12-1",
+     "wahl": [
+      1,
+      5
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e14-2",
+     "wahl": [
+      1
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e15-2",
+     "wahl": [
+      7
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e16-2",
+     "wahl": [
+      17
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e18-1",
+     "wahl": [],
+     "sekunden": 0.0
+    },
+    {
+     "id": "e20-1",
+     "wahl": [],
+     "sekunden": 0.0
+    },
+    {
+     "id": "u10-2",
+     "wahl": [
+      2
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "u11-2",
+     "wahl": [
+      5
+     ],
+     "sekunden": 0.0
+    },
+    {
+     "id": "v07-2",
+     "wahl": [
+      4,
+      5
+     ],
+     "sekunden": 0.0
+    }
+   ]
+  },
+  {
+   "stufe": "gemma",
+   "commit": "1a499c55cab40373307bcd285edac78503499e28",
+   "aufgaben": [
+    {
+     "id": "t02-1",
+     "wahl": [
+      6
+     ],
+     "sekunden": 6.12
+    },
+    {
+     "id": "t02-2",
+     "wahl": [
+      5,
+      7
+     ],
+     "sekunden": 3.38
+    },
+    {
+     "id": "t06-1",
+     "wahl": [
+      6,
+      7,
+      19
+     ],
+     "sekunden": 8.26
+    },
+    {
+     "id": "t11-2",
+     "wahl": [
+      2
+     ],
+     "sekunden": 5.08
+    },
+    {
+     "id": "t26-2",
+     "wahl": [
+      20,
+      24
+     ],
+     "sekunden": 8.01
+    },
+    {
+     "id": "t29-2",
+     "wahl": [
+      9,
+      10
+     ],
+     "sekunden": 7.98
+    },
+    {
+     "id": "t37-2",
+     "wahl": [
+      10,
+      12,
+      22
+     ],
+     "sekunden": 8.79
+    },
+    {
+     "id": "t37-3",
+     "wahl": [
+      5,
+      6
+     ],
+     "sekunden": 2.23
+    },
+    {
+     "id": "e01-2",
+     "wahl": [
+      16
+     ],
+     "sekunden": 6.61
+    },
+    {
+     "id": "e02-1",
+     "wahl": [
+      7,
+      11,
+      12
+     ],
+     "sekunden": 4.94
+    },
+    {
+     "id": "e02-2",
+     "wahl": [
+      5,
+      10
+     ],
+     "sekunden": 3.28
+    },
+    {
+     "id": "e03-1",
+     "wahl": [
+      6
+     ],
+     "sekunden": 4.91
+    },
+    {
+     "id": "e03-2",
+     "wahl": [
+      5
+     ],
+     "sekunden": 2.69
+    },
+    {
+     "id": "e07-1",
+     "wahl": [
+      9
+     ],
+     "sekunden": 4.63
+    },
+    {
+     "id": "e07-3",
+     "wahl": [
+      1
+     ],
+     "sekunden": 2.79
+    },
+    {
+     "id": "e09-1",
+     "wahl": [
+      5,
+      6
+     ],
+     "sekunden": 5.96
+    },
+    {
+     "id": "e09-2",
+     "wahl": [
+      19
+     ],
+     "sekunden": 3.01
+    },
+    {
+     "id": "e10-2",
+     "wahl": [
+      15
+     ],
+     "sekunden": 6.12
+    },
+    {
+     "id": "e12-1",
+     "wahl": [
+      5
+     ],
+     "sekunden": 3.97
+    },
+    {
+     "id": "e14-2",
+     "wahl": [
+      2,
+      4
+     ],
+     "sekunden": 3.43
+    },
+    {
+     "id": "e15-2",
+     "wahl": [
+      9
+     ],
+     "sekunden": 3.98
+    },
+    {
+     "id": "e16-2",
+     "wahl": [
+      11,
+      17
+     ],
+     "sekunden": 8.28
+    },
+    {
+     "id": "e18-1",
+     "wahl": [
+      2,
+      4
+     ],
+     "sekunden": 3.31
+    },
+    {
+     "id": "e20-1",
+     "wahl": [
+      5,
+      6
+     ],
+     "sekunden": 3.95
+    },
+    {
+     "id": "u10-2",
+     "wahl": [
+      2
+     ],
+     "sekunden": 3.21
+    },
+    {
+     "id": "u11-2",
+     "wahl": [
+      1
+     ],
+     "sekunden": 4.05
+    },
+    {
+     "id": "v07-2",
+     "wahl": [
+      5
+     ],
+     "sekunden": 4.73
+    }
+   ],
+   "modell": "gemma-4-E2B_q4_0-it.gguf",
+   "server_aufruf": [
+    "ld-linux-x86-64.so.2",
+    "llama-server",
+    "-m",
+    "gemma-4-E2B_q4_0-it.gguf",
+    "-c",
+    "4096",
+    "-np",
+    "1",
+    "-t",
+    "4",
+    "-b",
+    "128",
+    "-ub",
+    "128",
+    "--jinja",
+    "--reasoning",
+    "off",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8080",
+    "--cache-ram",
+    "0",
+    "--no-repack"
+   ],
+   "kern": "Rechenkern: CPU AMD EPYC 7763 64-Core Processor, Befehlssatz AVX2, gewählt haswell (VYVY_KERN=avx2), Umpacken der Gewichte aus.",
+   "speicher_gib": {
+    "VmHWM": 3.37,
+    "VmRSS": 3.37,
+    "RssAnon": 0.25,
+    "RssFile": 3.13,
+    "VmSwap": 0.0
+   }
+  },
+  {
+   "stufe": "qwen",
+   "commit": "1a499c55cab40373307bcd285edac78503499e28",
+   "aufgaben": [
+    {
+     "id": "t02-1",
+     "wahl": [
+      7
+     ],
+     "sekunden": 17.5
+    },
+    {
+     "id": "t02-2",
+     "wahl": [
+      6,
+      7
+     ],
+     "sekunden": 7.64
+    },
+    {
+     "id": "t06-1",
+     "wahl": [
+      6,
+      7,
+      18
+     ],
+     "sekunden": 23.57
+    },
+    {
+     "id": "t11-2",
+     "wahl": [],
+     "sekunden": 13.16
+    },
+    {
+     "id": "t26-2",
+     "wahl": [
+      20
+     ],
+     "sekunden": 21.27
+    },
+    {
+     "id": "t29-2",
+     "wahl": [
+      9,
+      10
+     ],
+     "sekunden": 22.89
+    },
+    {
+     "id": "t37-2",
+     "wahl": [
+      22
+     ],
+     "sekunden": 23.47
+    },
+    {
+     "id": "t37-3",
+     "wahl": [],
+     "sekunden": 6.87
+    },
+    {
+     "id": "e01-2",
+     "wahl": [
+      16
+     ],
+     "sekunden": 19.95
+    },
+    {
+     "id": "e02-1",
+     "wahl": [
+      12
+     ],
+     "sekunden": 11.39
+    },
+    {
+     "id": "e02-2",
+     "wahl": [],
+     "sekunden": 7.13
+    },
+    {
+     "id": "e03-1",
+     "wahl": [
+      6
+     ],
+     "sekunden": 14.6
+    },
+    {
+     "id": "e03-2",
+     "wahl": [
+      5
+     ],
+     "sekunden": 7.23
+    },
+    {
+     "id": "e07-1",
+     "wahl": [
+      9
+     ],
+     "sekunden": 13.52
+    },
+    {
+     "id": "e07-3",
+     "wahl": [
+      1
+     ],
+     "sekunden": 7.22
+    },
+    {
+     "id": "e09-1",
+     "wahl": [
+      4,
+      5
+     ],
+     "sekunden": 15.31
+    },
+    {
+     "id": "e09-2",
+     "wahl": [
+      19
+     ],
+     "sekunden": 6.82
+    },
+    {
+     "id": "e10-2",
+     "wahl": [
+      15
+     ],
+     "sekunden": 17.92
+    },
+    {
+     "id": "e12-1",
+     "wahl": [
+      5
+     ],
+     "sekunden": 11.83
+    },
+    {
+     "id": "e14-2",
+     "wahl": [
+      2,
+      4
+     ],
+     "sekunden": 8.15
+    },
+    {
+     "id": "e15-2",
+     "wahl": [
+      9
+     ],
+     "sekunden": 10.55
+    },
+    {
+     "id": "e16-2",
+     "wahl": [
+      17
+     ],
+     "sekunden": 23.32
+    },
+    {
+     "id": "e18-1",
+     "wahl": [
+      2,
+      4
+     ],
+     "sekunden": 8.08
+    },
+    {
+     "id": "e20-1",
+     "wahl": [],
+     "sekunden": 9.46
+    },
+    {
+     "id": "u10-2",
+     "wahl": [],
+     "sekunden": 8.43
+    },
+    {
+     "id": "u11-2",
+     "wahl": [],
+     "sekunden": 12.34
+    },
+    {
+     "id": "v07-2",
+     "wahl": [
+      5
+     ],
+     "sekunden": 14.03
+    }
+   ],
+   "modell": "Qwen3.5-4B-Q4_K_M.gguf",
+   "server_aufruf": [
+    "ld-linux-x86-64.so.2",
+    "llama-server",
+    "-m",
+    "Qwen3.5-4B-Q4_K_M.gguf",
+    "-c",
+    "4096",
+    "-np",
+    "1",
+    "-t",
+    "4",
+    "-b",
+    "128",
+    "-ub",
+    "128",
+    "--jinja",
+    "--reasoning",
+    "off",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8080",
+    "--cache-ram",
+    "0",
+    "--no-repack"
+   ],
+   "kern": "Rechenkern: CPU AMD EPYC 7763 64-Core Processor, Befehlssatz AVX2, gewählt haswell (VYVY_KERN=avx2), Umpacken der Gewichte aus.",
+   "speicher_gib": {
+    "VmHWM": 3.09,
+    "VmRSS": 3.04,
+    "RssAnon": 0.48,
+    "RssFile": 2.57,
+    "VmSwap": 0.0
+   }
+  }
+ ]
+}

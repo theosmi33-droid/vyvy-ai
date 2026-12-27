@@ -3,6 +3,24 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 27.12.2026 – Schnelltest Zeilenauswahl auf `lokal/mikro-fundstelle`; Wahl für die 200er-Prüfung offen
+- **Ansatz.** Zeilen nummeriert, das Modell gibt per JSON-Schema höchstens drei Nummern oder „keine“ aus, das Programm zeigt die Zeilen wörtlich mit Datei und Ort (`vyvy_core/mikro_fundstelle.py`, nicht in die Hülle eingebaut).
+- **Messung [CPU Cloud]** (Lauf 52084242653, Stand 1a499c55, `research/results/mikro-fundstelle-2026-12-27.json`; 18 beantwortbare, 9 nicht enthaltene, bekannte Aufgaben, keine Abnahme; höchstens 16 von 18 vollständig erreichbar):
+
+| Stufe | richtig /18 | unvollständig | falsche Zeile | „keine“ erkannt /9 | Median | Spitze / fest belegt |
+|---|---|---|---|---|---|---|
+| Stichwortsuche | 4 | 5 | 8 (1 unnötig „keine“) | 2 | 0,0 s | – |
+| Gemma 4 E2B | 10 | 2 | 6 | 0 | 4,6 s | 3,37 / 0,25 GiB |
+| Qwen3.5-4B | 13 | 4 | 1 | 6 | 12,3 s | 3,09 / 0,48 GiB |
+
+- **Grenzen.** Speicher nur des Modellservers (ohne Dienst und Texterkennung), Zeiten von 4 vCPU. Kein Vergleich eins zu eins mit den früheren 15/18 (dort wurde der Antworttext gewertet). 27 Aufgaben tragen keine belastbare Fehlerrate.
+
+## 27.12.2026 – Leitlinie des Eigentümers: neutrale Benennung, zwei Produktstufen, Auditor-Gate
+- **Benennung.** In keinem öffentlichen Artefakt steht der Name der Host-Software; neutral „Host-Anwendung“ oder „Büro-Plattform“.
+- **8-GB-Klasse.** Feste Leitplanken, kein freies Briefeschreiben, keine schreibenden Aktionen; Nutzen aus der Hülle (Faktenkarte, Rechnen, Prüfen) und Mikro-Aufgaben mit JSON-Schema.
+- **Vollstufe (16 GB und mehr, GPU, Mac).** Zielbild: lokales Assistenzsystem mit strukturierten Aktionen über einen typisierten Aktions-Vertrag. Vyvy schlägt nur geprüft und mit Beleg vor, ausgeführt wird in der Host-Anwendung.
+- **Gate.** Keine Aufgabenart und keine Aktionsklasse ohne Prüfstand und ausdrückliche Freigabe des Software-Auditors produktiv.
+
 ## 27.12.2026 – Rechenklammer: Datum und Prozentsatz bleiben erhalten (Entscheidung des Eigentümers, Ausnahme vom Kern-Freeze)
 - **Fehler.** `rechne_inline` wertete Datum und Prozentsatz als Rechnung: `{=29.12.2026}` wurde „29“, `{=6/100} Prozent` wurde „0,06 Prozent“, `{=6 %}` verlor das Zeichen; ohne Fehlermeldung.
 - **Lösung.** Ein bloßes Datum bleibt stehen und wird wie ohne Klammer geprüft. `x/100` vor „Prozent“ oder „%“ gilt als x; x muss weiter aus den Quellen stammen. Echte Rechnungen bleiben unverändert.
