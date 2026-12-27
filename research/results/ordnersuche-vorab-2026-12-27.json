@@ -1,0 +1,274 @@
+{
+ "gewertet": 82,
+ "beim_lesen_verloren": 6,
+ "laeufe": {
+  "vorhanden, Ordner mit allen 55 Fällen": [
+   {
+    "art": "wort",
+    "grenze": 7000,
+    "aufgaben": 82,
+    "gefunden": 39,
+    "gleiches Wort, aber andere Abschnitte lagen vorn": 3,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 19,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 21
+   },
+   {
+    "art": "wort",
+    "grenze": 3000,
+    "aufgaben": 82,
+    "gefunden": 33,
+    "gleiches Wort, aber andere Abschnitte lagen vorn": 9,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 19,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 21
+   },
+   {
+    "art": "praefix",
+    "grenze": 7000,
+    "aufgaben": 82,
+    "gefunden": 44,
+    "gleiches Wort, aber andere Abschnitte lagen vorn": 3,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 19,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 16
+   },
+   {
+    "art": "praefix",
+    "grenze": 3000,
+    "aufgaben": 82,
+    "gefunden": 36,
+    "gleiches Wort, aber andere Abschnitte lagen vorn": 8,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 19,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 19
+   },
+   {
+    "art": "trigramm",
+    "grenze": 7000,
+    "aufgaben": 82,
+    "gefunden": 46,
+    "gleiches Wort, aber andere Abschnitte lagen vorn": 4,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 19,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 13
+   },
+   {
+    "art": "trigramm",
+    "grenze": 3000,
+    "aufgaben": 82,
+    "gefunden": 39,
+    "gleiches Wort, aber andere Abschnitte lagen vorn": 9,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 18,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 16
+   },
+   {
+    "art": "teilstueck",
+    "grenze": 7000,
+    "aufgaben": 82,
+    "gefunden": 58,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 16,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 6,
+    "gleiches Wort, aber andere Abschnitte lagen vorn": 2
+   },
+   {
+    "art": "teilstueck",
+    "grenze": 3000,
+    "aufgaben": 82,
+    "gefunden": 51,
+    "gleiches Wort, aber andere Abschnitte lagen vorn": 7,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 16,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 8
+   }
+  ],
+  "vorhanden, Ordner mit 20 Fällen": [
+   {
+    "art": "wort",
+    "grenze": 7000,
+    "aufgaben": 82,
+    "gefunden": 42,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 19,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 21
+   },
+   {
+    "art": "wort",
+    "grenze": 3000,
+    "aufgaben": 82,
+    "gefunden": 38,
+    "gleiches Wort, aber andere Abschnitte lagen vorn": 4,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 19,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 21
+   },
+   {
+    "art": "praefix",
+    "grenze": 7000,
+    "aufgaben": 82,
+    "gefunden": 48,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 19,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 15
+   },
+   {
+    "art": "praefix",
+    "grenze": 3000,
+    "aufgaben": 82,
+    "gefunden": 43,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 19,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 17,
+    "gleiches Wort, aber andere Abschnitte lagen vorn": 3
+   },
+   {
+    "art": "trigramm",
+    "grenze": 7000,
+    "aufgaben": 82,
+    "gefunden": 52,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 19,
+    "gleiches Wort, aber andere Abschnitte lagen vorn": 1,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 10
+   },
+   {
+    "art": "trigramm",
+    "grenze": 3000,
+    "aufgaben": 82,
+    "gefunden": 48,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 19,
+    "gleiches Wort, aber andere Abschnitte lagen vorn": 3,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 12
+   },
+   {
+    "art": "teilstueck",
+    "grenze": 7000,
+    "aufgaben": 82,
+    "gefunden": 62,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 17,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 3
+   },
+   {
+    "art": "teilstueck",
+    "grenze": 3000,
+    "aufgaben": 82,
+    "gefunden": 59,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 16,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 5,
+    "gleiches Wort, aber andere Abschnitte lagen vorn": 2
+   }
+  ],
+  "gezielt: zusammensetzung, Ordner mit allen Unterlagen": [
+   {
+    "art": "wort",
+    "grenze": 7000,
+    "aufgaben": 16,
+    "gefunden": 0,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 16
+   },
+   {
+    "art": "wort",
+    "grenze": 3000,
+    "aufgaben": 16,
+    "gefunden": 0,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 16
+   },
+   {
+    "art": "praefix",
+    "grenze": 7000,
+    "aufgaben": 16,
+    "gefunden": 9,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 7
+   },
+   {
+    "art": "praefix",
+    "grenze": 3000,
+    "aufgaben": 16,
+    "gefunden": 8,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 8
+   },
+   {
+    "art": "trigramm",
+    "grenze": 7000,
+    "aufgaben": 16,
+    "gefunden": 15,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 1
+   },
+   {
+    "art": "trigramm",
+    "grenze": 3000,
+    "aufgaben": 16,
+    "gefunden": 15,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 1
+   },
+   {
+    "art": "teilstueck",
+    "grenze": 7000,
+    "aufgaben": 16,
+    "gefunden": 16
+   },
+   {
+    "art": "teilstueck",
+    "grenze": 3000,
+    "aufgaben": 16,
+    "gefunden": 15,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 1
+   }
+  ],
+  "gezielt: synonym, Ordner mit allen Unterlagen": [
+   {
+    "art": "wort",
+    "grenze": 7000,
+    "aufgaben": 16,
+    "gefunden": 0,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 15,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 1
+   },
+   {
+    "art": "wort",
+    "grenze": 3000,
+    "aufgaben": 16,
+    "gefunden": 0,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 15,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 1
+   },
+   {
+    "art": "praefix",
+    "grenze": 7000,
+    "aufgaben": 16,
+    "gefunden": 0,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 15,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 1
+   },
+   {
+    "art": "praefix",
+    "grenze": 3000,
+    "aufgaben": 16,
+    "gefunden": 0,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 15,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 1
+   },
+   {
+    "art": "trigramm",
+    "grenze": 7000,
+    "aufgaben": 16,
+    "gefunden": 0,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 15,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 1
+   },
+   {
+    "art": "trigramm",
+    "grenze": 3000,
+    "aufgaben": 16,
+    "gefunden": 0,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 15,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 1
+   },
+   {
+    "art": "teilstueck",
+    "grenze": 7000,
+    "aufgaben": 16,
+    "gefunden": 1,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 14,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 1
+   },
+   {
+    "art": "teilstueck",
+    "grenze": 3000,
+    "aufgaben": 16,
+    "gefunden": 1,
+    "kein gemeinsames Wort (Synonym, Umschreibung)": 14,
+    "nur Wortteil gleich (Zusammensetzung, Beugung)": 1
+   }
+  ]
+ }
+}

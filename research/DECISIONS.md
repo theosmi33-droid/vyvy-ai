@@ -3,6 +3,10 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 27.12.2026 – Vorab-Messung Ordnersuche: reine Wortsuche mit FTS5 reicht für deutsche Unterlagen nicht (Auftrag des Eigentümers)
+- **Messung [Entwicklungsrechner, ohne Modell]** (`60b2c8b7`, `research/results/ordnersuche-vorab-2026-12-27.md`): 82 vorhandene Fragen, Wortsuche verfehlt die nötige Stelle 43-mal (52 %, obere Grenze 62 %), die beste einfache Spielart (Fünf-Zeichen-Stücke im Trigramm-Index) 24-mal (29 %, obere Grenze 39 %). Zusammensetzungen löst diese fast ganz, Synonyme keine.
+- **Folge.** Noch kein Adapter. Vor dem Bau ist zu klären, wie Umschreibungen gefunden werden.
+
 ## 27.12.2026 – Strengere Sperre für Angaben zu Personen außerhalb von Tabellen (eigener Zweig, Prüfling bleibt eingefroren)
 - **Auftrag des Eigentümers.** Der Prüfling auf `lokal/mikro-fundstelle` (cffaeee4) bleibt unverändert; die Nachbesserung entsteht auf `lokal/mikro-datenschutz-v2`. Welchen Stand der Auditor prüft, entscheidet der Eigentümer anhand der Messwerte.
 - **Lücken in cffaeee4.** Listen ohne Spalten, einzelne Zeilen „Name – Wert“ und Formularblöcke „Feld: Wert“ waren wählbar; ein kleines Tabellenbild auf einer Textseite wurde ohne Hinweis übergangen.
