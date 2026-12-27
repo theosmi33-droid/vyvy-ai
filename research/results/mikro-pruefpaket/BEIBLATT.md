@@ -4,11 +4,12 @@ Stand 27.12.2026. Keine Freigabe: Geprüft wird ein Prototyp, der noch in keine 
 
 ## 1. Prüfling
 
-- **Code:** Zweig `lokal/mikro-fundstelle`, `vyvy_core/` und `core/` wie Commit `b68a4ec6`. Die Commits danach ändern nur Werkzeug, Beispiel und dieses Blatt. Nachprüfen (muss leer bleiben):
-  `git diff b68a4ec6 -- vyvy_core core`
+- **Code:** Zweig `lokal/mikro-datenschutz-v2`, `vyvy_core/` und `core/` wie Commit `0a2a04ad`. Die Commits danach ändern nur dieses Blatt und das Entscheidungsbuch. Nachprüfen (muss leer bleiben):
+  `git diff 0a2a04ad -- vyvy_core core`
+- **Ersetzt** auf Entscheidung des Eigentümers (27.12.2026) den früher übergebenen Stand `cffaeee4` (`lokal/mikro-fundstelle`), dessen Sperre nur Tabellen und Spalten erkannte.
 - **Modell:** `Qwen3.5-4B-Q4_K_M.gguf` (unsloth, Revision `e87f176479d0855a907a41277aca2f8ee7a09523`), SHA-256 `00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4`, Apache-2.0, ohne Nachtraining.
 - **Modellserver:** llama.cpp mit `-c 4096 -np 1 -b 128 -ub 128 --jinja --reasoning off --cache-ram 0 --no-repack`, Rechenkern AVX2.
-- **Weg:** Dateien lesen (`vyvy_core/mikro_lesen.py`) → Tabellen sperren (`vyvy_core/tabellensperre.py`) → das Modell nennt nur Zeilennummern → das Programm zeigt diese Zeilen (`vyvy_core/mikro_fundstelle.py`).
+- **Weg:** Dateien lesen (`vyvy_core/mikro_lesen.py`) → Tabellen sperren (`vyvy_core/tabellensperre.py`) und Angaben zu einzelnen Personen nach Wortlaut (`vyvy_core/personensperre.py`) → das Modell nennt nur Zeilennummern → das Programm zeigt diese Zeilen (`vyvy_core/mikro_fundstelle.py`).
 
 ## 2. Harte Grenzen der 8-GB-Klasse (im Programm)
 
@@ -17,6 +18,8 @@ Stand 27.12.2026. Keine Freigabe: Geprüft wird ein Prototyp, der noch in keine 
 | Nur Fließtext, ganze Anfrage bis 7.000 Zeichen (etwa zwei Seiten) | darüber klare Absage „zu lang“, es wird nichts durchsucht |
 | Höchstens 10 Seiten und 10 MB je Datei; PDF, Word, E-Rechnung (XML) | sonst Hinweis, die Datei bleibt ungelesen |
 | Tabellen und spaltige Listen | gesperrt mit Hinweis (Datenschutz): PDF und Scan nach Lage und Text, Word-Tabellen ganz |
+| Angaben zu einzelnen Personen außerhalb von Tabellen (Listen ohne Spalten, Zeilen „Name – Wert“, Formularblöcke „Feld: Wert“) | gesperrt mit Hinweis; ganze Sätze bleiben lesbar |
+| Bild auf einer Textseite (PDF) oder in einer Word-Datei | Inhalt wird nicht gelesen, Hinweis |
 | Excel | ganz gesperrt |
 | E-Rechnung | nur die Kopfzeile, keine Positionen |
 | Ausgabe | ausschließlich wörtliche Originalzeilen mit Datei und Ort, höchstens 8 gewählte Zeilen und je bis zu 2 Folgezeilen eines umbrochenen Satzes; kein Text des Modells |
@@ -26,15 +29,18 @@ Stand 27.12.2026. Keine Freigabe: Geprüft wird ein Prototyp, der noch in keine 
 | Frist | 120 s je Frage, danach Abbruch mit Meldung |
 | Schreiben oder Handeln | keines: Der Weg liest und zeigt |
 
-**Darstellung:** Das Ergebnis ist ein **Auszug gefundener Textstellen**, keine Antwort und keine Zusammenfassung. Eine Oberfläche muss es so überschreiben („Gefundene Textstellen (Auszug)“). Diese Überschrift ist eine Vorgabe und noch nicht Teil des Programms; der Bericht des Blindtests zeigt sie.
+**Darstellung:** Das Ergebnis ist ein **Auszug gefundener Textstellen**, keine Antwort und keine Zusammenfassung. Das Programm überschreibt es selbst mit „Gefundene Textstellen (Auszug)“.
 
 ## 3. Bekannte Grenzen
 
-- **Speicher:** Die 3.800-MiB-Grenze wurde nur mit einer cgroup auf einem Cloud-Rechner (Linux) geprüft: Spitze 3.534 MiB ohne OOM (Lauf 52116549285, AMD EPYC 7763, 4 vCPU, 45 Anfragen). **Eine Stichprobe auf einem echten 8-GB-Windows-PC mit Browser und Virenschutz steht aus.**
-- **Zeit auf demselben Rechner:** Median 15 s, 90 % unter 40 s, längste 75 s.
-- **Verlust durch die Sperre:** Bei 6 von 88 Fließtext-Aufgaben eines älteren Satzes (200 Aufgaben) ist eine nötige Zeile nicht mehr wählbar (Rechnungs-, Positions- und Pauschalenlisten, Text außerhalb der Seite). Stark verrauschte Scans werden meist ganz abgewiesen, gedreht angelegte Seiten immer.
+- **Speicher:** Die 3.800-MiB-Grenze wurde nur mit einer cgroup auf einem Cloud-Rechner (Linux) geprüft: Spitze 3.525 MiB ohne OOM (Lauf 52134018065, Intel Xeon 6975P-C, 4 vCPU, 45 Anfragen). **Eine Stichprobe auf einem echten 8-GB-Windows-PC mit Browser und Virenschutz steht aus.**
+- **Zeit auf demselben Rechner:** Median 13 s, 90 % unter 35 s, längste 66 s.
+- **Verlust durch die Sperre:** Bei 6 von 88 Fließtext-Aufgaben eines älteren Satzes (200 Aufgaben) ist eine nötige Zeile nicht mehr wählbar (Rechnungs-, Positions- und Pauschalenlisten, Text außerhalb der Seite). Die Personen-Sperre ändert daran nichts; sie nimmt von 1.063 wählbaren Zeilen des Satzes eine weitere weg (eine Krankmeldung im Protokoll). Stark verrauschte Scans werden meist ganz abgewiesen, gedreht angelegte Seiten immer.
 - **Noch nicht mit Modell und Soll gemessen:** der heutige Leseweg samt Sperre und 7.000-Zeichen-Grenze. Die letzte Messung mit Soll (Lauf 52094277624) lief mit dem Leseweg des Prototyps.
 - **Tabellen-Sperre:** 0 Lecks in 1.400 Dokumenten (obere 95-%-Grenze 0,2 %), aber alle selbst erzeugt. Die Sperre erkennt Tabellen, sie beweist nichts.
+- **Personen-Sperre:** 0 Lecks in 950 Dokumenten (19 Muster, je 50; obere 95-%-Grenze 0,4 %). Die Muster sind selbst erzeugt **und beim Bauen der Sperre benutzt worden**; sie sind kein unabhängiger Beleg.
+- **Was die Personen-Sperre nicht erfasst:** eine einzelne Zeile mit unbekanntem Vornamen, ohne Geldbetrag und ohne sensibles Wort, in der Name und Wert nur durch Doppelpunkt, Komma oder Leerzeichen getrennt sind. Ganze Sätze bleiben gewollt wählbar, auch mit Gehalt oder Diagnose.
+- **Bilder:** Ein Hinweis kommt ab etwa 40 × 20 Punkt und 0,6 % der PDF-Seite; kleinere Bilder werden ohne Hinweis übergangen. In Word-Dateien löst jedes eingebettete Bild den Hinweis aus, auch ein Logo.
 - **Soll-Angaben bisher:** von Sprachmodellen geschrieben; der Eigentümer hat 12 Fälle selbst nachgesehen.
 
 Ausgangswerte aus Lauf 52094277624 (nur Fließtext, in Klammern obere 95-%-Grenze):
@@ -54,18 +60,18 @@ Ausgangswerte aus Lauf 52094277624 (nur Fließtext, in Klammern obere 95-%-Grenz
 3. Bitte **getrennt ausweisen**, jeweils mit Anzahl und oberer Grenze:
    - **Unvollständigkeit**: ein Teil der nötigen Angaben fehlt, auch wenn anderes richtig gezeigt wird. Beispiele aus dem älteren Satz: Zum Wochenendeinsatz erscheint der Zuschlag, Stundensatz und Anfahrt fehlen; von vier Umzugsaufgaben fehlt eine. Eine Zählung, die solche Fälle nur als „falsche Zeile“ führt, verdeckt das.
    - **Fehlalarme** bei Fragen, deren Antwort nicht in den Unterlagen steht.
-   - **Datenschutz-Lecks** (eine geschützte Zelle wählbar oder gezeigt).
+   - **Datenschutz-Lecks** (eine geschützte Zelle oder Angabe zu einer Person wählbar oder gezeigt).
    - falsche oder unnötige Zeilen und Fragen, bei denen gar nichts erscheint.
 4. Die Prüfunterlagen und Rohergebnisse bleiben **privat**: nicht in dieses Repository, nicht in öffentliche Läufe, Artefakte oder Notebooks.
 
-Eine Bestehensschwelle ist nicht festgelegt; sie setzt der Eigentümer. Zur Größe: Bei null Fehlern in n Fällen liegt die obere Grenze bei etwa 3/n.
+Die Bestehensschwelle setzt der Eigentümer vor dem Lauf. Zur Größe: Bei null Fehlern in n Fällen liegt die obere Grenze bei etwa 3/n.
 
 ## 5. Ausführen
 
 Linux x86_64 mit AVX2, Python 3.12, etwa 8 GB RAM (zum Beispiel ein privates Notebook). `--einrichten` lädt llama-server und das oben genannte Modell und prüft die Prüfsumme.
 
 ```bash
-git clone --branch lokal/mikro-fundstelle https://github.com/theosmi33-droid/vyvy-ai.git && cd vyvy-ai
+git clone --branch lokal/mikro-datenschutz-v2 https://github.com/theosmi33-droid/vyvy-ai.git && cd vyvy-ai
 sudo apt-get install -y tesseract-ocr tesseract-ocr-deu
 grep '==' requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > /tmp/pins.txt && pip install -r /tmp/pins.txt
 python tools/live/mikro_blindtest.py lauf --faelle /privat/faelle --out /privat/ergebnis --einrichten
