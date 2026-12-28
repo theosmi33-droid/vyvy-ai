@@ -5,7 +5,8 @@
 
 ## 28.12.2026 – Ordnersuche mit Granite hält im großen Ordner noch nicht: kein Adapter (Probe im Auftrag des Eigentümers)
 - **Messung [Cloud]** (Lauf 52265165442, `research/results/ordnersuche-ursachen-2026-12-28.md`): 60 neue umschriebene Fragen, 7.000 Zeichen: kleiner Ordner 21 verfehlt (35 %), 1,57 Mio. Zeichen 35 (58 %). GGUF entspricht dem Original; Wortstück-Treffer verdrängen Vektor-Treffer.
-- **Folge.** Noch kein `rag.py`-Adapter. Zweite, erkundende Runde zum großen Ordner (Mischregeln, Abschnitte, Dokumenttitel).
+- **Zweite Runde, erkundend** (Lauf 52267408200): 1.200 Zeichen mit Titel und Überschrift im Vektor, abwechselnd gemischt: 15 von 60 verfehlt (25 %) statt 35; „messung“ 9 von 61 (15 %).
+- **Folge.** Noch kein `rag.py`-Adapter. Offen: Bestätigung an langen Unterlagen mit neuen Fragen.
 
 ## 28.12.2026 – Ordnersuche: Wortstücke plus kleines Embedding-Modell vor Suchwörtern vom Sprachmodell (Auftrag des Eigentümers)
 - **Messung [Cloud]** (Lauf 52248160730, `research/results/ordnersuche-hybrid-2026-12-28.md`): 61 gewertete neue Fragen, 7.000 Zeichen. Nur Wortstücke 11 verfehlt, Suchwörter Qwen 8 (+9 s je Frage), Gemma 4 12B 7 (+44 s), Wortstücke + Granite 97M 6 (+0,01 s, Spitze 235 MiB), + EmbeddingGemma 2 4 (Spitze 467 MiB, über der Grenze von 350 MB).
