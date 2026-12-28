@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 28.12.2026 – 12B-Einzelplatz: freies Umformulieren und Sparring gestoppt (Eigentümer)
+- **Entscheidung.** Auf der 12B-Einzelplatz-Klasse keine weiteren Läufe zu freiem Zusammenfassen oder Sparring. Neu bewertet wird erst später auf einer eigenen lokalen LAN-Server-Klasse (30B–70B und größer); jetzt wird dafür nichts gestartet.
+- **Negativbeweis, eingefroren.** Zweig `lokal/vollstufe-belegpflicht` (`f84f8ae6`: Kurz-Karte 6 von 24 falsch, 76 s je Antwort auf einer T4) und `lokal/sparring-messung` (`0a19b372`: erfundene Rechtsregeln und schädliche Ratschläge). Auf beiden wird nicht mehr weitergebaut.
+- **Danach.** Ordner-Wissen und ein enger Aktionsvertrag; `main` und der 8-GB-Prüfling `0a2a04ad` bleiben unverändert.
+
 ## 28.12.2026 – Ordnersuche: größere Abschnitte verworfen; umschriebene Fragen bleiben ungelöst (Gegenprüfung im Auftrag des Eigentümers)
 - **Messung [Cloud]** (Lauf 52272442996, `research/results/ordnersuche-lang-2026-12-28.md`): 12 lange Unterlagen, 60 neue Fragen, großer Ordner, 7.000 Zeichen: bisher 20 verfehlt, neue Einstellung 29. Direkt formulierte Fragen 20 von 20 gefunden, umschriebene 20 von 40.
 - **Folge.** Es bleibt bei 600 Zeichen und gleichem Mischen. Ein Adapter darf nicht versprechen, Umschreibungen zu finden.
