@@ -3,6 +3,10 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 28.12.2026 – Ordnersuche: Wortstücke plus kleines Embedding-Modell vor Suchwörtern vom Sprachmodell (Auftrag des Eigentümers)
+- **Messung [Cloud]** (Lauf 52248160730, `research/results/ordnersuche-hybrid-2026-12-28.md`): 61 gewertete neue Fragen, 7.000 Zeichen. Nur Wortstücke 11 verfehlt, Suchwörter Qwen 8 (+9 s je Frage), Gemma 4 12B 7 (+44 s), Wortstücke + Granite 97M 6 (+0,01 s, Spitze 235 MiB), + EmbeddingGemma 2 4 (Spitze 467 MiB, über der Grenze von 350 MB).
+- **Folge (Vorschlag, noch kein Adapter).** Weg 2 mit Granite: kostet je Frage nichts Spürbares. Offen: reine Synonymfälle (5 von 9 weiterhin verfehlt) und große Ordner.
+
 ## 27.12.2026 – Vorab-Messung Ordnersuche: reine Wortsuche mit FTS5 reicht für deutsche Unterlagen nicht (Auftrag des Eigentümers)
 - **Messung [Entwicklungsrechner, ohne Modell]** (`60b2c8b7`, `research/results/ordnersuche-vorab-2026-12-27.md`): 82 vorhandene Fragen, Wortsuche verfehlt die nötige Stelle 43-mal (52 %, obere Grenze 62 %), die beste einfache Spielart (Fünf-Zeichen-Stücke im Trigramm-Index) 24-mal (29 %, obere Grenze 39 %). Zusammensetzungen löst diese fast ganz, Synonyme keine.
 - **Folge.** Noch kein Adapter. Vor dem Bau ist zu klären, wie Umschreibungen gefunden werden.
