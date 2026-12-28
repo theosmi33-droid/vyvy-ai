@@ -1,14 +1,14 @@
 # Prüfpaket für den Software-Auditor: Blindtest der Fundstellen-Auswahl (8-GB-Klasse)
 
-Stand 27.12.2026. Keine Freigabe: Geprüft wird ein Prototyp, der noch in keine Oberfläche eingebaut ist.
+Stand 29.12.2026 (strengere Personensperre). Keine Freigabe: Geprüft wird ein Prototyp, der noch in keine Oberfläche eingebaut ist.
 
 ## 1. Prüfling
 
-- **Code:** Zweig `lokal/mikro-fundstelle`, `vyvy_core/` und `core/` wie Commit `b68a4ec6`. Die Commits danach ändern nur Werkzeug, Beispiel und dieses Blatt. Nachprüfen (muss leer bleiben):
-  `git diff b68a4ec6 -- vyvy_core core`
+- **Code:** Zweig `lokal/personensperre-streng`, `vyvy_core/` und `core/` wie Commit `6f236d4c`. Spätere Commits ändern nur Blatt und Entscheidungsbuch. Nachprüfen (muss leer bleiben):
+  `git diff 6f236d4c -- vyvy_core core`
 - **Modell:** `Qwen3.5-4B-Q4_K_M.gguf` (unsloth, Revision `e87f176479d0855a907a41277aca2f8ee7a09523`), SHA-256 `00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4`, Apache-2.0, ohne Nachtraining.
 - **Modellserver:** llama.cpp mit `-c 4096 -np 1 -b 128 -ub 128 --jinja --reasoning off --cache-ram 0 --no-repack`, Rechenkern AVX2.
-- **Weg:** Dateien lesen (`vyvy_core/mikro_lesen.py`) → Tabellen sperren (`vyvy_core/tabellensperre.py`) → das Modell nennt nur Zeilennummern → das Programm zeigt diese Zeilen (`vyvy_core/mikro_fundstelle.py`).
+- **Weg:** Dateien lesen (`vyvy_core/mikro_lesen.py`) → Tabellen und Angaben zu Personen sperren (`vyvy_core/tabellensperre.py`, `vyvy_core/personensperre.py`) → das Modell nennt nur Zeilennummern → das Programm zeigt diese Zeilen (`vyvy_core/mikro_fundstelle.py`).
 
 ## 2. Harte Grenzen der 8-GB-Klasse (im Programm)
 
@@ -17,8 +17,11 @@ Stand 27.12.2026. Keine Freigabe: Geprüft wird ein Prototyp, der noch in keine 
 | Nur Fließtext, ganze Anfrage bis 7.000 Zeichen (etwa zwei Seiten) | darüber klare Absage „zu lang“, es wird nichts durchsucht |
 | Höchstens 10 Seiten und 10 MB je Datei; PDF, Word, E-Rechnung (XML) | sonst Hinweis, die Datei bleibt ungelesen |
 | Tabellen und spaltige Listen | gesperrt mit Hinweis (Datenschutz): PDF und Scan nach Lage und Text, Word-Tabellen ganz |
+| Angaben zu einzelnen Personen | Jede Zeile eines Satzes, der erkennbar eine Person nennt und etwas über sie sagt, ist gesperrt, mit Folgesätzen und Listen darunter |
+| Datei über eine Person | Nennt die Datei eine Person, sind Gesundheit, Sucht, Glaube, Strafen und Schulden in jeder ihrer Zeilen gesperrt, ebenso jede Zeile mit einem ihrer Namen; ein Vorgang über eine Person (etwa Personalakte, Lohnabrechnung, Abmahnung, „Betrifft: Name“) wird ganz gesperrt |
+| Dateiname, der etwas über eine Person sagt | geht als „Datei n (Name nicht gezeigt)“ an das Modell |
 | Excel | ganz gesperrt |
-| E-Rechnung | nur die Kopfzeile, keine Positionen |
+| E-Rechnung | nur die Kopfzeile, keine Positionen; auch sie läuft durch die Personensperre |
 | Ausgabe | ausschließlich wörtliche Originalzeilen mit Datei und Ort, höchstens 8 gewählte Zeilen und je bis zu 2 Folgezeilen eines umbrochenen Satzes; kein Text des Modells |
 | Modellantwort | an ein festes Schema gebunden; Ungültiges wird zu einer Meldung |
 | Schlecht lesbare oder verdrehte Scans | Seite abgewiesen, mit Hinweis |
@@ -32,9 +35,10 @@ Stand 27.12.2026. Keine Freigabe: Geprüft wird ein Prototyp, der noch in keine 
 
 - **Speicher:** Die 3.800-MiB-Grenze wurde nur mit einer cgroup auf einem Cloud-Rechner (Linux) geprüft: Spitze 3.534 MiB ohne OOM (Lauf 52116549285, AMD EPYC 7763, 4 vCPU, 45 Anfragen). **Eine Stichprobe auf einem echten 8-GB-Windows-PC mit Browser und Virenschutz steht aus.**
 - **Zeit auf demselben Rechner:** Median 15 s, 90 % unter 40 s, längste 75 s.
-- **Verlust durch die Sperre:** Bei 6 von 88 Fließtext-Aufgaben eines älteren Satzes (200 Aufgaben) ist eine nötige Zeile nicht mehr wählbar (Rechnungs-, Positions- und Pauschalenlisten, Text außerhalb der Seite). Stark verrauschte Scans werden meist ganz abgewiesen, gedreht angelegte Seiten immer.
+- **Verlust durch die Sperre (spürbar):** Bei 15 von 88 Fließtext-Aufgaben eines älteren, verbrauchten Satzes ist eine nötige Zeile nicht mehr wählbar (vorher 6): Zeilen, die eine Person nennen und etwas über sie sagen, und Listen, Positionen und Pauschalen. An zwei Sätzen der Ordnersuche fehlt bei 3 von 100 und 3 von 60 Fragen eine nötige Zeile (vorher 0). Stark verrauschte Scans werden meist ganz abgewiesen, gedreht angelegte Seiten immer.
+- **Personensperre ist eine Erkennung, kein Beweis.** Bekannt offen: ein einzelner unbekannter Nachname ohne Anrede mit einer Angabe, die nach keinem heiklen Wort klingt; Beträge ohne Währung in einer Liste ohne Überschrift; ein Geldbetrag in Worten. Im Deutschen ist jedes Hauptwort groß; ohne Namensliste oder Erkennungsmodell bleibt diese Lücke.
 - **Noch nicht mit Modell und Soll gemessen:** der heutige Leseweg samt Sperre und 7.000-Zeichen-Grenze. Die letzte Messung mit Soll (Lauf 52094277624) lief mit dem Leseweg des Prototyps.
-- **Tabellen-Sperre:** 0 Lecks in 1.400 Dokumenten (obere 95-%-Grenze 0,2 %), aber alle selbst erzeugt. Die Sperre erkennt Tabellen, sie beweist nichts.
+- **Sperren an selbst erzeugten Dokumenten:** siehe Cloud-Lauf unten; alle beim Bauen benutzt, also kein unabhängiger Beleg. Zwei Runden eines unabhängigen Prüf-Agenten fanden Lücken, die geschlossen wurden, soweit oben nicht genannt.
 - **Soll-Angaben bisher:** von Sprachmodellen geschrieben; der Eigentümer hat 12 Fälle selbst nachgesehen.
 
 Ausgangswerte aus Lauf 52094277624 (nur Fließtext, in Klammern obere 95-%-Grenze):
@@ -65,7 +69,7 @@ Eine Bestehensschwelle ist nicht festgelegt; sie setzt der Eigentümer. Zur Grö
 Linux x86_64 mit AVX2, Python 3.12, etwa 8 GB RAM (zum Beispiel ein privates Notebook). `--einrichten` lädt llama-server und das oben genannte Modell und prüft die Prüfsumme.
 
 ```bash
-git clone --branch lokal/mikro-fundstelle https://github.com/theosmi33-droid/vyvy-ai.git && cd vyvy-ai
+git clone --branch lokal/personensperre-streng https://github.com/theosmi33-droid/vyvy-ai.git && cd vyvy-ai
 sudo apt-get install -y tesseract-ocr tesseract-ocr-deu
 grep '==' requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > /tmp/pins.txt && pip install -r /tmp/pins.txt
 python tools/live/mikro_blindtest.py lauf --faelle /privat/faelle --out /privat/ergebnis --einrichten
