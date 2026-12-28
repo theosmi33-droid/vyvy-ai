@@ -204,8 +204,16 @@ def oeffne(db: Path, marke: str) -> sqlite3.Connection:
     return c
 
 
+def _leser() -> str:
+    """Kennung des Dokumentlesers und seiner Sperren: Wird er strenger, darf nichts aus einem alten Index übrig bleiben."""
+    h = hashlib.sha256()
+    for teil in ("mikro_lesen.py", "personensperre.py", "tabellensperre.py"):
+        h.update(Path(__file__).with_name(teil).read_bytes())
+    return h.hexdigest()[:16]
+
+
 def marke(einbetter: Einbetter) -> str:
-    return f"{VERSION}:{einbetter.sha256}"
+    return f"{VERSION}:{einbetter.sha256}:{_leser()}"
 
 
 def loesche(db: Path) -> None:

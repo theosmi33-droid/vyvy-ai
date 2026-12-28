@@ -197,6 +197,7 @@ def lauf(ordner: Path, modell_datei: Path, out: Path) -> bool:
             time.sleep(0.5)
         info.update(eingelesen=eingelesen(rag.db), in_der_pause=eingelesen(rag.db) - pause_beginn, offen_vor_pause=alle - pause_beginn, einlesen_pss_gib=round(spitze, 3))
         anfragen.append(info)
+        print(json.dumps({"ordner": k + 1, **info}), flush=True)  # auch ein abgebrochener Lauf zeigt, wo die Zeit blieb
 
     start = time.monotonic()
     rag.indexiere_start()

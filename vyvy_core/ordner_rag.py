@@ -29,6 +29,7 @@ from pathlib import Path
 
 from . import mikro_fundstelle as MF
 from . import ordner_index as I
+from . import personensperre as PS
 from .auth import Identity
 from .fundstelle import _ort
 from .mikro_lesen import Unterlagen
@@ -259,6 +260,8 @@ class OrdnerRag:
 
     def _passage(self, c: sqlite3.Connection, i: int, punkte: float) -> Passage:
         datei, inhalt, zeilen = c.execute("SELECT datei, inhalt, zeilen FROM abschnitt WHERE id = ?", (i,)).fetchone()
+        if any(PS.dateiname_verraet(teil) for teil in datei.split("/")):  # der Name allein sagt schon etwas über eine Person: er geht nicht an das Modell
+            datei = f"Datei {c.execute('SELECT rowid FROM datei WHERE name = ?', (datei,)).fetchone()[0]} (Name nicht gezeigt)"
         zeilen = [{"datei": datei, "ort": z["ort"], "text": z["text"]} for z in json.loads(zeilen)]
         return Passage(doc_id=datei, source_ref=f"{datei}, {_ort(zeilen[0])}", text=inhalt, score=punkte, tenant=self.mandant, allowed_roles=self.rollen, meta={"abschnitt": i, "zeilen": zeilen})
 

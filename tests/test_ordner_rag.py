@@ -108,6 +108,7 @@ def test_ein_treffer_nennt_datei_und_zeile_und_kein_embedder_bleibt_stehen(umgeb
 def test_gesperrte_angaben_stehen_weder_im_index_noch_in_den_treffern(umgebung):
     rag, ordner, _, _ = umgebung
     faelle = [G.tabellenfall(art, 7, True) for art in ("gitter", "excel", "liste_betrag", "formular_gehalt", "word_tabelle")]
+    faelle = [{**f, "name": f"{k}_{f['name']}"} for k, f in enumerate(faelle)]
     geheim = []
     for f in faelle:
         (ordner / f["name"]).write_bytes(f["inhalt"])
@@ -122,6 +123,25 @@ def test_gesperrte_angaben_stehen_weder_im_index_noch_in_den_treffern(umgebung):
     s = rag.stand(WER)
     assert s.dateien == 6 and "notiz.docx" not in {n for n, _ in [*s.nicht, *s.teilweise]} and any(n.endswith(".xlsx") for n, _ in s.nicht), (s.nicht, s.teilweise)
     assert {f["name"] for f in faelle} <= {n for n, _ in [*s.nicht, *s.teilweise]}, (s.nicht, s.teilweise)  # jede gesperrte Datei wird genannt
+
+
+def test_ein_strengerer_leser_verwirft_den_alten_index(umgebung, monkeypatch):
+    rag, ordner, _, _ = umgebung
+    word(ordner / "a.docx", "Ablage", "Das Kennwort dieser Ablage lautet Quarzfink001Zobel.")
+    lies_ein(rag, ordner)
+    assert rag.search(WER, "Kennwort der Ablage", k=5)
+    alt = I.marke(rag.einbetter)
+    monkeypatch.setattr(I, "_leser", lambda: "anderer-stand")
+    assert I.marke(rag.einbetter) != alt and rag.search(WER, "Kennwort der Ablage", k=5) == []
+
+
+def test_ein_verraeterischer_dateiname_geht_nicht_an_das_modell(umgebung):
+    rag, ordner, _, _ = umgebung
+    word(ordner / "Kuendigung_Anna_Weber.docx", "Ablage", "Die Übergabe der Schlüssel ist am Montag.")
+    word(ordner / "plan.docx", "Ablage", "Der Ansprechcode lautet Bernsteinluchs002Falter.")
+    lies_ein(rag, ordner)
+    for p in rag.search(WER, "Übergabe Schlüssel Ansprechcode", k=5):
+        assert "Weber" not in p.doc_id + p.source_ref + " ".join(z["datei"] for z in p.meta["zeilen"])
 
 
 def test_geloeschtes_und_geaendertes_wird_nie_gezeigt_und_verschwindet_aus_dem_index(umgebung):
