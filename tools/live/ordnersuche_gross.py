@@ -8,6 +8,8 @@ Vor dem ersten Lauf festgelegt:
   Fragen: research/acceptance/pruefstand/ordnersuche_synonym.json, für diese Messung neu geschrieben. Die Unterlagen nach Dateinamen geordnet, jede zweite gehört zu „entwicklung“, die übrigen zu „messung“.
   Gewählt wird an „entwicklung“ im großen Ordner: am wenigsten umschriebene Fragen verfehlt bei 7.000 Zeichen, dann bei 3.000, dann alle Fragen. Als Ergebnis zählt die gewählte Variante auf „messung“.
   Vergleichsgrundlage ist der bisherige Stand: 600-Zeichen-Abschnitte, ohne Vorsatz, beide Ranglisten gleich gewichtet (Reciprocal Rank Fusion).
+Nach dem ersten Lauf (52365084072) festgelegt, vor der Gegenprüfung: Die gewählte Variante (Absatz+Kopf, ohne Vorsatz, abwechselnd) gilt nur, wenn sie auch an den langen Unterlagen (ordnersuche_lang.json, schon
+verbraucht, also nur Warnsignal) im großen Ordner bei 7.000 Zeichen weniger Fragen verfehlt als der bisherige Stand.
 Die Index-Klasse ist Messwerkzeug, kein Produktcode.
 """
 
@@ -197,7 +199,7 @@ class Suche:
             v.frombytes(blob)
             self.ids.append(i)
             self.vektoren.append(v)
-            self.teile[i] = {"datei": datei, "text": text}
+            self.teile[i] = {"datei": datei, "text": text, "inhalt": text.split("\n", 1)[-1]}  # ohne die Dateinamen-Zeile, sonst zerreißt sie einen umbrochenen Satz
 
     def rang(self, frage: str, qv) -> list[int]:
         q = array.array("f", qv)
@@ -214,7 +216,7 @@ def gefunden(rang: list[int], teile, frage: dict, grenze: int) -> bool:
             break
         gewaehlt.append(i)
         laenge += len(teile[i]["text"])
-    da = V._glatt(" ".join(teile[i]["text"] if "inhalt" not in teile[i] else teile[i]["inhalt"] for i in sorted(gewaehlt) if teile[i]["datei"] == frage["datei"]))
+    da = V._glatt(" ".join(teile[i]["inhalt"] for i in sorted(gewaehlt) if teile[i]["datei"] == frage["datei"]))
     return all(V._glatt(t) in da for t in frage["noetig"])
 
 

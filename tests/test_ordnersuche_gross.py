@@ -78,3 +78,13 @@ def test_saetze_und_absaetze_behalten_den_kopf():
     assert len(eingaben) > len(teile) and all(x.startswith("Probeblatt") or "\n" not in x for _, x in eingaben)
     letzter = G.absaetze(d)[-1]  # die Überschrift eröffnet den Abschnitt und steht im Text, der Titel nur im Vektor
     assert letzter["inhalt"].startswith("Ruhezeiten\n") and letzter["kopf"] == "Probeblatt zum Aufzug"
+
+
+def test_ein_umbrochener_satz_zaehlt_ueber_zwei_abschnitte(tmp_path):
+    teile = [{"datei": "a.pdf", "text": "a\nDie Frist beträgt", "inhalt": "Die Frist beträgt"}, {"datei": "a.pdf", "text": "a\nsechs Wochen zum Ende.", "inhalt": "sechs Wochen zum Ende."}]
+    assert G.gefunden([1, 0], teile, {"datei": "a.pdf", "noetig": ["Die Frist beträgt sechs Wochen zum Ende."]}, 7000)
+    ordner, db = tmp_path / "o", tmp_path / "i.sqlite"
+    ordner.mkdir()
+    (ordner / "b.pdf").write_bytes(G.pdf(["Die Frist für den Aufzug in Quellenbrück beträgt nach dem Schreiben genau sechs Wochen zum Ende des Quartals."] ))
+    G.Index(db).aktualisiere(ordner, vektor)
+    assert all(not x["inhalt"].startswith("b\n") and x["text"].endswith(x["inhalt"]) for x in G.Suche(db).teile.values())
