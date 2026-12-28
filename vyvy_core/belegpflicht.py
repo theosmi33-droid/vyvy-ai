@@ -11,7 +11,7 @@ from __future__ import annotations
 import json
 import re
 from collections.abc import Callable
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 #: (Systemtext, Nutzertext, JSON-Schema, höchste Token) -> Antworttext des Modells
 Modell = Callable[[str, str, dict, int], str]
@@ -38,10 +38,23 @@ def _liste(n: int) -> dict:
     return {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": n}, "maxItems": 25}
 
 
-def schema_auswahl(n: int) -> dict:
+KARTE = """Du fasst die gegebenen Zeilen zu einer knappen Karte in klarem Deutsch zusammen.
+kern: höchstens fünf kurze Stichpunkte mit dem Wesentlichen.
+vorbehalte: Vorbehalte, Fristen und Bedingungen als kurze Stichpunkte. Fasse Zusammengehöriges in einem Stichpunkt zusammen und wiederhole nichts aus kern.
+Jeder Stichpunkt nennt in zeilen die Nummern, auf denen er beruht. Jede mit „Vorbehalt“ markierte Zeile muss in einem Stichpunkt vorkommen. Zahlen, Fristen und Beträge genau wie in der Zeile. Stichworte statt ganzer Sätze, solange der Sinn eindeutig bleibt. Nichts hinzufügen."""
+
+
+def schema_karte(n: int) -> dict:
+    punkt = {"type": "object", "properties": {"text": {"type": "string", "maxLength": 160}, "zeilen": {**_liste(n), "minItems": 1}}, "required": ["text", "zeilen"], "additionalProperties": False}
+    return {"type": "object", "properties": {"kern": {"type": "array", "items": punkt, "maxItems": 5}, "vorbehalte": {"type": "array", "items": punkt, "maxItems": 10}}, "required": ["kern", "vorbehalte"], "additionalProperties": False}
+
+
+def schema_auswahl(n: int, vorbehalte_zuerst: bool = False) -> dict:
     vorbehalt = {"type": "object", "properties": {"zeile": {"type": "integer", "minimum": 1, "maximum": n}, "art": {"type": "string", "enum": list(ARTEN)}}, "required": ["zeile", "art"], "additionalProperties": False}
-    return {"type": "object", "properties": {"kernaussagen": _liste(n), "vorbehalte": {"type": "array", "items": vorbehalt, "maxItems": 25}, "belegt": {"type": "boolean"}},
-            "required": ["kernaussagen", "vorbehalte", "belegt"], "additionalProperties": False}
+    felder = {"kernaussagen": _liste(n), "vorbehalte": {"type": "array", "items": vorbehalt, "maxItems": 25}}
+    if vorbehalte_zuerst:  # die Reihenfolge im Schema ist die Reihenfolge, in der das Modell schreibt
+        felder = dict(reversed(felder.items()))
+    return {"type": "object", "properties": {**felder, "belegt": {"type": "boolean"}}, "required": [*felder, "belegt"], "additionalProperties": False}
 
 
 def schema_nachfrage(n: int) -> dict:
@@ -147,13 +160,13 @@ def ergaenze(antwort: str, zeilen: list[str], vorbehalte: list[int], anteil: flo
     return antwort, nummern
 
 
-def antworte(auftrag: str, zeilen: list[str], modell: Modell, *, nachfrage: bool = False) -> Ergebnis:
-    """Beantwortet einen Auftrag (Frage oder Bitte um Zusammenfassung) zu den Zeilen eines Dokuments."""
+def waehle(auftrag: str, zeilen: list[str], modell: Modell, *, nachfrage: bool = False, vorbehalte_zuerst: bool = False) -> Ergebnis:
+    """Schritt 1: welche Zeilen den Auftrag tragen und welche ihn einschränken. Ohne Beleg ist der Text die feste Ablehnung."""
     n = len(zeilen)
     if not n:
         return Ergebnis(NICHTS, False)
     alle = list(range(1, n + 1))
-    d = _json(modell(AUSWAHL, f"Auftrag: {auftrag}\n\nDokument:\n{_block(zeilen, alle)}", schema_auswahl(n), 700))
+    d = _json(modell(AUSWAHL, f"Auftrag: {auftrag}\n\nDokument:\n{_block(zeilen, alle)}", schema_auswahl(n, vorbehalte_zuerst), 700))
     kern = _nummern(d.get("kernaussagen"), n)
     vorbehalte: dict[int, str] = {}
     for v in d.get("vorbehalte") if isinstance(d.get("vorbehalte"), list) else []:
@@ -171,9 +184,24 @@ def antworte(auftrag: str, zeilen: list[str], modell: Modell, *, nachfrage: bool
             erg.nachgefragt = [i for i in _nummern(r.get("zeilen"), n) if i in offen]
             vorbehalte.update({i: "bedingung" for i in erg.nachgefragt})
     erg.vorbehalte = sorted(vorbehalte.items())
+    return erg
 
-    gewaehlt = sorted({*kern, *vorbehalte})
-    eingabe = f"Auftrag: {auftrag}\n\nZeilen:\n" + "\n".join(f"[{i}]{' (Vorbehalt: ' + vorbehalte[i] + ')' if i in vorbehalte else ''} {zeilen[i - 1]}" for i in gewaehlt)
+
+def _eingabe(auftrag: str, zeilen: list[str], gewaehlt: list[int], vorbehalte: dict[int, str]) -> str:
+    return f"Auftrag: {auftrag}\n\nZeilen:\n" + "\n".join(f"[{i}]{' (Vorbehalt: ' + vorbehalte[i] + ')' if i in vorbehalte else ''} {zeilen[i - 1]}" for i in gewaehlt)
+
+
+def antworte(auftrag: str, zeilen: list[str], modell: Modell, *, nachfrage: bool = False) -> Ergebnis:
+    """Beantwortet einen Auftrag (Frage oder Bitte um Zusammenfassung) zu den Zeilen eines Dokuments."""
+    erg = waehle(auftrag, zeilen, modell, nachfrage=nachfrage)
+    return formuliere(auftrag, zeilen, erg, modell) if erg.belegt else erg
+
+
+def formuliere(auftrag: str, zeilen: list[str], auswahl: Ergebnis, modell: Modell) -> Ergebnis:
+    """Schritt 2 als Fließtext: jede gewählte Zeile kommt vor, sonst wörtlich darunter."""
+    n, erg, vorbehalte = len(zeilen), replace(auswahl), dict(auswahl.vorbehalte)
+    gewaehlt = sorted({*erg.kern, *vorbehalte})
+    eingabe = _eingabe(auftrag, zeilen, gewaehlt, vorbehalte)
     gut, benutzt, gestrichen = _pruefe(_json(modell(ANTWORT, eingabe, schema_antwort(n), 1200)).get("saetze"), zeilen)
     erg.aufrufe += 1
     if set(gewaehlt) - benutzt:  # ein zweiter Versuch, dann wörtlich
@@ -188,4 +216,46 @@ def antworte(auftrag: str, zeilen: list[str], modell: Modell, *, nachfrage: bool
     if erg.angehaengt:
         text += ("\n\n" if text else "") + "Aus dem Dokument, wörtlich:\n" + "\n".join(f"– {zeilen[i - 1]}" for i in erg.angehaengt)
     erg.text = text
+    return erg
+
+
+def _punkte(liste: list, zeilen: list[str]) -> tuple[list[tuple[str, list[int]]], int]:
+    """Stichpunkte, deren Zahlen alle in ihren Zeilen stehen, ohne Doppel; dazu die Zahl der gestrichenen."""
+    gut, gesehen, gestrichen = [], set(), 0
+    for p in liste if isinstance(liste, list) else []:
+        if not isinstance(p, dict) or not isinstance(p.get("text"), str) or not p["text"].strip():
+            continue
+        text, nr = p["text"].strip(), _nummern(p.get("zeilen"), len(zeilen))
+        if not nr or zahlen(text) - set().union(*(zahlen(zeilen[i - 1]) for i in nr)):
+            gestrichen += 1
+        elif text.casefold() not in gesehen:
+            gesehen.add(text.casefold())
+            gut.append((text, nr))
+    return gut, gestrichen
+
+
+def karte(auftrag: str, zeilen: list[str], auswahl: Ergebnis, modell: Modell) -> Ergebnis:
+    """Schritt 2 als Kurz-Karte: höchstens fünf Kernpunkte und ein eigener Block mit Vorbehalten. Fehlt ein Vorbehalt auch im zweiten Versuch, steht er wörtlich darunter."""
+    if not auswahl.belegt:
+        return auswahl
+    n, erg, vorbehalte = len(zeilen), replace(auswahl), dict(auswahl.vorbehalte)
+    eingabe = _eingabe(auftrag, zeilen, sorted({*erg.kern, *vorbehalte}), vorbehalte)
+
+    def versuch(zusatz: str) -> tuple[list, list, int, list[int]]:
+        d = _json(modell(KARTE, eingabe + zusatz, schema_karte(n), 1200))
+        erg.aufrufe += 1
+        kern, g1 = _punkte(d.get("kern"), zeilen)
+        vorb, g2 = _punkte(d.get("vorbehalte"), zeilen)
+        genannt = {i for text, nr in (*kern, *vorb) for i in nr if zahlen(zeilen[i - 1]) <= zahlen(text)}
+        return kern[:5], vorb, g1 + g2, sorted(set(vorbehalte) - genannt)
+
+    kern, vorb, gestrichen, fehlt = versuch("")
+    if fehlt:
+        zweit = versuch(f"\n\nIm ersten Versuch fehlten die Zeilen {', '.join(map(str, fehlt))}. Nimm sie mit ihren Zahlen auf.")
+        if len(zweit[3]) < len(fehlt):
+            kern, vorb, gestrichen, fehlt = zweit
+    erg.gestrichen, erg.angehaengt = gestrichen, fehlt
+    bloecke = [titel + "\n" + "\n".join(f"• {t}" for t in punkte) for titel, punkte in
+               (("Kurz-Karte", [t for t, _ in kern]), ("Vorbehalte, Fristen & Bedingungen", [t for t, _ in vorb]), ("Außerdem wörtlich", [zeilen[i - 1] for i in fehlt])) if punkte]
+    erg.text = "\n\n".join(bloecke)
     return erg

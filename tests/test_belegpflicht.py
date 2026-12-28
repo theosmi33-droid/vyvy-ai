@@ -109,6 +109,30 @@ def test_ohne_antwort_wird_nichts_angehaengt():
     assert B.ergaenze("", ZEILEN, [3, 4]) == ("", [])
 
 
+def punkt(text, *zeilen):
+    return {"text": text, "zeilen": list(zeilen)}
+
+
+def test_karte_trennt_kern_und_vorbehalte_und_bleibt_bei_einem_versuch():
+    fertig = {"kern": [punkt("Pauschale 1.240 EUR im Jahr", 2)], "vorbehalte": [punkt("Ersatzteile extra", 3), punkt("Kündigung bis 30.09.2027", 4)]}
+    m = modell(AUSWAHL, fertig)
+    erg = B.karte("Fass zusammen", ZEILEN, B.waehle("Fass zusammen", ZEILEN, m), m)
+    assert erg.angehaengt == [] and erg.aufrufe == 2
+    assert erg.text.index("Kurz-Karte") < erg.text.index("Vorbehalte, Fristen & Bedingungen") and "Außerdem" not in erg.text
+
+
+def test_karte_haengt_einen_fehlenden_vorbehalt_woertlich_an_und_streicht_falsche_zahlen():
+    halb = {"kern": [punkt("Pauschale 1.420 EUR", 2)], "vorbehalte": [punkt("Ersatzteile extra", 3), punkt("Kündigung möglich", 4)]}
+    m = modell(AUSWAHL, halb, halb)
+    erg = B.karte("Fass zusammen", ZEILEN, B.waehle("Fass zusammen", ZEILEN, m), m)
+    assert erg.angehaengt == [4] and erg.gestrichen == 1 and "1.420" not in erg.text and ZEILEN[3] in erg.text
+
+
+def test_vorbehalte_zuerst_aendert_nur_die_reihenfolge_im_schema():
+    assert list(B.schema_auswahl(3)["properties"]) == ["kernaussagen", "vorbehalte", "belegt"]
+    assert list(B.schema_auswahl(3, True)["properties"]) == ["vorbehalte", "kernaussagen", "belegt"]
+
+
 def test_frischer_pruefsatz_ist_stimmig():
     d = json.loads((ROOT / "research" / "acceptance" / "pruefstand" / "belege_frisch.json").read_text(encoding="utf-8"))
     zeilen = {x["datei"]: x["zeilen"] for x in d["dokumente"]}
