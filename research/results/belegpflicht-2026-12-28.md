@@ -4,7 +4,32 @@ Lauf 52258010867 (GitHub-Läufer mit 4 Kernen, CPU, Stand `e9872677`) [Cloud]. S
 
 „heute + Vorbehalte“ entsteht ohne weiteren Modellaufruf: die Antwort des heutigen Wegs, darunter wörtlich die Vorbehalte aus Schritt 1, die ihr nach Wortvergleich fehlen. Regel und Schwelle standen mit `8997314e` fest, als die Antworten zu 48 der 72 Aufgaben ungelesen waren. Die Zahlen dieser 48 sind unten maßgeblich.
 
-## Ergebnis an den 48 ungesehenen Aufgaben (alle Antworten vollständig gelesen)
+## Nachtrag zum GPU-Lauf: Fehler im Prototyp
+
+Die Zahlenprüfung von Schritt 2 strich richtige Sätze: Den Verweis „[4]“ im Satz wertete sie als unbelegte Zahl und „zwölf“ gegen „12“ als Widerspruch. Gestrichene Zeilen wurden wörtlich angehängt und die zweite Anfrage lief fast immer. **Die Spalten „zwei Schritte“ unten sind damit kein Maß für das Modell**, weder bei Länge und Dauer noch bei Fehlern und Pflichtstellen. Behoben mit Test; „heute“ und „heute + Vorbehalte“ sind nicht betroffen.
+
+## Zweiter Lauf auf einer T4: zwei Schritte mit Nachfrage und Kurz-Karte
+
+Privates Kaggle-Notebook, GPU T4 (eine Karte), llama.cpp `8387d233`, Gemma 4 12B QAT Q4_0, Stand `d249f833` [Cloud]. Dieselben 72 Aufgaben, jetzt nicht mehr ungesehen. Die Ausgaben unten sind mit dem korrigierten Code **auf den gespeicherten Rohantworten nachgerechnet**, ohne neuen Modellaufruf; wo eine zweite Anfrage nötig blieb, stammt deren Antwort noch aus dem fehlerhaften Lauf. Alle Ausgaben wurden gelesen (im Fließtext die vom Dokument abweichenden Sätze; wortgleiche wurden maschinell abgeglichen).
+
+| | Fließtext | Kurz-Karte (nur 24 Zusammenfassungen) |
+|---|---|---|
+| Länge zum Dokument, Median (kürzeste bis längste) | 87 % (50–95 %) | 49 % (32–62 %) |
+| Pflichtstellen Zusammenfassung, wörtlich gezählt | 178 von 181 | 96 von 181 |
+| Pflichtstellen Zusammenfassung, nach Lesen | 179 von 181 | etwa 169 von 181 |
+| Antworten mit falscher Angabe (obere Grenze, 95 %) | 3 von 50 (15 %) | 6 von 24 (43 %) |
+| Dauer je Zusammenfassung, Median | 101 s | 76 s |
+
+- **Kurz-Karte: Ziel verfehlt.** Verlangt waren unter 40–45 % Länge bei etwa gleicher Quote. Falsch: Haftungsgrenze „auf ein Vertragsjahr“ statt auf dessen Vergütung (a004), „Haftung erlischt“ statt Gewährleistung (a007), Kaution „um 3 Grundmieten“ statt auf drei (a010), „keine Papierunterlagen“ ohne „vertrauliche“ (a022), eine Palettengutschrift liest sich als Gutschrift für Warenrückgabe (a031), „> 90 %“ statt mindestens 90 % (a061).
+- **Kurz-Karte, sichtbare Mängel:** fremde Schriftzeichen (a016, a058) und Wortreste (a067); 16 von 266 Stichpunkten an der Grenze von 160 Zeichen abgeschnitten; wichtigste Regel fehlt (a022: zwei Tage je Woche; a070: Warmwassersperre).
+- **Fließtext ist auch ohne den Fehler eine Abschrift.** Falsch: a007, a029 und a068 („sie“ und „Er“ zeigen nach dem Umstellen auf das Falsche). Irreführend: a015 (Versicherungssumme auf eine Frage, die das Dokument nicht beantwortet), a041. In a056 steht die interne Marke „(Vorbehalt: frist)“ in der Antwort. a009 und a015 wurden nicht abgelehnt.
+- **Warum so lang:** Schritt 1 wählt bei Zusammenfassungen im Median 25 Zeilen, in 20 von 24 Fällen mehr als die 20 Sätze, die Schritt 2 schreiben darf. Das ist keine Auswahl.
+- **Schritt 1, Pflichtzeilen gewählt:** ohne Nachfrage 222 von 234, mit Nachfrage 230, Vorbehalte zuerst 216. In a022 schrieb das Modell mit der Reihenfolge Kernaussagen zuerst eine leere Vorbehaltsliste (0 von 8; Nachfrage 7, umgestellt 8). Umgestellt geriet es in a010 und a031 in eine Wiederholungsschleife (0 von 7). Keine Reihenfolge ist verlässlich.
+- **Zeiten** gelten nur für diese Rechenzentrumskarte, nicht für Büro-PCs.
+
+Die Rohantworten liegen in der Ausgabe des privaten Notebooks, nicht im Repository.
+
+## Erster Lauf (CPU): Ergebnis an den 48 ungesehenen Aufgaben (alle Antworten vollständig gelesen)
 
 | | heute | heute + Vorbehalte | zwei Schritte | mit Nachfrage |
 |---|---|---|---|---|
@@ -35,7 +60,7 @@ Lauf 52258010867 (GitHub-Läufer mit 4 Kernen, CPU, Stand `e9872677`) [Cloud]. S
 - **Anhängen** schließt die Lücken in Zusammenfassungen, macht sie aber fast so lang wie das Dokument, teils doppelt, weil der Wortvergleich Umschreibungen nicht erkennt. Bei Fragen kommen oft unpassende Zeilen dazu, im Extrem 17 auf eine Ja-Nein-Frage. Falsche Angaben der Antwort bleiben stehen.
 - **Wörtliche Zeilen verlieren ihren Bezug.** „Sie“, „Er“, „Diese“ und „Andernfalls“ zeigen angehängt auf das Falsche oder ins Leere.
 - **Schritt 1 lässt Vorbehalte still aus.** In a022 und a002 nannte er keinen einzigen; in a022 fehlen so alle acht Pflichtstellen. Die Nachfrage fand hier sieben.
-- **Zwei Schritte sind überwiegend Abschrift.** Häufig verwirft der Code alle Sätze des zweiten Schritts und hängt die Zeilen wörtlich an. Warum, ist offen: Die Rohausgaben werden nicht gespeichert.
+- **Zwei Schritte waren überwiegend Abschrift.** Ursache ist der oben beschriebene Fehler in der Zahlenprüfung.
 - **Dauer je Zusammenfassung auf dieser Maschine:** heute 2 bis 5 Minuten oder Abbruch, zwei Schritte 6 bis 28 Minuten, mit Nachfrage 6 bis 21 Minuten. Drei Aufrufe überschritten die 15 Minuten des Messskripts. Auf stärkerer Hardware ist nichts davon gemessen.
 
 ## Vorläufige Zählung des Skripts (alle 72, Merkmale wörtlich)
