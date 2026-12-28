@@ -11,6 +11,64 @@
 - **Grund.** Beim abbrechbaren Aufruf ohne Textstrom blieb die Verbindung nach der Frist offen; der Modellserver rechnete weiter und die nächste Frage wartete (gemessen: 62 s Rechenzeit bei 1 s Frist, Lauf 52111116019).
 - **Ergebnis.** `vyvy_core/llm.py` schließt bei Ablauf und nach Fehlern; Test `tests/test_vyvy_vorschau.py`. Öffentliche Tests auf dem Zweig grün (Lauf 52123481749).
 
+||||||| acea61bb
+## 27.12.2026 – Strengere Sperre für Angaben zu Personen außerhalb von Tabellen (eigener Zweig, Prüfling bleibt eingefroren)
+- **Auftrag des Eigentümers.** Der Prüfling auf `lokal/mikro-fundstelle` (cffaeee4) bleibt unverändert; die Nachbesserung entsteht auf `lokal/mikro-datenschutz-v2`. Welchen Stand der Auditor prüft, entscheidet der Eigentümer anhand der Messwerte.
+- **Lücken in cffaeee4.** Listen ohne Spalten, einzelne Zeilen „Name – Wert“ und Formularblöcke „Feld: Wert“ waren wählbar; ein kleines Tabellenbild auf einer Textseite wurde ohne Hinweis übergangen.
+- **Änderung.** `vyvy_core/personensperre.py` sperrt nach Wortlaut; ganze Sätze bleiben lesbar. Bild auf Textseite gibt einen Hinweis; die Ausgabe heißt „Gefundene Textstellen (Auszug)“.
+- **Messung [Entwicklungsrechner, ohne Modell].** 19 neue Muster, je 25 selbst erzeugte Dokumente: kein Leck, alle 200 Fließtextsätze je Muster erhalten. 200er-Satz: von 1.063 wählbaren Zeilen eine weniger (zu Recht); die 88 Fließtext-Aufgaben behalten dieselben 82 mit allen nötigen Zeilen.
+- **Grenzen.** Erkennung, kein Beweis: Bei unbekanntem Vornamen und Trennung nur durch Doppelpunkt, Komma oder Leerzeichen geht eine Zeile ohne Betrag und sensibles Wort durch. Ein Satz mit Gehalt bleibt wählbar. Die Muster sind selbst erzeugt und beim Bauen der Sperre benutzt worden; sie sind kein unabhängiger Beleg.
+
+## 27.12.2026 – Gegenprüfung von 12 Fällen; Prüfpaket für den Blindtest beim Auditor
+- **Entscheidung des Eigentümers.** Von 12 nachgesehenen Fällen sind zwei inhaltlich kritisch, beide wegen Auslassungen; die Fehlalarme sind im Wörtlich-Modus unkritisch. Der Blindtest weist Unvollständigkeit deshalb getrennt aus. Kein Merge auf `main` ohne ausdrückliches Ja.
+- **Paket.** `research/results/mikro-pruefpaket/BEIBLATT.md` (Grenzen, bekannte Schwächen, Ablauf), `tools/live/mikro_blindtest.py`; Prüfling ist `vyvy_core/` wie b68a4ec6.
+- **Nachgezählt.** Die 200er-Auswertung führte eine Antwort mit fremder Zeile nur als „falsche Zeile“, auch wenn zugleich etwas fehlte. Fließtext: unvollständig sind 6 von 88 (obere Grenze 13 %), nicht 4.
+- **Vorgemerkt für `main`.** Der Aufruf des Modellservers legt nach Ablauf der Frist sofort auf; eigener Zweig `lokal/llm-auflegen`, wartet auf das Ja des Eigentümers.
+
+## 27.12.2026 – Fundstellen-Pfad für 8 GB: ohne Nachtraining, Tabellen gesperrt, Stresstests bestanden (Entscheidung des Eigentümers)
+- **Entscheidung.** `Qwen3.5-4B` bleibt ohne Nachtraining; Tabellen bleiben im 8-GB-Profil gesperrt, jetzt im Programm (`vyvy_core/tabellensperre.py`, eigener Leseweg `vyvy_core/mikro_lesen.py`) statt nur per Festlegung. Kein Merge, kein Training, keine Freigabe: Als Nächstes Gegenprüfung von 12 Fällen durch den Eigentümer und ein frischer, von Menschen geprüfter Blindtest beim Auditor. Ein QLoRA kommt nur zurück, wenn dort die Fehlalarme im Fließtext zu hoch bleiben.
+- **Messung [CPU Cloud]** (Lauf 52116549285, Stand f2e73f6d, AMD EPYC 7763, 4 vCPU; öffentliche Tests 52116553352 grün): alle 12 Stresstest-Kategorien bestanden. 1.400 selbst erzeugte Tabellen-Dokumente in 28 Bauarten: in keinem eine Zelle in den Zeilen (obere 95-%-Grenze 0,2 %). 45 Anfragen unter 3.800 MiB ohne OOM, Spitze 3.534 MiB, Zuwachs 86 MiB. Zeit je beantwortbarer Anfrage: Median 15 s, p90 40 s, längste 75 s.
+- **Unterwegs behoben** (Läufe 52108061998 und 52111116019 rot): Nach Ablauf der Frist blieb die Verbindung offen und der Server rechnete weiter (`vyvy_core/llm.py`); verrauschte Scans und eine als Wort gelesene Punktführung ließen Namen oder Preise durch; der Leseweg des Prototyps schnitt still nach 6.000 Zeichen ab.
+- **Preis.** Die Anfrage ist auf 7.000 Zeichen begrenzt (etwa zwei Seiten, darüber „zu lang“): Der Rechner liest rund 25 Token/s. Excel ganz und Word-Tabellen sind gesperrt, E-Rechnungen nur mit Kopfzeile. Von 88 Fließtext-Aufgaben der 200er-Messung verlieren 6 eine nötige Zeile. Stark verrauschte Scans (77 von 400 Sätzen gelesen) und gedreht angelegte Seiten werden mit Hinweis abgewiesen.
+- **Grenzen.** Die Sperre erkennt Tabellen, sie beweist nichts: Die Bauarten sind selbst erzeugt, keine fremden Dokumente. Die Speichergrenze ist eine cgroup, kein 8-GB-Windows-PC mit Browser und Virenschutz. Der Fundstellen-Pfad ist noch nicht in die Hülle eingebaut.
+
+## 27.12.2026 – 200er-Messung der Zeilenauswahl mit Qwen3.5-4B; Nachtraining offen
+- **Vorlauf an den 27.** Zwei über die Vorgabe hinaus ergänzte Sätze („Prüfe zuerst …“, „Verwandte Angaben reichen nicht“) führten zu 9 von 18 unnötigen Ablehnungen und wurden vor der 200er-Messung entfernt. Mit dem Wortlaut der Vorgabe: 10 richtig, 3 falsche Zeile, 2 unnötig „keine“, 1 Fehlalarm von 9. Der Satz „im Zweifel false“ änderte keine Antwort.
+- **Messung [CPU Cloud]** (Lauf 52094277624, Stand 53b06564, `research/results/mikro-zeilenwahl-200-2026-12-27.json`; 200 unverbrauchte Aufgaben, Soll-Zeilen vorher eingecheckt; in Klammern obere 95-%-Grenze):
+
+| Qwen3.5-4B | richtig | unvollständig | falsche Zeile | unnötig „keine“ | „nicht enthalten“ erkannt | Fehlalarme |
+|---|---|---|---|---|---|---|
+| alle | 105/132 | 4 | 6 = 5 % (9 %) | 17 | 60/68 | 8 = 12 % (20 %) |
+| Fließtext | 75/88 | 4 | 3 = 3 % (9 %) | 6 | 44/48 | 4 = 8 % (18 %) |
+| Tabellen | 30/44 | 0 | 3 = 7 % (17 %) | 11 | 16/20 | 4 = 20 % (40 %) |
+
+- **Einordnung.** Stichwortsuche: 28/132 richtig, 47 falsche Zeile, 20/68 erkannt. In allen 6 Fällen mit falscher Zeile war auch mindestens eine verlangte dabei. Strengere Zählung (nur vom Schreiber erlaubte Nachbarzeilen): 13 falsche Zeile = 10 %. Median 4,5 s, 90 % unter 13,5 s, längste 51 s; anderer Prozessor als im Schnelltest, die Zeiten sind nicht vergleichbar.
+- **Speicher.** Modellserver 3,19 GiB Spitze, 0,53 GiB fest belegt. Mit Dienst und Texterkennung 3,18 GiB (PSS, alle 0,2 s; 8 Scans), ohne Betriebssystem und Browser; auf einem 8-GB-PC nicht gemessen.
+- **Grenzen.** Schreiber und Zweitleser der Soll-Zeilen sind Sprachmodelle, kein Mensch hat geprüft. Der Satz ist jetzt verbraucht: Jede Änderung braucht für einen Beleg einen neuen. Keine Freigabe; das Auditor-Gate gilt.
+
+## 27.12.2026 – Qwen3.5-4B geht in die 200er-Prüfung, Gemma 4 E2B ist raus; hartes Gate für Tabellen (Entscheidung des Eigentümers)
+- **Modell.** Gemma 4 E2B erkannte im Schnelltest 0 von 9 nicht enthaltenen Angaben. Qwen3.5-4B (3,09 GiB Spitze, 12,3 s auf AVX2) wird an 200 unverbrauchten Aufgaben geprüft.
+- **Gate Tabellen (hart).** Die wörtliche Ausgabe ganzer Zeilen darf nicht ungefiltert auf strukturierte Tabellen (Excel, CSV, Tabellen in Word und PDF) losgelassen werden: Eine Zeile trägt Spalten, nach denen niemand gefragt hat (beobachtet: Monatsbrutto bei der Frage nach einer Telefonnummer). Vor jedem Einbau in die Hülle entweder Ausgabe nur der verlangten Spalten oder Sperre für Tabellen. Der 200er-Satz wertet Fließtext und Tabellen getrennt.
+- **Vor dem Lauf, allgemein statt an den 27 ausgerichtet.** Höchstens acht statt drei Zeilen; das Schema verlangt erst `enthalten` (ja/nein), dann die Zeilen; im Zweifel „nicht enthalten“.
+
+## 27.12.2026 – Schnelltest Zeilenauswahl auf `lokal/mikro-fundstelle`; Wahl für die 200er-Prüfung offen
+- **Ansatz.** Zeilen nummeriert, das Modell gibt per JSON-Schema höchstens drei Nummern oder „keine“ aus, das Programm zeigt die Zeilen wörtlich mit Datei und Ort (`vyvy_core/mikro_fundstelle.py`, nicht in die Hülle eingebaut).
+- **Messung [CPU Cloud]** (Lauf 52084242653, Stand 1a499c55, `research/results/mikro-fundstelle-2026-12-27.json`; 18 beantwortbare, 9 nicht enthaltene, bekannte Aufgaben, keine Abnahme; höchstens 16 von 18 vollständig erreichbar):
+
+| Stufe | richtig /18 | unvollständig | falsche Zeile | „keine“ erkannt /9 | Median | Spitze / fest belegt |
+|---|---|---|---|---|---|---|
+| Stichwortsuche | 4 | 5 | 8 (1 unnötig „keine“) | 2 | 0,0 s | – |
+| Gemma 4 E2B | 10 | 2 | 6 | 0 | 4,6 s | 3,37 / 0,25 GiB |
+| Qwen3.5-4B | 13 | 4 | 1 | 6 | 12,3 s | 3,09 / 0,48 GiB |
+
+- **Grenzen.** Speicher nur des Modellservers (ohne Dienst und Texterkennung), Zeiten von 4 vCPU. Kein Vergleich eins zu eins mit den früheren 15/18 (dort wurde der Antworttext gewertet). 27 Aufgaben tragen keine belastbare Fehlerrate.
+
+## 27.12.2026 – Leitlinie des Eigentümers: neutrale Benennung, zwei Produktstufen, Auditor-Gate
+- **Benennung.** In keinem öffentlichen Artefakt steht der Name der Host-Software; neutral „Host-Anwendung“ oder „Büro-Plattform“.
+- **8-GB-Klasse.** Feste Leitplanken, kein freies Briefeschreiben, keine schreibenden Aktionen; Nutzen aus der Hülle (Faktenkarte, Rechnen, Prüfen) und Mikro-Aufgaben mit JSON-Schema.
+- **Vollstufe (16 GB und mehr, GPU, Mac).** Zielbild: lokales Assistenzsystem mit strukturierten Aktionen über einen typisierten Aktions-Vertrag. Vyvy schlägt nur geprüft und mit Beleg vor, ausgeführt wird in der Host-Anwendung.
+- **Gate.** Keine Aufgabenart und keine Aktionsklasse ohne Prüfstand und ausdrückliche Freigabe des Software-Auditors produktiv.
+
 ## 27.12.2026 – Rechenklammer: Datum und Prozentsatz bleiben erhalten (Entscheidung des Eigentümers, Ausnahme vom Kern-Freeze)
 - **Fehler.** `rechne_inline` wertete Datum und Prozentsatz als Rechnung: `{=29.12.2026}` wurde „29“, `{=6/100} Prozent` wurde „0,06 Prozent“, `{=6 %}` verlor das Zeichen; ohne Fehlermeldung.
 - **Lösung.** Ein bloßes Datum bleibt stehen und wird wie ohne Klammer geprüft. `x/100` vor „Prozent“ oder „%“ gilt als x; x muss weiter aus den Quellen stammen. Echte Rechnungen bleiben unverändert.

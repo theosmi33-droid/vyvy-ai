@@ -19,10 +19,10 @@ on:
         default: "1,2,3,4"
         options: ["1,2,3,4", "1,2", "1,4"]
       umfang:
-        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien; zeitabschnitte: wo die Zeit je Antwort bleibt, nur mit AVX2 wie auf kleinen Büro-PCs; pruefstand: Fundstellen und Mailentwürfe je Stufe mit dem Modell, danach das Replay (nur bei neuem Registereintrag oder vor einer Freigabe); pruefstand-replay: nur gegen die eingecheckte Aufnahme, ohne Modell; speicherprobe: Speicher und Tempo des Modellservers mit und ohne Umpacken (motor wie bei pruefstand)"
+        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien; zeitabschnitte: wo die Zeit je Antwort bleibt, nur mit AVX2 wie auf kleinen Büro-PCs; pruefstand: Fundstellen und Mailentwürfe je Stufe mit dem Modell, danach das Replay (nur bei neuem Registereintrag oder vor einer Freigabe); pruefstand-replay: nur gegen die eingecheckte Aufnahme, ohne Modell; speicherprobe: Speicher und Tempo des Modellservers mit und ohne Umpacken (motor wie bei pruefstand); mikro-fundstelle: Zeilenauswahl an den 27 bekannten Aufgaben, Stichwortsuche und Qwen3.5-4B; mikro-fundstelle-200: dasselbe am 200er-Satz und der Speicher mit Dienst und Texterkennung (einmalige Messung); mikro-stress: Tabellen-Sperre an erzeugten Dokumenten, Stresstests und 44 Anfragen durch Modellserver, Dienst und Texterkennung unter 3,8 GiB"
         type: choice
         default: "last-und-browser"
-        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "zeitabschnitte", "pruefstand", "pruefstand-replay", "speicherprobe"]
+        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "zeitabschnitte", "pruefstand", "pruefstand-replay", "speicherprobe", "mikro-fundstelle", "mikro-fundstelle-200", "mikro-stress"]
       dateisatz:
         description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte), alltag (18 Gespräche, bekannt), alltag-ungesehen (24 Vorgänge von fremder Hand, seit dem 23.12.2026 gelesen), alltag-ungesehen-2 (dasselbe, nach der einen Messung am 23.12.2026 gelesen, nur noch Diagnose), bedeutung-recht (48 Aufgaben von fremder Hand, eine Messung am 24.12.2026)"
         type: choice
@@ -501,6 +501,123 @@ jobs:
         if: always()
         with:
           name: speicherprobe
+          path: aus/
+          retention-days: 30
+          if-no-files-found: warn
+
+  mikro-fundstelle:
+    # tools/live/mikro_fundstelle.py (Eigentümer 27.12.2026): beide Stufen nacheinander auf derselben Maschine, nur AVX2. Die Gewichte bleiben auf dem Läufer und gehen in kein Artefakt und keinen Cache.
+    if: ${{ inputs.umfang == 'mikro-fundstelle' || inputs.umfang == 'mikro-fundstelle-200' }}
+    name: ${{ inputs.umfang }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      VYVY_PROFIL: alltag
+      VYVY_KERN: avx2
+      SATZ: ${{ inputs.umfang == 'mikro-fundstelle-200' && '200' || '27' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Bibliotheken und Texterkennung, dann Soll-Zeilen prüfen und ohne Modell suchen
+        run: |
+          set -euo pipefail
+          grep '==' requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > "$RUNNER_TEMP/pins.txt"
+          pip install --quiet -r "$RUNNER_TEMP/pins.txt"
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu > /dev/null
+          mkdir -p aus
+          python tools/live/mikro_fundstelle.py lauf --satz "$SATZ" --stufe stichwort --out aus/1-stichwort.json
+      - name: Qwen3.5-4B
+        timeout-minutes: 120
+        run: |
+          set -euo pipefail
+          python tools/live/mikro_fundstelle.py einsetzen
+          python tools/live/live.py einrichten
+          python tools/live/mikro_fundstelle.py lauf --satz "$SATZ" --stufe qwen --out aus/2-qwen.json
+      - name: Speicher mit Dienst und Texterkennung
+        if: ${{ inputs.umfang == 'mikro-fundstelle-200' }}
+        timeout-minutes: 20
+        run: python tools/live/mikro_fundstelle.py speicher --out aus/speicher.json
+      - name: Tabelle
+        if: always()
+        run: |
+          set -euo pipefail
+          { grep -m1 'model name' /proc/cpuinfo; nproc; free -m | head -n 2; } | tee aus/rechner.txt
+          python tools/live/mikro_fundstelle.py auswerten --satz "$SATZ" aus/[12]-*.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ${{ inputs.umfang }}
+          path: aus/
+          retention-days: 30
+          if-no-files-found: warn
+
+  mikro-stress:
+    # tools/live/mikro_stress.py (Eigentümer 27.12.2026). Die Speichergrenze gilt für Modellserver, Dienst, Texterkennung und Fundstellen-Pfad zusammen, ohne Auslagern. Die Gewichte gehen in kein Artefakt.
+    if: ${{ inputs.umfang == 'mikro-stress' }}
+    name: mikro-stress
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      VYVY_PROFIL: alltag
+      VYVY_KERN: avx2
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Bibliotheken und Texterkennung
+        run: |
+          set -euo pipefail
+          grep '==' requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > "$RUNNER_TEMP/pins.txt"
+          pip install --quiet -r "$RUNNER_TEMP/pins.txt" pytest==8.3.3
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-deu > /dev/null
+          mkdir -p aus
+      - name: Stresstests ohne Modell
+        run: |
+          set -euo pipefail
+          python -m pytest -q -rs tests/test_mikro_fundstelle.py tests/test_mikro_fundstelle_stress.py 2>&1 | tee aus/1-stresstests.txt
+      - name: Tabellen-Sperre an erzeugten Dokumenten
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          python tools/live/mikro_stress.py gate --je 50 --out aus/2-gate.json | tee aus/2-gate.txt
+          sed -n '/^| Bauart/,$p' aus/2-gate.txt >> "$GITHUB_STEP_SUMMARY"
+      - name: Blindtest-Läufer wie beim Prüfenden, am Beispiel
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          P=research/results/mikro-pruefpaket/beispiel
+          python tools/live/mikro_blindtest.py lauf --faelle $P --out aus/4-blindtest --einrichten
+          python tools/live/mikro_blindtest.py auswerten --lauf aus/4-blindtest --soll $P/soll.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Modell einrichten
+        if: ${{ !cancelled() }}
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          python tools/live/mikro_fundstelle.py einsetzen
+          python tools/live/live.py einrichten
+      - name: Dauerlast unter 3,8 GiB
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          { grep -m1 'model name' /proc/cpuinfo; nproc; free -m | head -n 2; uname -r; } | tee aus/rechner.txt
+          sync && echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null  # sonst zählt die schon gelesene Modelldatei nicht zur Grenze
+          sudo systemd-run --scope --quiet --uid="$(id -u)" --gid="$(id -g)" -p MemoryMax=3800M -p MemorySwapMax=0 -- \
+            env PATH="$PATH" HOME="$HOME" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" VYVY_PROFIL="$VYVY_PROFIL" VYVY_KERN="$VYVY_KERN" \
+            "$(command -v python)" tools/live/mikro_stress.py lauf --out aus/3-stress.json | tee aus/3-stress.txt
+      - name: Tabelle
+        if: always()
+        run: |
+          sed -n '/^| Stresstest/,$p' aus/3-stress.txt >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: mikro-stress
           path: aus/
           retention-days: 30
           if-no-files-found: warn

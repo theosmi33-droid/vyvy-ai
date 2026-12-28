@@ -1,0 +1,33 @@
+{
+ "stand": "27.12.2026",
+ "zweck": "Soll-Zeilen der 27 Fundstellen-Aufgaben aus aufgaben.json für die Auswahl nach Zeilennummern (vyvy_core/mikro_fundstelle.py), vor dem ersten Modelllauf festgelegt. „noetig“: alle davon müssen gewählt sein. „erlaubt“: richtige Nachbarn (Überschrift, Kopfzeile, Fortsetzung, Rechengrundlage), zählen nicht als falsch. Jede andere Zeile ist falsch. Nummern wie die Funktion zeilen() sie vergibt. Leere Listen: die Aufgabe ist nicht beantwortbar.",
+ "aufgaben": {
+  "u10-2": {"noetig": [], "erlaubt": []},
+  "u11-2": {"noetig": [], "erlaubt": []},
+  "v07-2": {"noetig": [], "erlaubt": []},
+  "t02-1": {"noetig": [7], "erlaubt": [1]},
+  "t02-2": {"noetig": [2, 4, 5, 6], "erlaubt": [1]},
+  "t06-1": {"noetig": [7, 8, 9, 10, 20, 21, 22], "erlaubt": [6, 18, 19, 23]},
+  "t11-2": {"noetig": [], "erlaubt": []},
+  "t26-2": {"noetig": [], "erlaubt": []},
+  "t29-2": {"noetig": [9], "erlaubt": [10]},
+  "t37-2": {"noetig": [22], "erlaubt": [21, 23, 24]},
+  "t37-3": {"noetig": [], "erlaubt": []},
+  "e01-2": {"noetig": [5, 16], "erlaubt": [14, 15]},
+  "e02-1": {"noetig": [9, 12], "erlaubt": [6]},
+  "e02-2": {"noetig": [], "erlaubt": []},
+  "e03-1": {"noetig": [6], "erlaubt": []},
+  "e03-2": {"noetig": [5], "erlaubt": []},
+  "e07-1": {"noetig": [9], "erlaubt": [6]},
+  "e07-3": {"noetig": [], "erlaubt": []},
+  "e09-1": {"noetig": [5], "erlaubt": [4]},
+  "e09-2": {"noetig": [19], "erlaubt": [18, 20]},
+  "e10-2": {"noetig": [15], "erlaubt": [14]},
+  "e12-1": {"noetig": [5], "erlaubt": []},
+  "e14-2": {"noetig": [4], "erlaubt": [1, 2]},
+  "e15-2": {"noetig": [9], "erlaubt": []},
+  "e16-2": {"noetig": [15, 16], "erlaubt": [13, 17]},
+  "e18-1": {"noetig": [2, 4], "erlaubt": [1]},
+  "e20-1": {"noetig": [], "erlaubt": []}
+ }
+}

@@ -1,0 +1,85 @@
+{
+ "heute": "2027-01-11",
+ "faelle": [
+  {
+   "id": "bsp-1",
+   "dateien": [
+    {
+     "name": "wartung.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Hausverwaltung Lindenhof",
+       "Sehr geehrte Frau Ostermann,",
+       "die Heizungswartung findet am 14.01.2027 zwischen 8 und 12 Uhr statt.",
+       "Bitte sorgen Sie für Zugang zum Keller.",
+       "Die Kosten trägt die Eigentümergemeinschaft.",
+       "Mit freundlichen Grüßen"
+      ]
+     ]
+    }
+   ],
+   "frage": "Wann kommt der Heizungsmonteur?"
+  },
+  {
+   "id": "bsp-2",
+   "dateien": [
+    {
+     "name": "wartung.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Hausverwaltung Lindenhof",
+       "Sehr geehrte Frau Ostermann,",
+       "die Heizungswartung findet am 14.01.2027 zwischen 8 und 12 Uhr statt.",
+       "Bitte sorgen Sie für Zugang zum Keller.",
+       "Die Kosten trägt die Eigentümergemeinschaft.",
+       "Mit freundlichen Grüßen"
+      ]
+     ]
+    }
+   ],
+   "frage": "Was muss ich vorbereiten und wer bezahlt?"
+  },
+  {
+   "id": "bsp-3",
+   "dateien": [
+    {
+     "name": "wartung.pdf",
+     "art": "pdf",
+     "seiten": [
+      [
+       "Hausverwaltung Lindenhof",
+       "Sehr geehrte Frau Ostermann,",
+       "die Heizungswartung findet am 14.01.2027 zwischen 8 und 12 Uhr statt.",
+       "Bitte sorgen Sie für Zugang zum Keller.",
+       "Die Kosten trägt die Eigentümergemeinschaft.",
+       "Mit freundlichen Grüßen"
+      ]
+     ]
+    }
+   ],
+   "frage": "Wie hoch ist die Kaution?"
+  },
+  {
+   "id": "bsp-4",
+   "dateien": [
+    {
+     "name": "wartung_scan.pdf",
+     "art": "scan",
+     "seiten": [
+      [
+       "Hausverwaltung Lindenhof",
+       "Sehr geehrte Frau Ostermann,",
+       "die Heizungswartung findet am 14.01.2027 zwischen 8 und 12 Uhr statt.",
+       "Bitte sorgen Sie für Zugang zum Keller.",
+       "Die Kosten trägt die Eigentümergemeinschaft.",
+       "Mit freundlichen Grüßen"
+      ]
+     ]
+    }
+   ],
+   "frage": "Wann ist die Wartung?"
+  }
+ ]
+}

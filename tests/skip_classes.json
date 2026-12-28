@@ -14,6 +14,8 @@
  "modules": {
   "test_blackbox.py": "environment",
   "test_buerodatei_ocr.py": "environment",
+  "test_mikro_fundstelle.py": "environment",
+  "test_mikro_fundstelle_stress.py": "environment",
   "test_vyvy_audio_pipeline.py": "product_dependency",
   "test_vision_bench.py": "product_dependency",
   "test_vsae_isolate.py": "platform",
