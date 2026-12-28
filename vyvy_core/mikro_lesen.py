@@ -31,6 +31,7 @@ class Unterlagen:
     zeilen: list[dict] = field(default_factory=list)  # {"datei", "ort", "text"}, nur Zeilen, die gezeigt werden dürfen
     hinweise: list[str] = field(default_factory=list)
     gesperrt: int = 0  # Zeilen aus Tabellen oder Listen, die nicht gezeigt werden
+    roh: list[str] = field(default_factory=list)  # alle gelesenen Zeilen der laufenden Datei, auch gesperrte: nur für die Sperre, nie für das Modell
 
 
 def _nimm(u: Unterlagen, datei: str, ort: dict, text: str) -> None:
@@ -234,6 +235,7 @@ def _woerter_scan(bild) -> tuple[list[TS.Wort], list[TS.Linie], object, list[TS.
 def _seite(u: Unterlagen, datei: str, nr: int, woerter: list[TS.Wort], linien: list[TS.Linie], luecke: float, rest=None, duenn: list[TS.Wort] = ()) -> None:
     zeilen = TS.reihen(woerter)
     texte = [" ".join(w.text for w in r) for r in zeilen]
+    u.roh += texte
     verdacht = TS.nach_text(texte) | {i for i, r in enumerate(zeilen) if any(w in duenn for w in r)}
     weg = TS.nach_lage(zeilen, linien, luecke, verdacht | (_zeilen_mit_resten(rest, zeilen) if rest is not None else set()))
     personen = PS.zeilen(texte) - weg  # nach der Lage: am Wortlaut Erkanntes zieht keine Nachbarzeilen mit
@@ -301,6 +303,7 @@ def _docx(u: Unterlagen, pfad: Path, name: str) -> None:
     zeilen = [z for a in d["absaetze"] for z in a.split("\n") if z.strip()]
     for titel, teile in (("Kopfzeile", d["kopfzeilen"]), ("Fußzeile", d["fusszeilen"]), ("Fußnote", d["fussnoten"])):
         zeilen += [f"{titel}: {z}" for t in teile for z in t.split("\n") if z.strip()]
+    u.roh += zeilen + [" ".join(map(str, reihe)) for t in d["tabellen"] for reihe in t]
     weg = TS.nach_text(zeilen)
     personen = PS.zeilen(zeilen) - weg
     for i, t in enumerate(zeilen):
@@ -324,6 +327,7 @@ def _docx(u: Unterlagen, pfad: Path, name: str) -> None:
 def _xml(u: Unterlagen, pfad: Path, name: str) -> None:
     inv = E.parse(pfad.read_bytes())
     kopf = BW._kopf_rechnung(inv, "E-Rechnung")[0].split("\n")
+    u.roh += kopf
     personen = PS.zeilen(kopf)
     for i, t in enumerate(kopf):
         if i not in personen:
@@ -335,9 +339,12 @@ def _xml(u: Unterlagen, pfad: Path, name: str) -> None:
 def lies(pfade: list[Path]) -> Unterlagen:
     """Alle Dateien einer Frage. Wirft nie wegen einer Datei: Leer, beschädigt, geschützt oder unbekannt ergibt einen Hinweis."""
     u = Unterlagen()
-    for pfad in map(Path, pfade):
+    for k, pfad in enumerate(map(Path, pfade), 1):
         name, art = pfad.name, pfad.suffix.lower()
+        if PS.dateiname_verraet(name):  # „Kuendigung Okafor“ sagt schon etwas über eine Person
+            name = f"Datei {k} (Name nicht gezeigt)"
         vorher = len(u.zeilen), len(u.hinweise)
+        u.roh = []
         try:
             if art not in ARTEN:
                 u.hinweise.append(f"{name}: Diese Dateiart wird nicht gelesen (nur PDF, Word, Excel, E-Rechnung).")
@@ -360,6 +367,12 @@ def lies(pfade: list[Path]) -> Unterlagen:
         except Exception:  # noqa: BLE001  jede Bibliothek wirft an einer kaputten Datei etwas anderes; halb Gelesenes wird verworfen
             del u.zeilen[vorher[0]:]
             u.hinweise.append(f"{name}: Die Datei ist beschädigt oder geschützt und lässt sich nicht lesen.")
+        neu = u.zeilen[vorher[0]:]
+        fort = PS.akte(u.roh, [z["text"] for z in neu], pfad.name)
+        if fort:  # was erst im Zusammenhang der ganzen Datei zu einer Person gehört
+            u.zeilen[vorher[0]:] = [z for i, z in enumerate(neu) if i not in fort]
+            _persoenlich(u, name, "", len(fort))
+        u.roh = []
         if len(u.zeilen) == vorher[0] and len(u.hinweise) == vorher[1]:
             u.hinweise.append(f"{name}: Darin steht kein lesbarer Text.")
     u.hinweise = list(dict.fromkeys(u.hinweise))

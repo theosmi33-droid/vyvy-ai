@@ -258,6 +258,12 @@ def listenfall(art: str, startwert: int) -> dict:
 
 
 def tabellenfall(art: str, startwert: int, gemischt: bool = True) -> dict:
+    """Die Datei heißt neutral: Erkannt werden muss am Inhalt, nicht an der Bauart im Namen."""
+    f = _fall(art, startwert, gemischt)
+    return {**f, "name": f"unterlage-{startwert}.{f['name'].rsplit('.', 1)[1]}"}
+
+
+def _fall(art: str, startwert: int, gemischt: bool) -> dict:
     if art in LISTEN_ARTEN:
         return listenfall(art, startwert)
     r = random.Random(f"{art}-{startwert}")

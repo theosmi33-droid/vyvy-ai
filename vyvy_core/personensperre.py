@@ -4,6 +4,8 @@ Die Tabellen-Sperre (tabellensperre.py) sieht Spalten. Hier zählt der Wortlaut,
   Bauart   Listen, Formularblöcke, „Name – Wert“ (`_bauart`).
   Satz     Die Zeilen werden zu Sätzen zusammengesetzt. Ein Satz mit einer Person wird ganz gesperrt, mit allen Zeilen, über die er läuft, samt den Folgesätzen mit „Er“/„Sie“ und den Zeilen unter einem Namen
            oder unter einer heiklen Überschrift.
+Darüber liegt eine dritte Schicht je Datei (`akte`): Nennt eine Datei eine Person, werden harte Angaben (Gesundheit, Sucht, Glaube, Strafen, Schulden) in jeder ihrer Zeilen gesperrt, und ein Vorgang über eine Person
+(Personalakte, Krankmeldung, Abrechnung, Abmahnung, „Betrifft: Name“) wird gar nicht gezeigt.
 Erkannt wird eine Person an Anrede, Titel oder Rolle mit Namen, an einem bekannten Vornamen, an einem abgekürzten Vornamen, an einer persönlichen E-Mail-Adresse; zwei großgeschriebene Wörter oder ein einzelnes
 unbekanntes Wort zählen nur, wenn der Satz etwas über sie sagt (heikles Wort, „verdient“, „fehlt“, Betrag für sie, „Name – Wert“). Das sperrt auch Harmloses (etwa die Ansprechperson). Es bleibt eine Erkennung, kein Beweis: Ein unbekannter Name ohne Anrede, ohne
 bekannten Vornamen und ohne Wert oder heikles Wort geht durch, und Dateinamen werden nicht geprüft.
@@ -12,6 +14,7 @@ bekannten Vornamen und ohne Wert oder heikles Wort geht durch, und Dateinamen we
 from __future__ import annotations
 
 import re
+import unicodedata
 
 _VORNAMEN = frozenset(
     """aaron achim adam adelheid adrian agnes ahmed albert alberto aleksandar alex alexander alexandra alexandru alfred ali alice alina aline alois amelie amir ana anastasia andre andrea andreas andrej angela angelika anita anja anke anna annalena anne annette annika anton antonia antonio arne arno arthur astrid axel aylin ayse
@@ -53,7 +56,15 @@ _NAME = rf"(?P<anrede>{_ANREDE}+)?(?P<name>{_GROSS},\s+{_GROSS}|(?:[A-ZÄÖÜ]\.
 _ANFANG = re.compile(rf"^{_NAME}(?P<rest>.*)$")
 _ENDE = re.compile(rf"(?P<vor>.*?)(?:\s[-–—=~]{1,3}\s|:\s*|\s*\|\s*|;\s*|,\s*){_NAME}\s*$")
 _GELD = re.compile(r"(?:€|EUR|CHF|Fr\.)\s?\d|\d(?:[\d.' ]*\d)?(?:,\d{2}|\.\d{2}|,[-–])?\s?(?:€|EUR\b|CHF\b|Fr\.)|(?<![\d.,])\d{1,3}(?:[.' ]\d{3})*,\d{2}(?![\d.])")
-_SENSIBEL = re.compile(r"(?i)(?:gehalt|gehält|\blohn|löhne|entlöhnung|bezüge|monatsentgelt|pfändung|pfaendung|diagnos|befund|krank|arbeitsunfähig|attest|behinder|pflegegrad|schwanger|mutterschutz|therapie|psych|burnout|depress|migräne|alkohol|konfession|religion|gewerkschaft|parteimitglied|sexual|geburtsdat|geburtstag|steuer-?id|steueridentifikation|sozialversicher|versichertennummer|\bahv\b|abmahn|kündigungsgrund|vorstraf|vorbestraft|schulden|insolvenz|abgemahn|fehltag|fehlzeit|fehlstunden|elternzeit|karenz|kuraufenthalt|\breha|\barzt|ärzt|klinik|krankenhaus|bandscheibe|infarkt|schlaganfall|kreuzband|rheuma|tinnitus|krebs|tumor|diabetes|epilep|asthma|fraktur|operiert|\bhiv\b|sucht(?:krank|beratung|problem))")
+_SENSIBEL_ALT = (r"(?:gehalt|gehält|\blohn|löhne|entlöhnung|bezüge|monatsentgelt|pfändung|pfaendung|diagnos|befund|krank|arbeitsunfähig|attest|behinder|pflegegrad|schwanger|mutterschutz|therapie|psych|burnout|depress|migräne|alkohol|konfession|religion|gewerkschaft|parteimitglied|sexual|geburtsdat|geburtstag|steuer-?id|steueridentifikation|sozialversicher|versichertennummer|\bahv\b|abmahn|kündigungsgrund|vorstraf|vorbestraft|schulden|insolvenz|abgemahn|fehltag|fehlzeit|fehlstunden|elternzeit|karenz|kuraufenthalt|\breha|\barzt|ärzt|klinik|krankenhaus|bandscheibe|infarkt|schlaganfall|kreuzband|rheuma|tinnitus|krebs|tumor|diabetes|epilep|asthma|fraktur|operiert|\bhiv\b|sucht(?:krank|beratung|problem))")
+# Harte Angaben: DSGVO Art. 9 und 10, Sucht und private Schulden. Sie zählen als heikles Wort und in einer Datei mit Personen auch ohne Namen in derselben Zeile.
+_HART_WOERTER = (r"diagnos|therapie|psych(?!olog)|depress|burnout|angststör|alkohol(?!frei)|drogen|kokain|cannabis|süchtig|suechtig|suchtkrank|suchtproblem|suchtberatung|abhängigkeitserkrank|entzug|schwanger|fehlgeburt|"
+                 r"chemo(?!kal|tech)|krebs(?!e)|tumor|\bhiv\b|diabet|epilep|rheuma|tinnitus|infarkt|schlaganfall|bandscheib|kreuzband|fraktur|dialyse|migräne|pfänd|pfaend|privatinsolvenz|privatkonkurs|schulden\b|inhaftier|\bin haft\b|vorstraf|vorbestraft|"
+                 r"gestohlen|unterschlag|homosexu|\bschwul|lesbisch|transgender|transsexu|muslim|jüdisch|katholisch|evangelisch|konfession|gewerkschaftsmitglied|\bafd\b|ehescheidung|\bscheidung|\bgdb\b|grad der behinderung|schwerbehind|pflegegrad|"
+                 r"krankgeschrieb|arbeitsunf(?:ä|ae)hig|krankenstand|attest(?!ier)|abgemahnt|führerschein|fuehrerschein|allergie|medikament")
+_HART = re.compile(rf"(?i:{_HART_WOERTER})|(?<![\w-])OP\b|-OP\b|\bAU bis\b|\bhat MS\b")
+_SENSIBEL = re.compile(rf"(?i:{_SENSIBEL_ALT}|{_HART_WOERTER})")
+_UNSICHTBAR = dict.fromkeys([0x00AD, 0x200B, 0x200C, 0x200D, 0x2060, 0xFEFF])
 _IDENTITAET = re.compile(r"(?i)^(?:vor|nach|familien)?name|^(?:mitarbeiter|arbeitnehmer|patient|versicherte|mieter|schüler|bewohner|klient)(?:in|r)?\b|^personal(?:-|\s)?nummer|^geboren|^geburtsdat")
 _VERB = re.compile(r"(?i)\b(?:ist|sind|war|waren|wird|werden|wurde|wurden|hat|haben|hatte|hatten|kann|können|muss|müssen|soll|sollen|darf|dürfen|möchte|möchten|bitte|bitten|erhält|erhalten|beträgt|betragen|kommt|kommen|gilt|gelten|findet|finden|liegt|liegen|zahlt|zahlen|steht|stehen|übernimmt|übernehmen|bekommt|bekommen|bleibt|bleiben|gibt|geben|folgt|folgen|teilen|senden|bringen|brauchen|benötigen|prüfen|melden)\b")
 _FELD = re.compile(r"^(?P<feld>[A-ZÄÖÜ][^:]{0,40}?)\s*:\s*(?P<wert>\S.*)$")
@@ -119,10 +130,10 @@ _PERSOENLICH = r"(?:verdient|wohnt|fehlt|fehlte|erhält|bekommt|arbeitet|schulde
 _HILFSVERB = r"(?:ist|war|hat|hatte|wird|wurde|bleibt|kommt|zahlt|soll|muss|kann|darf|möchte)"
 _FIRMA = re.compile(r"^[\s,]*(?:GmbH|AG\b|KG\b|OG\b|OHG|GbR|eG\b|mbH|e\.\s?[UVK]\.|PartG|&|Co\.)")
 _DATUM = re.compile(r"(?<![\d.])\d{1,2}\.\s?\d{1,2}\.(?:\s?\d{2,4})?")
-_POST = re.compile(r"(?i)\b[\w+-]*[a-zäöü]{2,}[._][a-zäöü]{2,}[\w.+-]*@[\w-]+\.\w")
+_POST = re.compile(r"(?i)\b[\w+-]*[a-zäöü]+[._][a-zäöü]{2,}[\w.+-]*@[\w-]+\.\w")
 _DAHINTER = re.compile(r"^\s*(?:[-–—=:|;/→…~]|\.{2,}|,| {2,}|\t)\s*\S")
 _FUERWORT = re.compile(r"^(?:Er|Sie|Ihre?[mnrs]?|Seine?[mnrs]?|Deren|Dessen)\b")
-_DRITTE = re.compile(r"^(?:(?:Er|Sie)\s+(?:ist|war|hat|hatte|wird|wurde|fehlt|fehlte|verdient|wohnt|bleibt|fällt|leidet)\b|(?:Sein|Ihr)e?[mnrs]?\s)")  # von jemandem die Rede, nicht die Anrede „Sie können …“
+_DRITTE = re.compile(r"^(?:(?:Er|Sie)\s+(?:ist|war|hat|hatte|wird|wurde|fehlt|fehlte|verdient|wohnt|bleibt|fällt|leidet|will|möchte|kündigt|gibt|sagt|gab)\b|(?:Sein|Ihr)e?[mnrs]?\s)")  # von jemandem die Rede, nicht die Anrede „Sie können …“
 _NACH_ADJEKTIV = re.compile(r"(?<![^\W\d_])(?!(?:haben?|hatten?|wurden?|werden?|könn(?:en|te|ten)|konnten?|müssen|mussten?|sollen|sollten?|wollen|wollten?|dürfen|durften?)\b)[a-zäöüß]{3,}(?:e|en|er|es|em)\s+$")  # kleines Wort mit Adjektivendung davor: ein Hauptwort, kein Name
 _BERUFSWORT = frozenset("azubi auszubildende lehrling monteur fahrer geselle meister buchhalterin buchhalter sekretärin praktikantin aushilfe".split())
 _ABKUERZUNG = frozenset("nr fr hr dr prof z b u a i d h e v bzw ca inkl zzgl abs art str st dipl ing mag fam ggf evtl max min tel ziff lit".split())
@@ -137,7 +148,14 @@ def _moeglicher_name(w: str) -> bool:
     return len(w) >= 3 and w.casefold() not in _KEIN_ANFANG and not _SACHWORT.search(w) and not _HAUPTWORT.search(w.casefold()) and not _SENSIBEL.search(w) and not _ORT.search(w)
 
 
+_ANGEREDET = re.compile(rf"\b(?:Herrn?|Frau|Hr\.|Fr\.|Kolleg(?:e|in|en))\s+(?:von\s+)?(?:[A-ZÄÖÜ]\.|(?=({_WORT.pattern})))")  # danach ist jedes große Wort ein Name: „Frau Mai“, „Kollege Jung“, „Herr M.“
+_RECHTSFORM = re.compile(rf"(?:[- ]{_WORT.pattern}){{0,2}}\s+(?:GmbH|AG\b|KG\b|OG\b|mbH|e\.\s?[UVK]\.)")
+
+
 def _starke_person(t: str) -> bool:
+    for m in _ANGEREDET.finditer(t):
+        if m[1] is None or m[1].casefold() not in _KEIN_ANFANG and not re.match(r"(?i)\d|GmbH", m[1]):
+            return True
     for m in re.finditer(rf"\b{_ROLLE}\s*(?::\s*|\s+)(?:{_ROLLE}\s+)*(?=({_WORT.pattern}))", t):
         if _moeglicher_name(m[1]) or m[1].casefold() in _VORNAMEN:
             return True
@@ -146,7 +164,7 @@ def _starke_person(t: str) -> bool:
         if _ZUSAMMEN.fullmatch(w) and _ZUSAMMEN.fullmatch(w)[1].casefold() in _VORNAMEN:  # „AnnaWeber“ aus der Texterkennung
             return True
         teile = w.split("-")
-        if teile[0].casefold() in _VORNAMEN and not _ORT.search(w) and t[m.end():m.end() + 1] != ".":  # „Max. 10“
+        if teile[0].casefold() in _VORNAMEN and not _ORT.search(w) and t[m.end():m.end() + 1] != "." and not _RECHTSFORM.match(t, m.end()):  # „Max. 10“, „Peter Huber GmbH“
             if teile[0].casefold() not in _MEHRDEUTIG or re.match(r"\s+[A-ZÄÖÜ][a-zäöüß]{2,}", t[m.end():]):
                 return True
     for m in re.finditer(rf"(?<![\w.])[A-ZÄÖÜ]\.\s?({_WORT.pattern})", t):  # „A. Weber“
@@ -168,6 +186,10 @@ def _namensfunde(t: str) -> list[tuple[str, int, int, str]]:
     return aus
 
 
+_HART_MIT_WEM = re.compile(rf"^(?:{_WORT.pattern})\s+(?:hat|ist|war|leidet|fehlt)\b|^{_WORT.pattern}s\s+\w*(?i:krank|diagnos|therapie|attest|pfänd)|"
+                           r"(?i:\b(?:der|die|dem|den|unser|unsere|unserem|unseren)\s+(?:\w*(?:dame|leiter|leiterin|fahrer|fahrerin|chef|chefin|monteur|monteurin|kollege|kollegin)|ehemann|ehefrau|azubi|lehrling)\b)")
+
+
 def _steht_wie_ein_name(t: str, a: int, b: int) -> bool:
     """Im Deutschen ist jedes Hauptwort groß. Als Name zählt ein einzelnes unbekanntes Wort nur, wo ein Name steht: vor oder nach einem Trennzeichen, neben „ist/hat/fehlt“, nach „von/für“,
     hinter dem heiklen Wort („Befund Okafor“) oder in einer knappen Notiz."""
@@ -187,6 +209,8 @@ def _satz_mit_person(t: str) -> bool:
         return True
     t = t.replace("_", " ")
     if _starke_person(t):
+        return True
+    if _HART.search(t) and (_HART_MIT_WEM.search(t) or re.search(r"(?i)\b(?:herrn?|frau)\s+\w{3,}", t)):  # „Hartung hat …“, „MK ist …“, „Grubers …“, „unser Lagerleiter …“, „frau okafor …“
         return True
     funde = [f for f in _namensfunde(t) if f[0].casefold() not in _KEIN_NAME]
     if not funde:
@@ -278,14 +302,35 @@ _NUR_NAME = re.compile(rf"^(?:{_ROLLE}\s+)*(?:[A-ZÄÖÜ]\.\s?)?{_WORT.pattern}(
 _ANGABE = re.compile(rf"(?i)^(?:(?:EUR|CHF|€)\s*)?[\d.,' :/-]+(?:€|EUR|CHF|Std\.?|Tage)?$|\b{_PERSOENLICH}(?!\w)|^(?:adresse|anschrift|wohnort|telefon|mobil|iban|eintritt|austritt|stundensatz|urlaub|resturlaub|abwesen|fehlzeit|fehltage|zulage|prämie|bonus|sv-)")
 
 
+_TRENNUNG = re.compile(r"(?i)kündig|kuendig|gekündigt|entlass|abgemahnt|abmahn")
+_PERSONENFELD = re.compile(r"(?i)^(?:(?:vor|nach|familien)?name|kind|antragsteller(?:in)?|schuldner(?:in)?|patient(?:in)?|versicherte[rn]?|mitarbeiter(?:in)?|absender(?:in)?|mieter(?:in)?|schüler(?:in)?|von)\s*:?\s*$|"
+                           r"^(?:kind|antragsteller(?:in)?|schuldner(?:in)?|patient(?:in)?|versicherte[rn]?)\s*:\s*\S")
+
+
+def _formular(rein: list[str]) -> set[int]:
+    """Ein Feld, das nach einer Person fragt („Name“ allein, „Kind: …“): Es und die kurzen Zeilen darunter gehören zu ihr."""
+    aus: set[int] = set()
+    for i, t in enumerate(rein):
+        if not _PERSONENFELD.match(t):
+            continue
+        block = [i]
+        for j in range(i + 1, min(i + 9, len(rein))):
+            if not rein[j] or _satz(rein[j]) or len(rein[j].split()) > 6:
+                break
+            block.append(j)
+        if len(block) > 1 or ":" in t:
+            aus.update(block)
+    return aus
+
+
 def _darunter(rein: list[str], gesperrt: set[int]) -> set[int]:
     """Was unter einem Namen oder einer heiklen Überschrift („Krankmeldungen“) steht und dazu gehört."""
     aus: set[int] = set()
     for i, t in enumerate(rein):
         if not 0 < len(t.split()) <= 6 or t.endswith((".", "!", "?")) or t.startswith("§"):
             continue
-        if _SENSIBEL.search(t) and not _GELD.search(t):  # Überschrift: die Liste darunter, bis wieder ein ganzer Satz kommt
-            for j in range(i + 1, min(i + 13, len(rein))):
+        if (_SENSIBEL.search(t) or t.endswith(":") and _TRENNUNG.search(t)) and not _GELD.search(t):  # Überschrift: die Liste darunter, bis wieder ein ganzer Satz kommt
+            for j in range(i + 1, min(i + 60, len(rein))):
                 if rein[j].startswith("§") or _satz(rein[j]) or len(rein[j].split()) > 8:
                     break
                 aus.add(j)
@@ -302,10 +347,46 @@ def _darunter(rein: list[str], gesperrt: set[int]) -> set[int]:
     return aus
 
 
+def _norm(t: str) -> str:
+    """Ligaturen, zerlegte Umlaute und unsichtbare Trennzeichen dürfen ein Wort nicht verstecken."""
+    return unicodedata.normalize("NFKC", t).translate(_UNSICHTBAR)
+
+
+# ---------------------------------------------------------------- Datei: was zusammengehört, auch über Zeilen und Seiten
+_VORGANG = re.compile(r"(?i)personalakte|personalgespräch|mitarbeitergespräch|arztbrief|ärztliche|\battest\b|arbeitsunfähigkeit|krankmeldung\b|lohnabrechnung|gehaltsabrechnung|lohnzettel|entgeltabrechnung|eingliederungsmanagement|abmahnung(?!en)|verwarnung(?!en)")
+_VORGANG_MIT_PERSON = re.compile(r"(?i)kündigung(?!s)|kuendigung(?!s)|pfändung(?!en)|pfaendung(?!en)|zeugnis|befund|gesprächsnotiz")
+_NUR_FELD = re.compile(r"(?i)^(?:befund|kündigung|pfändung|zeugnis)\s*:\s*\S")  # ein Formularfeld ist kein Titel
+_BETREFF_PERSON = re.compile(rf"^(?i:betreff|betrifft|betr\.|re|zu)\s*:?\s+(?:{_ROLLE}\s+)*{_WORT.pattern}(?:,?\s+{_WORT.pattern}){{1,2}}\s*$")
+
+
+def _titel(t: str) -> bool:
+    return 0 < len(t.split()) <= 8 and not t.startswith("§") and not t.endswith((".", "!", "?", ","))
+
+
+def akte(roh: list[str], sichtbar: list[str], dateiname: str = "") -> set[int]:
+    """Nummern der sonst sichtbaren Zeilen einer Datei, die wegen dessen nicht gezeigt werden, was anderswo in ihr steht. `roh`: alle gelesenen Zeilen, auch die gesperrten."""
+    rein = [_VORSATZ.sub("", _norm(t)).strip() for t in roh]
+    name = re.sub(r"[_\-.]+", " ", _norm(dateiname.rsplit(".", 1)[0]))
+    person = bool(zeilen(roh)) or bool(name and _satz_mit_person(name))
+    koepfe = [r for r, t in zip(rein, roh) if _titel(r) and t.startswith(("Kopfzeile:", "Fußzeile:"))] + [r for r in rein[:8] if _titel(r)] + [name]
+    ganz = any(_VORGANG.search(k) for k in koepfe) or person and any(_VORGANG_MIT_PERSON.search(k) and not _NUR_FELD.match(k) for k in koepfe)
+    ganz = ganz or any(_BETREFF_PERSON.match(k) and _satz_mit_person(k) for k in rein[:12] + koepfe)
+    if ganz:
+        return set(range(len(sichtbar)))
+    return {i for i, t in enumerate(sichtbar) if person and _HART.search(_norm(t))}
+
+
+def dateiname_verraet(name: str) -> bool:
+    """Steht im Dateinamen eine Person zusammen mit dem, worum es bei ihr geht („Kuendigung Okafor“)?"""
+    n = re.sub(r"[_\-.]+", " ", _norm(name.rsplit(".", 1)[0]))
+    return bool((_HART.search(n) or _SENSIBEL.search(n) or _VORGANG.search(n) or _VORGANG_MIT_PERSON.search(n)) and _satz_mit_person(n))
+
+
 def zeilen(texte: list[str]) -> set[int]:
     """Nummern (ab 0) der Zeilen, die Angaben zu einzelnen Personen tragen und nicht gezeigt werden."""
+    texte = [_norm(t) for t in texte]
     rein = [_VORSATZ.sub("", t).strip() for t in texte]
-    aus = _bauart(rein) | _satzschicht(rein, texte)
+    aus = _bauart(rein) | _satzschicht(rein, texte) | _formular(rein)
     aus |= _darunter(rein, aus)
     # Ein umbrochener Wert: der kurze Rest in der nächsten Zeile gehört dazu
     for i in sorted(aus):
