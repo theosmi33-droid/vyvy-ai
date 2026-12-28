@@ -58,3 +58,6 @@ def test_ganzer_ablauf_mit_nachgestelltem_modell(tmp_path, monkeypatch):
     assert U.main(["--out", str(tmp_path / "u.json")]) == 0
     d = json.loads((tmp_path / "u.json").read_text(encoding="utf-8"))
     assert d["original"]["kosinus_min"] == 1.0 and d["gross"]["index"]["datei_mib"] > 0 and len(d["varianten"]) == 30
+    assert U.main(["--nur-gross", "--out", str(tmp_path / "g.json")]) == 0
+    g = json.loads((tmp_path / "g.json").read_text(encoding="utf-8"))
+    assert len(g["varianten"]) == 4 * 8 and g["dokumente"] > 48

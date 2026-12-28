@@ -1,6 +1,9 @@
 """Ursachen- und Größenprobe zur Ordnersuche mit Wortstücken und Granite 97M. Nur im Prüflauf auf GitHub.
 
     python tools/live/ordnersuche_ursachen.py --out ursachen.json
+    python tools/live/ordnersuche_ursachen.py --nur-gross --out gross.json     zweite Runde, erkundend: alle Wege im großen Ordner
+
+Die zweite Runde entstand nach dem Einbruch im großen Ordner; die neuen Fragen sind da schon einmal gelesen, ihre Zahlen dort sind also kein Beleg mehr.
 
 Fragen:
   Liegt es an der Einbindung? Die eingesetzte GGUF gegen das Originalmodell (transformers), Vektor für Vektor und in der Trefferquote.
@@ -126,6 +129,79 @@ def index_datei(pfad: Path, teile: list[dict], vektoren: list) -> None:
     c.close()
 
 
+def eigene_spitze_mib() -> int:
+    """VmHWM gilt nur für diesen Prozess. ru_maxrss erbt unter Linux den Wert des großen Elternprozesses (Lauf 52265165442: 1.101 MiB, falsch)."""
+    status = Path("/proc/self/status")
+    if status.is_file() and (m := re.search(r"^VmHWM:\s+(\d+) kB", status.read_text(encoding="utf-8"), re.M)):
+        return round(int(m[1]) / 1024)
+    return round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024**2 if sys.platform == "darwin" else 1024))
+
+
+def titelrang(teile: list[dict], dokumente: list[dict], frage: str, vektor: list[int]) -> list[int]:
+    """Dritte Rangliste: zuerst die Unterlagen, deren Dateiname und Titelzeile die Wörter der Frage tragen, darin nach dem Embedding-Modell."""
+    c = sqlite3.connect(":memory:")
+    c.execute("CREATE VIRTUAL TABLE t USING fts5(datei UNINDEXED, titel, tokenize='trigram')")
+    c.executemany("INSERT INTO t VALUES (?, ?)", [(d["datei"], re.sub(r"[_.]+", " ", d["datei"].rsplit(".", 1)[0]) + " " + d["zeilen"][0]) for d in dokumente])
+    q = V.anfrage(frage, "teilstueck")
+    platz = {datei: n for n, (datei,) in enumerate(c.execute("SELECT datei FROM t WHERE t MATCH ? ORDER BY bm25(t), datei LIMIT 5", (q,)))} if q else {}
+    c.close()
+    return sorted((i for i in vektor if teile[i]["datei"] in platz), key=lambda i: platz[teile[i]["datei"]])
+
+
+def nur_gross(out: Path) -> None:
+    fragen, haelften = lade_fragen()
+    dokumente = grosser_ordner()
+    ein, qv = Einbetter(out.with_suffix(".log")), {}
+    abschnitte = {**ABSCHNITTE, "1.200 Zeichen, Überschrift im Vektor": (1200, True)}
+    aus: dict = {"dokumente": len(dokumente), "varianten": {}, "abschnitte": {}, "beispiele": []}
+    try:
+        for name, (groesse, kontext) in abschnitte.items():
+            teile = teile_aus(dokumente, groesse, kontext)
+            aus["abschnitte"][name] = len(teile)
+            matrix = [ein(eingabe(a, "")) for a in teile]
+            c = V.index(teile, "trigram")
+            raenge: dict[str, dict] = {}
+            for f in fragen:
+                if f["id"] not in qv:
+                    qv[f["id"]] = ein(f["frage"])
+                wort, vektor = H.rang_volltext(c, V.anfrage(f["frage"], "teilstueck")), naechste(matrix, qv[f["id"]])
+                titel = titelrang(teile, dokumente, f["frage"], vektor)
+                wege = {"nur Wortstücke": wort, "nur Vektor": vektor, **mischen(wort, vektor), "mit Titel-Rangliste": H.zusammen(wort, vektor, titel)}
+                for weg, rang in wege.items():
+                    raenge.setdefault(weg, {})[f["id"]] = rang
+            for weg, rang in raenge.items():
+                aus["varianten"][f"{name} | {weg}"] = {h: [zaehle(rang, teile, fs, g) for g in H.GRENZEN] for h, fs in haelften.items()}
+            if name == HEUTE[0]:  # woher kommt, was beim Modell landet, wenn die Stelle fehlt?
+                verfehlt = [f for f in haelften["bestaetigung"] if not H.gefunden(raenge[HEUTE[2]][f["id"]], teile, f, 7000)]
+                aus["beispiele"] = [{"frage": f["frage"], "soll": f["datei"], "vorn": list(dict.fromkeys(teile[i]["datei"] for i in raenge[HEUTE[2]][f["id"]][:8]))[:5]} for f in verfehlt[:12]]
+            print(f"fertig: {name}", flush=True)
+        aus["cpu"] = ein.server.cpu
+    finally:
+        ein.server.stopp()
+    out.write_text(json.dumps(aus, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    wahl = min(aus["varianten"], key=lambda n: tuple(x[0] for x in aus["varianten"][n]["entwicklung"]))
+    z = ["ERGEBNIS", "", f"Großer Ordner, {len(dokumente)} Unterlagen, Abschnitte: {aus['abschnitte']}", f"An „entwicklung“ am besten: {wahl.replace(' | ', ', ')}", "",
+         "| Weg | bestaetigung 7.000 | bestaetigung 3.000 | messung 7.000 | messung 3.000 | entwicklung 7.000 | entwicklung 3.000 |", "|---|---|---|---|---|---|---|"]
+    z += [f"| {n.replace(' | ', ', ')} | " + " | ".join(W._quote(*w[h][g]) for h in ("bestaetigung", "messung", "entwicklung") for g in (0, 1)) + " |" for n, w in aus["varianten"].items()]
+    z += ["", "Verfehlt mit dem bisherigen Weg (Soll-Datei, Dateien vorn):"] + [f"- {b['frage']} -> {b['soll']} | {', '.join(b['vorn'])}" for b in aus["beispiele"]]
+    z += ["", f"Maschine: {aus['cpu']} [Cloud, GitHub-Läufer, nur AVX2]."]
+    print("\n".join(z))
+
+
+def lade_fragen() -> tuple[list[dict], dict[str, list[dict]]]:
+    d = json.loads(H.SATZ.read_text(encoding="utf-8"))
+    halb = {f["id"]: f["haelfte"] for f in H.lade_satz()[1]}
+    fragen = [{**f, "haelfte": halb[f["id"]]} for f in d["fragen"]]
+    fragen += [{**f, "haelfte": "bestaetigung"} for f in json.loads(BESTAETIGUNG.read_text(encoding="utf-8"))["fragen"]]
+    return fragen, {h: [f for f in fragen if f["haelfte"] == h] for h in ("entwicklung", "messung", "bestaetigung")}
+
+
+def grosser_ordner() -> list[dict]:
+    dokumente = json.loads(H.SATZ.read_text(encoding="utf-8"))["dokumente"]
+    namen = {x["datei"] for x in dokumente}
+    return dokumente + [x for x in A.erzeuge(1_500_000, 1) if x["datei"] not in namen]
+
+
 def suche_in_datei(pfad: Path, auftraege: Path) -> None:
     """Eigener Prozess: liest den Index von der Platte und sucht, damit Zeit und Speicher der Suche allein gemessen werden."""
     fragen = json.loads(auftraege.read_text(encoding="utf-8"))
@@ -141,7 +217,7 @@ def suche_in_datei(pfad: Path, auftraege: Path) -> None:
         start = time.perf_counter()
         H.zusammen(H.rang_volltext(c, V.anfrage(f["frage"], "teilstueck")), naechste(matrix, f["vektor"]))
         zeiten.append(time.perf_counter() - start)
-    print(json.dumps({"laden_s": round(laden, 2), "suche_median_s": round(statistics.median(zeiten), 2), "suche_max_s": round(max(zeiten), 2), "spitze_mib": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024)}))
+    print(json.dumps({"laden_s": round(laden, 2), "suche_median_s": round(statistics.median(zeiten), 2), "suche_max_s": round(max(zeiten), 2), "spitze_mib": eigene_spitze_mib()}))
 
 
 def alle_raenge(dokumente: list[dict], fragen: list[dict], ein: Einbetter, abschnitt: str, vorsatz: str, qv: dict) -> tuple[list[dict], dict, dict, list, float]:
@@ -170,18 +246,18 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", type=Path)
     ap.add_argument("--suche", type=Path, nargs=2, help="intern: Index-Datei und Fragen")
+    ap.add_argument("--nur-gross", action="store_true")
     a = ap.parse_args(argv)
     if a.suche:
         suche_in_datei(*a.suche)
         return 0
     a.out.parent.mkdir(parents=True, exist_ok=True)
+    if a.nur_gross:
+        nur_gross(a.out)
+        return 0
 
-    d = json.loads(H.SATZ.read_text(encoding="utf-8"))
-    dokumente = d["dokumente"]
-    halb = {f["id"]: f["haelfte"] for f in H.lade_satz()[1]}
-    fragen = [{**f, "haelfte": halb[f["id"]]} for f in d["fragen"]]
-    fragen += [{**f, "haelfte": "bestaetigung"} for f in json.loads(BESTAETIGUNG.read_text(encoding="utf-8"))["fragen"]]
-    haelften = {h: [f for f in fragen if f["haelfte"] == h] for h in ("entwicklung", "messung", "bestaetigung")}
+    dokumente = json.loads(H.SATZ.read_text(encoding="utf-8"))["dokumente"]
+    fragen, haelften = lade_fragen()
     ein, qv = Einbetter(a.out.with_suffix(".log")), {}
     aus: dict = {"varianten": {}, "allein": {}}
 
@@ -219,9 +295,7 @@ def main(argv: list[str] | None = None) -> int:
                            "nur_vektor": {h: [zaehle(rang_ref, teile, fs, g) for g in H.GRENZEN] for h, fs in haelften.items()}}
 
         # Großer Ordner
-        ablenkung = A.erzeuge(1_500_000, 1)
-        namen = {x["datei"] for x in dokumente}
-        gross = dokumente + [x for x in ablenkung if x["datei"] not in namen]
+        gross = grosser_ordner()
         aus["gross"] = {"dokumente": len(gross), "zeichen": sum(len(z) for x in gross for z in x["zeilen"]), "varianten": {}}
         for n, name in enumerate(dict.fromkeys((heute, wahl))):
             abschnitt, vorsatz, regel = name.split(" | ")

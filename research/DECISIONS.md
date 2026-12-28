@@ -3,6 +3,10 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 28.12.2026 – Ordnersuche mit Granite hält im großen Ordner noch nicht: kein Adapter (Probe im Auftrag des Eigentümers)
+- **Messung [Cloud]** (Lauf 52265165442, `research/results/ordnersuche-ursachen-2026-12-28.md`): 60 neue umschriebene Fragen, 7.000 Zeichen: kleiner Ordner 21 verfehlt (35 %), 1,57 Mio. Zeichen 35 (58 %). GGUF entspricht dem Original; Wortstück-Treffer verdrängen Vektor-Treffer.
+- **Folge.** Noch kein `rag.py`-Adapter. Zweite, erkundende Runde zum großen Ordner (Mischregeln, Abschnitte, Dokumenttitel).
+
 ## 28.12.2026 – Ordnersuche: Wortstücke plus kleines Embedding-Modell vor Suchwörtern vom Sprachmodell (Auftrag des Eigentümers)
 - **Messung [Cloud]** (Lauf 52248160730, `research/results/ordnersuche-hybrid-2026-12-28.md`): 61 gewertete neue Fragen, 7.000 Zeichen. Nur Wortstücke 11 verfehlt, Suchwörter Qwen 8 (+9 s je Frage), Gemma 4 12B 7 (+44 s), Wortstücke + Granite 97M 6 (+0,01 s, Spitze 235 MiB), + EmbeddingGemma 2 4 (Spitze 467 MiB, über der Grenze von 350 MB).
 - **Entscheidung des Eigentümers (28.12.).** Es bleibt bei 350 MB: Wortstücke + Granite 97M für 8 GB und ab 16 GB; EmbeddingGemma 2 und Suchwörter vom Sprachmodell sind raus. Noch kein Adapter: vorher Ursachen der verfehlten Synonyme und eine Probe mit großem Ordner.
