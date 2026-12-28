@@ -7,7 +7,6 @@ import json
 import sys
 from pathlib import Path
 
-import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(ROOT / "tools" / "live")]
@@ -42,7 +41,6 @@ def vektor(text: str) -> list[float]:
     return U.H._einheit([x - 128 for x in b[:16]])
 
 
-@pytest.mark.skipif(sys.platform != "linux" and sys.platform != "darwin", reason="braucht resource")
 def test_ganzer_ablauf_mit_nachgestelltem_modell(tmp_path, monkeypatch):
     class Einbetter:
         def __init__(self, protokoll):
