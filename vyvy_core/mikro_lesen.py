@@ -31,6 +31,7 @@ class Unterlagen:
     zeilen: list[dict] = field(default_factory=list)  # {"datei", "ort", "text"}, nur Zeilen, die gezeigt werden dürfen
     hinweise: list[str] = field(default_factory=list)
     gesperrt: int = 0  # Zeilen aus Tabellen oder Listen, die nicht gezeigt werden
+    namen: dict[str, str] = field(default_factory=dict)  # neutrale Bezeichnung → Dateiname; für die einbindende Anwendung, nie für das Modell
     roh: list[str] = field(default_factory=list)  # alle gelesenen Zeilen der laufenden Datei, auch gesperrte: nur für die Sperre, nie für das Modell
 
 
@@ -343,6 +344,7 @@ def lies(pfade: list[Path]) -> Unterlagen:
         name, art = pfad.name, pfad.suffix.lower()
         if PS.dateiname_verraet(name):  # „Kuendigung Okafor“ sagt schon etwas über eine Person
             name = f"Datei {k} (Name nicht gezeigt)"
+            u.namen[name] = pfad.name
         vorher = len(u.zeilen), len(u.hinweise)
         u.roh = []
         try:

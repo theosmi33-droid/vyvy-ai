@@ -199,3 +199,15 @@ def test_der_modellaufruf_gibt_ein_schema_mit_nummern_vor():
     assert titel == {"type": "integer", "enum": list(range(1, len(ZEILEN) + 1))}
     with pytest.raises(C.Abgelehnt):
         C.vorschlag(AKTIONEN, modell, L.Unterlagen(zeilen=UNTERLAGEN.zeilen * 100), BITTE)
+
+
+def test_ein_verraeterischer_dateiname_erreicht_das_modell_nicht_und_die_anwendung_findet_die_datei(tmp_path):
+    docx = pytest.importorskip("docx")
+    d = docx.Document()
+    d.add_paragraph("Die Übergabe der Schlüssel ist am Montag.")
+    d.save(tmp_path / "Krankmeldung_Anna_Weber.docx")
+    d.save(tmp_path / "plan.docx")
+    u = L.lies([tmp_path / "Krankmeldung_Anna_Weber.docx", tmp_path / "plan.docx"])
+    aktionen = C.vertrag()
+    assert "Weber" not in json.dumps(C.nachrichten(aktionen, u, "Öffne den Plan"), ensure_ascii=False)
+    assert all(u.namen.get(z["datei"], z["datei"]).endswith(".docx") for z in u.zeilen)

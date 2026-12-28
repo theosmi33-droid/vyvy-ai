@@ -9,7 +9,8 @@ Formulare für form.prefill meldet die Anwendung an.
 
 Das Modell nennt ausschließlich die Aktion, Werte aus festen Listen und Nummern: Zeilen der gelesenen Unterlagen oder Wörter der Bitte. Die Werte schneidet der Code aus, Datum und Uhrzeit liest ein fester
 Leser. Ein Feld ohne Fundstelle bleibt leer und steht im Ergebnis als offen; Unbekanntes wird abgelehnt, nie repariert. Die Unterlagen kommen aus vyvy_core/mikro_lesen.py: Was dort gesperrt ist
-(Tabellen, Angaben zu einzelnen Personen in Listen und Formularen), erreicht weder das Modell noch ein Feld.
+(Tabellen, Angaben zu einzelnen Personen), erreicht weder das Modell noch ein Feld. Sagt ein Dateiname schon etwas über eine Person, heißt die Datei hier „Datei n (Name nicht gezeigt)“;
+welche das ist, steht für die Anwendung in `Unterlagen.namen`.
 
 Noch nicht in den Dienst verdrahtet; mit einem Sprachmodell nicht gemessen."""
 
