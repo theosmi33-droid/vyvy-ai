@@ -1,0 +1,58 @@
+# Systemkarte: 100 % lokaler Stand
+
+Stand 29.12.2026. Entwicklungsstand, **nicht freigegeben**. Keine Rechtsberatung und kein Konformitätsnachweis. Rollen und Einordnung im Einzelnen: `docs/compliance-by-design.md`, `core/compliance_register.json`; Bestandteile und Lizenzen: `STUECKLISTE.md`; Abnahmestand: `../freigabekriterien-lokal-entwurf-2026-12-27.md`.
+
+## Zweck
+
+Ein Büroassistent für Deutschland, Österreich und die Schweiz, der auf dem eigenen Rechner arbeitet. In der Stufe für 8 GB findet er in den gegebenen Unterlagen die Zeilen zu einer Frage und zeigt sie wörtlich mit Datei und Ort. Er formuliert keine Antwort, fasst nicht zusammen und rechnet nicht. Das Modell wählt nur Zeilennummern; angezeigt wird, was der Programmcode aus den Unterlagen übernimmt.
+
+Nicht vorgesehen: Auswahl oder Bewertung von Bewerbern und Beschäftigten, Entscheidungen über Arbeitsverhältnisse oder Kreditwürdigkeit, Emotionserkennung, Rechts- oder Steuerauskunft aus dem Modell.
+
+## Bausteine
+
+| Baustein | Aufgabe | Zweig |
+|---|---|---|
+| gesperrter Dokumentleser (`vyvy_core/mikro_lesen.py`) | Word, Excel, PDF, E-Rechnung, Text und Scans lesen; Gesperrtes entfernen | `lokal/personensperre-streng` |
+| Zeilenauswahl (`vyvy_core/mikro_fundstelle.py`, Qwen3.5-4B) | Zeilen zur Frage wählen | ebenda |
+| Ordnersuche (`vyvy_core/ordner_rag.py`, Volltext und Granite 97M) | verknüpften Ordner einlesen und durchsuchen; nur, wenn die einbindende Anwendung keinen eigenen Index stellt | `lokal/ordner-rag-gehaertet` |
+| Aktionsvertrag (`vyvy_core/action_contract.py`) | Aktion vorschlagen, Werte wörtlich aus Zitaten, ausführen erst nach Bestätigung | `lokal/aktionsvertrag-gehaertet`, noch nicht in den Dienst verdrahtet, nicht mit Modell gemessen |
+
+Keiner dieser Zweige liegt auf `main`.
+
+## Grenzen je Speicherklasse
+
+| Klasse | Was geht | Stand |
+|---|---|---|
+| 8 GB | wörtliche Fundstellen; Ordnersuche im Bau | gemessen nur in der Cloud unter einer Grenze von 3.800 MiB, auf keinem 8-GB-PC |
+| 16 GB und mehr | keine zusätzliche Fähigkeit freigegeben | freie Texte, Zusammenfassen und Sparring haben keine Prüfung bestanden |
+
+- Je Frage höchstens 7.000 Zeichen Unterlagen und 120 Sekunden; darüber kommt eine klare Absage.
+- Messung 28.12.2026 (Lauf 52403719439, Cloud-Maschine mit AMD EPYC 9V45, Stand `9a979b0b`, ohne Ordner): Speicherspitze 3.543 MiB, 45 Anfragen ohne Speicherabbruch; 17 beantwortete Fragen mit Median 10 s, längste 43 s. Auf einem Büro-PC sind längere Zeiten zu erwarten.
+- Fundstellen fehlen oder sind zu viel: Die Auswahl ist nicht fehlerfrei. Eine Absage heißt „nicht gefunden“, nicht „steht nirgends“.
+
+## Lokal, ohne Netzabfluss
+
+- Im Programmcode öffnen nur namentlich festgelegte Module eine Verbindung, und zwar zu `127.0.0.1` (Test `test_only_the_named_modules_may_open_a_network_connection`).
+- Der Container des Dienstes wird ohne Netz und mit schreibgeschützter Wurzel geprüft.
+- Keine Telemetrie, keine Online-KI-Dienste.
+- **Nicht belegt:** eine Messung am installierten Produkt auf einem Büro-PC (Kriterium 4.3).
+
+## Datenschutz-Sperrschicht
+
+Vor dem Modell und vor jedem Index entfernt der Leser Angaben zu einzelnen Personen (unter anderem Gehalt, Gesundheit, Abmahnung, Kündigung) sowie gesperrte Tabellenzeilen. Verrät schon der Kopf, der Betreff oder der Dateiname einen Personalvorgang, wird die ganze Datei gesperrt. Ein gesperrter Dateiname geht nicht ans Modell.
+
+Die Sperre arbeitet mit Regeln und ist **nicht vollständig**. Bekannte Lücken:
+
+- ein einzelner unbekannter Nachname mit harmlos klingender Angabe („Okafor 4200 / Mbeki 3900“),
+- ausgeschriebene Beträge in Umgangssprache, englische Sätze,
+- Sätze ohne Namen und ohne Signalwort („Die Behandlung beginnt im April“).
+
+Preis der Sperre an 200 bekannten Fragen: Bei 15 von 88 Textaufgaben fehlt eine nötige Zeile (vor der Verschärfung 6). Sie ersetzt weder Zugriffsrechte noch die Entscheidung, welche Ordner verknüpft werden.
+
+## Menschliche Aufsicht und Transparenz
+
+- Die Ausgabe ist als „Gefundene Textstellen (Auszug)“ überschrieben und nennt Datei und Ort; der Mensch liest und entscheidet.
+- Gesperrtes, Unlesbares und nicht durchsuchte Dateien werden genannt.
+- Der 8-GB-Weg schreibt nichts und löst nichts aus.
+- Aktionen (Aufgabe, Termin, Formular vorbereiten) sind im Aktionsvertrag nur nach Bestätigung genau der gezeigten Daten und höchstens einmal ausführbar; fehlende Felder bleiben leer und markiert.
+- Hinweis „Sie sprechen mit einer KI“ und Kennzeichnung erzeugter Inhalte: Pflicht der Oberfläche der einbindenden Anwendung; am installierten System nicht nachgewiesen.

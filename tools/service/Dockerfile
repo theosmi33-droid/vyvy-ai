@@ -33,7 +33,9 @@ RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends python3
 COPY requirements.txt /tmp/requirements.txt
 RUN python3 -m venv /opt/venv \
  && grep '==' /tmp/requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > /tmp/pins.txt \
- && /opt/venv/bin/pip install --no-cache-dir -r /tmp/pins.txt
+ && /opt/venv/bin/pip install --no-cache-dir -r /tmp/pins.txt \
+ && rm /opt/venv/lib/python3*/site-packages/reportlab/fonts/DarkGarden*
+# reportlab bringt die Schrift DarkGarden unter GPL-2 mit, die das Produkt nicht nutzt (core/lieferumfang.json): sie kommt nicht ins Abbild.
 # der Server und seine Bibliotheken (Rechenkerne je CPU-Generation) liegen zusammen: er sucht sie neben sich
 COPY --from=bau /src/build/bin/ /opt/llama/
 # Lizenztexte reisen mit: MIT von llama.cpp neben dem Programm, die eigene Lizenz und NOTICE unter /app

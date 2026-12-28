@@ -64,6 +64,18 @@ def build() -> dict:
         if lic:
             comp["licenses"] = [{"license": {"id": lic}}] if re.fullmatch(r"[A-Za-z0-9.-]+", lic) else [{"expression": lic}]
         comps.append(comp)
+    # the local stand (core/lieferumfang.json): indirect packages (versions not pinned) and its model files
+    umfang = json.loads((ROOT / "core" / "lieferumfang.json").read_text(encoding="utf-8"))
+    pinned = {name.lower().replace("_", "-") for name, _ in _requirements()}
+    for name, p in sorted(umfang["pakete"].items()):
+        if name not in pinned:
+            comps.append({"type": "library", "bom-ref": f"pkg:pypi/{name}", "name": name, "purl": f"pkg:pypi/{name}", "licenses": [{"expression": p["lizenz"]}],
+                          "properties": [{"name": "vyvy:version", "value": "nicht festgelegt"}, {"name": "vyvy:ueber", "value": p["ueber"]}]})
+    for m in umfang["modelle"]:
+        if m["sha256"] not in seen_model:
+            seen_model.add(m["sha256"])
+            comps.append({"type": "machine-learning-model", "bom-ref": f"model:{m['sha256']}", "name": f"{m['name']} / {m['datei']}", "version": m["sha256"][:12], "hashes": [{"alg": "SHA-256", "content": m["sha256"]}],
+                          "licenses": [{"license": {"id": m["lizenz"]}}], "properties": [{"name": "vyvy:origin", "value": m["herkunft"]}, {"name": "vyvy:bytes", "value": str(m["bytes"])}]})
     bom = {"bomFormat": "CycloneDX", "specVersion": "1.5", "version": 1,
            "metadata": {"component": {"type": "application", "name": "vyvy-core", "bom-ref": "vyvy-core", "licenses": [{"license": {"id": OWN_LICENSE}}]}, "properties": [{"name": "vyvy:scope", "value": "Kern, Laufzeiten und Modelldateien der Betriebsprofile; ohne Abhängigkeiten der Partneranwendung"}]},
            "components": comps}
