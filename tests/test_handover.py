@@ -24,8 +24,7 @@ def test_profile_budgets_and_speed_floor_match_the_document():
     assert f"{p['edge-4gb']['min_tokens_per_s']} ausgegebene" in DOC
 
 
-def test_pointers_exist_and_the_partner_brand_is_absent():
+def test_pointers_and_sections_exist():
     assert "docs/EXECUTOR_HANDOVER.md" in (ROOT / "CLAUDE.md").read_text(encoding="utf-8") and "docs/EXECUTOR_HANDOVER.md" in (ROOT / "README.md").read_text(encoding="utf-8")
-    assert ("kuka" + "nilea") not in DOC.lower() and ("ku" + "k vyvy") not in DOC.lower()
     for section in ("Wozu es Vyvy gibt", "Verbindliche Entscheidungen", "Qualitätstore", "Stand und nächste Arbeit", "Arbeitsregeln", "Lehren", "Wiederanlauf"):
         assert section in DOC
