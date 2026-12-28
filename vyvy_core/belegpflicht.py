@@ -107,6 +107,19 @@ def _block(zeilen: list[str], nummern: list[int]) -> str:
     return "\n".join(f"[{i}] {zeilen[i - 1]}" for i in nummern)
 
 
+_VERWEIS = re.compile(r"\s*\[(\d+(?:\s*,\s*\d+)*)\]")
+
+
+def _ohne_verweise(text: str, nummern: list[int]) -> str:
+    """Der Satz ohne „[4]“-Verweise auf seine eigenen Zeilen: eine Zeilennummer ist keine Angabe. Andere Klammern bleiben und werden geprüft."""
+    return _VERWEIS.sub(lambda m: "" if {int(z) for z in m.group(1).split(",")} <= set(nummern) else m.group(0), text).strip()
+
+
+def _gedeckt(text: str, zeilen: list[str], nummern: list[int]) -> bool:
+    """Jede Zahl des Satzes steht in einer seiner Zeilen; „zwölf“ und „12“ sind dieselbe Zahl."""
+    return bool(nummern) and not _werte(text) - set().union(*(_werte(zeilen[i - 1]) for i in nummern))
+
+
 def _pruefe(saetze: list, zeilen: list[str]) -> tuple[list[str], set[int], int]:
     """Sätze mit Beleg, die berücksichtigten Zeilen und die Zahl gestrichener Sätze."""
     gut, benutzt, gestrichen = [], set(), 0
@@ -114,12 +127,12 @@ def _pruefe(saetze: list, zeilen: list[str]) -> tuple[list[str], set[int], int]:
         if not isinstance(s, dict) or not isinstance(s.get("text"), str) or not s["text"].strip():
             continue
         nr = _nummern(s.get("zeilen"), len(zeilen))
-        belegt = set().union(*(zahlen(zeilen[i - 1]) for i in nr)) if nr else set()
-        if not nr or zahlen(s["text"]) - belegt:
+        text = _ohne_verweise(s["text"], nr)
+        if not _gedeckt(text, zeilen, nr):
             gestrichen += 1
             continue
-        gut.append(s["text"].strip())
-        benutzt.update(i for i in nr if zahlen(zeilen[i - 1]) <= zahlen(s["text"]))  # eine Zeile zählt nur, wenn ihre Zahlen mitkommen
+        gut.append(text)
+        benutzt.update(i for i in nr if _werte(zeilen[i - 1]) <= _werte(text))  # eine Zeile zählt nur, wenn ihre Zahlen mitkommen
     return gut, benutzt, gestrichen
 
 
@@ -225,8 +238,9 @@ def _punkte(liste: list, zeilen: list[str]) -> tuple[list[tuple[str, list[int]]]
     for p in liste if isinstance(liste, list) else []:
         if not isinstance(p, dict) or not isinstance(p.get("text"), str) or not p["text"].strip():
             continue
-        text, nr = p["text"].strip(), _nummern(p.get("zeilen"), len(zeilen))
-        if not nr or zahlen(text) - set().union(*(zahlen(zeilen[i - 1]) for i in nr)):
+        nr = _nummern(p.get("zeilen"), len(zeilen))
+        text = _ohne_verweise(p["text"], nr)
+        if not _gedeckt(text, zeilen, nr):
             gestrichen += 1
         elif text.casefold() not in gesehen:
             gesehen.add(text.casefold())
@@ -246,7 +260,7 @@ def karte(auftrag: str, zeilen: list[str], auswahl: Ergebnis, modell: Modell) ->
         erg.aufrufe += 1
         kern, g1 = _punkte(d.get("kern"), zeilen)
         vorb, g2 = _punkte(d.get("vorbehalte"), zeilen)
-        genannt = {i for text, nr in (*kern, *vorb) for i in nr if zahlen(zeilen[i - 1]) <= zahlen(text)}
+        genannt = {i for text, nr in (*kern, *vorb) for i in nr if _werte(zeilen[i - 1]) <= _werte(text)}
         return kern[:5], vorb, g1 + g2, sorted(set(vorbehalte) - genannt)
 
     kern, vorb, gestrichen, fehlt = versuch("")

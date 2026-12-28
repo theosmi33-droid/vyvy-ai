@@ -133,6 +133,20 @@ def test_vorbehalte_zuerst_aendert_nur_die_reihenfolge_im_schema():
     assert list(B.schema_auswahl(3, True)["properties"]) == ["vorbehalte", "kernaussagen", "belegt"]
 
 
+def test_zeilenverweise_und_zahlwoerter_streichen_keinen_richtigen_satz():
+    zeilen = ["Wir liefern zwölf Schreibtische.", "Die Lieferzeit beträgt acht Wochen."]
+    m = modell({"kernaussagen": [1, 2], "vorbehalte": [], "belegt": True}, {"saetze": [satz("Es kommen 12 Schreibtische [1].", 1), satz("Die Lieferung dauert 8 Wochen [2].", 2)]})
+    erg = B.antworte("Fass zusammen", zeilen, m)
+    assert erg.text == "Es kommen 12 Schreibtische. Die Lieferung dauert 8 Wochen." and (erg.gestrichen, erg.angehaengt, erg.aufrufe) == (0, [], 2)
+
+
+def test_fremder_verweis_und_falsches_zahlwort_bleiben_gestrichen():
+    zeilen = ["Die Lieferzeit beträgt acht Wochen."]
+    falsch = {"saetze": [satz("Die Lieferung dauert zehn Wochen.", 1), satz("Die Lieferung dauert acht Wochen [7].", 1)]}
+    erg = B.antworte("Wann kommt es?", zeilen, modell({"kernaussagen": [1], "vorbehalte": [], "belegt": True}, falsch, falsch))
+    assert erg.gestrichen == 2 and erg.angehaengt == [1]
+
+
 def test_frischer_pruefsatz_ist_stimmig():
     d = json.loads((ROOT / "research" / "acceptance" / "pruefstand" / "belege_frisch.json").read_text(encoding="utf-8"))
     zeilen = {x["datei"]: x["zeilen"] for x in d["dokumente"]}
