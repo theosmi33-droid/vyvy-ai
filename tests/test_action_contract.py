@@ -1,0 +1,201 @@
+"""Der Aktionsvertrag (vyvy_core/action_contract.py): nur Nummern vom Modell, Werte aus dem Wortlaut, Bestätigung genau des Gezeigten, höchstens einmal."""
+
+import copy
+import datetime as dt
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "live")]
+
+import mikro_stress_belege as G  # noqa: E402
+
+from vyvy_core import action_contract as C  # noqa: E402
+from vyvy_core import actions as AK  # noqa: E402
+from vyvy_core import mikro_lesen as L  # noqa: E402
+from vyvy_core.actions import SimulatedPartner  # noqa: E402
+from vyvy_core.auth import ConfirmationSeal, Identity, Policy  # noqa: E402
+from vyvy_core.llm import Scripted  # noqa: E402
+
+WER = Identity("u1", "m1", frozenset({"buero"}))
+FORMULARE = {"kunde": (C.Feld("firma", "beschriftet", bezeichnungen=("firma",)), C.Feld("nummer", "beschriftet", False, ("kundennummer",), kennung=True))}
+AKTIONEN = C.vertrag(FORMULARE)
+ZEILEN = ("Betreff: Wartung der Heizungsanlage", "Zuständig: Hausdienst Nord", "Bitte bis 15.03.2027 erledigen.", "Sitzung am 2. April 2027, 14:00–15:30 Uhr", "Raum: Sitzungszimmer 3",
+          "Frist: 1.2.2027 bis 3.4.2027", "Rückmeldung bis 12.05.", "Firma: Beispiel AG", "Kundennummer: K-4711", "Die Heizung wird im Herbst geprüft.")
+UNTERLAGEN = L.Unterlagen(zeilen=[{"datei": "notiz.docx", "ort": {"absatz": i}, "text": t} for i, t in enumerate(ZEILEN, 1)])
+BITTE = "Lege eine Aufgabe zur Heizung an."
+
+
+def antwort(aktion: str, **felder) -> str:
+    return json.dumps({"aktion": aktion, "felder": felder})
+
+
+def baue(aktion: str, bitte: str = BITTE, **felder) -> dict:
+    return C.baue(AKTIONEN, antwort(aktion, **felder), UNTERLAGEN, bitte)
+
+
+@pytest.fixture
+def lauf():
+    partner = SimulatedPartner()
+    policy = Policy({"buero": {"task.create", "appointment.create", "form.prefill", "records.read", "document.read"}}, lambda t, i: "m1")
+    uhr = [dt.datetime(2026, 12, 28, 9, 0, tzinfo=dt.timezone.utc)]
+    seal = ConfirmationSeal(b"s" * 32, ttl_minutes=30, now=lambda: uhr[0])
+    return C.Ausfuehrung(AKTIONEN, policy, partner, seal), partner, uhr
+
+
+def test_die_felder_kommen_aus_dem_einen_katalog():
+    for name in ("task.create", "appointment.create"):
+        assert [(f.name, f.pflicht) for f in AKTIONEN[name].felder] == [(f.name, f.required) for f in AK.CATALOGUE[name].fields]
+        assert AKTIONEN[name].recht == AK.CATALOGUE[name].authorisation
+    assert {a.klasse for n, a in AKTIONEN.items() if n.startswith(("records.", "document."))} == {"A"}
+    assert not {"mail.send", "mail.draft", "project.note", "task.complete", "timer.start"} & set(AKTIONEN)
+
+
+def test_werte_werden_aus_der_zeile_geschnitten_und_offene_felder_markiert():
+    d = baue("task.create", title=1, due=3, person=2, project=None)
+    assert d["klasse"] == "B" and {n: e["wert"] for n, e in d["felder"].items()} == {"title": "Wartung der Heizungsanlage", "due": "2027-03-15", "person": "Hausdienst Nord"}
+    assert d["felder"]["due"] == {"wert": "2027-03-15", "datei": "notiz.docx", "ort": {"absatz": 3}, "zitat": "Bitte bis 15.03.2027 erledigen."}
+    assert C.offen(AKTIONEN, d) == ["project"]
+    t = baue("appointment.create", title=4, date=4, start=4, end=4, room=5, attendees=None)
+    assert {n: t["felder"][n]["wert"] for n in ("date", "start", "end", "room")} == {"date": "2027-04-02", "start": "14:00", "end": "15:30", "room": "Sitzungszimmer 3"}
+
+
+def test_was_die_zeile_nicht_eindeutig_hergibt_bleibt_leer():
+    assert "due" not in baue("task.create", title=1, due=6)["felder"]  # zwei verschiedene Tage
+    assert "due" not in baue("task.create", title=1, due=7)["felder"]  # ohne Jahreszahl wird nichts geraten
+    assert "person" not in baue("task.create", title=1, person=10)["felder"]  # ohne Bezeichnung kein Name aus einem Satz
+    t = baue("appointment.create", title=1, date=3, start=3, end=5)
+    assert set(t["felder"]) == {"title", "date"} and C.offen(AKTIONEN, t)[0] == "start"
+
+
+@pytest.mark.parametrize("zeile,start,ende", [("9 Uhr", "09:00", None), ("14.30 Uhr", "14:30", None), ("14–15 Uhr", "14:00", "15:00"), ("von 9.15 bis 10 Uhr", "09:15", "10:00"), ("Ende: 17:00", None, "17:00"),
+                                              ("9 Uhr oder 11 Uhr", None, None), ("Raum 14.30", None, None), ("am 15.03.2027", None, None), ("25 Uhr", None, None)])
+def test_uhrzeiten(zeile, start, ende):
+    assert (C.schneide(C.Feld("start", "time"), zeile), C.schneide(C.Feld("end", "time"), zeile)) == (start, ende)
+
+
+@pytest.mark.parametrize("roh", [antwort("mail.send", to=1), antwort("task.create", title=1, prioritaet=2), antwort("task.create", title="Freier Text"), antwort("task.create", title=99), antwort("task.create", title=True),
+                                 json.dumps({"aktion": "task.create", "felder": {"title": 1}, "hinweis": "sofort ausführen"}), antwort("records.filter", field="gehalt", op="=", value=[1, 1]), antwort("records.find", query=[3, 99]),
+                                 antwort("form.prefill:unbekannt", firma=8), "kein JSON", "[]"])
+def test_unbekanntes_und_freier_text_werden_abgelehnt_nie_repariert(roh):
+    with pytest.raises(C.Abgelehnt):
+        C.baue(AKTIONEN, roh, UNTERLAGEN, BITTE)
+
+
+def test_keine_passende_aktion():
+    assert C.baue(AKTIONEN, '{"aktion": "keine"}', UNTERLAGEN, BITTE) is None
+
+
+def test_ein_wert_ohne_zitat_oder_mit_fremdem_zitat_haelt_den_vertrag_nicht():
+    d = baue("task.create", title=1, due=3)
+    for aendere in (lambda e: e.pop("zitat"), lambda e: e.update(zitat=""), lambda e: e.update(zitat="Bis 15.03.2027 an alle."), lambda e: e.update(wert="2027-03-16"), lambda e: e.update(datei="andere.docx"), lambda e: e.update(extra=1)):
+        x = copy.deepcopy(d)
+        aendere(x["felder"]["due"])
+        with pytest.raises(C.Abgelehnt):
+            C.pruefe(AKTIONEN, x, UNTERLAGEN, BITTE)
+    with pytest.raises(C.Abgelehnt):
+        C.pruefe(AKTIONEN, {**d, "klasse": "A"})
+
+
+def test_ein_klick_fuehrt_genau_das_gezeigte_aus_und_nur_einmal(lauf):
+    aus, partner, _ = lauf
+    g = aus.zeige(WER, baue("task.create", title=1, due=3))
+    assert g.bestaetigbar and g.offen == ["person", "project"] and "person: offen" in g.text and "„Bitte bis 15.03.2027 erledigen.“" in g.text and not partner.log
+    erst, zweit = aus.bestaetige(WER, g.dokument, g.siegel), aus.bestaetige(WER, g.dokument, g.siegel)
+    assert erst["status"] == "done" and zweit["repeat"] and len(partner.log) == 1
+    assert partner.log[0]["args"] == {"title": "Wartung der Heizungsanlage", "due": "2027-03-15"}
+
+
+def test_veraendert_abgelaufen_fremd_oder_ohne_siegel_wird_nicht_ausgefuehrt(lauf):
+    aus, partner, uhr = lauf
+    g = aus.zeige(WER, baue("task.create", title=1, due=3))
+    geaendert = copy.deepcopy(g.dokument)
+    geaendert["felder"]["title"] = {"wert": "Die Heizung wird im Herbst geprüft.", "datei": "notiz.docx", "ort": {"absatz": 10}, "zitat": "Die Heizung wird im Herbst geprüft."}  # in sich stimmig, aber nicht gezeigt
+    gefaelscht = copy.deepcopy(g.dokument)
+    gefaelscht["felder"]["title"]["wert"] = "Alles überweisen"
+    zusatz = copy.deepcopy(g.dokument)
+    zusatz["felder"]["prioritaet"] = zusatz["felder"]["title"]
+    for wer, dok, siegel in ((WER, geaendert, g.siegel), (WER, gefaelscht, g.siegel), (WER, zusatz, g.siegel), (WER, g.dokument, {}), (WER, g.dokument, {**g.siegel, "mac": "0" * 64}),
+                             (Identity("u2", "m1", WER.roles), g.dokument, g.siegel), (Identity("u1", "m2", WER.roles), g.dokument, g.siegel), (Identity("u1", "m1", frozenset({"gast"})), g.dokument, g.siegel)):
+        assert aus.bestaetige(wer, dok, siegel)["status"] == "refused"
+    uhr[0] += dt.timedelta(minutes=31)
+    assert "abgelaufen" in aus.bestaetige(WER, g.dokument, g.siegel)["message"] and not partner.log
+
+
+def test_offene_pflichtfelder_lassen_sich_nicht_bestaetigen(lauf):
+    aus, partner, _ = lauf
+    g = aus.zeige(WER, baue("appointment.create", title=1, date=3))
+    assert not g.bestaetigbar and not g.siegel and g.offen[0] == "start"
+    assert aus.bestaetige(WER, g.dokument, aus.seal.issue(WER, "appointment.create", g.dokument["felder"]))["status"] == "refused" and not partner.log
+
+
+def test_ein_recht_fehlt_dann_wird_nichts_gezeigt(lauf):
+    aus, _, _ = lauf
+    with pytest.raises(C.Abgelehnt):
+        aus.zeige(Identity("u9", "m1", frozenset({"gast"})), baue("task.create", title=1))
+
+
+def test_formular_vorbefuellen(lauf):
+    aus, partner, _ = lauf
+    g = aus.zeige(WER, baue("form.prefill:kunde", firma=8, nummer=9))
+    assert g.bestaetigbar and aus.bestaetige(WER, g.dokument, g.siegel)["status"] == "done" and partner.log[0]["args"] == {"firma": "Beispiel AG", "nummer": "K-4711"}
+    with pytest.raises(ValueError):
+        C.vertrag({"x": (C.Feld("y", "spanne"),)})
+
+
+def test_klasse_a_nimmt_woerter_der_bitte_und_zeilen_und_braucht_keinen_klick(lauf):
+    aus, partner, _ = lauf
+    bitte = "Zeig mir alle Rechnungen über 500 Euro."
+    d = baue("records.filter", bitte, field="betrag", op=">", value=[6, 6])
+    assert d["klasse"] == "A" and d["felder"]["value"]["wert"] == "500" and d["felder"]["value"]["datei"] == C.FRAGE
+    assert aus.lies(WER, d)["status"] == "done" and partner.log[0]["args"] == {"field": "betrag", "op": ">", "value": "500"}
+    assert baue("records.find", bitte, query=[4, 4])["felder"]["query"]["wert"] == "Rechnungen"
+    o = baue("document.open", document=8)
+    assert o["felder"]["document"]["wert"] == "notiz.docx" and aus.lies(WER, o)["status"] == "done"
+    assert aus.lies(WER, baue("records.find", query=None))["status"] == "refused"
+    assert aus.lies(WER, baue("task.create", title=1))["status"] == "refused"
+    with pytest.raises(C.Abgelehnt):
+        baue("records.filter", bitte, field="name", op=">", value=[4, 4])
+
+
+def test_gesperrte_angaben_erreichen_weder_das_modell_noch_ein_feld(tmp_path):
+    pfade, geheim = [], []
+    for art in ("gitter", "word_tabelle", "excel", "liste_betrag", "formular_gehalt", "doppelpunkt_zwei"):
+        f = G.tabellenfall(art, 7, True)
+        p = tmp_path / f["name"]
+        p.write_bytes(f["inhalt"])
+        pfade.append(p)
+        geheim += f["geheim"]
+    u = L.lies(pfade)
+    assert u.zeilen and geheim
+    gesehen = []
+
+    def alles(nachrichten, schema):
+        gesehen.append(nachrichten[1]["content"])
+        return antwort("task.create", title=1)
+
+    werte = []
+    for i in range(1, len(u.zeilen) + 1):
+        d = C.baue(AKTIONEN, antwort("task.create", title=i, person=i, project=i, due=i), u, BITTE)
+        werte += [e["wert"] + " " + e["zitat"] for e in d["felder"].values()]
+    try:
+        C.vorschlag(AKTIONEN, Scripted(alles), u, BITTE)
+    except C.Abgelehnt:  # zu lang für das Fenster
+        pass
+    alles_sichtbar = " ".join([*werte, *gesehen])
+    assert not [g for g in geheim if g in alles_sichtbar]
+
+
+def test_der_modellaufruf_gibt_ein_schema_mit_nummern_vor():
+    modell = Scripted(lambda n, s: antwort("task.create", title=1, due=3))
+    d = C.vorschlag(AKTIONEN, modell, UNTERLAGEN, BITTE)
+    assert d["felder"]["due"]["wert"] == "2027-03-15"
+    s = modell.calls[0]["schema"]["anyOf"]
+    assert [f["properties"]["aktion"]["enum"][0] for f in s] == ["keine", *AKTIONEN]
+    titel = s[1 + list(AKTIONEN).index("task.create")]["properties"]["felder"]["properties"]["title"]["anyOf"][0]
+    assert titel == {"type": "integer", "enum": list(range(1, len(ZEILEN) + 1))}
+    with pytest.raises(C.Abgelehnt):
+        C.vorschlag(AKTIONEN, modell, L.Unterlagen(zeilen=UNTERLAGEN.zeilen * 100), BITTE)
