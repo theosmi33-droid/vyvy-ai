@@ -3,6 +3,12 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 28.12.2026 – Ordner-Wissen auf echter Größe: Titel und Überschrift in den Vektor, nicht gleichzeitig indexieren und antworten
+- **Messung [Cloud]** (Läufe 52365084072 und 52374921724, `research/results/ordnersuche-gross-2026-12-28.md`): 1,59 Mio. Zeichen in 825 Dateien, Erstaufbau 328 s, Nachindexieren 4,8 s, Index 19 MiB, Suche 0,07 s, nichts Gesperrtes im Index.
+- **Synonyme.** Ursache ist der fehlende Zusammenhang im Vektor, nicht das Mischen oder die Vorsätze. Kurze Unterlagen: verfehlt 10 → 2 von 35; lange Unterlagen: 27 → 16 bis 22 von 60. Ein Adapter verspricht weiterhin keine Umschreibungen.
+- **Speicher.** Mit geladenem Index und Suche besteht der 8-GB-Stresstest ohne Reserve; mit gleichzeitigem Indexieren fällt er durch.
+- **Offen.** Adapter und Aktionsvertrag nur nach Freigabe der Skizzen; noch kein Produkt-Einbau.
+
 ## 28.12.2026 – 12B-Einzelplatz: freies Umformulieren und Sparring gestoppt (Eigentümer)
 - **Entscheidung.** Auf der 12B-Einzelplatz-Klasse keine weiteren Läufe zu freiem Zusammenfassen oder Sparring. Neu bewertet wird erst später auf einer eigenen lokalen LAN-Server-Klasse (30B–70B und größer); jetzt wird dafür nichts gestartet.
 - **Negativbeweis, eingefroren.** Zweig `lokal/vollstufe-belegpflicht` (`f84f8ae6`: Kurz-Karte 6 von 24 falsch, 76 s je Antwort auf einer T4) und `lokal/sparring-messung` (`0a19b372`: erfundene Rechtsregeln und schädliche Ratschläge). Auf beiden wird nicht mehr weitergebaut.
