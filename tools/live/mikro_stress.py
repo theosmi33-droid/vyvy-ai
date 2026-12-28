@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import contextlib
 import io
 import json
 import os
@@ -136,7 +137,8 @@ def _anon(pid: int) -> float:
         return 0.0
 
 
-def lauf(out: Path) -> bool:
+def lauf(out: Path, haken=None) -> bool:
+    """`haken(k)` legt sich um jede Anfrage der Reihe und kann ihr Messwerte mitgeben (tools/live/ordner_stress.py)."""
     import dateifragen as DF
     import smoke
 
@@ -212,7 +214,9 @@ def lauf(out: Path) -> bool:
                         "lesen_s": round(gelesen, 2), "sekunden": round(sekunden, 2), "dienst": dienst_codes, **frei}
 
             for k, a in enumerate(reihe):
-                r = anfrage(a, Path(t) / f"a{k}")
+                with haken(k) if haken else contextlib.nullcontext({}) as extra:
+                    r = anfrage(a, Path(t) / f"a{k}")
+                r.update(extra)
                 stat = _zahlen(cg / "memory.stat")
                 r.update(nr=k + 1, anon_mib=round(stat["anon"] / MIB), datei_mib=round(stat["file"] / MIB), belegt_mib=round(int((cg / "memory.current").read_text()) / MIB),
                          fest_mib={"modellserver": round(_anon(server.p.pid)), "dienst": round(_anon(dienst.pid)), "pfad": round(_anon(os.getpid()))},

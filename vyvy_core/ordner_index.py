@@ -30,6 +30,7 @@ KOPF_MAX = 200
 VERSUCHE_MAX = 3  # so oft darf eine Datei den Arbeitsprozess mitreißen, dann gilt sie als nicht durchsucht
 ANGEHALTEN = 3  # Endekennungen des Arbeitsprozesses
 OHNE_MODELL = 4
+KONFIGURATION = Path(__file__).resolve().parents[1] / "core" / "ordner_einbetter.json"
 _DIREKT = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # nie über einen Proxy: Die Texte bleiben auf diesem Rechner
 
 
@@ -49,6 +50,12 @@ class Einbetter:
     threads: int = 0
     arbeitsordner: str | None = None
     start_frist_s: float = 60.0
+
+    @classmethod
+    def festgelegt(cls, befehl: list[str] | tuple[str, ...], modell: str | Path, **mehr) -> "Einbetter":
+        """Mit der Prüfsumme aus core/ordner_einbetter.json."""
+        summe = json.loads(KONFIGURATION.read_text(encoding="utf-8"))["sha256"]
+        return cls(befehl=tuple(befehl), modell=str(modell), sha256=summe, **mehr)
 
     def pruefe(self) -> None:
         pfad = Path(self.modell)
