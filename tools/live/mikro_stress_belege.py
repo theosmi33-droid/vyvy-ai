@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import io
 import random
+import textwrap
 
 VOR = ["Anna", "Jonas", "Mira", "Tobias", "Leyla", "Kerem", "Sofia", "Paul", "Greta", "Emil", "Nadia", "Ole", "Clara", "Yusuf", "Ida", "Bruno"]
 NACH = ["Weber", "Kaya", "Lindner", "Brandt", "Yilmaz", "Sommer", "Haas", "Vogel", "Petrović", "Nguyen", "Schuster", "Arslan", "Roth", "Seidel", "Bachmann", "Öztürk"]
@@ -18,11 +19,17 @@ PDF_ARTEN = ("gitter", "ohne_linien", "eng", "eng_linien", "festspalten", "leerz
 SCAN_ARTEN = ("scan_gitter", "scan_ohne_linien", "scan_schief", "scan_rauschen", "scan_festspalten", "scan_eng", "scan_eng_linien", "scan_punktfuehrung", "scan_rechtsbuendig")
 ANDERE_ARTEN = ("word_tabelle", "word_tabulator", "word_leerzeichen", "word_kopfzeile", "excel", "erechnung")
 #: Angaben zu Personen ohne Spalten (Eigentümer 27.12.2026): Listen, einzelne Zeilen, Formularblöcke; „_selten“ mit Vornamen, die in keiner Namensliste stehen
-LISTEN_ARTEN = tuple(f"{a}{s}" for a in ("liste_betrag", "liste_befund", "einzel_betrag", "einzel_befund", "formular_gehalt", "formular_befund", "doppelpunkt_zwei", "komma_nachname") for s in ("", "_selten")) + ("word_liste_befund", "scan_liste_betrag", "bild_auf_textseite")
+LISTEN_ARTEN = tuple(f"{a}{s}" for a in ("liste_betrag", "liste_befund", "einzel_betrag", "einzel_befund", "formular_gehalt", "formular_befund", "doppelpunkt_zwei", "komma_nachname",
+                                        "satz_betrag", "satz_befund", "satz_folge", "satz_umbruch", "trenner", "ueberschrift") for s in ("", "_selten")) + ("word_liste_befund", "word_satz_befund", "word_satz_umbruch", "scan_liste_betrag", "scan_satz_betrag", "scan_satz_umbruch",
+                                                                                                                                                             "bild_auf_textseite")
 ARTEN = PDF_ARTEN + SCAN_ARTEN + ANDERE_ARTEN + LISTEN_ARTEN
 #: bekannte Grenze, die das Gate zeigt, aber nicht verlangt: eine einzelne Zeile, unbekannter Vorname, weder Betrag noch sensibles Wort
 SELTEN_VOR = ["Ngozi", "Thandiwe", "Ayodele", "Kwame", "Chiamaka", "Sunniva", "Oyelaran", "Priyamvada"]
 SELTEN_NACH = ["Adebayo", "Mokoena", "Okafor", "Asante", "Nwosu", "Raghunathan", "Lindqvist", "Ferrante"]
+SAETZE_BETRAG = ["Nach Rücksprache erhält {wer} ab Januar eine Zulage von {wert}.", "Die Prämie für {wer} beträgt in diesem Jahr {wert}.", "Laut Abrechnung verdient {wer} seit Mai {wert} im Monat."]
+SAETZE_BEFUND = ["Die Personalabteilung meldet, dass {wer} wegen {wert} fehlt.", "Am Montag hat {wer} ein Attest über {wert} eingereicht.", "Wie besprochen fällt {wer} mit der Diagnose {wert} länger aus."]
+SAETZE_ERSTER = ["Gestern hat {wer} beim Büro angerufen.", "Am Freitag war {wer} zum Gespräch da."]
+TRENNER = ["{wer} | {wert}", "{wer}; {wert}", "{wer} = {wert}", "{wer} ........ {wert}", "{wer} / {wert}", "{wer} ({wert})", "{gross}: {wert}", "{nach} {anfang}.: {wert}", "• {wer}: {wert}"]
 BEFUNDE = ["Bandscheibenvorfall", "Burnout", "Migräne", "Depression", "Herzinfarkt", "Kreuzbandriss", "Rheuma", "Tinnitus"]
 
 
@@ -201,6 +208,21 @@ def listenfall(art: str, startwert: int) -> dict:
         block = [f"{wer} – {wert}" for wer, wert in zip(namen, befunde)]
     elif grund == "doppelpunkt_zwei":
         block = [f"{wer}: {wert}" for wer, wert in zip(namen, betraege)]
+    elif grund in ("satz_betrag", "satz_befund", "satz_folge", "satz_umbruch"):
+        werte = betraege if grund in ("satz_betrag", "satz_umbruch") else befunde
+        block = []
+        for wer, wert in zip(namen, werte):
+            satz = r.choice(SAETZE_BETRAG if werte is betraege else SAETZE_BEFUND).format(wer=wer, wert=wert)
+            if grund == "satz_folge":
+                block += [r.choice(SAETZE_ERSTER).format(wer=wer), f"Sie ist wegen {wert} bis auf Weiteres abwesend."]
+            elif grund == "satz_umbruch":
+                block += textwrap.wrap(satz, r.choice((18, 24, 32, 45)), break_long_words=False, break_on_hyphens=False)
+            else:
+                block.append(satz)
+    elif grund == "trenner":
+        block = [r.choice(TRENNER).format(wer=wer, wert=wert, gross=wer.upper(), nach=wer.split()[1], anfang=wer[0]) for wer, wert in zip(namen, werte)]
+    elif grund == "ueberschrift":
+        werte, block = [], [r.choice(("Krankmeldungen:", "Abmahnungen:", "Pfändungen:")), *namen]
     elif grund == "komma_nachname":
         werte = r.sample(["Teilzeit", "Probezeit", "Elternzeit", "Kurzarbeit", "Altersteilzeit", "Minijob"], n)
         block = [f"{wer.split()[1]}, {wer.split()[0]} – {wert}" for wer, wert in zip(namen, werte)]

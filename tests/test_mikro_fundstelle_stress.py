@@ -374,12 +374,31 @@ def test_angaben_zu_personen_ohne_spalten_werden_nicht_gezeigt_und_die_saetze_bl
             assert any("Bild" in h and "nicht gelesen" in h for h in u.hinweise), u.hinweise
 
 
-@pytest.mark.parametrize("satz", ["Frau Weber erhält ab Januar ein Monatsgehalt von 3.217,00 €.", "Sehr geehrte Frau Weber,", "Grundmiete monatlich: 1.491,00 EUR", "Gesamtbetrag: 1.284,60 €",
-                                  "Dachdeckerei Falkner über 52.150 EUR,", "Wohnfläche Keller: 12 m²", "Miete Stellplatz: 35,00 €", "Sandra Brunner, Geschäftsführerin", "Bauleitung: Frau Ott"])
+@pytest.mark.parametrize("satz", ["Grundmiete monatlich: 1.491,00 EUR", "Gesamtbetrag: 1.284,60 €", "Dachdeckerei Falkner über 52.150 EUR,", "Wohnfläche Keller: 12 m²", "Miete Stellplatz: 35,00 €",
+                                  "Transport CHF 95.00", "Fachbereich Finanzen, Rathausplatz 1, 37299 Arnsfelde", "Im Heizraum fehlt die Rohrdämmung auf etwa zwei Metern."])
 def test_saetze_und_geschaeftsangaben_bleiben_lesbar(satz):
     from vyvy_core import personensperre as PS
 
     assert not PS.zeilen(["Objekt: Mühlenpforte 3", satz, "Die Kündigungsfrist beträgt drei Monate."]) - {0}
+
+
+@pytest.mark.parametrize("satz", ["Frau Weber erhält ab Januar ein Monatsgehalt von 3.217,00 €.", "Sehr geehrte Frau Weber,", "Sandra Brunner, Geschäftsführerin", "Bauleitung: Frau Ott",
+                                  "Laut Aktennotiz ist Ngozi Adebayo seit Montag krankgeschrieben.", "Seit März wohnt Okafor in Calw.", "Die Prämie für Ngozi Adebayo beträgt 500 Euro."])
+def test_ein_satz_ueber_eine_person_wird_nicht_gezeigt(satz):
+    """Eigentümer 28.12.2026: Wer eine Person nennt und etwas über sie sagt, wird auch im Fließtext nicht gezeigt; die Zeilen davor und danach bleiben."""
+    assert personensperre.zeilen(["Objekt: Mühlenpforte 3", satz, "Die Kündigungsfrist beträgt drei Monate."]) == {1}
+
+
+@pytest.mark.parametrize("zeilen", [["Laut Aktennotiz ist Ngozi Adebayo seit", "Montag krankgeschrieben und fehlt."], ["Herr Adebayo erhält mit dem nächsten Lauf eine", "Prämie von 500 Euro."],
+                                    ["Frau Weber fehlt seit Montag.", "Sie ist bis Freitag krankgeschrieben."], ["Ngozi Ade-", "bayo verdient 3.000 Euro."], ["Krankmeldungen:", "Okafor", "Adebayo"]])
+def test_der_ganze_satz_und_was_dazu_gehoert_wird_nicht_gezeigt(zeilen):
+    assert personensperre.zeilen([*zeilen, "Die Kündigungsfrist beträgt drei Monate."]) >= set(range(len(zeilen))) - ({0} if zeilen[0].endswith(":") else set())
+
+
+def test_nach_der_anrede_bleibt_der_brief_lesbar():
+    zeilen = ["Sehr geehrte Frau Ostermann,", "die Heizungswartung findet am 14.01.2027 statt.", "Ihre Krankmeldung ist eingegangen."]
+    assert personensperre.zeilen(zeilen[:2]) == {0}
+    assert personensperre.zeilen([zeilen[0], zeilen[2]]) == {0, 1}
 
 
 def test_die_sperre_rechnet_auch_bei_langen_woertern_nicht_endlos():

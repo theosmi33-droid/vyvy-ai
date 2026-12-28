@@ -47,7 +47,7 @@ def _gesperrt(u: Unterlagen, datei: str, wo: str) -> None:
 def _persoenlich(u: Unterlagen, datei: str, wo: str, zahl: int) -> None:
     if zahl:
         u.gesperrt += zahl
-        u.hinweise.append(f"{datei}{wo}: Angaben zu einzelnen Personen in Listen oder Formularfeldern werden auf diesem Rechner nicht gezeigt. Bitte dort in der Datei nachsehen.")
+        u.hinweise.append(f"{datei}{wo}: Angaben zu einzelnen Personen werden auf diesem Rechner nicht gezeigt. Bitte dort in der Datei nachsehen.")
 
 
 def _hat_bild(seite) -> bool:
@@ -323,8 +323,12 @@ def _docx(u: Unterlagen, pfad: Path, name: str) -> None:
 
 def _xml(u: Unterlagen, pfad: Path, name: str) -> None:
     inv = E.parse(pfad.read_bytes())
-    for i, t in enumerate(BW._kopf_rechnung(inv, "E-Rechnung")[0].split("\n")):
-        _nimm(u, name, {"zeile": i + 1}, t)
+    kopf = BW._kopf_rechnung(inv, "E-Rechnung")[0].split("\n")
+    personen = PS.zeilen(kopf)
+    for i, t in enumerate(kopf):
+        if i not in personen:
+            _nimm(u, name, {"zeile": i + 1}, t)
+    _persoenlich(u, name, "", len(personen))
     u.hinweise.append(f"{name}: Die Einzelpositionen der Rechnung werden auf diesem Rechner nicht gezeigt. Bitte dort in der Datei nachsehen.")
 
 
