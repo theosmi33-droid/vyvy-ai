@@ -1,0 +1,154 @@
+"""Zwei Schritte mit Belegpflicht für Fragen und Zusammenfassungen zu einem Dokument (Prototyp, nicht in der Oberfläche).
+
+Schritt 1: Das Modell nennt nur Zeilennummern, getrennt nach Kernaussagen und Vorbehalten (Ausschluss, Bedingung, Frist, Kosten, Freigabe), und ob das Dokument den Auftrag beantwortet. Den Wortlaut holt der Code aus dem Dokument.
+Schritt 2: Das Modell formuliert nur aus diesen Zeilen und nennt je Satz die benutzten Nummern. Der Code prüft, dass keine gewählte Zeile verloren geht und keine Zahl ohne Beleg im Satz steht.
+
+Grenze: Was Schritt 1 übersieht, merkt der Code nicht. Dagegen hilft nur die wahlweise Nachfrage zu Zeilen mit einschränkenden Wörtern; wie weit, muss gemessen werden.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+from collections.abc import Callable
+from dataclasses import dataclass, field
+
+#: (Systemtext, Nutzertext, JSON-Schema, höchste Token) -> Antworttext des Modells
+Modell = Callable[[str, str, dict, int], str]
+
+NICHTS = "Dazu steht in dem Dokument nichts."
+ARTEN = ("ausschluss", "bedingung", "frist", "kosten", "freigabe")
+MONATE = ("januar", "februar", "märz", "april", "mai", "juni", "juli", "august", "september", "oktober", "november", "dezember")
+
+_EINSCHRAENKEND = re.compile(
+    r"\b(?:nicht|keine?[mnrs]?|nur|außer|ausgenommen|ausgeschlossen|ausschließlich|sofern|soweit|falls|wenn|vorbehalt\w*|vorbehaltlich|zustimmung|genehmigung|freigabe|bewilligung|"
+    r"spätestens|frühestens|innerhalb|binnen|frist|zuzüglich|gesondert|zusätzlich|höchstens|mindestens|bis zu|erst|entfällt|erlischt|setzt voraus|voraussetzung)\b", re.IGNORECASE)
+
+AUSWAHL = """Du liest ein Dokument. Jede Zeile beginnt mit ihrer Nummer in eckigen Klammern.
+kernaussagen: die Nummern der Zeilen, die den Auftrag beantworten oder seinen Inhalt tragen.
+vorbehalte: die Nummern ALLER Zeilen mit Ausschlüssen, Bedingungen, Fristen, Zusatzkosten oder Zustimmungs- und Genehmigungsvorbehalten, die dazu gehören, auch wenn sie weit entfernt stehen. Lies dafür das Dokument bis zum Ende.
+belegt: true nur, wenn das Gefragte selbst im Dokument steht. Steht dort nur etwas Ähnliches zum selben Thema, dann false."""
+
+NACHFRAGE = """Du prüfst weitere Zeilen eines Dokuments. Nenne nur die Nummern der Zeilen, die die bereits erfassten Aussagen zum Auftrag einschränken: durch einen Ausschluss, eine Bedingung, eine Frist, Zusatzkosten oder einen Vorbehalt. Gehört keine dazu, nenne keine."""
+
+ANTWORT = """Du beantwortest den Auftrag ausschließlich mit den gegebenen Zeilen, in klarem Deutsch. Jeder Satz nennt in zeilen die Nummern, auf denen er beruht. Jede gegebene Zeile muss in mindestens einem Satz berücksichtigt sein, besonders jeder Vorbehalt. Zahlen, Fristen und Beträge genau wie in der Zeile. Nichts hinzufügen."""
+
+
+def _liste(n: int) -> dict:
+    return {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": n}, "maxItems": 25}
+
+
+def schema_auswahl(n: int) -> dict:
+    vorbehalt = {"type": "object", "properties": {"zeile": {"type": "integer", "minimum": 1, "maximum": n}, "art": {"type": "string", "enum": list(ARTEN)}}, "required": ["zeile", "art"], "additionalProperties": False}
+    return {"type": "object", "properties": {"kernaussagen": _liste(n), "vorbehalte": {"type": "array", "items": vorbehalt, "maxItems": 25}, "belegt": {"type": "boolean"}},
+            "required": ["kernaussagen", "vorbehalte", "belegt"], "additionalProperties": False}
+
+
+def schema_nachfrage(n: int) -> dict:
+    return {"type": "object", "properties": {"zeilen": _liste(n)}, "required": ["zeilen"], "additionalProperties": False}
+
+
+def schema_antwort(n: int) -> dict:
+    satz = {"type": "object", "properties": {"text": {"type": "string", "maxLength": 400}, "zeilen": _liste(n)}, "required": ["text", "zeilen"], "additionalProperties": False}
+    return {"type": "object", "properties": {"saetze": {"type": "array", "items": satz, "maxItems": 20}}, "required": ["saetze"], "additionalProperties": False}
+
+
+def zahlen(text: str) -> set[str]:
+    """Alle Zahlen einer Zeile oder eines Satzes, vergleichbar gemacht: Tausenderpunkte, führende Nullen und „,00“ zählen nicht, Monatsnamen gelten als Zahl, Paragraphennummern bleiben außen vor."""
+    t = re.sub(r"§+\s*\d+[a-z]?", " ", text.casefold())
+    for nummer, monat in enumerate(MONATE, 1):
+        t = re.sub(rf"\b{monat}\b", f" {nummer}. ", t)
+    t = re.sub(r"(?<=\d)[.' ](?=\d{3}\b)", "", t)
+    aus = set()
+    for z in re.findall(r"\d+(?:,\d+)?", t):
+        z = re.sub(r",0+$", "", z)
+        aus.add(z.lstrip("0") or "0")
+    return aus
+
+
+@dataclass
+class Ergebnis:
+    text: str
+    belegt: bool
+    kern: list[int] = field(default_factory=list)
+    vorbehalte: list[tuple[int, str]] = field(default_factory=list)
+    nachgefragt: list[int] = field(default_factory=list)  # erst durch die Nachfrage gefunden
+    angehaengt: list[int] = field(default_factory=list)  # vom Modell ausgelassen, wörtlich ergänzt
+    gestrichen: int = 0  # Sätze mit Zahlen ohne Beleg
+    aufrufe: int = 0
+
+
+def _json(roh: str) -> dict:
+    try:
+        d = json.loads(roh)
+    except (ValueError, TypeError):
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def _nummern(werte, n: int) -> list[int]:
+    return list(dict.fromkeys(w for w in (werte if isinstance(werte, list) else []) if type(w) is int and 1 <= w <= n))
+
+
+def _block(zeilen: list[str], nummern: list[int]) -> str:
+    return "\n".join(f"[{i}] {zeilen[i - 1]}" for i in nummern)
+
+
+def _pruefe(saetze: list, zeilen: list[str]) -> tuple[list[str], set[int], int]:
+    """Sätze mit Beleg, die berücksichtigten Zeilen und die Zahl gestrichener Sätze."""
+    gut, benutzt, gestrichen = [], set(), 0
+    for s in saetze if isinstance(saetze, list) else []:
+        if not isinstance(s, dict) or not isinstance(s.get("text"), str) or not s["text"].strip():
+            continue
+        nr = _nummern(s.get("zeilen"), len(zeilen))
+        belegt = set().union(*(zahlen(zeilen[i - 1]) for i in nr)) if nr else set()
+        if not nr or zahlen(s["text"]) - belegt:
+            gestrichen += 1
+            continue
+        gut.append(s["text"].strip())
+        benutzt.update(i for i in nr if zahlen(zeilen[i - 1]) <= zahlen(s["text"]))  # eine Zeile zählt nur, wenn ihre Zahlen mitkommen
+    return gut, benutzt, gestrichen
+
+
+def antworte(auftrag: str, zeilen: list[str], modell: Modell, *, nachfrage: bool = False) -> Ergebnis:
+    """Beantwortet einen Auftrag (Frage oder Bitte um Zusammenfassung) zu den Zeilen eines Dokuments."""
+    n = len(zeilen)
+    if not n:
+        return Ergebnis(NICHTS, False)
+    alle = list(range(1, n + 1))
+    d = _json(modell(AUSWAHL, f"Auftrag: {auftrag}\n\nDokument:\n{_block(zeilen, alle)}", schema_auswahl(n), 700))
+    kern = _nummern(d.get("kernaussagen"), n)
+    vorbehalte: dict[int, str] = {}
+    for v in d.get("vorbehalte") if isinstance(d.get("vorbehalte"), list) else []:
+        if isinstance(v, dict) and _nummern([v.get("zeile")], n) and v.get("art") in ARTEN:
+            vorbehalte.setdefault(v["zeile"], v["art"])
+    if d.get("belegt") is not True or not (kern or vorbehalte):
+        return Ergebnis(NICHTS, False, aufrufe=1)
+
+    erg = Ergebnis("", True, kern=kern, aufrufe=1)
+    if nachfrage:
+        offen = [i for i in alle if i not in kern and i not in vorbehalte and _EINSCHRAENKEND.search(zeilen[i - 1])]
+        if offen:
+            r = _json(modell(NACHFRAGE, f"Auftrag: {auftrag}\n\nBereits erfasst:\n{_block(zeilen, sorted({*kern, *vorbehalte}))}\n\nWeitere Zeilen:\n{_block(zeilen, offen)}", schema_nachfrage(n), 200))
+            erg.aufrufe += 1
+            erg.nachgefragt = [i for i in _nummern(r.get("zeilen"), n) if i in offen]
+            vorbehalte.update({i: "bedingung" for i in erg.nachgefragt})
+    erg.vorbehalte = sorted(vorbehalte.items())
+
+    gewaehlt = sorted({*kern, *vorbehalte})
+    eingabe = f"Auftrag: {auftrag}\n\nZeilen:\n" + "\n".join(f"[{i}]{' (Vorbehalt: ' + vorbehalte[i] + ')' if i in vorbehalte else ''} {zeilen[i - 1]}" for i in gewaehlt)
+    gut, benutzt, gestrichen = _pruefe(_json(modell(ANTWORT, eingabe, schema_antwort(n), 1200)).get("saetze"), zeilen)
+    erg.aufrufe += 1
+    if set(gewaehlt) - benutzt:  # ein zweiter Versuch, dann wörtlich
+        fehlt = sorted(set(gewaehlt) - benutzt)
+        zweit = _pruefe(_json(modell(ANTWORT, f"{eingabe}\n\nIm ersten Versuch fehlten die Zeilen {', '.join(map(str, fehlt))}. Nimm sie mit ihren Zahlen auf.", schema_antwort(n), 1200)).get("saetze"), zeilen)
+        erg.aufrufe += 1
+        if len(set(gewaehlt) - zweit[1]) < len(fehlt):
+            gut, benutzt, gestrichen = zweit
+    erg.gestrichen = gestrichen
+    erg.angehaengt = sorted(set(gewaehlt) - benutzt)
+    text = " ".join(gut)
+    if erg.angehaengt:
+        text += ("\n\n" if text else "") + "Aus dem Dokument, wörtlich:\n" + "\n".join(f"– {zeilen[i - 1]}" for i in erg.angehaengt)
+    erg.text = text
+    return erg

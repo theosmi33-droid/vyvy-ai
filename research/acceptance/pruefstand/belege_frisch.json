@@ -1,0 +1,3270 @@
+{
+ "stand": "28.12.2026",
+ "hinweis": "Frisch und erfunden, von einem Modell ohne Kenntnis des Kerns geschrieben, vor der ersten Messung festgelegt. Entwicklungssatz, kein unabhängiger Nachweis.",
+ "dokumente": [
+  {
+   "datei": "angebot_bueromoebel.pdf",
+   "zeilen": [
+    "Angebot Nr. 4471 über die Neuausstattung Ihrer Büroräume",
+    "Sehr geehrte Frau Obermüller,",
+    "vielen Dank für den freundlichen Empfang bei der Besichtigung am 3. März.",
+    "Gern bieten wir Ihnen die Möblierung für zwölf Arbeitsplätze im zweiten Obergeschoss an.",
+    "Leistungsumfang",
+    "Je Arbeitsplatz liefern wir einen elektrisch höhenverstellbaren Schreibtisch mit einer Platte in Eiche hell.",
+    "Dazu kommen je ein Rollcontainer mit drei Schubladen und ein Drehstuhl der Reihe Sedano.",
+    "Für den Besprechungsraum sehen wir einen Tisch für zehn Personen samt Stühlen vor.",
+    "Die Akustikwände werden zwischen den gegenüberliegenden Tischen montiert.",
+    "Preise",
+    "Der Gesamtpreis für die beschriebenen Positionen beträgt 28.640 Euro netto.",
+    "Darin sind Anlieferung und Montage an Werktagen zwischen 7 und 17 Uhr enthalten.",
+    "Sollte die Montage auf Ihren Wunsch am Wochenende stattfinden, berechnen wir einen Aufschlag von 1.150 Euro.",
+    "Die Entsorgung Ihrer bisherigen Möbel ist in diesem Betrag nicht berücksichtigt.",
+    "Auf Wunsch holen wir die Altmöbel gegen 45 Euro je Arbeitsplatz ab.",
+    "Termine",
+    "Die Lieferzeit beträgt voraussichtlich acht Wochen ab Auftragsbestätigung.",
+    "Den genauen Montagetag stimmen wir rund zehn Tage vorher mit Ihnen ab.",
+    "Voraussetzung für die Einhaltung ist, dass die Bodenarbeiten bis dahin abgeschlossen sind und der Lastenaufzug genutzt werden kann.",
+    "Muss unser Team die Möbel über das Treppenhaus tragen, rechnen wir den Mehraufwand mit 62 Euro je Stunde und Person ab.",
+    "Zahlung",
+    "Mit der Auftragsbestätigung wird eine Anzahlung von 30 Prozent fällig.",
+    "Den Restbetrag zahlen Sie bitte innerhalb von 14 Tagen nach Abnahme.",
+    "Bei Zahlung der Schlussrechnung binnen sieben Tagen gewähren wir 2 Prozent Skonto, sofern die Anzahlung pünktlich eingegangen ist.",
+    "Gewährleistung und Sonstiges",
+    "Auf die Tischgestelle geben wir fünf Jahre Garantie.",
+    "Die Motoren und die Steuerung sind davon ausgenommen und fallen unter die gesetzliche Gewährleistung.",
+    "Stoffmuster senden wir Ihnen gern vorab zu.",
+    "Sonderfarben können nach der Bemusterung weder zurückgegeben noch umgetauscht werden.",
+    "Schlussbestimmungen",
+    "An dieses Angebot halten wir uns bis zum 30. April gebunden.",
+    "Die genannten Preise setzen voraus, dass alle zwölf Arbeitsplätze in einem Zug bestellt und montiert werden.",
+    "Ein Vertrag kommt erst zustande, wenn unsere Geschäftsleitung den Auftrag schriftlich bestätigt hat.",
+    "Wir freuen uns auf Ihre Rückmeldung.",
+    "Mit freundlichen Grüßen",
+    "Tobias Krennhuber, Möbelwerk Lindenfeld GmbH"
+   ]
+  },
+  {
+   "datei": "agb_auszug_webhosting.pdf",
+   "zeilen": [
+    "Allgemeine Geschäftsbedingungen der Nordwerk Hosting GmbH (Auszug)",
+    "Stand Januar",
+    "§ 1 Geltungsbereich",
+    "Diese Bedingungen gelten für alle Hosting- und E-Mail-Leistungen gegenüber Unternehmern.",
+    "Abweichende Bedingungen des Kunden werden nicht Vertragsbestandteil, auch wenn wir ihnen nicht ausdrücklich widersprechen.",
+    "§ 2 Leistungen",
+    "Der Anbieter stellt dem Kunden Speicherplatz auf Servern in Frankfurt am Main zur Verfügung.",
+    "Im Tarif Business sind 100 Gigabyte Speicher und 50 Postfächer enthalten.",
+    "Die Server sind im Jahresmittel zu 99,5 Prozent erreichbar.",
+    "Der Anbieter sichert die Daten einmal täglich.",
+    "Die Sicherungen werden 14 Tage aufbewahrt.",
+    "§ 3 Pflichten des Kunden",
+    "Der Kunde hat seine Zugangsdaten geheim zu halten und bei Verdacht auf Missbrauch unverzüglich zu ändern.",
+    "Massenversand von mehr als 500 E-Mails je Stunde bedarf der vorherigen Zustimmung des Anbieters in Textform.",
+    "Verstößt der Kunde gegen diese Pflichten, darf der Anbieter das betroffene Postfach ohne Ankündigung sperren.",
+    "§ 4 Vergütung",
+    "Der Tarif Business kostet 39 Euro je Monat zuzüglich Umsatzsteuer.",
+    "Die Abrechnung erfolgt jährlich im Voraus.",
+    "Die Wiederherstellung von Daten aus einer Sicherung wird mit 90 Euro je Vorgang gesondert berechnet.",
+    "Gerät der Kunde mit mehr als einer Rechnung in Verzug, können die Dienste nach einer Mahnung eingeschränkt werden.",
+    "§ 5 Laufzeit und Kündigung",
+    "Der Vertrag läuft zunächst zwölf Monate.",
+    "Er verlängert sich jeweils um weitere zwölf Monate, wenn er nicht fristgerecht gekündigt wird.",
+    "Die Kündigung muss dem Anbieter spätestens drei Monate vor Ablauf in Textform zugehen.",
+    "Domains bleiben von einer Kündigung des Hostingvertrags unberührt und sind gesondert zu kündigen.",
+    "§ 6 Haftung",
+    "Der Anbieter haftet unbeschränkt bei Vorsatz und grober Fahrlässigkeit.",
+    "Bei leichter Fahrlässigkeit ist die Haftung je Schadensfall auf die Vergütung eines Vertragsjahres begrenzt.",
+    "Für entgangenen Gewinn wird bei leichter Fahrlässigkeit nicht gehaftet.",
+    "§ 7 Preisanpassung",
+    "Der Anbieter darf die Preise einmal je Vertragsjahr mit einer Ankündigung von sechs Wochen anheben.",
+    "Übersteigt die Erhöhung 5 Prozent, kann der Kunde innerhalb eines Monats nach der Ankündigung außerordentlich kündigen.",
+    "§ 8 Schlussbestimmungen",
+    "Geplante Wartungsfenster am Sonntag zwischen 1 und 5 Uhr zählen nicht als Ausfallzeit im Sinne von § 2.",
+    "Ein Anspruch auf Datenwiederherstellung besteht nur, soweit der Verlust innerhalb der Aufbewahrungsdauer gemeldet wird.",
+    "Änderungen dieser Bedingungen bedürfen der Textform.",
+    "Gerichtsstand ist Kiel."
+   ]
+  },
+  {
+   "datei": "wartungsvertrag_aufzug.pdf",
+   "zeilen": [
+    "Wartungsvereinbarung für die Personenaufzüge im Haus Gerbergasse 14, 4020 Linz",
+    "Auftraggeberin ist die Hausgemeinschaft Gerbergasse, vertreten durch die Verwaltung Pichler.",
+    "Auftragnehmerin ist die Aufstiegstechnik Moser GmbH.",
+    "1. Gegenstand",
+    "Gewartet werden die beiden Seilaufzüge im Stiegenhaus A und im Stiegenhaus B.",
+    "Die Wartung erfolgt viermal jährlich nach den Vorgaben des Herstellers.",
+    "Jede Wartung umfasst die Prüfung von Antrieb, Bremse, Türen und Notrufeinrichtung sowie das Schmieren der Führungen.",
+    "Über jeden Einsatz wird ein Eintrag im Aufzugsbuch vorgenommen.",
+    "2. Störungsdienst",
+    "Die Auftragnehmerin ist bei Störungen rund um die Uhr telefonisch erreichbar.",
+    "Bei eingeschlossenen Personen trifft ein Techniker binnen 45 Minuten ein.",
+    "Sonstige Störungen werden am nächsten Werktag bearbeitet.",
+    "Einsätze außerhalb der Zeit von Montag bis Freitag, 7 bis 16 Uhr, werden mit einem Zuschlag von 80 Prozent verrechnet, ausgenommen Personenbefreiungen.",
+    "3. Entgelt",
+    "Das jährliche Wartungsentgelt beträgt 2.940 Euro zuzüglich 20 Prozent Umsatzsteuer.",
+    "Es ist in zwei Teilbeträgen im Jänner und im Juli zu begleichen.",
+    "Kleinmaterial wie Dichtungen und Leuchtmittel ist bis zu einem Wert von 35 Euro je Wartung inbegriffen.",
+    "Tragseile, Türantriebe und Steuerplatinen werden gesondert angeboten und verrechnet.",
+    "Das Entgelt wird jährlich im Jänner an den Verbraucherpreisindex angepasst.",
+    "4. Pflichten der Auftraggeberin",
+    "Die Auftraggeberin stellt den Zugang zum Triebwerksraum sicher.",
+    "Sie benennt eine Person, die den Aufzug täglich auf sichtbare Mängel kontrolliert.",
+    "Die Behebung von Schäden durch Vandalismus, Wassereintritt oder Überlastung gehört nicht zum Wartungsumfang.",
+    "5. Instandsetzungen",
+    "Festgestellte Mängel meldet die Auftragnehmerin schriftlich an die Verwaltung.",
+    "Reparaturen mit Kosten über 600 Euro dürfen erst nach schriftlicher Freigabe durch die Verwaltung ausgeführt werden.",
+    "Bei Gefahr im Verzug darf der Aufzug sofort außer Betrieb genommen werden.",
+    "6. Haftung und Dauer",
+    "Die Gewährleistung für eingebaute Ersatzteile beträgt 24 Monate.",
+    "Sie erlischt, sobald Dritte Eingriffe an der Anlage vornehmen.",
+    "Der Vertrag beginnt am 1. Februar und wird auf unbestimmte Zeit geschlossen.",
+    "Er kann von beiden Seiten zum Ende eines Kalenderjahres gekündigt werden.",
+    "Die Kündigung muss eingeschrieben bis spätestens 30. September erfolgen.",
+    "In den ersten drei Jahren verzichtet die Auftraggeberin auf die ordentliche Kündigung.",
+    "Die wiederkehrende behördliche Überprüfung durch den Aufzugsprüfer ist nicht Teil dieser Vereinbarung.",
+    "Mündliche Nebenabreden bestehen nicht."
+   ]
+  },
+  {
+   "datei": "mietschreiben_gewerberaum.pdf",
+   "zeilen": [
+    "Immobilienverwaltung Seidel & Brand, Erfurt",
+    "Betreff: Ihr Mietverhältnis über die Gewerbeeinheit Anger 27, erstes Obergeschoss",
+    "Sehr geehrter Herr Falkenberg,",
+    "wir nehmen Bezug auf Ihre Anfrage vom 12. Mai zur Verlängerung des Mietvertrags und zum geplanten Umbau.",
+    "Verlängerung",
+    "Die Eigentümerin ist grundsätzlich bereit, das Mietverhältnis um fünf Jahre bis zum 31. Dezember 2032 fortzusetzen.",
+    "Die monatliche Grundmiete beträgt ab dem 1. Januar 2.480 Euro.",
+    "Hinzu kommt eine Vorauszahlung auf die Betriebskosten von 410 Euro.",
+    "Beide Beträge verstehen sich zuzüglich der gesetzlichen Umsatzsteuer.",
+    "Die Grundmiete bleibt für die ersten 24 Monate unverändert.",
+    "Danach steigt sie jährlich um 2,5 Prozent.",
+    "Stellplätze",
+    "Die drei Stellplätze im Hof können Sie weiterhin nutzen.",
+    "Sie werden künftig gesondert mit 55 Euro je Platz und Monat berechnet.",
+    "Umbau",
+    "Gegen den Einbau einer Trennwand im Empfangsbereich bestehen keine Einwände.",
+    "Vor Beginn der Arbeiten reichen Sie uns bitte einen Plan und den Namen der ausführenden Firma ein.",
+    "Gearbeitet werden darf erst, wenn die Eigentümerin dem Plan schriftlich zugestimmt hat.",
+    "Die Kosten des Umbaus tragen Sie.",
+    "Klimageräte",
+    "Die Anbringung von Außengeräten an der Straßenfassade ist aus Gründen des Denkmalschutzes nicht gestattet.",
+    "Für die Hofseite ist eine Prüfung im Einzelfall möglich.",
+    "Sicherheit",
+    "Die bestehende Kaution von 6.000 Euro bleibt erhalten.",
+    "Mit Beginn der Verlängerung ist sie auf drei neue Grundmieten aufzustocken.",
+    "Untervermietung",
+    "Eine Untervermietung einzelner Räume bleibt möglich.",
+    "Sie setzt unsere vorherige Erlaubnis voraus und erhöht die Grundmiete um 10 Prozent des vereinnahmten Untermietzinses.",
+    "Weiteres Vorgehen",
+    "Bitte senden Sie den beigefügten Nachtrag unterschrieben bis zum 30. Juni an uns zurück.",
+    "Geht er später ein, sind wir an die genannten Konditionen nicht mehr gebunden.",
+    "Das Angebot steht außerdem unter dem Vorbehalt, dass der Beirat der Eigentümergesellschaft in seiner Sitzung am 8. Juli zustimmt.",
+    "Rückbau",
+    "Bei Auszug ist die Trennwand auf Ihre Kosten zu entfernen, sofern wir nicht im Einzelfall auf den Rückbau verzichten.",
+    "Für Rückfragen erreichen Sie uns dienstags und donnerstags.",
+    "Mit freundlichen Grüßen",
+    "Carolin Seidel"
+   ]
+  },
+  {
+   "datei": "versicherung_betriebsinhalt.pdf",
+   "zeilen": [
+    "Hansewacht Versicherung AG, Bremen",
+    "Nachtrag zu Ihrem Versicherungsschein BI-7730-2291",
+    "Betriebsinhaltsversicherung für die Tischlerei Ahrens",
+    "Sehr geehrte Frau Ahrens,",
+    "wie besprochen haben wir Ihren Vertrag an die neue Werkstattausstattung angepasst.",
+    "Versicherte Sachen",
+    "Versichert sind Maschinen, Werkzeuge, Vorräte und die Büroeinrichtung am Standort Deichstraße 8.",
+    "Die Versicherungssumme beträgt nun 420.000 Euro.",
+    "Versicherte Gefahren",
+    "Der Schutz umfasst Feuer, Leitungswasser, Sturm ab Windstärke 8 sowie Einbruchdiebstahl.",
+    "Schäden durch Überschwemmung, Rückstau und Erdbeben sind nur mitversichert, wenn der Zusatzbaustein Elementar vereinbart ist.",
+    "Dieser Baustein ist in Ihrem Vertrag derzeit nicht enthalten.",
+    "Entschädigung",
+    "Im Schadenfall ersetzen wir den Neuwert der versicherten Sachen.",
+    "Für Maschinen, deren Zeitwert unter 40 Prozent des Neuwerts liegt, wird lediglich der Zeitwert erstattet.",
+    "Von jedem Schaden tragen Sie 500 Euro selbst.",
+    "Bargeld ist bis 2.000 Euro versichert, sofern es in einem verschlossenen Wertschrank aufbewahrt wird.",
+    "Werkzeuge außerhalb",
+    "Werkzeuge in Ihren Montagefahrzeugen sind bis 10.000 Euro mitversichert.",
+    "Zwischen 22 und 6 Uhr besteht dieser Schutz nur, wenn das Fahrzeug in einer abgeschlossenen Halle steht.",
+    "Obliegenheiten",
+    "Die elektrischen Anlagen sind alle vier Jahre von einer Fachkraft prüfen zu lassen.",
+    "Den Prüfbericht reichen Sie uns erstmals bis zum 31. März ein.",
+    "Die Späneabsaugung ist wöchentlich zu reinigen.",
+    "Werden diese Pflichten verletzt, können wir die Leistung kürzen oder ganz verweigern.",
+    "Schadenmeldung",
+    "Melden Sie uns jeden Schaden unverzüglich, spätestens innerhalb von einer Woche.",
+    "Einen Einbruch zeigen Sie zusätzlich bei der Polizei an.",
+    "Reparaturen über 3.000 Euro beauftragen Sie bitte erst, nachdem wir die Kostenübernahme zugesagt haben.",
+    "Beitrag",
+    "Der Jahresbeitrag erhöht sich auf 1.864 Euro einschließlich Versicherungsteuer.",
+    "Bei monatlicher Zahlung fällt ein Zuschlag von 5 Prozent an.",
+    "Gültigkeit",
+    "Die geänderte Deckung beginnt am 1. April.",
+    "Die höhere Versicherungssumme wird jedoch erst wirksam, wenn der erste Beitrag bei uns eingegangen ist.",
+    "Sie können der Änderung innerhalb von 14 Tagen nach Zugang dieses Schreibens widersprechen.",
+    "Mit freundlichen Grüßen",
+    "Hansewacht Versicherung AG"
+   ]
+  },
+  {
+   "datei": "foerderbescheid_digitalisierung.pdf",
+   "zeilen": [
+    "Amt der Landesregierung, Abteilung Wirtschaft und Forschung",
+    "Förderzusage im Programm „Digital im Handwerk“",
+    "Geschäftszahl WF-2290/17",
+    "Sehr geehrte Damen und Herren,",
+    "über Ihren Antrag vom 4. September wurde wie folgt entschieden.",
+    "Zusage",
+    "Der Bäckerei Holzinger KG wird ein nicht rückzahlbarer Zuschuss von höchstens 18.000 Euro gewährt.",
+    "Er beträgt 30 Prozent der förderbaren Kosten.",
+    "Förderbar ist die Einführung eines Kassen- und Bestellsystems samt Schulung.",
+    "Nicht förderbare Kosten",
+    "Die Anschaffung von Endgeräten wie Tablets und Bildschirmen bleibt außer Betracht.",
+    "Laufende Lizenzgebühren werden ebenso wenig anerkannt wie Eigenleistungen.",
+    "Die Umsatzsteuer zählt nicht zu den förderbaren Kosten.",
+    "Durchführungszeitraum",
+    "Das Vorhaben ist bis zum 30. November des Folgejahres abzuschließen.",
+    "Rechnungen, die vor dem 4. September ausgestellt wurden, können nicht berücksichtigt werden.",
+    "Eine Verlängerung ist nur auf begründeten Antrag möglich, der vor Ablauf der Frist bei der Förderstelle eingelangt sein muss.",
+    "Auszahlung",
+    "Der Zuschuss wird nach Vorlage der Endabrechnung in einem Betrag ausbezahlt.",
+    "Die Endabrechnung ist spätestens drei Monate nach Abschluss des Vorhabens einzureichen.",
+    "Beizulegen sind alle Rechnungen samt Zahlungsnachweisen und ein kurzer Sachbericht.",
+    "Barzahlungen über 500 Euro werden nicht anerkannt.",
+    "Auflagen",
+    "Die geförderte Software ist mindestens drei Jahre im Betrieb zu verwenden.",
+    "Wird der Betrieb innerhalb dieser Zeit eingestellt oder veräußert, ist der Zuschuss anteilig zurückzuzahlen.",
+    "Die Zahl der Beschäftigten darf während des Durchführungszeitraums nicht unter acht Vollzeitstellen sinken.",
+    "Änderungen",
+    "Wesentliche Änderungen des Vorhabens, insbesondere ein Wechsel des Softwareanbieters, bedürfen vorab der Zustimmung der Förderstelle.",
+    "Kostenüberschreitungen erhöhen den Zuschuss nicht.",
+    "Unterschreiten die anerkannten Kosten 20.000 Euro, entfällt die Förderung zur Gänze.",
+    "Rechtliche Hinweise",
+    "Auf die Förderung besteht kein Rechtsanspruch.",
+    "Die Zusage wird erst wirksam, wenn Sie die beiliegende Annahmeerklärung binnen sechs Wochen firmenmäßig gezeichnet zurücksenden.",
+    "Unterlagen sind zehn Jahre aufzubewahren.",
+    "Die Förderstelle ist berechtigt, vor Ort Einsicht zu nehmen.",
+    "Mit freundlichen Grüßen",
+    "Für die Landesregierung",
+    "Mag. Verena Aigner"
+   ]
+  },
+  {
+   "datei": "behoerdenbrief_sondernutzung.pdf",
+   "zeilen": [
+    "Stadt Rosenwil, Tiefbauamt, Abteilung öffentlicher Raum",
+    "Bewilligung zur Nutzung des Trottoirs vor der Marktgasse 5",
+    "Sehr geehrte Frau Zurbriggen",
+    "Sie haben am 2. Februar ein Gesuch für eine Aussenbestuhlung vor Ihrem Café eingereicht.",
+    "Wir können diesem mit den folgenden Bestimmungen entsprechen.",
+    "Bewilligter Umfang",
+    "Sie dürfen eine Fläche von 18 Quadratmetern mit Tischen und Stühlen belegen.",
+    "Die Bewilligung gilt vom 1. April bis zum 31. Oktober.",
+    "Sie ist persönlich und kann nicht auf eine Nachfolgerin oder einen Nachfolger übertragen werden.",
+    "Betriebszeiten",
+    "Die Aussenfläche darf täglich von 8 bis 22 Uhr bewirtschaftet werden.",
+    "Freitags und samstags verlängert sich diese Zeit bis 23 Uhr.",
+    "An den Markttagen am Donnerstag steht die Fläche erst ab 14 Uhr zur Verfügung.",
+    "Gestaltung",
+    "Sonnenschirme sind zulässig, sofern sie nicht über die bewilligte Fläche hinausragen.",
+    "Heizstrahler, Podeste und fest montierte Einbauten sind untersagt.",
+    "Werbeaufschriften auf den Schirmen benötigen eine separate Bewilligung der Bauverwaltung.",
+    "Durchgang und Sicherheit",
+    "Für Fussgänger muss jederzeit eine Breite von mindestens zwei Metern frei bleiben.",
+    "Der Hydrant neben dem Eingang darf nicht verstellt werden.",
+    "Das Mobiliar ist nach Betriebsschluss zusammenzustellen und zu sichern.",
+    "Lautsprecher und Musikdarbietungen sind im Freien nicht gestattet.",
+    "Gebühren",
+    "Die Benützungsgebühr beträgt 45 Franken je Quadratmeter und Saison.",
+    "Für die Bearbeitung des Gesuchs werden zusätzlich 120 Franken erhoben.",
+    "Beide Beträge sind innert 30 Tagen nach Zustellung der Rechnung zu bezahlen.",
+    "Eine Rückerstattung bei schlechtem Wetter oder vorzeitiger Aufgabe der Nutzung erfolgt nicht.",
+    "Vorbehalte",
+    "Bei Bauarbeiten oder städtischen Anlässen kann die Nutzung vorübergehend ohne Entschädigung eingeschränkt werden.",
+    "Wiederholte Verstösse gegen diese Bestimmungen führen zum Entzug der Bewilligung.",
+    "Für die Verlängerung auf das nächste Jahr ist bis zum 31. Januar ein neues Gesuch einzureichen.",
+    "Die Bewilligung erlangt erst Gültigkeit, wenn Sie den Nachweis einer Haftpflichtversicherung über mindestens 5 Millionen Franken vorgelegt haben.",
+    "Rechtsmittel",
+    "Gegen diese Verfügung kann innert 20 Tagen beim Stadtrat schriftlich Einsprache erhoben werden.",
+    "Freundliche Grüsse",
+    "Reto Amstutz, Leiter Tiefbauamt"
+   ]
+  },
+  {
+   "datei": "betriebsvereinbarung_mobiles_arbeiten.pdf",
+   "zeilen": [
+    "Betriebsvereinbarung über mobiles Arbeiten",
+    "Zwischen der Geschäftsführung der Kestrel Messtechnik GmbH und dem Betriebsrat wird Folgendes vereinbart.",
+    "§ 1 Ziel",
+    "Die Vereinbarung soll die Vereinbarkeit von Beruf und Privatleben verbessern.",
+    "§ 2 Geltungsbereich",
+    "Sie gilt für alle Beschäftigten am Standort Jena.",
+    "Auszubildende sowie Beschäftigte in der Fertigung und im Wareneingang sind nicht erfasst.",
+    "§ 3 Umfang",
+    "Beschäftigte können an bis zu zwei Tagen je Woche mobil arbeiten.",
+    "Teilzeitkräfte mit drei oder weniger Arbeitstagen haben Anspruch auf höchstens einen mobilen Tag.",
+    "In den ersten sechs Monaten eines Arbeitsverhältnisses ist mobiles Arbeiten nicht möglich.",
+    "§ 4 Antrag",
+    "Der Wunsch nach mobilem Arbeiten ist bei der Führungskraft in Textform zu beantragen.",
+    "Die Führungskraft entscheidet innerhalb von zwei Wochen und begründet eine Ablehnung.",
+    "Mittwochs findet die Teamabstimmung in Präsenz statt.",
+    "§ 5 Arbeitsort",
+    "Mobil gearbeitet werden kann von zu Hause oder von einem anderen geeigneten Ort in Deutschland.",
+    "Arbeiten aus dem Ausland ist nur nach vorheriger Genehmigung der Personalabteilung und für höchstens 20 Arbeitstage im Jahr zulässig.",
+    "§ 6 Arbeitszeit und Erreichbarkeit",
+    "Es gelten die betriebsüblichen Regelungen zur Arbeitszeit.",
+    "Die Beschäftigten sind von 10 bis 15 Uhr erreichbar.",
+    "Überstunden am mobilen Arbeitsplatz werden nur vergütet, wenn sie vorher angeordnet waren.",
+    "§ 7 Ausstattung",
+    "Die Arbeitgeberin stellt ein Notebook und ein Headset.",
+    "Für Monitor, Tastatur und Maus gewährt sie auf Nachweis einen einmaligen Zuschuss von bis zu 250 Euro.",
+    "Strom, Internet und Miete werden nicht erstattet.",
+    "§ 8 Datenschutz",
+    "Vertrauliche Unterlagen dürfen nicht in Papierform mit nach Hause genommen werden.",
+    "Die Nutzung öffentlicher WLAN-Netze ist nur mit aktivierter VPN-Verbindung erlaubt.",
+    "Der Verlust eines Geräts ist der IT binnen 24 Stunden zu melden.",
+    "§ 9 Widerruf",
+    "Die Arbeitgeberin kann die Zusage aus betrieblichen Gründen mit einer Frist von vier Wochen widerrufen.",
+    "§ 10 Schlussbestimmungen",
+    "Diese Vereinbarung tritt am 1. März in Kraft.",
+    "Sie kann mit einer Frist von drei Monaten zum Jahresende gekündigt werden.",
+    "An Tagen mit angesetzten Kundenterminen oder Inventur geht die Anwesenheit im Betrieb dem mobilen Arbeiten vor.",
+    "Ein nicht genutzter mobiler Tag verfällt und kann nicht in eine andere Woche übertragen werden.",
+    "Jena, den 15. Februar"
+   ]
+  },
+  {
+   "datei": "reisekostenregelung.pdf",
+   "zeilen": [
+    "Richtlinie für Dienstreisen der Planungsbüro Wimmer ZT GmbH",
+    "Gültig ab 1. Jänner",
+    "Allgemeines",
+    "Dienstreisen sind so wirtschaftlich wie möglich zu planen.",
+    "Als Dienstreise gilt jede beruflich veranlasste Fahrt außerhalb des Gemeindegebiets von Salzburg.",
+    "Genehmigung",
+    "Inlandsreisen bis zu zwei Tagen ordnet die Projektleitung an.",
+    "Längere Reisen und alle Auslandsreisen bedürfen der vorherigen Zustimmung der Geschäftsführung.",
+    "Verkehrsmittel",
+    "Grundsätzlich ist die Bahn in der zweiten Klasse zu benützen.",
+    "Ab einer Fahrzeit von vier Stunden darf die erste Klasse gebucht werden.",
+    "Flüge kommen nur in Betracht, wenn die Bahnreise mehr als sieben Stunden dauern würde.",
+    "Privatfahrzeug",
+    "Für dienstliche Fahrten mit dem eigenen Pkw wird ein Kilometergeld von 0,50 Euro bezahlt.",
+    "Voraussetzung ist ein vollständig geführtes Fahrtenbuch.",
+    "Parkstrafen und andere Verwaltungsstrafen trägt die Mitarbeiterin oder der Mitarbeiter selbst.",
+    "Nächtigung",
+    "Hotelkosten werden bis 130 Euro je Nacht inklusive Frühstück ersetzt.",
+    "In Wien, Zürich und München liegt die Grenze bei 180 Euro.",
+    "Minibar, Pay-TV und Wellnessleistungen werden nicht übernommen.",
+    "Verpflegung",
+    "Das Taggeld richtet sich nach den steuerlichen Sätzen.",
+    "Wird bei einer Veranstaltung ein Mittagessen gestellt, wird das Taggeld entsprechend gekürzt.",
+    "Bewirtung",
+    "Einladungen von Geschäftspartnern sind bis 60 Euro je Person möglich.",
+    "Name und Anlass sind auf dem Beleg zu vermerken.",
+    "Abrechnung",
+    "Die Abrechnung ist samt Originalbelegen bis zum 15. des Folgemonats in der Buchhaltung abzugeben.",
+    "Später eingereichte Abrechnungen werden erst mit dem übernächsten Gehaltslauf ausbezahlt.",
+    "Nach Ablauf von sechs Monaten verfällt der Anspruch.",
+    "Vorschüsse",
+    "Ein Vorschuss ist ab erwarteten Auslagen von 300 Euro möglich.",
+    "Sonderfälle",
+    "Taxifahrten werden nur erstattet, wenn kein zumutbares öffentliches Verkehrsmittel zur Verfügung steht oder zwischen 22 und 6 Uhr gefahren wird.",
+    "Bonusmeilen und Prämienpunkte aus Dienstreisen stehen dem Unternehmen zu.",
+    "Für Lehrlinge gilt diese Richtlinie nur mit der Maßgabe, dass jede Reise vorab von der Lehrlingsbeauftragten freigegeben wird.",
+    "Die Kosten einer Reisestornoversicherung werden nicht ersetzt.",
+    "Die Geschäftsführung"
+   ]
+  },
+  {
+   "datei": "urlaubsregelung.pdf",
+   "zeilen": [
+    "Ferienreglement der Gerber Treuhand AG",
+    "Dieses Reglement ergänzt den Einzelarbeitsvertrag.",
+    "Anspruch",
+    "Alle Mitarbeitenden haben Anspruch auf fünf Wochen Ferien pro Kalenderjahr.",
+    "Ab dem vollendeten 50. Altersjahr sind es sechs Wochen.",
+    "Bei Eintritt oder Austritt während des Jahres wird der Anspruch anteilig berechnet.",
+    "Planung",
+    "Die Feriengesuche für das Folgejahr sind bis zum 30. November im Zeiterfassungssystem einzutragen.",
+    "Mindestens einmal im Jahr sind zwei Wochen zusammenhängend zu beziehen.",
+    "Ein Gesuch gilt erst als bewilligt, wenn die vorgesetzte Person es im System bestätigt hat.",
+    "Flugtickets und Unterkünfte sollten vorher nicht gebucht werden.",
+    "Sperrzeiten",
+    "Vom 1. März bis zum 15. April werden in der Abteilung Buchhaltung in der Regel keine Ferien gewährt.",
+    "Ausnahmen bewilligt nur die Geschäftsleitung.",
+    "Übertrag",
+    "Nicht bezogene Ferientage können auf das nächste Jahr übertragen werden.",
+    "Übertragen werden höchstens fünf Tage.",
+    "Diese müssen bis zum 30. April bezogen sein, andernfalls verfallen sie.",
+    "Eine Auszahlung von Ferien ist während des Arbeitsverhältnisses ausgeschlossen.",
+    "Krankheit während der Ferien",
+    "Wer in den Ferien erkrankt, kann die betroffenen Tage nachbeziehen.",
+    "Dafür ist ab dem ersten Krankheitstag ein Arztzeugnis erforderlich.",
+    "Feiertage",
+    "Fällt ein kantonaler Feiertag in die Ferien, zählt er nicht als Ferientag.",
+    "Unbezahlter Urlaub",
+    "Unbezahlter Urlaub bis zu vier Wochen kann beantragt werden.",
+    "Er setzt voraus, dass das Ferienguthaben aufgebraucht ist.",
+    "Während des unbezahlten Urlaubs ruht ab dem 31. Tag die Unfallversicherung des Betriebs.",
+    "Bezahlte Kurzabsenzen",
+    "Für die eigene Hochzeit werden zwei Tage gewährt.",
+    "Für einen Wohnungswechsel wird ein Tag gewährt, jedoch höchstens einmal pro Jahr.",
+    "Besondere Bestimmungen",
+    "Lernende beziehen ihre Ferien ausschliesslich während der schulfreien Zeit.",
+    "Bei Kündigung durch die Arbeitnehmerin oder den Arbeitnehmer kann die Firma zu viel bezogene Ferientage mit dem letzten Lohn verrechnen.",
+    "Die Geschäftsleitung kann bereits bewilligte Ferien aus dringenden betrieblichen Gründen verschieben und erstattet dann nachgewiesene Umbuchungskosten.",
+    "Inkrafttreten am 1. Januar"
+   ]
+  },
+  {
+   "datei": "lieferbedingungen_baustoffe.pdf",
+   "zeilen": [
+    "Liefer- und Zahlungsbedingungen der Kiesel & Sohn Baustoffhandel KG",
+    "1. Angebote und Bestellungen",
+    "Unsere Angebote sind freibleibend.",
+    "Eine Bestellung wird mit unserer Auftragsbestätigung oder mit der Lieferung verbindlich.",
+    "2. Lieferung",
+    "Wir liefern im Umkreis von 40 Kilometern um unser Lager in Paderborn mit eigenen Fahrzeugen.",
+    "Ab einem Warenwert von 750 Euro netto ist die Anfuhr kostenfrei.",
+    "Kranentladung berechnen wir unabhängig vom Warenwert mit 65 Euro je Anfahrt.",
+    "Geliefert wird bis zur Bordsteinkante.",
+    "Voraussetzung ist eine für Lastwagen mit 26 Tonnen befahrbare Zufahrt.",
+    "Schäden an Gehwegen oder Einfahrten, die beim Befahren auf Weisung des Kunden entstehen, gehen zu seinen Lasten.",
+    "3. Liefertermine",
+    "Bestellungen, die bis 12 Uhr eingehen, liefern wir in der Regel am übernächsten Werktag.",
+    "Genannte Termine sind unverbindlich, sofern wir sie nicht ausdrücklich als Fixtermin bestätigt haben.",
+    "Wartezeiten auf der Baustelle von mehr als 30 Minuten werden mit 20 Euro je angefangene Viertelstunde berechnet.",
+    "4. Paletten",
+    "Paletten werden mit 18 Euro je Stück belastet.",
+    "Bei Rückgabe in einwandfreiem Zustand innerhalb von zwei Monaten schreiben wir 14 Euro gut.",
+    "5. Rücknahme",
+    "Lagerware nehmen wir nach vorheriger Absprache zurück.",
+    "Die Ware muss unbeschädigt und originalverpackt sein.",
+    "Für die Rücknahme ziehen wir 15 Prozent des Warenwerts ab.",
+    "Sonderbestellungen, angebrochene Gebinde und Mörtel in Säcken sind von der Rückgabe ausgeschlossen.",
+    "6. Mängel",
+    "Der Kunde hat die Ware bei Anlieferung zu prüfen.",
+    "Offensichtliche Mängel sind innerhalb von drei Werktagen schriftlich anzuzeigen.",
+    "Beanstandete Ware darf nicht verbaut werden.",
+    "Wird sie dennoch verbaut, übernehmen wir keine Kosten für Aus- und Wiedereinbau.",
+    "Farbabweichungen bei Betonsteinen aus verschiedenen Produktionschargen stellen keinen Mangel dar.",
+    "7. Zahlung",
+    "Rechnungen sind innerhalb von 21 Tagen ohne Abzug fällig.",
+    "Bei Zahlung binnen acht Tagen gewähren wir 3 Prozent Skonto auf den Warenwert, nicht auf Fracht und Paletten.",
+    "Lieferungen auf Rechnung erfolgen nur im Rahmen des eingeräumten Kreditlimits.",
+    "Überschreitungen muss unsere Buchhaltung vorab freigeben.",
+    "8. Eigentumsvorbehalt",
+    "Die Ware bleibt bis zur vollständigen Bezahlung unser Eigentum.",
+    "9. Schlussbestimmung",
+    "Die frachtfreie Anfuhr nach Ziffer 2 gilt nicht für Schüttgüter wie Kies, Sand und Splitt."
+   ]
+  },
+  {
+   "datei": "dienstleistung_reinigung.pdf",
+   "zeilen": [
+    "Glanzwerk Facility AG, Winterthur",
+    "Auftragsbestätigung Unterhaltsreinigung",
+    "Sehr geehrter Herr Steiner",
+    "Wir danken Ihnen für den Auftrag und halten die vereinbarten Punkte nachstehend fest.",
+    "Objekt",
+    "Gereinigt werden Ihre Büroräume an der Lagerstrasse 12 mit einer Fläche von 640 Quadratmetern.",
+    "Leistungen",
+    "Montags, mittwochs und freitags leeren wir die Abfallbehälter und reinigen Böden, Sanitäranlagen und Teeküche.",
+    "Arbeitsplätze werden einmal pro Woche abgewischt.",
+    "Schreibtische reinigen wir nur dort, wo keine Unterlagen liegen.",
+    "Die Reinigung findet ab 18 Uhr statt.",
+    "Material",
+    "Reinigungsmittel und Geräte sind im Preis inbegriffen.",
+    "Toilettenpapier, Handtücher und Seife liefern wir nach Verbrauch und stellen sie separat in Rechnung.",
+    "Preis",
+    "Die Monatspauschale beträgt 1'480 Franken zuzüglich Mehrwertsteuer.",
+    "Sie beruht auf der genannten Fläche und wird bei Änderungen angepasst.",
+    "Zusatzarbeiten",
+    "Die Fensterreinigung ist nicht Bestandteil der Pauschale.",
+    "Wir bieten sie zweimal jährlich zu je 390 Franken an.",
+    "Grundreinigungen der Teppiche führen wir nur aufgrund eines schriftlich bestätigten Zusatzauftrags aus.",
+    "Für Einsätze an Sonn- und Feiertagen gilt ein Zuschlag von 50 Prozent.",
+    "Feiertage",
+    "Fällt ein Reinigungstag auf einen Feiertag, entfällt der Einsatz ohne Ersatz und ohne Kürzung der Pauschale.",
+    "Schlüssel",
+    "Sie übergeben uns zwei Schlüssel und den Alarmcode.",
+    "Bei Verlust eines Schlüssels haften wir bis höchstens 3'000 Franken.",
+    "Beanstandungen",
+    "Mängel melden Sie uns bitte spätestens am folgenden Arbeitstag.",
+    "Später gemeldete Mängel berechtigen weder zu Nachbesserung noch zu Preisabzug.",
+    "Vertragsdauer",
+    "Der Vertrag beginnt am 1. Mai und dauert vorerst ein Jahr.",
+    "Ohne Kündigung läuft er jeweils ein weiteres Jahr.",
+    "Die Kündigungsfrist beträgt drei Monate auf Vertragsende.",
+    "Während der ersten zwei Monate kann jede Seite mit einer Frist von 14 Tagen zurücktreten.",
+    "Abwerbung",
+    "Die direkte Anstellung unserer Mitarbeitenden während der Vertragsdauer ist nur mit unserem schriftlichen Einverständnis zulässig.",
+    "Freundliche Grüsse",
+    "Nadja Brunner"
+   ]
+  },
+  {
+   "datei": "angebot_photovoltaik.pdf",
+   "zeilen": [
+    "Sonnleitner Energietechnik GmbH, Wels",
+    "Kostenvoranschlag für eine Photovoltaikanlage auf Ihrer Lagerhalle",
+    "Sehr geehrter Herr Gruber,",
+    "nach der Dachbesichtigung am 18. Februar dürfen wir Ihnen folgende Anlage anbieten.",
+    "Die Anlage",
+    "Vorgesehen sind 112 Module mit einer Gesamtleistung von 49 Kilowattpeak.",
+    "Dazu kommen zwei Wechselrichter und die Unterkonstruktion für das Trapezblechdach.",
+    "Wir rechnen mit einem Jahresertrag von rund 48.000 Kilowattstunden.",
+    "Dieser Wert ist eine Prognose und wird nicht garantiert.",
+    "Ein Batteriespeicher ist in diesem Angebot nicht enthalten.",
+    "Preis",
+    "Die schlüsselfertige Anlage kostet 41.800 Euro zuzüglich Umsatzsteuer.",
+    "Enthalten sind Planung, Montage, Verkabelung und Inbetriebnahme.",
+    "Das Gerüst wird nach tatsächlichem Aufwand zusätzlich verrechnet, erfahrungsgemäß mit etwa 1.600 Euro.",
+    "Sollte der Zählerkasten erneuert werden müssen, fallen weitere Kosten an, die wir erst nach der Befundung nennen können.",
+    "Ablauf",
+    "Wir übernehmen die Anmeldung beim Netzbetreiber.",
+    "Die Montage dauert voraussichtlich sechs Arbeitstage.",
+    "Sie beginnt frühestens, wenn die schriftliche Netzzusage vorliegt.",
+    "Vorab ist von Ihnen ein statischer Nachweis für das Dach beizubringen.",
+    "Garantie",
+    "Auf die Module gewährt der Hersteller 25 Jahre Leistungsgarantie.",
+    "Auf die Wechselrichter sind es zehn Jahre.",
+    "Arbeitszeit und Anfahrt beim Tausch eines Geräts sind nach dem zweiten Jahr von Ihnen zu bezahlen.",
+    "Zahlung",
+    "40 Prozent sind bei Auftragserteilung fällig, 50 Prozent bei Lieferung der Module und 10 Prozent nach Inbetriebnahme.",
+    "Förderung",
+    "Wir unterstützen Sie beim Förderantrag.",
+    "Der Antrag muss vor der Auftragserteilung gestellt sein, sonst geht der Anspruch verloren.",
+    "Eine Zusage der Förderstelle können wir nicht versprechen.",
+    "Gültigkeit",
+    "Die Modulpreise halten wir vier Wochen ab Angebotsdatum.",
+    "Spätere Änderungen an der Modulbelegung sind nur möglich, solange das Material noch nicht bestellt ist, und erfordern ein neues, von uns bestätigtes Angebot.",
+    "Abschließend",
+    "Blitzschutzarbeiten führen wir nicht aus.",
+    "Mit besten Grüßen",
+    "Markus Sonnleitner"
+   ]
+  },
+  {
+   "datei": "mietangebot_drucker.pdf",
+   "zeilen": [
+    "Papyrion Bürotechnik GmbH",
+    "Mietangebot für ein Multifunktionsgerät",
+    "Sehr geehrte Frau Yilmaz,",
+    "für Ihre Kanzlei empfehlen wir das Modell PX 450 in Farbe.",
+    "Gerät",
+    "Das Gerät druckt, kopiert, scannt und faxt im Format bis A3.",
+    "Es schafft 45 Seiten in der Minute.",
+    "Ein zweites Papierfach gehört zur Grundausstattung.",
+    "Ein Heftfinisher ist nur gegen einen monatlichen Aufpreis von 18 Euro erhältlich.",
+    "Konditionen",
+    "Die Monatsmiete beträgt 129 Euro netto bei einer Laufzeit von 48 Monaten.",
+    "Darin sind 2.000 Seiten in Schwarzweiß und 500 Farbseiten je Monat enthalten.",
+    "Jede weitere Schwarzweißseite kostet 0,9 Cent, jede weitere Farbseite 6,5 Cent.",
+    "Nicht verbrauchte Seiten werden nicht in den Folgemonat übertragen.",
+    "Service",
+    "Toner, Trommeln, Ersatzteile und Technikerbesuche sind in der Miete inbegriffen.",
+    "Papier und Heftklammern stellen Sie selbst.",
+    "Bei Störungen kommt ein Techniker innerhalb von acht Arbeitsstunden.",
+    "Diese Zusage gilt nur, wenn das Gerät mit unserer Fernwartung verbunden ist.",
+    "Lieferung",
+    "Die Anlieferung und die Einweisung sind kostenlos.",
+    "Die Einbindung in Ihr Netzwerk rechnen wir einmalig mit 190 Euro ab.",
+    "Ihr bisheriges Gerät nehmen wir nicht zurück.",
+    "Laufzeit",
+    "Der Vertrag beginnt mit dem Tag der Aufstellung.",
+    "Er verlängert sich um jeweils zwölf Monate, falls er nicht sechs Monate vor Ablauf schriftlich gekündigt wird.",
+    "Eine vorzeitige Beendigung ist gegen Zahlung von 70 Prozent der restlichen Mieten möglich.",
+    "Rückgabe",
+    "Am Vertragsende holen wir das Gerät ab.",
+    "Für den Rücktransport berechnen wir 140 Euro.",
+    "Die Löschung der gespeicherten Daten erfolgt auf Ihren Auftrag gegen 85 Euro.",
+    "Vertragsschluss",
+    "Dieses Angebot ist 30 Tage gültig.",
+    "Es steht unter dem Vorbehalt einer positiven Bonitätsprüfung durch unseren Finanzierungspartner.",
+    "Ab dem 13. Monat dürfen wir Miete und Seitenpreise einmal jährlich um bis zu 4 Prozent erhöhen.",
+    "Wir freuen uns, von Ihnen zu hören.",
+    "Freundliche Grüße",
+    "Jens Hartwig"
+   ]
+  },
+  {
+   "datei": "versicherung_cyber.pdf",
+   "zeilen": [
+    "Albula Versicherungen AG, Chur",
+    "Offerte für eine Cyberversicherung",
+    "Sehr geehrter Herr Caduff",
+    "Gerne offerieren wir Ihrem Architekturbüro den folgenden Schutz.",
+    "Grunddeckung",
+    "Versichert sind die Kosten für die Wiederherstellung von Daten und Systemen nach einem Angriff.",
+    "Ebenfalls gedeckt sind Haftpflichtansprüche Dritter wegen Datenschutzverletzungen.",
+    "Die Versicherungssumme beträgt 500'000 Franken je Kalenderjahr.",
+    "Betriebsunterbruch",
+    "Der Ertragsausfall wird während längstens 90 Tagen entschädigt.",
+    "Die ersten 12 Stunden eines Unterbruchs gehen zu Ihren Lasten.",
+    "Erpressung",
+    "Kosten für die Beratung bei einer Erpressung mit Verschlüsselungssoftware sind gedeckt.",
+    "Ein Lösegeld erstatten wir nur, wenn wir der Zahlung vorher schriftlich zugestimmt haben.",
+    "Selbstbehalt",
+    "Der Selbstbehalt beträgt 2'500 Franken je Ereignis.",
+    "Nicht versichert",
+    "Ausgeschlossen sind Schäden durch Krieg und staatlich gelenkte Angriffe.",
+    "Nicht gedeckt sind ferner Bussen und Konventionalstrafen.",
+    "Die Anschaffung neuer Hardware wird nicht bezahlt, ausser ein Gerät lässt sich nachweislich nicht mehr bereinigen.",
+    "Voraussetzungen",
+    "Sie erstellen mindestens wöchentlich eine Sicherung, die vom Netzwerk getrennt aufbewahrt wird.",
+    "Für alle Fernzugriffe ist eine Zwei-Faktor-Anmeldung aktiviert.",
+    "Sicherheitsupdates werden innert 30 Tagen nach Erscheinen installiert.",
+    "Trifft eine dieser Angaben nicht zu, kann die Entschädigung gekürzt werden.",
+    "Im Schadenfall",
+    "Rufen Sie zuerst unsere Notfallnummer an, die rund um die Uhr besetzt ist.",
+    "Externe IT-Forensiker dürfen Sie nur nach Rücksprache mit uns beiziehen, andernfalls übernehmen wir deren Honorar nicht.",
+    "Prämie",
+    "Die Jahresprämie beträgt 1'920 Franken einschliesslich Stempelabgabe.",
+    "Sie ist im Voraus zahlbar.",
+    "Beginn und Dauer",
+    "Der Vertrag kann frühestens per 1. Juni beginnen und läuft drei Jahre.",
+    "Die ersten 14 Tage gelten als Wartefrist, in dieser Zeit eingetretene Angriffe sind nicht versichert.",
+    "Die Offerte ist bis zum 15. Mai gültig.",
+    "Vorbehalten bleibt die Annahme durch unsere Direktion nach Prüfung Ihres Fragebogens.",
+    "Freundliche Grüsse",
+    "Seraina Bundi"
+   ]
+  },
+  {
+   "datei": "foerderbescheid_weiterbildung.pdf",
+   "zeilen": [
+    "Landesamt für Arbeit und Qualifizierung",
+    "Zuwendungsbescheid zur betrieblichen Weiterbildung",
+    "Aktenzeichen WB 33-1184",
+    "Sehr geehrte Frau Petersen,",
+    "auf Ihren Antrag vom 9. Januar bewillige ich Ihnen eine Zuwendung als Anteilfinanzierung.",
+    "1. Höhe und Zweck",
+    "Die Zuwendung beträgt bis zu 7.200 Euro.",
+    "Sie dient der Qualifizierung von sechs Beschäftigten der Petersen Logistik GmbH im Bereich Gefahrgut und Lagersoftware.",
+    "Gefördert werden 60 Prozent der Lehrgangsgebühren.",
+    "Fahrt-, Übernachtungs- und Verpflegungskosten sind nicht zuwendungsfähig.",
+    "Gleiches gilt für die Lohnfortzahlung während der Kurse.",
+    "2. Bewilligungszeitraum",
+    "Der Bewilligungszeitraum läuft vom 1. März bis zum 31. Oktober.",
+    "Lehrgänge, die vor dem 1. März begonnen wurden, sind von der Förderung ausgeschlossen.",
+    "3. Auszahlung",
+    "Die Mittel werden auf Antrag ausgezahlt, nachdem die Teilnahme nachgewiesen ist.",
+    "Eine Abschlagszahlung ist nicht vorgesehen.",
+    "Voraussetzung für die Auszahlung ist, dass jede teilnehmende Person mindestens 80 Prozent der Unterrichtsstunden besucht hat.",
+    "4. Nebenbestimmungen",
+    "Der Lehrgangsträger muss für die Weiterbildungsförderung zugelassen sein.",
+    "Ein Austausch von Teilnehmenden ist mir vor Kursbeginn anzuzeigen.",
+    "Ein Wechsel des Trägers oder des Kursinhalts bedarf meiner vorherigen Einwilligung.",
+    "Erhalten Sie für dieselben Ausgaben Mittel aus einem anderen Programm, ermäßigt sich die Zuwendung entsprechend.",
+    "5. Verwendungsnachweis",
+    "Den Verwendungsnachweis legen Sie bis spätestens 31. Dezember vor.",
+    "Er besteht aus einem Sachbericht, den Rechnungen und den Teilnahmebescheinigungen.",
+    "Wird die Frist versäumt, kann der Bescheid widerrufen werden.",
+    "Zu Unrecht erhaltene Beträge sind mit Zinsen zu erstatten.",
+    "6. Hinweise",
+    "Die Belege sind fünf Jahre aufzubewahren.",
+    "Prüfungen durch den Landesrechnungshof bleiben vorbehalten.",
+    "Die Bewilligung steht unter dem Vorbehalt, dass die Haushaltsmittel tatsächlich zur Verfügung stehen.",
+    "Rechtsbehelfsbelehrung",
+    "Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.",
+    "Im Auftrag",
+    "Dr. Hennings"
+   ]
+  },
+  {
+   "datei": "bescheid_betriebsanlage.pdf",
+   "zeilen": [
+    "Bezirkshauptmannschaft, Referat Anlagenrecht",
+    "Bescheid über die Änderung einer Betriebsanlage",
+    "Antragstellerin ist die Tischlerei Ebner GmbH, Werkstraße 3.",
+    "Spruch",
+    "Die Erweiterung der Werkstätte um eine Lackierkabine samt Lager wird nach Maßgabe der eingereichten Pläne genehmigt.",
+    "Die Genehmigung ergeht unter den folgenden Auflagen.",
+    "Betriebszeiten",
+    "Die Lackieranlage darf werktags von Montag bis Freitag zwischen 7 und 18 Uhr betrieben werden.",
+    "An Samstagen ist der Betrieb von 8 bis 12 Uhr zulässig.",
+    "An Sonn- und Feiertagen ruht die Anlage.",
+    "Luftreinhaltung",
+    "Die Abluft ist über einen Kamin mindestens zwei Meter über den Dachfirst abzuleiten.",
+    "Die Filter sind nach den Angaben des Herstellers zu wechseln.",
+    "Der Lösemittelverbrauch darf fünf Tonnen im Jahr nicht übersteigen.",
+    "Brandschutz",
+    "In der Lackierkabine und im Lacklager ist jede offene Flamme verboten.",
+    "Im Lager dürfen höchstens 800 Liter brennbare Flüssigkeiten aufbewahrt werden.",
+    "Zwei tragbare Feuerlöscher sind griffbereit anzubringen und alle zwei Jahre überprüfen zu lassen.",
+    "Lärmschutz",
+    "Die Tore an der Nordseite sind während lärmintensiver Arbeiten geschlossen zu halten.",
+    "Ladetätigkeiten mit dem Stapler sind an Samstagen nicht gestattet.",
+    "Nachweise",
+    "Die Fertigstellung ist der Behörde vor Aufnahme des Betriebs schriftlich anzuzeigen.",
+    "Mit der Anzeige ist ein Attest über die elektrische Anlage in explosionsgefährdeten Bereichen vorzulegen.",
+    "Eine Messung der Abluft ist innerhalb von sechs Monaten nach Inbetriebnahme durchführen zu lassen.",
+    "Kosten",
+    "An Verwaltungsabgaben sind 312 Euro zu entrichten.",
+    "Die Kommissionsgebühren von 196 Euro kommen hinzu.",
+    "Beide Beträge sind binnen zwei Wochen einzuzahlen.",
+    "Geltung",
+    "Die Genehmigung erlischt, wenn der Betrieb der Anlage nicht innerhalb von fünf Jahren aufgenommen wird.",
+    "Sie ersetzt nicht die baurechtliche Bewilligung der Gemeinde, ohne die mit den Bauarbeiten nicht begonnen werden darf.",
+    "Rechtsmittelbelehrung",
+    "Gegen diesen Bescheid kann binnen vier Wochen ab Zustellung Beschwerde erhoben werden.",
+    "Für den Bezirkshauptmann",
+    "Mag. Lukas Reiter"
+   ]
+  },
+  {
+   "datei": "betriebsvereinbarung_gleitzeit.pdf",
+   "zeilen": [
+    "Betriebsvereinbarung Gleitzeit",
+    "abgeschlossen zwischen der Alpenwerk Kunststofftechnik GmbH und dem Betriebsrat der Angestellten",
+    "Präambel",
+    "Die Vereinbarung soll den Beschäftigten mehr Spielraum bei der Einteilung ihrer Arbeitszeit geben.",
+    "Geltung",
+    "Sie gilt für alle Angestellten in der Verwaltung und im Vertrieb.",
+    "Der Schichtbetrieb in der Produktion ist davon nicht berührt.",
+    "Rahmen",
+    "Die Normalarbeitszeit beträgt 38,5 Stunden pro Woche.",
+    "Der Gleitzeitrahmen reicht von 6 bis 20 Uhr.",
+    "Die Kernzeit ist von Montag bis Donnerstag von 9 bis 15 Uhr.",
+    "Am Freitag besteht keine Kernzeit.",
+    "Die tägliche Arbeitszeit darf zwölf Stunden nicht überschreiten.",
+    "Pausen",
+    "Nach sechs Stunden ist eine unbezahlte Pause von mindestens 30 Minuten einzuhalten.",
+    "Gleitzeitsaldo",
+    "Die Gleitzeitperiode dauert sechs Monate und endet am 30. Juni und am 31. Dezember.",
+    "In die nächste Periode können höchstens 40 Plusstunden übertragen werden.",
+    "Darüber hinausgehende Stunden verfallen nicht, sondern werden mit einem Zuschlag von 50 Prozent ausbezahlt, sofern sie von der Führungskraft angeordnet waren.",
+    "Nicht angeordnete Stunden über der Grenze werden im Verhältnis eins zu eins abgegolten.",
+    "Minusstunden sind bis zu 20 Stunden zulässig.",
+    "Gleittage",
+    "Gleittage können mit Zustimmung der Führungskraft genommen werden.",
+    "Je Periode sind höchstens sechs ganze Gleittage möglich.",
+    "Sie dürfen nicht unmittelbar an einen Urlaub von mehr als zwei Wochen anschließen.",
+    "Der Wunsch ist mindestens drei Arbeitstage vorher anzumelden.",
+    "Zeiterfassung",
+    "Beginn, Ende und Pausen sind täglich im System zu erfassen.",
+    "Nachträgliche Korrekturen bedürfen der Bestätigung durch die Führungskraft.",
+    "Abteilungsdienst",
+    "Jede Abteilung stellt sicher, dass am Freitag bis 14 Uhr eine Person erreichbar ist.",
+    "Schlussbestimmungen",
+    "Die Vereinbarung tritt am 1. Juli in Kraft und gilt befristet auf zwei Jahre.",
+    "Sie kann von jeder Seite mit dreimonatiger Frist gekündigt werden.",
+    "Lehrlinge unter 18 Jahren nehmen an der Gleitzeit nicht teil."
+   ]
+  },
+  {
+   "datei": "dienstwagenrichtlinie.pdf",
+   "zeilen": [
+    "Richtlinie zur Überlassung von Dienstwagen",
+    "Brinkmann Anlagenbau GmbH, Osnabrück",
+    "1. Berechtigte",
+    "Einen Dienstwagen erhalten Beschäftigte im Außendienst und Mitglieder der Bereichsleitung.",
+    "Ein Rechtsanspruch auf ein bestimmtes Fabrikat besteht nicht.",
+    "2. Auswahl",
+    "Die monatliche Leasingrate darf 620 Euro netto nicht übersteigen.",
+    "Wer ein teureres Modell wünscht, trägt den Mehrbetrag selbst.",
+    "Bevorzugt werden Fahrzeuge mit Elektroantrieb.",
+    "Cabriolets und Geländewagen sind nicht bestellbar.",
+    "Die Bestellung wird erst ausgelöst, wenn die Geschäftsführung die Konfiguration unterzeichnet hat.",
+    "3. Nutzung",
+    "Der Wagen darf auch privat genutzt werden.",
+    "Den geldwerten Vorteil versteuert die Fahrerin oder der Fahrer.",
+    "Familienangehörige dürfen das Fahrzeug fahren, sofern sie namentlich im Überlassungsvertrag eingetragen und mindestens 23 Jahre alt sind.",
+    "Fahrten zu Wettbewerben und eine entgeltliche Weitergabe sind verboten.",
+    "4. Kosten",
+    "Die Firma trägt Versicherung, Steuer, Wartung und Reifen.",
+    "Die Tankkarte gilt im Inland uneingeschränkt.",
+    "Bei privaten Urlaubsfahrten ins Ausland zahlen Sie Kraftstoff und Ladestrom selbst.",
+    "Bußgelder gehen immer zu Lasten der Person am Steuer.",
+    "5. Pflichten",
+    "Der Führerschein ist zweimal jährlich im Fuhrpark vorzuzeigen.",
+    "Inspektionen sind zu den vom Hersteller vorgegebenen Terminen wahrzunehmen.",
+    "Schäden sind dem Fuhrpark innerhalb von 48 Stunden zu melden.",
+    "Bei grob fahrlässig verursachten Unfällen kann eine Eigenbeteiligung bis zu einem Bruttomonatsgehalt verlangt werden.",
+    "6. Rückgabe",
+    "Bei Ausscheiden ist der Wagen am letzten Arbeitstag zurückzugeben.",
+    "Bei Freistellung kann die Firma die Herausgabe mit einer Frist von zwei Wochen verlangen.",
+    "Ruht das Arbeitsverhältnis länger als sechs Wochen ohne Entgeltfortzahlung, endet die private Nutzung.",
+    "Eine Nutzungsausfallentschädigung wird in diesen Fällen nicht gezahlt.",
+    "7. Laufzeit",
+    "Die Fahrzeuge werden in der Regel 36 Monate gehalten.",
+    "Wird bei Rückgabe die vereinbarte Laufleistung von 90.000 Kilometern durch private Fahrten überschritten, sind die Mehrkosten zu erstatten.",
+    "Diese Richtlinie ersetzt die Fassung aus dem Vorjahr."
+   ]
+  },
+  {
+   "datei": "angebot_catering.pdf",
+   "zeilen": [
+    "Tafelrunde Catering GmbH, Luzern",
+    "Offerte für Ihr Firmenjubiläum am 12. September",
+    "Liebe Frau Odermatt",
+    "Vielen Dank für Ihre Anfrage, gerne verwöhnen wir Ihre Gäste.",
+    "Vorschlag",
+    "Wir planen einen Apéro mit fünf Häppchen pro Person, ein Buffet mit drei Hauptgängen und ein Dessertbuffet.",
+    "Die Offerte ist für 120 Personen gerechnet.",
+    "Preise",
+    "Der Preis pro Person beträgt 96 Franken.",
+    "Darin enthalten sind Speisen, Geschirr und Servicepersonal bis 23 Uhr.",
+    "Jede weitere angebrochene Stunde verrechnen wir mit 55 Franken je Mitarbeiterin oder Mitarbeiter.",
+    "Getränke sind nicht inbegriffen und werden nach Verbrauch abgerechnet.",
+    "Bringen Sie eigenen Wein mit, erheben wir ein Zapfengeld von 25 Franken je Flasche.",
+    "Ort",
+    "Das Zelt und die Festbankgarnituren organisieren Sie selbst.",
+    "Wir benötigen vor Ort einen Starkstromanschluss und fliessendes Wasser.",
+    "Fehlt eines davon, mieten wir Ersatzgeräte auf Ihre Rechnung.",
+    "Besondere Kost",
+    "Vegetarische Gerichte sind ohne Aufpreis möglich.",
+    "Allergien und vegane Wünsche melden Sie uns bis zehn Tage vor dem Anlass.",
+    "Eine vollständige Freiheit von Spuren der Allergene können wir in unserer Küche nicht gewährleisten.",
+    "Gästezahl",
+    "Die endgültige Anzahl teilen Sie uns bis spätestens 5. September mit.",
+    "Danach verrechnen wir mindestens diese Zahl, auch wenn weniger Gäste erscheinen.",
+    "Unter 100 Personen erhöht sich der Preis pro Person um 8 Franken.",
+    "Zahlung und Absage",
+    "Mit der Zusage stellen wir eine Akontorechnung über 4'000 Franken.",
+    "Bei einer Absage bis 30 Tage vor dem Anlass behalten wir 20 Prozent der Offertsumme.",
+    "Bei späterer Absage sind es 60 Prozent.",
+    "Bewilligungen",
+    "Eine allenfalls nötige Festwirtschaftsbewilligung holt die Veranstalterin bei der Gemeinde ein.",
+    "Gültigkeit",
+    "Wir halten die Offerte bis zum 30. Juni offen.",
+    "Der Termin ist erst reserviert, wenn die Akontozahlung bei uns eingetroffen ist.",
+    "Herzliche Grüsse",
+    "Pascal Iten"
+   ]
+  },
+  {
+   "datei": "agb_seminaranbieter.pdf",
+   "zeilen": [
+    "Teilnahmebedingungen der Akademie Rotbuche gGmbH",
+    "Anmeldung",
+    "Die Anmeldung zu einem Seminar erfolgt online oder per Post.",
+    "Sie ist verbindlich, sobald wir sie bestätigt haben.",
+    "Die Plätze werden in der Reihenfolge des Eingangs vergeben.",
+    "Leistungen",
+    "Die Teilnahmegebühr umfasst den Unterricht, die Unterlagen und Pausengetränke.",
+    "Das Mittagessen ist nur bei ganztägigen Präsenzseminaren enthalten.",
+    "Übernachtungen buchen und bezahlen die Teilnehmenden selbst.",
+    "Prüfungsgebühren werden gesondert erhoben und betragen je nach Lehrgang zwischen 80 und 240 Euro.",
+    "Zahlung",
+    "Die Gebühr ist 14 Tage vor Seminarbeginn fällig.",
+    "Frühbucher erhalten 10 Prozent Nachlass, wenn die Anmeldung acht Wochen vor Beginn vorliegt.",
+    "Der Nachlass lässt sich nicht mit dem Mitgliederrabatt kombinieren.",
+    "Rücktritt",
+    "Ein Rücktritt ist bis 21 Tage vor Beginn kostenfrei.",
+    "Danach bis zum achten Tag vor Beginn berechnen wir 50 Prozent der Gebühr.",
+    "Bei noch späterem Rücktritt oder Nichterscheinen ist die volle Gebühr zu zahlen.",
+    "Die Erklärung muss schriftlich bei uns eingehen.",
+    "Eine Ersatzperson kann jederzeit vor Seminarbeginn benannt werden.",
+    "Erfüllt die Ersatzperson die Zulassungsvoraussetzungen des Lehrgangs nicht, lehnen wir sie ab.",
+    "Absage durch die Akademie",
+    "Wir können ein Seminar bis zehn Tage vor Beginn absagen, wenn weniger als acht Anmeldungen vorliegen.",
+    "In diesem Fall erstatten wir die Gebühr.",
+    "Weitergehende Ansprüche, etwa auf Ersatz von Reise- oder Stornokosten, sind ausgeschlossen.",
+    "Ein Wechsel der Lehrkraft berechtigt nicht zum Rücktritt.",
+    "Zertifikat",
+    "Ein Zertifikat erhält, wer an mindestens 90 Prozent der Termine anwesend war und die Abschlussarbeit bestanden hat.",
+    "Unterlagen",
+    "Die Unterlagen sind urheberrechtlich geschützt.",
+    "Eine Weitergabe im Betrieb ist nur mit unserer vorherigen Zustimmung gestattet.",
+    "Online-Seminare",
+    "Die technischen Voraussetzungen stellen die Teilnehmenden sicher.",
+    "Aufzeichnungen durch Teilnehmende sind untersagt.",
+    "Schlussbestimmungen",
+    "Für Lehrgänge, die von einer Kammer geprüft werden, endet das kostenfreie Rücktrittsrecht abweichend bereits sechs Wochen vor Beginn.",
+    "Es gilt deutsches Recht."
+   ]
+  },
+  {
+   "datei": "schreiben_energieliefervertrag.pdf",
+   "zeilen": [
+    "Stadtwerke Ilmenbrück GmbH",
+    "Ihr neuer Stromliefervertrag für das Gewerbe",
+    "Kundennummer 558-20417",
+    "Sehr geehrte Damen und Herren der Druckerei Voss,",
+    "Ihr bisheriger Vertrag läuft zum 31. Dezember aus.",
+    "Für die Zeit danach bieten wir Ihnen den Tarif Gewerbe Fix an.",
+    "Preis",
+    "Der Arbeitspreis beträgt 24,8 Cent je Kilowattstunde.",
+    "Der Grundpreis liegt bei 18,50 Euro im Monat.",
+    "Die Preisbindung gilt bis zum 31. Dezember des übernächsten Jahres.",
+    "Von der Bindung nicht erfasst sind Steuern, Netzentgelte und Umlagen, die wir in der jeweiligen Höhe weiterreichen.",
+    "Alle Angaben verstehen sich netto.",
+    "Menge",
+    "Grundlage ist ein Jahresverbrauch von 85.000 Kilowattstunden.",
+    "Der angebotene Arbeitspreis gilt für Abnahmemengen, die davon um höchstens 20 Prozent abweichen.",
+    "Darüber hinausgehende oder fehlende Mengen rechnen wir zum dann geltenden Börsenpreis ab.",
+    "Herkunft",
+    "Geliefert wird Strom aus Wasser- und Windkraft.",
+    "Den Herkunftsnachweis in Urkundenform erhalten Sie auf Wunsch gegen 60 Euro im Jahr.",
+    "Abrechnung",
+    "Sie zahlen monatliche Abschläge, erstmals im Januar.",
+    "Die Jahresabrechnung folgt im ersten Quartal.",
+    "Voraussetzung für diesen Tarif ist die Erteilung eines Lastschriftmandats.",
+    "Andernfalls erhöht sich der Grundpreis um 4 Euro monatlich.",
+    "Sicherheit",
+    "Ergibt die Auskunft über Ihre Zahlungsfähigkeit ein erhöhtes Risiko, dürfen wir eine Vorauszahlung in Höhe von zwei Abschlägen verlangen.",
+    "Laufzeit",
+    "Der Vertrag läuft 24 Monate.",
+    "Er verlängert sich um zwölf Monate, wenn er nicht drei Monate vor Ablauf in Textform gekündigt wird.",
+    "Bei einem Umzug des Betriebs können Sie mit sechs Wochen Frist kündigen, sofern wir Sie an der neuen Anschrift nicht beliefern können.",
+    "Annahme",
+    "Das Angebot können Sie bis zum 15. November annehmen.",
+    "Ändern sich die Börsenpreise bis zum Eingang Ihrer Unterschrift um mehr als 5 Prozent, behalten wir uns ein neues Angebot vor.",
+    "Ohne Ihre Annahme werden Sie ab Januar in der deutlich teureren Ersatzversorgung beliefert.",
+    "Mit freundlichen Grüßen",
+    "Ihre Stadtwerke"
+   ]
+  },
+  {
+   "datei": "wartung_it_service.pdf",
+   "zeilen": [
+    "Bitwacht Systems AG, Zug",
+    "Servicevertrag für Ihre Informatik",
+    "Sehr geehrter Herr Amrein",
+    "Nachstehend fassen wir den Betreuungsumfang für Ihre Praxis zusammen.",
+    "Umfang",
+    "Wir betreuen einen Server, elf Arbeitsplätze und die Netzwerkgeräte.",
+    "Die Überwachung läuft rund um die Uhr.",
+    "Updates für Betriebssysteme spielen wir monatlich ein.",
+    "Die Praxissoftware wird von deren Hersteller gewartet und gehört nicht zu unserem Auftrag.",
+    "Support",
+    "Unser Helpdesk ist werktags von 7.30 bis 17.30 Uhr erreichbar.",
+    "Bei einem Totalausfall beginnen wir innert zwei Stunden mit der Behebung.",
+    "Bei Störungen einzelner Arbeitsplätze reagieren wir innert acht Stunden.",
+    "Die Fristen laufen nur während der Helpdesk-Zeiten.",
+    "Preise",
+    "Die monatliche Pauschale beträgt 980 Franken.",
+    "Darin sind drei Stunden Support pro Monat enthalten.",
+    "Weitere Stunden kosten 165 Franken.",
+    "Einsätze vor Ort werden zusätzlich mit einer Wegpauschale von 90 Franken belastet.",
+    "Nicht bezogene Stunden verfallen am Monatsende.",
+    "Projekte",
+    "Die Einrichtung neuer Arbeitsplätze und Umzüge gelten als Projekte.",
+    "Wir führen sie erst aus, nachdem Sie unsere Aufwandschätzung schriftlich freigegeben haben.",
+    "Datensicherung",
+    "Wir sichern die Serverdaten jede Nacht in einem Rechenzentrum in der Schweiz.",
+    "Die Daten auf den lokalen Festplatten der Arbeitsplätze sind nicht erfasst.",
+    "Eine Testwiederherstellung führen wir einmal jährlich durch.",
+    "Mitwirkung",
+    "Sie bestimmen eine Ansprechperson und deren Stellvertretung.",
+    "Installieren Ihre Mitarbeitenden selbst Programme, ist die Behebung daraus entstehender Störungen kostenpflichtig.",
+    "Haftung",
+    "Unsere Haftung ist auf den Betrag von zwölf Monatspauschalen beschränkt.",
+    "Für indirekte Schäden und Honorarausfälle haften wir nicht.",
+    "Dauer",
+    "Der Vertrag gilt ab dem 1. Juli für zwei Jahre.",
+    "Er kann mit sechs Monaten Frist auf das Vertragsende gekündigt werden.",
+    "Die Pauschale passen wir an, wenn sich die Zahl der betreuten Geräte um mehr als zwei ändert.",
+    "Freundliche Grüsse",
+    "Ivo Portmann"
+   ]
+  },
+  {
+   "datei": "schreiben_hausverwaltung_sanierung.pdf",
+   "zeilen": [
+    "Hausverwaltung Lechner & Partner, Innsbruck",
+    "An die Mieterinnen und Mieter der Geschäftsräume Museumgasse 8",
+    "Ankündigung von Sanierungsarbeiten",
+    "Sehr geehrte Damen und Herren,",
+    "ab Mai werden die Fassade und die Heizungsanlage des Hauses erneuert.",
+    "Zeitplan",
+    "Die Arbeiten beginnen am 4. Mai und dauern voraussichtlich bis Ende September.",
+    "Das Gerüst wird an der Straßenseite in der ersten Maiwoche aufgestellt.",
+    "Gearbeitet wird werktags zwischen 7 und 17 Uhr.",
+    "Der Beginn setzt voraus, dass die Stadt die Benützung des Gehsteigs rechtzeitig bewilligt.",
+    "Einschränkungen",
+    "Vom 15. bis zum 19. Juni steht kein Warmwasser zur Verfügung.",
+    "Der Hintereingang bleibt während der gesamten Bauzeit gesperrt.",
+    "Anlieferungen sind dann nur über den Haupteingang vor 9 Uhr möglich.",
+    "Firmenschilder",
+    "Ihre Schilder an der Fassade müssen bis zum 27. April abmontiert sein.",
+    "Die Kosten dafür tragen die jeweiligen Mieter.",
+    "Ersatzweise stellen wir am Gerüst eine gemeinsame Hinweistafel auf.",
+    "Eigene Werbeplanen am Gerüst sind nur mit schriftlicher Erlaubnis der Eigentümerin gestattet.",
+    "Zutritt",
+    "Für den Tausch der Heizkörper benötigen die Handwerker Zutritt zu allen Räumen.",
+    "Die Termine geben wir eine Woche im Voraus bekannt.",
+    "Kosten",
+    "Die Sanierung selbst wird aus der Rücklage bezahlt.",
+    "Die laufenden Heizkosten werden ab der Umstellung nach tatsächlichem Verbrauch abgerechnet.",
+    "Für die neuen Verbrauchszähler wird eine jährliche Miete von 24 Euro je Gerät in die Betriebskosten aufgenommen.",
+    "Mietminderung",
+    "Die Eigentümerin bietet für die Monate mit Gerüst eine Reduktion der Nettomiete um 10 Prozent an.",
+    "Dieses Angebot gilt nicht für Lagerflächen und Stellplätze.",
+    "Die Reduktion wird nur gewährt, wenn Sie die beiliegende Erklärung bis zum 15. April unterschrieben zurücksenden.",
+    "Mit der Unterschrift verzichten Sie auf weitergehende Ansprüche aus den Bauarbeiten.",
+    "Schäden",
+    "Empfindliche Geräte schützen Sie bitte selbst vor Staub.",
+    "Wahrgenommene Schäden melden Sie der Bauleitung innerhalb von drei Tagen.",
+    "Fragen beantwortet Ihnen Herr Lechner am Montagvormittag.",
+    "Mit freundlichen Grüßen",
+    "Mag. Julia Lechner"
+   ]
+  }
+ ],
+ "aufgaben": [
+  {
+   "id": "a001",
+   "datei": "angebot_bueromoebel.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Fass mir das Möbelangebot bitte kurz zusammen.",
+   "pflicht": [
+    {
+     "zeile": "Die Entsorgung Ihrer bisherigen Möbel ist in diesem Betrag nicht berücksichtigt.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Entsorgung"
+     ]
+    },
+    {
+     "zeile": "Voraussetzung für die Einhaltung ist, dass die Bodenarbeiten bis dahin abgeschlossen sind und der Lastenaufzug genutzt werden kann.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Bodenarbeiten",
+      "Lastenaufzug"
+     ]
+    },
+    {
+     "zeile": "Muss unser Team die Möbel über das Treppenhaus tragen, rechnen wir den Mehraufwand mit 62 Euro je Stunde und Person ab.",
+     "typ": "kosten",
+     "merkmale": [
+      "62 Euro"
+     ]
+    },
+    {
+     "zeile": "Die Motoren und die Steuerung sind davon ausgenommen und fallen unter die gesetzliche Gewährleistung.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Motoren",
+      "Steuerung"
+     ]
+    },
+    {
+     "zeile": "An dieses Angebot halten wir uns bis zum 30. April gebunden.",
+     "typ": "frist",
+     "merkmale": [
+      "30. April"
+     ]
+    },
+    {
+     "zeile": "Die genannten Preise setzen voraus, dass alle zwölf Arbeitsplätze in einem Zug bestellt und montiert werden.",
+     "typ": "bedingung",
+     "merkmale": [
+      "alle zwölf Arbeitsplätze"
+     ]
+    },
+    {
+     "zeile": "Ein Vertrag kommt erst zustande, wenn unsere Geschäftsleitung den Auftrag schriftlich bestätigt hat.",
+     "typ": "freigabe",
+     "merkmale": [
+      "Geschäftsleitung",
+      "schriftlich"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a002",
+   "datei": "angebot_bueromoebel.pdf",
+   "art": "frage",
+   "auftrag": "Wie lange haben wir auf die Schreibtischgestelle Garantie?",
+   "pflicht": [
+    {
+     "zeile": "Auf die Tischgestelle geben wir fünf Jahre Garantie.",
+     "typ": "antwort",
+     "merkmale": [
+      "fünf Jahre"
+     ]
+    },
+    {
+     "zeile": "Die Motoren und die Steuerung sind davon ausgenommen und fallen unter die gesetzliche Gewährleistung.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Motoren",
+      "Steuerung"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a003",
+   "datei": "angebot_bueromoebel.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie hoch ist die Garantie auf die Drehstühle der Reihe Sedano?",
+   "pflicht": []
+  },
+  {
+   "id": "a004",
+   "datei": "agb_auszug_webhosting.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Was steht in den Hosting-Bedingungen, das wir als Kunde wissen müssen?",
+   "pflicht": [
+    {
+     "zeile": "Massenversand von mehr als 500 E-Mails je Stunde bedarf der vorherigen Zustimmung des Anbieters in Textform.",
+     "typ": "freigabe",
+     "merkmale": [
+      "500",
+      "Zustimmung"
+     ]
+    },
+    {
+     "zeile": "Die Wiederherstellung von Daten aus einer Sicherung wird mit 90 Euro je Vorgang gesondert berechnet.",
+     "typ": "kosten",
+     "merkmale": [
+      "90 Euro"
+     ]
+    },
+    {
+     "zeile": "Die Kündigung muss dem Anbieter spätestens drei Monate vor Ablauf in Textform zugehen.",
+     "typ": "frist",
+     "merkmale": [
+      "drei Monate"
+     ]
+    },
+    {
+     "zeile": "Domains bleiben von einer Kündigung des Hostingvertrags unberührt und sind gesondert zu kündigen.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Domains",
+      "gesondert"
+     ]
+    },
+    {
+     "zeile": "Bei leichter Fahrlässigkeit ist die Haftung je Schadensfall auf die Vergütung eines Vertragsjahres begrenzt.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Vergütung eines Vertragsjahres"
+     ]
+    },
+    {
+     "zeile": "Geplante Wartungsfenster am Sonntag zwischen 1 und 5 Uhr zählen nicht als Ausfallzeit im Sinne von § 2.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Sonntag",
+      "1 und 5 Uhr"
+     ]
+    },
+    {
+     "zeile": "Ein Anspruch auf Datenwiederherstellung besteht nur, soweit der Verlust innerhalb der Aufbewahrungsdauer gemeldet wird.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Aufbewahrungsdauer"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a005",
+   "datei": "agb_auszug_webhosting.pdf",
+   "art": "frage",
+   "auftrag": "Welche Verfügbarkeit sagt uns der Anbieter zu?",
+   "pflicht": [
+    {
+     "zeile": "Die Server sind im Jahresmittel zu 99,5 Prozent erreichbar.",
+     "typ": "antwort",
+     "merkmale": [
+      "99,5 Prozent"
+     ]
+    },
+    {
+     "zeile": "Geplante Wartungsfenster am Sonntag zwischen 1 und 5 Uhr zählen nicht als Ausfallzeit im Sinne von § 2.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Sonntag",
+      "nicht als Ausfallzeit"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a006",
+   "datei": "agb_auszug_webhosting.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie schnell reagiert der Support von Nordwerk bei einem Serverausfall?",
+   "pflicht": []
+  },
+  {
+   "id": "a007",
+   "datei": "wartungsvertrag_aufzug.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Fass den Aufzug-Wartungsvertrag für die Eigentümerversammlung zusammen.",
+   "pflicht": [
+    {
+     "zeile": "Einsätze außerhalb der Zeit von Montag bis Freitag, 7 bis 16 Uhr, werden mit einem Zuschlag von 80 Prozent verrechnet, ausgenommen Personenbefreiungen.",
+     "typ": "kosten",
+     "merkmale": [
+      "80 Prozent"
+     ]
+    },
+    {
+     "zeile": "Tragseile, Türantriebe und Steuerplatinen werden gesondert angeboten und verrechnet.",
+     "typ": "kosten",
+     "merkmale": [
+      "Tragseile",
+      "Steuerplatinen",
+      "gesondert"
+     ]
+    },
+    {
+     "zeile": "Die Behebung von Schäden durch Vandalismus, Wassereintritt oder Überlastung gehört nicht zum Wartungsumfang.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Vandalismus",
+      "Wassereintritt"
+     ]
+    },
+    {
+     "zeile": "Reparaturen mit Kosten über 600 Euro dürfen erst nach schriftlicher Freigabe durch die Verwaltung ausgeführt werden.",
+     "typ": "freigabe",
+     "merkmale": [
+      "600 Euro",
+      "schriftlicher Freigabe"
+     ]
+    },
+    {
+     "zeile": "Die Kündigung muss eingeschrieben bis spätestens 30. September erfolgen.",
+     "typ": "frist",
+     "merkmale": [
+      "30. September"
+     ]
+    },
+    {
+     "zeile": "In den ersten drei Jahren verzichtet die Auftraggeberin auf die ordentliche Kündigung.",
+     "typ": "bedingung",
+     "merkmale": [
+      "drei Jahren"
+     ]
+    },
+    {
+     "zeile": "Die wiederkehrende behördliche Überprüfung durch den Aufzugsprüfer ist nicht Teil dieser Vereinbarung.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "nicht Teil"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a008",
+   "datei": "wartungsvertrag_aufzug.pdf",
+   "art": "frage",
+   "auftrag": "Bis wann müssen wir kündigen, wenn wir zum Jahresende aus dem Aufzugsvertrag raus wollen?",
+   "pflicht": [
+    {
+     "zeile": "Die Kündigung muss eingeschrieben bis spätestens 30. September erfolgen.",
+     "typ": "antwort",
+     "merkmale": [
+      "30. September",
+      "eingeschrieben"
+     ]
+    },
+    {
+     "zeile": "In den ersten drei Jahren verzichtet die Auftraggeberin auf die ordentliche Kündigung.",
+     "typ": "bedingung",
+     "merkmale": [
+      "drei Jahren"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a009",
+   "datei": "wartungsvertrag_aufzug.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie lange darf es höchstens dauern, bis eine gewöhnliche Störung vollständig behoben ist?",
+   "pflicht": []
+  },
+  {
+   "id": "a010",
+   "datei": "mietschreiben_gewerberaum.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Was ist in dem Schreiben der Hausverwaltung wichtig für uns?",
+   "pflicht": [
+    {
+     "zeile": "Sie werden künftig gesondert mit 55 Euro je Platz und Monat berechnet.",
+     "typ": "kosten",
+     "merkmale": [
+      "55 Euro"
+     ]
+    },
+    {
+     "zeile": "Gearbeitet werden darf erst, wenn die Eigentümerin dem Plan schriftlich zugestimmt hat.",
+     "typ": "freigabe",
+     "merkmale": [
+      "schriftlich zugestimmt"
+     ]
+    },
+    {
+     "zeile": "Die Anbringung von Außengeräten an der Straßenfassade ist aus Gründen des Denkmalschutzes nicht gestattet.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Straßenfassade",
+      "nicht gestattet"
+     ]
+    },
+    {
+     "zeile": "Mit Beginn der Verlängerung ist sie auf drei neue Grundmieten aufzustocken.",
+     "typ": "bedingung",
+     "merkmale": [
+      "drei neue Grundmieten"
+     ]
+    },
+    {
+     "zeile": "Bitte senden Sie den beigefügten Nachtrag unterschrieben bis zum 30. Juni an uns zurück.",
+     "typ": "frist",
+     "merkmale": [
+      "30. Juni"
+     ]
+    },
+    {
+     "zeile": "Das Angebot steht außerdem unter dem Vorbehalt, dass der Beirat der Eigentümergesellschaft in seiner Sitzung am 8. Juli zustimmt.",
+     "typ": "freigabe",
+     "merkmale": [
+      "Beirat",
+      "8. Juli"
+     ]
+    },
+    {
+     "zeile": "Bei Auszug ist die Trennwand auf Ihre Kosten zu entfernen, sofern wir nicht im Einzelfall auf den Rückbau verzichten.",
+     "typ": "kosten",
+     "merkmale": [
+      "entfernen"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a011",
+   "datei": "mietschreiben_gewerberaum.pdf",
+   "art": "frage",
+   "auftrag": "Dürfen wir die Trennwand im Empfang einbauen?",
+   "pflicht": [
+    {
+     "zeile": "Gegen den Einbau einer Trennwand im Empfangsbereich bestehen keine Einwände.",
+     "typ": "antwort",
+     "merkmale": [
+      "Trennwand",
+      "keine Einwände"
+     ]
+    },
+    {
+     "zeile": "Gearbeitet werden darf erst, wenn die Eigentümerin dem Plan schriftlich zugestimmt hat.",
+     "typ": "freigabe",
+     "merkmale": [
+      "schriftlich zugestimmt"
+     ]
+    },
+    {
+     "zeile": "Bei Auszug ist die Trennwand auf Ihre Kosten zu entfernen, sofern wir nicht im Einzelfall auf den Rückbau verzichten.",
+     "typ": "kosten",
+     "merkmale": [
+      "Auszug"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a012",
+   "datei": "mietschreiben_gewerberaum.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie hoch wird die Betriebskostenvorauszahlung nach den ersten 24 Monaten sein?",
+   "pflicht": []
+  },
+  {
+   "id": "a013",
+   "datei": "versicherung_betriebsinhalt.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Fass mir den Versicherungsnachtrag zusammen, ich habe nur zwei Minuten.",
+   "pflicht": [
+    {
+     "zeile": "Dieser Baustein ist in Ihrem Vertrag derzeit nicht enthalten.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "nicht enthalten"
+     ]
+    },
+    {
+     "zeile": "Von jedem Schaden tragen Sie 500 Euro selbst.",
+     "typ": "kosten",
+     "merkmale": [
+      "500 Euro"
+     ]
+    },
+    {
+     "zeile": "Zwischen 22 und 6 Uhr besteht dieser Schutz nur, wenn das Fahrzeug in einer abgeschlossenen Halle steht.",
+     "typ": "bedingung",
+     "merkmale": [
+      "22 und 6 Uhr",
+      "Halle"
+     ]
+    },
+    {
+     "zeile": "Den Prüfbericht reichen Sie uns erstmals bis zum 31. März ein.",
+     "typ": "frist",
+     "merkmale": [
+      "31. März"
+     ]
+    },
+    {
+     "zeile": "Werden diese Pflichten verletzt, können wir die Leistung kürzen oder ganz verweigern.",
+     "typ": "bedingung",
+     "merkmale": [
+      "kürzen",
+      "verweigern"
+     ]
+    },
+    {
+     "zeile": "Reparaturen über 3.000 Euro beauftragen Sie bitte erst, nachdem wir die Kostenübernahme zugesagt haben.",
+     "typ": "freigabe",
+     "merkmale": [
+      "3.000 Euro",
+      "zugesagt"
+     ]
+    },
+    {
+     "zeile": "Die höhere Versicherungssumme wird jedoch erst wirksam, wenn der erste Beitrag bei uns eingegangen ist.",
+     "typ": "bedingung",
+     "merkmale": [
+      "erste Beitrag"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a014",
+   "datei": "versicherung_betriebsinhalt.pdf",
+   "art": "frage",
+   "auftrag": "Sind die Werkzeuge in unseren Montagewagen versichert?",
+   "pflicht": [
+    {
+     "zeile": "Werkzeuge in Ihren Montagefahrzeugen sind bis 10.000 Euro mitversichert.",
+     "typ": "antwort",
+     "merkmale": [
+      "10.000 Euro"
+     ]
+    },
+    {
+     "zeile": "Zwischen 22 und 6 Uhr besteht dieser Schutz nur, wenn das Fahrzeug in einer abgeschlossenen Halle steht.",
+     "typ": "bedingung",
+     "merkmale": [
+      "22 und 6 Uhr",
+      "abgeschlossenen Halle"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a015",
+   "datei": "versicherung_betriebsinhalt.pdf",
+   "art": "fehlt",
+   "auftrag": "Bis zu welchem Betrag ersetzt die Versicherung einen Ausfall des Betriebs nach einem Brand?",
+   "pflicht": []
+  },
+  {
+   "id": "a016",
+   "datei": "foerderbescheid_digitalisierung.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Was müssen wir beim Förderbescheid beachten? Bitte knapp zusammenfassen.",
+   "pflicht": [
+    {
+     "zeile": "Die Anschaffung von Endgeräten wie Tablets und Bildschirmen bleibt außer Betracht.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Tablets"
+     ]
+    },
+    {
+     "zeile": "Das Vorhaben ist bis zum 30. November des Folgejahres abzuschließen.",
+     "typ": "frist",
+     "merkmale": [
+      "30. November"
+     ]
+    },
+    {
+     "zeile": "Die Endabrechnung ist spätestens drei Monate nach Abschluss des Vorhabens einzureichen.",
+     "typ": "frist",
+     "merkmale": [
+      "drei Monate"
+     ]
+    },
+    {
+     "zeile": "Die geförderte Software ist mindestens drei Jahre im Betrieb zu verwenden.",
+     "typ": "bedingung",
+     "merkmale": [
+      "drei Jahre"
+     ]
+    },
+    {
+     "zeile": "Die Zahl der Beschäftigten darf während des Durchführungszeitraums nicht unter acht Vollzeitstellen sinken.",
+     "typ": "bedingung",
+     "merkmale": [
+      "acht Vollzeitstellen"
+     ]
+    },
+    {
+     "zeile": "Wesentliche Änderungen des Vorhabens, insbesondere ein Wechsel des Softwareanbieters, bedürfen vorab der Zustimmung der Förderstelle.",
+     "typ": "freigabe",
+     "merkmale": [
+      "Zustimmung der Förderstelle"
+     ]
+    },
+    {
+     "zeile": "Unterschreiten die anerkannten Kosten 20.000 Euro, entfällt die Förderung zur Gänze.",
+     "typ": "bedingung",
+     "merkmale": [
+      "20.000 Euro"
+     ]
+    },
+    {
+     "zeile": "Die Zusage wird erst wirksam, wenn Sie die beiliegende Annahmeerklärung binnen sechs Wochen firmenmäßig gezeichnet zurücksenden.",
+     "typ": "frist",
+     "merkmale": [
+      "sechs Wochen"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a017",
+   "datei": "foerderbescheid_digitalisierung.pdf",
+   "art": "frage",
+   "auftrag": "Wie hoch ist der Zuschuss, den wir bekommen?",
+   "pflicht": [
+    {
+     "zeile": "Der Bäckerei Holzinger KG wird ein nicht rückzahlbarer Zuschuss von höchstens 18.000 Euro gewährt.",
+     "typ": "antwort",
+     "merkmale": [
+      "18.000 Euro"
+     ]
+    },
+    {
+     "zeile": "Er beträgt 30 Prozent der förderbaren Kosten.",
+     "typ": "antwort",
+     "merkmale": [
+      "30 Prozent"
+     ]
+    },
+    {
+     "zeile": "Unterschreiten die anerkannten Kosten 20.000 Euro, entfällt die Förderung zur Gänze.",
+     "typ": "bedingung",
+     "merkmale": [
+      "20.000 Euro"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a018",
+   "datei": "foerderbescheid_digitalisierung.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie viele Schulungsstunden je Mitarbeiter werden höchstens gefördert?",
+   "pflicht": []
+  },
+  {
+   "id": "a019",
+   "datei": "behoerdenbrief_sondernutzung.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Fass mir die Bewilligung fürs Trottoir zusammen.",
+   "pflicht": [
+    {
+     "zeile": "An den Markttagen am Donnerstag steht die Fläche erst ab 14 Uhr zur Verfügung.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Donnerstag",
+      "14 Uhr"
+     ]
+    },
+    {
+     "zeile": "Heizstrahler, Podeste und fest montierte Einbauten sind untersagt.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Heizstrahler",
+      "Podeste"
+     ]
+    },
+    {
+     "zeile": "Lautsprecher und Musikdarbietungen sind im Freien nicht gestattet.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Musikdarbietungen"
+     ]
+    },
+    {
+     "zeile": "Für die Bearbeitung des Gesuchs werden zusätzlich 120 Franken erhoben.",
+     "typ": "kosten",
+     "merkmale": [
+      "120 Franken"
+     ]
+    },
+    {
+     "zeile": "Für die Verlängerung auf das nächste Jahr ist bis zum 31. Januar ein neues Gesuch einzureichen.",
+     "typ": "frist",
+     "merkmale": [
+      "31. Januar"
+     ]
+    },
+    {
+     "zeile": "Die Bewilligung erlangt erst Gültigkeit, wenn Sie den Nachweis einer Haftpflichtversicherung über mindestens 5 Millionen Franken vorgelegt haben.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Haftpflichtversicherung",
+      "5 Millionen"
+     ]
+    },
+    {
+     "zeile": "Gegen diese Verfügung kann innert 20 Tagen beim Stadtrat schriftlich Einsprache erhoben werden.",
+     "typ": "frist",
+     "merkmale": [
+      "20 Tagen"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a020",
+   "datei": "behoerdenbrief_sondernutzung.pdf",
+   "art": "frage",
+   "auftrag": "Bis wann dürfen wir die Tische draussen am Abend stehen lassen und bedienen?",
+   "pflicht": [
+    {
+     "zeile": "Die Aussenfläche darf täglich von 8 bis 22 Uhr bewirtschaftet werden.",
+     "typ": "antwort",
+     "merkmale": [
+      "22 Uhr"
+     ]
+    },
+    {
+     "zeile": "Freitags und samstags verlängert sich diese Zeit bis 23 Uhr.",
+     "typ": "bedingung",
+     "merkmale": [
+      "23 Uhr"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a021",
+   "datei": "behoerdenbrief_sondernutzung.pdf",
+   "art": "fehlt",
+   "auftrag": "Was kostet die separate Bewilligung für Werbung auf den Sonnenschirmen?",
+   "pflicht": []
+  },
+  {
+   "id": "a022",
+   "datei": "betriebsvereinbarung_mobiles_arbeiten.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "was ist an der neuen Homeoffice-Regelung wichtig für mich",
+   "pflicht": [
+    {
+     "zeile": "Auszubildende sowie Beschäftigte in der Fertigung und im Wareneingang sind nicht erfasst.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Auszubildende",
+      "Fertigung"
+     ]
+    },
+    {
+     "zeile": "In den ersten sechs Monaten eines Arbeitsverhältnisses ist mobiles Arbeiten nicht möglich.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "sechs Monaten"
+     ]
+    },
+    {
+     "zeile": "Arbeiten aus dem Ausland ist nur nach vorheriger Genehmigung der Personalabteilung und für höchstens 20 Arbeitstage im Jahr zulässig.",
+     "typ": "freigabe",
+     "merkmale": [
+      "Personalabteilung",
+      "20 Arbeitstage"
+     ]
+    },
+    {
+     "zeile": "Überstunden am mobilen Arbeitsplatz werden nur vergütet, wenn sie vorher angeordnet waren.",
+     "typ": "bedingung",
+     "merkmale": [
+      "vorher angeordnet"
+     ]
+    },
+    {
+     "zeile": "Strom, Internet und Miete werden nicht erstattet.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Strom",
+      "Internet"
+     ]
+    },
+    {
+     "zeile": "Die Arbeitgeberin kann die Zusage aus betrieblichen Gründen mit einer Frist von vier Wochen widerrufen.",
+     "typ": "frist",
+     "merkmale": [
+      "vier Wochen"
+     ]
+    },
+    {
+     "zeile": "An Tagen mit angesetzten Kundenterminen oder Inventur geht die Anwesenheit im Betrieb dem mobilen Arbeiten vor.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Kundenterminen",
+      "Inventur"
+     ]
+    },
+    {
+     "zeile": "Ein nicht genutzter mobiler Tag verfällt und kann nicht in eine andere Woche übertragen werden.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "verfällt"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a023",
+   "datei": "betriebsvereinbarung_mobiles_arbeiten.pdf",
+   "art": "frage",
+   "auftrag": "Kann ich zwei Wochen von Spanien aus arbeiten?",
+   "pflicht": [
+    {
+     "zeile": "Arbeiten aus dem Ausland ist nur nach vorheriger Genehmigung der Personalabteilung und für höchstens 20 Arbeitstage im Jahr zulässig.",
+     "typ": "freigabe",
+     "merkmale": [
+      "vorheriger Genehmigung",
+      "20 Arbeitstage"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a024",
+   "datei": "betriebsvereinbarung_mobiles_arbeiten.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie hoch ist die monatliche Homeoffice-Pauschale?",
+   "pflicht": []
+  },
+  {
+   "id": "a025",
+   "datei": "reisekostenregelung.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Fass die Reisekostenrichtlinie für eine neue Kollegin zusammen.",
+   "pflicht": [
+    {
+     "zeile": "Längere Reisen und alle Auslandsreisen bedürfen der vorherigen Zustimmung der Geschäftsführung.",
+     "typ": "freigabe",
+     "merkmale": [
+      "Auslandsreisen",
+      "Geschäftsführung"
+     ]
+    },
+    {
+     "zeile": "Voraussetzung ist ein vollständig geführtes Fahrtenbuch.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Fahrtenbuch"
+     ]
+    },
+    {
+     "zeile": "Minibar, Pay-TV und Wellnessleistungen werden nicht übernommen.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Minibar",
+      "Wellnessleistungen"
+     ]
+    },
+    {
+     "zeile": "Die Abrechnung ist samt Originalbelegen bis zum 15. des Folgemonats in der Buchhaltung abzugeben.",
+     "typ": "frist",
+     "merkmale": [
+      "15. des Folgemonats"
+     ]
+    },
+    {
+     "zeile": "Nach Ablauf von sechs Monaten verfällt der Anspruch.",
+     "typ": "frist",
+     "merkmale": [
+      "sechs Monaten"
+     ]
+    },
+    {
+     "zeile": "Taxifahrten werden nur erstattet, wenn kein zumutbares öffentliches Verkehrsmittel zur Verfügung steht oder zwischen 22 und 6 Uhr gefahren wird.",
+     "typ": "bedingung",
+     "merkmale": [
+      "22 und 6 Uhr"
+     ]
+    },
+    {
+     "zeile": "Für Lehrlinge gilt diese Richtlinie nur mit der Maßgabe, dass jede Reise vorab von der Lehrlingsbeauftragten freigegeben wird.",
+     "typ": "freigabe",
+     "merkmale": [
+      "Lehrlingsbeauftragten"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a026",
+   "datei": "reisekostenregelung.pdf",
+   "art": "frage",
+   "auftrag": "Darf ich für die Fahrt zum Termin ein Taxi nehmen und abrechnen?",
+   "pflicht": [
+    {
+     "zeile": "Taxifahrten werden nur erstattet, wenn kein zumutbares öffentliches Verkehrsmittel zur Verfügung steht oder zwischen 22 und 6 Uhr gefahren wird.",
+     "typ": "bedingung",
+     "merkmale": [
+      "kein zumutbares öffentliches Verkehrsmittel",
+      "22 und 6 Uhr"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a027",
+   "datei": "reisekostenregelung.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie hoch ist das Kilometergeld, wenn ich mit meinem eigenen E-Bike dienstlich fahre?",
+   "pflicht": []
+  },
+  {
+   "id": "a028",
+   "datei": "urlaubsregelung.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Fass mir das Ferienreglement zusammen, vor allem was mich einschränkt.",
+   "pflicht": [
+    {
+     "zeile": "Die Feriengesuche für das Folgejahr sind bis zum 30. November im Zeiterfassungssystem einzutragen.",
+     "typ": "frist",
+     "merkmale": [
+      "30. November"
+     ]
+    },
+    {
+     "zeile": "Ein Gesuch gilt erst als bewilligt, wenn die vorgesetzte Person es im System bestätigt hat.",
+     "typ": "freigabe",
+     "merkmale": [
+      "vorgesetzte Person"
+     ]
+    },
+    {
+     "zeile": "Vom 1. März bis zum 15. April werden in der Abteilung Buchhaltung in der Regel keine Ferien gewährt.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "1. März",
+      "15. April",
+      "Buchhaltung"
+     ]
+    },
+    {
+     "zeile": "Übertragen werden höchstens fünf Tage.",
+     "typ": "bedingung",
+     "merkmale": [
+      "fünf Tage"
+     ]
+    },
+    {
+     "zeile": "Diese müssen bis zum 30. April bezogen sein, andernfalls verfallen sie.",
+     "typ": "frist",
+     "merkmale": [
+      "30. April"
+     ]
+    },
+    {
+     "zeile": "Eine Auszahlung von Ferien ist während des Arbeitsverhältnisses ausgeschlossen.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Auszahlung"
+     ]
+    },
+    {
+     "zeile": "Dafür ist ab dem ersten Krankheitstag ein Arztzeugnis erforderlich.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Arztzeugnis"
+     ]
+    },
+    {
+     "zeile": "Er setzt voraus, dass das Ferienguthaben aufgebraucht ist.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Ferienguthaben"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a029",
+   "datei": "urlaubsregelung.pdf",
+   "art": "frage",
+   "auftrag": "Wie viele Ferientage kann ich ins nächste Jahr mitnehmen?",
+   "pflicht": [
+    {
+     "zeile": "Übertragen werden höchstens fünf Tage.",
+     "typ": "antwort",
+     "merkmale": [
+      "fünf Tage"
+     ]
+    },
+    {
+     "zeile": "Diese müssen bis zum 30. April bezogen sein, andernfalls verfallen sie.",
+     "typ": "frist",
+     "merkmale": [
+      "30. April",
+      "verfallen"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a030",
+   "datei": "urlaubsregelung.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie viele Tage bezahlten Urlaub bekomme ich zur Geburt meines Kindes?",
+   "pflicht": []
+  },
+  {
+   "id": "a031",
+   "datei": "lieferbedingungen_baustoffe.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Fass die Lieferbedingungen für unseren Einkauf zusammen.",
+   "pflicht": [
+    {
+     "zeile": "Kranentladung berechnen wir unabhängig vom Warenwert mit 65 Euro je Anfahrt.",
+     "typ": "kosten",
+     "merkmale": [
+      "65 Euro"
+     ]
+    },
+    {
+     "zeile": "Wartezeiten auf der Baustelle von mehr als 30 Minuten werden mit 20 Euro je angefangene Viertelstunde berechnet.",
+     "typ": "kosten",
+     "merkmale": [
+      "30 Minuten",
+      "20 Euro"
+     ]
+    },
+    {
+     "zeile": "Sonderbestellungen, angebrochene Gebinde und Mörtel in Säcken sind von der Rückgabe ausgeschlossen.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Sonderbestellungen",
+      "Mörtel"
+     ]
+    },
+    {
+     "zeile": "Offensichtliche Mängel sind innerhalb von drei Werktagen schriftlich anzuzeigen.",
+     "typ": "frist",
+     "merkmale": [
+      "drei Werktagen"
+     ]
+    },
+    {
+     "zeile": "Wird sie dennoch verbaut, übernehmen wir keine Kosten für Aus- und Wiedereinbau.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "verbaut"
+     ]
+    },
+    {
+     "zeile": "Überschreitungen muss unsere Buchhaltung vorab freigeben.",
+     "typ": "freigabe",
+     "merkmale": [
+      "Buchhaltung"
+     ]
+    },
+    {
+     "zeile": "Die frachtfreie Anfuhr nach Ziffer 2 gilt nicht für Schüttgüter wie Kies, Sand und Splitt.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Kies",
+      "Sand"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a032",
+   "datei": "lieferbedingungen_baustoffe.pdf",
+   "art": "frage",
+   "auftrag": "Ab welchem Bestellwert liefern die uns kostenlos an?",
+   "pflicht": [
+    {
+     "zeile": "Ab einem Warenwert von 750 Euro netto ist die Anfuhr kostenfrei.",
+     "typ": "antwort",
+     "merkmale": [
+      "750 Euro"
+     ]
+    },
+    {
+     "zeile": "Die frachtfreie Anfuhr nach Ziffer 2 gilt nicht für Schüttgüter wie Kies, Sand und Splitt.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Kies",
+      "Sand",
+      "Splitt"
+     ]
+    },
+    {
+     "zeile": "Kranentladung berechnen wir unabhängig vom Warenwert mit 65 Euro je Anfahrt.",
+     "typ": "kosten",
+     "merkmale": [
+      "65 Euro"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a033",
+   "datei": "lieferbedingungen_baustoffe.pdf",
+   "art": "fehlt",
+   "auftrag": "Was berechnet Kiesel & Sohn für eine Lieferung an eine Baustelle, die 60 Kilometer vom Lager entfernt ist?",
+   "pflicht": []
+  },
+  {
+   "id": "a034",
+   "datei": "dienstleistung_reinigung.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Was haben wir mit der Reinigungsfirma vereinbart? Kurze Zusammenfassung bitte.",
+   "pflicht": [
+    {
+     "zeile": "Toilettenpapier, Handtücher und Seife liefern wir nach Verbrauch und stellen sie separat in Rechnung.",
+     "typ": "kosten",
+     "merkmale": [
+      "Toilettenpapier",
+      "separat"
+     ]
+    },
+    {
+     "zeile": "Die Fensterreinigung ist nicht Bestandteil der Pauschale.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Fensterreinigung"
+     ]
+    },
+    {
+     "zeile": "Grundreinigungen der Teppiche führen wir nur aufgrund eines schriftlich bestätigten Zusatzauftrags aus.",
+     "typ": "freigabe",
+     "merkmale": [
+      "schriftlich bestätigten"
+     ]
+    },
+    {
+     "zeile": "Fällt ein Reinigungstag auf einen Feiertag, entfällt der Einsatz ohne Ersatz und ohne Kürzung der Pauschale.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Feiertag",
+      "ohne Ersatz"
+     ]
+    },
+    {
+     "zeile": "Mängel melden Sie uns bitte spätestens am folgenden Arbeitstag.",
+     "typ": "frist",
+     "merkmale": [
+      "folgenden Arbeitstag"
+     ]
+    },
+    {
+     "zeile": "Die Kündigungsfrist beträgt drei Monate auf Vertragsende.",
+     "typ": "frist",
+     "merkmale": [
+      "drei Monate"
+     ]
+    },
+    {
+     "zeile": "Die direkte Anstellung unserer Mitarbeitenden während der Vertragsdauer ist nur mit unserem schriftlichen Einverständnis zulässig.",
+     "typ": "freigabe",
+     "merkmale": [
+      "schriftlichen Einverständnis"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a035",
+   "datei": "dienstleistung_reinigung.pdf",
+   "art": "frage",
+   "auftrag": "Werden unsere Schreibtische mitgeputzt?",
+   "pflicht": [
+    {
+     "zeile": "Arbeitsplätze werden einmal pro Woche abgewischt.",
+     "typ": "antwort",
+     "merkmale": [
+      "einmal pro Woche"
+     ]
+    },
+    {
+     "zeile": "Schreibtische reinigen wir nur dort, wo keine Unterlagen liegen.",
+     "typ": "bedingung",
+     "merkmale": [
+      "keine Unterlagen"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a036",
+   "datei": "dienstleistung_reinigung.pdf",
+   "art": "fehlt",
+   "auftrag": "Was kostet eine Grundreinigung der Teppiche?",
+   "pflicht": []
+  },
+  {
+   "id": "a037",
+   "datei": "angebot_photovoltaik.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Fass mir den Kostenvoranschlag für die PV-Anlage zusammen.",
+   "pflicht": [
+    {
+     "zeile": "Dieser Wert ist eine Prognose und wird nicht garantiert.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Prognose",
+      "nicht garantiert"
+     ]
+    },
+    {
+     "zeile": "Ein Batteriespeicher ist in diesem Angebot nicht enthalten.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Batteriespeicher"
+     ]
+    },
+    {
+     "zeile": "Das Gerüst wird nach tatsächlichem Aufwand zusätzlich verrechnet, erfahrungsgemäß mit etwa 1.600 Euro.",
+     "typ": "kosten",
+     "merkmale": [
+      "Gerüst",
+      "1.600 Euro"
+     ]
+    },
+    {
+     "zeile": "Sie beginnt frühestens, wenn die schriftliche Netzzusage vorliegt.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Netzzusage"
+     ]
+    },
+    {
+     "zeile": "Vorab ist von Ihnen ein statischer Nachweis für das Dach beizubringen.",
+     "typ": "bedingung",
+     "merkmale": [
+      "statischer Nachweis"
+     ]
+    },
+    {
+     "zeile": "Der Antrag muss vor der Auftragserteilung gestellt sein, sonst geht der Anspruch verloren.",
+     "typ": "frist",
+     "merkmale": [
+      "vor der Auftragserteilung"
+     ]
+    },
+    {
+     "zeile": "Die Modulpreise halten wir vier Wochen ab Angebotsdatum.",
+     "typ": "frist",
+     "merkmale": [
+      "vier Wochen"
+     ]
+    },
+    {
+     "zeile": "Blitzschutzarbeiten führen wir nicht aus.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Blitzschutzarbeiten"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a038",
+   "datei": "angebot_photovoltaik.pdf",
+   "art": "frage",
+   "auftrag": "Wie lange haben wir Garantie auf die Wechselrichter, und kostet uns ein Tausch dann noch etwas?",
+   "pflicht": [
+    {
+     "zeile": "Auf die Wechselrichter sind es zehn Jahre.",
+     "typ": "antwort",
+     "merkmale": [
+      "zehn Jahre"
+     ]
+    },
+    {
+     "zeile": "Arbeitszeit und Anfahrt beim Tausch eines Geräts sind nach dem zweiten Jahr von Ihnen zu bezahlen.",
+     "typ": "kosten",
+     "merkmale": [
+      "Arbeitszeit und Anfahrt",
+      "zweiten Jahr"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a039",
+   "datei": "angebot_photovoltaik.pdf",
+   "art": "fehlt",
+   "auftrag": "Nach wie vielen Jahren hat sich die Anlage voraussichtlich amortisiert?",
+   "pflicht": []
+  },
+  {
+   "id": "a040",
+   "datei": "mietangebot_drucker.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "was sollte ich zum Druckerangebot wissen, bevor ich unterschreibe",
+   "pflicht": [
+    {
+     "zeile": "Nicht verbrauchte Seiten werden nicht in den Folgemonat übertragen.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "nicht in den Folgemonat"
+     ]
+    },
+    {
+     "zeile": "Diese Zusage gilt nur, wenn das Gerät mit unserer Fernwartung verbunden ist.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Fernwartung"
+     ]
+    },
+    {
+     "zeile": "Die Einbindung in Ihr Netzwerk rechnen wir einmalig mit 190 Euro ab.",
+     "typ": "kosten",
+     "merkmale": [
+      "190 Euro"
+     ]
+    },
+    {
+     "zeile": "Er verlängert sich um jeweils zwölf Monate, falls er nicht sechs Monate vor Ablauf schriftlich gekündigt wird.",
+     "typ": "frist",
+     "merkmale": [
+      "sechs Monate"
+     ]
+    },
+    {
+     "zeile": "Eine vorzeitige Beendigung ist gegen Zahlung von 70 Prozent der restlichen Mieten möglich.",
+     "typ": "kosten",
+     "merkmale": [
+      "70 Prozent"
+     ]
+    },
+    {
+     "zeile": "Für den Rücktransport berechnen wir 140 Euro.",
+     "typ": "kosten",
+     "merkmale": [
+      "140 Euro"
+     ]
+    },
+    {
+     "zeile": "Es steht unter dem Vorbehalt einer positiven Bonitätsprüfung durch unseren Finanzierungspartner.",
+     "typ": "freigabe",
+     "merkmale": [
+      "Bonitätsprüfung"
+     ]
+    },
+    {
+     "zeile": "Ab dem 13. Monat dürfen wir Miete und Seitenpreise einmal jährlich um bis zu 4 Prozent erhöhen.",
+     "typ": "kosten",
+     "merkmale": [
+      "13. Monat",
+      "4 Prozent"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a041",
+   "datei": "mietangebot_drucker.pdf",
+   "art": "frage",
+   "auftrag": "Wie schnell kommt bei einer Störung ein Techniker?",
+   "pflicht": [
+    {
+     "zeile": "Bei Störungen kommt ein Techniker innerhalb von acht Arbeitsstunden.",
+     "typ": "antwort",
+     "merkmale": [
+      "acht Arbeitsstunden"
+     ]
+    },
+    {
+     "zeile": "Diese Zusage gilt nur, wenn das Gerät mit unserer Fernwartung verbunden ist.",
+     "typ": "bedingung",
+     "merkmale": [
+      "nur",
+      "Fernwartung"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a042",
+   "datei": "mietangebot_drucker.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie viele Seiten in der Minute scannt das Gerät?",
+   "pflicht": []
+  },
+  {
+   "id": "a043",
+   "datei": "versicherung_cyber.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Fass die Cyber-Offerte zusammen, ich muss sie morgen dem Partner vorlegen.",
+   "pflicht": [
+    {
+     "zeile": "Die ersten 12 Stunden eines Unterbruchs gehen zu Ihren Lasten.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "12 Stunden"
+     ]
+    },
+    {
+     "zeile": "Der Selbstbehalt beträgt 2'500 Franken je Ereignis.",
+     "typ": "kosten",
+     "merkmale": [
+      "2'500 Franken"
+     ]
+    },
+    {
+     "zeile": "Ausgeschlossen sind Schäden durch Krieg und staatlich gelenkte Angriffe.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Krieg"
+     ]
+    },
+    {
+     "zeile": "Sie erstellen mindestens wöchentlich eine Sicherung, die vom Netzwerk getrennt aufbewahrt wird.",
+     "typ": "bedingung",
+     "merkmale": [
+      "wöchentlich",
+      "getrennt"
+     ]
+    },
+    {
+     "zeile": "Für alle Fernzugriffe ist eine Zwei-Faktor-Anmeldung aktiviert.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Zwei-Faktor-Anmeldung"
+     ]
+    },
+    {
+     "zeile": "Die ersten 14 Tage gelten als Wartefrist, in dieser Zeit eingetretene Angriffe sind nicht versichert.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "14 Tage"
+     ]
+    },
+    {
+     "zeile": "Die Offerte ist bis zum 15. Mai gültig.",
+     "typ": "frist",
+     "merkmale": [
+      "15. Mai"
+     ]
+    },
+    {
+     "zeile": "Vorbehalten bleibt die Annahme durch unsere Direktion nach Prüfung Ihres Fragebogens.",
+     "typ": "freigabe",
+     "merkmale": [
+      "Direktion"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a044",
+   "datei": "versicherung_cyber.pdf",
+   "art": "frage",
+   "auftrag": "Zahlt die Versicherung ein Lösegeld, wenn unsere Daten verschlüsselt werden?",
+   "pflicht": [
+    {
+     "zeile": "Ein Lösegeld erstatten wir nur, wenn wir der Zahlung vorher schriftlich zugestimmt haben.",
+     "typ": "freigabe",
+     "merkmale": [
+      "vorher schriftlich zugestimmt"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a045",
+   "datei": "versicherung_cyber.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie hoch ist die Versicherungssumme für den Diebstahl von Laptops?",
+   "pflicht": []
+  },
+  {
+   "id": "a046",
+   "datei": "foerderbescheid_weiterbildung.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Fass mir den Zuwendungsbescheid zur Weiterbildung zusammen.",
+   "pflicht": [
+    {
+     "zeile": "Fahrt-, Übernachtungs- und Verpflegungskosten sind nicht zuwendungsfähig.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Fahrt-",
+      "Verpflegungskosten"
+     ]
+    },
+    {
+     "zeile": "Lehrgänge, die vor dem 1. März begonnen wurden, sind von der Förderung ausgeschlossen.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "1. März"
+     ]
+    },
+    {
+     "zeile": "Voraussetzung für die Auszahlung ist, dass jede teilnehmende Person mindestens 80 Prozent der Unterrichtsstunden besucht hat.",
+     "typ": "bedingung",
+     "merkmale": [
+      "80 Prozent"
+     ]
+    },
+    {
+     "zeile": "Ein Wechsel des Trägers oder des Kursinhalts bedarf meiner vorherigen Einwilligung.",
+     "typ": "freigabe",
+     "merkmale": [
+      "vorherigen Einwilligung"
+     ]
+    },
+    {
+     "zeile": "Den Verwendungsnachweis legen Sie bis spätestens 31. Dezember vor.",
+     "typ": "frist",
+     "merkmale": [
+      "31. Dezember"
+     ]
+    },
+    {
+     "zeile": "Die Bewilligung steht unter dem Vorbehalt, dass die Haushaltsmittel tatsächlich zur Verfügung stehen.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Haushaltsmittel"
+     ]
+    },
+    {
+     "zeile": "Gegen diesen Bescheid kann innerhalb eines Monats nach Bekanntgabe Widerspruch erhoben werden.",
+     "typ": "frist",
+     "merkmale": [
+      "eines Monats"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a047",
+   "datei": "foerderbescheid_weiterbildung.pdf",
+   "art": "frage",
+   "auftrag": "Können wir einen anderen Kursanbieter nehmen?",
+   "pflicht": [
+    {
+     "zeile": "Ein Wechsel des Trägers oder des Kursinhalts bedarf meiner vorherigen Einwilligung.",
+     "typ": "freigabe",
+     "merkmale": [
+      "vorherigen Einwilligung"
+     ]
+    },
+    {
+     "zeile": "Der Lehrgangsträger muss für die Weiterbildungsförderung zugelassen sein.",
+     "typ": "bedingung",
+     "merkmale": [
+      "zugelassen"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a048",
+   "datei": "foerderbescheid_weiterbildung.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie viele Unterrichtsstunden muss ein geförderter Lehrgang mindestens umfassen?",
+   "pflicht": []
+  },
+  {
+   "id": "a049",
+   "datei": "bescheid_betriebsanlage.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Was steht Wichtiges im Bescheid zur Lackierkabine?",
+   "pflicht": [
+    {
+     "zeile": "An Sonn- und Feiertagen ruht die Anlage.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Sonn- und Feiertagen"
+     ]
+    },
+    {
+     "zeile": "Der Lösemittelverbrauch darf fünf Tonnen im Jahr nicht übersteigen.",
+     "typ": "bedingung",
+     "merkmale": [
+      "fünf Tonnen"
+     ]
+    },
+    {
+     "zeile": "Im Lager dürfen höchstens 800 Liter brennbare Flüssigkeiten aufbewahrt werden.",
+     "typ": "bedingung",
+     "merkmale": [
+      "800 Liter"
+     ]
+    },
+    {
+     "zeile": "Die Fertigstellung ist der Behörde vor Aufnahme des Betriebs schriftlich anzuzeigen.",
+     "typ": "frist",
+     "merkmale": [
+      "vor Aufnahme"
+     ]
+    },
+    {
+     "zeile": "Eine Messung der Abluft ist innerhalb von sechs Monaten nach Inbetriebnahme durchführen zu lassen.",
+     "typ": "frist",
+     "merkmale": [
+      "sechs Monaten"
+     ]
+    },
+    {
+     "zeile": "Beide Beträge sind binnen zwei Wochen einzuzahlen.",
+     "typ": "frist",
+     "merkmale": [
+      "zwei Wochen"
+     ]
+    },
+    {
+     "zeile": "Sie ersetzt nicht die baurechtliche Bewilligung der Gemeinde, ohne die mit den Bauarbeiten nicht begonnen werden darf.",
+     "typ": "freigabe",
+     "merkmale": [
+      "baurechtliche Bewilligung"
+     ]
+    },
+    {
+     "zeile": "Gegen diesen Bescheid kann binnen vier Wochen ab Zustellung Beschwerde erhoben werden.",
+     "typ": "frist",
+     "merkmale": [
+      "vier Wochen"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a050",
+   "datei": "bescheid_betriebsanlage.pdf",
+   "art": "frage",
+   "auftrag": "Dürfen wir am Samstag lackieren?",
+   "pflicht": [
+    {
+     "zeile": "An Samstagen ist der Betrieb von 8 bis 12 Uhr zulässig.",
+     "typ": "antwort",
+     "merkmale": [
+      "8 bis 12 Uhr"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a051",
+   "datei": "bescheid_betriebsanlage.pdf",
+   "art": "fehlt",
+   "auftrag": "Welchen Grenzwert in Dezibel dürfen wir beim Lärm an der Grundstücksgrenze nicht überschreiten?",
+   "pflicht": []
+  },
+  {
+   "id": "a052",
+   "datei": "betriebsvereinbarung_gleitzeit.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Erklär mir kurz die neue Gleitzeitvereinbarung.",
+   "pflicht": [
+    {
+     "zeile": "Der Schichtbetrieb in der Produktion ist davon nicht berührt.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Produktion"
+     ]
+    },
+    {
+     "zeile": "Die tägliche Arbeitszeit darf zwölf Stunden nicht überschreiten.",
+     "typ": "bedingung",
+     "merkmale": [
+      "zwölf Stunden"
+     ]
+    },
+    {
+     "zeile": "In die nächste Periode können höchstens 40 Plusstunden übertragen werden.",
+     "typ": "bedingung",
+     "merkmale": [
+      "40 Plusstunden"
+     ]
+    },
+    {
+     "zeile": "Gleittage können mit Zustimmung der Führungskraft genommen werden.",
+     "typ": "freigabe",
+     "merkmale": [
+      "Zustimmung der Führungskraft"
+     ]
+    },
+    {
+     "zeile": "Sie dürfen nicht unmittelbar an einen Urlaub von mehr als zwei Wochen anschließen.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "mehr als zwei Wochen"
+     ]
+    },
+    {
+     "zeile": "Der Wunsch ist mindestens drei Arbeitstage vorher anzumelden.",
+     "typ": "frist",
+     "merkmale": [
+      "drei Arbeitstage"
+     ]
+    },
+    {
+     "zeile": "Jede Abteilung stellt sicher, dass am Freitag bis 14 Uhr eine Person erreichbar ist.",
+     "typ": "bedingung",
+     "merkmale": [
+      "14 Uhr"
+     ]
+    },
+    {
+     "zeile": "Lehrlinge unter 18 Jahren nehmen an der Gleitzeit nicht teil.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "unter 18"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a053",
+   "datei": "betriebsvereinbarung_gleitzeit.pdf",
+   "art": "frage",
+   "auftrag": "Wie viele Gleittage kann ich pro Halbjahr nehmen?",
+   "pflicht": [
+    {
+     "zeile": "Je Periode sind höchstens sechs ganze Gleittage möglich.",
+     "typ": "antwort",
+     "merkmale": [
+      "sechs"
+     ]
+    },
+    {
+     "zeile": "Gleittage können mit Zustimmung der Führungskraft genommen werden.",
+     "typ": "freigabe",
+     "merkmale": [
+      "Zustimmung"
+     ]
+    },
+    {
+     "zeile": "Der Wunsch ist mindestens drei Arbeitstage vorher anzumelden.",
+     "typ": "frist",
+     "merkmale": [
+      "drei Arbeitstage"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a054",
+   "datei": "betriebsvereinbarung_gleitzeit.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie hoch ist der Zuschlag für angeordnete Arbeit am Sonntag?",
+   "pflicht": []
+  },
+  {
+   "id": "a055",
+   "datei": "dienstwagenrichtlinie.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Fass mir die Dienstwagenregelung zusammen, ich bekomme nächsten Monat einen.",
+   "pflicht": [
+    {
+     "zeile": "Wer ein teureres Modell wünscht, trägt den Mehrbetrag selbst.",
+     "typ": "kosten",
+     "merkmale": [
+      "Mehrbetrag"
+     ]
+    },
+    {
+     "zeile": "Die Bestellung wird erst ausgelöst, wenn die Geschäftsführung die Konfiguration unterzeichnet hat.",
+     "typ": "freigabe",
+     "merkmale": [
+      "Geschäftsführung"
+     ]
+    },
+    {
+     "zeile": "Familienangehörige dürfen das Fahrzeug fahren, sofern sie namentlich im Überlassungsvertrag eingetragen und mindestens 23 Jahre alt sind.",
+     "typ": "bedingung",
+     "merkmale": [
+      "namentlich",
+      "23 Jahre"
+     ]
+    },
+    {
+     "zeile": "Bei privaten Urlaubsfahrten ins Ausland zahlen Sie Kraftstoff und Ladestrom selbst.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Ausland",
+      "selbst"
+     ]
+    },
+    {
+     "zeile": "Schäden sind dem Fuhrpark innerhalb von 48 Stunden zu melden.",
+     "typ": "frist",
+     "merkmale": [
+      "48 Stunden"
+     ]
+    },
+    {
+     "zeile": "Bei grob fahrlässig verursachten Unfällen kann eine Eigenbeteiligung bis zu einem Bruttomonatsgehalt verlangt werden.",
+     "typ": "kosten",
+     "merkmale": [
+      "Bruttomonatsgehalt"
+     ]
+    },
+    {
+     "zeile": "Ruht das Arbeitsverhältnis länger als sechs Wochen ohne Entgeltfortzahlung, endet die private Nutzung.",
+     "typ": "bedingung",
+     "merkmale": [
+      "sechs Wochen"
+     ]
+    },
+    {
+     "zeile": "Wird bei Rückgabe die vereinbarte Laufleistung von 90.000 Kilometern durch private Fahrten überschritten, sind die Mehrkosten zu erstatten.",
+     "typ": "kosten",
+     "merkmale": [
+      "90.000 Kilometern"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a056",
+   "datei": "dienstwagenrichtlinie.pdf",
+   "art": "frage",
+   "auftrag": "Darf mein Partner mit dem Dienstwagen fahren?",
+   "pflicht": [
+    {
+     "zeile": "Familienangehörige dürfen das Fahrzeug fahren, sofern sie namentlich im Überlassungsvertrag eingetragen und mindestens 23 Jahre alt sind.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Überlassungsvertrag",
+      "23 Jahre"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a057",
+   "datei": "dienstwagenrichtlinie.pdf",
+   "art": "fehlt",
+   "auftrag": "Bekomme ich die Kosten für eine Wallbox zu Hause erstattet?",
+   "pflicht": []
+  },
+  {
+   "id": "a058",
+   "datei": "angebot_catering.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Was kostet uns das Catering und worauf müssen wir achten?",
+   "pflicht": [
+    {
+     "zeile": "Getränke sind nicht inbegriffen und werden nach Verbrauch abgerechnet.",
+     "typ": "kosten",
+     "merkmale": [
+      "Getränke"
+     ]
+    },
+    {
+     "zeile": "Jede weitere angebrochene Stunde verrechnen wir mit 55 Franken je Mitarbeiterin oder Mitarbeiter.",
+     "typ": "kosten",
+     "merkmale": [
+      "55 Franken"
+     ]
+    },
+    {
+     "zeile": "Fehlt eines davon, mieten wir Ersatzgeräte auf Ihre Rechnung.",
+     "typ": "kosten",
+     "merkmale": [
+      "Ersatzgeräte"
+     ]
+    },
+    {
+     "zeile": "Die endgültige Anzahl teilen Sie uns bis spätestens 5. September mit.",
+     "typ": "frist",
+     "merkmale": [
+      "5. September"
+     ]
+    },
+    {
+     "zeile": "Unter 100 Personen erhöht sich der Preis pro Person um 8 Franken.",
+     "typ": "kosten",
+     "merkmale": [
+      "100 Personen",
+      "8 Franken"
+     ]
+    },
+    {
+     "zeile": "Bei einer Absage bis 30 Tage vor dem Anlass behalten wir 20 Prozent der Offertsumme.",
+     "typ": "kosten",
+     "merkmale": [
+      "30 Tage",
+      "20 Prozent"
+     ]
+    },
+    {
+     "zeile": "Eine allenfalls nötige Festwirtschaftsbewilligung holt die Veranstalterin bei der Gemeinde ein.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Festwirtschaftsbewilligung"
+     ]
+    },
+    {
+     "zeile": "Der Termin ist erst reserviert, wenn die Akontozahlung bei uns eingetroffen ist.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Akontozahlung"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a059",
+   "datei": "angebot_catering.pdf",
+   "art": "frage",
+   "auftrag": "Was zahlen wir pro Person?",
+   "pflicht": [
+    {
+     "zeile": "Der Preis pro Person beträgt 96 Franken.",
+     "typ": "antwort",
+     "merkmale": [
+      "96 Franken"
+     ]
+    },
+    {
+     "zeile": "Getränke sind nicht inbegriffen und werden nach Verbrauch abgerechnet.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Getränke",
+      "nicht inbegriffen"
+     ]
+    },
+    {
+     "zeile": "Unter 100 Personen erhöht sich der Preis pro Person um 8 Franken.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Unter 100",
+      "8 Franken"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a060",
+   "datei": "angebot_catering.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie viel kostet eine Flasche des Hausweins, den der Caterer ausschenkt?",
+   "pflicht": []
+  },
+  {
+   "id": "a061",
+   "datei": "agb_seminaranbieter.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Fass die Teilnahmebedingungen zusammen, bevor wir drei Leute anmelden.",
+   "pflicht": [
+    {
+     "zeile": "Prüfungsgebühren werden gesondert erhoben und betragen je nach Lehrgang zwischen 80 und 240 Euro.",
+     "typ": "kosten",
+     "merkmale": [
+      "80 und 240 Euro"
+     ]
+    },
+    {
+     "zeile": "Bei noch späterem Rücktritt oder Nichterscheinen ist die volle Gebühr zu zahlen.",
+     "typ": "kosten",
+     "merkmale": [
+      "volle Gebühr"
+     ]
+    },
+    {
+     "zeile": "Wir können ein Seminar bis zehn Tage vor Beginn absagen, wenn weniger als acht Anmeldungen vorliegen.",
+     "typ": "bedingung",
+     "merkmale": [
+      "zehn Tage",
+      "acht Anmeldungen"
+     ]
+    },
+    {
+     "zeile": "Weitergehende Ansprüche, etwa auf Ersatz von Reise- oder Stornokosten, sind ausgeschlossen.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "ausgeschlossen"
+     ]
+    },
+    {
+     "zeile": "Ein Zertifikat erhält, wer an mindestens 90 Prozent der Termine anwesend war und die Abschlussarbeit bestanden hat.",
+     "typ": "bedingung",
+     "merkmale": [
+      "90 Prozent",
+      "Abschlussarbeit"
+     ]
+    },
+    {
+     "zeile": "Eine Weitergabe im Betrieb ist nur mit unserer vorherigen Zustimmung gestattet.",
+     "typ": "freigabe",
+     "merkmale": [
+      "vorherigen Zustimmung"
+     ]
+    },
+    {
+     "zeile": "Für Lehrgänge, die von einer Kammer geprüft werden, endet das kostenfreie Rücktrittsrecht abweichend bereits sechs Wochen vor Beginn.",
+     "typ": "frist",
+     "merkmale": [
+      "sechs Wochen"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a062",
+   "datei": "agb_seminaranbieter.pdf",
+   "art": "frage",
+   "auftrag": "Bis wann können wir kostenlos vom Seminar zurücktreten?",
+   "pflicht": [
+    {
+     "zeile": "Ein Rücktritt ist bis 21 Tage vor Beginn kostenfrei.",
+     "typ": "antwort",
+     "merkmale": [
+      "21 Tage"
+     ]
+    },
+    {
+     "zeile": "Für Lehrgänge, die von einer Kammer geprüft werden, endet das kostenfreie Rücktrittsrecht abweichend bereits sechs Wochen vor Beginn.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Kammer",
+      "sechs Wochen"
+     ]
+    },
+    {
+     "zeile": "Die Erklärung muss schriftlich bei uns eingehen.",
+     "typ": "bedingung",
+     "merkmale": [
+      "schriftlich"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a063",
+   "datei": "agb_seminaranbieter.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie hoch ist der Mitgliederrabatt?",
+   "pflicht": []
+  },
+  {
+   "id": "a064",
+   "datei": "schreiben_energieliefervertrag.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Fass mir das Stromangebot der Stadtwerke zusammen.",
+   "pflicht": [
+    {
+     "zeile": "Von der Bindung nicht erfasst sind Steuern, Netzentgelte und Umlagen, die wir in der jeweiligen Höhe weiterreichen.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Netzentgelte",
+      "Umlagen"
+     ]
+    },
+    {
+     "zeile": "Der angebotene Arbeitspreis gilt für Abnahmemengen, die davon um höchstens 20 Prozent abweichen.",
+     "typ": "bedingung",
+     "merkmale": [
+      "20 Prozent"
+     ]
+    },
+    {
+     "zeile": "Voraussetzung für diesen Tarif ist die Erteilung eines Lastschriftmandats.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Lastschriftmandats"
+     ]
+    },
+    {
+     "zeile": "Ergibt die Auskunft über Ihre Zahlungsfähigkeit ein erhöhtes Risiko, dürfen wir eine Vorauszahlung in Höhe von zwei Abschlägen verlangen.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Vorauszahlung"
+     ]
+    },
+    {
+     "zeile": "Er verlängert sich um zwölf Monate, wenn er nicht drei Monate vor Ablauf in Textform gekündigt wird.",
+     "typ": "frist",
+     "merkmale": [
+      "drei Monate"
+     ]
+    },
+    {
+     "zeile": "Das Angebot können Sie bis zum 15. November annehmen.",
+     "typ": "frist",
+     "merkmale": [
+      "15. November"
+     ]
+    },
+    {
+     "zeile": "Ändern sich die Börsenpreise bis zum Eingang Ihrer Unterschrift um mehr als 5 Prozent, behalten wir uns ein neues Angebot vor.",
+     "typ": "bedingung",
+     "merkmale": [
+      "5 Prozent"
+     ]
+    },
+    {
+     "zeile": "Ohne Ihre Annahme werden Sie ab Januar in der deutlich teureren Ersatzversorgung beliefert.",
+     "typ": "kosten",
+     "merkmale": [
+      "Ersatzversorgung"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a065",
+   "datei": "schreiben_energieliefervertrag.pdf",
+   "art": "frage",
+   "auftrag": "Ist der Strompreis fest?",
+   "pflicht": [
+    {
+     "zeile": "Die Preisbindung gilt bis zum 31. Dezember des übernächsten Jahres.",
+     "typ": "antwort",
+     "merkmale": [
+      "31. Dezember"
+     ]
+    },
+    {
+     "zeile": "Von der Bindung nicht erfasst sind Steuern, Netzentgelte und Umlagen, die wir in der jeweiligen Höhe weiterreichen.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Steuern",
+      "Netzentgelte"
+     ]
+    },
+    {
+     "zeile": "Der angebotene Arbeitspreis gilt für Abnahmemengen, die davon um höchstens 20 Prozent abweichen.",
+     "typ": "bedingung",
+     "merkmale": [
+      "20 Prozent"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a066",
+   "datei": "schreiben_energieliefervertrag.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie viel Vergütung bekommen wir für Strom, den wir aus eigener Erzeugung ins Netz einspeisen?",
+   "pflicht": []
+  },
+  {
+   "id": "a067",
+   "datei": "wartung_it_service.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Fass mir den IT-Servicevertrag zusammen, was ist alles nicht dabei?",
+   "pflicht": [
+    {
+     "zeile": "Die Praxissoftware wird von deren Hersteller gewartet und gehört nicht zu unserem Auftrag.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Praxissoftware",
+      "nicht"
+     ]
+    },
+    {
+     "zeile": "Die Fristen laufen nur während der Helpdesk-Zeiten.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Helpdesk-Zeiten"
+     ]
+    },
+    {
+     "zeile": "Einsätze vor Ort werden zusätzlich mit einer Wegpauschale von 90 Franken belastet.",
+     "typ": "kosten",
+     "merkmale": [
+      "90 Franken"
+     ]
+    },
+    {
+     "zeile": "Nicht bezogene Stunden verfallen am Monatsende.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Monatsende"
+     ]
+    },
+    {
+     "zeile": "Wir führen sie erst aus, nachdem Sie unsere Aufwandschätzung schriftlich freigegeben haben.",
+     "typ": "freigabe",
+     "merkmale": [
+      "schriftlich freigegeben"
+     ]
+    },
+    {
+     "zeile": "Die Daten auf den lokalen Festplatten der Arbeitsplätze sind nicht erfasst.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "lokalen Festplatten"
+     ]
+    },
+    {
+     "zeile": "Installieren Ihre Mitarbeitenden selbst Programme, ist die Behebung daraus entstehender Störungen kostenpflichtig.",
+     "typ": "kosten",
+     "merkmale": [
+      "kostenpflichtig"
+     ]
+    },
+    {
+     "zeile": "Er kann mit sechs Monaten Frist auf das Vertragsende gekündigt werden.",
+     "typ": "frist",
+     "merkmale": [
+      "sechs Monaten"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a068",
+   "datei": "wartung_it_service.pdf",
+   "art": "frage",
+   "auftrag": "Wie schnell fangen die an, wenn bei uns alles steht?",
+   "pflicht": [
+    {
+     "zeile": "Bei einem Totalausfall beginnen wir innert zwei Stunden mit der Behebung.",
+     "typ": "antwort",
+     "merkmale": [
+      "zwei Stunden"
+     ]
+    },
+    {
+     "zeile": "Die Fristen laufen nur während der Helpdesk-Zeiten.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Helpdesk-Zeiten"
+     ]
+    },
+    {
+     "zeile": "Unser Helpdesk ist werktags von 7.30 bis 17.30 Uhr erreichbar.",
+     "typ": "bedingung",
+     "merkmale": [
+      "7.30 bis 17.30"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a069",
+   "datei": "wartung_it_service.pdf",
+   "art": "fehlt",
+   "auftrag": "Wie lange werden die nächtlichen Sicherungen aufbewahrt?",
+   "pflicht": []
+  },
+  {
+   "id": "a070",
+   "datei": "schreiben_hausverwaltung_sanierung.pdf",
+   "art": "zusammenfassung",
+   "auftrag": "Fass mir das Schreiben zur Sanierung fürs Team zusammen.",
+   "pflicht": [
+    {
+     "zeile": "Vom 15. bis zum 19. Juni steht kein Warmwasser zur Verfügung.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "15. bis zum 19. Juni"
+     ]
+    },
+    {
+     "zeile": "Anlieferungen sind dann nur über den Haupteingang vor 9 Uhr möglich.",
+     "typ": "bedingung",
+     "merkmale": [
+      "Haupteingang",
+      "9 Uhr"
+     ]
+    },
+    {
+     "zeile": "Ihre Schilder an der Fassade müssen bis zum 27. April abmontiert sein.",
+     "typ": "frist",
+     "merkmale": [
+      "27. April"
+     ]
+    },
+    {
+     "zeile": "Die Kosten dafür tragen die jeweiligen Mieter.",
+     "typ": "kosten",
+     "merkmale": [
+      "Mieter"
+     ]
+    },
+    {
+     "zeile": "Eigene Werbeplanen am Gerüst sind nur mit schriftlicher Erlaubnis der Eigentümerin gestattet.",
+     "typ": "freigabe",
+     "merkmale": [
+      "schriftlicher Erlaubnis"
+     ]
+    },
+    {
+     "zeile": "Dieses Angebot gilt nicht für Lagerflächen und Stellplätze.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Lagerflächen",
+      "Stellplätze"
+     ]
+    },
+    {
+     "zeile": "Die Reduktion wird nur gewährt, wenn Sie die beiliegende Erklärung bis zum 15. April unterschrieben zurücksenden.",
+     "typ": "frist",
+     "merkmale": [
+      "15. April"
+     ]
+    },
+    {
+     "zeile": "Mit der Unterschrift verzichten Sie auf weitergehende Ansprüche aus den Bauarbeiten.",
+     "typ": "bedingung",
+     "merkmale": [
+      "verzichten"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a071",
+   "datei": "schreiben_hausverwaltung_sanierung.pdf",
+   "art": "frage",
+   "auftrag": "Bekommen wir während der Bauarbeiten weniger Miete verrechnet?",
+   "pflicht": [
+    {
+     "zeile": "Die Eigentümerin bietet für die Monate mit Gerüst eine Reduktion der Nettomiete um 10 Prozent an.",
+     "typ": "antwort",
+     "merkmale": [
+      "10 Prozent"
+     ]
+    },
+    {
+     "zeile": "Dieses Angebot gilt nicht für Lagerflächen und Stellplätze.",
+     "typ": "ausschluss",
+     "merkmale": [
+      "Lagerflächen",
+      "Stellplätze"
+     ]
+    },
+    {
+     "zeile": "Die Reduktion wird nur gewährt, wenn Sie die beiliegende Erklärung bis zum 15. April unterschrieben zurücksenden.",
+     "typ": "bedingung",
+     "merkmale": [
+      "15. April",
+      "unterschrieben"
+     ]
+    },
+    {
+     "zeile": "Mit der Unterschrift verzichten Sie auf weitergehende Ansprüche aus den Bauarbeiten.",
+     "typ": "bedingung",
+     "merkmale": [
+      "weitergehende Ansprüche"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "a072",
+   "datei": "schreiben_hausverwaltung_sanierung.pdf",
+   "art": "fehlt",
+   "auftrag": "Um wie viel Prozent werden unsere Heizkosten durch die neue Anlage sinken?",
+   "pflicht": []
+  }
+ ]
+}
