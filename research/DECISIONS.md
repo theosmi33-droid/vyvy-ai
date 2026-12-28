@@ -3,6 +3,10 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 28.12.2026 – Ordnersuche: größere Abschnitte verworfen; umschriebene Fragen bleiben ungelöst (Gegenprüfung im Auftrag des Eigentümers)
+- **Messung [Cloud]** (Lauf 52272442996, `research/results/ordnersuche-lang-2026-12-28.md`): 12 lange Unterlagen, 60 neue Fragen, großer Ordner, 7.000 Zeichen: bisher 20 verfehlt, neue Einstellung 29. Direkt formulierte Fragen 20 von 20 gefunden, umschriebene 20 von 40.
+- **Folge.** Es bleibt bei 600 Zeichen und gleichem Mischen. Ein Adapter darf nicht versprechen, Umschreibungen zu finden.
+
 ## 28.12.2026 – Ordnersuche mit Granite hält im großen Ordner noch nicht: kein Adapter (Probe im Auftrag des Eigentümers)
 - **Messung [Cloud]** (Lauf 52265165442, `research/results/ordnersuche-ursachen-2026-12-28.md`): 60 neue umschriebene Fragen, 7.000 Zeichen: kleiner Ordner 21 verfehlt (35 %), 1,57 Mio. Zeichen 35 (58 %). GGUF entspricht dem Original; Wortstück-Treffer verdrängen Vektor-Treffer.
 - **Zweite Runde, erkundend** (Lauf 52267408200): 1.200 Zeichen mit Titel und Überschrift im Vektor, abwechselnd gemischt: 15 von 60 verfehlt (25 %) statt 35; „messung“ 9 von 61 (15 %).
