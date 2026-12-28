@@ -3,8 +3,9 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
-## 28.12.2026 – Vollstufe: weder der Zwei-Schritt-Kern noch das Anhängen der Vorbehalte kommt ins Produkt (Messung im Auftrag des Eigentümers)
-- **Messung [Cloud]** (Lauf 52258010867, `research/results/belegpflicht-2026-12-28.md`): 72 Aufgaben, Gemma 4 12B, alle Antworten gelesen. Heutiger Weg: 6 von 57 Antworten mit falscher Angabe, 15 ohne Antwort. Heute plus fehlende Vorbehalte: Pflichtstellen fast vollständig, Zusammenfassung fast so lang wie das Dokument, falsche Angaben bleiben. Zwei Schritte: überwiegend Abschrift.
+## 28.12.2026 – Vollstufe: Zwei-Schritt-Kern, Anhängen der Vorbehalte und Kurz-Karte kommen nicht ins Produkt (Messungen im Auftrag des Eigentümers)
+- **Messungen [Cloud]** (`research/results/belegpflicht-2026-12-28.md`): CPU-Lauf 52258010867 und ein T4-Lauf auf Kaggle, je 72 Aufgaben mit Gemma 4 12B. Heutiger Weg: 6 von 57 Antworten mit falscher Angabe. Fließtext in zwei Schritten: 3 von 50, aber 87 % der Dokumentlänge. Kurz-Karte: 49 % der Länge, 6 von 24 mit falscher Angabe.
+- **Eigener Fehler.** Die Zahlenprüfung strich richtige Sätze (Zeilenverweise, Zahlwörter). Die CPU-Werte zu „zwei Schritte“ sind dadurch verfälscht; behoben, mit Test.
 - **Folge.** `vyvy_core/belegpflicht.py` bleibt Prototyp ohne Anschluss. Das Ziel unter 5 % Fehler ist nicht belegt; an diesem Satz wird nicht weiter nachgestellt.
 
 ## 27.12.2026 – Nach Ablauf der Frist legt der Aufruf des Modellservers auf (Go des Eigentümers)
