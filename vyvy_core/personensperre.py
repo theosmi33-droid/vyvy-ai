@@ -56,7 +56,7 @@ _NAME = rf"(?P<anrede>{_ANREDE}+)?(?P<name>{_GROSS},\s+{_GROSS}|(?:[A-ZÄÖÜ]\.
 _ANFANG = re.compile(rf"^{_NAME}(?P<rest>.*)$")
 _ENDE = re.compile(rf"(?P<vor>.*?)(?:\s[-–—=~]{1,3}\s|:\s*|\s*\|\s*|;\s*|,\s*){_NAME}\s*$")
 _GELD = re.compile(r"(?:€|EUR|CHF|Fr\.)\s?\d|\d(?:[\d.' ]*\d)?(?:,\d{2}|\.\d{2}|,[-–])?\s?(?:€|EUR\b|CHF\b|Fr\.)|(?<![\d.,])\d{1,3}(?:[.' ]\d{3})*,\d{2}(?![\d.])")
-_SENSIBEL_ALT = (r"(?:gehalt|gehält|\blohn|löhne|entlöhnung|bezüge|monatsentgelt|pfändung|pfaendung|diagnos|befund|krank|arbeitsunfähig|attest|behinder|pflegegrad|schwanger|mutterschutz|therapie|psych|burnout|depress|migräne|alkohol|konfession|religion|gewerkschaft|parteimitglied|sexual|geburtsdat|geburtstag|steuer-?id|steueridentifikation|sozialversicher|versichertennummer|\bahv\b|abmahn|kündigungsgrund|vorstraf|vorbestraft|schulden|insolvenz|abgemahn|fehltag|fehlzeit|fehlstunden|elternzeit|karenz|kuraufenthalt|\breha|\barzt|ärzt|klinik|krankenhaus|bandscheibe|infarkt|schlaganfall|kreuzband|rheuma|tinnitus|krebs|tumor|diabetes|epilep|asthma|fraktur|operiert|\bhiv\b|sucht(?:krank|beratung|problem))")
+_SENSIBEL_ALT = (r"(?:gehalt|gehält|\blohn|löhne|entlöhnung|bezüge|monatsentgelt|pfändung|pfaendung|diagnos|befund|krank|arbeitsunfähig|attest|behinder|pflegegrad|schwanger|mutterschutz|therapie|psych|burnout|depress|migräne|alkohol|konfession|religion|gewerkschaft|parteimitglied|sexual|geburtsdat|geburtstag|steuer-?id|steueridentifikation|sozialversicher|versichertennummer|\bahv\b|abmahn|kündigungsgrund|vorstraf|vorbestraft|schulden|insolvenz|abgemahn|fehltag|fehlzeit|fehlstunden|elternzeit|karenz|kuraufenthalt|\breha|\barzt|ärzt|klinik|krankenhaus|bandscheibe|infarkt|schlaganfall|kreuzband|rheuma|tinnitus|krebs|tumor|diabetes|epilep|asthma|fraktur|operiert|\bhiv\b|sucht(?:krank|beratung|problem)|prämie (?:für|von)\b|zulage (?:für|von|an)\b|abfindung|sonderzahlung)")
 # Harte Angaben: DSGVO Art. 9 und 10, Sucht und private Schulden. Sie zählen als heikles Wort und in einer Datei mit Personen auch ohne Namen in derselben Zeile.
 _HART_WOERTER = (r"diagnos|therapie|psych(?!olog)|depress|burnout|angststör|alkohol(?!frei)|drogen|kokain|cannabis|süchtig|suechtig|suchtkrank|suchtproblem|suchtberatung|abhängigkeitserkrank|entzug|schwanger|fehlgeburt|"
                  r"chemo(?!kal|tech)|krebs(?!e)|tumor|\bhiv\b|diabet|epilep|rheuma|tinnitus|infarkt|schlaganfall|bandscheib|kreuzband|fraktur|dialyse|migräne|pfänd|pfaend|privatinsolvenz|privatkonkurs|schulden\b|inhaftier|\bin haft\b|vorstraf|vorbestraft|"
@@ -235,7 +235,7 @@ def _satz_mit_person(t: str) -> bool:
     return False
 
 
-def _geht_weiter(davor: str, t: str) -> bool:
+def _geht_weiter(davor: str, t: str, laeuft: bool) -> bool:
     """Läuft der Satz der Zeile davor in dieser weiter? Schmale Spalten und Scans brechen nach wenigen Wörtern um, und die nächste Zeile beginnt oft mit einem Hauptwort."""
     letztes = davor.split()[-1]
     if davor.endswith((".", "!", "?", ":")):  # „am 03.11.“ und „wurde A.“ enden noch nicht
@@ -244,7 +244,7 @@ def _geht_weiter(davor: str, t: str) -> bool:
         return True
     if _GELD.search(davor) or letztes[-1].isdigit():  # Tabellen- und Listenzeile
         return False
-    if len(davor) >= 55 or any(w.islower() for w in davor.split()):
+    if len(davor) >= 55 or any(w.islower() for w in davor.split()) or laeuft and len(davor.split()) <= 2:  # mitten im Satz steht „Raghunathan“ allein in der Zeile
         return True
     return t.split()[0].casefold() not in _KEIN_ANFANG and any(w.islower() for w in t.split())  # „Herr Kerem“ / „Yilmaz ab Januar …“, aber nicht Liste / „Die Frist …“
 
@@ -254,7 +254,7 @@ def _saetze(rein: list[str], roh: list[str]) -> list[tuple[str, list[int]]]:
     absaetze: list[list[int]] = []
     for i, t in enumerate(rein):
         davor = rein[i - 1] if i else ""
-        weiter = bool(i and t and davor) and _geht_weiter(davor, t) and not _VORSATZ.match(roh[i]) and not _FELD.match(t) and not _GRUSSZEILE.match(davor) and not _GRUSSZEILE.match(t)
+        weiter = bool(i and t and davor) and _geht_weiter(davor, t, bool(absaetze) and len(absaetze[-1]) > 1) and not _VORSATZ.match(roh[i]) and not _FELD.match(t) and not _GRUSSZEILE.match(davor) and not _GRUSSZEILE.match(t)
         if weiter:
             absaetze[-1].append(i)
         else:
