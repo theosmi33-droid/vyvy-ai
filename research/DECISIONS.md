@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 29.12.2026 – Personensperre sperrt Sätze und Dateien, nicht nur Listen (Eigentümer)
+- **Entscheidung.** Jede Zeile, die erkennbar eine Person nennt und etwas über sie aussagt, wird gesperrt, auch im Fließtext; was erst im Zusammenhang der Datei zu einer Person gehört, ebenfalls. Ersetzt die Regel vom 27.12., nach der ganze Sätze lesbar blieben. Zweig `lokal/personensperre-streng`, nichts auf `main`, Prüfling beim Auditor unverändert.
+- **Preis [Entwicklungsrechner, ohne Modell].** Verbrauchter 200er-Satz: 15 statt 6 von 88 Fließtext-Aufgaben ohne nötige Zeile; Ordnersuche 3 von 100 und 3 von 60 statt 0.
+- **Grenze.** Ein einzelner unbekannter Nachname mit harmlos klingender Angabe wird nicht erkannt. Regeln und Wortlisten schließen das nicht; ein lokales Namenserkennungsmodell wäre eine neue Abhängigkeit und ist nicht entschieden.
+
 ## 28.12.2026 – Öffentliches Repository: Namensprüfung aus dem Test genommen (Eigentümer)
 - **Entscheidung.** Der öffentliche Test enthält keine Schreibweise fremder Namen mehr; die Prüfung liegt in der Prüfung vor dem Push. Neutrale Begriffe wie „Partneranwendung“ bleiben.
 - **Nicht geändert.** Die Git-Historie wird nicht umgeschrieben; Commit-Kennungen und der Prüfling `0a2a04ad` bleiben. Alte Zweige werden erst nach dem Audit getrennt aufgeräumt.
@@ -11,7 +16,6 @@
 - **Grund.** Beim abbrechbaren Aufruf ohne Textstrom blieb die Verbindung nach der Frist offen; der Modellserver rechnete weiter und die nächste Frage wartete (gemessen: 62 s Rechenzeit bei 1 s Frist, Lauf 52111116019).
 - **Ergebnis.** `vyvy_core/llm.py` schließt bei Ablauf und nach Fehlern; Test `tests/test_vyvy_vorschau.py`. Öffentliche Tests auf dem Zweig grün (Lauf 52123481749).
 
-||||||| acea61bb
 ## 27.12.2026 – Strengere Sperre für Angaben zu Personen außerhalb von Tabellen (eigener Zweig, Prüfling bleibt eingefroren)
 - **Auftrag des Eigentümers.** Der Prüfling auf `lokal/mikro-fundstelle` (cffaeee4) bleibt unverändert; die Nachbesserung entsteht auf `lokal/mikro-datenschutz-v2`. Welchen Stand der Auditor prüft, entscheidet der Eigentümer anhand der Messwerte.
 - **Lücken in cffaeee4.** Listen ohne Spalten, einzelne Zeilen „Name – Wert“ und Formularblöcke „Feld: Wert“ waren wählbar; ein kleines Tabellenbild auf einer Textseite wurde ohne Hinweis übergangen.
