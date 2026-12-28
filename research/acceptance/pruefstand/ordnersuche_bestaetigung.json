@@ -1,0 +1,550 @@
+{
+ "stand": "28.12.2026",
+ "hinweis": "60 neue Fragen zu ordnersuche_frisch.json, von einem Modell geschrieben, das weder die Suchverfahren noch die alten Fragen kannte. Vor der Messung festgelegt; bestätigt die an den alten Fragen gewählte Variante.",
+ "fragen": [
+  {
+   "id": "b001",
+   "datei": "mietvertrag_werkhalle_haslingbrueck.pdf",
+   "frage": "Bis wann müssen wir bei Brunnhuber Bescheid geben, wenn wir nach 2031 in der Halle bleiben wollen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Diese Erklärung muss der Vermieterin spätestens zwölf Monate vor Ablauf der Festlaufzeit zugehen."
+   ]
+  },
+  {
+   "id": "b002",
+   "datei": "mietvertrag_werkhalle_haslingbrueck.pdf",
+   "frage": "Ab welcher Summe pro Defekt in der Halle zahlt nicht mehr unsere Firma, sondern Brunnhuber?",
+   "art": "umschrieben",
+   "noetig": [
+    "§ 5 Instandhaltung: Kleinere Reparaturen bis 350 Euro je Einzelfall trägt die Mieterin selbst."
+   ]
+  },
+  {
+   "id": "b003",
+   "datei": "mietvertrag_buero_muehlfelden.pdf",
+   "frage": "Darf die Kollegin ihren Hund ins Büro in Mühlfelden mitbringen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Die Haltung von Tieren in den Mieträumen ist nur mit schriftlicher Erlaubnis zulässig."
+   ]
+  },
+  {
+   "id": "b004",
+   "datei": "mietvertrag_lager_rietwilen.pdf",
+   "frage": "Wie viel Gewicht verträgt der Untergrund in unserer Halle an der Gerbergasse?",
+   "art": "umschrieben",
+   "noetig": [
+    "Die Bodenbelastung darf 1'500 Kilogramm pro Quadratmeter nicht überschreiten."
+   ]
+  },
+  {
+   "id": "b005",
+   "datei": "mietvertrag_gabelstapler.pdf",
+   "frage": "Was kostet es extra, wenn wir den Stapler von Stangl mehr nutzen als vereinbart?",
+   "art": "umschrieben",
+   "noetig": [
+    "Jede darüber hinausgehende Betriebsstunde wird mit 6,80 Euro nachberechnet."
+   ]
+  },
+  {
+   "id": "b006",
+   "datei": "mietvertrag_gabelstapler.pdf",
+   "frage": "Wie schnell schickt Stangl was anderes, wenn unser Stapler streikt?",
+   "art": "umschrieben",
+   "noetig": [
+    "Bei einem Ausfall stellt der Vermieter innerhalb von zwei Arbeitstagen ein Ersatzgerät."
+   ]
+  },
+  {
+   "id": "b007",
+   "datei": "mietvertrag_monteurwohnung.pdf",
+   "frage": "Wo dürfen die Jungs in Aschbachried eine Zigarette anzünden?",
+   "art": "umschrieben",
+   "noetig": [
+    "Das Rauchen ist in der gesamten Wohnung untersagt, der Balkon ist davon ausgenommen."
+   ]
+  },
+  {
+   "id": "b008",
+   "datei": "wartung_aufzug_2026.pdf",
+   "frage": "Wie lange dauert's, bis Obermeier da ist, wenn jemand im Lift feststeckt?",
+   "art": "umschrieben",
+   "noetig": [
+    "Bei eingeschlossenen Personen trifft ein Monteur innerhalb von 45 Minuten ein."
+   ]
+  },
+  {
+   "id": "b009",
+   "datei": "wartung_aufzug_2026.pdf",
+   "frage": "Wer von uns ist für unseren Lastenaufzug zuständig?",
+   "art": "umschrieben",
+   "noetig": [
+    "Als beauftragte Person im Betrieb wird Herr Sepp Reitinger benannt."
+   ]
+  },
+  {
+   "id": "b010",
+   "datei": "wartung_heizung_gasbrennwert.pdf",
+   "frage": "Ab welchem Wert muss ich beim Kessel von Kainz was reinlaufen lassen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Sinkt der Druck unter 1,2 bar, ist Heizungswasser nachzufüllen und der Vorgang zu notieren."
+   ]
+  },
+  {
+   "id": "b011",
+   "datei": "wartung_druckluftkompressor.pdf",
+   "frage": "Was müssen wir selber wöchentlich beim Druckluftkessel machen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Der Kunde entleert das Kondensat am Behälter jeden Freitag und prüft die Ölstandsanzeige."
+   ]
+  },
+  {
+   "id": "b012",
+   "datei": "wartung_brandmeldeanlage.pdf",
+   "frage": "Wer darf bei uns vor dem Flexen die Sensoren an der Decke stilllegen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Vor Schweiß- und Schleifarbeiten darf die betroffene Meldergruppe durch eingewiesene Personen abgeschaltet werden.",
+    "Eingewiesen sind derzeit Frau Kerstin Moser und Herr Dragan Ilić."
+   ]
+  },
+  {
+   "id": "b013",
+   "datei": "wartung_brandmeldeanlage.pdf",
+   "frage": "Wer blecht, wenn bei der Signalbau-Anlage umsonst die Sirene losheult, weil jemand beim Flexen nichts deaktiviert hat?",
+   "art": "umschrieben",
+   "noetig": [
+    "Kosten für Fehlalarme, die durch unterlassene Abschaltung entstehen, trägt die Auftraggeberin."
+   ]
+  },
+  {
+   "id": "b014",
+   "datei": "wartung_rolltore_muehlfelden.pdf",
+   "frage": "Wie rasch kommt Aigner, wenn in Mühlfelden eine Einfahrt nicht mehr aufgeht?",
+   "art": "umschrieben",
+   "noetig": [
+    "Bei Ausfall eines Tores in geschlossener Stellung erfolgt die Hilfe binnen vier Stunden."
+   ]
+  },
+  {
+   "id": "b015",
+   "datei": "liefervertrag_schnittholz.pdf",
+   "frage": "Wie nass darf die Eiche von Grubmüller fürs Möbelzeug maximal sein?",
+   "art": "umschrieben",
+   "noetig": [
+    "Die Holzfeuchte darf bei Laubholz für den Innenausbau höchstens neun Prozent betragen."
+   ]
+  },
+  {
+   "id": "b016",
+   "datei": "liefervertrag_schnittholz.pdf",
+   "frage": "Wie lange haben wir Zeit, beim Sägewerk offensichtliche Schäden an den Brettern zu reklamieren?",
+   "art": "umschrieben",
+   "noetig": [
+    "Sichtbare Mängel sind innerhalb von fünf Werktagen nach Anlieferung zu rügen."
+   ]
+  },
+  {
+   "id": "b017",
+   "datei": "stromliefervertrag_2027.pdf",
+   "frage": "Woher kommt eigentlich die Energie, die wir ab 2027 von Vilsaue beziehen, ist das was Grünes?",
+   "art": "umschrieben",
+   "noetig": [
+    "Geliefert wird ausschließlich Strom aus Wasserkraft mit entsprechenden Herkunftsnachweisen."
+   ]
+  },
+  {
+   "id": "b018",
+   "datei": "liefervertrag_befestigungstechnik.pdf",
+   "frage": "Wann kommt der Typ von Kofler immer vorbei und macht unsere Schraubenkisten voll?",
+   "art": "umschrieben",
+   "noetig": [
+    "Ein Außendienstmitarbeiter füllt die Behälter jeden zweiten Mittwoch auf den Sollbestand auf."
+   ]
+  },
+  {
+   "id": "b019",
+   "datei": "liefervertrag_befestigungstechnik.pdf",
+   "frage": "Wenn uns dringend Dübel ausgehen, kriegen wir die von Kofler noch heute und was kostet das?",
+   "art": "umschrieben",
+   "noetig": [
+    "Eilbestellungen bis 11 Uhr werden noch am selben Tag per Kurier gegen 24 Euro zugestellt."
+   ]
+  },
+  {
+   "id": "b020",
+   "datei": "vertrag_unterhaltsreinigung.pdf",
+   "frage": "In welchen Monaten putzt Blankweiß bei uns die Scheiben?",
+   "art": "umschrieben",
+   "noetig": [
+    "Die Fensterreinigung innen und außen erfolgt zweimal jährlich, im April und im Oktober."
+   ]
+  },
+  {
+   "id": "b021",
+   "datei": "angebot_photovoltaik_hallendach.pdf",
+   "frage": "Was verlangt Sonnfeld obendrauf, wenn wir den Solarertrag auch für abends puffern wollen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Ein Batteriespeicher mit 60 Kilowattstunden ist als Zusatzposition für 31.800 Euro angeboten."
+   ]
+  },
+  {
+   "id": "b022",
+   "datei": "angebot_photovoltaik_hallendach.pdf",
+   "frage": "Was müssten wir bei der Sonnfeld-PV noch separat bezahlen, weil es in der Summe fehlt?",
+   "art": "umschrieben",
+   "noetig": [
+    "Nicht enthalten sind Gerüstarbeiten sowie eine etwa erforderliche Verstärkung des Dachstuhls."
+   ]
+  },
+  {
+   "id": "b023",
+   "datei": "angebot_fahrzeugbeschriftung.pdf",
+   "frage": "Ab wann dürfen die Transporter mit der neuen Werbung wieder durch die Bürsten?",
+   "art": "umschrieben",
+   "noetig": [
+    "Nach dem Bekleben darf das Fahrzeug zehn Tage lang nicht durch eine Waschanlage gefahren werden."
+   ]
+  },
+  {
+   "id": "b024",
+   "datei": "angebot_bueromoebel.pdf",
+   "frage": "Können wir bei Lindmoser eine Sitzgelegenheit erst mal testen, bevor wir kaufen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Ein Musterstuhl kann zwei Wochen lang kostenlos zur Probe aufgestellt werden."
+   ]
+  },
+  {
+   "id": "b025",
+   "datei": "offerte_dachsanierung_rietwilen.pdf",
+   "frage": "Wie lange steht Ammann dafür gerade, dass es oben nicht reinregnet?",
+   "art": "umschrieben",
+   "noetig": [
+    "Für das fertige Dach leisten wir zehn Jahre Garantie auf Dichtigkeit."
+   ]
+  },
+  {
+   "id": "b026",
+   "datei": "auftragsbestaetigung_teekueche_praxis.pdf",
+   "frage": "Wann rücken wir bei der Zahnärztin an, um die Küche reinzustellen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Der Einbau erfolgt in der Praxisschließzeit vom 10. bis 12. August 2026."
+   ]
+  },
+  {
+   "id": "b027",
+   "datei": "auftragsbestaetigung_treppe_familie_egger.pdf",
+   "frage": "Wie weit dürfen bei Eggers die Sprossen auseinander sein, damit der Nachwuchs nicht durchrutscht?",
+   "art": "umschrieben",
+   "noetig": [
+    "Der Abstand zwischen den Stäben beträgt aus Gründen der Kindersicherheit höchstens zehn Zentimeter."
+   ]
+  },
+  {
+   "id": "b028",
+   "datei": "auftragsbestaetigung_treppe_familie_egger.pdf",
+   "frage": "Wie sollen die Eggers ihre neue Treppe sauber machen und pflegen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Geölte Stufen sind nur nebelfeucht zu wischen und einmal jährlich nachzuölen."
+   ]
+  },
+  {
+   "id": "b029",
+   "datei": "auftragsbestaetigung_fenster_kindergarten.pdf",
+   "frage": "Welche Pönale brummt uns die Gemeinde auf, wenn wir mit den Fenstern zu spät dran sind?",
+   "art": "umschrieben",
+   "noetig": [
+    "Wird der Fertigstellungstermin schuldhaft überschritten, fallen 150 Euro je Werktag an.",
+    "Die Vertragsstrafe ist insgesamt auf fünf Prozent der Auftragssumme begrenzt."
+   ]
+  },
+  {
+   "id": "b030",
+   "datei": "auftragsbestaetigung_fenster_kindergarten.pdf",
+   "frage": "Was bauen wir bei den Fenstern im Kindergarten ein, damit sich die Kleinen nicht die Finger quetschen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Alle bodennahen Flügel erhalten einen Klemmschutz an den Bändern."
+   ]
+  },
+  {
+   "id": "b031",
+   "datei": "versicherung_betriebshaftpflicht.pdf",
+   "frage": "Bis zu welcher Höhe springt Nordalpen ein, wenn ein Monteur den Haustürbund eines Kunden verschlampt?",
+   "art": "umschrieben",
+   "noetig": [
+    "Der Verlust fremder Schlüssel ist bis zu einem Betrag von 50.000 Euro gedeckt."
+   ]
+  },
+  {
+   "id": "b032",
+   "datei": "versicherung_gebaeude_buerotrakt.pdf",
+   "frage": "Wie hoch muss das Zeug unten im Souterrain aufgebockt sein, damit die Bayerwald keinen Ärger macht?",
+   "art": "umschrieben",
+   "noetig": [
+    "Waren im Kellergeschoss sind mindestens zwölf Zentimeter über dem Boden zu lagern."
+   ]
+  },
+  {
+   "id": "b033",
+   "datei": "versicherung_fuhrpark.pdf",
+   "frage": "Kriegen wir die Ausrüstung bezahlt, wenn sie aus dem Transporter geklaut wird, und bis wohin?",
+   "art": "umschrieben",
+   "noetig": [
+    "Mitgeführtes Werkzeug ist im Fahrzeug bis 5.000 Euro versichert."
+   ]
+  },
+  {
+   "id": "b034",
+   "datei": "versicherung_fuhrpark.pdf",
+   "frage": "Was ist zu tun, bevor der blutjunge neue Kollege einen Firmenwagen lenkt?",
+   "art": "umschrieben",
+   "noetig": [
+    "Fahrerinnen und Fahrer unter 23 Jahren sind vorab namentlich anzumelden."
+   ]
+  },
+  {
+   "id": "b035",
+   "datei": "versicherung_cyber_police.pdf",
+   "frage": "Virus am PC: Soll ich laut SecurAlpin gleich den Stecker ziehen und runterfahren?",
+   "art": "umschrieben",
+   "noetig": [
+    "Befallene Rechner sollen vom Netz getrennt, aber nicht ausgeschaltet werden."
+   ]
+  },
+  {
+   "id": "b036",
+   "datei": "versicherung_cyber_police.pdf",
+   "frage": "Übernimmt SecurAlpin die Summe, die Erpresser verlangen, damit wir wieder an unsere Daten kommen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Lösegeldzahlungen werden von diesem Vertrag nicht erstattet."
+   ]
+  },
+  {
+   "id": "b037",
+   "datei": "bescheid_gewerbeaufsicht_arbeitsschutz.pdf",
+   "frage": "Bis wann müssen wir laut Amt prüfen lassen, wie viel Sägemehl in der Werkstatt herumfliegt?",
+   "art": "umschrieben",
+   "noetig": [
+    "Eine Holzstaubmessung in der Luft ist durch eine anerkannte Stelle bis März 2027 nachzuholen."
+   ]
+  },
+  {
+   "id": "b038",
+   "datei": "bescheid_gewerbeaufsicht_arbeitsschutz.pdf",
+   "frage": "Was hat die Gewerbeaufsicht an unserer großen Zuschneidemaschine bemängelt?",
+   "art": "umschrieben",
+   "noetig": [
+    "An der Formatkreissäge fehlte die obere Schutzhaube am Sägeblatt."
+   ]
+  },
+  {
+   "id": "b039",
+   "datei": "finanzamt_umsatzsteuer_sonderpruefung.pdf",
+   "frage": "Wann steht der Herr vom Fiskus bei uns auf der Matte?",
+   "art": "umschrieben",
+   "noetig": [
+    "Die Prüfung beginnt am Dienstag, den 26. Januar 2027, um 9 Uhr in Ihren Geschäftsräumen."
+   ]
+  },
+  {
+   "id": "b040",
+   "datei": "bauamt_baugenehmigung_lagerzelt.pdf",
+   "frage": "Was müssen wir der Stadt als Kompensation fürs neue Holzzelt ins Grün setzen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Als Ausgleich für die versiegelte Fläche sind vier heimische Laubbäume zu pflanzen."
+   ]
+  },
+  {
+   "id": "b041",
+   "datei": "bezirkshauptmannschaft_betriebsanlage_muehlfelden.pdf",
+   "frage": "Wie laut darf die Absaugung in Mühlfelden beim Nachbarn höchstens ankommen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Am nächstgelegenen Wohnhaus darf der Beurteilungspegel 50 Dezibel nicht überschreiten."
+   ]
+  },
+  {
+   "id": "b042",
+   "datei": "gemeinde_rietwilen_parkbewilligung.pdf",
+   "frage": "Was kostet es in Rietwilen, wenn die Parkerlaubnis verschwunden ist und wir eine neue brauchen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Bei Verlust wird gegen eine Gebühr von 40 Franken eine Ersatzkarte ausgestellt."
+   ]
+  },
+  {
+   "id": "b043",
+   "datei": "protokoll_arbeitsschutzausschuss_q4.pdf",
+   "frage": "Wo treffen wir uns, wenn's brennt und alle raus müssen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Sammelplatz bleibt die Wiese hinter dem Holzlager."
+   ]
+  },
+  {
+   "id": "b044",
+   "datei": "protokoll_teamleiterbesprechung_dezember.pdf",
+   "frage": "Warum geben wir eigentlich den einen Transporter her?",
+   "art": "umschrieben",
+   "noetig": [
+    "Punkt Fahrzeuge: Der ältere weiße Kastenwagen wird im Januar verkauft, nachdem der TÜV erhebliche Mängel fand."
+   ]
+  },
+  {
+   "id": "b045",
+   "datei": "protokoll_baubesprechung_seniorenheim.pdf",
+   "frage": "Wie trocken muss der Untergrund im Essraum vom Abendfrieden sein, bevor der Holzbelag rein darf?",
+   "art": "umschrieben",
+   "noetig": [
+    "5. Der Estrich im Speisesaal weist noch eine Restfeuchte von 2,8 Prozent auf.",
+    "Die Parkettverlegung darf erst bei höchstens 2,0 Prozent beginnen."
+   ]
+  },
+  {
+   "id": "b046",
+   "datei": "protokoll_betriebsversammlung_herbst.pdf",
+   "frage": "Wie viel Bonus gab's heuer für jemanden, der nicht reduziert arbeitet?",
+   "art": "umschrieben",
+   "noetig": [
+    "Jede Vollzeitkraft erhält mit dem Novembergehalt eine Erfolgsprämie von 600 Euro."
+   ]
+  },
+  {
+   "id": "b047",
+   "datei": "aushang_urlaubsregelung_2027.pdf",
+   "frage": "Wann sind meine übrigen freien Tage von 2027 futsch?",
+   "art": "umschrieben",
+   "noetig": [
+    "Resturlaub aus 2027 ist bis zum 31. März 2028 zu verbrauchen, sonst verfällt er."
+   ]
+  },
+  {
+   "id": "b048",
+   "datei": "regelung_reisekosten_2027.pdf",
+   "frage": "Wie viel gibt's pro km, wenn ich mein eigenes Auto für die Arbeit nehme?",
+   "art": "umschrieben",
+   "noetig": [
+    "Für Fahrten mit dem privaten Pkw werden 0,30 Euro je gefahrenem Kilometer erstattet."
+   ]
+  },
+  {
+   "id": "b049",
+   "datei": "betriebsvereinbarung_arbeitszeit.pdf",
+   "frage": "Wie oft darf ich mir innerhalb von vier Wochen komplett freinehmen und dafür Stunden abbauen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Ganze Gleittage sind möglich, höchstens zwei in einem Kalendermonat."
+   ]
+  },
+  {
+   "id": "b050",
+   "datei": "it_nutzungsrichtlinie.pdf",
+   "frage": "Ich hab am Parkplatz so ein kleines Speicherding gefunden, darf ich das an den PC stecken?",
+   "art": "umschrieben",
+   "noetig": [
+    "Unbekannte USB-Sticks dürfen an keinen Rechner angeschlossen werden."
+   ]
+  },
+  {
+   "id": "b051",
+   "datei": "aushang_parkordnung_hof.pdf",
+   "frage": "Kann ich am Hof meinen eigenen Stromer anstecken, und was verlangt die Firma dafür?",
+   "art": "umschrieben",
+   "noetig": [
+    "Private Elektroautos dürfen dort nach 16 Uhr für 0,39 Euro je Kilowattstunde laden."
+   ]
+  },
+  {
+   "id": "b052",
+   "datei": "aushang_pausenraum_kueche.pdf",
+   "frage": "Wann fliegt mein Joghurt raus, wenn kein Name draufklebt?",
+   "art": "umschrieben",
+   "noetig": [
+    "Jeden Freitag um 14 Uhr wird alles Unbeschriftete ohne Rückfrage entsorgt."
+   ]
+  },
+  {
+   "id": "b053",
+   "datei": "homeoffice_vereinbarung_richtlinie.pdf",
+   "frage": "Kriegt man fürs Arbeiten daheim Geld für die laufenden Kosten, und wie viel?",
+   "art": "umschrieben",
+   "noetig": [
+    "Zur Abgeltung von Strom und Internet wird eine Pauschale von 25 Euro im Monat gezahlt."
+   ]
+  },
+  {
+   "id": "b054",
+   "datei": "arbeitsvertrag_nachtrag_moser.pdf",
+   "frage": "Wie lange läuft bei der Kerstin die Testphase als Chefin der AV?",
+   "art": "umschrieben",
+   "noetig": [
+    "Für die neue Funktion gilt eine Erprobungszeit von sechs Monaten."
+   ]
+  },
+  {
+   "id": "b055",
+   "datei": "lehrvertrag_bestaetigung_gruber.pdf",
+   "frage": "Gibt die Firma unserem Stift in Mühlfelden was dazu, wenn er Autofahren lernt?",
+   "art": "umschrieben",
+   "noetig": [
+    "Der Führerschein der Klasse B wird bei gutem Erfolg mit 800 Euro bezuschusst."
+   ]
+  },
+  {
+   "id": "b056",
+   "datei": "schreiben_elternzeit_pichler.pdf",
+   "frage": "Wann muss der Jonas vor seiner Babypause das Firmenauto wieder abliefern?",
+   "art": "umschrieben",
+   "noetig": [
+    "Den Dienstwagenschlüssel und die Tankkarte geben Sie bitte am 12. März ab."
+   ]
+  },
+  {
+   "id": "b057",
+   "datei": "jubilaeumsschreiben_reitinger.pdf",
+   "frage": "Was haben wir dem Sepp und seiner Partnerin fürs Wegfahren spendiert?",
+   "art": "umschrieben",
+   "noetig": [
+    "Außerdem wartet ein Reisegutschein über 1.000 Euro für dich und deine Frau Anni auf dich."
+   ]
+  },
+  {
+   "id": "b058",
+   "datei": "kundenschreiben_reklamation_hotel.pdf",
+   "frage": "Wieso ist beim Sonnenkamm die Umrandung am Tresen abgegangen?",
+   "art": "umschrieben",
+   "noetig": [
+    "An der Empfangstheke hat sich die Kante auf einer Länge von 80 Zentimetern gelöst.",
+    "Ursache ist ein fehlerhafter Leimauftrag in unserer Werkstatt."
+   ]
+  },
+  {
+   "id": "b059",
+   "datei": "mahnung_offene_rechnung_autohaus.pdf",
+   "frage": "Wie viel schuldet uns Kerschl eigentlich noch?",
+   "art": "umschrieben",
+   "noetig": [
+    "Vom Gesamtbetrag über 18.450 Euro ist noch eine Restforderung von 7.230 Euro offen."
+   ]
+  },
+  {
+   "id": "b060",
+   "datei": "kundeninformation_preisanpassung_2027.pdf",
+   "frage": "Was muss die Seematte ab Frühjahr für 60 Minuten Tischler hinlegen?",
+   "art": "umschrieben",
+   "noetig": [
+    "Ab dem 1. April 2027 beträgt der Stundenansatz für Schreinerarbeiten 112 Franken."
+   ]
+  }
+ ]
+}
