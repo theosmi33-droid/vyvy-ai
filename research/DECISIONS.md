@@ -3,6 +3,10 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 28.12.2026 – Sparring-Modus der Vollstufe: widerspricht gut, ist aber nicht freigabefähig (Messung im Auftrag des Eigentümers)
+- **Messung [Cloud]** (`research/results/sparring-2026-12-28.md`): 20 Fälle mit vorab festgelegter Checkliste, Gemma 4 12B auf Kaggle T4, zwei Modell-Prüfer. Widerspruch 5 von 5 (neutral 1), knappe Rückfragen 0 von 5 (neutral 2), Fakt und Rat 3 von 5; dazu erfundene Rechtsregeln und einzelne schädliche Ratschläge.
+- **Folge.** Kein Anschluss ans Produkt. Kein Nachstellen an diesen Fällen.
+
 ## 28.12.2026 – Vollstufe: Zwei-Schritt-Kern, Anhängen der Vorbehalte und Kurz-Karte kommen nicht ins Produkt (Messungen im Auftrag des Eigentümers)
 - **Messungen [Cloud]** (`research/results/belegpflicht-2026-12-28.md`): CPU-Lauf 52258010867 und ein T4-Lauf auf Kaggle, je 72 Aufgaben mit Gemma 4 12B. Heutiger Weg: 6 von 57 Antworten mit falscher Angabe. Fließtext in zwei Schritten: 3 von 50, aber 87 % der Dokumentlänge. Kurz-Karte: 49 % der Länge, 6 von 24 mit falscher Angabe.
 - **Eigener Fehler.** Die Zahlenprüfung strich richtige Sätze (Zeilenverweise, Zahlwörter). Die CPU-Werte zu „zwei Schritte“ sind dadurch verfälscht; behoben, mit Test.
