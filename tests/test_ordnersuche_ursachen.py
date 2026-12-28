@@ -61,3 +61,10 @@ def test_ganzer_ablauf_mit_nachgestelltem_modell(tmp_path, monkeypatch):
     assert U.main(["--nur-gross", "--out", str(tmp_path / "g.json")]) == 0
     g = json.loads((tmp_path / "g.json").read_text(encoding="utf-8"))
     assert len(g["varianten"]) == 4 * 8 and g["dokumente"] > 48
+    satz = tmp_path / "lang.json"
+    satz.write_text(json.dumps({"dokumente": [{"datei": "a.pdf", "zeilen": ["Mietbuch Hinterhaus", "Die Grundmiete beträgt 900 Euro."]}],
+                                "fragen": [{"id": "l1", "datei": "a.pdf", "frage": "Was kostet die Miete?", "art": "direkt", "noetig": ["Die Grundmiete beträgt 900 Euro."]}]}), encoding="utf-8")
+    monkeypatch.setattr(U, "LANG", satz)
+    assert U.main(["--lang", "--out", str(tmp_path / "l.json")]) == 0
+    l = json.loads((tmp_path / "l.json").read_text(encoding="utf-8"))
+    assert set(l["ordner"]) == {"nur lange Unterlagen", "mit Ablenkung"} and len(l["ordner"]["mit Ablenkung"]["wege"]) == 6

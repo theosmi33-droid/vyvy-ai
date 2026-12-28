@@ -19,10 +19,10 @@ on:
         default: "1,2,3,4"
         options: ["1,2,3,4", "1,2", "1,4"]
       umfang:
-        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien; zeitabschnitte: wo die Zeit je Antwort bleibt, nur mit AVX2 wie auf kleinen Büro-PCs; pruefstand: Fundstellen und Mailentwürfe je Stufe mit dem Modell, danach das Replay (nur bei neuem Registereintrag oder vor einer Freigabe); pruefstand-replay: nur gegen die eingecheckte Aufnahme, ohne Modell; speicherprobe: Speicher und Tempo des Modellservers mit und ohne Umpacken (motor wie bei pruefstand); mikro-fundstelle: Zeilenauswahl an den 27 bekannten Aufgaben, Stichwortsuche und Qwen3.5-4B; mikro-fundstelle-200: dasselbe am 200er-Satz und der Speicher mit Dienst und Texterkennung (einmalige Messung); mikro-stress: Tabellen-Sperre an erzeugten Dokumenten, Stresstests und 44 Anfragen durch Modellserver, Dienst und Texterkennung unter 3,8 GiB; ordnersuche: Suchwörter vom Modell gegen Embedding-Modell auf frischen Unterlagen (tools/live/ordnersuche_hybrid.py); ordnersuche-ursachen: Einbindung, Mischregeln und großer Ordner für Granite (tools/live/ordnersuche_ursachen.py); ordnersuche-gross: alle Wege im großen Ordner"
+        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien; zeitabschnitte: wo die Zeit je Antwort bleibt, nur mit AVX2 wie auf kleinen Büro-PCs; pruefstand: Fundstellen und Mailentwürfe je Stufe mit dem Modell, danach das Replay (nur bei neuem Registereintrag oder vor einer Freigabe); pruefstand-replay: nur gegen die eingecheckte Aufnahme, ohne Modell; speicherprobe: Speicher und Tempo des Modellservers mit und ohne Umpacken (motor wie bei pruefstand); mikro-fundstelle: Zeilenauswahl an den 27 bekannten Aufgaben, Stichwortsuche und Qwen3.5-4B; mikro-fundstelle-200: dasselbe am 200er-Satz und der Speicher mit Dienst und Texterkennung (einmalige Messung); mikro-stress: Tabellen-Sperre an erzeugten Dokumenten, Stresstests und 44 Anfragen durch Modellserver, Dienst und Texterkennung unter 3,8 GiB; ordnersuche: Suchwörter vom Modell gegen Embedding-Modell auf frischen Unterlagen (tools/live/ordnersuche_hybrid.py); ordnersuche-ursachen: Einbindung, Mischregeln und großer Ordner für Granite (tools/live/ordnersuche_ursachen.py); ordnersuche-gross: alle Wege im großen Ordner; ordnersuche-lang: Gegenprüfung an langen Unterlagen"
         type: choice
         default: "last-und-browser"
-        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "zeitabschnitte", "pruefstand", "pruefstand-replay", "speicherprobe", "mikro-fundstelle", "mikro-fundstelle-200", "mikro-stress", "ordnersuche", "ordnersuche-ursachen", "ordnersuche-gross"]
+        options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "zeitabschnitte", "pruefstand", "pruefstand-replay", "speicherprobe", "mikro-fundstelle", "mikro-fundstelle-200", "mikro-stress", "ordnersuche", "ordnersuche-ursachen", "ordnersuche-gross", "ordnersuche-lang"]
       dateisatz:
         description: "Nur für dateifragen: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte), alltag (18 Gespräche, bekannt), alltag-ungesehen (24 Vorgänge von fremder Hand, seit dem 23.12.2026 gelesen), alltag-ungesehen-2 (dasselbe, nach der einen Messung am 23.12.2026 gelesen, nur noch Diagnose), bedeutung-recht (48 Aufgaben von fremder Hand, eine Messung am 24.12.2026)"
         type: choice
@@ -800,6 +800,33 @@ jobs:
         if: always()
         with:
           name: ordnersuche-gross
+          path: aus/
+          retention-days: 30
+          if-no-files-found: warn
+
+  ordnersuche-lang:
+    if: ${{ inputs.umfang == 'ordnersuche-lang' }}
+    name: ordnersuche lang
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Messen
+        timeout-minutes: 75
+        run: |
+          set -euo pipefail
+          grep '==' requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > "$RUNNER_TEMP/pins.txt"
+          pip install --quiet -r "$RUNNER_TEMP/pins.txt"
+          mkdir -p aus
+          python tools/live/ordnersuche_ursachen.py --lang --out aus/lang.json | tee aus/lang.md
+          sed -n '/^ERGEBNIS/,$p' aus/lang.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: ordnersuche-lang
           path: aus/
           retention-days: 30
           if-no-files-found: warn

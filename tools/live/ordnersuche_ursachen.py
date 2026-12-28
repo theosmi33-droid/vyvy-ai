@@ -3,6 +3,11 @@
     python tools/live/ordnersuche_ursachen.py --out ursachen.json
     python tools/live/ordnersuche_ursachen.py --nur-gross --out gross.json     zweite Runde, erkundend: alle Wege im großen Ordner
 
+    python tools/live/ordnersuche_ursachen.py --lang --out lang.json     Gegenprüfung an langen Unterlagen mit neuen Fragen
+
+Gegenprüfung, vor dem Lauf festgelegt: „neu“ (1.200 Zeichen, Titel und Überschrift im Vektor, abwechselnd) gegen „bisher“ (600 Zeichen, gleich gemischt), je im Ordner aus den langen
+Unterlagen allein und mit der Ablenkung. Die übrigen Zeilen zeigen nur, woran ein Unterschied liegt.
+
 Die zweite Runde entstand nach dem Einbruch im großen Ordner; die neuen Fragen sind da schon einmal gelesen, ihre Zahlen dort sind also kein Beleg mehr.
 
 Fragen:
@@ -188,6 +193,64 @@ def nur_gross(out: Path) -> None:
     print("\n".join(z))
 
 
+LANG = ROOT / "research" / "acceptance" / "pruefstand" / "ordnersuche_lang.json"
+#: Name -> (Abschnitte, Mischregel); „bisher“ und „neu“ sind der Vergleich, der Rest erklärt ihn.
+LANGWEGE = {"bisher": ("600 Zeichen", "gleich gewichtet"), "neu": ("1.200 Zeichen, Überschrift im Vektor", "abwechselnd"),
+            "600 Zeichen, Überschrift, abwechselnd": ("600 Zeichen, Überschrift im Vektor", "abwechselnd"), "1.200 Zeichen, gleich gewichtet": ("1.200 Zeichen", "gleich gewichtet"),
+            "nur Wortstücke, 600": ("600 Zeichen", "nur Wortstücke"), "nur Wortstücke, 1.200": ("1.200 Zeichen", "nur Wortstücke")}
+
+
+def lang(out: Path) -> None:
+    d = json.loads(LANG.read_text(encoding="utf-8"))
+    fragen = d["fragen"]
+    gruppen = {"alle": fragen, "umschrieben": [f for f in fragen if f["art"] == "umschrieben"], "direkt": [f for f in fragen if f["art"] == "direkt"],
+               "ohne gemeinsames Wortstück": [f for f in fragen if H.ohne_gemeinsames_stueck(f["frage"], f["noetig"])]}
+    namen = {x["datei"] for x in d["dokumente"]}
+    ordner = {"nur lange Unterlagen": d["dokumente"], "mit Ablenkung": d["dokumente"] + [x for x in A.erzeuge(1_500_000, 1) if x["datei"] not in namen]}
+    ein, qv = Einbetter(out.with_suffix(".log")), {}
+    abschnitte = {**ABSCHNITTE, "1.200 Zeichen, Überschrift im Vektor": (1200, True)}
+    aus: dict = {"ordner": {}}
+    try:
+        for titel, dokumente in ordner.items():
+            ergebnis, index = {}, {}
+            for name in dict.fromkeys(a for a, _ in LANGWEGE.values()):
+                teile = teile_aus(dokumente, *abschnitte[name])
+                start = time.perf_counter()
+                matrix = [ein(eingabe(a, "")) for a in teile]
+                index[name] = {"abschnitte": len(teile), "einbetten_s": round(time.perf_counter() - start, 1)}
+                c = V.index(teile, "trigram")
+                raenge: dict[str, dict] = {}
+                for f in fragen:
+                    if f["id"] not in qv:
+                        qv[f["id"]] = ein(f["frage"])
+                    wort, vektor = H.rang_volltext(c, V.anfrage(f["frage"], "teilstueck")), naechste(matrix, qv[f["id"]])
+                    for weg, rang in {"nur Wortstücke": wort, **mischen(wort, vektor)}.items():
+                        raenge.setdefault(weg, {})[f["id"]] = rang
+                for weg, (a_name, regel) in LANGWEGE.items():
+                    if a_name == name:
+                        ergebnis[weg] = {g: [zaehle(raenge[regel], teile, fs, grenze) for grenze in H.GRENZEN] for g, fs in gruppen.items()}
+                if titel == "mit Ablenkung" and name == LANGWEGE["neu"][0]:
+                    with tempfile.TemporaryDirectory() as t:
+                        pfad, auftraege = Path(t) / "index.sqlite", Path(t) / "fragen.json"
+                        index_datei(pfad, teile, matrix)
+                        auftraege.write_text(json.dumps([{"frage": f["frage"], "vektor": qv[f["id"]]} for f in fragen]), encoding="utf-8")
+                        suche = json.loads(subprocess.run([sys.executable, __file__, "--suche", str(pfad), str(auftraege)], check=True, capture_output=True, text=True).stdout)
+                        aus["index_neu"] = {**index[name], "datei_mib": round(pfad.stat().st_size / 1024**2, 1), "modellserver_mib": ein.server.speicher(), **suche}
+                print(f"fertig: {titel}, {name}", flush=True)
+            aus["ordner"][titel] = {"dokumente": len(dokumente), "zeichen": sum(len(z) for x in dokumente for z in x["zeilen"]), "wege": {w: ergebnis[w] for w in LANGWEGE}, "index": index}
+        aus["cpu"] = ein.server.cpu
+    finally:
+        ein.server.stopp()
+    out.write_text(json.dumps(aus, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    z = ["ERGEBNIS", ""]
+    for titel, o in aus["ordner"].items():
+        z += [f"{titel}: {o['dokumente']} Unterlagen, {o['zeichen']} Zeichen (verfehlt)", "", "| Weg | " + " | ".join(f"{g} 7.000 | {g} 3.000" for g in gruppen) + " |", "|---" * (2 * len(gruppen) + 1) + "|"]
+        z += [f"| {w} | " + " | ".join(W._quote(*werte[g][i]) for g in gruppen for i in (0, 1)) + " |" for w, werte in o["wege"].items()]
+        z.append("")
+    z += ["Index und Suche (neu, mit Ablenkung): " + json.dumps(aus["index_neu"], ensure_ascii=False), "", f"Maschine: {aus['cpu']} [Cloud, GitHub-Läufer, nur AVX2]."]
+    print("\n".join(z))
+
+
 def lade_fragen() -> tuple[list[dict], dict[str, list[dict]]]:
     d = json.loads(H.SATZ.read_text(encoding="utf-8"))
     halb = {f["id"]: f["haelfte"] for f in H.lade_satz()[1]}
@@ -247,6 +310,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path)
     ap.add_argument("--suche", type=Path, nargs=2, help="intern: Index-Datei und Fragen")
     ap.add_argument("--nur-gross", action="store_true")
+    ap.add_argument("--lang", action="store_true")
     a = ap.parse_args(argv)
     if a.suche:
         suche_in_datei(*a.suche)
@@ -254,6 +318,9 @@ def main(argv: list[str] | None = None) -> int:
     a.out.parent.mkdir(parents=True, exist_ok=True)
     if a.nur_gross:
         nur_gross(a.out)
+        return 0
+    if a.lang:
+        lang(a.out)
         return 0
 
     dokumente = json.loads(H.SATZ.read_text(encoding="utf-8"))["dokumente"]
