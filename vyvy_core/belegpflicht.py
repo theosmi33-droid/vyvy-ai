@@ -110,6 +110,43 @@ def _pruefe(saetze: list, zeilen: list[str]) -> tuple[list[str], set[int], int]:
     return gut, benutzt, gestrichen
 
 
+#: Vor der Messung an den 48 ungesehenen Aufgaben festgelegt (28.12.2026): Anteil der Wortstämme einer Vorbehaltszeile, den ein Abschnitt der Antwort nennen muss.
+ANTEIL = 0.6
+_ZAHLWOERTER = dict(zip("zwei drei vier fünf sechs sieben acht neun zehn elf zwölf".split(), map(str, range(2, 13))))
+_FUELLWOERTER = frozenset("werden worden wurde einer einem einen eines dieser diese dieses diesem diesen unsere unser unserer unseren sowie sofern können müssen dürfen haben nicht durch "
+                          "unter gegen zwischen ihrer ihren ihrem keine keinen keiner".split())
+_ABSCHNITT = re.compile(r"\n+|(?<=[.!?;])(?<!\d\.)\s+(?=[A-ZÄÖÜ„])")
+
+
+def _werte(text: str) -> set[str]:
+    return zahlen(re.sub(r"\b(" + "|".join(_ZAHLWOERTER) + r")\b", lambda m: _ZAHLWOERTER[m.group(1)], text.casefold()))
+
+
+def fehlende(antwort: str, zeilen: list[str], nummern: list[int], anteil: float = ANTEIL) -> list[int]:
+    """Die Zeilen unter nummern, die kein Abschnitt der Antwort deckt: alle ihre Zahlen und der Anteil ihrer Wortstämme (erste fünf Buchstaben) im selben Satz oder Aufzählungspunkt.
+
+    Im Zweifel fehlt eine Zeile; dann steht sie doppelt statt gar nicht. Ob die Antwort ihren Sinn verdreht, erkennt der Vergleich nicht.
+    """
+    abschnitte = [(_werte(a), a.casefold()) for a in _ABSCHNITT.split(antwort) if a.strip()]
+    aus = []
+    for i in nummern:
+        staemme = {w[:5] for w in re.findall(r"[a-zäöüß]{5,}", zeilen[i - 1].casefold()) if w not in _FUELLWOERTER}
+        werte = _werte(zeilen[i - 1])
+        if not staemme and not werte:
+            continue
+        if not any(werte <= da and sum(s in a for s in staemme) >= anteil * len(staemme) for da, a in abschnitte):
+            aus.append(i)
+    return aus
+
+
+def ergaenze(antwort: str, zeilen: list[str], vorbehalte: list[int], anteil: float = ANTEIL) -> tuple[str, list[int]]:
+    """Die gewöhnliche Antwort, darunter wörtlich nur die Vorbehalte, die ihr fehlen."""
+    nummern = fehlende(antwort, zeilen, sorted(_nummern(vorbehalte, len(zeilen))), anteil) if antwort.strip() else []
+    if nummern:
+        antwort = antwort.rstrip() + "\n\nDazu gehören laut Dokument auch:\n" + "\n".join(f"– {zeilen[i - 1]}" for i in nummern)
+    return antwort, nummern
+
+
 def antworte(auftrag: str, zeilen: list[str], modell: Modell, *, nachfrage: bool = False) -> Ergebnis:
     """Beantwortet einen Auftrag (Frage oder Bitte um Zusammenfassung) zu den Zeilen eines Dokuments."""
     n = len(zeilen)

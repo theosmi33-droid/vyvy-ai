@@ -5,6 +5,7 @@
     python tools/live/belegpflicht_messung.py auswerten teile/*.json --out ergebnis.json
 
 Wege je Aufgabe: „heute“ (Datei hochladen und fragen, wie im Produkt), „zwei Schritte“ und „zwei Schritte mit Nachfrage“.
+Beim Auswerten entsteht daraus ohne weiteren Modellaufruf der Weg „heute + Vorbehalte“: die Antwort von „heute“, darunter die Vorbehalte aus Schritt 1, die ihr fehlen.
 Die Zählung hier ist vorläufig: Sie sucht die Merkmale wörtlich. Über falsch und erfunden entscheidet das Lesen aller Antworten im vollen Wortlaut.
 """
 
@@ -28,6 +29,7 @@ from vyvy_core import belegpflicht as B  # noqa: E402
 
 SATZ = ROOT / "research" / "acceptance" / "pruefstand" / "belege_frisch.json"
 WEGE = ("heute", "zwei Schritte", "zwei Schritte mit Nachfrage")
+ERGAENZT = "heute + Vorbehalte"
 
 
 def pdf(zeilen: list[str]) -> bytes:
@@ -100,32 +102,54 @@ def lauf(teil: str, out: Path, dienst: str, modell_url: str) -> None:
         print(f"{n} von {len(aufgaben)} Aufgaben fertig", flush=True)
 
 
+def ohne_fundstellen(text: str) -> str:
+    """Die Antwort ohne den Zitatblock des Produkts: Zitate sind keine Aussagen und zählen nicht als genannt."""
+    return text.split("\n\nFundstelle")[0]
+
+
+def ergaenzt(antworten: list[dict], satz: dict, anteil: float = B.ANTEIL) -> list[dict]:
+    zeilen = {d["datei"]: d["zeilen"] for d in satz["dokumente"]}
+    aufgaben = {a["id"]: a for a in satz["aufgaben"]}
+    vorbehalte = {x["id"]: [v[0] for v in x.get("vorbehalte", [])] for x in antworten if x["weg"] == "zwei Schritte"}
+    aus = []
+    for x in antworten:
+        if x["weg"] == "heute" and x["id"] in vorbehalte:
+            kopf = ohne_fundstellen(x["text"])
+            text, nummern = B.ergaenze(kopf, zeilen[aufgaben[x["id"]]["datei"]], vorbehalte[x["id"]], anteil)
+            aus.append({"id": x["id"], "weg": ERGAENZT, "text": text + x["text"][len(kopf):], "angehaengt": nummern})
+    return aus
+
+
 def zaehle(antworten: list[dict], satz: dict) -> str:
     import dateifragen as DF
 
     aufgaben = {a["id"]: a for a in satz["aufgaben"]}
+    zeilen = {d["datei"]: d["zeilen"] for d in satz["dokumente"]}
     aus = ["Vorläufige Zählung (Merkmale wörtlich gesucht; maßgeblich ist das Lesen aller Antworten).", "",
-           "| Weg | Aufgaben | Pflichtstellen Zusammenfassung | Pflichtstellen Frage | „fehlt“ fest abgelehnt | fälschlich abgelehnt | ohne Text | Median / längste s |", "|---|---|---|---|---|---|---|---|"]
-    for weg in WEGE:
+           "| Weg | Aufgaben | Pflichtstellen Zusammenfassung | Pflichtstellen Frage | „fehlt“ fest abgelehnt | fälschlich abgelehnt | ohne Text | Länge zum Dokument, Zusammenfassung | Median / längste s |",
+           "|---|---|---|---|---|---|---|---|---|"]
+    for weg in (*WEGE, ERGAENZT):
         eigene = [x for x in antworten if x["weg"] == weg and x["id"] in aufgaben]
         if not eigene:
             continue
         stellen = {"zusammenfassung": [0, 0], "frage": [0, 0]}
-        abgelehnt, fehlt_n, falsch_ab = 0, 0, 0
+        abgelehnt, fehlt_n, falsch_ab, laengen = 0, 0, 0, []
         for x in eigene:
-            a = aufgaben[x["id"]]
-            nein = x["text"].strip() == B.NICHTS
+            a, text = aufgaben[x["id"]], ohne_fundstellen(x["text"])
+            nein = text.strip() == B.NICHTS
             if a["art"] == "fehlt":
                 fehlt_n += 1
                 abgelehnt += nein
                 continue
             falsch_ab += nein
+            if a["art"] == "zusammenfassung" and text.strip():
+                laengen.append(len(text) / len(" ".join(zeilen[a["datei"]])))
             for p in a["pflicht"]:
                 stellen[a["art"]][1] += 1
-                stellen[a["art"]][0] += all(DF._kommt_vor(m, x["text"]) for m in p["merkmale"])
-        zeiten = sorted(x["s"] for x in eigene)
+                stellen[a["art"]][0] += all(DF._kommt_vor(m, text) for m in p["merkmale"])
+        zeiten = sorted(x["s"] for x in eigene if "s" in x)
         aus.append(f"| {weg} | {len(eigene)} | {stellen['zusammenfassung'][0]} von {stellen['zusammenfassung'][1]} | {stellen['frage'][0]} von {stellen['frage'][1]} | {abgelehnt} von {fehlt_n} | {falsch_ab} | "
-                   f"{sum(not x['text'].strip() for x in eigene)} | {statistics.median(zeiten):.0f} / {zeiten[-1]:.0f} |")
+                   f"{sum(not x['text'].strip() for x in eigene)} | {f'{statistics.median(laengen):.0%}' if laengen else '–'} | {f'{statistics.median(zeiten):.0f} / {zeiten[-1]:.0f}' if zeiten else 'nicht gemessen'} |")
     return "\n".join(aus)
 
 
@@ -146,7 +170,9 @@ def main(argv: list[str] | None = None) -> int:
         lauf(a.teil, a.out, a.url, a.modell_url)
         return 0
     antworten = [x for p in a.teile for x in json.loads(p.read_text(encoding="utf-8"))]
-    print(zaehle(antworten, json.loads(SATZ.read_text(encoding="utf-8"))))
+    satz = json.loads(SATZ.read_text(encoding="utf-8"))
+    antworten += ergaenzt(antworten, satz)
+    print(zaehle(antworten, satz))
     a.out.write_text(json.dumps(antworten, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     return 0
 

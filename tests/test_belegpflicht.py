@@ -89,6 +89,26 @@ def test_zahlen_vergleichbar():
     assert B.zahlen("CHF 1'240.–") == {"1240"}
 
 
+def test_nur_der_fehlende_vorbehalt_wird_angehaengt():
+    antwort = "Die Pauschale ist 1.240 EUR im Jahr. Ersatzteile sind darin nicht enthalten."
+    text, nummern = B.ergaenze(antwort, ZEILEN, [3, 4])
+    assert nummern == [4] and text.startswith(antwort) and ZEILEN[3] in text and ZEILEN[2] not in text
+
+
+def test_vorbehalt_mit_anderer_frist_gilt_als_fehlend():
+    assert B.fehlende("Die Kündigung ist bis zum 31. März 2027 schriftlich möglich.", ZEILEN, [4]) == [4]
+    assert B.fehlende("Kündigung: schriftlich möglich bis 30.09.2027.\nSonst nichts.", ZEILEN, [4]) == []
+
+
+def test_datum_trennt_keinen_satz_und_zahlwort_zaehlt_wie_ziffer():
+    zeilen = ["Die Unterlagen sind binnen zwei Wochen bis zum 15. April einzureichen."]
+    assert B.fehlende("Unterlagen bitte binnen 2 Wochen bis zum 15. April einzureichen.", zeilen, [1]) == []
+
+
+def test_ohne_antwort_wird_nichts_angehaengt():
+    assert B.ergaenze("", ZEILEN, [3, 4]) == ("", [])
+
+
 def test_frischer_pruefsatz_ist_stimmig():
     d = json.loads((ROOT / "research" / "acceptance" / "pruefstand" / "belege_frisch.json").read_text(encoding="utf-8"))
     zeilen = {x["datei"]: x["zeilen"] for x in d["dokumente"]}
@@ -98,3 +118,17 @@ def test_frischer_pruefsatz_ist_stimmig():
         for p in a["pflicht"]:
             assert p["zeile"] in zeilen[a["datei"]], a["id"]
             assert all(m.casefold() in p["zeile"].casefold() for m in p["merkmale"]), a["id"]
+
+
+def test_auswertung_leitet_den_ergaenzten_weg_ohne_modell_ab():
+    import sys
+
+    sys.path.insert(0, str(ROOT / "tools" / "live"))
+    import belegpflicht_messung as M
+
+    satz_ = {"dokumente": [{"datei": "a.pdf", "zeilen": ZEILEN}], "aufgaben": [{"id": "a1", "datei": "a.pdf"}]}
+    heute = "Die Pauschale ist 1.240 EUR.\n\nFundstelle (vom Programm bestimmt):\n- a.pdf: „" + ZEILEN[2] + "“"
+    antworten = [{"id": "a1", "weg": "heute", "text": heute}, {"id": "a1", "weg": "zwei Schritte", "text": "", "vorbehalte": [[3, "ausschluss"]]}]
+    (neu,) = M.ergaenzt(antworten, satz_)
+    # Das Zitat im Fundstellenblock zählt nicht als genannt; der Vorbehalt steht vor dem Block.
+    assert neu["angehaengt"] == [3] and neu["text"].index("Dazu gehören") < neu["text"].index("Fundstelle")
