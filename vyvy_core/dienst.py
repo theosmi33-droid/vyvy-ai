@@ -346,15 +346,15 @@ class Dienst:
         self._lesen_n = 0  # wie viele Dateien gerade für die Faktenkarte gelesen werden: die Texterkennung braucht dieselben Kerne wie das Vorrechnen
         self._modell_seit, self._modell_n, self._vor_abbruch = 0.0, 0, threading.Event()  # wie viele Fragen gerade das Modell brauchen und wann die letzte endete
         self._vorrechner: threading.Thread | None = None
+        self.ordner, self.aktionen, self._abgeglichen = ordner, aktionen, uhr()  # vor dem Vorrechner: der sieht nach, ob noch eingelesen wird
+        if ordner is not None:
+            ordner.indexiere_start()
         if slot_ordner is not None:  # der Ordner, in den der Modellserver Slot-Zustände schreibt (--slot-save-path): nur damit lässt sich der Vorspann aufheben
             self.broker.vorspann = vorspann.Vorspann(server, slot_ordner, self._neutraler_anfang, lambda: heute(), vorspann_ordner, vorspann_stand)
             if vorrechnen:
                 self._vorrechner = threading.Thread(target=self._rechne_vor, daemon=True)
                 self._vorrechner.start()
-        self.ordner, self.aktionen, self._abgeglichen = ordner, aktionen, uhr()
         threading.Thread(target=self._wache, daemon=True).start()
-        if ordner is not None:
-            ordner.indexiere_start()
 
     def _ordner_ruht(self):
         """Um jede Antwort des Modells: Solange sie läuft, belegt das Einlesen des Ordners keinen Speicher."""
@@ -416,7 +416,7 @@ class Dienst:
                         continue
                 st = self.broker.status()
                 platz = st["owned"] < st["slots"] or self.broker.slot_of(chat.owner) is not None  # nie den Slot eines ruhenden Gesprächs nehmen
-                if offen and platz and self._modell_n == self._lesen_n == 0 and self._uhr() - self._modell_seit > 1.0:
+                if offen and platz and not self._ordner_liest() and self._modell_n == self._lesen_n == 0 and self._uhr() - self._modell_seit > 1.0:
                     self._vor_abbruch = threading.Event()
                     if self._modell_n == self._lesen_n == 0:
                         chat.bereite_vor(*offen, self._vor_abbruch)
@@ -429,6 +429,10 @@ class Dienst:
                 fehler += 1
             self.beendet.wait(5.0 if not offen else 1.0)
         chat.reset_cache()
+
+    def _ordner_liest(self) -> bool:
+        """Das Einlesen geht dem Vorrechnen vor: Beides zugleich braucht dieselben Kerne und auf 8 GB denselben Speicher (Praxislauf 52586690397: 22 Dateien in 298 s)."""
+        return self.ordner is not None and self.ordner.liest_ein()
 
     def _pruefe_belege(self) -> bool:
         """Ein Durchgang des Beweisprüfers für ein Gespräch, in einem freien Platz und nur in Ruhe; eine Frage bricht ihn ab, er beginnt danach neu. Falsch, wenn gerade kein Platz frei ist."""

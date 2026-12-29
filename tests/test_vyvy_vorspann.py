@@ -666,3 +666,36 @@ def test_das_vorrechnen_macht_platz_waehrend_eine_datei_gelesen_wird(aufbau, mon
     assert len(s.fragen()) == n, "und keine neue beginnt, solange gelesen wird"
     weiter.set()
     warte(lambda: len(s.fragen()) > n)
+
+
+def test_das_einlesen_des_ordners_geht_dem_vorrechnen_vor(tmp_path):
+    class Ordner:
+        liest = True
+
+        def indexiere_start(self):
+            pass
+
+        def liest_ein(self):
+            return self.liest
+
+        def abgleich(self):
+            return False
+
+        def halte(self):
+            pass
+
+    slots, ordner = tmp_path / "slots", Ordner()
+    slots.mkdir()
+    s = Server(slots)
+    d = D.Dienst(LlamaServer(s.url, timeout=20), tmp_path / "daten", nativ=True, slot_ordner=slots, ordner=ordner)
+    try:
+        time.sleep(1.5)
+        assert not s.fragen()
+        ordner.liest = False
+        ende = time.monotonic() + 15
+        while not s.fragen() and time.monotonic() < ende:
+            time.sleep(0.05)
+        assert s.fragen()
+    finally:
+        d.beenden()
+        s.ende()
