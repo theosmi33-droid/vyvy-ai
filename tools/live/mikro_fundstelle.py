@@ -5,6 +5,8 @@
     python tools/live/mikro_fundstelle.py lauf --satz 27|200 --stufe stichwort|qwen --out x.json
     python tools/live/mikro_fundstelle.py speicher --out x.json                      Modellserver, Dienst und Texterkennung zusammen
     python tools/live/mikro_fundstelle.py auswerten --satz 27|200 x.json …
+
+Mit `--satz basis`: die zurückgehaltenen erzeugten Unterlagen (training/buero_daten.py), als Vorher-Wert für ein späteres Training.
 """
 
 from __future__ import annotations
@@ -50,8 +52,27 @@ def _lies(dateien: list[dict]) -> list[dict]:
     return [z for z in _zeilen({g["datei"]: g["text"] for g in P.lies(dateien)}) if not z["text"].startswith("Hinweis zur Prüfung (Texterkennung)")]
 
 
+BASIS_ANZAHL = 400  # auf der CPU rund 100 Minuten
+BASIS_AB = 10_000  # die Unterlagen ab 0 sind nach Lauf 52421689687 angesehen worden
+FRISCH_AB = 20_000  # nach einem Training gemessen; diese Unterlagen hat noch niemand angesehen
+
+
+def basis(ab: int = BASIS_AB) -> tuple[list[dict], dict]:
+    """Der zurückgehaltene Teil der erzeugten Unterlagen (training/buero_daten.py): Aufgaben und Soll, jedes Mal gleich."""
+    sys.path.insert(0, str(ROOT / "training"))
+    import buero_daten
+
+    daten, _ = buero_daten.erzeuge("pruefung", BASIS_ANZAHL, ab=ab)
+    soll = {x["aufgabe"]["id"]: {"noetig": [n for n in x["soll"] if n not in x["fortsetzung"]], "erlaubt": x["fortsetzung"], "beantwortbar": bool(x["soll"]), "art": x["art"]} for x in daten}
+    return [x["aufgabe"] for x in daten], soll
+
+
 def aufgaben(satz: str = "27") -> list[dict]:
     """Je Aufgabe: Kennung, die wählbaren Zeilen, Frage, frühere Fragen. Für 27: nur die in aufgaben.json genannten Sätze."""
+    if satz == "basis":
+        return basis()[0]
+    if satz == "frisch":
+        return basis(FRISCH_AB)[0]
     aus = []
     if satz == "200":
         doc = json.loads(SATZ200.read_text(encoding="utf-8"))
@@ -105,7 +126,7 @@ def einsetzen(modell: str = "qwen") -> None:
 class Server:
     """llama-server allein und eng: ein Platz, kleiner Kontext, kein Zwischenspeicher im RAM, nur AVX2."""
 
-    def __init__(self, protokoll: Path) -> None:
+    def __init__(self, protokoll: Path, lora: Path | None = None) -> None:
         import live
 
         if not live.modell_ok():
@@ -115,7 +136,7 @@ class Server:
         aufruf, ordner = live.kern_aufruf(bin_, "avx2", befehle)
         hilfe = subprocess.run([str(bin_), "--help"], capture_output=True, text=True).stdout
         self.argv = [*aufruf, "-m", os.path.abspath(live.modell_pfad()), "-c", str(KONTEXT), "-np", "1", "-t", str(live.threads()), "-b", "128", "-ub", "128", "--jinja",
-                     *(["--reasoning", "off"] if "--reasoning" in hilfe else []), "--host", "127.0.0.1", "--port", str(PORT), "--cache-ram", "0", "--no-repack"]
+                     *(["--reasoning", "off"] if "--reasoning" in hilfe else []), "--host", "127.0.0.1", "--port", str(PORT), "--cache-ram", "0", "--no-repack", *(["--lora", os.path.abspath(lora)] if lora else [])]
         self.protokoll = protokoll.open("wb")
         self.p = subprocess.Popen(self.argv, stdout=self.protokoll, stderr=subprocess.STDOUT, cwd=ordner)
         ende = time.time() + 600
@@ -146,16 +167,16 @@ class Server:
         self.protokoll.close()
 
 
-def lauf(stufe: str, liste: list[dict], out: Path, satz: str) -> dict:
+def lauf(stufe: str, liste: list[dict], out: Path, satz: str, lora: Path | None = None) -> dict:
     out.parent.mkdir(parents=True, exist_ok=True)
     server = modell = None
     doc = {"stufe": stufe, "satz": satz, "commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip(), "aufgaben": []}
     if stufe != "stichwort":
         from vyvy_core.llm import LlamaServer
 
-        server = Server(out.with_suffix(".server.log"))
+        server = Server(out.with_suffix(".server.log"), lora)
         modell = LlamaServer(f"http://127.0.0.1:{PORT}", 600)
-        doc.update(systemtext=MF.AUFTRAG, modell=MODELLE[stufe]["datei"], server_aufruf=[Path(a).name if a.startswith("/") else a for a in server.argv], kern=server.kern)
+        doc.update(systemtext=MF.AUFTRAG, modell=MODELLE[stufe]["datei"] + (" + Adapter" if lora else ""), server_aufruf=[Path(a).name if a.startswith("/") else a for a in server.argv], kern=server.kern)
     try:
         for a in liste:
             t0 = time.monotonic()
@@ -312,7 +333,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="befehl", required=True)
     p, _, q, sp, w = (sub.add_parser(x) for x in ("pruefe", "einsetzen", "lauf", "speicher", "auswerten"))
     for x in (p, q, w):
-        x.add_argument("--satz", required=True, choices=SOLL)
+        x.add_argument("--satz", required=True, choices=[*SOLL, "basis", "frisch"])
     q.add_argument("--stufe", required=True, choices=["stichwort", *MODELLE])
     for x in (q, sp):
         x.add_argument("--out", type=Path, required=True)
@@ -324,7 +345,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.befehl == "speicher":
         speicher(a.out)
         return 0
-    soll = json.loads(SOLL[a.satz].read_text(encoding="utf-8"))["aufgaben"]
+    soll = basis(FRISCH_AB if a.satz == "frisch" else BASIS_AB)[1] if a.satz in ("basis", "frisch") else json.loads(SOLL[a.satz].read_text(encoding="utf-8"))["aufgaben"]
     if a.befehl == "auswerten":
         print(auswerten([json.loads(x.read_text(encoding="utf-8")) for x in a.dateien], soll))
         return 0

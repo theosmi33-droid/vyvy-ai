@@ -1,0 +1,211 @@
+{
+ "schema": 1,
+ "stand": "29.12.2026",
+ "zweck": "Was der 100 % lokale Stand ausliefert, samt Lizenz. Geprüft von tests/test_lieferumfang.py gegen die installierten Pakete und die festgelegten Modelldateien; in die Stückliste übernommen von tools/sbom.py. Keine Rechtsberatung.",
+ "erlaubt": [
+  "Apache-2.0",
+  "MIT",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "MIT-0",
+  "MIT-CMU",
+  "PSF-2.0"
+ ],
+ "erlaubt_begruendung": "Die ersten vier nennt der Eigentümer; MIT-0 und MIT-CMU sind gleich freizügig; PSF-2.0 hat der Eigentümer am 20.12.2026 zugelassen.",
+ "pakete": {
+  "annotated-types": {
+   "lizenz": "MIT",
+   "ueber": "pydantic"
+  },
+  "babel": {
+   "lizenz": "BSD-3-Clause"
+  },
+  "cffi": {
+   "lizenz": "MIT-0",
+   "ueber": "cryptography"
+  },
+  "charset-normalizer": {
+   "lizenz": "MIT",
+   "ueber": "reportlab"
+  },
+  "cryptography": {
+   "lizenz": "Apache-2.0 OR BSD-3-Clause"
+  },
+  "drafthorse": {
+   "lizenz": "Apache-2.0"
+  },
+  "et-xmlfile": {
+   "lizenz": "MIT",
+   "ueber": "openpyxl"
+  },
+  "flexcache": {
+   "lizenz": "BSD-3-Clause",
+   "ueber": "Pint"
+  },
+  "flexparser": {
+   "lizenz": "BSD-3-Clause",
+   "ueber": "Pint"
+  },
+  "holidays": {
+   "lizenz": "MIT"
+  },
+  "lxml": {
+   "lizenz": "BSD-3-Clause"
+  },
+  "openpyxl": {
+   "lizenz": "MIT"
+  },
+  "packaging": {
+   "lizenz": "Apache-2.0 OR BSD-2-Clause",
+   "ueber": "pytesseract"
+  },
+  "pillow": {
+   "lizenz": "MIT-CMU"
+  },
+  "pint": {
+   "lizenz": "BSD-3-Clause"
+  },
+  "platformdirs": {
+   "lizenz": "MIT",
+   "ueber": "Pint"
+  },
+  "pycparser": {
+   "lizenz": "BSD-3-Clause",
+   "ueber": "cffi"
+  },
+  "pydantic": {
+   "lizenz": "MIT"
+  },
+  "pydantic-core": {
+   "lizenz": "MIT",
+   "ueber": "pydantic"
+  },
+  "pypdf": {
+   "lizenz": "BSD-3-Clause"
+  },
+  "pypdfium2": {
+   "lizenz": "Apache-2.0 OR BSD-3-Clause"
+  },
+  "pytesseract": {
+   "lizenz": "Apache-2.0"
+  },
+  "python-dateutil": {
+   "lizenz": "Apache-2.0 OR BSD-3-Clause"
+  },
+  "python-docx": {
+   "lizenz": "MIT"
+  },
+  "reportlab": {
+   "lizenz": "BSD-3-Clause"
+  },
+  "simpleeval": {
+   "lizenz": "MIT"
+  },
+  "six": {
+   "lizenz": "MIT",
+   "ueber": "python-dateutil"
+  },
+  "typing-extensions": {
+   "lizenz": "PSF-2.0",
+   "ueber": "Pint"
+  },
+  "typing-inspection": {
+   "lizenz": "MIT",
+   "ueber": "pydantic"
+  }
+ },
+ "nicht_ausgeliefert": {
+  "llama-cpp-python": "Das Produkt startet llama-server als eigenes Programm und importiert dieses Paket nicht.",
+  "huggingface-hub": "Nur Werkzeug zum Herunterladen in der Entwicklung. Zieht certifi (MPL-2.0) und tqdm (MPL-2.0 AND MIT) nach und darf deshalb nicht ins Installationspaket."
+ },
+ "laufzeit": {
+  "repo": "ggml-org/llama.cpp",
+  "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535",
+  "lizenz": "MIT"
+ },
+ "modelle": [
+  {
+   "rolle": "Zeilenauswahl",
+   "name": "Qwen3.5-4B",
+   "repo": "unsloth/Qwen3.5-4B-GGUF",
+   "revision": "e87f176479d0855a907a41277aca2f8ee7a09523",
+   "datei": "Qwen3.5-4B-Q4_K_M.gguf",
+   "bytes": 2740937888,
+   "sha256": "00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4",
+   "lizenz": "Apache-2.0",
+   "herkunft": "Quantisierung eines Dritten (unsloth) vom offiziellen Modell, nicht vom Hersteller unterschrieben"
+  },
+  {
+   "rolle": "Ordnersuche",
+   "name": "Granite Embedding 97M multilingual r2",
+   "repo": "ibm-granite/granite-embedding-97m-multilingual-r2",
+   "revision": "d0638e6c9b1f30388df3fd3187951b547c422883",
+   "datei": "granite-embedding-97m-multilingual-r2-Q8_0.gguf",
+   "bytes": 115060416,
+   "sha256": "e4c84fa641e9f56ff3949441215ad5606af4248adc888024ed3fd46a39f56598",
+   "lizenz": "Apache-2.0",
+   "herkunft": "selbst aus dem Original umgewandelt (tools/live/ordner_einbetter.py)"
+  }
+ ],
+ "systemprogramme": [
+  {
+   "name": "tesseract",
+   "lizenz": "Apache-2.0",
+   "version": "nicht festgelegt"
+  },
+  {
+   "name": "tesseract-ocr-deu (Sprachdaten)",
+   "lizenz": "Apache-2.0",
+   "version": "nicht festgelegt"
+  }
+ ],
+ "mitgebrachte_teile": [
+  {
+   "in": "pypdfium2",
+   "teil": "PDFium und eingebundene Bibliotheken, darunter FreeType",
+   "lizenz": "BSD-artig; FreeType unter der FreeType Project License mit Namensnennung (Eigentümer 21.12.2026)"
+  },
+  {
+   "in": "reportlab",
+   "teil": "Schrift Bitstream Vera, wird in erzeugte PDF eingebettet",
+   "lizenz": "Bitstream-Vera-Lizenz"
+  },
+  {
+   "in": "cryptography",
+   "teil": "OpenSSL",
+   "lizenz": "Apache-2.0"
+  }
+ ],
+ "offen": [
+  {
+   "teil": "lxml",
+   "befund": "Die Lizenzdatei des Pakets nennt iconv (LGPL 2.1) als Bestandteil der fertigen Pakete. In den Windows-Paketen nicht selbst nachgeprüft.",
+   "weg": "lxml für das Installationspaket selbst bauen, libxml2 ohne iconv; oder das fertige Paket prüfen und belegen, dass iconv fehlt."
+  },
+  {
+   "teil": "reportlab, Schrift DarkGarden",
+   "befund": "GPL-2.0 mit Schrift-Ausnahme, im Paket enthalten, vom Produkt nicht genutzt.",
+   "weg": "Aus dem Container-Abbild entfernt. Ein Installationspaket muss die Dateien ebenso entfernen; die weiteren Type-1-Schriften des Pakets sind lizenzrechtlich nicht geprüft und werden auch nicht gebraucht."
+  },
+  {
+   "teil": "indirekte Pakete",
+   "befund": "Versionen nicht festgelegt.",
+   "weg": "Für das Installationspaket eine Liste mit Versionen und Prüfsummen erzeugen."
+  },
+  {
+   "teil": "Windows-Paket von tesseract und Python",
+   "befund": "Noch nicht zusammengestellt. Verbreitete Windows-Pakete von tesseract bringen weitere Bibliotheken mit, deren Lizenzen zu prüfen sind.",
+   "weg": "Beim Bau des Installationspakets Bibliothek für Bibliothek prüfen."
+  },
+  {
+   "teil": "Container-Abbild",
+   "befund": "Baut auf Ubuntu 24.04 auf; dessen Systempakete stehen unter anderem unter GPL und LGPL.",
+   "weg": "Eigentümerentscheid, ob das Abbild Teil der Auslieferung ist."
+  },
+  {
+   "teil": "eigener Code",
+   "befund": "Das Repository steht unter AGPL-3.0-only. Eine geschlossene Auslieferung braucht die gesonderte kommerzielle Lizenz des Rechteinhabers.",
+   "weg": "Eigentümerentscheid."
+  }
+ ]
+}

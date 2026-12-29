@@ -372,6 +372,308 @@
    ],
    "type": "machine-learning-model",
    "version": "46257f3d51cb"
+  },
+  {
+   "bom-ref": "pkg:pypi/annotated-types",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "annotated-types",
+   "properties": [
+    {
+     "name": "vyvy:version",
+     "value": "nicht festgelegt"
+    },
+    {
+     "name": "vyvy:ueber",
+     "value": "pydantic"
+    }
+   ],
+   "purl": "pkg:pypi/annotated-types",
+   "type": "library"
+  },
+  {
+   "bom-ref": "pkg:pypi/cffi",
+   "licenses": [
+    {
+     "expression": "MIT-0"
+    }
+   ],
+   "name": "cffi",
+   "properties": [
+    {
+     "name": "vyvy:version",
+     "value": "nicht festgelegt"
+    },
+    {
+     "name": "vyvy:ueber",
+     "value": "cryptography"
+    }
+   ],
+   "purl": "pkg:pypi/cffi",
+   "type": "library"
+  },
+  {
+   "bom-ref": "pkg:pypi/charset-normalizer",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "charset-normalizer",
+   "properties": [
+    {
+     "name": "vyvy:version",
+     "value": "nicht festgelegt"
+    },
+    {
+     "name": "vyvy:ueber",
+     "value": "reportlab"
+    }
+   ],
+   "purl": "pkg:pypi/charset-normalizer",
+   "type": "library"
+  },
+  {
+   "bom-ref": "pkg:pypi/et-xmlfile",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "et-xmlfile",
+   "properties": [
+    {
+     "name": "vyvy:version",
+     "value": "nicht festgelegt"
+    },
+    {
+     "name": "vyvy:ueber",
+     "value": "openpyxl"
+    }
+   ],
+   "purl": "pkg:pypi/et-xmlfile",
+   "type": "library"
+  },
+  {
+   "bom-ref": "pkg:pypi/flexcache",
+   "licenses": [
+    {
+     "expression": "BSD-3-Clause"
+    }
+   ],
+   "name": "flexcache",
+   "properties": [
+    {
+     "name": "vyvy:version",
+     "value": "nicht festgelegt"
+    },
+    {
+     "name": "vyvy:ueber",
+     "value": "Pint"
+    }
+   ],
+   "purl": "pkg:pypi/flexcache",
+   "type": "library"
+  },
+  {
+   "bom-ref": "pkg:pypi/flexparser",
+   "licenses": [
+    {
+     "expression": "BSD-3-Clause"
+    }
+   ],
+   "name": "flexparser",
+   "properties": [
+    {
+     "name": "vyvy:version",
+     "value": "nicht festgelegt"
+    },
+    {
+     "name": "vyvy:ueber",
+     "value": "Pint"
+    }
+   ],
+   "purl": "pkg:pypi/flexparser",
+   "type": "library"
+  },
+  {
+   "bom-ref": "pkg:pypi/packaging",
+   "licenses": [
+    {
+     "expression": "Apache-2.0 OR BSD-2-Clause"
+    }
+   ],
+   "name": "packaging",
+   "properties": [
+    {
+     "name": "vyvy:version",
+     "value": "nicht festgelegt"
+    },
+    {
+     "name": "vyvy:ueber",
+     "value": "pytesseract"
+    }
+   ],
+   "purl": "pkg:pypi/packaging",
+   "type": "library"
+  },
+  {
+   "bom-ref": "pkg:pypi/platformdirs",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "platformdirs",
+   "properties": [
+    {
+     "name": "vyvy:version",
+     "value": "nicht festgelegt"
+    },
+    {
+     "name": "vyvy:ueber",
+     "value": "Pint"
+    }
+   ],
+   "purl": "pkg:pypi/platformdirs",
+   "type": "library"
+  },
+  {
+   "bom-ref": "pkg:pypi/pycparser",
+   "licenses": [
+    {
+     "expression": "BSD-3-Clause"
+    }
+   ],
+   "name": "pycparser",
+   "properties": [
+    {
+     "name": "vyvy:version",
+     "value": "nicht festgelegt"
+    },
+    {
+     "name": "vyvy:ueber",
+     "value": "cffi"
+    }
+   ],
+   "purl": "pkg:pypi/pycparser",
+   "type": "library"
+  },
+  {
+   "bom-ref": "pkg:pypi/pydantic-core",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "pydantic-core",
+   "properties": [
+    {
+     "name": "vyvy:version",
+     "value": "nicht festgelegt"
+    },
+    {
+     "name": "vyvy:ueber",
+     "value": "pydantic"
+    }
+   ],
+   "purl": "pkg:pypi/pydantic-core",
+   "type": "library"
+  },
+  {
+   "bom-ref": "pkg:pypi/six",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "six",
+   "properties": [
+    {
+     "name": "vyvy:version",
+     "value": "nicht festgelegt"
+    },
+    {
+     "name": "vyvy:ueber",
+     "value": "python-dateutil"
+    }
+   ],
+   "purl": "pkg:pypi/six",
+   "type": "library"
+  },
+  {
+   "bom-ref": "pkg:pypi/typing-extensions",
+   "licenses": [
+    {
+     "expression": "PSF-2.0"
+    }
+   ],
+   "name": "typing-extensions",
+   "properties": [
+    {
+     "name": "vyvy:version",
+     "value": "nicht festgelegt"
+    },
+    {
+     "name": "vyvy:ueber",
+     "value": "Pint"
+    }
+   ],
+   "purl": "pkg:pypi/typing-extensions",
+   "type": "library"
+  },
+  {
+   "bom-ref": "pkg:pypi/typing-inspection",
+   "licenses": [
+    {
+     "expression": "MIT"
+    }
+   ],
+   "name": "typing-inspection",
+   "properties": [
+    {
+     "name": "vyvy:version",
+     "value": "nicht festgelegt"
+    },
+    {
+     "name": "vyvy:ueber",
+     "value": "pydantic"
+    }
+   ],
+   "purl": "pkg:pypi/typing-inspection",
+   "type": "library"
+  },
+  {
+   "bom-ref": "model:e4c84fa641e9f56ff3949441215ad5606af4248adc888024ed3fd46a39f56598",
+   "hashes": [
+    {
+     "alg": "SHA-256",
+     "content": "e4c84fa641e9f56ff3949441215ad5606af4248adc888024ed3fd46a39f56598"
+    }
+   ],
+   "licenses": [
+    {
+     "license": {
+      "id": "Apache-2.0"
+     }
+    }
+   ],
+   "name": "Granite Embedding 97M multilingual r2 / granite-embedding-97m-multilingual-r2-Q8_0.gguf",
+   "properties": [
+    {
+     "name": "vyvy:origin",
+     "value": "selbst aus dem Original umgewandelt (tools/live/ordner_einbetter.py)"
+    },
+    {
+     "name": "vyvy:bytes",
+     "value": "115060416"
+    }
+   ],
+   "type": "machine-learning-model",
+   "version": "e4c84fa641e9"
   }
  ],
  "metadata": {
@@ -394,7 +696,7 @@
    }
   ]
  },
- "serialNumber": "urn:uuid:cdb961e3-6232-5392-aa99-8eb1e70970bb",
+ "serialNumber": "urn:uuid:533fcaf8-d1e6-5088-aed4-e85d158ebc6f",
  "specVersion": "1.5",
  "version": 1
 }
