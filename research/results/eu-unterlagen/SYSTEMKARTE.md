@@ -26,9 +26,9 @@ Keiner dieser Zweige liegt auf `main`.
 | 8 GB | wörtliche Fundstellen; Ordnersuche mit langer Wartezeit | gemessen nur in der Cloud unter einer Grenze von 3.800 MiB, auf keinem 8-GB-PC |
 | 16 GB und mehr | keine zusätzliche Fähigkeit freigegeben | freie Texte, Zusammenfassen und Sparring haben keine Prüfung bestanden |
 
-- Je Frage höchstens 7.000 Zeichen Unterlagen und 120 Sekunden; darüber kommt eine klare Absage.
+- Je Frage höchstens 7.000 Zeichen Unterlagen (Ordnerfrage 6.000, auf langsamen Rechnern bis hinunter auf 3.000) und 120 Sekunden; darüber kommt eine klare Absage.
 - Ohne Ordner (Lauf 52416739912, Stand `a6540004`): Speicherspitze 3.529 MiB, 45 Anfragen ohne Speicherabbruch. Antwortzeiten aus Lauf 52403719439 (AMD EPYC 9V45): 17 beantwortete Fragen mit Median 10 s, längste 43 s. Auf einem Büro-PC sind längere Zeiten zu erwarten.
-- Mit verknüpftem Ordner (Lauf 52408786682, 28.12.2026, Stand `7d89e75a`): Speicher bis an die Grenze von 3.800 MiB ohne Abbruch; eine Ordnerfrage dauert im Median 75 s, längste 90 s, bei einer Frist von 120 s. Die Qualität der Ordnerantworten hat dieser Lauf nicht gemessen.
+- Mit verknüpftem Ordner (Lauf 52446681023, 29.12.2026, Stand `73742745`, Xeon 6975P-C): Speicher bis an die Grenze von 3.800 MiB ohne Abbruch; eine Ordnerfrage dauert im Median 72 s, längste 83 s, bei einer Frist von 120 s. Auf langsameren Rechnern dauert sie länger. Die Qualität der Ordnerantworten hat dieser Lauf nicht gemessen.
 - Fundstellen fehlen oder sind zu viel: Die Auswahl ist nicht fehlerfrei. Eine Absage heißt „nicht gefunden“, nicht „steht nirgends“.
 
 ## Lokal, ohne Netzabfluss
