@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 29.12.2026 – Trainingsrunde 1 der Zeilenauswahl: Rezept steht, Start offen
+Entscheidung: QLoRA auf Qwen3.5-4B (tools/live/mikro_lora.py, feste Modellrevision, transformers 5.27.1, peft 0.22.0, bitsandbytes 0.50.2), Übung nur aus dem Teil „uebung“, Adapter nur auf den Schichten, die llama.cpp unverändert umwandelt (MLP und volle Aufmerksamkeit, nicht linear_attn). Gemessen wird vorher und nachher mit dem Modellserver des Produkts an 400 neu erzeugten Aufgaben; übernommen nur mit Gewinn und ohne Zunahme irgendeiner Fehlerart.
+Grund: Basis ohne Training 26× unnötig „keine“ (Lauf 52439724573). Die Kaggle-Zugangsdaten gelten auf GitHub nur für `main`; das Rezept läuft deshalb in zwei privaten Kaggle-Notebooks, Adapter und Gewichte verlassen Kaggle nicht.
+Ergebnis: Nicht gestartet. Ohne Grafikkarte ist nur Kodierung, Zielschichten, Trennung der Sätze und Übernahme-Regel getestet; Laden, Trainieren und Umwandeln sind unerprobt.
+
 ## 29.12.2026 – Basiswert ohne Training; erst die Sollzeilen und der Code, dann neu messen
 Entscheidung: Noch kein Training. Vier mehrdeutige Fragen des Erzeugers sind ersetzt, reine Umbruchzeilen sind in der Wertung erlaubt statt nötig, die Basismessung läuft auf neuen Unterlagen (ab 10 000).
 Grund [Cloud, Lauf 52421689687, `d0d963a8`, EPYC 9V74, 400 Aufgaben, untrainiertes Qwen3.5-4B Q4_K_M]: 197 von 267 beantwortbaren Aufgaben vollständig richtig, 23 unvollständig, 18 mit falscher Zeile (7 %, obere Grenze 10 %), 29 unnötig „keine“, 13 von 133 Fehlalarme (10 %, obere Grenze 15 %). Ein Teil davon lag am Messaufbau: 22 der 23 unvollständigen zeigt das Produkt durch seine Satzergänzung bei PDF ohnehin ganz, und bei Beschluss, Besuch, Zeitraum und Referenz ließ die Frage auch die gewählte Zeile zu.
