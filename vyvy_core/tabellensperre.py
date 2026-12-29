@@ -4,7 +4,8 @@ Drei Sicherungen, im Zweifel wird gesperrt:
 1. Lage auf der Seite (PDF-Textschicht und Texterkennung): Wörter einer sichtbaren Zeile mit einer Lücke wie zwischen Spalten oder mit einer gezeichneten Linie dazwischen.
 2. Weitere Zeilen derselben Tabelle: innerhalb der Höhe ihrer Linien, an derselben Spaltenkante (eng gesetzt), zwischen zwei gesperrten Zeilen oder als kurze Zeile direkt daran (umbrochene Zelle).
 3. Der Text allein: Trennzeichen („|“, Tabulator, mehrere „;“), mehrere Beträge ohne Satz, untereinander stehende Zeilen, die auf einen Betrag enden.
-Excel, Word-Tabellen und Rechnungspositionen sperrt schon der Leser (vyvy_core/mikro_lesen.py) nach dem Aufbau der Datei. Für PDF und Scans ist es eine Erkennung aus der Anordnung, kein Beweis: Eine Tabelle, deren Spalten nur
+Ausnahme (Eigentümer 29.12.2026): Positionen und Summen auf einem kaufmännischen Beleg (`kaufbeleg`) bleiben lesbar, solange nichts auf dem Blatt auf Personal, Gehalt, Gesundheit oder eine Namensliste weist.
+Excel und Word-Tabellen sperrt schon der Leser (vyvy_core/mikro_lesen.py) nach dem Aufbau der Datei. Für PDF und Scans ist es eine Erkennung aus der Anordnung, kein Beweis: Eine Tabelle, deren Spalten nur
 ein gewöhnliches Leerzeichen trennt, ohne Linien und ohne Beträge, sieht aus wie ein Satz."""
 
 from __future__ import annotations
@@ -129,6 +130,33 @@ def nach_lage(zeilen: list[list[Wort]], linien: list[Linie] | None = None, lueck
         if 1 < b - a <= 3 and all(_abstand(zeilen[k], zeilen[k + 1]) <= weit * hoehen[k] for k in range(a, b)):
             gesperrt.update({k: gesperrt[a] for k in range(a + 1, b)})
     return set(gesperrt)
+
+
+_BELEG = re.compile(r"(?i)(?<![^\W\d_])(?:schluss|teil|abschlags|end|sammel|proforma|korrektur|storno)?-?(?:rechnung|honorarnote|faktura|angebot|offerte|kostenvoranschlag|auftragsbestätigung|lieferschein|gutschrift|mahnung|zahlungserinnerung|bestellung|preisliste|preisblatt|mietpreise)(?![^\W\d_])")
+_SUMMENWORT = re.compile(r"(?i)\b(?:mwst|ust|umsatzsteuer|mehrwertsteuer|rechnungsbetrag|angebotssumme)\b")  # „Netto“, „Brutto“ und „Gesamtbetrag“ allein stehen auch auf Lohnlisten
+# Listen über Menschen: Wo eines dieser Wörter steht, bleibt das Blatt gesperrt, auch wenn es wie ein Beleg aussieht
+_UEBER_MENSCHEN = re.compile(r"(?i)personal(?!computer)|mitarbeiter|arbeitnehmer|gehalt|gehält|lohn|entgelt|bezüge|provision|prämie|zulage|stundenzettel|stundennachweis|dienstplan|schichtplan|urlaub|abwesen|krank|patient|versicherte|schüler|bewohner|klient|"
+                             r"teilnehmer|mitglieder|\bmieter|kautionen|auszahlung|überweisungsliste|sozialversicher|steuerklasse|\b(?:vor|nach|familien)?namen?\b")
+
+
+def kaufbeleg(zeilen: list[str], datei: str = "") -> bool:
+    """Ein Blatt, das sich selbst als Beleg ausweist (Titel oben oder im Dateinamen, oder eine Zeile mit Umsatzsteuer oder Rechnungsbetrag) und nirgends nach einer Liste über Menschen aussieht."""
+    kopf = [re.sub(r"[_\-.]+", " ", datei), *zeilen[:15]]
+    ausgewiesen = any(_BELEG.search(z) for z in kopf) or any(_SUMMENWORT.search(z) and _BETRAEGE.search(z) for z in zeilen)
+    return ausgewiesen and not any(_UEBER_MENSCHEN.search(z) for z in (datei, *zeilen))
+
+
+# Kopf einer Positionstabelle (zwei solcher Wörter in einer Zeile) und Wörter, an denen eine einzelne Zeile als Posten oder Summe zu erkennen ist
+_SPALTENKOPF = re.compile(r"(?i)\b(?:pos\.?|position|menge|anzahl|bezeichnung|beschreibung|leistung|artikel|einheit|einzelpreis|stückpreis|preis|betrag|gesamt|ep|gp)(?![^\W\d_])")
+_POSTEN = re.compile(r"(?i)\b(?:stk|stück|std|h|m[²³23]|lfm|kg|wo|wochen?|tage?|netto|brutto|mwst|ust|umsatzsteuer|fällig|zahlbar|je|rechnung|gutschrift|menge)(?![^\W\d_])|\d\s?[x×]\s|%|"
+                     r"(?:stunden|pauschale|betrag|summe|kosten|preis|gebühr|zuschlag|rabatt|skonto|anfahrt|montage|arbeiten|material|lieferung|miete)(?:en|n|s)?(?![^\W\d_])")
+
+
+def posten(zeilen: list[str]) -> set[int]:
+    """Die Zeilen eines Belegs, die als Position oder Summe zu erkennen sind. Mit Spaltenkopf alle; sonst nur, was selbst Menge, Einheit oder Summe nennt („Okafor 3.200,00“ bleibt außen vor)."""
+    if any(len(_SPALTENKOPF.findall(z)) >= 2 for z in zeilen):
+        return set(range(len(zeilen)))
+    return {i for i, z in enumerate(zeilen) if _POSTEN.search(z)}
 
 
 def nach_text(zeilen: list[str]) -> set[int]:

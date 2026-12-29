@@ -1,4 +1,4 @@
-"""Der Leseweg des 8-GB-Fundstellen-Pfads: jede Datei vollständig oder mit Hinweis, Tabellen nie (vyvy_core/tabellensperre.py). Kein Modellaufruf.
+"""Der Leseweg des 8-GB-Fundstellen-Pfads: jede Datei vollständig oder mit Hinweis, Tabellen nie außer Positionen und Summen eines Belegs (vyvy_core/tabellensperre.py). Kein Modellaufruf.
 
 Nichts wird still gekürzt: Was nicht gelesen oder nicht gezeigt wird, steht als Satz in `hinweise`. Eine Datei, die sich nicht lesen lässt, kostet nur diese Datei.
 Nicht in die Hülle eingebaut (research/DECISIONS.md)."""
@@ -236,8 +236,10 @@ def _seite(u: Unterlagen, datei: str, nr: int, woerter: list[TS.Wort], linien: l
     zeilen = TS.reihen(woerter)
     texte = [" ".join(w.text for w in r) for r in zeilen]
     u.roh += texte
-    verdacht = TS.nach_text(texte) | {i for i, r in enumerate(zeilen) if any(w in duenn for w in r)}
-    weg = TS.nach_lage(zeilen, linien, luecke, verdacht | (_zeilen_mit_resten(rest, zeilen) if rest is not None else set()))
+    unlesbar = {i for i, r in enumerate(zeilen) if any(w in duenn for w in r)} | (_zeilen_mit_resten(rest, zeilen) if rest is not None else set())  # dort kann eine Spalte fehlen
+    weg = TS.nach_lage(zeilen, linien, luecke, TS.nach_text(texte) | unlesbar)
+    if weg and TS.kaufbeleg(texte, datei) and not any(PS.heikel(t) for t in texte) and not any(PS.namenszeile(texte[i]) for i in weg):
+        weg -= TS.posten(texte) - unlesbar  # Positionen und Summen eines Belegs; was eine Person trägt, sperrt danach noch die Personensperre
     personen = PS.zeilen(texte) - weg  # nach der Lage: am Wortlaut Erkanntes zieht keine Nachbarzeilen mit
     for i, t in enumerate(texte):
         if i not in weg and i not in personen:
@@ -325,15 +327,36 @@ def _docx(u: Unterlagen, pfad: Path, name: str) -> None:
 
 
 def _xml(u: Unterlagen, pfad: Path, name: str) -> None:
-    inv = E.parse(pfad.read_bytes())
+    xml = pfad.read_bytes()
+    inv = E.parse(xml)
     kopf = BW._kopf_rechnung(inv, "E-Rechnung")[0].split("\n")
-    u.roh += kopf
-    personen = PS.zeilen(kopf)
-    for i, t in enumerate(kopf):
+    positionen = _positionen(inv, xml)
+    zeilen = kopf + positionen
+    geprueft = [PS.ohne_firmen(t, (inv.seller, inv.buyer)) for t in zeilen]  # „Kanzlei Dr. Wimmer“ ist als Rechnungspartei ein Betrieb, keine Aussage über eine Person
+    u.roh += geprueft
+    personen = PS.zeilen(geprueft[:len(kopf)])  # die Positionen hat `_positionen` einzeln geprüft; „Bezeichnung: Menge …“ untereinander ist keine Namensliste
+    for i, t in enumerate(zeilen):
         if i not in personen:
             _nimm(u, name, {"zeile": i + 1}, t)
     _persoenlich(u, name, "", len(personen))
-    u.hinweise.append(f"{name}: Die Einzelpositionen der Rechnung werden auf diesem Rechner nicht gezeigt. Bitte dort in der Datei nachsehen.")
+    if not positionen:
+        u.hinweise.append(f"{name}: Die Einzelpositionen der Rechnung werden auf diesem Rechner nicht gezeigt. Bitte dort in der Datei nachsehen.")
+
+
+def _positionen(inv: E.Invoice, xml: bytes) -> list[str]:
+    """Die Einzelpositionen, eine je Zeile. Keine, wenn das Format sie hier nicht hergibt oder eine Partei oder Position auf Gesundheit, Personal oder eine Person weist (dann gilt das für alle)."""
+    if inv.syntax != "CII" or any(PS.heilberuf(p) for p in (inv.seller, inv.buyer) if p):
+        return []
+    try:
+        r = B.lies_rechnung(xml)
+    except Exception:  # noqa: BLE001  fehlende Angaben in einer Position
+        return []
+    zeilen = BW._rechnung(r).split("\n")[1:-1]
+    if any(PS.heikel(z) or PS.nennt_jemanden(z) or PS.sagt_etwas_ueber_jemanden(z) for z in zeilen):
+        return []
+    if abweichung := BW.kopf_gegen_positionen(inv, r):
+        zeilen.append(abweichung)
+    return zeilen
 
 
 def lies(pfade: list[Path]) -> Unterlagen:

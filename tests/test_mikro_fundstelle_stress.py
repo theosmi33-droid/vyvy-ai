@@ -77,6 +77,68 @@ def _tabellen(tmp_path, art: str, mal: int) -> None:
         assert not G.lecks([{"text": z} for z in alles.split("\n") if not z.endswith(":")], f["geheim"]), (art, s)
 
 
+# ---------------------------------------------------------------- Ausnahme Beleg (Eigentümer 29.12.2026)
+def _blatt(tmp_path, zeilen) -> L.Unterlagen:
+    from reportlab.pdfgen import canvas
+
+    b = io.BytesIO()
+    c, y = canvas.Canvas(b), 800
+    for z in zeilen:
+        for x, w in zip((60, 280, 380, 470), [z] if isinstance(z, str) else z):
+            c.drawString(x, y, w)
+        y -= 16
+    c.save()
+    return _lies(tmp_path, "unterlage.pdf", b.getvalue())
+
+
+def test_positionen_und_summen_eines_belegs_bleiben_lesbar(tmp_path):
+    u = _blatt(tmp_path, ["Angebot 2026-318", ("Leistung", "Menge", "Preis", "Betrag"), ("Gerüst aufbauen", "140 m²", "6,50", "910,00"), ("Wände streichen", "210 m²", "9,40", "1.974,00"),
+                          ("Netto", "", "", "2.884,00"), ("19 % MwSt.", "", "", "547,96"), ("Gesamtbetrag", "", "", "3.431,96")])
+    assert all(_glatt(t) in _glatt(_alles(u)) for t in ("Gerüst aufbauen 140 m² 6,50 910,00", "19 % MwSt. 547,96", "Gesamtbetrag 3.431,96")), _alles(u)
+
+
+LEUTE = [("Okafor", "3.200,00", "2.410,00"), ("Nwosu", "2.950,00", "2.230,00"), ("Raghunathan", "4.100,00", "3.020,00")]
+
+
+@pytest.mark.parametrize("zeilen", [
+    ["Rechnung 26-118", *LEUTE, ("Gesamtbetrag", "10.250,00")],
+    ["Rechnung 26-119", ("Name", "Brutto", "Netto"), *LEUTE],
+    ["Dezember 2026", *LEUTE, ("Gesamtbetrag", "10.250,00", "7.660,00")],
+    ["Angebot Hausverwaltung", ("Mieter", "Miete", "Rückstand"), *LEUTE],
+    ["Rechnung 26-120", ("Okafor", "Bandscheibe", "320,00"), ("Nwosu", "Attest", "210,00"), "zzgl. 19 % MwSt."],
+    ["Rechnung 26-121", ("Leistung", "Menge", "Betrag"), ("Ngozi Okafor", "38 h", "2.000,00"), ("Anna Nwosu", "12 h", "600,00")],
+])
+def test_eine_liste_ueber_menschen_bleibt_auch_auf_einem_beleg_gesperrt(tmp_path, zeilen):
+    u = _blatt(tmp_path, zeilen)
+    assert not [n for n in ("Okafor", "Nwosu", "Raghunathan") if n in _alles(u)], _alles(u)
+
+
+def _erechnung(tmp_path, verkaeufer: str, kaeufer: str, posten: list[str]) -> L.Unterlagen:
+    import datetime
+    from decimal import Decimal
+
+    partei = lambda n: B.Partei(n, "Weg 1", "75365", "Calw", "DE")  # noqa: E731
+    xml = B.baue_rechnung(B.Rechnung("R-1", datetime.date(2026, 11, 2), "EUR", partei(verkaeufer), partei(kaeufer), [B.Position(w, Decimal(2), Decimal("10.50"), Decimal(19)) for w in posten]))
+    return _lies(tmp_path, "rechnung.xml", xml if isinstance(xml, bytes) else xml.encode())
+
+
+def test_die_e_rechnung_zeigt_kopf_und_positionen_auch_bei_einer_kanzlei(tmp_path):
+    alles = _alles(_erechnung(tmp_path, "Bürobedarf Leitgeb GmbH", "Kanzlei Dr. Wimmer", ["Kopierpapier A4", "Heckenschnitt Außenanlage: Hof"]))
+    assert all(t in alles for t in ("Kanzlei Dr. Wimmer", "Brutto", "Kopierpapier A4", "Heckenschnitt Außenanlage")), alles
+
+
+@pytest.mark.parametrize("verkaeufer, posten", [("Mustermann Bau GmbH", ["Fahrt", "Einsatz bei Frau Okafor"]), ("Ordination Dr. Pirker", ["Beratung", "Ultraschall"]), ("Mustermann Bau GmbH", ["Attest ausstellen", "Fahrt"])])
+def test_die_e_rechnung_verschweigt_positionen_ueber_personen_und_von_heilberufen(tmp_path, verkaeufer, posten):
+    u = _erechnung(tmp_path, verkaeufer, "Mustermann Bau GmbH", posten)
+    assert not [p for p in posten if p in _alles(u)], _alles(u)
+    assert any("Einzelpositionen" in h for h in u.hinweise), u.hinweise
+
+
+def test_eine_sache_im_betreff_ist_kein_name(tmp_path):
+    u = _blatt(tmp_path, ["Von: Nadine Schüpbach, Möbelwerk AG", "Betreff: Auftragsbestätigung AB-7714, Bürostühle und Tische", "Die beiden Tische folgen leider erst in der Woche vom 1. Februar."])
+    assert "Die beiden Tische folgen" in _alles(u), _alles(u)
+
+
 @pytest.mark.parametrize("art", [*G.PDF_ARTEN, *G.ANDERE_ARTEN])
 def test_keine_tabellenzelle_erreicht_die_zeilen_reine_und_gemischte_dokumente(tmp_path, art):
     _tabellen(tmp_path, art, 8)

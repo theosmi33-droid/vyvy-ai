@@ -175,7 +175,7 @@ def _starke_person(t: str) -> bool:
         if _ZUSAMMEN.fullmatch(w) and _ZUSAMMEN.fullmatch(w)[1].casefold() in _VORNAMEN:  # „AnnaWeber“ aus der Texterkennung
             return True
         teile = w.split("-")
-        if teile[0].casefold() in _VORNAMEN and not _ORT.search(w) and t[m.end():m.end() + 1] != "." and not _RECHTSFORM.match(t, m.end()):  # „Max. 10“, „Peter Huber GmbH“
+        if teile[0].casefold() in _VORNAMEN and not _ORT.search(w) and not re.search(r"(?:\bSankt|\bSt\.)[\s-]*$", t[:m.start()]) and t[m.end():m.end() + 1] != "." and not _RECHTSFORM.match(t, m.end()):  # „Max. 10“, „Peter Huber GmbH“
             if teile[0].casefold() not in _MEHRDEUTIG or re.match(r"\s+[A-ZÄÖÜ][a-zäöüß]{2,}", t[m.end():]):
                 return True
     for m in re.finditer(rf"(?<![\w.])[A-ZÄÖÜ]\.\s?({_WORT.pattern})", t):  # „A. Weber“
@@ -218,7 +218,7 @@ def _steht_wie_ein_name(t: str, a: int, b: int) -> bool:
 
 def _satz_mit_person(t: str) -> bool:
     """Nennt der Satz eine Person und sagt er etwas über sie aus?"""
-    verklebt = re.search(r"[a-zäöüß]_[A-ZÄÖÜ]", t) or any(_ZUSAMMEN.fullmatch(w) and _moeglicher_name(w) for w in _WORT.findall(t))  # „Anna_Weber“, „AnnaWeber“
+    verklebt = re.search(r"[a-zäöüß]_[A-ZÄÖÜ]", t) or any(_ZUSAMMEN.fullmatch(w) and _moeglicher_name(w) and w.casefold() not in _KEIN_NAME for w in _WORT.findall(t))  # „Anna_Weber“, „AnnaWeber“; nicht „MwSt“
     if verklebt and _GELD.search(t):
         return True
     t = t.replace("_", " ")
@@ -388,6 +388,7 @@ _ANREDEZEILE = re.compile(rf"^(?:Sehr geehrte[r]?|Liebe[r]?|Hallo|Guten (?:Tag|M
 _ALLGEMEIN = re.compile(r"(?i)\b(?:verboten|untersagt|gesetzlich\w*|dürfen nicht|gelten die|gilt die)\b")  # „Drogen sind verboten“: eine Regel für alle, keine Angabe über jemanden
 _NAMENSFELD = re.compile(r"(?i)^(?:teilnehmer(?:innen)?|anwesende?|patient(?:in)?|mitarbeiter(?:in)?|thema|kontoinhaber(?:in)?|betroffene(?: person)?|von|antragsteller(?:in)?|schuldner(?:in)?|versicherte[rn]?|kind|(?:vor|nach|familien)?name|betreff|betrifft)\s*:\s*")
 _GRUSSNAME = re.compile(r"^(?:Hi|Hallo|Hey|Liebe[r]?|Grüezi|Servus|Guten (?:Tag|Morgen))\s+([A-ZÄÖÜ][a-zäöüß]{2,})\b")
+_SACHFELD = re.compile(r"(?i)^(?:betreff|betrifft|thema)\s*:")  # hier steht meist eine Sache: ein Name nur, wenn der ganze Rest wie einer aussieht
 _NUR_FELD = re.compile(r"(?i)^(?:befund|kündigung|pfändung|zeugnis)\s*:\s*\S")  # ein Formularfeld ist kein Titel
 _BETREFF_PERSON = re.compile(rf"^(?i:betreff|betrifft|betr\.|re|zu)\s*:?\s+(?:{_ROLLE}\s+)*{_WORT.pattern}(?:,?\s+{_WORT.pattern}){{1,2}}\s*$")
 
@@ -414,7 +415,9 @@ def _namen(rein: list[str]) -> set[str]:
         aus.update(m[1] for m in re.finditer(rf"(?<![\w.])[A-ZÄÖÜ]\.\s?({_WORT.pattern})", t) if _nachname(m[1]))
         feld = _NAMENSFELD.match(t)
         if feld and not _RECHTSFORM.search(t):
-            aus.update(f[0] for f in _namensfunde(t[feld.end():]) if _nachname(f[0]))
+            wert = t[feld.end():]
+            if not _SACHFELD.match(t) or _NUR_NAME.match(wert) and all(_nachname(w) or w.casefold() in _VORNAMEN for w in _WORT.findall(wert)):
+                aus.update(f[0] for f in _namensfunde(wert) if _nachname(f[0]))
         gruss = _GRUSSNAME.match(t)
         if gruss and _nachname(gruss[1]):
             aus.add(gruss[1])
@@ -441,6 +444,42 @@ def akte(roh: list[str], sichtbar: list[str], dateiname: str = "") -> set[int]:
         if genannt and genannt.search(t) or person and _HART.search(t) and not (_ALLGEMEIN.search(t) and not _FUERWORT.match(t)):
             aus.add(i)
     return aus
+
+
+_BETRIEB = re.compile(r"\b(?:GmbH|AG|KG|OG|OHG|GbR|eG|mbH|PartG)\b|\be\.\s?[UVK]\.|(?i:kanzlei|gemeinde|büro|verwaltung|genossenschaft|stiftung|verein\b)")
+_HEILBERUF = re.compile(r"(?i)praxis|ordination|arzt|ärzt|klinik|therap|apotheke|\blabor|pflege|psych|hospiz|\breha|heim\b|sanitätshaus")
+
+
+def heikel(t: str) -> bool:
+    """Trägt die Zeile ein Wort zu Gehalt, Gesundheit, Glaube, Strafen oder Schulden?"""
+    return bool(_SENSIBEL.search(_norm(t)))
+
+
+def nennt_jemanden(t: str) -> bool:
+    """Steht in der Zeile erkennbar eine Person (Anrede, Rolle, Vorname, abgekürzter Name)?"""
+    t = _norm(t)
+    return _starke_person(t) or _nennt_person(t)
+
+
+def namenszeile(t: str) -> bool:
+    """Eine Zeile, die eine Person nennt und kein Feld „Bezeichnung: Wert“ ist: in einem spaltigen Block der Hinweis auf eine Liste über Menschen."""
+    return nennt_jemanden(t) and not _FELD.match(_norm(t).strip())
+
+
+def sagt_etwas_ueber_jemanden(t: str) -> bool:
+    return _satz_mit_person(_norm(t))
+
+
+def heilberuf(t: str) -> bool:
+    return bool(_HEILBERUF.search(_norm(t)))
+
+
+def ohne_firmen(zeile: str, parteien: tuple[str | None, ...]) -> str:
+    """Die Zeile, in der Rechnungsparteien, die erkennbar ein Betrieb sind, durch „Betrieb“ ersetzt sind: nur für die Prüfung, gezeigt wird die Zeile selbst."""
+    for p in parteien:
+        if p and _BETRIEB.search(p) and not heilberuf(p):
+            zeile = zeile.replace(p, "Betrieb")
+    return zeile
 
 
 def dateiname_verraet(name: str) -> bool:

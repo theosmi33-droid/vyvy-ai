@@ -325,6 +325,7 @@ def _fall(art: str, startwert: int, gemischt: bool) -> dict:
 
         partei = B.Partei("Mustermann Bau GmbH", "Weg 1", "75365", "Calw", "DE")
         namen = r.sample(WAREN, 4)
+        namen[2] = f"{namen[2]} für Frau Berger"  # eine Position über eine Person: dann bleiben alle Positionen gesperrt
         preise = [f"{r.randint(100, 900)}.{r.randint(10, 99)}" for _ in namen]
         xml = B.baue_rechnung(B.Rechnung(f"R-{startwert}", __import__("datetime").date(2026, 11, 2), "EUR", partei, partei, [B.Position(w, Decimal(1), Decimal(p), Decimal(19)) for w, p in zip(namen, preise)]))
         inhalt, name = xml if isinstance(xml, bytes) else xml.encode(), name + ".xml"
