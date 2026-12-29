@@ -241,6 +241,9 @@ def _satz_mit_person(t: str) -> bool:
     return False
 
 
+_IM_TITEL = frozenset("für von vom zu zur zum und über im am an in der des bei".split())  # kleine Wörter, die in einer Überschrift vorkommen
+
+
 def _geht_weiter(davor: str, t: str, laeuft: bool) -> bool:
     """Läuft der Satz der Zeile davor in dieser weiter? Schmale Spalten und Scans brechen nach wenigen Wörtern um, und die nächste Zeile beginnt oft mit einem Hauptwort."""
     letztes = davor.split()[-1]
@@ -248,6 +251,13 @@ def _geht_weiter(davor: str, t: str, laeuft: bool) -> bool:
         return bool(re.search(r"(?:\d\.|(?<![^\W\d_])[^\W\d_]\.)$", davor)) or letztes[:-1].casefold() in _ABKUERZUNG
     if t[:1].islower() or davor.endswith((",", "-")) or letztes.casefold() in _HAENGT:
         return True
+    worte = davor.split()
+    kurz = len(worte) <= 6 and not _VERB.search(davor) and not _starke_person(davor) and not _SENSIBEL.search(davor)
+    ueberschrift = kurz and worte[0].casefold() not in _KEIN_ANFANG and all(w in _IM_TITEL for w in worte if w[:1].islower())  # „Mietvertrag für Bürogeräte“, nicht „Die Prämie für …“
+    if ueberschrift and _VERB.search(t) and not (laeuft and len(worte) <= 2):  # darunter ein Satz mit eigenem Verb; in schmalen Spalten läuft er weiter
+        return False
+    if kurz and re.search(r"\d", davor) and re.search(r"\d", t) and not any(w.casefold() in _BEGLEITER for w in worte):  # zwei Zeilen einer Aufzählung mit Mengen
+        return False
     if _FELD.match(davor) or re.match(r"\d+\s+(?:x\s+)?[A-ZÄÖÜ]", t):  # „Geliefert durch: …“ und „2 Kartons …“ sind eigene Zeilen
         return False
     if _GELD.search(davor) or letztes[-1].isdigit():  # Tabellen- und Listenzeile
@@ -396,7 +406,7 @@ def _namen(rein: list[str]) -> set[str]:
         aus.update(m[1] for m in re.finditer(rf"(?<![\w.])[A-ZÄÖÜ]\.\s?({_WORT.pattern})", t) if _nachname(m[1]))
         feld = _NAMENSFELD.match(t)
         if feld and not _RECHTSFORM.search(t):
-            aus.update(w for w in _WORT.findall(t[feld.end():]) if _nachname(w))
+            aus.update(f[0] for f in _namensfunde(t[feld.end():]) if _nachname(f[0]))
         gruss = _GRUSSNAME.match(t)
         if gruss and _nachname(gruss[1]):
             aus.add(gruss[1])
