@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 29.12.2026 – Ordnerfrage: Fenster höchstens 6.000 Zeichen und nach dem Tempo des Rechners
+Entscheidung: Eine Ordnerfrage gibt dem Modell höchstens 6.000 statt 7.000 Zeichen; brauchte die letzte Auswahl mehr als 80 s, wird das Fenster entsprechend kleiner (nie unter 3.000), nach einer Zeitüberschreitung gleich auf 3.000. Abschnitte bleiben bei 1.200 Zeichen, die Frist bei 120 s.
+Grund [Cloud]: Lauf 52421174465 (Xeon 8370C) riss in 3 von 45 Ordnerfragen die Frist (Median 105 s gegen 75 s im Lauf 52408786682 auf 8573C). Lauf 52443967621 ohne Sprachmodell, 160 Fragen über 52 erfundene Unterlagen: 7.000 und 6.000 Zeichen 133, 5.000 129, 4.000 125, 3.000 123 Fragen mit allen nötigen Zeilen; kleinere Abschnitte ändern daran nichts Messbares.
+Ergebnis: Offen bis zur Wiederholung von ordner-wechsel. Die Zahlen gelten für erfundene Unterlagen und die Suche allein; 22 der 155 im Index vorhandenen Stellen findet die Rangfolge auch bei 7.000 Zeichen nicht.
+
 ## 29.12.2026 – Personensperre sperrt Sätze und Dateien, nicht nur Listen (Eigentümer)
 - **Entscheidung.** Jede Zeile, die erkennbar eine Person nennt und etwas über sie aussagt, wird gesperrt, auch im Fließtext; was erst im Zusammenhang der Datei zu einer Person gehört, ebenfalls. Ersetzt die Regel vom 27.12., nach der ganze Sätze lesbar blieben. Zweig `lokal/personensperre-streng`, nichts auf `main`, Prüfling beim Auditor unverändert.
 - **Preis [Entwicklungsrechner, ohne Modell].** Verbrauchter 200er-Satz: 15 statt 6 von 88 Fließtext-Aufgaben ohne nötige Zeile; Ordnersuche 3 von 100 und 3 von 60 statt 0.

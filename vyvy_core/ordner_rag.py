@@ -24,6 +24,7 @@ import sqlite3
 import subprocess
 import sys
 import threading
+import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -39,6 +40,9 @@ KEIN_TREFFER = "In den durchsuchten Dateien nicht gefunden."
 NICHT_VERKNUEPFT = "Für diese Anmeldung ist kein Ordner verknüpft."
 RRF_K = 60
 STELLEN = 40  # so viele Abschnitte holt `antworte`; ans Modell gehen die ersten, die in sein Fenster passen
+FENSTER_MAX = 6_000  # Zeichen der ganzen Anfrage: 6.000 und 7.000 finden gleich viele nötige Zeilen (133 von 160, Lauf 52443967621)
+FENSTER_MIN = 3_000  # auf sehr langsamen Rechnern: lieber weniger Stellen (121 bis 123 von 160) als gar keine Antwort
+ZIEL_S = 80  # so lange soll eine Auswahl dauern, mit Reserve zur Frist
 _TEILWEISE = ("nicht gelesen", "nicht durchsucht", "ungelesen", "nicht gezeigt")
 _STOPP = frozenset("""der die das den dem des ein eine einen einem einer eines und oder aber auch als am an auf aus bei beim bin bis da dass denn dies diese dieser dieses doch dort du durch er es für
 gibt hat habe haben hier ich ihr ihre im in ins ist kann können man mein meine mit muss müssen nach nicht noch nun nur ob ohne sein seine sich sie sind so soll sollen über um uns unser unter vom von
@@ -75,6 +79,15 @@ class Stand:
         return f"Nicht durchsucht: {len(self.nicht)} von {self.dateien} Dateien des Ordners.{teil}"
 
 
+def fenster(bisher: int, zeichen: int, sekunden: float, status: str) -> int:
+    """Wie viele Zeichen die nächste Ordnerfrage mitgibt: so viele, wie dieser Rechner zuletzt in `ZIEL_S` geschafft hat."""
+    if status == "zeit":
+        return FENSTER_MIN
+    if status not in ("ok", "keine") or sekunden <= 0:
+        return bisher
+    return max(FENSTER_MIN, min(FENSTER_MAX, int(zeichen * ZIEL_S / sekunden)))
+
+
 class OrdnerRag:
     """Ein Ordner je Mandant. Ohne `verknuepfe` wird nichts gelesen und nichts angelegt."""
 
@@ -89,6 +102,7 @@ class OrdnerRag:
         self._antworten = 0
         self._gewollt = False
         self._arbeiter: subprocess.Popen | None = None
+        self.fenster = FENSTER_MAX
 
     # ------------------------------------------------------------ Verknüpfung
     def verknuepfe(self, ordner: str | Path) -> None:
@@ -303,14 +317,14 @@ def waehle_adapter(anwendung: RagAdapter | None, ordner: OrdnerRag) -> RagAdapte
     return ordner
 
 
-def unterlagen(passagen: list[Passage], frage: str, davor: list[str], heute: str) -> Unterlagen:
+def unterlagen(passagen: list[Passage], frage: str, davor: list[str], heute: str, grenze: int = FENSTER_MAX) -> Unterlagen:
     """Die bestplatzierten Stellen, die in das Fenster des Modells passen, je Datei in ihrer Reihenfolge (damit ein umbrochener Satz zusammenbleibt)."""
     gewaehlt: list[Passage] = []
     zeilen: list[dict] = []
     for p in passagen:
         naechste = sorted([*gewaehlt, p], key=lambda x: (x.doc_id, x.meta["abschnitt"]))
         probe = [z for x in naechste for z in x.meta["zeilen"]]
-        if sum(len(m["content"]) for m in MF.nachrichten(probe, frage, davor, heute)) > MF.MAX_ZEICHEN:
+        if sum(len(m["content"]) for m in MF.nachrichten(probe, frage, davor, heute)) > min(grenze, MF.MAX_ZEICHEN):
             continue  # eine spätere, kürzere Stelle passt vielleicht noch
         gewaehlt.append(p)
         zeilen = probe
@@ -323,12 +337,16 @@ def antworte(ordner: OrdnerRag, modell, who: Identity, frage: str, heute: str, d
     if not ordner.darf(who):
         return MF.Ergebnis("keine", NICHT_VERKNUEPFT, [])
     with ordner.antwortet():
-        u = unterlagen(ordner.search(who, frage, k=STELLEN), frage, davor, heute)
+        u = unterlagen(ordner.search(who, frage, k=STELLEN), frage, davor, heute, ordner.fenster)
         stand = ordner.stand(who)
         bekannt = ordner._hinweise()
         gelesen = [h for d in dict.fromkeys(z["datei"] for z in u.zeilen) for h in bekannt[d][3] if "Texterkennung gelesen" in h]
         u.hinweise = [stand.satz(), *gelesen]
+        beginn = time.monotonic()
         erg = MF.antworte(modell, u, frage, davor, heute, frist)
+        if u.zeilen:
+            zeichen = sum(len(m["content"]) for m in MF.nachrichten(u.zeilen, frage, davor, heute))
+            ordner.fenster = fenster(ordner.fenster, zeichen, time.monotonic() - beginn, erg.status)
     if erg.status in ("keine", "nichts_lesbar"):
         return MF.Ergebnis("keine", "\n\n".join([KEIN_TREFFER, "Zu beachten:\n" + "\n".join(f"- {h}" for h in u.hinweise)]), [])
     return erg

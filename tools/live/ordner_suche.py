@@ -64,20 +64,15 @@ def messe(rag: R.OrdnerRag, fragen: list[dict], namen: dict[str, str]) -> list[d
         index = [z for (zeilen, datei) in c.execute("SELECT zeilen, datei FROM abschnitt") for z in [{"datei": datei, "text": x["text"]} for x in json.loads(zeilen)]]
     finally:
         c.close()
-    voll = MF.MAX_ZEICHEN
     ergebnisse = []
-    try:
-        for f in fragen:
-            datei = namen[f["datei"]]
-            passagen = rag.search(WER, f["frage"], k=R.STELLEN)
-            e = {"id": f["id"], "im_index": enthaelt(index, datei, f["noetig"]), "grenzen": {}}
-            for grenze in GRENZEN:
-                MF.MAX_ZEICHEN = grenze
-                u = R.unterlagen(passagen, f["frage"], [], HEUTE)
-                e["grenzen"][str(grenze)] = {"da": enthaelt(u.zeilen, datei, f["noetig"]), "zeichen": sum(len(m["content"]) for m in MF.nachrichten(u.zeilen, f["frage"], [], HEUTE)), "zeilen": len(u.zeilen)}
-            ergebnisse.append(e)
-    finally:
-        MF.MAX_ZEICHEN = voll
+    for f in fragen:
+        datei = namen[f["datei"]]
+        passagen = rag.search(WER, f["frage"], k=R.STELLEN)
+        e = {"id": f["id"], "im_index": enthaelt(index, datei, f["noetig"]), "grenzen": {}}
+        for grenze in GRENZEN:
+            u = R.unterlagen(passagen, f["frage"], [], HEUTE, grenze)
+            e["grenzen"][str(grenze)] = {"da": enthaelt(u.zeilen, datei, f["noetig"]), "zeichen": sum(len(m["content"]) for m in MF.nachrichten(u.zeilen, f["frage"], [], HEUTE)), "zeilen": len(u.zeilen)}
+        ergebnisse.append(e)
     return ergebnisse
 
 

@@ -223,6 +223,23 @@ def test_es_passt_nur_in_das_modellfenster_was_hineinpasst(umgebung):
     assert u.zeilen and sum(len(m["content"]) for m in R.MF.nachrichten(u.zeilen, "Kündigungsfrist", [], HEUTE)) <= R.MF.MAX_ZEICHEN
 
 
+def test_das_fenster_richtet_sich_nach_dem_tempo_des_rechners(umgebung, monkeypatch):
+    assert R.fenster(6000, 6000, 40.0, "ok") == R.FENSTER_MAX  # schnell genug: das volle Fenster
+    assert R.fenster(6000, 6000, 100.0, "keine") == 4800  # langsam: nur so viel, wie in die Zielzeit passt
+    assert R.fenster(6000, 6000, 120.0, "zeit") == R.FENSTER_MIN and R.fenster(4800, 100, 0.0, "modellfehler") == 4800
+    rag, ordner, _, _ = umgebung
+    for n in range(30):
+        word(ordner / f"v{n:02d}.docx", f"Vertrag {n}", *[f"Die Kündigungsfrist in Abschnitt {i} beträgt drei Monate zum Ende eines Kalenderjahres." for i in range(6)])
+    lies_ein(rag, ordner)
+    gesehen = []
+    modell = Scripted(lambda n, s: json.dumps({"enthalten": True, "zeilen": [2]}))
+    echt = R.MF.antworte
+    monkeypatch.setattr(R.MF, "antworte", lambda m, u, *a, **k: (gesehen.append(sum(len(x["content"]) for x in R.MF.nachrichten(u.zeilen, "Kündigungsfrist", [], HEUTE))), echt(m, u, *a, **k))[1])
+    rag.fenster = R.FENSTER_MIN
+    R.antworte(rag, modell, WER, "Kündigungsfrist", HEUTE)
+    assert gesehen[-1] <= R.FENSTER_MIN and rag.fenster == R.FENSTER_MAX  # der Ersatz antwortet sofort
+
+
 def test_fremder_mandant_und_fehlende_rolle_bekommen_nichts(umgebung):
     rag, ordner, _, _ = umgebung
     word(ordner / "a.docx", "Akte", "Der Vorgang ist abgelegt.")

@@ -180,6 +180,7 @@ def lauf(ordner: Path, modell_datei: Path, out: Path) -> bool:
             with waechter as arbeiter:
                 sprachmodell = OhneEinbetter(llm, merkmale)
                 t1 = time.monotonic()
+                info["fenster"] = rag.fenster
                 e = R.antworte(rag, sprachmodell, WER, FRAGEN[k % len(FRAGEN)], S.HEUTE)
                 info.update(ordner_status=e.status, ordner_s=round(time.monotonic() - t1, 2), ordner_gewaehlt=len(e.wahl), geladen_bei_auswahl=sprachmodell.gesehen, auswahlen=sprachmodell.aufrufe)
                 with Waechter(merkmale) as waehrend:
