@@ -230,7 +230,7 @@ def _nachsehen(daten: Path, ordner: Path, einbetter, werte: list[dict]) -> None:
             w["in_stufe1"] = enthaelt(R._zeilen(teile[0]), w["datei"], w["noetig"])
 
 
-def lauf(name: str, modell_datei: Path, out: Path, code_dir: Path = ROOT) -> None:
+def lauf(name: str, modell_datei: Path, out: Path, code_dir: Path = ROOT, nur: str | None = None) -> None:
     import dateifragen as DF
     import mikro_fundstelle as W
     import mikro_stress as S
@@ -245,6 +245,8 @@ def lauf(name: str, modell_datei: Path, out: Path, code_dir: Path = ROOT) -> Non
         raise SystemExit("Ohne Speichergrenze wird nicht gemessen: in einer begrenzten cgroup starten (systemd-run --scope -p MemoryMax=…).")
     out.parent.mkdir(parents=True, exist_ok=True)
     vorlage = satz(name)
+    if nur == "aufgaben":
+        vorlage = {**vorlage, "fragen": [], "bitten": []}
     doc = {"satz": name, "commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=code_dir).stdout.strip(), "grenze_mib": int(grenze) // S.MIB, "fragen": [], "bitten": [], "aufgaben": []}
 
     def speichere() -> None:
@@ -342,6 +344,7 @@ def main(argv: list[str] | None = None) -> int:
     b, la = sub.add_parser("baue"), sub.add_parser("lauf")
     la.add_argument("--modell", type=Path, required=True)
     la.add_argument("--code", type=Path, default=ROOT, help="Arbeitsbaum, dessen Dienst bedient wird")
+    la.add_argument("--nur", choices=("aufgaben",), help="nur die freien Aufgaben des Satzes")
     for x in (b, la):
         x.add_argument("--satz", choices=SAETZE, default="entwicklung")
         x.add_argument("--out", type=Path, required=True)
@@ -349,7 +352,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.befehl == "baue":
         print(f"{len(schreibe(satz(a.satz), a.out))} Dateien in {a.out}")
     else:
-        lauf(a.satz, a.modell, a.out, a.code.resolve())
+        lauf(a.satz, a.modell, a.out, a.code.resolve(), a.nur)
     return 0
 
 
