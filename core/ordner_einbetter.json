@@ -1,0 +1,11 @@
+{
+ "zweck": "Embedding-Modell der Ordnersuche (vyvy_core/ordner_rag.py). Selbst aus dem Original umgewandelt (tools/live/ordner_einbetter.py); die Datei liegt nie in Git und ist nie ein Artefakt.",
+ "repo": "ibm-granite/granite-embedding-97m-multilingual-r2",
+ "revision": "d0638e6c9b1f30388df3fd3187951b547c422883",
+ "lizenz": "Apache-2.0",
+ "llama_cpp_commit": "8387d233a5c1024f236c53ce6d9dea8087deb535",
+ "outtype": "q8_0",
+ "datei": "granite-embedding-97m-multilingual-r2-Q8_0.gguf",
+ "bytes": 115060416,
+ "sha256": "e4c84fa641e9f56ff3949441215ad5606af4248adc888024ed3fd46a39f56598"
+}

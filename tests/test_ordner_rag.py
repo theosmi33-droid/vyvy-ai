@@ -1,0 +1,312 @@
+"""Die Ordnersuche hinter vyvy_core/rag.py mit echtem Arbeitsprozess und echten Kindprozessen; an der Stelle von llama-server steht ein kleines Skript."""
+
+import json
+import os
+import sqlite3
+import sys
+import time
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path[:0] = [str(ROOT), str(ROOT / "tools" / "live")]
+
+import mikro_stress_belege as G  # noqa: E402
+
+from vyvy_core import ordner_index as I  # noqa: E402
+from vyvy_core import ordner_rag as R  # noqa: E402
+from vyvy_core.auth import Identity  # noqa: E402
+from vyvy_core.llm import Scripted  # noqa: E402
+from vyvy_core.rag import InMemoryRag, secure_search  # noqa: E402
+
+WER = Identity("u1", "m1", frozenset({"buero"}))
+HEUTE = "2026-12-28"
+ERSATZ = '''
+import hashlib, json, os, re, sys, time
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+MERKER, DAUER = sys.argv[1], sys.argv[2]
+a = sys.argv[3:]
+open(os.path.join(MERKER, str(os.getpid())), "w").close()
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *x): pass
+    def _sende(self, d):
+        b = json.dumps(d).encode(); self.send_response(200); self.send_header("Content-Length", str(len(b))); self.end_headers(); self.wfile.write(b)
+    def do_GET(self): self._sende({"status": "ok"})
+    def do_POST(self):
+        text = json.loads(self.rfile.read(int(self.headers["Content-Length"])))["input"]
+        time.sleep(float(open(DAUER).read()) if os.path.exists(DAUER) else 0)
+        v = [0.01] * 64
+        for w in re.findall(r"\\w{4,}", text.lower()):
+            v[int(hashlib.sha256(w[:6].encode()).hexdigest(), 16) % 64] += 1.0
+        self._sende({"data": [{"embedding": v}]})
+ThreadingHTTPServer(("127.0.0.1", int(a[a.index("--port") + 1])), H).serve_forever()
+'''
+
+
+def lebt(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except OSError:
+        return False
+    return True
+
+
+@pytest.fixture
+def umgebung(tmp_path):
+    skript = tmp_path / "ersatz.py"
+    skript.write_text(ERSATZ, encoding="utf-8")
+    modell = tmp_path / "modell.gguf"
+    modell.write_bytes(b"ersatz")
+    merker = tmp_path / "pids"
+    merker.mkdir()
+    dauer = tmp_path / "dauer"
+    ordner = tmp_path / "unterlagen"
+    ordner.mkdir()
+    import hashlib
+
+    einbetter = I.Einbetter(befehl=(sys.executable, str(skript), str(merker), str(dauer)), modell=str(modell), sha256=hashlib.sha256(b"ersatz").hexdigest())
+    rag = R.OrdnerRag(tmp_path / "ablage", einbetter, mandant="m1", rollen=frozenset({"buero"}), halt_frist_s=30)
+    yield rag, ordner, merker, dauer
+    rag.trenne()
+
+
+def word(pfad: Path, *zeilen: str) -> None:
+    import docx
+
+    d = docx.Document()
+    for z in zeilen:
+        d.add_paragraph(z)
+    pfad.parent.mkdir(exist_ok=True)
+    d.save(pfad)
+
+
+def lies_ein(rag, ordner) -> None:
+    rag.verknuepfe(ordner)
+    rag.indexiere_start()
+    assert rag.warte(120), rag.fehler
+
+
+def pids(merker: Path) -> list[int]:
+    return [int(p.name) for p in merker.iterdir()]
+
+
+def test_ein_treffer_nennt_datei_und_zeile_und_kein_embedder_bleibt_stehen(umgebung):
+    rag, ordner, merker, _ = umgebung
+    word(ordner / "mietvertrag.docx", "Mietvertrag Gewerberaum", "Die Kündigungsfrist beträgt sechs Monate zum Quartalsende.")
+    word(ordner / "archiv" / "heizung.docx", "Wartung Heizung", "Die Heizungsanlage wird jährlich im Herbst geprüft.")
+    lies_ein(rag, ordner)
+    r = secure_search(rag, WER, "Welche Kündigungsfrist gilt im Mietvertrag?", k=2)
+    p = r.passages[0]
+    assert p.doc_id == "mietvertrag.docx" and p.source_ref.startswith("mietvertrag.docx, ") and "sechs Monate" in p.text
+    assert p.meta["zeilen"][0]["datei"] == "mietvertrag.docx" and p.meta["zeilen"][0]["ort"] == {"absatz": 1}
+    assert any(x.doc_id == "archiv/heizung.docx" for x in r.passages)
+    assert pids(merker) and not any(lebt(p) for p in pids(merker))
+    assert rag.stand(WER).satz() == "Alle 2 Dateien des Ordners wurden durchsucht."
+
+
+def test_gesperrte_angaben_stehen_weder_im_index_noch_in_den_treffern(umgebung):
+    rag, ordner, _, _ = umgebung
+    faelle = [G.tabellenfall(art, 7, True) for art in ("gitter", "excel", "liste_betrag", "formular_gehalt", "word_tabelle")]
+    faelle = [{**f, "name": f"{k}_{f['name']}"} for k, f in enumerate(faelle)]
+    geheim = []
+    for f in faelle:
+        (ordner / f["name"]).write_bytes(f["inhalt"])
+        geheim += f["geheim"]
+    word(ordner / "notiz.docx", "Notiz", "Der Termin ist am Montag.")
+    lies_ein(rag, ordner)
+    roh = rag.db.read_bytes()
+    assert geheim and not [g for g in geheim if g.encode() in roh]
+    treffer = rag.search(WER, "Wie hoch ist das Gehalt?", k=40)
+    zeilen = [z for p in treffer for z in p.meta["zeilen"]]
+    assert G.lecks(zeilen, geheim) == []
+    s = rag.stand(WER)
+    assert s.dateien == 6 and "notiz.docx" not in {n for n, _ in [*s.nicht, *s.teilweise]} and any(n.endswith(".xlsx") for n, _ in s.nicht), (s.nicht, s.teilweise)
+    assert {f["name"] for f in faelle} <= {n for n, _ in [*s.nicht, *s.teilweise]}, (s.nicht, s.teilweise)  # jede gesperrte Datei wird genannt
+
+
+def test_ein_strengerer_leser_verwirft_den_alten_index(umgebung, monkeypatch):
+    rag, ordner, _, _ = umgebung
+    word(ordner / "a.docx", "Ablage", "Das Kennwort dieser Ablage lautet Quarzfink001Zobel.")
+    lies_ein(rag, ordner)
+    assert rag.search(WER, "Kennwort der Ablage", k=5)
+    alt = I.marke(rag.einbetter)
+    monkeypatch.setattr(I, "_leser", lambda: "anderer-stand")
+    assert I.marke(rag.einbetter) != alt and rag.search(WER, "Kennwort der Ablage", k=5) == []
+
+
+def test_ein_verraeterischer_dateiname_geht_nicht_an_das_modell(umgebung):
+    rag, ordner, _, _ = umgebung
+    word(ordner / "Kuendigung_Anna_Weber.docx", "Ablage", "Die Übergabe der Schlüssel ist am Montag.")
+    word(ordner / "plan.docx", "Ablage", "Der Ansprechcode lautet Bernsteinluchs002Falter.")
+    lies_ein(rag, ordner)
+    for p in rag.search(WER, "Übergabe Schlüssel Ansprechcode", k=5):
+        assert "Weber" not in p.doc_id + p.source_ref + " ".join(z["datei"] for z in p.meta["zeilen"])
+
+
+def test_geloeschtes_und_geaendertes_wird_nie_gezeigt_und_verschwindet_aus_dem_index(umgebung):
+    rag, ordner, _, _ = umgebung
+    word(ordner / "a.docx", "Ablage", "Das Kennwort dieser Ablage lautet Quarzfink001Zobel.")
+    word(ordner / "b.docx", "Ablage", "Der Ansprechcode lautet Bernsteinluchs002Falter.")
+    lies_ein(rag, ordner)
+    (ordner / "a.docx").unlink()
+    word(ordner / "b.docx", "Ablage", "Der Ansprechcode wurde ersetzt und ist nicht mehr gültig.")
+    texte = " ".join(p.text for p in rag.search(WER, "Kennwort und Ansprechcode der Ablage", k=10))
+    assert "Quarzfink" not in texte and "Bernsteinluchs" not in texte  # noch vor dem Nachlesen
+    assert ("b.docx", "noch nicht eingelesen") in rag.stand(WER).nicht
+    lies_ein(rag, ordner)
+    roh = rag.db.read_bytes()
+    assert b"Quarzfink001Zobel" not in roh and b"Bernsteinluchs002Falter" not in roh
+
+
+def test_eine_frage_beendet_das_einlesen_samt_modell_und_danach_geht_es_weiter(umgebung):
+    rag, ordner, merker, dauer = umgebung
+    for n in range(12):
+        word(ordner / f"akte_{n:02d}.docx", f"Akte {n}", "Der Vorgang ist abgeschlossen und abgelegt.")
+    dauer.write_text("0.4")
+    rag.verknuepfe(ordner)
+    rag.indexiere_start()
+    ende = time.time() + 60
+    while time.time() < ende and len(rag._hinweise()) < 2:
+        time.sleep(0.05)
+    arbeiter = rag._arbeiter.pid
+    with rag.antwortet():
+        assert not rag.liest_ein() and not lebt(arbeiter)
+        assert pids(merker) and not any(lebt(p) for p in pids(merker))
+        bisher = len(rag._hinweise())
+        assert 2 <= bisher < 12
+        with rag.antwortet():  # verschachtelt: `search` innerhalb einer Antwort
+            rag.search(WER, "Vorgang", k=2)
+        assert not rag.liest_ein() and len(rag._hinweise()) == bisher
+    assert rag.liest_ein()
+    dauer.write_text("0")
+    assert rag.warte(120), rag.fehler
+    assert len(rag._hinweise()) == 12 and not any(lebt(p) for p in pids(merker))
+
+
+def test_nach_ablauf_der_frist_wird_samt_modell_abgebrochen(umgebung):
+    rag, ordner, merker, dauer = umgebung
+    word(ordner / "a.docx", "Akte", "Der Vorgang ist abgelegt.")
+    dauer.write_text("600")
+    rag.halt_frist_s = 0.5
+    rag.verknuepfe(ordner)
+    rag.indexiere_start()
+    ende = time.time() + 60
+    while time.time() < ende and not pids(merker):
+        time.sleep(0.05)
+    time.sleep(0.5)
+    with rag.antwortet():
+        time.sleep(0.2)
+        assert not rag.liest_ein() and not any(lebt(p) for p in pids(merker))
+        dauer.write_text("0")
+    assert rag.warte(120), rag.fehler
+    assert len(rag._hinweise()) == 1
+
+
+def test_antwort_nennt_nicht_durchsuchte_dateien_und_sagt_ohne_treffer_ab(umgebung):
+    rag, ordner, _, _ = umgebung
+    word(ordner / "vertrag.docx", "Vertrag", "Die Kündigungsfrist beträgt drei Monate.")
+    (ordner / "foto.jpg").write_bytes(b"\xff\xd8\xff")
+    lies_ein(rag, ordner)
+    ja = R.antworte(rag, Scripted(lambda n, s: json.dumps({"enthalten": True, "zeilen": [2]})), WER, "Wie lange ist die Kündigungsfrist?", HEUTE)
+    assert ja.status == "ok" and "vertrag.docx" in ja.text and "drei Monate" in ja.text and "Nicht durchsucht: 1 von 2 Dateien" in ja.text
+    nein = R.antworte(rag, Scripted(lambda n, s: json.dumps({"enthalten": False, "zeilen": "keine"})), WER, "Wer ist im Urlaub?", HEUTE)
+    assert nein.status == "keine" and nein.text.startswith(R.KEIN_TREFFER) and "Nicht durchsucht: 1 von 2 Dateien" in nein.text
+
+
+def test_es_passt_nur_in_das_modellfenster_was_hineinpasst(umgebung):
+    rag, ordner, _, _ = umgebung
+    for n in range(30):
+        word(ordner / f"v{n:02d}.docx", f"Vertrag {n}", *[f"Die Kündigungsfrist in Abschnitt {i} beträgt drei Monate zum Ende eines Kalenderjahres." for i in range(6)])
+    lies_ein(rag, ordner)
+    u = R.unterlagen(rag.search(WER, "Kündigungsfrist", k=R.STELLEN), "Kündigungsfrist", [], HEUTE)
+    assert u.zeilen and sum(len(m["content"]) for m in R.MF.nachrichten(u.zeilen, "Kündigungsfrist", [], HEUTE)) <= R.MF.MAX_ZEICHEN
+
+
+def test_das_fenster_richtet_sich_nach_dem_tempo_des_rechners(umgebung, monkeypatch):
+    assert R.fenster(6000, 6000, 40.0, "ok") == R.FENSTER_MAX  # schnell genug: das volle Fenster
+    assert R.fenster(6000, 6000, 100.0, "keine") == 4800  # langsam: nur so viel, wie in die Zielzeit passt
+    assert R.fenster(6000, 6000, 120.0, "zeit") == R.FENSTER_MIN and R.fenster(4800, 100, 0.0, "modellfehler") == 4800
+    rag, ordner, _, _ = umgebung
+    for n in range(30):
+        word(ordner / f"v{n:02d}.docx", f"Vertrag {n}", *[f"Die Kündigungsfrist in Abschnitt {i} beträgt drei Monate zum Ende eines Kalenderjahres." for i in range(6)])
+    lies_ein(rag, ordner)
+    gesehen = []
+    modell = Scripted(lambda n, s: json.dumps({"enthalten": True, "zeilen": [2]}))
+    echt = R.MF.antworte
+    monkeypatch.setattr(R.MF, "antworte", lambda m, u, *a, **k: (gesehen.append(sum(len(x["content"]) for x in R.MF.nachrichten(u.zeilen, "Kündigungsfrist", [], HEUTE))), echt(m, u, *a, **k))[1])
+    rag.fenster = R.FENSTER_MIN
+    R.antworte(rag, modell, WER, "Kündigungsfrist", HEUTE)
+    assert gesehen[-1] <= R.FENSTER_MIN and rag.fenster == R.FENSTER_MAX  # der Ersatz antwortet sofort
+
+
+def test_fremder_mandant_und_fehlende_rolle_bekommen_nichts(umgebung):
+    rag, ordner, _, _ = umgebung
+    word(ordner / "a.docx", "Akte", "Der Vorgang ist abgelegt.")
+    lies_ein(rag, ordner)
+    for wer in (Identity("u2", "m2", frozenset({"buero"})), Identity("u3", "m1", frozenset({"gast"}))):
+        assert rag.search(wer, "Vorgang") == [] and rag.stand(wer).dateien == 0
+        assert R.antworte(rag, Scripted(lambda n, s: ""), wer, "Vorgang?", HEUTE).text == R.NICHT_VERKNUEPFT
+
+
+def test_mit_eigenem_index_der_anwendung_wird_nichts_angelegt_und_abwaehlen_loescht(umgebung):
+    rag, ordner, _, _ = umgebung
+    eigener = InMemoryRag()
+    assert R.waehle_adapter(eigener, rag) is eigener and not rag.db.parent.exists()
+    assert R.waehle_adapter(None, rag) is rag and not rag.db.parent.exists()
+    word(ordner / "a.docx", "Akte", "Der Vorgang ist abgelegt.")
+    lies_ein(rag, ordner)
+    assert rag.db.is_file() and oct(rag.db.stat().st_mode)[-3:] == "600"
+    neu = R.OrdnerRag(rag.db.parent, rag.einbetter, mandant="m1")  # Neustart: derselbe Ordner behält den Index
+    neu.verknuepfe(ordner)
+    assert len(neu._hinweise()) == 1
+    rag.trenne()
+    assert not rag.db.exists() and rag.search(WER, "Vorgang") == []
+
+
+def test_ein_anderer_ordner_verwirft_den_alten_index(umgebung, tmp_path):
+    rag, ordner, _, _ = umgebung
+    word(ordner / "a.docx", "Akte", "Der Vorgang ist abgelegt.")
+    lies_ein(rag, ordner)
+    anderer = tmp_path / "anderer"
+    anderer.mkdir()
+    rag.verknuepfe(anderer)
+    assert rag._hinweise() == {} and b"abgelegt" not in rag.db.read_bytes()
+
+
+def test_eine_falsche_modelldatei_wird_nicht_benutzt(umgebung):
+    rag, ordner, merker, _ = umgebung
+    word(ordner / "a.docx", "Akte", "Der Vorgang ist abgelegt.")
+    Path(rag.einbetter.modell).write_bytes(b"etwas anderes")
+    rag.verknuepfe(ordner)
+    rag.indexiere_start()
+    assert not rag.warte(60) and rag.fehler == "Das Modell für die Ordnersuche steht nicht bereit." and not pids(merker)
+
+
+def test_verknuepfungen_und_versteckte_dateien_werden_nicht_gelesen(umgebung, tmp_path):
+    rag, ordner, _, _ = umgebung
+    fremd = tmp_path / "fremd"
+    word(fremd / "g.docx", "Fremd", "Das liegt außerhalb des Ordners.")
+    (ordner / "verweis").symlink_to(fremd, target_is_directory=True)
+    (ordner / ".versteckt").write_bytes(b"x")
+    lies_ein(rag, ordner)
+    assert rag._hinweise() == {} and rag.stand(WER).nicht == [("verweis", "Verknüpfung, wird nicht verfolgt")]
+
+
+def test_der_index_darf_nicht_im_durchsuchten_ordner_liegen(umgebung, tmp_path):
+    rag, _, _, _ = umgebung
+    with pytest.raises(I.OrdnerFehler):
+        rag.verknuepfe(tmp_path)
+
+
+def test_abschnitte_enden_an_ueberschriften_und_lange_zeilen_werden_geteilt():
+    zeilen = [{"ort": {"absatz": i}, "text": t} for i, t in enumerate(["Mietvertrag", "§ 4 Kündigung", "Die Frist beträgt drei Monate.", "Ein Satz. " * 300], 1)]
+    a = I.abschnitte(zeilen)
+    assert [x["inhalt"].split("\n")[0] for x in a[:2]] == ["Mietvertrag", "§ 4 Kündigung"]
+    assert a[1]["kopf"] == "Mietvertrag" and a[-1]["kopf"] == "Mietvertrag · § 4 Kündigung"
+    assert all(len(x["inhalt"]) <= I.ABSCHNITT_MAX for x in a) and a[-1]["zeilen"][0]["ort"] == {"absatz": 4}
+
+
+def test_volltext_ohne_fuellwoerter_in_wortstuecken():
+    assert R._volltext("Wie ist die Frist?") == '"frist"'
+    assert R._volltext("und oder") == ""
