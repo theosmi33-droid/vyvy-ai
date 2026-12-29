@@ -56,7 +56,7 @@ _NAME = rf"(?P<anrede>{_ANREDE}+)?(?P<name>{_GROSS},\s+{_GROSS}|(?:[A-ZÄÖÜ]\.
 _ANFANG = re.compile(rf"^{_NAME}(?P<rest>.*)$")
 _ENDE = re.compile(rf"(?P<vor>.*?)(?:\s[-–—=~]{1,3}\s|:\s*|\s*\|\s*|;\s*|,\s*){_NAME}\s*$")
 _GELD = re.compile(r"(?:€|EUR|CHF|Fr\.)\s?\d|\d(?:[\d.' ]*\d)?(?:,\d{2}|\.\d{2}|,[-–])?\s?(?:€|EUR\b|CHF\b|Fr\.)|(?<![\d.,])\d{1,3}(?:[.' ]\d{3})*,\d{2}(?![\d.])")
-_SENSIBEL_ALT = (r"(?:gehalt|gehält|\blohn|löhne|entlöhnung|bezüge|monatsentgelt|pfändung|pfaendung|diagnos|befund|krank|arbeitsunfähig|attest|behinder|pflegegrad|schwanger|mutterschutz|therapie|psych|burnout|depress|migräne|alkohol|konfession|religion|gewerkschaft|parteimitglied|sexual|geburtsdat|geburtstag|steuer-?id|steueridentifikation|sozialversicher|versichertennummer|\bahv\b|abmahn|kündigungsgrund|vorstraf|vorbestraft|schulden|insolvenz|abgemahn|fehltag|fehlzeit|fehlstunden|elternzeit|karenz|kuraufenthalt|\breha|\barzt|ärzt|klinik|krankenhaus|bandscheibe|infarkt|schlaganfall|kreuzband|rheuma|tinnitus|krebs|tumor|diabetes|epilep|asthma|fraktur|operiert|\bhiv\b|sucht(?:krank|beratung|problem)|prämie (?:für|von)\b|zulage (?:für|von|an)\b|abfindung|sonderzahlung|trennen uns|arbeitsverhältnis[^.]*beenden|gekündigt wird|stundenlohn|monatslohn|freistellung|(?:kündigung|kuendigung) erhalten|zum (?:ende|quartalsende)\b[^.]*\bgehen\b)")
+_SENSIBEL_ALT = (r"(?:gehalt|gehält|\blohn|löhne|entlöhnung|bezüge|monatsentgelt|pfändung|pfaendung|diagnos|befund|krank|arbeitsunfähig|attest|behinder|pflegegrad|schwanger|mutterschutz|therapie|psych|burnout|depress|migräne|alkohol|konfession|religion|gewerkschaft|parteimitglied|sexual|geburtsdat|geburtstag|steuer-?id|steueridentifikation|sozialversicher|versichertennummer|\bahv\b|abmahn|kündigungsgrund|vorstraf|vorbestraft|schulden|insolvenz|abgemahn|fehltag|fehlzeit|fehlstunden|elternzeit|karenz|kuraufenthalt|\breha|\barzt|arzt\b|ärzt|klinik|krankenhaus|bandscheibe|infarkt|schlaganfall|kreuzband|rheuma|tinnitus|krebs|tumor|diabetes|epilep|asthma|fraktur|operiert|\bhiv\b|sucht(?:krank|beratung|problem)|prämie (?:für|von)\b|zulage (?:für|von|an)\b|abfindung|sonderzahlung|trennen uns|arbeitsverhältnis[^.]*beenden|gekündigt wird|stundenlohn|monatslohn|freistellung|(?:kündigung|kuendigung) erhalten|zum (?:ende|quartalsende)\b[^.]*\bgehen\b)")
 # Harte Angaben: DSGVO Art. 9 und 10, Sucht und private Schulden. Sie zählen als heikles Wort und in einer Datei mit Personen auch ohne Namen in derselben Zeile.
 _HART_WOERTER = (r"diagnos|therapie|psych(?!olog)|depress|burnout|angststör|alkohol(?!frei)|drogen|kokain|cannabis|süchtig|suechtig|suchtkrank|suchtproblem|suchtberatung|abhängigkeitserkrank|entzug|schwanger|fehlgeburt|"
                  r"chemo(?!kal|tech)|krebs(?!e)|tumor|\bhiv\b|diabet|epilep|rheuma|tinnitus|infarkt|schlaganfall|bandscheib|kreuzband|fraktur|dialyse|migräne|pfänd|pfaend|privatinsolvenz|privatkonkurs|schulden\b|inhaftier|\bin haft\b|vorstraf|vorbestraft|"
@@ -149,6 +149,12 @@ _SCHLUSS = re.compile(r"^(?:Mit freundlich|Freundliche Gr|Viele Gr|Beste Gr|Lieb
 _SATZENDE = re.compile(r"[.!?][\"“”»)]*\s+(?=[A-ZÄÖÜ§„\"«(])")
 
 
+# Bindewörter, Vorwörter und Umstandswörter: am Satzanfang groß, aber kein Name („Als Zahlungsreferenz ist …“). Nur dort ausgenommen, denn „Morgen“ oder „Dann“ können Nachnamen sein.
+_SATZWORT = frozenset(("als wenn weil dass ob wer was wie wo wann welche welcher welches während gegen durch statt trotz binnen innerhalb außerhalb gemäß laut sofern falls damit sobald bevor nachdem obwohl sonst dann daher deshalb dafür darauf davon dazu "
+                       "hier dort heute morgen gestern leider bereits noch auch nur mehr pro je zwischen hinter neben somit zudem außerdem ferner jedoch aber denn folgende sämtliche etwaige vorher nachher später spätestens frühestens "
+                       "mindestens höchstens sowie sowohl weder beim ins ans ohne bis erst schon unter jede jedes").split())
+
+
 def _moeglicher_name(w: str) -> bool:
     return len(w) >= 3 and w.casefold() not in _KEIN_ANFANG and not _SACHWORT.search(w) and not _HAUPTWORT.search(w.casefold()) and not _SENSIBEL.search(w) and not _ORT.search(w)
 
@@ -186,6 +192,8 @@ def _namensfunde(t: str) -> list[tuple[str, int, int, str]]:
     aus = []
     for m in _WORT.finditer(t):
         davor = re.search(r"([^\W\d_]+)\W*$", t[:m.start()])
+        if m.start() == 0 and m[0].casefold() in _SATZWORT:
+            continue
         if _moeglicher_name(m[0]) and not (davor and davor[1].casefold() in _BEGLEITER - {"für", "an", "von", "bei", "mit"}):  # vor diesen steht auch ein Name ohne Artikel
             aus.append((m[0], m.start(), m.end(), davor[1] if davor else ""))
     return aus
