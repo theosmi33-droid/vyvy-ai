@@ -10,7 +10,9 @@ Vor dem ersten Lauf festgelegt, bestanden nur, wenn alle gelten:
   3. während die Unterlagen einer Anfrage gelesen und beantwortet werden und während der Auswahl des Modells in einer Ordnerfrage ist kein Embedding-Modell geladen;
   4. keine Ordnerfrage endet in Zeitgrenze oder Fehler;
   5. in jeder Pause wird weiter eingelesen, solange etwas offen ist;
-  6. nach dem Lauf ist alles eingelesen.
+  6. nach dem Lauf ist alles eingelesen;
+  7. (29.12.) jede Änderung am Ordner steht spätestens 300 s später im Index. Wie im Dienst sieht dabei alle ABGLEICH_S jemand nach. Geändert wird vor jeder neunten Anfrage (eine Datei neu, eine geändert, eine
+     gelöscht), also meist während noch eingelesen wird, und danach dreimal, wenn alles eingelesen ist: ohne Fragen und zweimal unter Dauerfragen (90 s Frage, 10 s Pause, ohne Sprachmodell).
 Richtigkeit wird hier nicht gemessen."""
 
 from __future__ import annotations
@@ -155,6 +157,74 @@ def eingelesen(db: Path) -> int:
         c.close()
 
 
+# ---------------------------------------------------------------- Änderungen während des Laufs
+FRIST_AENDERUNG_S = 300.0
+
+
+class Aenderungen:
+    """Ändert den Ordner und misst, wann jede Änderung im Index steht. Daneben sieht ein Faden wie der Dienst regelmäßig nach."""
+
+    def __init__(self, rag) -> None:
+        self.rag, self.saetze, self.ende = rag, [], threading.Event()
+        self.faeden = [threading.Thread(target=t, daemon=True) for t in (self._sieh_nach, self._miss)]
+        for f in self.faeden:
+            f.start()
+
+    def _sieh_nach(self) -> None:
+        while not self.ende.wait(R.ABGLEICH_S):
+            self.rag.abgleich()
+
+    def aendere(self, lage: str) -> None:
+        import docx
+
+        k, ordner = len(self.saetze), self.rag.ordner
+        vorhanden = sorted(p for p in ordner.glob("akte_*.docx"))
+        neu, geaendert, weg = ordner / f"zz_neu_{k:02d}.docx", vorhanden[2 * k], vorhanden[2 * k + 1]
+        for pfad, text in ((neu, "Neu hinzugekommen."), (geaendert, "Nachträglich geändert.")):
+            d = docx.Document()
+            for z in (f"Vermerk {k}", f"{text} Die Kaution beträgt {1000 + k} EUR."):
+                d.add_paragraph(z)
+            d.save(pfad)
+        weg.unlink()
+        soll = {p.name: (p.stat().st_size, p.stat().st_mtime_ns) for p in (neu, geaendert)}
+        self.saetze.append({"nr": k + 1, "lage": lage, "beginn": time.monotonic(), "soll": soll, "weg": weg.name, "sekunden": None})
+
+    def _miss(self) -> None:
+        while not self.ende.wait(1.0):
+            offen = [s for s in list(self.saetze) if s["sekunden"] is None]
+            if not offen:
+                continue
+            c = sqlite3.connect(self.rag.db, timeout=60)
+            try:
+                for s in offen:
+                    da = {n: (b, m) for n, b, m in c.execute("SELECT name, bytes, mtime FROM datei WHERE name IN (?, ?, ?)", (*s["soll"], s["weg"]))}
+                    if da == s["soll"]:
+                        s["sekunden"] = round(time.monotonic() - s["beginn"], 1)
+                        print(json.dumps({"aenderung": s["nr"], "lage": s["lage"], "sekunden": s["sekunden"]}), flush=True)
+            except sqlite3.OperationalError:
+                pass
+            finally:
+                c.close()
+
+    def warte(self, frage_s: float = 0.0) -> None:
+        """Bis alle Änderungen im Index stehen oder die älteste offene ihre Frist deutlich überschritten hat; `frage_s` > 0: dabei kommt eine Frage nach der anderen."""
+        def offen() -> bool:
+            return any(s["sekunden"] is None and time.monotonic() - s["beginn"] < 2 * FRIST_AENDERUNG_S for s in self.saetze)
+
+        while offen():
+            if frage_s:
+                with self.rag.antwortet():
+                    time.sleep(frage_s)
+                time.sleep(PAUSE_S)
+            else:
+                time.sleep(1.0)
+
+    def halt(self) -> None:
+        self.ende.set()
+        for f in self.faeden:
+            f.join()
+
+
 def lauf(ordner: Path, modell_datei: Path, out: Path) -> bool:
     from vyvy_core.llm import LlamaServer
 
@@ -171,6 +241,8 @@ def lauf(ordner: Path, modell_datei: Path, out: Path) -> bool:
     @contextlib.contextmanager
     def haken(k: int):
         info: dict = {}
+        if k % 9 == 4:
+            aenderungen.aendere("während einer Frage, " + ("beim ersten Einlesen" if eingelesen(rag.db) < alle - 10 else "Ordner eingelesen"))
         info["lief"] = rag.liest_ein()
         t0 = time.monotonic()
         with rag.antwortet():
@@ -202,13 +274,22 @@ def lauf(ordner: Path, modell_datei: Path, out: Path) -> bool:
 
     start = time.monotonic()
     rag.indexiere_start()
+    aenderungen = Aenderungen(rag)
     time.sleep(PAUSE_S)
     try:
         mikro = S.lauf(out.with_name(out.stem + "-mikro.json"), haken, rag.antwortet)
         fertig = rag.warte(2400)
         ende_s = time.monotonic() - start
+        aenderungen.warte()
+        for lage, frage_s in (("ohne Frage, Ordner eingelesen", 0.0), ("unter Dauerfragen, Ordner eingelesen", 90.0), ("unter Dauerfragen, Ordner eingelesen", 90.0)):
+            aenderungen.aendere(lage)
+            aenderungen.warte(frage_s)
+        aenderungen.halt()
+        fertig = rag.warte(600) and fertig
         stand = rag.stand(WER)
+        alle = len(I.ordnerstand(rag.ordner)[0])
     finally:
+        aenderungen.ende.set()
         rag.halt_frist_s = 1
         with rag.antwortet():
             rag._gewollt = False
@@ -223,13 +304,15 @@ def lauf(ordner: Path, modell_datei: Path, out: Path) -> bool:
         ("Ordnerfragen ohne Zeitgrenze und Fehler", all(x["ordner_status"] in ("ok", "keine") for x in anfragen), ", ".join(f"{s} {sum(x['ordner_status'] == s for x in anfragen)}" for s in sorted({x["ordner_status"] for x in anfragen}))),
         ("In jeder Pause wird weiter eingelesen", all(x["in_der_pause"] > 0 for x in anfragen if x["offen_vor_pause"] > 0),
          f"{sum(x['in_der_pause'] > 0 for x in anfragen)} von {sum(x['offen_vor_pause'] > 0 for x in anfragen)} Pausen; Spitze Einlesen {max(x['einlesen_pss_gib'] for x in anfragen)} GiB (PSS)"),
-        ("Am Ende ist alles eingelesen", fertig and eingelesen(rag.db) == alle, f"{eingelesen(rag.db)} von {alle} Dateien in {ende_s:.0f} s; {stand.satz()}"),
+        ("Am Ende ist alles eingelesen", fertig and eingelesen(rag.db) == alle, f"{eingelesen(rag.db)} von {alle} Dateien, erster Durchgang {ende_s:.0f} s; {stand.satz()}"),
+        ("Änderungen nach höchstens 300 s im Index", all(x["sekunden"] is not None and x["sekunden"] <= FRIST_AENDERUNG_S for x in aenderungen.saetze),
+         "; ".join(f"{lage}: " + ", ".join("offen" if x["sekunden"] is None else f"{x['sekunden']:.0f} s" for x in aenderungen.saetze if x["lage"] == lage) for lage in dict.fromkeys(x["lage"] for x in aenderungen.saetze))),
     ]
     bestanden = all(ok for _, ok, _ in punkte)
     tabelle = "\n".join(["| Wechsel Einlesen/Antworten | Ergebnis | Messwert |", "|---|---|---|", *(f"| {n} | {'bestanden' if ok else 'DURCHGEFALLEN'} | {w} |" for n, ok, w in punkte), "",
                          f"Anhalten vor einer Frage: Median {statistics.median(halt):.2f} s, p90 {p90(halt):.2f} s, längstes {halt[-1]:.2f} s ({sum(x['lief'] for x in anfragen)} von {len(anfragen)} Mal lief das Einlesen).",
                          f"Ordnerfrage samt Suche: Median {statistics.median(zeiten):.1f} s, p90 {p90(zeiten):.1f} s, längste {zeiten[-1]:.1f} s."])
-    out.write_text(json.dumps({"bestanden": bestanden, "punkte": punkte, "dateien": alle, "anfragen": anfragen, "pause_s": PAUSE_S}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    out.write_text(json.dumps({"bestanden": bestanden, "punkte": punkte, "dateien": alle, "anfragen": anfragen, "aenderungen": [{k: x[k] for k in ("nr", "lage", "sekunden")} for x in aenderungen.saetze], "pause_s": PAUSE_S}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(tabelle)
     return bestanden
 

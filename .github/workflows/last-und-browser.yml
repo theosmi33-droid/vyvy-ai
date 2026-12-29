@@ -781,7 +781,7 @@ jobs:
     if: ${{ inputs.umfang == 'ordner-wechsel' }}
     name: ordner-wechsel
     runs-on: ubuntu-latest
-    timeout-minutes: 210
+    timeout-minutes: 240
     env:
       VYVY_PROFIL: alltag
       VYVY_KERN: avx2
@@ -825,7 +825,7 @@ jobs:
             "$(command -v python)" tools/live/mikro_stress.py lauf --out aus/3-kontrolle.json | tee aus/3-kontrolle.txt
       - name: Mit Ordner unter 3,8 GiB
         if: ${{ !cancelled() }}
-        timeout-minutes: 140  # je Anfrage kommt eine Ordnerfrage dazu; am 28.12. waren es rund 2 Minuten je Anfrage
+        timeout-minutes: 170  # je Anfrage kommt eine Ordnerfrage dazu; am 28.12. waren es rund 2 Minuten je Anfrage, danach bis 15 Minuten Änderungen
         run: |
           set -euo pipefail
           sync && echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null
