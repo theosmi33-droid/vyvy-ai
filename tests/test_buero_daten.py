@@ -61,3 +61,15 @@ def test_keine_zeile_stammt_aus_den_offenen_pruefsaetzen(daten):
     zeilen = {z for teil in B.TEILE for x in daten[teil][0] for z in x["messages"][1]["content"].split("\n") if z.split(":", 1)[0].isdigit()}
     treffer = [z for z in (z.split(": ", 1)[1] for z in zeilen) if len(z.split()) >= 6 and z in bekannt]
     assert not treffer, treffer[:5]
+
+
+def test_die_basismessung_hat_zu_jeder_aufgabe_ein_passendes_soll(monkeypatch):
+    sys.path.insert(0, str(ROOT / "tools" / "live"))
+    import mikro_fundstelle as T
+
+    monkeypatch.setattr(T, "BASIS_ANZAHL", 30)
+    liste, soll = T.basis()
+    T.pruefe(liste, soll)
+    assert len({a["id"] for a in liste}) == 30 and {a["id"] for a in liste} == set(soll)
+    richtig = {"stufe": "x", "aufgaben": [{"id": a["id"], "wahl": soll[a["id"]]["noetig"], "sekunden": 1.0} for a in liste]}
+    assert "falsche Zeile" in T.auswerten([richtig], soll) and all(T.klasse(a["wahl"], soll[a["id"]]) in ("richtig", "erkannt") for a in richtig["aufgaben"])

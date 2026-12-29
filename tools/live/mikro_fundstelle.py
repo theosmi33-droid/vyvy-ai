@@ -5,6 +5,8 @@
     python tools/live/mikro_fundstelle.py lauf --satz 27|200 --stufe stichwort|qwen --out x.json
     python tools/live/mikro_fundstelle.py speicher --out x.json                      Modellserver, Dienst und Texterkennung zusammen
     python tools/live/mikro_fundstelle.py auswerten --satz 27|200 x.json …
+
+Mit `--satz basis`: die zurückgehaltenen erzeugten Unterlagen (training/buero_daten.py), als Vorher-Wert für ein späteres Training.
 """
 
 from __future__ import annotations
@@ -50,8 +52,23 @@ def _lies(dateien: list[dict]) -> list[dict]:
     return [z for z in _zeilen({g["datei"]: g["text"] for g in P.lies(dateien)}) if not z["text"].startswith("Hinweis zur Prüfung (Texterkennung)")]
 
 
+BASIS_ANZAHL = 400  # auf der CPU rund 100 Minuten
+
+
+def basis() -> tuple[list[dict], dict]:
+    """Der zurückgehaltene Teil der erzeugten Unterlagen (training/buero_daten.py): Aufgaben und Soll, jedes Mal gleich."""
+    sys.path.insert(0, str(ROOT / "training"))
+    import buero_daten
+
+    daten, _ = buero_daten.erzeuge("pruefung", BASIS_ANZAHL)
+    soll = {x["aufgabe"]["id"]: {"noetig": x["soll"], "erlaubt": [], "beantwortbar": bool(x["soll"]), "art": x["art"]} for x in daten}
+    return [x["aufgabe"] for x in daten], soll
+
+
 def aufgaben(satz: str = "27") -> list[dict]:
     """Je Aufgabe: Kennung, die wählbaren Zeilen, Frage, frühere Fragen. Für 27: nur die in aufgaben.json genannten Sätze."""
+    if satz == "basis":
+        return basis()[0]
     aus = []
     if satz == "200":
         doc = json.loads(SATZ200.read_text(encoding="utf-8"))
@@ -312,7 +329,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="befehl", required=True)
     p, _, q, sp, w = (sub.add_parser(x) for x in ("pruefe", "einsetzen", "lauf", "speicher", "auswerten"))
     for x in (p, q, w):
-        x.add_argument("--satz", required=True, choices=SOLL)
+        x.add_argument("--satz", required=True, choices=[*SOLL, "basis"])
     q.add_argument("--stufe", required=True, choices=["stichwort", *MODELLE])
     for x in (q, sp):
         x.add_argument("--out", type=Path, required=True)
@@ -324,7 +341,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.befehl == "speicher":
         speicher(a.out)
         return 0
-    soll = json.loads(SOLL[a.satz].read_text(encoding="utf-8"))["aufgaben"]
+    soll = basis()[1] if a.satz == "basis" else json.loads(SOLL[a.satz].read_text(encoding="utf-8"))["aufgaben"]
     if a.befehl == "auswerten":
         print(auswerten([json.loads(x.read_text(encoding="utf-8")) for x in a.dateien], soll))
         return 0

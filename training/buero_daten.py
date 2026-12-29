@@ -260,7 +260,8 @@ def beispiele(startwert: int, teil: str, ordner: Path) -> tuple[list[dict], str]
         if sum(len(m["content"]) for m in nachrichten) > MF.MAX_ZEICHEN:
             continue
         soll = json.dumps({"enthalten": bool(nummern), "zeilen": nummern or "keine"}, ensure_ascii=False)
-        aus.append({"messages": [*nachrichten, {"role": "assistant", "content": soll}], "art": d["art"], "land": d["land"], "baustein": name, "startwert": startwert, "teil": teil})
+        aufgabe = {"id": f"{d['art']}-{startwert}-{name}", "zeilen": u.zeilen, "frage": frage, "davor": [], "heute": d["heute"]}
+        aus.append({"messages": [*nachrichten, {"role": "assistant", "content": soll}], "art": d["art"], "land": d["land"], "baustein": name, "startwert": startwert, "teil": teil, "aufgabe": aufgabe, "soll": nummern})
     return aus, ""
 
 
