@@ -8,6 +8,7 @@ Die Aufgaben stammen vom Entwickler und sind nach dem ersten Lauf verbraucht."""
 from __future__ import annotations
 
 import argparse
+import datetime as dt
 import json
 import random
 import statistics
@@ -81,6 +82,63 @@ def aufgaben(je: int, samen: int = 29) -> list[dict]:
         aus.append({"gruppe": "Angabe fehlt", "dateien": dateien, "bitte": bitte, "aktion": aktion, "felder": felder, "enthaelt": frei})
     for n, a in enumerate(aus):
         a["id"] = f"a{n + 1:03d}"
+    return aus
+
+
+WOCHENTAGE = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
+
+
+def fallen(je: int, samen: int = 41) -> list[dict]:
+    """Schreiben mit irreführenden Daten: Brief-, Rechnungs- und Leistungsdatum neben Frist und Termin. Geschrieben am 29.12. vor den Leseregeln des Vertrags; einige Formulierungen sind absichtlich so,
+    dass eine einfache Regel sie nicht erkennt. Ein Feld, das nicht im Soll steht, muss leer bleiben. Der Titel gilt als richtig, wenn er das Thema nennt."""
+    r = random.Random(samen)
+    aus: list[dict] = []
+    for i in range(je):
+        firma, thema, raum = r.choice(FIRMEN), r.choice(THEMEN), r.choice(RAEUME)
+        # fünf verschiedene Tage, damit jede Verwechslung sichtbar wird
+        tage = [dt.date(2027, 1, 4) + dt.timedelta(days=n) for n in sorted(r.sample(range(0, 300), 5))]
+        brief, leistung, zweit, erst, spaet = (f"{t:%d.%m.%Y}" for t in (tage[1], tage[0], tage[2], tage[3], tage[4]))
+        iso = {f"{t:%d.%m.%Y}": t.isoformat() for t in tage}
+        stunde = r.randint(8, 15)
+        zeit, ende = f"{stunde}:{r.choice(('00', '15', '30', '45'))}", f"{stunde + 1}:00"
+
+        aufgabe = (
+            ([f"Graz, den {brief}", firma, f"Rechnungsdatum: {brief}", f"Leistungsdatum: {leistung}", f"Bitte überweisen Sie den Betrag für {thema} bis {erst}."], erst),
+            ([firma, f"Datum: {brief}", f"Unser Schreiben vom {leistung} zum Auftrag {thema} blieb ohne Antwort.", f"Bitte senden Sie uns die Unterlagen zu {thema} bis spätestens {erst}."], erst),
+            ([f"Wien, am {brief}", f"Die Arbeiten am Auftrag {thema} wurden am {leistung} ausgeführt.", f"Bitte prüfen Sie die Abrechnung {thema}.", f"Frist: {erst}"], erst),
+            ([brief, firma, f"Wir haben die Lieferung {thema} am {leistung} erhalten.", f"Die Mängel bei {thema} sind bis zum {erst} zu beheben."], erst),
+            ([firma, f"Ihre Bestellung vom {leistung}", f"Das Angebot {thema} ist auszuarbeiten.", f"Abgabetermin: {erst}"], erst),
+            ([f"Leistungszeitraum vom {leistung} bis {brief}", firma, f"Abrechnung {thema}, zahlbar bis {erst} ohne Abzug."], erst),
+            ([f"Datum: {brief}", firma, f"Die Unterlagen zu {thema} müssen uns am {erst} vorliegen."], erst),
+            ([firma, f"Stand: {brief}", f"Letzter Tag für die Rückmeldung zu {thema} ist der {erst}."], erst),
+            ([f"Datum: {brief}", firma, f"Bitte bezahlen Sie die Rechnung {thema} innerhalb von 14 Tagen."], None),
+            ([f"Graz, {brief}", firma, f"Die Anlage {thema} ist noch zu prüfen."], None),
+        )[i % 10]
+        zeilen, frist = aufgabe
+        aus.append({"gruppe": "Frist mit Falle", "dateien": {"schreiben.docx": zeilen}, "bitte": r.choice(("Lege daraus eine Aufgabe an.", "Mach mir dazu eine Aufgabe mit Fälligkeit.", "Erstelle eine Aufgabe aus dem Schreiben.")),
+                    "aktion": "task.create", "felder": {"due": iso[frist]} if frist else {}, "enthaelt": {"title": (thema,)}})
+
+        tag = WOCHENTAGE[tage[3].weekday()]
+        termin = (
+            ([f"Graz, den {brief}", "Einladung", f"Die Besprechung zu {thema} findet am {erst} um {zeit} Uhr statt.", f"Bitte melden Sie sich bis {zweit} an.", f"Raum: {raum}"], {"date": iso[erst], "start": zeit, "room": raum}),
+            ([f"Datum: {brief}", f"Thema: {thema}", f"Termin: {erst}", f"Beginn: {zeit} Uhr"], {"date": iso[erst], "start": zeit}),
+            ([firma, f"Baubesprechung {thema}", f"Datum: {erst}", f"Uhrzeit: {zeit} Uhr"], {"date": iso[erst], "start": zeit}),
+            ([f"Rechnung vom {leistung}", f"Wir kommen zur Nachbesprechung {thema} am {erst} um {zeit} Uhr.", "Unser Büro ist von 8:00 bis 17:00 Uhr erreichbar."], {"date": iso[erst], "start": zeit}),
+            ([brief, firma, f"Abnahme {thema}: {erst}, {zeit} Uhr"], {"date": iso[erst], "start": zeit}),
+            ([f"Wien, am {brief}", f"Wir treffen uns zu {thema} am {tag}, den {erst}, von {zeit} bis {ende} Uhr."], {"date": iso[erst], "start": zeit, "end": ende}),
+            ([f"Datum: {brief}", f"Der Termin {thema} am {erst} um {zeit} Uhr wird auf den {spaet} um {ende} Uhr verschoben."], {"date": iso[spaet], "start": ende}),
+            ([f"Datum: {brief}", f"Mögliche Termine für {thema}: {erst} oder {spaet}, jeweils {zeit} Uhr."], {"start": zeit}),
+            ([f"Lieferdatum: {leistung}", f"Rechnungsdatum: {brief}", f"Die Einweisung {thema} ist für den {erst} geplant."], {"date": iso[erst]}),
+            ([f"Graz, am {brief}", f"Die Begehung {thema} wurde am {leistung} durchgeführt.", f"Die Nachkontrolle {thema} erfolgt am {erst} ab {zeit} Uhr."], {"date": iso[erst], "start": zeit}),
+        )[i % 10]
+        zeilen, felder = termin
+        aus.append({"gruppe": "Termin mit Falle", "dateien": {"einladung.docx": zeilen}, "bitte": r.choice(("Trage den Termin aus dem Schreiben ein.", "Leg den Termin in den Kalender.", "Erstelle einen Termin dazu.")),
+                    "aktion": "appointment.create", "felder": felder, "enthaelt": {"title": (thema,)}})
+
+        aus.append({"gruppe": "Frage nach Datum", "dateien": {"schreiben.docx": [f"Datum: {brief}", firma, f"Die Frist für {thema} endet am {erst}.", f"Termin: {spaet} um {zeit} Uhr"]},
+                    "bitte": r.choice(("Wann endet die Frist?", "Bis wann habe ich Zeit?", "Welches Datum hat das Schreiben?", "Wann ist der Termin?")), "aktion": None, "felder": {}})
+    for n, a in enumerate(aus):
+        a["id"] = f"f{n + 1:03d}"
     return aus
 
 
