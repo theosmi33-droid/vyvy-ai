@@ -289,3 +289,18 @@ def test_ein_verraeterischer_dateiname_erreicht_das_modell_nicht_und_die_anwendu
     aktionen = C.vertrag()
     assert "Weber" not in json.dumps(C.nachrichten(aktionen, u, "Öffne den Plan"), ensure_ascii=False)
     assert all(u.namen.get(z["datei"], z["datei"]).endswith(".docx") for z in u.zeilen)
+
+
+def test_zu_lange_unterlagen_lassen_sich_oeffnen_aber_nicht_auswerten():
+    zeilen = [{"datei": d, "ort": {"absatz": i}, "text": f"Rahmenvertrag {d}" if i == 1 else f"Klausel {i}: Sitzung am 2. April 2027 " + "x" * 80} for d in ("alt.docx", "neu.docx") for i in range(1, 80)]
+    u = L.Unterlagen(zeilen=zeilen)
+    gesehen = []
+
+    def waehlt(aktion, **felder):
+        return Scripted(lambda n, s: gesehen.append(n[1]["content"]) or antwort(aktion, **felder))
+
+    d = C.vorschlag(AKTIONEN, waehlt("document.open", document=C.KOPFZEILEN + 1), u, "Mach den neuen Rahmenvertrag auf.")
+    assert d["felder"]["document"]["wert"] == "neu.docx" and "Klausel 4" not in gesehen[-1]
+    for modell in (waehlt("task.create", title=2), Scripted(lambda n, s: json.dumps({"aktion": "keine"}))):  # aus dem Anfang allein wird nichts übernommen und nichts verneint
+        with pytest.raises(C.Abgelehnt, match="zu lang"):
+            C.vorschlag(AKTIONEN, modell, u, BITTE)

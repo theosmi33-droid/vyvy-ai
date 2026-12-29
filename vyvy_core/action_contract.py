@@ -81,6 +81,9 @@ def _aus_katalog(name: str, bezeichnung: str) -> Aktion:
     return Aktion(name, "B", spec.authorisation, felder, bezeichnung)
 
 
+KOPFZEILEN = 3  # so viel sieht das Modell je Datei, wenn die Unterlagen zu lang sind
+
+
 def vertrag(formulare: Mapping[str, tuple[Feld, ...]] | None = None) -> dict[str, Aktion]:
     """Die erlaubten Aktionen. `formulare`: Name → Felder, von der einbindenden Anwendung festgelegt; ohne Formulare gibt es kein form.prefill."""
     aktionen = [
@@ -405,13 +408,22 @@ def pruefe(aktionen: dict[str, Aktion], dokument: dict, u: Unterlagen | None = N
 
 
 def vorschlag(aktionen: dict[str, Aktion], modell, u: Unterlagen, bitte: str, frist: float = MF.FRIST_S) -> dict | None:
-    """Ein Aufruf des Modells. None, wenn keine Aktion passt; `Abgelehnt`, wenn die Antwort nicht in den Vertrag passt oder die Unterlagen nicht in das Fenster."""
+    """Ein Aufruf des Modells. None, wenn keine Aktion passt; `Abgelehnt`, wenn die Antwort nicht in den Vertrag passt oder die Unterlagen nicht in das Fenster.
+    Sind die Unterlagen zu lang, sieht das Modell nur den Anfang jeder Datei, und es gilt nur, was nichts aus dem Inhalt übernimmt (Klasse A, etwa Öffnen)."""
     texte = nachrichten(aktionen, u, bitte)
-    if sum(len(m["content"]) for m in texte) > MF.MAX_ZEICHEN:
-        raise Abgelehnt("die Unterlagen sind zu lang für diesen Rechner")
+    gekuerzt = sum(len(m["content"]) for m in texte) > MF.MAX_ZEICHEN
+    if gekuerzt:
+        u = Unterlagen(zeilen=[z for d in dict.fromkeys(z["datei"] for z in u.zeilen) for z in [y for y in u.zeilen if y["datei"] == d][:KOPFZEILEN]], hinweise=u.hinweise)
+        texte = nachrichten(aktionen, u, bitte)
+    zu_lang = "die Unterlagen sind zu lang für diesen Rechner"
+    if gekuerzt and sum(len(m["content"]) for m in texte) > MF.MAX_ZEICHEN:
+        raise Abgelehnt(zu_lang)
     grenzen = {"timeout": frist} if getattr(modell, "liest_mit", False) else {}
     antwort = modell.complete(texte, schema=schema(aktionen, len(u.zeilen), len(woerter(bitte))), max_tokens=160, **grenzen).text
-    return baue(aktionen, antwort, u, bitte)
+    dokument = baue(aktionen, antwort, u, bitte)
+    if gekuerzt and (dokument is None or dokument["klasse"] != "A"):
+        raise Abgelehnt(zu_lang)
+    return dokument
 
 
 # ---------------------------------------------------------------- Zeigen, bestätigen, ausführen
