@@ -407,3 +407,16 @@ def test_die_sperre_rechnet_auch_bei_langen_woertern_nicht_endlos():
     anfang = time.monotonic()
     personensperre.zeilen([f"Anlage: {lang} {lang} {lang}x1", f"{lang} {lang} – {lang}", "A" + "a" * 200 + "1"] * 20)
     assert time.monotonic() - anfang < 2
+
+
+@pytest.mark.parametrize("zeilen", [["Dienstleistungsvertrag", "Vertragsbeginn ist der 04.02.2027, die Laufzeit beträgt 24 Monate."], ["Mietvertrag für Bürogeräte", "Vertragsbeginn ist der 09.04.2026."],
+                                    ["Betreff: Ihre Anfrage", "Wir bestätigen die Anfrage vom 3. Mai."], ["Kugelschreiber blau, 28 Kartons", "Etikettenrollen, 21 Stück"],
+                                    ["Vorschreibung Kommunalabgabe", "Festgesetzt wird eine Abgabe von 381,97 €."]])
+def test_ueberschrift_und_erster_satz_sind_keine_person(zeilen):
+    """29.12.2026: An erzeugtem Bürotext nahm die Sperre 169 von 1500 harmlosen Unterlagen Zeilen weg, weil zwei Hauptwörter über den Umbruch wie Vor- und Nachname aussahen."""
+    assert personensperre.zeilen(zeilen) == set() and personensperre.akte(zeilen, zeilen, "unterlage.docx") == set()
+
+
+@pytest.mark.parametrize("zeilen", [["Die Prämie für Sunniva", "Raghunathan beträgt in diesem Jahr 3.822,75 €."], ["Die Personalabteilung teilt mit, dass Ngozi", "Adebayo ab März in Teilzeit arbeitet."]])
+def test_ein_ueber_den_umbruch_geteilter_name_bleibt_gesperrt(zeilen):
+    assert personensperre.zeilen(zeilen) == {0, 1}
