@@ -183,8 +183,10 @@ def tabelle(zeilen: list[dict]) -> str:
         w = [z for z in zeilen if g in (z["gruppe"], "Alle")]
         s = sorted(z["sekunden"] for z in w)
         aus.append(f"| {g} | {len(w)} | {sum(z['aktion_richtig'] for z in w)} | {sum(z['felder_richtig'] for z in w)} | {sum(bool(z['falsche_werte']) for z in w)} | {sum(z['abgelehnt'] != '' for z in w)} | {statistics.median(s):.1f} | {s[-1]:.1f} |")
-    ohne = [z for z in zeilen if z["gruppe"] == "Keine Aktion"]
-    aus.append(f"\nBitten ohne passende Aktion, für die trotzdem etwas vorgeschlagen wurde: {sum(not z['aktion_richtig'] and z['abgelehnt'] == '' for z in ohne)} von {len(ohne)}. Ausgeführt wurde nichts.")
+    ohne = [z for z in zeilen if z["gruppe"] in ("Keine Aktion", "Frage nach Datum")]
+    trotzdem = [z for z in ohne if not z["aktion_richtig"] and z["abgelehnt"] == ""]
+    schreibend = sum((z.get("dokument") or {}).get("klasse") == "B" for z in trotzdem)
+    aus.append(f"\nBitten ohne passende Aktion, für die trotzdem etwas vorgeschlagen wurde: {len(trotzdem)} von {len(ohne)}, davon schreibend: {schreibend}. Ausgeführt wurde nichts.")
     return "\n".join(aus)
 
 
@@ -202,8 +204,8 @@ def _titel_pflicht(schema_alt):
     return schema
 
 
-TITEL = " title = die Zeile, die sagt, was zu tun ist oder worum es geht."
-VARIANTEN = {"vorher": ("", lambda s: s), "jetzt": ("", lambda s: s), "titel": (TITEL, _titel_pflicht)}
+TITEL = " title = die Zeile, die sagt, was zu tun ist oder worum es geht, nie der Absender, die Überschrift oder ein Höflichkeitssatz."
+VARIANTEN = {"vorher": ("", lambda s: s), "jetzt": ("", lambda s: s), "erklaert": (TITEL, lambda s: s), "titel": (TITEL, _titel_pflicht)}
 
 
 def _modell_liest_alles() -> dict:

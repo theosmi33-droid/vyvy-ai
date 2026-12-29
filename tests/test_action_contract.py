@@ -136,6 +136,17 @@ def test_unbekanntes_und_freier_text_werden_abgelehnt_nie_repariert(roh):
         C.baue(AKTIONEN, roh, UNTERLAGEN, BITTE)
 
 
+@pytest.mark.parametrize("bitte,frage", [
+    ("Wann ist der Termin?", True), ("Bis wann habe ich Zeit", True), ("Welches Datum hat das Schreiben?", True), ("Gibt es eine Frist?", True), ("Kannst du mir sagen, wann die Sitzung ist?", True),
+    ("Lege daraus eine Aufgabe an.", False), ("Kannst du daraus eine Aufgabe machen?", False), ("Trag bitte den Termin ein?", False), ("Wie besprochen: Trage den Termin ein.", False), ("Können Sie den Termin eintragen?", False),
+])
+def test_aus_einer_frage_wird_nie_eine_schreibende_aktion(bitte, frage):
+    assert C.nur_gefragt(bitte) is frage
+    d = C.baue(AKTIONEN, antwort("task.create", title=1), UNTERLAGEN, bitte)
+    assert (d is None) is frage
+    assert C.baue(AKTIONEN, antwort("document.open", document=1), UNTERLAGEN, bitte) is not None  # Lesen bleibt
+
+
 def test_keine_passende_aktion():
     assert C.baue(AKTIONEN, '{"aktion": "keine"}', UNTERLAGEN, BITTE) is None
 
@@ -249,7 +260,7 @@ def test_der_modellaufruf_gibt_ein_schema_mit_nummern_vor():
     titel = s[1 + list(AKTIONEN).index("task.create")]["properties"]["felder"]["properties"]["title"]["anyOf"][0]
     assert titel == {"type": "integer", "enum": list(range(1, len(ZEILEN) + 1))}
     assert list(s[1 + list(AKTIONEN).index("task.create")]["properties"]["felder"]["properties"]) == ["title"]
-    assert "task.create (title);" in modell.calls[0]["messages"][1]["content"]
+    assert "task.create (title, due, person, project);" in modell.calls[0]["messages"][1]["content"]
     with pytest.raises(C.Abgelehnt):
         C.vorschlag(AKTIONEN, modell, L.Unterlagen(zeilen=UNTERLAGEN.zeilen * 100), BITTE)
 
