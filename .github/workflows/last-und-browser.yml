@@ -19,7 +19,7 @@ on:
         default: "1,2,3,4"
         options: ["1,2,3,4", "1,2", "1,4"]
       umfang:
-        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien; zeitabschnitte: wo die Zeit je Antwort bleibt, nur mit AVX2 wie auf kleinen Büro-PCs; pruefstand: Fundstellen und Mailentwürfe je Stufe mit dem Modell, danach das Replay (nur bei neuem Registereintrag oder vor einer Freigabe); pruefstand-replay: nur gegen die eingecheckte Aufnahme, ohne Modell; speicherprobe: Speicher und Tempo des Modellservers mit und ohne Umpacken (motor wie bei pruefstand); mikro-fundstelle: Zeilenauswahl an den 27 bekannten Aufgaben, Stichwortsuche und Qwen3.5-4B; mikro-fundstelle-200: dasselbe am 200er-Satz und der Speicher mit Dienst und Texterkennung (einmalige Messung); mikro-basis: untrainierte Zeilenauswahl an 400 erzeugten, zurückgehaltenen Aufgaben (training/buero_daten.py); mikro-stress: Tabellen-Sperre an erzeugten Dokumenten, Stresstests und 44 Anfragen durch Modellserver, Dienst und Texterkennung unter 3,8 GiB; ordner-einbetter: Embedding-Modell der Ordnersuche aus dem Original bauen und gegen das Original prüfen, auf zwei Maschinen; ordner-wechsel: mikro-stress ohne und mit verknüpftem Ordner, der während der Pausen eingelesen wird; ordner-suche: wie viele nötige Zeilen die Ordnersuche bei welcher Fenstergröße findet, nur mit dem Embedding-Modell; aktion-messung: Aktionsvertrag Ende zu Ende mit dem Sprachmodell an 112 erzeugten Bitten und 48 Datumsfallen: jetzt, titel (Titelzeile Pflicht); die Vergleiche davor liefen in 52538186293 und 52546800446; ordner-tempo: Einlesen je Einstellung des Modellservers, und Ordnerfragen in einem Durchgang gegen zwei Stufen; praxislauf: Modellserver und Dienst unter 3,8 GiB, bedient wie von der Seite, mit den erfundenen Unterlagen eines Betriebs (Satz wie dateisatz: entwicklung oder kontrolle)"
+        description: "last-und-browser: die vier Aufträge oben; qualitaet: die 165 Aufgaben auf der CPU, mit und ohne Vorspann; vorspann-diagnose: woran eine andere Antwort mit Vorspann liegt; dateifragen: Fragen zu hochgeladenen Dateien; zeitabschnitte: wo die Zeit je Antwort bleibt, nur mit AVX2 wie auf kleinen Büro-PCs; pruefstand: Fundstellen und Mailentwürfe je Stufe mit dem Modell, danach das Replay (nur bei neuem Registereintrag oder vor einer Freigabe); pruefstand-replay: nur gegen die eingecheckte Aufnahme, ohne Modell; speicherprobe: Speicher und Tempo des Modellservers mit und ohne Umpacken (motor wie bei pruefstand); mikro-fundstelle: Zeilenauswahl an den 27 bekannten Aufgaben, Stichwortsuche und Qwen3.5-4B; mikro-fundstelle-200: dasselbe am 200er-Satz und der Speicher mit Dienst und Texterkennung (einmalige Messung); mikro-basis: untrainierte Zeilenauswahl an 400 erzeugten, zurückgehaltenen Aufgaben (training/buero_daten.py); mikro-stress: Tabellen-Sperre an erzeugten Dokumenten, Stresstests und 44 Anfragen durch Modellserver, Dienst und Texterkennung unter 3,8 GiB; ordner-einbetter: Embedding-Modell der Ordnersuche aus dem Original bauen und gegen das Original prüfen, auf zwei Maschinen; ordner-wechsel: mikro-stress ohne und mit verknüpftem Ordner, der während der Pausen eingelesen wird; ordner-suche: wie viele nötige Zeilen die Ordnersuche bei welcher Fenstergröße findet, nur mit dem Embedding-Modell; aktion-messung: Aktionsvertrag Ende zu Ende mit dem Sprachmodell an 112 erzeugten Bitten und 48 Datumsfallen: jetzt, titel (Titelzeile Pflicht); die Vergleiche davor liefen in 52538186293 und 52546800446; ordner-tempo: Einlesen je Einstellung des Modellservers, und Ordnerfragen in einem Durchgang gegen zwei Stufen; praxislauf: Modellserver und Dienst unter 3,8 GiB, bedient wie von der Seite, mit den erfundenen Unterlagen eines Betriebs (Satz wie dateisatz: entwicklung, kontrolle oder gegen; gegen misst danach denselben Satz noch einmal mit dem Stand 5dc7d00f als Vorher-Wert)"
         type: choice
         default: "last-und-browser"
         options: ["last-und-browser", "qualitaet", "vorspann-diagnose", "dateifragen", "zeitabschnitte", "pruefstand", "pruefstand-replay", "speicherprobe", "mikro-fundstelle", "mikro-fundstelle-200", "mikro-basis", "mikro-stress", "ordner-einbetter", "ordner-wechsel", "ordner-suche", "aktion-messung", "ordner-tempo", "praxislauf"]
@@ -27,7 +27,7 @@ on:
         description: "Nur für dateifragen und praxislauf: entwicklung (Antworten im Artefakt), kontrolle (nur zählen), lang (lange Dokumente und Texte), alltag (18 Gespräche, bekannt), alltag-ungesehen (24 Vorgänge von fremder Hand, seit dem 23.12.2026 gelesen), alltag-ungesehen-2 (dasselbe, nach der einen Messung am 23.12.2026 gelesen, nur noch Diagnose), bedeutung-recht (48 Aufgaben von fremder Hand, eine Messung am 24.12.2026)"
         type: choice
         default: "entwicklung"
-        options: ["entwicklung", "kontrolle", "lang", "alltag", "alltag-ungesehen", "alltag-ungesehen-2", "bedeutung-recht"]
+        options: ["entwicklung", "kontrolle", "gegen", "lang", "alltag", "alltag-ungesehen", "alltag-ungesehen-2", "bedeutung-recht"]
       dateihilfe:
         description: "Nur für dateifragen: was das Modell über die Dateien erfährt, nacheinander auf derselben Maschine"
         type: choice
@@ -949,12 +949,23 @@ jobs:
           SATZ: ${{ inputs.dateisatz }}
         run: |
           set -euo pipefail
-          case "$SATZ" in entwicklung|kontrolle) ;; *) echo "dateisatz muss entwicklung oder kontrolle sein"; exit 1 ;; esac
+          case "$SATZ" in entwicklung|kontrolle|gegen) ;; *) echo "dateisatz muss entwicklung, kontrolle oder gegen sein"; exit 1 ;; esac
           { grep -m1 'model name' /proc/cpuinfo; nproc; free -m | head -n 2; uname -r; } | tee aus/rechner.txt
           sync && echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null  # sonst zählt die schon gelesene Modelldatei nicht zur Grenze
           sudo systemd-run --scope --quiet --uid="$(id -u)" --gid="$(id -g)" -p MemoryMax=3800M -p MemorySwapMax=0 -- \
             env PATH="$PATH" HOME="$HOME" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" VYVY_PROFIL="$VYVY_PROFIL" VYVY_KERN="$VYVY_KERN" \
             "$(command -v python)" tools/live/praxislauf.py lauf --satz "$SATZ" --modell "$RUNNER_TEMP/einbetter/granite-embedding-97m-multilingual-r2-Q8_0.gguf" --out aus/praxis.json | tee aus/praxis.txt
+      - name: Vorher-Werte am selben Satz (nur gegen)
+        if: ${{ inputs.dateisatz == 'gegen' }}
+        timeout-minutes: 40
+        run: |
+          set -euo pipefail
+          git fetch --quiet --depth=1 origin 5dc7d00f5a9d2a9753301c3d17e69a83393a0306 2>/dev/null || git fetch --quiet --unshallow origin
+          git worktree add --detach "$RUNNER_TEMP/vorher" 5dc7d00f
+          sync && echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null
+          sudo systemd-run --scope --quiet --uid="$(id -u)" --gid="$(id -g)" -p MemoryMax=3800M -p MemorySwapMax=0 -- \
+            env PATH="$PATH" HOME="$HOME" LD_LIBRARY_PATH="${LD_LIBRARY_PATH:-}" VYVY_PROFIL="$VYVY_PROFIL" VYVY_KERN="$VYVY_KERN" \
+            "$(command -v python)" tools/live/praxislauf.py lauf --satz gegen --code "$RUNNER_TEMP/vorher" --modell "$RUNNER_TEMP/einbetter/granite-embedding-97m-multilingual-r2-Q8_0.gguf" --out aus/vorher.json | tee aus/vorher.txt
       - name: Tabelle
         if: always()
         run: |

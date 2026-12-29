@@ -112,8 +112,8 @@ def test_termin(zeilen, soll):
 def test_beschriftetes_nur_eindeutig_und_nur_aus_der_datei_des_titels():
     assert lies("appointment.create", "Einweisung", "Raum: 12", "Raum: 14").get("room") is None
     u = L.Unterlagen(zeilen=[{"datei": d, "ort": {"absatz": i}, "text": t} for i, (d, t) in enumerate((("a.docx", "Einweisung"), ("b.docx", "Raum: 14"), ("b.docx", "Frist: 16.03.2027")), 1)])
-    assert set(C.baue(AKTIONEN, antwort("appointment.create", title=1), u, BITTE)["felder"]) == {"title"}
-    assert "due" not in C.baue(AKTIONEN, antwort("task.create", title=1), u, BITTE)["felder"]
+    assert set(C.baue(AKTIONEN, antwort("appointment.create", title=1), u, "Lege daraus einen Termin an.")["felder"]) == {"title"}
+    assert "due" not in C.baue(AKTIONEN, antwort("task.create", title=1), u, "Lege daraus eine Aufgabe an.")["felder"]
     assert "person" not in lies("task.create", "Die Heizung wird von Frau Muster geprüft.")  # ohne Bezeichnung kein Name aus einem Satz
 
 
@@ -234,7 +234,7 @@ def test_klasse_a_nimmt_woerter_der_bitte_und_zeilen_und_braucht_keinen_klick(la
     assert aus.lies(WER, baue("records.find", query=None))["status"] == "refused"
     assert aus.lies(WER, baue("task.create", title=1))["status"] == "refused"
     with pytest.raises(C.Abgelehnt):
-        baue("records.filter", bitte, field="name", op=">", value=[4, 4])
+        baue("records.filter", "Zeig mir alle Rechnungen von Huber.", field="name", op=">", value=[4, 4])
 
 
 def test_gesperrte_angaben_erreichen_weder_das_modell_noch_ein_feld(tmp_path):
@@ -267,7 +267,7 @@ def test_gesperrte_angaben_erreichen_weder_das_modell_noch_ein_feld(tmp_path):
 
 def test_der_modellaufruf_gibt_ein_schema_mit_nummern_vor():
     modell = Scripted(lambda n, s: antwort("task.create", title=1))
-    d = C.vorschlag(AKTIONEN, modell, UNTERLAGEN, BITTE)
+    d = C.vorschlag(AKTIONEN, modell, UNTERLAGEN, "Das hier zur Heizung bitte bearbeiten.")
     assert d["felder"]["due"]["wert"] == "2027-03-15"
     s = modell.calls[0]["schema"]["anyOf"]
     assert [f["properties"]["aktion"]["enum"][0] for f in s] == ["keine", *AKTIONEN]
@@ -299,8 +299,65 @@ def test_zu_lange_unterlagen_lassen_sich_oeffnen_aber_nicht_auswerten():
     def waehlt(aktion, **felder):
         return Scripted(lambda n, s: gesehen.append(n[1]["content"]) or antwort(aktion, **felder))
 
-    d = C.vorschlag(AKTIONEN, waehlt("document.open", document=C.KOPFZEILEN + 1), u, "Mach den neuen Rahmenvertrag auf.")
+    d = C.vorschlag(AKTIONEN, waehlt("task.create", title=1), u, "Mach den neuen Rahmenvertrag auf.")  # reines Öffnen: ohne Modell
+    assert d["felder"]["document"]["wert"] == "neu.docx" and not gesehen
+    assert C.vorschlag(AKTIONEN, waehlt("keine"), u, "Öffne den Rahmenvertrag.")["felder"] == {}  # welcher von beiden, bleibt offen
+    d = C.vorschlag(AKTIONEN, waehlt("document.open", document=C.KOPFZEILEN + 1), u, "Den neuen Rahmenvertrag brauche ich.")  # andere Worte: das Modell wählt am Anfang der Dateien
     assert d["felder"]["document"]["wert"] == "neu.docx" and "Klausel 4" not in gesehen[-1]
     for modell in (waehlt("task.create", title=2), Scripted(lambda n, s: json.dumps({"aktion": "keine"}))):  # aus dem Anfang allein wird nichts übernommen und nichts verneint
         with pytest.raises(C.Abgelehnt, match="zu lang"):
             C.vorschlag(AKTIONEN, modell, u, BITTE)
+
+
+@pytest.mark.parametrize("bitte,aktion", [
+    ("Erinner mich am 12.01.2027 an den Anruf bei der Firma Tschudin", "task.create"), ("Kannst du mich nächste Woche daran erinnern, die Miete zu prüfen?", "task.create"), ("Leg mir eine Frist an, bis wann gezahlt sein muss", "task.create"),
+    ("Frist anlegen für die Rückmeldung", "task.create"), ("Erstell mir bitte eine Aufgabe: Gerüst abbauen lassen", "task.create"), ("Setz eine Wiedervorlage in zwei Wochen", "task.create"), ("Nicht vergessen: Schlüssel abholen", "task.create"),
+    ("Trag die Abnahme bei Frau Zumsteg in den Kalender ein", "appointment.create"), ("Termin eintragen: Baubesprechung am 11.01.2027", "appointment.create"), ("Leg den Baustellentermin an", "appointment.create"), ("Termin für die Übergabe an die neuen Mieter in der langen Gasse Nummer sieben bitte eintragen", "appointment.create"),
+    ("Such mir alle offenen Rechnungen raus", None), ("Wann ist die nächste Frist?", None), ("Zeig mir meine Termine", None), ("Leg bitte keine Aufgabe an, such nur das Angebot", None), ("Schreib eine freundliche Zahlungserinnerung an Herrn Muster", None),
+])
+def test_klare_auftragsworte_legen_die_aktion_fest(bitte, aktion):
+    assert C.auftrag(bitte) == aktion
+
+
+def test_ein_befehl_nimmt_dem_modell_die_suche_und_der_titel_kommt_notfalls_aus_der_bitte():
+    u = L.Unterlagen(zeilen=[{"datei": "p.docx", "ort": {"absatz": i}, "text": t} for i, t in enumerate(("1. Mietgegenstand", "Ort: Baucontainer Nord", "Der Schlüssel liegt im Büro."), 1)])
+    modell = Scripted(lambda n, s: antwort("task.create", title=2))
+    bitte = "Erinner mich am 12.01.2027 dran, dass ich den Geldeingang prüfe."
+    d = C.vorschlag(AKTIONEN, modell, u, bitte)
+    assert modell.calls[0]["schema"]["properties"]["aktion"]["enum"] == ["task.create"]
+    assert {n: e["wert"] for n, e in d["felder"].items()} == {"title": "am 12.01.2027 dran, dass ich den Geldeingang prüfe", "due": "2027-01-12"}
+    assert d["felder"]["title"]["datei"] == C.FRAGE and d["felder"]["title"]["wert"] in bitte and "Baucontainer" not in json.dumps(d, ensure_ascii=False)
+    leer = C.vorschlag(AKTIONEN, Scripted(lambda n, s: antwort("task.create", title=None)), u, "Frist anlegen.")
+    assert leer["felder"] == {}
+
+
+@pytest.mark.parametrize("bitte,titel", [
+    ("Trag die Abnahme bei Frau Zumsteg in den Kalender ein", "die Abnahme bei Frau Zumsteg"), ("Erinner mich an die Abnahme im Stiegenhaus.", "die Abnahme im Stiegenhaus"),
+    ("Erstell mir eine Aufgabe: Gerüst abbauen lassen", "Gerüst abbauen lassen"), ("Frist anlegen.", None),
+    ("aufgabe anlegen: Keller nachmessen", "Keller nachmessen"), ("Gerüstaufbau Müller bitte als Termin eintragen", "Gerüstaufbau Müller"),
+])
+def test_titel_aus_den_eigenen_worten(bitte, titel):
+    feld = C._titel_aus_bitte(bitte)
+    assert (feld and feld["wert"]) == titel
+
+
+@pytest.mark.parametrize("bitte,felder,soll", [
+    ("Filtere Rechnungen mit Netto über 1'800", {"field": "name", "op": ">"}, ("betrag", ">", "1'800")),
+    ("Zeig mir die Rechnungen unter 200 Euro", {"field": "betrag", "op": "<"}, ("betrag", "<", "200")),
+    ("Filtere auf noch nicht visierte Belege", {"field": "status", "op": "="}, ("status", "=", "nicht visierte")),
+    ("Nur die Rechnungen von Tschudin anzeigen", {"field": "name", "op": "="}, ("name", "=", "Tschudin")),
+])
+def test_fehlende_filterwerte_liest_der_code(bitte, felder, soll):
+    d = baue("records.filter", bitte, value=None, **felder)
+    assert tuple(d["felder"][n]["wert"] for n in ("field", "op", "value")) == soll
+
+
+def test_eine_suche_nach_einem_stand_wird_zum_filter():
+    d = baue("records.find", "Such mir alle noch nicht visierten Rechnungen raus", query=[7, 8])
+    assert d["aktion"] == "records.filter" and d["felder"]["value"]["wert"] == "nicht visierten"
+
+
+@pytest.mark.parametrize("bitte,ja", [("Öffne den Rahmenvertrag", True), ("Kannst du mir bitte das Protokoll öffnen?", True), ("Mach den Vertrag von der Genossenschaft auf", True), ("Zeig mir das Leistungsverzeichnis", True),
+                                      ("Zeig mir alle Rechnungen über 500 Euro", False), ("Öffne den Vertrag und erinnere mich an die Kündigung", False), ("Mach eine Aufstellung auf Basis der Liste", False), ("Wann läuft der Vertrag aus?", False)])
+def test_reine_oeffnen_bitten(bitte, ja):
+    assert C.nur_oeffnen(bitte) is ja

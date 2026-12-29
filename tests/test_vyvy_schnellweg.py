@@ -179,6 +179,16 @@ def test_eindeutiger_freitext_kommt_ohne_modell_zurueck_mehrdeutiger_nicht(diens
     assert m.anfragen, "der normale Weg"
 
 
+def test_eine_datumsfrage_rechnet_das_programm_und_eine_schreibbitte_bekommt_den_tag(dienst):
+    _, url, m = dienst
+    s = sitzung(url)
+    code, doc, _ = rufe(url, "/v1/antwort", "POST", {"frage": "Welches Datum ist 30 Tage nach dem 14.01.2027?"}, {D.SITZUNG_KOPF: s})
+    assert code == 200 and "13.02.2027" in doc["text"] and doc["weg_regel"] == "schnellweg" and m.anfragen == []
+    code, doc, _ = rufe(url, "/v1/antwort", "POST", {"frage": "Schreib eine kurze Mail an Huber: Zahlung bitte bis 14 Tage nach dem 03.01.2027."}, {D.SITZUNG_KOPF: s})
+    assert code == 200 and "Vom Programm gerechnet: 14 Tage nach dem 03.01.2027: Sonntag, 17.01.2027" in json.dumps(m.bodies, ensure_ascii=False)
+    assert "17.01.2027" in doc["text"], doc["text"]  # nennt das Modell den Tag nicht, steht er darunter
+
+
 def test_die_naechste_frage_kennt_das_ergebnis_der_schnellaktion(dienst):
     d, url, m = dienst
     s = sitzung(url)

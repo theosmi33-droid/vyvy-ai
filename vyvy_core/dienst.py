@@ -68,6 +68,7 @@ from . import bueroweg as BW
 from . import quellenpflicht as QP
 from . import kern as K
 from . import schnellweg as SW
+from . import rechenfragen as RF
 from . import antwortpruefung, bedeutung, belegabgleich, beleghinweis, buerodatei, dateien, dialog, faktenkarte, model_pack, vorschau, vorspann
 from . import entwurf
 from . import angaben, belegurteil, entwurfstreue, fundstelle, schreibpruefung
@@ -537,6 +538,11 @@ class Dienst:
         t0 = time.monotonic()
         if not auswahl.strip() and (doc := SW.erkenne(frage)) is not None:  # die ganze Eingabe ist eine Aufgabe für das Programm: kein Slot, kein Modell
             return self._schnell(sitzung, doc, frage, t0)
+        datum = None if auswahl.strip() else RF.datumsrechnung(frage, land)  # Tage zählt das Programm, nie das Modell
+        if datum is not None and RF.reine_datumsfrage(frage):
+            return self._schnell(sitzung, datum, frage, t0)
+        rechnung = SW.fuehre_aus(datum).split("\n")[0] if datum is not None else ""
+        an_modell = f"{frage}\n\n(Vom Programm gerechnet: {rechnung})" if rechnung else frage  # in einer Schreibbitte bekommt das Modell den fertigen Tag
         ordner = self.daten / "dateien" / sitzung
 
         vorhanden: list[str] = []  # die Dateien des Gesprächs, wenn der Zug beginnt
@@ -621,7 +627,7 @@ class Dienst:
                 a.dienst_chat.mitlesen = lambda text: melde({"art": "entwurf", "text": belegurteil.ohne_urteil(belegurteil.ohne_etikett(text)) if vorhanden else belegurteil.ohne_etikett(text)})
             a.nativ_verlauf = self.nativ  # im Weg N bekommt das Modell seine früheren Schritte als eigene Funktionsaufrufe zurück (vyvy_core/nativ_verlauf.py)
             try:
-                antwort = dialog.antworte(a, self.who, frage, self.katalog, web=False, verlauf=a.dienst_verlauf, frist=self.frist_s, auswahl=auswahl, nativ=self.nativ, abbruch=abbruch, melde=melde, start=startkontext.Startkontext(rechtsraum=land).als_erinnerung() if land else None)
+                antwort = dialog.antworte(a, self.who, an_modell, self.katalog, web=False, verlauf=a.dienst_verlauf, frist=self.frist_s, auswahl=auswahl, nativ=self.nativ, abbruch=abbruch, melde=melde, start=startkontext.Startkontext(rechtsraum=land).als_erinnerung() if land else None)
             finally:
                 a.dienst_chat.abbruch = a.dienst_chat.mitlesen = None
             antwort.text = ohne_netzhinweis(antwort.text)
@@ -695,7 +701,11 @@ class Dienst:
         if ans.status in ("answered", "written", "partial") and schreibpruefung.ist_auftrag(frage):
             if schreibpruefung.schweizer(frage, land):
                 text = schreibpruefung.ohne_scharfes_s(text, f"{frage} {auswahl} {' '.join(texte.values())}")
-            hinweise = [*hinweise, *schreibpruefung.hinweise(text, frage, auswahl), *entwurfstreue.abgleich(frage, text), *bedeutung.hinweise(text, frage, auswahl, "\n".join(texte.values()))]
+            hinweise = [*hinweise, *schreibpruefung.hinweise(text, frage, auswahl), *entwurfstreue.abgleich(an_modell, text), *bedeutung.hinweise(text, frage, auswahl, "\n".join(texte.values()))]
+        if rechnung and re.findall(r"\d{2}\.\d{2}\.\d{4}", rechnung)[-1] not in text:  # der Text nennt den Tag nicht oder einen anderen
+            text = f"{text}\n\nDas Programm hat dazu gerechnet:\n- {rechnung}"
+        if not (rechnung or vorhanden or auswahl.strip() or aus_der_frage() or gerechnet) and ans.status in ("answered", "partial") and RF.freie_textrechnung(frage):
+            hinweise = [*hinweise, RF.NICHT_NACHGERECHNET]
         return 200, {"text": text, "ungeprueft": verify.UNGEPRUEFT.findall(text), **fuer_pruefer, "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
 

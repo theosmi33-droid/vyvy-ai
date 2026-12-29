@@ -43,6 +43,14 @@ _ERINNERT_JEMANDEN = re.compile(r"(?i)\b(?:herrn?|frau|kund(?:e|en|in)|firma|ihn
 _WILL_AUSFUEHREN = re.compile(r"(?i)^\W*(?:bitte\s+)?(?:neue\s+)?(?:aufgabe|to-?do|notiz|notiere|merk|nicht\s+vergessen|überweis|bezahl|buch|bestell|lösch|storniere)\w*|\berinner\w*\s+(?:mich|uns)\b|\b(?:mich|uns)\s+(?:\w+\s+){0,4}erinner|\bmir\b[^.?!]*\berinnerung\b|\btrag\w*\b[^.?!]*\bein\b|\bleg\w*\b[^.?!]*\ban\b")
 
 
+_ORDNET = re.compile(r"(?is)^[^:\n]{0,100}?\b(?:sortier|ordne|ordnest|ordnen|strukturier|glieder|gliedr|priorisier|gruppier|in\s+eine\s+(?:sinnvolle\s+)?(?:reihenfolge|ordnung|liste|übersicht|gliederung))\w*[^:\n]{0,80}[:\n]\s*\S")
+
+
+def _ordnet_text(utterance: str) -> bool:
+    """„Sortiere mir das: …“: Der mitgegebene Text soll geordnet werden. Daraus wird kein Aufgabenentwurf; vorher hielt die unscharfe Erinnerungserkennung „sortiere“ für „notiere“."""
+    return bool(_ORDNET.match(utterance)) and not _WILL_AUSFUEHREN.search(utterance.split(":", 1)[0].split("\n", 1)[0])
+
+
 def _will_text(utterance: str) -> bool:
     """Verlangt die Person einen Text („dem mit der ältesten bitte eine freundliche Erinnerung schreiben“, „antworte ihm, dass das geht“)? Am Satzanfang oder mittendrin; eine Aufgabe für später („Erinnere mich …“, „Aufgabe: Brief
     schreiben“) und eine Ausführung („Überweise …“) sind keiner. Nur die Worte der Person zählen, nicht die mitgeschickte Nachricht (Messung 23.12.2026: beide Aufträge kamen als „Das kann ich nicht ausführen“ zurück)."""
@@ -61,8 +69,8 @@ class Regel:
 
 
 WEGE: tuple[Regel, ...] = (
-    Regel("aufgabe_oder_ausfuehrung", lambda a, u, m, s: m != "aus" and not _will_text(u) and (bool(T.reminder_intent(u)) or T.action_intent(_ZAHLUNGSPLAN.sub(" ", u)) == "nicht_unterstuetzt"), "aus", True),  # a task to create, a note, a mail to send or an entry: the router explains honestly that it does not carry out
-    Regel("werkzeug_nennt_der_wortlaut", lambda a, u, m, s: m != "aus" and not s and getattr(a, "buero_sink", None) is None and (T.fast_route(u, a.today()) or {}).get("tool") in T.TOOLS, "aus", True),  # the words alone name the tool (calendar of a day, overdue tasks, hours): the established path, no model; with office files in the conversation "Was ist überfällig?" means the list in them
+    Regel("aufgabe_oder_ausfuehrung", lambda a, u, m, s: m != "aus" and not _will_text(u) and not _ordnet_text(u) and (bool(T.reminder_intent(u)) or T.action_intent(_ZAHLUNGSPLAN.sub(" ", u)) == "nicht_unterstuetzt"), "aus", True),  # a task to create, a note, a mail to send or an entry: the router explains honestly that it does not carry out
+    Regel("werkzeug_nennt_der_wortlaut", lambda a, u, m, s: m != "aus" and not s and not _ordnet_text(u) and getattr(a, "buero_sink", None) is None and (T.fast_route(u, a.today()) or {}).get("tool") in T.TOOLS, "aus", True),  # the words alone name the tool (calendar of a day, overdue tasks, hours): the established path, no model; with office files in the conversation "Was ist überfällig?" means the list in them
     Regel("eigene_daten", lambda a, u, m, s: m == "zentral" and not s and bool(_EIGENE_DATEN_FRAGE.search(u)) and bool(_FRAGE.search(u)) and not _SCHREIBT.match(u), "ergaenzend"),  # the person's own stored data: looked up by the router first; a text to write about them stays with the solver
 )
 

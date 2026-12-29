@@ -3,7 +3,8 @@
     python tools/live/praxislauf.py baue --satz entwicklung --out DIR                      nur die Unterlagen schreiben
     python tools/live/praxislauf.py lauf --satz entwicklung --modell F.gguf --out aus/p.json   nur in einer begrenzten cgroup (.github/workflows/last-und-browser.yml, Umfang praxislauf)
 
-Sätze: tests/daten/praxis_<satz>.json. „entwicklung“ darf zum Feinjustieren gelesen werden, „kontrolle“ prüft danach einmal nach.
+Sätze: tests/daten/praxis_<satz>.json. „entwicklung“ darf zum Feinjustieren gelesen werden, „kontrolle“ prüft danach einmal nach, „gegen“ prüft nur Vorschläge und Hauptfeld (einmal, ohne Nachbessern).
+Mit --code bedient derselbe Lauf den Dienst eines anderen Standes (Vorher-Werte am selben Satz).
 Eine Fundstellenfrage gilt als richtig, wenn alle nötigen Zeichenfolgen in den gezeigten Zeilen der richtigen Datei stehen; eine Frage ohne Antwort in den Unterlagen, wenn nichts gezeigt wird.
 Danach wird mit demselben Index ohne Modell nachgesehen, woran eine verfehlte Frage lag: Zeile nicht im Index (Lesen, Sperre), nicht unter den Stellen für das Modell (Suche) oder dort und nicht gewählt (Modell).
 Vorschläge und freie Aufgaben werden nur aufgezeichnet; beurteilt werden sie von Hand. Selbst erzeugte Sätze sind kein Nachweis durch den Auditor."""
@@ -26,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(ROOT / "tools" / "live")]
 
-SAETZE = ("entwicklung", "kontrolle")
+SAETZE = ("entwicklung", "kontrolle", "gegen")
 PORT_DIENST = 8000
 FRIST_S = 600  # core/live_start.json
 
@@ -186,7 +187,7 @@ def _auftrag(url: str, sitzung: str, pfad: str, koerper: dict) -> dict:
     t0, vorschau_s, stellen = time.monotonic(), None, []
     code, d = smoke.rufe(url, pfad, "POST", koerper, sitzung)
     if code != 202:
-        return {"status": f"HTTP {code}", "text": d.get("fehler", ""), "s": round(time.monotonic() - t0, 2), "vorschau_s": None, "stellen": []}
+        return {"status": f"HTTP {code}", "text": d.get("fehler", ""), "s": round(time.monotonic() - t0, 2), "vorschau_s": None, "stellen": [], "hinweise": []}
     kennung = d["auftrag"]
     while True:
         time.sleep(0.25)
@@ -198,7 +199,7 @@ def _auftrag(url: str, sitzung: str, pfad: str, koerper: dict) -> dict:
             break
     ergebnis = d.get("ergebnis") or {}
     status = ergebnis.get("status") or ("fertig" if d.get("status") == "fertig" else d.get("status") or f"HTTP {code}")
-    return {"status": status, "text": ergebnis.get("text") or d.get("fehler", ""), "s": round(time.monotonic() - t0, 2), "vorschau_s": vorschau_s, "stellen": stellen}
+    return {"status": status, "text": ergebnis.get("text") or d.get("fehler", ""), "s": round(time.monotonic() - t0, 2), "vorschau_s": vorschau_s, "stellen": stellen, "hinweise": ergebnis.get("hinweise") or []}
 
 
 def _nachsehen(daten: Path, ordner: Path, einbetter, werte: list[dict]) -> None:
@@ -229,7 +230,7 @@ def _nachsehen(daten: Path, ordner: Path, einbetter, werte: list[dict]) -> None:
             w["in_stufe1"] = enthaelt(R._zeilen(teile[0]), w["datei"], w["noetig"])
 
 
-def lauf(name: str, modell_datei: Path, out: Path) -> None:
+def lauf(name: str, modell_datei: Path, out: Path, code_dir: Path = ROOT) -> None:
     import dateifragen as DF
     import mikro_fundstelle as W
     import mikro_stress as S
@@ -244,7 +245,7 @@ def lauf(name: str, modell_datei: Path, out: Path) -> None:
         raise SystemExit("Ohne Speichergrenze wird nicht gemessen: in einer begrenzten cgroup starten (systemd-run --scope -p MemoryMax=…).")
     out.parent.mkdir(parents=True, exist_ok=True)
     vorlage = satz(name)
-    doc = {"satz": name, "commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip(), "grenze_mib": int(grenze) // S.MIB, "fragen": [], "bitten": [], "aufgaben": []}
+    doc = {"satz": name, "commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=code_dir).stdout.strip(), "grenze_mib": int(grenze) // S.MIB, "fragen": [], "bitten": [], "aufgaben": []}
 
     def speichere() -> None:
         out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
@@ -262,7 +263,7 @@ def lauf(name: str, modell_datei: Path, out: Path) -> None:
         t0 = time.monotonic()
         dienst = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", "127.0.0.1", "--port", str(PORT_DIENST), "--pack", "qwen3.5-4b", "--mandant", "live", "--nativ", "--rate", "1000", "--frist", str(FRIST_S), "--slot-ordner", str(slots),
                                    "--ordner", str(ordner), "--ordner-modell", str(modell_datei.resolve()), "--ordner-server", str(live.server_pfad()), "--aktionen"],
-                                  stdout=protokoll, stderr=subprocess.STDOUT, cwd=ROOT, env={**os.environ, "VYVY_SERVER_URL": f"http://127.0.0.1:{W.PORT}", "VYVY_DATEN": str(daten)})
+                                  stdout=protokoll, stderr=subprocess.STDOUT, cwd=code_dir, env={**os.environ, "VYVY_SERVER_URL": f"http://127.0.0.1:{W.PORT}", "VYVY_DATEN": str(daten)})
         try:
             for _ in range(120):
                 try:
@@ -279,9 +280,10 @@ def lauf(name: str, modell_datei: Path, out: Path) -> None:
                 smoke.rufe(url, "/v1/sitzung", "DELETE", sitzung=s)
                 return d
 
-            s = sitzung()  # eine Person fragt, sobald die Seite offen ist
-            doc["sofort"] = _auftrag(url, s, "/v1/ordner/auftrag", {"frage": vorlage["fragen"][0]["frage"]})
-            smoke.rufe(url, "/v1/sitzung", "DELETE", sitzung=s)
+            if vorlage["fragen"]:
+                s = sitzung()  # eine Person fragt, sobald die Seite offen ist
+                doc["sofort"] = _auftrag(url, s, "/v1/ordner/auftrag", {"frage": vorlage["fragen"][0]["frage"]})
+                smoke.rufe(url, "/v1/sitzung", "DELETE", sitzung=s)
             while time.monotonic() - t0 < 1800:
                 d = stand()
                 if "liest_ein" not in d:
@@ -317,7 +319,7 @@ def lauf(name: str, modell_datei: Path, out: Path) -> None:
                 s = sitzung()
                 r = _auftrag(url, s, "/v1/auftrag", {"frage": a["bitte"]})
                 smoke.rufe(url, "/v1/sitzung", "DELETE", sitzung=s)
-                doc["aufgaben"].append({**a, **{k: r[k] for k in ("status", "text", "s")}})
+                doc["aufgaben"].append({**a, **{k: r[k] for k in ("status", "text", "s", "hinweise")}})
                 speichere()
                 print(json.dumps({"id": a["id"], "status": r["status"], "s": r["s"]}, ensure_ascii=False), flush=True)
             doc["lebt"] = server.p.poll() is None and dienst.poll() is None
@@ -328,7 +330,8 @@ def lauf(name: str, modell_datei: Path, out: Path) -> None:
             dienst.wait(30)
             protokoll.close()
             server.stopp()
-        _nachsehen(daten, ordner, I.Einbetter.festgelegt([str(live.server_pfad())], modell_datei.resolve()), doc["fragen"])
+        if doc["fragen"]:
+            _nachsehen(daten, ordner, I.Einbetter.festgelegt([str(live.server_pfad())], modell_datei.resolve()), doc["fragen"])
     speichere()
     print(tabelle(doc))
 
@@ -338,6 +341,7 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="befehl", required=True)
     b, la = sub.add_parser("baue"), sub.add_parser("lauf")
     la.add_argument("--modell", type=Path, required=True)
+    la.add_argument("--code", type=Path, default=ROOT, help="Arbeitsbaum, dessen Dienst bedient wird")
     for x in (b, la):
         x.add_argument("--satz", choices=SAETZE, default="entwicklung")
         x.add_argument("--out", type=Path, required=True)
@@ -345,7 +349,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.befehl == "baue":
         print(f"{len(schreibe(satz(a.satz), a.out))} Dateien in {a.out}")
     else:
-        lauf(a.satz, a.modell, a.out)
+        lauf(a.satz, a.modell, a.out, a.code.resolve())
     return 0
 
 

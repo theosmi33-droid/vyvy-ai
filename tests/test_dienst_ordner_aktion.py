@@ -172,8 +172,8 @@ def test_die_messung_wertet_richtige_falsche_und_abgelehnte_antworten(tmp_path):
             return type("C", (), {"text": self.text})()
 
     keine = M.lauf(1, tmp_path / "a.json", Sagt('{"aktion": "keine"}'))
-    assert [z["aktion_richtig"] for z in keine] == [z["gruppe"] == "Keine Aktion" for z in keine]
-    assert all(z["abgelehnt"] and not z["aktion_richtig"] for z in M.lauf(1, tmp_path / "b.json", Sagt("Unsinn")))
+    assert [z["aktion_richtig"] for z in keine] == [z["gruppe"] in ("Keine Aktion", "Öffnen") for z in keine]  # Öffnen entscheidet der Code, ohne Modell
+    assert all(z["abgelehnt"] and not z["aktion_richtig"] for z in M.lauf(1, tmp_path / "b.json", Sagt("Unsinn")) if z["gruppe"] != "Öffnen")
     a = M.aufgaben(1)[3]
     assert a["gruppe"] == "Filtern" and M.werte(a, {"aktion": "records.filter", "felder": {k: {"wert": v} for k, v in a["felder"].items()}})["felder_richtig"]
     alt = (M.AC.AUFTRAG, M.AC.schema, M.AC.vom_code)
