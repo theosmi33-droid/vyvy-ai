@@ -103,6 +103,11 @@ ZU_LANG = {  # was am meisten Platz braucht, bestimmt den Ausweg
 }
 DATEINAME = re.compile(r"[\w][\w .()-]{0,78}")
 SITZUNG_KOPF = "X-Vyvy-Sitzung"
+_NETZHINWEIS = " Für aktuelle Angaben bitte die Websuche einschalten."  # aus kern.py; im Dienst gibt es keine Websuche, die man einschalten könnte
+
+
+def ohne_netzhinweis(text: str) -> str:
+    return text.replace(_NETZHINWEIS, "")
 LOOPBACK = ("127.0.0.1", "localhost", "::1")
 
 
@@ -615,6 +620,7 @@ class Dienst:
                 antwort = dialog.antworte(a, self.who, frage, self.katalog, web=False, verlauf=a.dienst_verlauf, frist=self.frist_s, auswahl=auswahl, nativ=self.nativ, abbruch=abbruch, melde=melde, start=startkontext.Startkontext(rechtsraum=land).als_erinnerung() if land else None)
             finally:
                 a.dienst_chat.abbruch = a.dienst_chat.mitlesen = None
+            antwort.text = ohne_netzhinweis(antwort.text)
             gespraech = 0 if antwort.trace.get("modus") == "aus" else sum(len(m["content"]) for m in a.dienst_verlauf[:bisher][-8:])  # beim Bearbeiten eines markierten Textes liest das Modell das Gespräch nicht mit
             platz = {"text": len(frage) + len(auswahl), "datei": sum(gelesen), "gespraech": gespraech}
             neu_geschrieben = antwort.trace.get("modus") != "aus" and not antwort.trace.get("dateien")  # eine Bearbeitung des eigenen Textes behält den Namen; in einer schon erzeugten Datei stünde ein anderer als in der Anzeige

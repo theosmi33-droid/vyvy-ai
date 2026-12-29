@@ -435,3 +435,14 @@ def test_abbrechen_beendet_die_ordnerfrage_und_das_einlesen_laeuft_danach_weiter
     with pytest.raises(R.Abgebrochen):
         R.antworte(rag, modell, WER, "Wie hoch ist die Kaution?", HEUTE, abbruch=abbruch, melde=lambda m: abbruch.set() if m["art"] == "suchen" else None)
     assert not rag._antworten
+
+
+def test_vor_dem_einlesen_heisst_es_nicht_nicht_gefunden(umgebung):
+    rag, ordner, *_ = umgebung
+    word(ordner / "vertrag.docx", "Mietvertrag", "Die Kündigungsfrist beträgt drei Monate.")
+    rag.verknuepfe(ordner)  # verknüpft, aber noch nichts gelesen
+    frueh = R.antworte(rag, Scripted(lambda n, s: json.dumps({"enthalten": False, "zeilen": "keine"})), WER, "Wie lange ist die Kündigungsfrist?", HEUTE)
+    assert frueh.status == "keine" and frueh.text.startswith(R.WIRD_EINGELESEN) and "Davon wird noch eingelesen: 1." in frueh.text
+    lies_ein(rag, ordner)
+    spaeter = R.antworte(rag, Scripted(lambda n, s: json.dumps({"enthalten": False, "zeilen": "keine"})), WER, "Wer ist im Urlaub?", HEUTE)
+    assert spaeter.text.startswith(R.KEIN_TREFFER) and "eingelesen" not in spaeter.text

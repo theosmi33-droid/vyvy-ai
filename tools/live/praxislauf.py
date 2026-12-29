@@ -28,6 +28,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(ROOT / "tools" / "live")]
 
 SAETZE = ("entwicklung", "kontrolle")
 PORT_DIENST = 8000
+FRIST_S = 600  # core/live_start.json
 
 
 def satz(name: str) -> dict:
@@ -159,7 +160,7 @@ def stelle(w: dict) -> str:
 
 
 def tabelle(doc: dict) -> str:
-    aus = [f"Satz {doc['satz']}: {doc['dateien']} Dateien, eingelesen in {doc['einlesen_s']} s. Speichergrenze {doc['grenze_mib']} MiB, Spitze {doc.get('spitze_mib')} MiB, oom_kill {doc.get('oom_kill')}.", "",
+    aus = [f"Satz {doc['satz']}: {doc['dateien']} Dateien, eingelesen {doc['einlesen_s']} s nach dem Start des Dienstes ({doc['stand'].get('stand')}). Speichergrenze {doc['grenze_mib']} MiB, Spitze {doc.get('spitze_mib')} MiB, oom_kill {doc.get('oom_kill')}.", "",
            "| Fragenart | Anzahl | richtig | nichts gezeigt | anderes gezeigt | Zeit oder Fehler |", "|---" * 6 + "|"]
     fragen = doc["fragen"]
     for art in [*dict.fromkeys(w["art"] for w in fragen), None]:
@@ -255,9 +256,11 @@ def lauf(name: str, modell_datei: Path, out: Path) -> None:
         inhalte = {p: (ordner / p).read_bytes() for p in namen.values()}
         doc["dateien"] = len(namen)
         url, protokoll = f"http://127.0.0.1:{PORT_DIENST}", out.with_suffix(".dienst.log").open("wb")
-        server = W.Server(out.with_suffix(".server.log"))
+        slots = Path(t) / "slots"
+        slots.mkdir()
+        server = W.Server(out.with_suffix(".server.log"), ersetze={"--slot-save-path": str(slots)})  # wie tools/live/live.py: der feste Vorspann wird gespeichert und je Gespräch geladen
         t0 = time.monotonic()
-        dienst = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", "127.0.0.1", "--port", str(PORT_DIENST), "--pack", "qwen3.5-4b", "--mandant", "live", "--nativ", "--rate", "1000",
+        dienst = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", "127.0.0.1", "--port", str(PORT_DIENST), "--pack", "qwen3.5-4b", "--mandant", "live", "--nativ", "--rate", "1000", "--frist", str(FRIST_S), "--slot-ordner", str(slots),
                                    "--ordner", str(ordner), "--ordner-modell", str(modell_datei.resolve()), "--ordner-server", str(live.server_pfad()), "--aktionen"],
                                   stdout=protokoll, stderr=subprocess.STDOUT, cwd=ROOT, env={**os.environ, "VYVY_SERVER_URL": f"http://127.0.0.1:{W.PORT}", "VYVY_DATEN": str(daten)})
         try:
@@ -267,15 +270,26 @@ def lauf(name: str, modell_datei: Path, out: Path) -> None:
                         break
                 except OSError:
                     time.sleep(1)
-            while time.monotonic() - t0 < 1800:
-                stand = smoke.rufe(url, "/v1/ordner")[1]
-                if stand.get("fehler") or (stand.get("liest_ein") is False and "noch nicht eingelesen" not in stand.get("stand", "")):
-                    break
-                time.sleep(1)
-            doc.update(einlesen_s=round(time.monotonic() - t0, 1), stand=smoke.rufe(url, "/v1/ordner")[1])
-
             def sitzung() -> str:
                 return smoke.rufe(url, "/v1/sitzung", "POST", {})[1]["sitzung"]
+
+            def stand() -> dict:
+                s = sitzung()
+                d = smoke.rufe(url, "/v1/ordner", sitzung=s)[1]
+                smoke.rufe(url, "/v1/sitzung", "DELETE", sitzung=s)
+                return d
+
+            s = sitzung()  # eine Person fragt, sobald die Seite offen ist
+            doc["sofort"] = _auftrag(url, s, "/v1/ordner/auftrag", {"frage": vorlage["fragen"][0]["frage"]})
+            smoke.rufe(url, "/v1/sitzung", "DELETE", sitzung=s)
+            while time.monotonic() - t0 < 1800:
+                d = stand()
+                if "liest_ein" not in d:
+                    raise SystemExit(f"Der Stand des Ordners ist nicht lesbar: {d}")
+                if d["fehler"] or (not d["liest_ein"] and "noch eingelesen" not in d["stand"]):
+                    break
+                time.sleep(1)
+            doc.update(einlesen_s=round(time.monotonic() - t0, 1), stand=stand())
 
             for f in vorlage["fragen"]:
                 datei = namen[f["datei"]] if f.get("datei") else None

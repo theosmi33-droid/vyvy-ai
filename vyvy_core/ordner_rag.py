@@ -39,6 +39,8 @@ from .mikro_lesen import Unterlagen
 from .rag import Passage, RagAdapter
 
 KEIN_TREFFER = "In den durchsuchten Dateien nicht gefunden."
+NOCH_NICHT = "noch nicht eingelesen"
+WIRD_EINGELESEN = "Der Ordner wird noch eingelesen. Bitte gleich noch einmal fragen."
 NICHT_VERKNUEPFT = "Für diese Anmeldung ist kein Ordner verknüpft."
 RRF_K = 60
 STELLEN = 40  # so viele Abschnitte holt `antworte`; ans Modell gehen die ersten, die in sein Fenster passen
@@ -77,11 +79,15 @@ class Stand:
     nicht: list[tuple[str, str]] = field(default_factory=list)  # (Datei, Grund)
     teilweise: list[tuple[str, str]] = field(default_factory=list)
 
+    def wartet(self) -> int:
+        return sum(grund == NOCH_NICHT for _, grund in self.nicht)
+
     def satz(self) -> str:
+        warten = f" Davon wird noch eingelesen: {self.wartet()}." if self.wartet() else ""
         teil = f" Nur teilweise durchsucht: {len(self.teilweise)} (gesperrte Tabellen oder unlesbare Teile)." if self.teilweise else ""
         if not self.nicht:
             return f"Alle {self.dateien} Dateien des Ordners wurden durchsucht.{teil}"
-        return f"Nicht durchsucht: {len(self.nicht)} von {self.dateien} Dateien des Ordners.{teil}"
+        return f"Nicht durchsucht: {len(self.nicht)} von {self.dateien} Dateien des Ordners.{warten}{teil}"
 
 
 def fenster(bisher: int, zeichen: int, sekunden: float, status: str) -> int:
@@ -335,7 +341,7 @@ class OrdnerRag:
         for name, stand in da.items():
             eintrag = bekannt.get(name)
             if eintrag is None or eintrag[0] != stand:
-                s.nicht.append((name, "noch nicht eingelesen"))
+                s.nicht.append((name, NOCH_NICHT))
                 continue
             _, zeilen, gesperrt, hinweise = eintrag
             fehlt = [h for h in hinweise if any(x in h for x in _TEILWEISE)]
@@ -425,5 +431,6 @@ def antworte(ordner: OrdnerRag, modell, who: Identity, frage: str, heute: str, d
         if zeichen:
             ordner.fenster = fenster(ordner.fenster, zeichen, time.monotonic() - beginn, erg.status)
     if erg.status in ("keine", "nichts_lesbar"):
-        return MF.Ergebnis("keine", "\n\n".join([KEIN_TREFFER, "Zu beachten:\n" + "\n".join(f"- {h}" for h in u.hinweise)]), [])
+        kopf = WIRD_EINGELESEN if stand.wartet() and not gelesen and not ordner.fehler else KEIN_TREFFER  # wo noch nichts gelesen ist, wurde auch nichts „nicht gefunden“
+        return MF.Ergebnis("keine", "\n\n".join([kopf, "Zu beachten:\n" + "\n".join(f"- {h}" for h in u.hinweise)]), [])
     return erg

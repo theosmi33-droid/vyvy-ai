@@ -50,3 +50,10 @@ def test_unterlagen_werden_geschrieben(tmp_path):
     namen = P.schreibe(doc, tmp_path)
     assert namen == {"A/docx": "A/docx.docx", "A/pdf": "A/pdf.pdf", "A/scan": "A/scan.pdf", "A/xlsx": "A/xlsx.xlsx"}
     assert all((tmp_path / n).stat().st_size for n in namen.values())
+
+
+def test_im_dienst_kein_hinweis_auf_eine_websuche():
+    from vyvy_core import dienst, kern
+
+    assert dienst._NETZHINWEIS in Path(kern.__file__).read_text(encoding="utf-8")  # ändert der Kern den Satz, fällt das hier auf
+    assert dienst.ohne_netzhinweis("Gefunden habe ich:\n- 19.01.2027" + dienst._NETZHINWEIS) == "Gefunden habe ich:\n- 19.01.2027"
