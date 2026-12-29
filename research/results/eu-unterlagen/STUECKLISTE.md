@@ -71,8 +71,8 @@ Versionen der selbst festgelegten Pakete: `requirements.txt`.
 
 | Teil | Befund | Weg |
 |---|---|---|
-| lxml | Die Lizenzdatei des Pakets nennt iconv (LGPL 2.1) als Bestandteil der fertigen Pakete. In den Windows-Paketen nicht selbst nachgeprüft. | lxml für das Installationspaket selbst bauen, libxml2 ohne iconv; oder das fertige Paket prüfen und belegen, dass iconv fehlt. |
-| reportlab, Schrift DarkGarden | GPL-2.0 mit Schrift-Ausnahme, im Paket enthalten, vom Produkt nicht genutzt. | Aus dem Container-Abbild entfernt. Ein Installationspaket muss die Dateien ebenso entfernen; die weiteren Type-1-Schriften des Pakets sind lizenzrechtlich nicht geprüft und werden auch nicht gebraucht. |
+| lxml | Die Lizenzdatei des Pakets nennt iconv (LGPL 2.1) als Bestandteil der fertigen Pakete. Im fertigen macOS-Paket ist GNU libiconv fest eingebunden (nachgeprüft 29.12.2026); Windows- und Linux-Paket nicht selbst nachgeprüft. Die Standardbibliothek oder defusedxml ersetzen es nicht: python-docx und drafthorse verlangen lxml. | lxml für das Installationspaket selbst bauen, libxml2 ohne iconv; oder das fertige Paket prüfen und belegen, dass iconv fehlt. |
+| reportlab, Schrift DarkGarden | GPL-2.0 mit Schrift-Ausnahme, im Paket enthalten, vom Produkt nicht genutzt. | tools/schriften_beschneiden.py entfernt nach dem Installieren alle mitgelieferten Schriften außer Bitstream Vera, auch die ungeprüften Type-1-Schriften; der Container-Bau ruft es auf. Jeder weitere Installationsweg ruft dasselbe Werkzeug auf. |
 | indirekte Pakete | Versionen nicht festgelegt. | Für das Installationspaket eine Liste mit Versionen und Prüfsummen erzeugen. |
 | Windows-Paket von tesseract und Python | Noch nicht zusammengestellt. Verbreitete Windows-Pakete von tesseract bringen weitere Bibliotheken mit, deren Lizenzen zu prüfen sind. | Beim Bau des Installationspakets Bibliothek für Bibliothek prüfen. |
 | Container-Abbild | Baut auf Ubuntu 24.04 auf; dessen Systempakete stehen unter anderem unter GPL und LGPL. | Eigentümerentscheid, ob das Abbild Teil der Auslieferung ist. |

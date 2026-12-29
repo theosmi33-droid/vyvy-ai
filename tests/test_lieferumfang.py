@@ -1,5 +1,6 @@
 """Der 100 % lokale Stand liefert nur, was in core/lieferumfang.json steht, und nur unter erlaubten Lizenzen (Kriterium 4.1)."""
 
+import importlib.util
 import json
 import re
 from importlib import metadata
@@ -62,8 +63,17 @@ def test_modelle_und_laufzeit_sind_die_festgelegten():
     assert UMFANG["laufzeit"]["commit"] == live["server"]["commit"]
 
 
-def test_die_gpl_schrift_kommt_nicht_ins_abbild():
-    assert "rm /opt/venv/lib/python3*/site-packages/reportlab/fonts/DarkGarden*" in (ROOT / "tools" / "service" / "Dockerfile").read_text(encoding="utf-8")
+def test_die_gpl_schrift_kommt_nicht_ins_abbild(tmp_path):
+    bau = (ROOT / "tools" / "service" / "Dockerfile").read_text(encoding="utf-8")
+    assert bau.index("pip install --no-cache-dir -r /tmp/pins.txt") < bau.index("python /tmp/schriften_beschneiden.py") < bau.index("AS pruefung")
+    spec = importlib.util.spec_from_file_location("schriften_beschneiden", ROOT / "tools" / "schriften_beschneiden.py")
+    werkzeug = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(werkzeug)
+    namen = ["Vera.ttf", "VeraBd.ttf", "bitstream-vera-license.txt", "DarkGarden-copying-gpl.txt", "DarkGardenMK.pfb", "_a______.pfb", "00readme.txt"]
+    for n in namen:
+        (tmp_path / n).write_bytes(b"x")
+    werkzeug.beschneide(tmp_path)
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(namen[:3])
 
 
 def test_die_lesbare_stueckliste_nennt_alles():
