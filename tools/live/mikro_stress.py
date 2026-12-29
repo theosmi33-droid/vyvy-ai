@@ -137,7 +137,7 @@ def _anon(pid: int) -> float:
         return 0.0
 
 
-def lauf(out: Path, haken=None) -> bool:
+def lauf(out: Path, haken=None, ruhe=contextlib.nullcontext) -> bool:
     """`haken(k)` legt sich um jede Anfrage der Reihe und kann ihr Messwerte mitgeben (tools/live/ordner_stress.py)."""
     import dateifragen as DF
     import smoke
@@ -230,12 +230,13 @@ def lauf(out: Path, haken=None) -> bool:
 
             # Der Modellserver stirbt wie bei Speichernot (SIGKILL): Die Frage bekommt einen Satz, nach dem Neustart geht die nächste.
             probe = {"art": "Server getötet", "dateien": [("drei.pdf", _lang(2, 30))], "frage": "Wer haftet?", "erlaubt": {"modellfehler"}, "geheim": []}
-            server.p.send_signal(signal.SIGKILL)
-            server.p.wait(30)
-            server.protokoll.close()
-            doc["server_tot"] = anfrage(probe, Path(t) / "tot")
-            server = W.Server(out.with_suffix(".server2.log"))
-            doc["nach_neustart"] = anfrage({**probe, "art": "nach Neustart", "erlaubt": {"ok", "keine"}}, Path(t) / "neu")
+            with ruhe():  # wie jede Frage: Wer im Hintergrund rechnet, macht Platz
+                server.p.send_signal(signal.SIGKILL)
+                server.p.wait(30)
+                server.protokoll.close()
+                doc["server_tot"] = anfrage(probe, Path(t) / "tot")
+                server = W.Server(out.with_suffix(".server2.log"))
+                doc["nach_neustart"] = anfrage({**probe, "art": "nach Neustart", "erlaubt": {"ok", "keine"}}, Path(t) / "neu")
         finally:
             ende.set()
             messung.join(5) if messung.is_alive() else None

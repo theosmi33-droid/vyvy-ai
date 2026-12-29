@@ -203,7 +203,7 @@ def lauf(ordner: Path, modell_datei: Path, out: Path) -> bool:
     rag.indexiere_start()
     time.sleep(PAUSE_S)
     try:
-        mikro = S.lauf(out.with_name(out.stem + "-mikro.json"), haken)
+        mikro = S.lauf(out.with_name(out.stem + "-mikro.json"), haken, rag.antwortet)
         fertig = rag.warte(2400)
         ende_s = time.monotonic() - start
         stand = rag.stand(WER)
