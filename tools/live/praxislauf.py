@@ -123,7 +123,7 @@ def schreibe(doc: dict, ziel: Path) -> dict[str, str]:
 
 
 # ---------------------------------------------------------------- Bewerten
-_KOPF = re.compile(r"^(.*), (?:Seite \d+, Zeile \d+|Blatt „.*“, Zeile \d+|(?:Absatz|Tabellenzeile|Zeile) \d+):$")
+_KOPF = re.compile(r"^(.*?), (?:Seite \d+, Zeile \d+|Blatt „.*“, Zeile \d+|(?:Absatz|Tabellenzeile|Zeile) \d+):$")
 
 
 def gezeigt(text: str) -> list[dict]:
