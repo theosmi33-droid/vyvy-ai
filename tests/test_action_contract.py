@@ -147,6 +147,20 @@ def test_aus_einer_frage_wird_nie_eine_schreibende_aktion(bitte, frage):
     assert C.baue(AKTIONEN, antwort("document.open", document=1), UNTERLAGEN, bitte) is not None  # Lesen bleibt
 
 
+@pytest.mark.parametrize("feld,bitte,wert", [
+    ("betrag", "Zeige alle Einträge mit Betrag über 4900.", "4900"), ("betrag", "Filtere nach Betrag größer als 1.250,50 €.", "1.250,50"), ("betrag", "Alles über CHF 1'200?", "1'200"), ("betrag", "Beträge ab 500,- bitte.", "500"),
+    ("datum", "Zeige alles nach dem 15.01.2027.", "15.01.2027"), ("nummer", "Zeige die Nummer R-2026-17.", "R-2026-17"),
+    ("betrag", "Zwischen 100 und 500 Euro", None), ("betrag", "Rechnungen aus 2026 über 500", None), ("betrag", "Beträge über 5 Tsd. Euro", None), ("betrag", "Filtere die Einträge nach dem Betrag.", None),
+    ("datum", "Alles nach dem 1. März", None), ("datum", "Alles seit 2026", None),
+])
+def test_den_vergleichswert_eines_filters_liest_der_code_oder_niemand(feld, bitte, wert):
+    fund = C.zahlwert(feld, bitte)
+    assert (fund[0] if fund else None) == wert
+    d = C.baue(AKTIONEN, antwort("records.filter", field=feld, op=">", value=None), UNTERLAGEN, bitte)
+    assert d["felder"].get("value", {}).get("wert") == wert
+    C.pruefe(AKTIONEN, d, UNTERLAGEN, bitte)
+
+
 def test_keine_passende_aktion():
     assert C.baue(AKTIONEN, '{"aktion": "keine"}', UNTERLAGEN, BITTE) is None
 

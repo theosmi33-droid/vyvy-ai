@@ -246,6 +246,20 @@ def _spanne(bitte: str, von: int, bis: int) -> str:
 
 
 # ---------------------------------------------------------------- Vom Modell zum Dokument
+_ZAHLWORT = {"betrag": re.compile(r"\d{1,3}(?:[.'’]\d{3})+(?:,\d{1,2})?|\d+(?:,\d{1,2})?"), "datum": re.compile(r"\d{1,2}\.\d{1,2}\.\d{4}|\d{4}-\d{2}-\d{2}"), "nummer": re.compile(r"[\w/.-]*\d[\w/.-]*")}
+_VIELFACHES = re.compile(r"(?i)^(?:tsd|tausend|mio|millionen?|mrd|k)\b")
+
+
+def zahlwert(feld: str, bitte: str) -> tuple[str, int] | None:
+    """Der Vergleichswert eines Filters nach Nummer, Datum oder Betrag: das einzige Wort der Bitte mit Ziffern, samt Wortnummer. Zwei Zahlen, „5 Tsd.“ oder eine fremde Schreibweise: offen lassen."""
+    w = woerter(bitte)
+    mit = [n for n, (wort, _, _) in enumerate(w, 1) if re.search(r"\d", wort)]
+    if len(mit) != 1 or (mit[0] < len(w) and _VIELFACHES.match(w[mit[0]][0])):
+        return None
+    wert = _spanne(bitte, mit[0], mit[0]).strip("€$()[]").rstrip("-–").rstrip(",.")
+    return (wert, mit[0]) if _ZAHLWORT[feld].fullmatch(wert) else None
+
+
 _HOEFLICH = re.compile(r"(?i)^\s*(?:bitte\s+)?(?:(?:kannst|könntest|würdest|magst|willst)\s+du|(?:können|könnten|würden)\s+sie)\b|\bbitte\b")
 _FRAGEWORT = re.compile(r"(?i)\b(?:wann|wer|wen|wem|wessen|was|wo|wohin|woher|warum|weshalb|wieso|wie|welche[rsmn]?|ob)\b")
 _FRAGEANFANG = re.compile(r"(?i)^\s*(?:(?:bis|ab|seit|um|für|an|in|von)\s+)?(?:wann|wer|was|wo|warum|welche[rsmn]?)\b")
@@ -341,6 +355,10 @@ def baue(aktionen: dict[str, Aktion], antwort: str, u: Unterlagen, bitte: str) -
         if vom_code(f) and (fund := lies_selbst(f, zeilen, titel)) is not None:
             wert, z = fund
             felder[f.name] = {"wert": wert, "datei": z["datei"], "ort": z["ort"], "zitat": z["text"]}
+    if a.name == "records.filter" and (gefiltert := felder.get("field", {}).get("wert")) in _GEORDNET:  # Zahlen liest der Code: Das Modell ließ den Wert in 16 von 16 Bitten leer (Lauf 52546800446)
+        felder.pop("value", None)
+        if (zahl := zahlwert(gefiltert, bitte)) is not None:
+            felder["value"] = {"wert": zahl[0], "datei": FRAGE, "ort": {"woerter": [zahl[1], zahl[1]]}, "zitat": bitte}
     dokument = {"version": VERSION, "aktion": name, "klasse": a.klasse, "felder": felder}
     pruefe(aktionen, dokument, u, bitte)
     return dokument
