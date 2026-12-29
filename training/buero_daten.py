@@ -78,7 +78,7 @@ DOKUMENTE: dict[str, tuple[tuple[str, ...], tuple[Baustein, ...]]] = {
             _b("nummer", ["Rechnungsnummer {nummer} vom {datum1}", "Beleg {nummer}, ausgestellt am {datum1}", "Unsere Rechnung {nummer} mit Datum {datum1}"],
                ["Wie lautet die Rechnungsnummer?", "Von wann ist die Rechnung?", "Unter welcher Nummer ist der Beleg geführt?"]),
             _b("zeitraum", ["Leistungszeitraum: {datum2} bis {datum3}", "Abgerechnet wird die Zeit vom {datum2} bis {datum3}.", "Die Leistungen wurden zwischen dem {datum2} und dem {datum3} erbracht."],
-               ["Welcher Zeitraum wird abgerechnet?", "Wann wurde die Leistung erbracht?", "Für welche Zeit ist diese Rechnung?"]),
+               ["Welcher Zeitraum wird abgerechnet?", "Wann wurde die Leistung erbracht?", "Aus welchen Tagen stammen die verrechneten Leistungen?"]),
             _b("netto", ["Nettobetrag {betrag1}", "Summe ohne Steuer: {betrag1}", "Zwischensumme netto {betrag1}"],
                ["Wie hoch ist der Nettobetrag?", "Was kostet es ohne Steuer?", "Welche Summe steht vor der Steuer?"]),
             _b("steuer", ["{steuer} {satz} Prozent: {betrag3}", "zuzüglich {satz} % {steuer} {betrag3}", "Darauf entfallen {betrag3} {steuer} bei einem Satz von {satz} %."],
@@ -90,7 +90,7 @@ DOKUMENTE: dict[str, tuple[tuple[str, ...], tuple[Baustein, ...]]] = {
             _b("skonto", ["Bei Zahlung innerhalb von {tage} Tagen gewähren wir {prozent} Prozent Skonto.", "{prozent} % Skonto bei Eingang binnen {tage} Tagen.", "Wer in den ersten {tage} Tagen zahlt, darf {prozent} Prozent abziehen."],
                ["Gibt es Skonto?", "Bis wann können wir Skonto ziehen?", "Bekommen wir einen Nachlass für schnelles Zahlen?"]),
             _b("zweck", ["Verwendungszweck: {nummer2}", "Bitte bei der Überweisung {nummer2} angeben.", "Als Zahlungsreferenz ist {nummer2} zu verwenden."],
-               ["Welcher Verwendungszweck ist anzugeben?", "Was muss bei der Überweisung stehen?", "Welche Referenz sollen wir nennen?"]),
+               ["Welcher Verwendungszweck ist anzugeben?", "Was muss bei der Überweisung stehen?", "Welche Zahlungsreferenz ist vorgegeben?"]),
         ),
     ),
     "lieferschein": (
@@ -117,7 +117,7 @@ DOKUMENTE: dict[str, tuple[tuple[str, ...], tuple[Baustein, ...]]] = {
                ["Wann fand die Besprechung statt?", "Wo wurde getagt?", "An welchem Tag war die Sitzung?"]),
             _b("beschluss", ["Beschlossen wurde, {vorhaben} bis {datum4} umzusetzen. Vorher ist ein Angebot einzuholen.", "Die Runde entscheidet, {vorhaben} bis {datum4} abzuschließen, vorbehaltlich eines Angebots.",
                              "Es wird festgelegt: {vorhaben} erfolgt bis {datum4}, sofern vorab ein Angebot vorliegt."],
-               ["Was wurde beschlossen?", "Bis wann soll das Vorhaben erledigt sein?", "Was haben sie ausgemacht?"]),
+               ["Was wurde beschlossen?", "Bis wann soll das Vorhaben erledigt sein?", "Welches Vorhaben soll umgesetzt werden?"]),
             _b("aufgabe", ["{abteilung} holt bis {datum5} drei Angebote ein.", "Offen für {abteilung}: drei Vergleichsangebote bis {datum5}.", "{abteilung} kümmert sich bis spätestens {datum5} um drei Angebote."],
                ["Wer holt die Angebote ein?", "Welche Aufgabe ist offen und bis wann?", "Welche Abteilung muss etwas erledigen?"]),
             _b("budget", ["Dafür stehen höchstens {betrag2} zur Verfügung.", "Der Rahmen liegt bei maximal {betrag2}.", "Mehr als {betrag2} darf das nicht kosten."],
@@ -138,7 +138,7 @@ DOKUMENTE: dict[str, tuple[tuple[str, ...], tuple[Baustein, ...]]] = {
             _b("rueckfrage", ["Bitte bestätigen Sie bis {datum2}, ob der neue Termin passt.", "Geben Sie uns bis {datum2} Bescheid, ob das für Sie in Ordnung ist.", "Wir erwarten Ihre Rückmeldung zum Termin spätestens am {datum2}."],
                ["Was sollen wir bis wann tun?", "Wird eine Antwort erwartet?", "Bis wann müssen wir zurückschreiben?"]),
             _b("besuch", ["Der Außendienst kommt am {datum6} zwischen {uhr1} und {uhr2} Uhr.", "Zur Abnahme erscheint unser Team am {datum6} von {uhr1} bis {uhr2} Uhr.", "Vor Ort sind wir am {datum6}, Zeitfenster {uhr1} bis {uhr2} Uhr."],
-               ["Wann kommt jemand vorbei?", "Zu welcher Uhrzeit ist der Besuch?", "An welchem Tag wird abgenommen?"]),
+               ["Wann kommt jemand vorbei?", "Zu welcher Uhrzeit ist der Besuch?", "An welchem Tag ist jemand bei uns vor Ort?"]),
         ),
     ),
     "bescheid": (
@@ -217,15 +217,20 @@ def unterlage(startwert: int, teil: str) -> dict:
     da = r.sample(range(len(bausteine)), r.randrange(max(2, len(bausteine) // 2), len(bausteine)))  # mindestens ein Baustein fehlt
     zeilen = [w["firma"], r.choice(titel)]
     stellen: dict[str, list[int]] = {}
+    fortsetzung: set[int] = set()  # Zeilen, die nur der Umbruch vom Satzanfang trennt: In einer PDF zeigt das Produkt sie zu einer gewählten Zeile selbst an
     breite = r.choice((52, 64, 78, 200))  # 200: kein Umbruch
     for i in sorted(da):
         satz = _formen(bausteine[i].saetze, teil, r).format(**w)
-        neu = [z for stueck in satz.split("|") for z in textwrap.wrap(stueck[:1].upper() + stueck[1:], breite)]
+        neu = []
+        for stueck in satz.split("|"):
+            teile = textwrap.wrap(stueck[:1].upper() + stueck[1:], breite)
+            fortsetzung |= {len(zeilen) + len(neu) + k for k in range(1, min(len(teile), 3)) if not any(t.endswith((".", ":", ";", "!", "?")) for t in teile[:k])}
+            neu += teile
         stellen[bausteine[i].name] = list(range(len(zeilen), len(zeilen) + len(neu)))
         zeilen += neu
     if r.random() < 0.6:
         zeilen.append(r.choice(("Mit freundlichen Grüßen", "Vielen Dank für die Zusammenarbeit.", "Änderungen bedürfen der Schriftform.", "Seite 1 von 1")))
-    return {"art": art, "land": land, "zeilen": zeilen, "stellen": stellen, "fehlt": [bausteine[i].name for i in range(len(bausteine)) if i not in da], "heute": "2026-12-01", "r": r}
+    return {"art": art, "land": land, "zeilen": zeilen, "stellen": stellen, "fortsetzung": fortsetzung, "fehlt": [bausteine[i].name for i in range(len(bausteine)) if i not in da], "heute": "2026-12-01", "r": r}
 
 
 def schreibe(datei: Path, zeilen: list[str]) -> None:
@@ -261,7 +266,8 @@ def beispiele(startwert: int, teil: str, ordner: Path) -> tuple[list[dict], str]
             continue
         soll = json.dumps({"enthalten": bool(nummern), "zeilen": nummern or "keine"}, ensure_ascii=False)
         aufgabe = {"id": f"{d['art']}-{startwert}-{name}", "zeilen": u.zeilen, "frage": frage, "davor": [], "heute": d["heute"]}
-        aus.append({"messages": [*nachrichten, {"role": "assistant", "content": soll}], "art": d["art"], "land": d["land"], "baustein": name, "startwert": startwert, "teil": teil, "aufgabe": aufgabe, "soll": nummern})
+        aus.append({"messages": [*nachrichten, {"role": "assistant", "content": soll}], "art": d["art"], "land": d["land"], "baustein": name, "startwert": startwert, "teil": teil, "aufgabe": aufgabe, "soll": nummern,
+                    "fortsetzung": [n for n in nummern if n - 1 in d["fortsetzung"]]})
     return aus, ""
 
 

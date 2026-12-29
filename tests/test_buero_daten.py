@@ -73,3 +73,14 @@ def test_die_basismessung_hat_zu_jeder_aufgabe_ein_passendes_soll(monkeypatch):
     assert len({a["id"] for a in liste}) == 30 and {a["id"] for a in liste} == set(soll)
     richtig = {"stufe": "x", "aufgaben": [{"id": a["id"], "wahl": soll[a["id"]]["noetig"], "sekunden": 1.0} for a in liste]}
     assert "falsche Zeile" in T.auswerten([richtig], soll) and all(T.klasse(a["wahl"], soll[a["id"]]) in ("richtig", "erkannt") for a in richtig["aufgaben"])
+
+
+def test_eine_reine_umbruchzeile_ist_erlaubt_aber_nicht_noetig(daten):
+    beispiele = daten["pruefung"][0]
+    mit = [x for x in beispiele if x["fortsetzung"]]
+    assert mit, "der Umbruch kommt vor"
+    for x in mit:
+        zeilen = [z["text"] for z in x["aufgabe"]["zeilen"]]
+        for n in x["fortsetzung"]:
+            assert n in x["soll"] and n - 1 in x["soll"] and not zeilen[n - 2].rstrip().endswith((".", ":", ";", "!", "?"))
+        assert min(x["soll"]) not in x["fortsetzung"]

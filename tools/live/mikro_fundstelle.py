@@ -53,6 +53,7 @@ def _lies(dateien: list[dict]) -> list[dict]:
 
 
 BASIS_ANZAHL = 400  # auf der CPU rund 100 Minuten
+BASIS_AB = 10_000  # die Unterlagen ab 0 sind nach Lauf 52421689687 angesehen worden
 
 
 def basis() -> tuple[list[dict], dict]:
@@ -60,8 +61,8 @@ def basis() -> tuple[list[dict], dict]:
     sys.path.insert(0, str(ROOT / "training"))
     import buero_daten
 
-    daten, _ = buero_daten.erzeuge("pruefung", BASIS_ANZAHL)
-    soll = {x["aufgabe"]["id"]: {"noetig": x["soll"], "erlaubt": [], "beantwortbar": bool(x["soll"]), "art": x["art"]} for x in daten}
+    daten, _ = buero_daten.erzeuge("pruefung", BASIS_ANZAHL, ab=BASIS_AB)
+    soll = {x["aufgabe"]["id"]: {"noetig": [n for n in x["soll"] if n not in x["fortsetzung"]], "erlaubt": x["fortsetzung"], "beantwortbar": bool(x["soll"]), "art": x["art"]} for x in daten}
     return [x["aufgabe"] for x in daten], soll
 
 
