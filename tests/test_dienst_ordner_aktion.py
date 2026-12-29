@@ -196,3 +196,15 @@ def test_der_fallen_satz_hat_lauter_verschiedene_tage_und_leere_felder_wo_nichts
     for a in satz:
         zeilen = " ".join(z for d in a["dateien"].values() for z in d)
         assert all(f"{w[8:]}.{w[5:7]}.{w[:4]}" in zeilen for k, w in a["felder"].items() if k in ("due", "date")), a
+
+
+def test_die_tempomessung_ordnet_die_gewaehlten_nummern_den_zeilen_der_anfrage_zu():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "live"))
+    import ordner_tempo as T
+
+    from vyvy_core import mikro_fundstelle as MF
+
+    zeilen = [{"datei": "a.docx", "ort": {"absatz": 1}, "text": "Kopf: erste"}, {"datei": "b.docx", "ort": {"absatz": 1}, "text": "zweite"}]
+    assert T.zeilen_der_anfrage(MF.nachrichten(zeilen, "Was?", [], "2026-12-28")) == [{"datei": "a.docx", "text": "Kopf: erste"}, {"datei": "b.docx", "text": "zweite"}]
+    werte = [{"weg": "ein Durchgang", "eigen": e, "status": s, "da": e, "genannt": e and s == "ok", "gesamt_s": float(n), "vorschau_s": 0.5, "stufen": 1} for n, (e, s) in enumerate([(True, "ok"), (False, "ok"), (False, "keine")], 1)]
+    assert "| ein Durchgang | alle | 3 | 1 | 1 | 1 | 1 | 0 | 2.0 | 3.0 | 3.0 | 3 |" in T.tabelle(werte)

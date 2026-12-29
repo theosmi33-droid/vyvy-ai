@@ -126,7 +126,7 @@ def einsetzen(modell: str = "qwen") -> None:
 class Server:
     """llama-server allein und eng: ein Platz, kleiner Kontext, kein Zwischenspeicher im RAM, nur AVX2."""
 
-    def __init__(self, protokoll: Path, lora: Path | None = None) -> None:
+    def __init__(self, protokoll: Path, lora: Path | None = None, ersetze: dict[str, str] | None = None) -> None:
         import live
 
         if not live.modell_ok():
@@ -137,6 +137,11 @@ class Server:
         hilfe = subprocess.run([str(bin_), "--help"], capture_output=True, text=True).stdout
         self.argv = [*aufruf, "-m", os.path.abspath(live.modell_pfad()), "-c", str(KONTEXT), "-np", "1", "-t", str(live.threads()), "-b", "128", "-ub", "128", "--jinja",
                      *(["--reasoning", "off"] if "--reasoning" in hilfe else []), "--host", "127.0.0.1", "--port", str(PORT), "--cache-ram", "0", "--no-repack", *(["--lora", os.path.abspath(lora)] if lora else [])]
+        for flag, wert in (ersetze or {}).items():  # nur Tempomessung: eine Einstellung abweichend vom Stand, mit dem sonst gemessen wird
+            if flag in self.argv:
+                self.argv[self.argv.index(flag) + 1] = wert
+            else:
+                self.argv += [flag, wert]
         self.protokoll = protokoll.open("wb")
         self.p = subprocess.Popen(self.argv, stdout=self.protokoll, stderr=subprocess.STDOUT, cwd=ordner)
         ende = time.time() + 600
