@@ -181,7 +181,7 @@ class OrdnerRag:
         c = I.oeffne(self.db, I.marke(self.einbetter))
         try:
             bekannt = {n: (b, m) for n, b, m in c.execute("SELECT name, bytes, mtime FROM datei")}
-            return bekannt != da or any(n not in da for n, in c.execute("SELECT name FROM versuch"))  # auch der Name einer gelöschten Datei verschwindet
+            return bekannt != da or any(n not in da for n, in c.execute("SELECT name FROM versuch UNION SELECT name FROM gesehen"))  # auch der Name einer gelöschten Datei verschwindet
         finally:
             c.close()
 

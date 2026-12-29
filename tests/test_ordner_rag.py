@@ -198,6 +198,29 @@ def test_der_abgleich_wartet_auf_das_ende_der_antwort_und_ruht_nach_dem_halt(umg
     assert not rag.abgleich() and not rag.liest_ein()
 
 
+def test_neues_wird_auch_waehrend_eines_langen_laufs_zuerst_gelesen(umgebung, monkeypatch):
+    rag, ordner, _, _ = umgebung
+    monkeypatch.setattr(I, "NACHSEHEN_S", 0.2)
+    for n in range(6):
+        word(ordner / f"akte_{n}.docx", f"Akte {n}", "Der Vorgang ist abgeschlossen.")
+    rag.verknuepfe(ordner)
+    gelesen: list[str] = []
+    echt = I._setze
+
+    def merke(c, name, *a):
+        gelesen.append(name)
+        echt(c, name, *a)
+        if len(gelesen) == 1:
+            word(ordner / "zz_neu.docx", "Angebot", "Der Pauschalpreis beträgt 900 Euro.")
+            (ordner / "akte_5.docx").unlink()
+            time.sleep(0.3)
+
+    monkeypatch.setattr(I, "_setze", merke)
+    assert I.aktualisiere(ordner, rag.db, rag.einbetter)
+    assert gelesen == ["akte_0.docx", "zz_neu.docx", "akte_1.docx", "akte_2.docx", "akte_3.docx", "akte_4.docx"]
+    assert b"akte_5" not in rag.db.read_bytes()
+
+
 def test_eine_frage_beendet_das_einlesen_samt_modell_und_danach_geht_es_weiter(umgebung):
     rag, ordner, merker, dauer = umgebung
     for n in range(12):

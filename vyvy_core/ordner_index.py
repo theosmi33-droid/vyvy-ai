@@ -28,6 +28,7 @@ VERSION = 1  # Aufbau der Abschnitte; eine andere Zahl baut den Index neu
 ABSCHNITT_MAX = 1_200
 KOPF_MAX = 200
 VERSUCHE_MAX = 3  # so oft darf eine Datei den Arbeitsprozess mitreißen, dann gilt sie als nicht durchsucht
+NACHSEHEN_S = 60  # so oft sieht auch ein langer Lauf neu in den Ordner
 ANGEHALTEN = 3  # Endekennungen des Arbeitsprozesses
 OHNE_MODELL = 4
 KONFIGURATION = Path(__file__).resolve().parents[1] / "core" / "ordner_einbetter.json"
@@ -195,6 +196,7 @@ def oeffne(db: Path, marke: str) -> sqlite3.Connection:
         CREATE TABLE IF NOT EXISTS abschnitt(id INTEGER PRIMARY KEY, datei TEXT, inhalt TEXT, zeilen TEXT, v BLOB);
         CREATE INDEX IF NOT EXISTS je_datei ON abschnitt(datei);
         CREATE TABLE IF NOT EXISTS versuch(name TEXT PRIMARY KEY, bytes INTEGER, mtime INTEGER, n INTEGER);
+        CREATE TABLE IF NOT EXISTS gesehen(name TEXT PRIMARY KEY, bytes INTEGER, mtime INTEGER, seit REAL);
         CREATE VIRTUAL TABLE IF NOT EXISTS t USING fts5(text, tokenize='trigram');""")
     if sqlite3.sqlite_version_info >= (3, 42):
         c.execute("INSERT INTO t(t, rank) VALUES ('secure-delete', 1)")
@@ -250,30 +252,50 @@ def _vektor(ein, text: str) -> list[float] | None:
     return None
 
 
+def _sichte(c: sqlite3.Connection, ordner: Path) -> list[tuple[str, tuple[int, int]]]:
+    """Gelöschtes aus dem Index nehmen und liefern, was zu lesen ist: zuerst, was zuletzt dazugekommen oder geändert worden ist. So wartet eine neue Datei nicht auf das Ende eines langen ersten Laufs."""
+    dateien, _ = ordnerstand(ordner)
+    alt = {n: (b, m) for n, b, m in c.execute("SELECT name, bytes, mtime FROM datei")}
+    gesehen = {n: ((b, m), t) for n, b, m, t in c.execute("SELECT name, bytes, mtime, seit FROM gesehen")}
+    jetzt, seit = time.time(), {}
+    with c:
+        for name in alt.keys() - dateien.keys():
+            _entferne(c, name)
+        for name in gesehen.keys() - dateien.keys():
+            c.execute("DELETE FROM gesehen WHERE name = ?", (name,))
+        for name, in c.execute("SELECT name FROM versuch").fetchall():
+            if name not in dateien:
+                c.execute("DELETE FROM versuch WHERE name = ?", (name,))
+        for name, stand in dateien.items():
+            if name in gesehen and gesehen[name][0] == stand:
+                seit[name] = gesehen[name][1]
+            else:
+                seit[name] = jetzt
+                c.execute("INSERT OR REPLACE INTO gesehen VALUES (?, ?, ?, ?)", (name, *stand, jetzt))
+    return [(n, dateien[n]) for n in sorted((n for n in dateien if alt.get(n) != dateien[n]), key=lambda n: (-seit[n], n))]
+
+
 def aktualisiere(ordner: Path, db: Path, einbetter: Einbetter, halt=lambda: False) -> bool:
     """Liest neue und geänderte Dateien und entfernt gelöschte. `halt` wird vor jeder Datei gefragt; False heißt angehalten, True fertig."""
     from . import mikro_lesen as L
 
-    dateien, _ = ordnerstand(ordner)
     c = oeffne(db, marke(einbetter))
     try:
-        alt = {n: (b, m) for n, b, m in c.execute("SELECT name, bytes, mtime FROM datei")}
-        with c:
-            for name in alt.keys() - dateien.keys():
-                _entferne(c, name)
-            for name, in c.execute("SELECT name FROM versuch").fetchall():
-                if name not in dateien:
-                    c.execute("DELETE FROM versuch WHERE name = ?", (name,))
-        offen = [n for n in sorted(dateien) if alt.get(n) != dateien[n]]
+        offen, gesichtet = _sichte(c, ordner), time.monotonic()
         if not offen:
             return True
         if halt():
             return False
         with einbetter.server() as ein:
-            for name in offen:
+            while offen:
                 if halt():
                     return False
-                stand = dateien[name]
+                if time.monotonic() - gesichtet >= NACHSEHEN_S:
+                    offen, gesichtet = _sichte(c, ordner), time.monotonic()
+                    continue
+                name, stand = offen.pop(0)
+                if not (ordner / name).is_file():
+                    continue  # inzwischen gelöscht; das nächste Nachsehen räumt auf
                 v = c.execute("SELECT n FROM versuch WHERE name = ? AND bytes = ? AND mtime = ?", (name, *stand)).fetchone()
                 n = (v[0] if v else 0) + 1
                 if n > VERSUCHE_MAX:
