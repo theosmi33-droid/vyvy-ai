@@ -12,7 +12,7 @@ Ergebnis: Der Erzeuger fand nebenbei, dass die verschärfte Personensperre 169 v
 
 Entscheidung: Was der lokale Stand ausliefert, steht in `core/lieferumfang.json` und wird von `tests/test_lieferumfang.py` geprüft; lesbar in `research/results/eu-unterlagen/` (Stückliste, Systemkarte), Abnahmestand in der Kriteriendatei selbst.
 Grund: Die bisherige Stückliste kannte weder die indirekten Pakete noch die Modelle des lokalen Stands.
-Ergebnis: `huggingface_hub` zieht MPL-2.0 nach und gehört nicht ins Installationspaket (das Produkt braucht es nicht). `reportlab` bringt eine ungenutzte GPL-Schrift mit; sie ist aus dem Container-Abbild entfernt. Offen: Die fertigen `lxml`-Pakete enthalten laut ihrer Lizenzdatei iconv (LGPL); Container-Systempakete und die eigene AGPL-Lizenz sind Eigentümerentscheide. Von 37 Kriterien sind 3 belegt erfüllt (nur Cloud), 11 teilweise.
+Ergebnis: `huggingface_hub` zieht MPL-2.0 nach und gehört nicht ins Installationspaket (das Produkt braucht es nicht). `reportlab` bringt eine ungenutzte GPL-Schrift mit; sie ist aus dem Container-Abbild entfernt. Offen: Die fertigen `lxml`-Pakete enthalten laut ihrer Lizenzdatei iconv (LGPL); Container-Systempakete und die eigene AGPL-Lizenz sind Eigentümerentscheide. Von 37 Kriterien sind 4 belegt erfüllt (nur Cloud), 11 teilweise.
 
 ## 29.12.2026 – Personensperre sperrt Sätze und Dateien, nicht nur Listen (Eigentümer)
 - **Entscheidung.** Jede Zeile, die erkennbar eine Person nennt und etwas über sie aussagt, wird gesperrt, auch im Fließtext; was erst im Zusammenhang der Datei zu einer Person gehört, ebenfalls. Ersetzt die Regel vom 27.12., nach der ganze Sätze lesbar blieben. Zweig `lokal/personensperre-streng`, nichts auf `main`, Prüfling beim Auditor unverändert.
