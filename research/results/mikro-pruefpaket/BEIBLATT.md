@@ -1,11 +1,11 @@
 # Prüfpaket für den Software-Auditor: Blindtest der Fundstellen-Auswahl (8-GB-Klasse)
 
-Stand 29.12.2026 (strengere Personensperre). Keine Freigabe: Geprüft wird ein Prototyp, der noch in keine Oberfläche eingebaut ist.
+Stand 29.12.2026 (strengere Personensperre, Belege wieder lesbar). Keine Freigabe: Geprüft wird ein Prototyp, der noch in keine Oberfläche eingebaut ist.
 
 ## 1. Prüfling
 
-- **Code:** Zweig `lokal/personensperre-streng`, `vyvy_core/` und `core/` wie Commit `a6540004`. Spätere Commits ändern nur Blatt und Entscheidungsbuch. Nachprüfen (muss leer bleiben):
-  `git diff a6540004 -- vyvy_core core`
+- **Code:** Zweig `lokal/personensperre-streng`, `vyvy_core/` und `core/` wie Commit `495051bd`. Spätere Commits ändern nur Blatt und Entscheidungsbuch. Nachprüfen (muss leer bleiben):
+  `git diff 495051bd -- vyvy_core core`
 - **Modell:** `Qwen3.5-4B-Q4_K_M.gguf` (unsloth, Revision `e87f176479d0855a907a41277aca2f8ee7a09523`), SHA-256 `00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4`, Apache-2.0, ohne Nachtraining.
 - **Modellserver:** llama.cpp mit `-c 4096 -np 1 -b 128 -ub 128 --jinja --reasoning off --cache-ram 0 --no-repack`, Rechenkern AVX2.
 - **Weg:** Dateien lesen (`vyvy_core/mikro_lesen.py`) → Tabellen und Angaben zu Personen sperren (`vyvy_core/tabellensperre.py`, `vyvy_core/personensperre.py`) → das Modell nennt nur Zeilennummern → das Programm zeigt diese Zeilen (`vyvy_core/mikro_fundstelle.py`).
@@ -17,11 +17,12 @@ Stand 29.12.2026 (strengere Personensperre). Keine Freigabe: Geprüft wird ein P
 | Nur Fließtext, ganze Anfrage bis 7.000 Zeichen (etwa zwei Seiten) | darüber klare Absage „zu lang“, es wird nichts durchsucht |
 | Höchstens 10 Seiten und 10 MB je Datei; PDF, Word, E-Rechnung (XML) | sonst Hinweis, die Datei bleibt ungelesen |
 | Tabellen und spaltige Listen | gesperrt mit Hinweis (Datenschutz): PDF und Scan nach Lage und Text, Word-Tabellen ganz |
+| Ausnahme: kaufmännischer Beleg (PDF, Scan) | Positionen und Summen werden gezeigt, wenn das Blatt sich als Beleg ausweist, nichts darauf auf Personal, Gehalt, Gesundheit, Mieter oder Teilnehmer weist und keine der Zeilen wie ein Namenseintrag aussieht |
 | Angaben zu einzelnen Personen | Jede Zeile eines Satzes, der erkennbar eine Person nennt und etwas über sie sagt, ist gesperrt, mit Folgesätzen und Listen darunter |
 | Datei über eine Person | Nennt die Datei eine Person, sind Gesundheit, Sucht, Glaube, Strafen und Schulden in jeder ihrer Zeilen gesperrt, ebenso jede Zeile mit einem ihrer Namen; ein Vorgang über eine Person (etwa Personalakte, Lohnabrechnung, Abmahnung, „Betrifft: Name“) wird ganz gesperrt |
 | Dateiname, der etwas über eine Person sagt | geht als „Datei n (Name nicht gezeigt)“ an das Modell |
 | Excel | ganz gesperrt |
-| E-Rechnung | nur die Kopfzeile, keine Positionen; auch sie läuft durch die Personensperre |
+| E-Rechnung | Kopfzeile und bei CII auch die Positionen; keine Positionen bei Heilberufen oder wenn eine Position eine Person nennt; alles läuft durch die Personensperre |
 | Ausgabe | ausschließlich wörtliche Originalzeilen mit Datei und Ort, höchstens 8 gewählte Zeilen und je bis zu 2 Folgezeilen eines umbrochenen Satzes; kein Text des Modells |
 | Modellantwort | an ein festes Schema gebunden; Ungültiges wird zu einer Meldung |
 | Schlecht lesbare oder verdrehte Scans | Seite abgewiesen, mit Hinweis |
@@ -33,13 +34,15 @@ Stand 29.12.2026 (strengere Personensperre). Keine Freigabe: Geprüft wird ein P
 
 ## 3. Bekannte Grenzen
 
-- **Speicher:** Die 3.800-MiB-Grenze wurde nur mit einer cgroup auf einem Cloud-Rechner (Linux) geprüft: Spitze 3.529 MiB ohne OOM (Lauf 52416739912, Stand `a6540004`, 45 Anfragen). **Eine Stichprobe auf einem echten 8-GB-Windows-PC mit Browser und Virenschutz steht aus.**
-- **Zeit:** auf Cloud-Rechnern zuletzt Median 10 bis 15 s, längste 75 s; auf einem Büro-PC sind längere Zeiten zu erwarten.
-- **Verlust durch die Sperre (spürbar):** Bei 15 von 88 Fließtext-Aufgaben eines älteren, verbrauchten Satzes ist eine nötige Zeile nicht mehr wählbar (vorher 6): Zeilen, die eine Person nennen und etwas über sie sagen, und Listen, Positionen und Pauschalen. An zwei Sätzen der Ordnersuche fehlt bei 1 von 100 und 2 von 60 Fragen eine nötige Zeile (vorher 0). Stark verrauschte Scans werden meist ganz abgewiesen, gedreht angelegte Seiten immer.
+- **Speicher:** Die 3.800-MiB-Grenze wurde nur mit einer cgroup auf einem Cloud-Rechner (Linux) geprüft: Spitze 3.528 MiB, Grenze 0-mal erreicht, kein OOM (Lauf 52486045905, Stand `495051bd`, 45 Anfragen). **Eine Stichprobe auf einem echten 8-GB-Windows-PC mit Browser und Virenschutz steht aus.**
+- **Zeit:** im selben Lauf Median 11,3 s, 90 % unter 26,5 s, längste 60,3 s; auf einem Büro-PC sind längere Zeiten zu erwarten. Festgelegter Zielwert für den Windows-PC: 90 % in höchstens 60 s, keine über 120 s.
+- **Restrisiko Nachnamenliste in Rechnungsform:** Eine reine Nachnamenliste, die wie Rechnungspositionen aufgebaut ist (Spaltenkopf wie „Leistung, Menge, Betrag“ oder Einheiten wie Stunden) und auf einem Blatt steht, das sich als Beleg ausweist, **wird gezeigt**. Ohne Spaltenkopf, Einheit oder Summenwort bleibt sie gesperrt.
+- **Verlust durch die Sperre:** Bei 9 von 88 Fließtext-Aufgaben eines älteren, verbrauchten Satzes (10,2 %) ist eine nötige Zeile nicht wählbar; zwei davon sind eine Schreibweise im Soll und eine Zeile außerhalb der Seite. Die übrigen sind vor allem gewollte Sperren von Sätzen über Personen. Stark verrauschte Scans werden meist ganz abgewiesen, gedreht angelegte Seiten immer.
+- **Bekannte Fehlsperrung:** Zwei großgeschriebene Sachwörter können wie ein Name gelesen werden. Gesperrt werden etwa „Abnahme Druckertausch: 10.08.2027, 10:45 Uhr“, „Die Anlage Umbau Empfang ist noch zu prüfen.“ und „Thema: Archivregale“.
 - **Personensperre ist eine Erkennung, kein Beweis.** Bekannt offen: ein einzelner unbekannter Nachname ohne Anrede mit einer Angabe, die nach keinem heiklen Wort klingt; Beträge ohne Währung in einer Liste ohne Überschrift; ein Geldbetrag in Worten. Im Deutschen ist jedes Hauptwort groß; ohne Namensliste oder Erkennungsmodell bleibt diese Lücke.
 - **Noch nicht mit Modell und Soll gemessen:** der heutige Leseweg samt Sperre und 7.000-Zeichen-Grenze. Die letzte Messung mit Soll (Lauf 52094277624) lief mit dem Leseweg des Prototyps.
-- **Sperren an selbst erzeugten Dokumenten:** 63 Arten, in der Cloud mit je 50 Dokumenten; Stand `a6540004` bestanden (Lauf 52416739912: 63 Arten, 0 mit Tabellenzelle, 0 ohne Hinweis). Alle Arten wurden beim Bauen benutzt, also kein unabhängiger Beleg. Zwei Runden eines unabhängigen Prüf-Agenten fanden Lücken, die geschlossen wurden, soweit oben nicht genannt.
-- **Fehlsperrungen an erzeugtem Bürotext:** Die Sperre vom Morgen des 29.12. nahm bei 169 von 1.500 harmlosen Unterlagen Zeilen weg; jetzt bei 1. Rechnungssummen, die untereinander stehen, sperrt weiterhin die Tabellen-Sperre (rund 100 von 260 erzeugten Rechnungen).
+- **Sperren an selbst erzeugten Dokumenten:** 63 Arten, in der Cloud mit je 50 Dokumenten; Stand `495051bd` bestanden (Lauf 52486045905: 63 Arten ohne Fund). Alle Arten wurden beim Bauen benutzt, also kein unabhängiger Beleg. Zwei Runden eines unabhängigen Prüf-Agenten fanden früher Lücken, die geschlossen wurden, soweit oben nicht genannt.
+- **Fehlsperrungen an erzeugtem Bürotext (ohne Modell):** frisch erzeugt fehlen 17 von 11.908 Zeilen (vorher 124); 500 selbst erzeugte PDF-Belege sind alle vollständig lesbar. Fremde Rechnungen sind nicht gemessen.
 - **Soll-Angaben bisher:** von Sprachmodellen geschrieben; der Eigentümer hat 12 Fälle selbst nachgesehen.
 
 Ausgangswerte aus Lauf 52094277624 (nur Fließtext, in Klammern obere 95-%-Grenze):
