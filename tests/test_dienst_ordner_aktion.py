@@ -4,6 +4,7 @@ import contextlib
 import hashlib
 import json
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -52,6 +53,8 @@ def verknuepft(tmp_path) -> R.OrdnerRag:
 def test_ohne_schalter_gibt_es_beide_wege_nicht(modell, tmp_path):
     with laeuft(modell, tmp_path) as (_, url, kopf):
         assert rufe(url, "/v1/ordner", "POST", {"frage": "Wie lange?"}, kopf)[0] == 404
+        assert rufe(url, "/v1/ordner/auftrag", "POST", {"frage": "Wie lange?"}, kopf)[0] == 404
+        assert b'data-ordner="nein"' in rufe(url, "/")[1]
         assert rufe(url, "/v1/ordner", kopf=kopf)[0] == 404
         assert rufe(url, "/v1/aktion", "POST", {"bitte": "Lege eine Aufgabe an"}, kopf)[0] == 404
     assert not modell.bodies
@@ -70,6 +73,49 @@ def test_die_ordnerfrage_zeigt_woertliche_zeilen_und_haelt_das_einlesen_an(model
         assert rufe(url, "/v1/ordner", "POST", {"frage": ""}, kopf)[0] == 400
         assert rufe(url, "/v1/ordner", "POST", {"frage": "Wie?"}, {"X-Vyvy-Sitzung": "fremd"})[0] == 404
     assert (tmp_path / "ablage").is_dir() and rag.db.is_file()  # das Ende des Dienstes hält das Einlesen an, der Index bleibt
+
+
+def _bis(url, kopf, kennung, fertig, frist=30.0) -> dict:
+    ende = time.monotonic() + frist
+    while time.monotonic() < ende:
+        code, d, _ = rufe(url, f"/v1/auftrag/{kennung}", kopf=kopf)
+        assert code == 200, d
+        if fertig(d):
+            return d
+        time.sleep(0.05)
+    raise AssertionError("der Auftrag kam nicht so weit")
+
+
+def test_die_ordnerfrage_als_auftrag_zeigt_erst_die_vorschau_dann_das_ergebnis(modell, tmp_path):
+    rag = verknuepft(tmp_path)
+    modell.lang_s = 1.5
+    with laeuft(modell, tmp_path, ordner=rag) as (_, url, kopf):
+        assert rag.warte(120), rag.fehler
+        code, start, _ = rufe(url, "/v1/ordner/auftrag", "POST", {"frage": "LANG: Welche Kündigungsfrist gilt?"}, kopf)
+        assert code == 202, start
+        d = _bis(url, kopf, start["auftrag"], lambda d: "stellen" in d.get("vorab", {}) and d["status"] == "liest_dateien")
+        assert any("sechs Monate" in z["text"] and "mietvertrag.docx" in z["stelle"] for z in d["vorab"]["stellen"]) and "ergebnis" not in d
+        modell.skript = []
+        d = _bis(url, kopf, start["auftrag"], lambda d: d["status"] == "fertig")
+        assert "vorab" not in d and d["ergebnis"]["status"] == "ungueltig" and "sechs Monate" not in d["ergebnis"]["text"]  # die Vorschau ist nie das Ergebnis
+        assert rufe(url, f"/v1/auftrag/{start['auftrag']}", kopf=kopf)[0] == 404  # einmal ausgeliefert, dann vergessen
+        assert rufe(url, "/v1/ordner/auftrag", "POST", {"frage": " "}, kopf)[0] == 400
+        assert b'data-ordner="ja"' in rufe(url, "/")[1]
+
+
+def test_eine_ordnerfrage_laesst_sich_abbrechen_und_der_server_hoert_auf_zu_rechnen(modell, tmp_path):
+    rag = verknuepft(tmp_path)
+    modell.lang_s = 20
+    with laeuft(modell, tmp_path, ordner=rag) as (_, url, kopf):
+        assert rag.warte(120), rag.fehler
+        kennung = rufe(url, "/v1/ordner/auftrag", "POST", {"frage": "LANG: Welche Kündigungsfrist gilt?"}, kopf)[1]["auftrag"]
+        _bis(url, kopf, kennung, lambda d: d["status"] == "liest_dateien")
+        assert rufe(url, "/v1/ordner/auftrag", "POST", {"frage": "Noch eine?"}, kopf)[0] == 409
+        assert rufe(url, f"/v1/auftrag/{kennung}", "DELETE", kopf=kopf)[1] == {"status": "abgebrochen"}
+        ende = time.monotonic() + 10
+        while (not modell.getrennt or rag._antworten) and time.monotonic() < ende:
+            time.sleep(0.05)
+        assert modell.getrennt == 1 and not rag._antworten and len(modell.bodies) == 1  # keine zweite Stufe nach dem Abbruch
 
 
 def test_auch_eine_gewoehnliche_frage_haelt_das_einlesen_an(modell, tmp_path):

@@ -2,8 +2,10 @@
 
 import json
 import os
+import re
 import sqlite3
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -372,3 +374,64 @@ def test_abschnitte_enden_an_ueberschriften_und_lange_zeilen_werden_geteilt():
 def test_volltext_ohne_fuellwoerter_in_wortstuecken():
     assert R._volltext("Wie ist die Frist?") == '"frist"'
     assert R._volltext("und oder") == ""
+
+
+def test_auch_mit_verdecktem_ordnernamen_kommt_eine_antwort(umgebung):
+    rag, ordner, _, _ = umgebung
+    word(ordner / "Kuendigung_Anna_Weber" / "ablage.docx", "Ablage", "Die Übergabe der Schlüssel ist am Montag.")
+    lies_ein(rag, ordner)
+    e = R.antworte(rag, Scripted(lambda n, s: json.dumps({"enthalten": True, "zeilen": [2]})), WER, "Wann ist die Übergabe der Schlüssel?", HEUTE)
+    assert e.status == "ok" and "Name nicht gezeigt" in e.text and "Weber" not in e.text
+
+
+def _viele(ordner, rag) -> None:
+    """Genug Unterlagen für zwei Stufen: jede rund 1.000 Zeichen, nur eine nennt die Kaution."""
+    for i in range(6):
+        word(ordner / f"objekt{i}.docx", f"Objekt {i}", *[f"Die Wartung der Anlage {i} erfolgt nach Plan Nummer {j} und wird im Protokoll abgelegt." for j in range(12)])
+    word(ordner / "kaution.docx", "Mietkaution", "Die Kaution beträgt drei Monatsmieten.", *[f"Die Nebenkosten werden jährlich abgerechnet, Position {j} folgt der Verordnung." for j in range(10)])
+    lies_ein(rag, ordner)
+
+
+def _waehlt(wort):
+    """Ersatzmodell: nennt die erste Zeile mit dem Wort, sonst keine."""
+    def antwort(nachrichten, schema):
+        treffer = [int(z.split(":")[0]) for z in nachrichten[1]["content"].splitlines() if re.match(r"\d+: ", z) and wort in z]
+        return json.dumps({"enthalten": bool(treffer), "zeilen": treffer[:1] or "keine"})
+
+    return antwort
+
+
+def test_die_zweite_stufe_liest_nur_was_die_erste_nicht_hatte(umgebung):
+    rag, ordner, _, _ = umgebung
+    _viele(ordner, rag)
+    frage = "Wie hoch ist die Kaution?"
+    ein_durchgang = Scripted(_waehlt("gibt es nicht"))
+    R.antworte(rag, ein_durchgang, WER, frage, HEUTE, stufe1=None)
+    modell, meldungen = Scripted(_waehlt("gibt es nicht")), []
+    e = R.antworte(rag, modell, WER, frage, HEUTE, melde=meldungen.append)
+    zeilen = lambda c: [z.split(": ", 1)[1] for z in c["messages"][1]["content"].splitlines() if re.match(r"\d+: ", z)]  # noqa: E731
+    assert e.status == "keine" and len(modell.calls) == 2 and len(ein_durchgang.calls) == 1
+    assert sum(map(len, zeilen(modell.calls[0]))) <= R.STUFE_1 < sum(map(len, zeilen(ein_durchgang.calls[0])))
+    assert sorted(zeilen(modell.calls[0]) + zeilen(modell.calls[1])) == sorted(zeilen(ein_durchgang.calls[0]))  # zusammen dasselbe Fenster, keine Zeile doppelt
+    assert [(m["art"], m.get("stufe")) for m in meldungen] == [("suchen", None), ("vorschau", None), ("lesen", 1), ("lesen", 2)]
+
+
+def test_findet_die_erste_stufe_die_stelle_wird_nicht_weitergelesen(umgebung):
+    rag, ordner, _, _ = umgebung
+    _viele(ordner, rag)
+    modell, meldungen = Scripted(_waehlt("Kaution beträgt")), []
+    e = R.antworte(rag, modell, WER, "Wie hoch ist die Kaution?", HEUTE, melde=meldungen.append)
+    assert e.status == "ok" and "drei Monatsmieten" in e.text and len(modell.calls) == 1
+    vorschau = next(m for m in meldungen if m["art"] == "vorschau")["stellen"]
+    assert any("drei Monatsmieten" in s["text"] for s in vorschau) and len(vorschau) <= R.VORSCHAU_STELLEN * R.VORSCHAU_ZEILEN
+    assert all(set(s) == {"stelle", "text"} and ".docx, " in s["stelle"] for s in vorschau)
+
+
+def test_abbrechen_beendet_die_ordnerfrage_und_das_einlesen_laeuft_danach_weiter(umgebung):
+    rag, ordner, _, _ = umgebung
+    _viele(ordner, rag)
+    abbruch = threading.Event()
+    modell = Scripted(lambda n, s: pytest.fail("nach dem Abbruch wird nicht mehr gefragt"))
+    with pytest.raises(R.Abgebrochen):
+        R.antworte(rag, modell, WER, "Wie hoch ist die Kaution?", HEUTE, abbruch=abbruch, melde=lambda m: abbruch.set() if m["art"] == "suchen" else None)
+    assert not rag._antworten

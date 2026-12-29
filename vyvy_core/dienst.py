@@ -25,6 +25,7 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   POST /v1/urteil             nur im Praxistest (--praxistest): {"auftrag", "urteil": verschickt|geaendert|nicht, "frage", "auswahl", "antwort", "grund"} wird auf diesem Rechner festgehalten (vyvy_core/praxistest.py)
   DELETE /v1/sitzung          beendet die Sitzung und löscht ihren Slot
   POST /v1/ordner             nur mit --ordner: {"frage": "..."}; Fundstellen aus dem verknüpften Ordner (vyvy_core/ordner_rag.py), wörtliche Zeilen, nie Modelltext; Antwort {"status", "text", "sekunden"}
+  POST /v1/ordner/auftrag     nur mit --ordner: dieselbe Frage als Auftrag (abfragen und abbrechen wie /v1/auftrag); unter "vorab" stehen "stellen" (ungeprüfte Vorschau aus der Suche) und "fortschritt" [gelesen, gesamt]
   GET  /v1/ordner             nur mit --ordner: {"stand": "...", "liest_ein": bool, "fehler": "..."}
   POST /v1/aktion             nur mit --aktionen: {"bitte": "...", "dateien": ["a.pdf"]}; ein Vorschlag nach vyvy_core/action_contract.py mit Fundstellen. Der Dienst führt NICHTS aus: Zeigen, Bestätigen und Ausführen gehören der einbindenden Anwendung
 
@@ -276,6 +277,8 @@ class _Auftrag:
         self.code, self.doc, self.faden = 0, None, None
         self.gerechnet: list[str] = []  # was das Programm schon weiß, solange das Modell noch schreibt
         self.entwurf = ""  # was das Modell bisher geschrieben hat; die Person sieht es nur über vorschau.verdeckt
+        self.stellen: list[dict] = []  # Ordnerfrage: ungeprüfte Vorschau aus der Suche
+        self.fortschritt: list[int] | None = None  # Ordnerfrage: [gelesen, gesamt] der Eingabe des Modells
 
 
 def _status_aus(m: dict) -> tuple[str, str] | None:
@@ -734,6 +737,16 @@ class Dienst:
 
     # ---- Aufträge ----
     def auftrag_starten(self, sitzung: str, frage: str, auswahl: str = "", land: str = "") -> tuple[int, dict]:
+        return self._starte(sitzung, self._arbeite, (frage, auswahl, land))
+
+    def ordner_auftrag(self, sitzung: str, doc: dict) -> tuple[int, dict]:
+        """Die Ordnerfrage als Auftrag: Die Seite zeigt Vorschau und Fortschritt und kann abbrechen."""
+        frage = doc.get("frage")
+        if not isinstance(frage, str) or not frage.strip() or len(frage) > MAX_FRAGE:
+            return 400, {"fehler": f"Die Frage fehlt oder ist länger als {MAX_FRAGE} Zeichen."}
+        return self._starte(sitzung, self._arbeite_ordner, (frage,))
+
+    def _starte(self, sitzung: str, arbeit, angaben: tuple) -> tuple[int, dict]:
         if not self.kenne(sitzung):
             return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
         with self._lock_a:
@@ -748,7 +761,7 @@ class Dienst:
             if (alt := self._auftraege.get(sitzung)) is not None and alt.status in AKTIV:
                 return 409, {"fehler": "In diesem Gespräch läuft schon ein Auftrag. Bitte warten oder ihn abbrechen.", "auftrag": alt.kennung}
             self._auftraege[sitzung] = neu
-        neu.faden = threading.Thread(target=self._arbeite, args=(sitzung, neu, frage, auswahl, land), daemon=True)
+        neu.faden = threading.Thread(target=arbeit, args=(sitzung, neu, *angaben), daemon=True)
         neu.faden.start()
         return 202, {"auftrag": neu.kennung, "status": neu.status, "text": neu.text}
 
@@ -776,6 +789,12 @@ class Dienst:
             code, doc = self._antworte(sitzung, frage, auswahl, abbruch=a.abbruch, melde=melde, land=land)
         except Exception:  # noqa: BLE001 - nie ein Absturz des Fadens ohne Meldung an die Person
             code, doc = 500, {"fehler": "Beim Bearbeiten ist ein Fehler aufgetreten. Bitte die Frage noch einmal senden."}
+        self._beende(a, code, doc)
+        if self.praxistest is not None:
+            gewartet = a.gewartet + (a.fertig_um - a.wartet_seit if a.wartet_seit is not None else 0.0)
+            self.praxistest.auftrag(a.kennung, "verlassen" if a.verlassen else a.status, a.fertig_um - a.t0, gewartet, len(BW.liste(self.daten / "dateien" / sitzung)), a.doc, a.code)
+
+    def _beende(self, a: _Auftrag, code: int, doc: dict) -> None:
         with self._lock_a:
             if a.abbruch.is_set():
                 a.status, a.text, a.doc = "abgebrochen", "Abgebrochen.", None
@@ -783,10 +802,27 @@ class Dienst:
                 a.status, a.text, a.doc = "fertig", "Die Antwort ist unvollständig." if doc.get("abgeschnitten") else "Fertig.", doc
             else:
                 a.status, a.text, a.code, a.doc = "fehler", "Der Auftrag ist fehlgeschlagen.", code, doc
-            a.fertig_um, a.entwurf, a.gerechnet = self._uhr(), "", []
-        if self.praxistest is not None:
-            gewartet = a.gewartet + (a.fertig_um - a.wartet_seit if a.wartet_seit is not None else 0.0)
-            self.praxistest.auftrag(a.kennung, "verlassen" if a.verlassen else a.status, a.fertig_um - a.t0, gewartet, len(BW.liste(self.daten / "dateien" / sitzung)), a.doc, a.code)
+            a.fertig_um, a.entwurf, a.gerechnet, a.stellen, a.fortschritt = self._uhr(), "", [], [], None
+
+    def _arbeite_ordner(self, sitzung: str, a: _Auftrag, frage: str) -> None:
+        def melde(m: dict) -> None:
+            with self._lock_a:
+                if a.status not in AKTIV or a.abbruch.is_set():
+                    return
+                art = m.get("art")
+                if art == "warten":
+                    a.status, a.text = "wartet", m["text"]
+                elif art in ("denken", "suchen"):
+                    a.status, a.text = "denkt", "Ich suche im Ordner"
+                elif art == "vorschau":
+                    a.stellen = m["stellen"]
+                elif art == "lesen":
+                    a.status, a.text, a.fortschritt = "liest_dateien", "Das Modell liest die besten Stellen" if m["stufe"] == 1 else "Dort stand es nicht. Das Modell liest die weiteren Stellen", None
+                elif art == "fortschritt":
+                    a.fortschritt = [m["gelesen"], m["gesamt"]]
+
+        melde({"art": "suchen"})
+        self._beende(a, *self._frage_den_ordner(sitzung, frage, a.abbruch, melde))
 
     def auftrag_abfragen(self, sitzung: str, kennung: str) -> tuple[int, dict]:
         with self._lock_a:
@@ -796,7 +832,7 @@ class Dienst:
             jetzt = self._uhr()
             a.zuletzt = jetzt
             doc = {"status": a.status, "text": a.text, "sekunden": round(jetzt - a.t0, 1)}
-            if a.status in AKTIV and (vorab := {k: v for k, v in (("gerechnet", a.gerechnet), ("entwurf", vorschau.verdeckt(a.entwurf))) if v}):
+            if a.status in AKTIV and (vorab := {k: v for k, v in (("gerechnet", a.gerechnet), ("entwurf", vorschau.verdeckt(a.entwurf)), ("stellen", a.stellen), ("fortschritt", a.fortschritt)) if v}):
                 doc["vorab"] = vorab
             if a.status == "fertig":
                 doc["ergebnis"] = a.doc
@@ -964,14 +1000,14 @@ class Dienst:
         return None
 
     @contextlib.contextmanager
-    def _modell(self, sitzung: str):
+    def _modell(self, sitzung: str, abbruch: threading.Event | None = None, melde=None):
         """Ein Modellplatz für einen Aufruf außerhalb des Gesprächs, im Slot dieser Sitzung; der Vorrechner tritt solange zurück."""
         with self._lock:
             self._modell_n += 1
         self._vor_abbruch.set()
         schluessel = owner_key(self.mandant, sitzung)
         try:
-            with self._ordner_ruht(), self.schlange.platz(self.warten_s), self.broker.hold(schluessel):
+            with self._ordner_ruht(), self.schlange.platz(self.warten_s if abbruch is None else self.warten_auftrag_s, abbruch, melde), self.broker.hold(schluessel):
                 yield SlotChat(self.broker, schluessel)
         finally:
             with self._lock:
@@ -980,15 +1016,18 @@ class Dienst:
     def ordner_frage(self, sitzung: str, doc: dict) -> tuple[int, dict]:
         if (nein := self._annehmen(sitzung, doc.get("frage"))) is not None:
             return nein
+        return self._frage_den_ordner(sitzung, doc["frage"])
+
+    def _frage_den_ordner(self, sitzung: str, frage: str, abbruch: threading.Event | None = None, melde=None) -> tuple[int, dict]:
         t0 = time.monotonic()
         try:
-            with self._modell(sitzung) as modell:
-                erg = OR.antworte(self.ordner, modell, self.who, doc["frage"], heute().isoformat(), frist=self.frist_s)
+            with self._modell(sitzung, abbruch, melde) as modell:
+                erg = OR.antworte(self.ordner, modell, self.who, frage, heute().isoformat(), frist=self.frist_s, abbruch=abbruch, melde=melde)
         except Overloaded:
             return 503, BELEGT
         except OI.OrdnerFehler as e:
             return 503, {"fehler": str(e)}
-        except Exception:  # noqa: BLE001 - nie ein Fehlertext mit Inhalten im Protokoll
+        except Exception:  # noqa: BLE001 - nie ein Fehlertext mit Inhalten im Protokoll; auch „abgebrochen“ landet hier, den Status setzt dann der Auftrag
             return 500, {"fehler": "Bei der Suche im Ordner ist ein Fehler aufgetreten. Bitte noch einmal versuchen."}
         return 200, {"status": erg.status, "text": erg.text, "sekunden": round(time.monotonic() - t0, 2)}
 
@@ -1030,7 +1069,7 @@ class Dienst:
 
 
 def handler(dienst: Dienst):
-    seite = SEITE.read_text(encoding="utf-8").replace("{{QUELLE}}", html.escape(quelle_url())).replace("{{PRAXISTEST}}", "ja" if dienst.praxistest else "nein").encode()  # fehlt die Seite oder die Lizenz, startet der Dienst nicht
+    seite = SEITE.read_text(encoding="utf-8").replace("{{QUELLE}}", html.escape(quelle_url())).replace("{{PRAXISTEST}}", "ja" if dienst.praxistest else "nein").replace("{{ORDNER}}", "ja" if dienst.ordner is not None else "nein").encode()  # fehlt die Seite oder die Lizenz, startet der Dienst nicht
     lizenz = LIZENZ.read_bytes()
 
     namen = eigene_namen()
@@ -1172,8 +1211,9 @@ def handler(dienst: Dienst):
             if pfad == "/v1/buero":
                 code, antwort = dienst.buero(self.headers.get(SITZUNG_KOPF, ""), doc)
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
-            if (pfad == "/v1/ordner" and dienst.ordner is not None) or (pfad == "/v1/aktion" and dienst.aktionen):
-                code, antwort = (dienst.ordner_frage if pfad == "/v1/ordner" else dienst.aktion)(self.headers.get(SITZUNG_KOPF, ""), doc)
+            eigene = {**({"/v1/ordner": dienst.ordner_frage, "/v1/ordner/auftrag": dienst.ordner_auftrag} if dienst.ordner is not None else {}), **({"/v1/aktion": dienst.aktion} if dienst.aktionen else {})}
+            if pfad in eigene:
+                code, antwort = eigene[pfad](self.headers.get(SITZUNG_KOPF, ""), doc)
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
             if pfad == "/v1/urteil" and dienst.praxistest is not None:
                 code, antwort = dienst.praxistest.urteil(doc)

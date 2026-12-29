@@ -110,7 +110,8 @@ def _post_abbrechbar(url: str, body: bytes, timeout: float, abbruch: threading.E
 class _Mitleser:
     """Setzt die fortlaufende Antwort des Modellservers (Server-Sent Events, OpenAI-Format) zu demselben Dokument zusammen, das er sonst am Ende schickt; `bei_text` bekommt den bisherigen Text nach jedem Stück."""
 
-    def __init__(self, bei_text: Callable[[str], None]) -> None:
+    def __init__(self, bei_text: Callable[[str], None], bei_fortschritt: Callable[[int, int], None] | None = None) -> None:
+        self.bei_fortschritt = bei_fortschritt
         self.bei_text, self.text, self.denken, self.aufrufe, self.grund, self.rest, self.fehler, self.ganz, self.gesehen = bei_text, "", "", {}, None, {}, None, False, False
 
     def zeile(self, z: bytes) -> None:
@@ -133,6 +134,10 @@ class _Mitleser:
             self.fehler = str(doc["error"])
             return
         self.rest.update({k: doc[k] for k in ("usage", "timings") if isinstance(doc.get(k), dict)})
+        if self.bei_fortschritt is not None and isinstance(p := doc.get("prompt_progress"), dict):  # nur mit "return_progress": so weit hat der Server die Eingabe gelesen
+            gelesen, gesamt = p.get("processed"), p.get("total")
+            if isinstance(gelesen, int) and isinstance(gesamt, int) and gesamt > 0:
+                self.bei_fortschritt(min(gelesen, gesamt), gesamt)
         for c in doc.get("choices") or []:
             self.grund = c.get("finish_reason") or self.grund
             d = c.get("delta") or {}
@@ -276,7 +281,7 @@ class LlamaServer:
         return True
 
     def complete(self, messages, *, schema=None, max_tokens=300, grammar=None, timeout=None, tools=None, slot: int | None = None, cache: bool = True, abbruch: threading.Event | None = None,
-                 bei_text: Callable[[str], None] | None = None) -> Completion:
+                 bei_text: Callable[[str], None] | None = None, bei_fortschritt: Callable[[int, int], None] | None = None) -> Completion:
         body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0, "seed": 1, "cache_prompt": bool(cache), "chat_template_kwargs": self.template_kwargs}
         if slot is not None:
             body["id_slot"] = int(slot)  # the request runs in THIS slot only (a tenant's slot, vyvy_core/slot_broker.py)
@@ -289,9 +294,10 @@ class LlamaServer:
         req = urllib.request.Request(self.url + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
         t0 = time.time()
         try:
-            if bei_text is not None:
-                mit = _Mitleser(bei_text)
-                daten = _post_abbrechbar(self.url + "/v1/chat/completions", json.dumps({**body, "stream": True, "stream_options": {"include_usage": True}}).encode(), timeout or self.timeout, abbruch, mit.zeile)
+            if bei_text is not None or bei_fortschritt is not None:
+                mit = _Mitleser(bei_text or (lambda _: None), bei_fortschritt)
+                strom = {**body, "stream": True, "stream_options": {"include_usage": True}, **({"return_progress": True} if bei_fortschritt is not None else {})}
+                daten = _post_abbrechbar(self.url + "/v1/chat/completions", json.dumps(strom).encode(), timeout or self.timeout, abbruch, mit.zeile)
                 doc = mit.dokument(daten)
             elif abbruch is not None:  # abortable: the service closes the connection, the server stops computing
                 doc = json.loads(_post_abbrechbar(self.url + "/v1/chat/completions", json.dumps(body).encode(), timeout or self.timeout, abbruch))

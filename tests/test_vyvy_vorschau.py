@@ -105,6 +105,16 @@ def test_text_zeiten_und_werkzeugaufruf_kommen_vollstaendig_an():
     assert aus.tool_calls == [("rechne", {"ausdruck": "4 * 297"}), ("datum", {"tag": "heute"})] and not gesehen
 
 
+def test_wie_weit_der_server_die_eingabe_gelesen_hat_kommt_mit():
+    stand = lambda n: _stueck({}, prompt_progress={"total": 900, "cache": 100, "processed": n, "time_ms": 1})  # noqa: E731
+    m, gelesen = Fortlaufend([stand(100), stand(500), stand(900), _stueck({"content": "Ja"}), *ENDE]), []
+    aus = LlamaServer(m.url, timeout=20).complete([{"role": "user", "content": "x"}], bei_fortschritt=lambda g, t: gelesen.append((g, t)))
+    assert aus.text == "Ja" and gelesen == [(100, 900), (500, 900), (900, 900)]
+    assert m.bodies[-1]["return_progress"] is True and m.bodies[-1]["stream"] is True
+    _frage(m)
+    assert "return_progress" not in m.bodies[-1]  # ohne Abnehmer wird nicht danach gefragt
+
+
 def test_ein_abgerissener_text_ist_keine_antwort():
     for teile in ([_stueck({"content": "Der Betrag ist "})], [_stueck({"content": "Der Betrag "}), _stueck({}, "stop")], [_stueck({"content": "Der "}), b'data: {"error": {"message": "x"}}\n\n', *ENDE], [_stueck({"content": "Der "}), b"data: {kaputt\n\n", *ENDE]):
         with pytest.raises(OSError):

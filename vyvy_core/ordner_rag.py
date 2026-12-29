@@ -1,6 +1,7 @@
 """Die Suche in einem verknüpften Ordner, hinter dem Vertrag aus vyvy_core/rag.py. Nur für den Fall, dass die einbindende Anwendung keinen eigenen Index hat (`waehle_adapter`).
 
 Volltext und Vektoren je Mandant in einer SQLite-Datei (vyvy_core/ordner_index.py), gleich gewichtet gemischt (Reciprocal Rank Fusion). Treffer sind Stellen mit Datei, Seite und Zeile; keine Antwort.
+Gelesen wird in zwei Stufen: zuerst die bestplatzierten Stellen (rund 2.000 Zeichen), die übrigen nur, wenn das Modell dort nichts findet. Zusammen ist es dasselbe Fenster wie in einem Durchgang.
 Eine Frage beendet zuerst den Arbeitsprozess, der gerade einliest (nach der laufenden Datei); erst danach startet er wieder. Während das Sprachmodell antwortet, belegt das Einlesen damit keinen Speicher.
 
 Im Dienst nur mit --ordner (vyvy_core/dienst.py).
@@ -33,6 +34,7 @@ from . import ordner_index as I
 from . import personensperre as PS
 from .auth import Identity
 from .fundstelle import _ort
+from .llm import Abgebrochen
 from .mikro_lesen import Unterlagen
 from .rag import Passage, RagAdapter
 
@@ -43,6 +45,8 @@ STELLEN = 40  # so viele Abschnitte holt `antworte`; ans Modell gehen die ersten
 FENSTER_MAX = 6_000  # Zeichen der ganzen Anfrage: 6.000 und 7.000 finden gleich viele nötige Zeilen (133 von 160, Lauf 52443967621)
 FENSTER_MIN = 3_000  # auf sehr langsamen Rechnern: lieber weniger Stellen (121 bis 123 von 160) als gar keine Antwort
 ZIEL_S = 80  # so lange soll eine Auswahl dauern, mit Reserve zur Frist
+STUFE_1 = 2_400  # Zeichen der Stellen, die zuerst allein gelesen werden: bis zu zwei ganze Abschnitte
+VORSCHAU_STELLEN, VORSCHAU_ZEILEN = 3, 2
 ABGLEICH_S = 120  # so oft sieht der Dienst nach; bis 300 s (Kriterium 2.2) bleiben damit 180 s zum Einlesen
 _TEILWEISE = ("nicht gelesen", "nicht durchsucht", "ungelesen", "nicht gezeigt")
 _STOPP = frozenset("""der die das den dem des ein eine einen einem einer eines und oder aber auch als am an auf aus bei beim bin bis da dass denn dies diese dieser dieses doch dort du durch er es für
@@ -310,7 +314,7 @@ class OrdnerRag:
         if any(PS.dateiname_verraet(teil) for teil in datei.split("/")):  # der Name allein sagt schon etwas über eine Person: er geht nicht an das Modell
             datei = f"Datei {c.execute('SELECT rowid FROM datei WHERE name = ?', (datei,)).fetchone()[0]} (Name nicht gezeigt)"
         zeilen = [{"datei": datei, "ort": z["ort"], "text": z["text"]} for z in json.loads(zeilen)]
-        return Passage(doc_id=datei, source_ref=f"{datei}, {_ort(zeilen[0])}", text=inhalt, score=punkte, tenant=self.mandant, allowed_roles=self.rollen, meta={"abschnitt": i, "zeilen": zeilen})
+        return Passage(doc_id=datei, source_ref=f"{datei}, {_ort(zeilen[0])}", text=inhalt, score=punkte, tenant=self.mandant, allowed_roles=self.rollen, meta={"abschnitt": i, "zeilen": zeilen, "name": c.execute("SELECT datei FROM abschnitt WHERE id = ?", (i,)).fetchone()[0]})  # "name" bleibt im Programm: unter ihm stehen die Hinweise
 
     # ------------------------------------------------------------ Was nicht durchsucht wird
     def _hinweise(self) -> dict[str, tuple[tuple[int, int], int, int, list[str]]]:
@@ -350,35 +354,75 @@ def waehle_adapter(anwendung: RagAdapter | None, ordner: OrdnerRag) -> RagAdapte
     return ordner
 
 
-def unterlagen(passagen: list[Passage], frage: str, davor: list[str], heute: str, grenze: int = FENSTER_MAX) -> Unterlagen:
-    """Die bestplatzierten Stellen, die in das Fenster des Modells passen, je Datei in ihrer Reihenfolge (damit ein umbrochener Satz zusammenbleibt)."""
+def _zeilen(passagen: list[Passage]) -> list[dict]:
+    """Je Datei in ihrer Reihenfolge, damit ein umbrochener Satz zusammenbleibt."""
+    return [z for p in sorted(passagen, key=lambda x: (x.doc_id, x.meta["abschnitt"])) for z in p.meta["zeilen"]]
+
+
+def passende(passagen: list[Passage], frage: str, davor: list[str], heute: str, grenze: int = FENSTER_MAX) -> list[Passage]:
+    """Die bestplatzierten Stellen, die zusammen in das Fenster des Modells passen, in ihrer Rangfolge."""
     gewaehlt: list[Passage] = []
-    zeilen: list[dict] = []
     for p in passagen:
-        naechste = sorted([*gewaehlt, p], key=lambda x: (x.doc_id, x.meta["abschnitt"]))
-        probe = [z for x in naechste for z in x.meta["zeilen"]]
-        if sum(len(m["content"]) for m in MF.nachrichten(probe, frage, davor, heute)) > min(grenze, MF.MAX_ZEICHEN):
+        if sum(len(m["content"]) for m in MF.nachrichten(_zeilen([*gewaehlt, p]), frage, davor, heute)) > min(grenze, MF.MAX_ZEICHEN):
             continue  # eine spätere, kürzere Stelle passt vielleicht noch
         gewaehlt.append(p)
-        zeilen = probe
-    return Unterlagen(zeilen=zeilen)
+    return gewaehlt
 
 
-def antworte(ordner: OrdnerRag, modell, who: Identity, frage: str, heute: str, davor: list[str] | None = None, frist: float = MF.FRIST_S) -> MF.Ergebnis:
-    """Suchen und Fundstellen wählen, während nichts eingelesen wird. Jede Antwort nennt, was nicht durchsucht wurde."""
+def unterlagen(passagen: list[Passage], frage: str, davor: list[str], heute: str, grenze: int = FENSTER_MAX) -> Unterlagen:
+    return Unterlagen(zeilen=_zeilen(passende(passagen, frage, davor, heute, grenze)))
+
+
+def stufen(passagen: list[Passage], erste_zeichen: int) -> list[list[Passage]]:
+    """Die ersten Stellen der Rangfolge bis `erste_zeichen` (mindestens eine), dann alle übrigen."""
+    n, menge = 0, 0
+    for p in passagen:
+        if n and menge + len(p.text) > erste_zeichen:
+            break
+        n, menge = n + 1, menge + len(p.text)
+    return [passagen[:n], passagen[n:]] if passagen[n:] else [passagen]
+
+
+def vorschau(passagen: list[Passage], frage: str) -> list[dict]:
+    """Was die Suche allein schon weiß: aus den besten Stellen die Zeilen mit den meisten Wortanfängen der Frage. Ungeprüft, wörtlich, nur freigegebene Zeilen (nur solche stehen im Index)."""
+    worte, aus = MF._staemme(frage), []
+    for p in passagen[:VORSCHAU_STELLEN]:
+        z = p.meta["zeilen"]
+        beste = sorted(range(len(z)), key=lambda i: (-len(worte & MF._staemme(z[i]["text"])), i))[:VORSCHAU_ZEILEN]
+        aus += [{"stelle": f"{z[i]['datei']}, {_ort(z[i])}", "text": z[i]["text"]} for i in sorted(beste)]
+    return aus
+
+
+def antworte(ordner: OrdnerRag, modell, who: Identity, frage: str, heute: str, davor: list[str] | None = None, frist: float = MF.FRIST_S, *, abbruch: threading.Event | None = None, melde=None,
+             stufe1: int | None = STUFE_1) -> MF.Ergebnis:
+    """Suchen und Fundstellen wählen, während nichts eingelesen wird. Jede Antwort nennt, was nicht durchsucht wurde.
+    `melde` bekommt den Fortgang (suchen, vorschau, lesen, fortschritt); `abbruch` beendet mit `Abgebrochen`. `stufe1=None` liest alles in einem Durchgang."""
     davor = list(davor or [])
+    melde = melde or (lambda m: None)
     if not ordner.darf(who):
         return MF.Ergebnis("keine", NICHT_VERKNUEPFT, [])
     with ordner.antwortet():
-        u = unterlagen(ordner.search(who, frage, k=STELLEN), frage, davor, heute, ordner.fenster)
+        melde({"art": "suchen"})
+        passagen = passende(ordner.search(who, frage, k=STELLEN), frage, davor, heute, ordner.fenster)
+        if abbruch is not None and abbruch.is_set():
+            raise Abgebrochen("abgebrochen")
+        if passagen:
+            melde({"art": "vorschau", "stellen": vorschau(passagen, frage)})
         stand = ordner.stand(who)
         bekannt = ordner._hinweise()
-        gelesen = [h for d in dict.fromkeys(z["datei"] for z in u.zeilen) for h in bekannt[d][3] if "Texterkennung gelesen" in h]
-        u.hinweise = [stand.satz(), *gelesen]
-        beginn = time.monotonic()
-        erg = MF.antworte(modell, u, frage, davor, heute, frist)
-        if u.zeilen:
-            zeichen = sum(len(m["content"]) for m in MF.nachrichten(u.zeilen, frage, davor, heute))
+        teile = stufen(passagen, stufe1) if stufe1 else [passagen]
+        beginn, zeichen, gelesen = time.monotonic(), 0, []
+        for n, teil in enumerate(teile, 1):
+            u = Unterlagen(zeilen=_zeilen(teil))
+            gelesen += [p.meta["name"] for p in teil]
+            u.hinweise = [stand.satz(), *[h for d in dict.fromkeys(gelesen) for h in bekannt[d][3] if "Texterkennung gelesen" in h]]
+            if u.zeilen:
+                melde({"art": "lesen", "stufe": n, "stufen": len(teile)})
+                zeichen += sum(len(m["content"]) for m in MF.nachrichten(u.zeilen, frage, davor, heute))
+            erg = MF.antworte(modell, u, frage, davor, heute, max(1.0, frist - (time.monotonic() - beginn)), abbruch, lambda g, t: melde({"art": "fortschritt", "gelesen": g, "gesamt": t}))
+            if erg.status != "keine":
+                break
+        if zeichen:
             ordner.fenster = fenster(ordner.fenster, zeichen, time.monotonic() - beginn, erg.status)
     if erg.status in ("keine", "nichts_lesbar"):
         return MF.Ergebnis("keine", "\n\n".join([KEIN_TREFFER, "Zu beachten:\n" + "\n".join(f"- {h}" for h in u.hinweise)]), [])

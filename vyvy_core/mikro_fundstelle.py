@@ -13,7 +13,7 @@ import threading
 from typing import NamedTuple
 
 from .fundstelle import _STOP, _ort
-from .llm import EingabeZuLang
+from .llm import Abgebrochen, EingabeZuLang
 from .mikro_lesen import Unterlagen
 
 HOECHSTENS = 8
@@ -65,10 +65,12 @@ def lies_wahl(text: str, n: int) -> list[int] | None:
     return sorted(dict.fromkeys(wert))[:HOECHSTENS]
 
 
-def waehle(modell, z: list[dict], frage: str, davor: list[str], heute: str, frist: float = FRIST_S, abbruch: threading.Event | None = None) -> tuple[list[int] | None, str]:
+def waehle(modell, z: list[dict], frage: str, davor: list[str], heute: str, frist: float = FRIST_S, abbruch: threading.Event | None = None, fortschritt=None) -> tuple[list[int] | None, str]:
     if not z:
         return [], ""
     grenzen = {"timeout": frist, "abbruch": abbruch or threading.Event()} if getattr(modell, "liest_mit", False) else {}  # am Modellserver gilt die Frist für die ganze Antwort
+    if grenzen and fortschritt is not None:
+        grenzen["bei_fortschritt"] = fortschritt
     roh = modell.complete(nachrichten(z, frage, davor, heute), schema=schema(len(z)), max_tokens=120, **grenzen).text
     return lies_wahl(roh, len(z)), roh
 
@@ -129,8 +131,8 @@ _MELDUNG = {
 }
 
 
-def antworte(modell, u: Unterlagen, frage: str, davor: list[str], heute: str, frist: float = FRIST_S) -> Ergebnis:
-    """Der ganze Weg nach dem Lesen. Wirft nicht: Jeder Ausfall wird ein Satz; Modelltext erreicht die Person nie."""
+def antworte(modell, u: Unterlagen, frage: str, davor: list[str], heute: str, frist: float = FRIST_S, abbruch: threading.Event | None = None, fortschritt=None) -> Ergebnis:
+    """Der ganze Weg nach dem Lesen. Wirft nur `Abgebrochen`, wenn die Person abbricht; jeder Ausfall wird ein Satz. Modelltext erreicht die Person nie."""
     def ende(status: str, text: str = "", wahl: list[int] | None = None) -> Ergebnis:
         kopf = text or _MELDUNG[status]
         return Ergebnis(status, "\n\n".join([kopf, *(["Zu beachten:\n" + "\n".join(f"- {h}" for h in u.hinweise)] if u.hinweise else [])]), wahl or [])
@@ -140,7 +142,9 @@ def antworte(modell, u: Unterlagen, frage: str, davor: list[str], heute: str, fr
     if sum(len(m["content"]) for m in nachrichten(u.zeilen, frage, davor, heute)) > MAX_ZEICHEN:  # mit Zeilennummern und Dateinamen: viele kurze Zeilen kosten auch
         return ende("zu_lang")
     try:
-        wahl, _ = waehle(modell, u.zeilen, frage, davor, heute, frist)
+        wahl, _ = waehle(modell, u.zeilen, frage, davor, heute, frist, abbruch, fortschritt)
+    except Abgebrochen:
+        raise
     except EingabeZuLang:
         return ende("zu_lang")
     except TimeoutError:
