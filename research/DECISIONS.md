@@ -3,10 +3,10 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
-## 29.12.2026 – Trainingsrunde 1 der Zeilenauswahl: Lauf gestartet, Ergebnis offen
+## 29.12.2026 – Trainingsrunde 1 der Zeilenauswahl: nur in der Warteschlange, abgebrochen
 Entscheidung: QLoRA auf Qwen3.5-4B (tools/live/mikro_lora.py, feste Modellrevision, transformers 5.27.1, peft 0.22.0, bitsandbytes 0.50.2), Übung nur aus dem Teil „uebung“, Adapter nur auf den Schichten, die llama.cpp unverändert umwandelt (MLP und volle Aufmerksamkeit, nicht linear_attn). Gemessen wird vorher und nachher mit dem Modellserver des Produkts an 400 neu erzeugten Aufgaben; übernommen nur mit Gewinn und ohne Zunahme irgendeiner Fehlerart.
 Grund: Basis ohne Training 26× unnötig „keine“ (Lauf 52439724573). Die Kaggle-Zugangsdaten gelten auf GitHub nur für `main`; das Rezept läuft deshalb in zwei privaten Kaggle-Notebooks, Adapter und Gewichte verlassen Kaggle nicht.
-Ergebnis: Offen. Am 29.12.2026 mit Zustimmung des Eigentümers gestartet: privates Kaggle-Notebook „vyvy-zeilen-training“, Version 1, T4, Stand e26ec971. Laden, Trainieren und Umwandeln laufen dort zum ersten Mal; gemessen ist noch nichts.
+Ergebnis: Kein Training, keine Messung. Das private Kaggle-Notebook „vyvy-zeilen-training“ (Version 1, Stand e26ec971) stand am 29.12.2026 gut eine Stunde in der Warteschlange und wurde nach der Zeitregel des Eigentümers abgebrochen (keine Ausgabe). Eine neue Runde erst, wenn der Integrationszweig und der Rechnungs-Fix stehen.
 
 ## 29.12.2026 – Basiswert ohne Training; erst die Sollzeilen und der Code, dann neu messen
 Entscheidung: Noch kein Training. Vier mehrdeutige Fragen des Erzeugers sind ersetzt, reine Umbruchzeilen sind in der Wertung erlaubt statt nötig, die Basismessung läuft auf neuen Unterlagen (ab 10 000).
