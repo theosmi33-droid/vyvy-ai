@@ -134,7 +134,7 @@ def test_die_messung_wertet_richtige_falsche_und_abgelehnte_antworten(tmp_path):
     for variante in ("vorher", "titel"):
         M.lauf(1, tmp_path / "c.json", Sagt('{"aktion": "keine"}'), variante=variante, samen=31, satz="fallen")
         assert (M.AC.AUFTRAG, M.AC.schema, M.AC.vom_code) == alt, "die Varianten ändern das Produkt nicht über den Lauf hinaus"
-    s = M.VARIANTEN["titel"][1](M.AC.schema)(M.AC.vertrag(), 3, 4)
+    s = M.VARIANTEN["titel"](M.AC.schema)(M.AC.vertrag(), 3, 4)
     felder = {f["properties"]["aktion"]["enum"][0]: f["properties"]["felder"]["properties"] for f in s["anyOf"][1:]}
     assert "anyOf" not in felder["task.create"]["title"] and set(felder["task.create"]) == {"title"}
     assert set(M._modell_liest_alles()["task.create"].felder[1:]) and not any(f.lesart for f in M._modell_liest_alles()["task.create"].felder)

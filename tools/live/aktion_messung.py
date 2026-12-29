@@ -204,8 +204,7 @@ def _titel_pflicht(schema_alt):
     return schema
 
 
-TITEL = " title = die Zeile, die sagt, was zu tun ist oder worum es geht, nie der Absender, die Überschrift oder ein Höflichkeitssatz."
-VARIANTEN = {"vorher": ("", lambda s: s), "jetzt": ("", lambda s: s), "erklaert": (TITEL, lambda s: s), "titel": (TITEL, _titel_pflicht)}
+VARIANTEN = {"vorher": lambda s: s, "jetzt": lambda s: s, "titel": _titel_pflicht}  # „jetzt“ ist der Produktstand
 
 
 def _modell_liest_alles() -> dict:
@@ -230,9 +229,9 @@ def lauf(je: int, out: Path, modell=None, variante: str = "jetzt", samen: int = 
     server = None
     out.parent.mkdir(parents=True, exist_ok=True)
     auftrag, schema, code = AC.AUFTRAG, AC.schema, AC.vom_code
-    AC.AUFTRAG, AC.schema = auftrag + VARIANTEN[variante][0], VARIANTEN[variante][1](schema)
+    AC.schema = VARIANTEN[variante](schema)
     if variante == "vorher":
-        AC.vom_code = lambda f: False
+        AC.AUFTRAG, AC.vom_code = auftrag.replace(AC.TITEL, ""), lambda f: False
     if modell is None:
         import mikro_fundstelle as W
 
