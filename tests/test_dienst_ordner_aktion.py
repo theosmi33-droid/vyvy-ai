@@ -86,6 +86,21 @@ def test_auch_eine_gewoehnliche_frage_haelt_das_einlesen_an(modell, tmp_path):
     assert gezaehlt
 
 
+def test_der_dienst_gleicht_den_ordner_regelmaessig_ab(modell, tmp_path, monkeypatch):
+    assert R.ABGLEICH_S <= 150  # Kriterium 2.2: höchstens 300 s, mindestens die Hälfte bleibt fürs Einlesen
+    rag = verknuepft(tmp_path)
+    jetzt = [1000.0]
+    with laeuft(modell, tmp_path, ordner=rag, uhr=lambda: jetzt[0]) as (dienst, url, kopf):
+        assert rag.warte(120), rag.fehler
+        word(tmp_path / "unterlagen" / "neu.docx", "Angebot", "Der Pauschalpreis beträgt 900 Euro.")
+        dienst._wache_einmal()
+        assert not rag.liest_ein()  # noch nicht an der Reihe
+        jetzt[0] += R.ABGLEICH_S
+        dienst._wache_einmal()
+        assert rag.warte(120), rag.fehler
+        assert rufe(url, "/v1/ordner", kopf=kopf)[1]["stand"].startswith("Alle 2 Dateien")
+
+
 def test_ein_aktionsvorschlag_nennt_fundstellen_und_fuehrt_nichts_aus(modell, tmp_path):
     modell.skript = [{"content": json.dumps({"aktion": "records.find", "felder": {"query": [2, 3]}})}, {"content": '{"aktion": "keine"}'}, {"content": '{"aktion": "rm.alles", "felder": {}}'}]
     with laeuft(modell, tmp_path, aktionen=True) as (dienst, url, kopf):

@@ -43,6 +43,7 @@ STELLEN = 40  # so viele Abschnitte holt `antworte`; ans Modell gehen die ersten
 FENSTER_MAX = 6_000  # Zeichen der ganzen Anfrage: 6.000 und 7.000 finden gleich viele nötige Zeilen (133 von 160, Lauf 52443967621)
 FENSTER_MIN = 3_000  # auf sehr langsamen Rechnern: lieber weniger Stellen (121 bis 123 von 160) als gar keine Antwort
 ZIEL_S = 80  # so lange soll eine Auswahl dauern, mit Reserve zur Frist
+ABGLEICH_S = 120  # so oft sieht der Dienst nach; bis 300 s (Kriterium 2.2) bleiben damit 180 s zum Einlesen
 _TEILWEISE = ("nicht gelesen", "nicht durchsucht", "ungelesen", "nicht gezeigt")
 _STOPP = frozenset("""der die das den dem des ein eine einen einem einer eines und oder aber auch als am an auf aus bei beim bin bis da dass denn dies diese dieser dieses doch dort du durch er es für
 gibt hat habe haben hier ich ihr ihre im in ins ist kann können man mein meine mit muss müssen nach nicht noch nun nur ob ohne sein seine sich sie sind so soll sollen über um uns unser unter vom von
@@ -101,6 +102,7 @@ class OrdnerRag:
         self._sperre = threading.RLock()
         self._antworten = 0
         self._gewollt = False
+        self._ende = False
         self._arbeiter: subprocess.Popen | None = None
         self.fenster = FENSTER_MAX
 
@@ -137,7 +139,7 @@ class OrdnerRag:
     def halte(self) -> None:
         """Ende des Programms: Arbeitsprozess beenden, der Index bleibt für den nächsten Start."""
         with self._sperre:
-            self._gewollt = False
+            self._gewollt, self._ende = False, True
             self._haelt_an()
 
     def trenne(self) -> None:
@@ -157,6 +159,31 @@ class OrdnerRag:
             self._gewollt, self.fehler = True, ""
             if not self._antworten:
                 self._startet()
+
+    def abgleich(self) -> bool:
+        """Für den regelmäßigen Blick in den Ordner: Einlesen starten, wenn sich Namen, Größen oder Änderungszeiten vom Index unterscheiden. True heißt: Es steht etwas an.
+        Wartet nie: Hält gerade jemand die Sperre, etwa eine Frage, die den Arbeitsprozess beendet, gilt der nächste Blick."""
+        if not self._sperre.acquire(blocking=False):
+            return False
+        try:
+            if self.ordner is None or self._ende:
+                return False
+            self._beendet()
+            if not (self.liest_ein() or self._gewollt or self._veraltet()):
+                return False
+            self.indexiere_start()
+            return True
+        finally:
+            self._sperre.release()
+
+    def _veraltet(self) -> bool:
+        da, _ = I.ordnerstand(self.ordner)
+        c = I.oeffne(self.db, I.marke(self.einbetter))
+        try:
+            bekannt = {n: (b, m) for n, b, m in c.execute("SELECT name, bytes, mtime FROM datei")}
+            return bekannt != da or any(n not in da for n, in c.execute("SELECT name FROM versuch"))  # auch der Name einer gelöschten Datei verschwindet
+        finally:
+            c.close()
 
     def liest_ein(self) -> bool:
         p = self._arbeiter

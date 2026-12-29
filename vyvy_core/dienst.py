@@ -46,6 +46,7 @@ import os
 import re
 import secrets
 import signal
+import sqlite3
 import sys
 import threading
 import time
@@ -342,8 +343,8 @@ class Dienst:
             if vorrechnen:
                 self._vorrechner = threading.Thread(target=self._rechne_vor, daemon=True)
                 self._vorrechner.start()
+        self.ordner, self.aktionen, self._abgeglichen = ordner, aktionen, uhr()
         threading.Thread(target=self._wache, daemon=True).start()
-        self.ordner, self.aktionen = ordner, aktionen
         if ordner is not None:
             ordner.indexiere_start()
 
@@ -825,6 +826,10 @@ class Dienst:
     def _wache_einmal(self) -> None:
         """Ein Auftrag, den niemand mehr abfragt (Tab geschlossen), wird abgebrochen; ein nie abgeholtes Ergebnis wird vergessen."""
         jetzt = self._uhr()
+        if self.ordner is not None and jetzt - self._abgeglichen >= OR.ABGLEICH_S:
+            self._abgeglichen = jetzt
+            with contextlib.suppress(OSError, sqlite3.Error, OI.OrdnerFehler):  # der Wachfaden darf daran nicht sterben; beim nächsten Mal wieder
+                self.ordner.abgleich()
         with self._lock_a:
             for sitzung, a in list(self._auftraege.items()):
                 if a.status in AKTIV and jetzt - a.zuletzt > self.verwaist_s:

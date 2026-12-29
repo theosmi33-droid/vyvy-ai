@@ -159,6 +159,45 @@ def test_geloeschtes_und_geaendertes_wird_nie_gezeigt_und_verschwindet_aus_dem_i
     assert b"Quarzfink001Zobel" not in roh and b"Bernsteinluchs002Falter" not in roh
 
 
+def test_der_abgleich_liest_nur_bei_aenderungen_und_raeumt_geloeschtes_weg(umgebung):
+    rag, ordner, merker, _ = umgebung
+    word(ordner / "eins.docx", "Mietvertrag", "Die Kündigungsfrist beträgt sechs Monate.")
+    rag.verknuepfe(ordner)
+    rag.indexiere_start()
+    assert rag.warte(120), rag.fehler
+    assert not rag.abgleich() and not rag.liest_ein()
+
+    def nachgefuehrt() -> set[str]:
+        assert rag.abgleich() and rag.warte(120), rag.fehler
+        c = sqlite3.connect(rag.db)
+        try:
+            return {n for n, in c.execute("SELECT name FROM datei")}
+        finally:
+            c.close()
+
+    word(ordner / "zwei.docx", "Angebot", "Der Pauschalpreis beträgt 900 Euro.")
+    assert nachgefuehrt() == {"eins.docx", "zwei.docx"}
+    word(ordner / "zwei.docx", "Angebot", "Der Pauschalpreis beträgt 950 Euro, gültig vier Wochen.")
+    nachgefuehrt()
+    assert b"900 Euro" not in rag.db.read_bytes()
+    (ordner / "eins.docx").unlink()
+    assert nachgefuehrt() == {"zwei.docx"}
+    assert "sechs Monate".encode() not in rag.db.read_bytes() and not rag.abgleich()
+
+
+def test_der_abgleich_wartet_auf_das_ende_der_antwort_und_ruht_nach_dem_halt(umgebung):
+    rag, ordner, _, _ = umgebung
+    rag.verknuepfe(ordner)
+    with rag.antwortet():
+        word(ordner / "eins.docx", "Mietvertrag", "Die Kündigungsfrist beträgt sechs Monate.")
+        assert rag.abgleich() and not rag.liest_ein()
+    assert rag.warte(120), rag.fehler
+    assert not rag.abgleich()
+    rag.halte()
+    word(ordner / "zwei.docx", "Angebot", "Der Pauschalpreis beträgt 900 Euro.")
+    assert not rag.abgleich() and not rag.liest_ein()
+
+
 def test_eine_frage_beendet_das_einlesen_samt_modell_und_danach_geht_es_weiter(umgebung):
     rag, ordner, merker, dauer = umgebung
     for n in range(12):
