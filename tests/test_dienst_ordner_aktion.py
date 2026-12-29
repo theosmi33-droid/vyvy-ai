@@ -130,9 +130,23 @@ def test_die_messung_wertet_richtige_falsche_und_abgelehnte_antworten(tmp_path):
     assert all(z["abgelehnt"] and not z["aktion_richtig"] for z in M.lauf(1, tmp_path / "b.json", Sagt("Unsinn")))
     a = M.aufgaben(1)[3]
     assert a["gruppe"] == "Filtern" and M.werte(a, {"aktion": "records.filter", "felder": {k: {"wert": v} for k, v in a["felder"].items()}})["felder_richtig"]
-    alt = (M.AC.AUFTRAG, M.AC.schema)
-    M.lauf(1, tmp_path / "c.json", Sagt('{"aktion": "keine"}'), variante="erklaert_pflicht", samen=31)
-    assert (M.AC.AUFTRAG, M.AC.schema) == alt, "die Varianten ändern das Produkt nicht über den Lauf hinaus"
-    s = M.VARIANTEN["erklaert_pflicht"][1](M.AC.schema)(M.AC.vertrag(), 3, 4)
+    alt = (M.AC.AUFTRAG, M.AC.schema, M.AC.vom_code)
+    for variante in ("vorher", "titel"):
+        M.lauf(1, tmp_path / "c.json", Sagt('{"aktion": "keine"}'), variante=variante, samen=31, satz="fallen")
+        assert (M.AC.AUFTRAG, M.AC.schema, M.AC.vom_code) == alt, "die Varianten ändern das Produkt nicht über den Lauf hinaus"
+    s = M.VARIANTEN["titel"][1](M.AC.schema)(M.AC.vertrag(), 3, 4)
     felder = {f["properties"]["aktion"]["enum"][0]: f["properties"]["felder"]["properties"] for f in s["anyOf"][1:]}
-    assert "anyOf" not in felder["records.filter"]["value"] and "anyOf" in felder["task.create"]["due"]
+    assert "anyOf" not in felder["task.create"]["title"] and set(felder["task.create"]) == {"title"}
+    assert set(M._modell_liest_alles()["task.create"].felder[1:]) and not any(f.lesart for f in M._modell_liest_alles()["task.create"].felder)
+
+
+def test_der_fallen_satz_hat_lauter_verschiedene_tage_und_leere_felder_wo_nichts_eindeutig_ist():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "live"))
+    import aktion_messung as M
+
+    satz = M.fallen(10)
+    assert len(satz) == 30 and {a["gruppe"] for a in satz} == {"Frist mit Falle", "Termin mit Falle", "Frage nach Datum"}
+    assert sum("due" not in a["felder"] for a in satz if a["gruppe"] == "Frist mit Falle") == 2
+    for a in satz:
+        zeilen = " ".join(z for d in a["dateien"].values() for z in d)
+        assert all(f"{w[8:]}.{w[5:7]}.{w[:4]}" in zeilen for k, w in a["felder"].items() if k in ("due", "date")), a

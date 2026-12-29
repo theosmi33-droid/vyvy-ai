@@ -55,20 +55,71 @@ def test_die_felder_kommen_aus_dem_einen_katalog():
 
 
 def test_werte_werden_aus_der_zeile_geschnitten_und_offene_felder_markiert():
-    d = baue("task.create", title=1, due=3, person=2, project=None)
+    d = baue("task.create", title=1)  # Frist und Zuständigkeit sucht der Code selbst
     assert d["klasse"] == "B" and {n: e["wert"] for n, e in d["felder"].items()} == {"title": "Wartung der Heizungsanlage", "due": "2027-03-15", "person": "Hausdienst Nord"}
     assert d["felder"]["due"] == {"wert": "2027-03-15", "datei": "notiz.docx", "ort": {"absatz": 3}, "zitat": "Bitte bis 15.03.2027 erledigen."}
     assert C.offen(AKTIONEN, d) == ["project"]
-    t = baue("appointment.create", title=4, date=4, start=4, end=4, room=5, attendees=None)
+    t = baue("appointment.create", title=4)
     assert {n: t["felder"][n]["wert"] for n in ("date", "start", "end", "room")} == {"date": "2027-04-02", "start": "14:00", "end": "15:30", "room": "Sitzungszimmer 3"}
 
 
-def test_was_die_zeile_nicht_eindeutig_hergibt_bleibt_leer():
-    assert "due" not in baue("task.create", title=1, due=6)["felder"]  # zwei verschiedene Tage
-    assert "due" not in baue("task.create", title=1, due=7)["felder"]  # ohne Jahreszahl wird nichts geraten
-    assert "person" not in baue("task.create", title=1, person=10)["felder"]  # ohne Bezeichnung kein Name aus einem Satz
-    t = baue("appointment.create", title=1, date=3, start=3, end=5)
-    assert set(t["felder"]) == {"title", "date"} and C.offen(AKTIONEN, t)[0] == "start"
+def lies(aktion: str, *zeilen: str, titel: int = 1) -> dict:
+    u = L.Unterlagen(zeilen=[{"datei": "a.docx", "ort": {"absatz": i}, "text": t} for i, t in enumerate(zeilen, 1)])
+    d = C.baue(AKTIONEN, antwort(aktion, title=titel), u, BITTE)
+    C.pruefe(AKTIONEN, d, u, BITTE)
+    return {n: e["wert"] for n, e in d["felder"].items() if n != "title"}
+
+
+def test_das_modell_darf_frist_termin_und_beschriftetes_nicht_nennen():
+    for aktion, feld in (("task.create", "due"), ("task.create", "person"), ("appointment.create", "date"), ("appointment.create", "room")):
+        with pytest.raises(C.Abgelehnt):
+            baue(aktion, title=1, **{feld: 3})
+
+
+@pytest.mark.parametrize("zeilen,frist", [
+    (["Graz, den 02.03.2027", "Leistungsdatum: 20.02.2027", "Zahlbar bis 16.03.2027."], "2027-03-16"),
+    (["Datum: 02.03.2027", "Ihr Schreiben vom 20.02.2027", "Frist: 16.03.2027"], "2027-03-16"),
+    (["Abrechnung für den Zeitraum vom 01.02.2027 bis 28.02.2027, zahlbar bis Dienstag, den 16.03.2027."], "2027-03-16"),
+    (["Die Frist für die Einreichung endet am 16.03.2027."], "2027-03-16"),
+    (["Fälligkeitsdatum: 16.03.2027"], "2027-03-16"),
+    (["Wien, am 2. März 2027", "Bitte prüfen."], None),
+    (["02.03.2027", "Die Ware wurde am 20.02.2027 geliefert."], None),
+    (["Zum Auftrag", "Bitte bis 16.03.2027 bestätigen.", "Unterlagen bis 30.03.2027 senden."], None),
+    (["Bitte bis 16.03. antworten."], None),
+    (["Messe von 3.3.2027 bis 5.3.2027."], None),
+])
+def test_frist(zeilen, frist):
+    assert lies("task.create", *zeilen).get("due") == frist
+
+
+def test_bei_zwei_fristen_entscheidet_nur_eine_titelzeile_mit_genau_einer():
+    assert lies("task.create", "Bitte bis 16.03.2027 bestätigen.", "Unterlagen bis 30.03.2027 senden.", titel=2)["due"] == "2027-03-30"
+
+
+@pytest.mark.parametrize("zeilen,soll", [
+    (["Graz, den 02.03.2027", "Die Sitzung findet am 16.03.2027 um 14:00 Uhr statt.", "Anmeldung bis 09.03.2027.", "Büro offen von 8:00 bis 17:00 Uhr."], ("2027-03-16", "14:00", None)),
+    (["Datum: 16.03.2027", "Uhrzeit: 14 Uhr", "Ende: 15:30"], ("2027-03-16", "14:00", "15:30")),
+    (["Datum: 02.03.2027", "Termin: 16.03.2027", "Beginn: 9 Uhr"], ("2027-03-16", "09:00", None)),
+    (["Rechnungsdatum: 02.03.2027", "Abnahme am 16.03.2027"], (None, None, None)),
+    (["Der Termin am 16.03.2027 wird auf den 23.03.2027 verschoben."], (None, None, None)),
+    (["Terminvorschläge", "16.03.2027 um 9 Uhr", "oder 23.03.2027 um 11 Uhr"], (None, None, None)),
+])
+def test_termin(zeilen, soll):
+    w = lies("appointment.create", *zeilen)
+    assert (w.get("date"), w.get("start"), w.get("end")) == soll
+
+
+def test_beschriftetes_nur_eindeutig_und_nur_aus_der_datei_des_titels():
+    assert lies("appointment.create", "Einweisung", "Raum: 12", "Raum: 14").get("room") is None
+    u = L.Unterlagen(zeilen=[{"datei": d, "ort": {"absatz": i}, "text": t} for i, (d, t) in enumerate((("a.docx", "Einweisung"), ("b.docx", "Raum: 14"), ("b.docx", "Frist: 16.03.2027")), 1)])
+    assert set(C.baue(AKTIONEN, antwort("appointment.create", title=1), u, BITTE)["felder"]) == {"title"}
+    assert "due" not in C.baue(AKTIONEN, antwort("task.create", title=1), u, BITTE)["felder"]
+    assert "person" not in lies("task.create", "Die Heizung wird von Frau Muster geprüft.")  # ohne Bezeichnung kein Name aus einem Satz
+
+
+def test_ohne_titel_gilt_nur_was_in_allen_unterlagen_eindeutig_ist():
+    d = baue("task.create", title=None)
+    assert {n: e["wert"] for n, e in d["felder"].items()} == {"due": "2027-03-15", "person": "Hausdienst Nord"}
 
 
 @pytest.mark.parametrize("zeile,start,ende", [("9 Uhr", "09:00", None), ("14.30 Uhr", "14:30", None), ("14–15 Uhr", "14:00", "15:00"), ("von 9.15 bis 10 Uhr", "09:15", "10:00"), ("Ende: 17:00", None, "17:00"),
@@ -90,7 +141,7 @@ def test_keine_passende_aktion():
 
 
 def test_ein_wert_ohne_zitat_oder_mit_fremdem_zitat_haelt_den_vertrag_nicht():
-    d = baue("task.create", title=1, due=3)
+    d = baue("task.create", title=1)
     for aendere in (lambda e: e.pop("zitat"), lambda e: e.update(zitat=""), lambda e: e.update(zitat="Bis 15.03.2027 an alle."), lambda e: e.update(wert="2027-03-16"), lambda e: e.update(datei="andere.docx"), lambda e: e.update(extra=1)):
         x = copy.deepcopy(d)
         aendere(x["felder"]["due"])
@@ -102,16 +153,16 @@ def test_ein_wert_ohne_zitat_oder_mit_fremdem_zitat_haelt_den_vertrag_nicht():
 
 def test_ein_klick_fuehrt_genau_das_gezeigte_aus_und_nur_einmal(lauf):
     aus, partner, _ = lauf
-    g = aus.zeige(WER, baue("task.create", title=1, due=3))
-    assert g.bestaetigbar and g.offen == ["person", "project"] and "person: offen" in g.text and "„Bitte bis 15.03.2027 erledigen.“" in g.text and not partner.log
+    g = aus.zeige(WER, baue("task.create", title=1))
+    assert g.bestaetigbar and g.offen == ["project"] and "person: Hausdienst Nord" in g.text and "project: offen" in g.text and "„Bitte bis 15.03.2027 erledigen.“" in g.text and not partner.log
     erst, zweit = aus.bestaetige(WER, g.dokument, g.siegel), aus.bestaetige(WER, g.dokument, g.siegel)
     assert erst["status"] == "done" and zweit["repeat"] and len(partner.log) == 1
-    assert partner.log[0]["args"] == {"title": "Wartung der Heizungsanlage", "due": "2027-03-15"}
+    assert partner.log[0]["args"] == {"title": "Wartung der Heizungsanlage", "due": "2027-03-15", "person": "Hausdienst Nord"}
 
 
 def test_veraendert_abgelaufen_fremd_oder_ohne_siegel_wird_nicht_ausgefuehrt(lauf):
     aus, partner, uhr = lauf
-    g = aus.zeige(WER, baue("task.create", title=1, due=3))
+    g = aus.zeige(WER, baue("task.create", title=1))
     geaendert = copy.deepcopy(g.dokument)
     geaendert["felder"]["title"] = {"wert": "Die Heizung wird im Herbst geprüft.", "datei": "notiz.docx", "ort": {"absatz": 10}, "zitat": "Die Heizung wird im Herbst geprüft."}  # in sich stimmig, aber nicht gezeigt
     gefaelscht = copy.deepcopy(g.dokument)
@@ -127,8 +178,8 @@ def test_veraendert_abgelaufen_fremd_oder_ohne_siegel_wird_nicht_ausgefuehrt(lau
 
 def test_offene_pflichtfelder_lassen_sich_nicht_bestaetigen(lauf):
     aus, partner, _ = lauf
-    g = aus.zeige(WER, baue("appointment.create", title=1, date=3))
-    assert not g.bestaetigbar and not g.siegel and g.offen[0] == "start"
+    g = aus.zeige(WER, C.baue(AKTIONEN, antwort("appointment.create", title=1), L.Unterlagen(zeilen=UNTERLAGEN.zeilen[:3]), BITTE))
+    assert not g.bestaetigbar and not g.siegel and g.offen[0] == "date"
     assert aus.bestaetige(WER, g.dokument, aus.seal.issue(WER, "appointment.create", g.dokument["felder"]))["status"] == "refused" and not partner.log
 
 
@@ -140,7 +191,7 @@ def test_ein_recht_fehlt_dann_wird_nichts_gezeigt(lauf):
 
 def test_formular_vorbefuellen(lauf):
     aus, partner, _ = lauf
-    g = aus.zeige(WER, baue("form.prefill:kunde", firma=8, nummer=9))
+    g = aus.zeige(WER, baue("form.prefill:kunde"))
     assert g.bestaetigbar and aus.bestaetige(WER, g.dokument, g.siegel)["status"] == "done" and partner.log[0]["args"] == {"firma": "Beispiel AG", "nummer": "K-4711"}
     with pytest.raises(ValueError):
         C.vertrag({"x": (C.Feld("y", "spanne"),)})
@@ -179,7 +230,7 @@ def test_gesperrte_angaben_erreichen_weder_das_modell_noch_ein_feld(tmp_path):
 
     werte = []
     for i in range(1, len(u.zeilen) + 1):
-        d = C.baue(AKTIONEN, antwort("task.create", title=i, person=i, project=i, due=i), u, BITTE)
+        d = C.baue(AKTIONEN, antwort("task.create", title=i), u, BITTE)
         werte += [e["wert"] + " " + e["zitat"] for e in d["felder"].values()]
     try:
         C.vorschlag(AKTIONEN, Scripted(alles), u, BITTE)
@@ -190,13 +241,15 @@ def test_gesperrte_angaben_erreichen_weder_das_modell_noch_ein_feld(tmp_path):
 
 
 def test_der_modellaufruf_gibt_ein_schema_mit_nummern_vor():
-    modell = Scripted(lambda n, s: antwort("task.create", title=1, due=3))
+    modell = Scripted(lambda n, s: antwort("task.create", title=1))
     d = C.vorschlag(AKTIONEN, modell, UNTERLAGEN, BITTE)
     assert d["felder"]["due"]["wert"] == "2027-03-15"
     s = modell.calls[0]["schema"]["anyOf"]
     assert [f["properties"]["aktion"]["enum"][0] for f in s] == ["keine", *AKTIONEN]
     titel = s[1 + list(AKTIONEN).index("task.create")]["properties"]["felder"]["properties"]["title"]["anyOf"][0]
     assert titel == {"type": "integer", "enum": list(range(1, len(ZEILEN) + 1))}
+    assert list(s[1 + list(AKTIONEN).index("task.create")]["properties"]["felder"]["properties"]) == ["title"]
+    assert "task.create (title);" in modell.calls[0]["messages"][1]["content"]
     with pytest.raises(C.Abgelehnt):
         C.vorschlag(AKTIONEN, modell, L.Unterlagen(zeilen=UNTERLAGEN.zeilen * 100), BITTE)
 

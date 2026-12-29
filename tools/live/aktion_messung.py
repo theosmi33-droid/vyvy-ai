@@ -8,6 +8,7 @@ Die Aufgaben stammen vom Entwickler und sind nach dem ersten Lauf verbraucht."""
 from __future__ import annotations
 
 import argparse
+import dataclasses
 import datetime as dt
 import json
 import random
@@ -101,6 +102,7 @@ def fallen(je: int, samen: int = 41) -> list[dict]:
         iso = {f"{t:%d.%m.%Y}": t.isoformat() for t in tage}
         stunde = r.randint(8, 15)
         zeit, ende = f"{stunde}:{r.choice(('00', '15', '30', '45'))}", f"{stunde + 1}:00"
+        um, bis = zeit.zfill(5), ende.zfill(5)  # so steht es im Soll
 
         aufgabe = (
             ([f"Graz, den {brief}", firma, f"Rechnungsdatum: {brief}", f"Leistungsdatum: {leistung}", f"Bitte überweisen Sie den Betrag für {thema} bis {erst}."], erst),
@@ -120,16 +122,16 @@ def fallen(je: int, samen: int = 41) -> list[dict]:
 
         tag = WOCHENTAGE[tage[3].weekday()]
         termin = (
-            ([f"Graz, den {brief}", "Einladung", f"Die Besprechung zu {thema} findet am {erst} um {zeit} Uhr statt.", f"Bitte melden Sie sich bis {zweit} an.", f"Raum: {raum}"], {"date": iso[erst], "start": zeit, "room": raum}),
-            ([f"Datum: {brief}", f"Thema: {thema}", f"Termin: {erst}", f"Beginn: {zeit} Uhr"], {"date": iso[erst], "start": zeit}),
-            ([firma, f"Baubesprechung {thema}", f"Datum: {erst}", f"Uhrzeit: {zeit} Uhr"], {"date": iso[erst], "start": zeit}),
-            ([f"Rechnung vom {leistung}", f"Wir kommen zur Nachbesprechung {thema} am {erst} um {zeit} Uhr.", "Unser Büro ist von 8:00 bis 17:00 Uhr erreichbar."], {"date": iso[erst], "start": zeit}),
-            ([brief, firma, f"Abnahme {thema}: {erst}, {zeit} Uhr"], {"date": iso[erst], "start": zeit}),
-            ([f"Wien, am {brief}", f"Wir treffen uns zu {thema} am {tag}, den {erst}, von {zeit} bis {ende} Uhr."], {"date": iso[erst], "start": zeit, "end": ende}),
-            ([f"Datum: {brief}", f"Der Termin {thema} am {erst} um {zeit} Uhr wird auf den {spaet} um {ende} Uhr verschoben."], {"date": iso[spaet], "start": ende}),
-            ([f"Datum: {brief}", f"Mögliche Termine für {thema}: {erst} oder {spaet}, jeweils {zeit} Uhr."], {"start": zeit}),
+            ([f"Graz, den {brief}", "Einladung", f"Die Besprechung zu {thema} findet am {erst} um {zeit} Uhr statt.", f"Bitte melden Sie sich bis {zweit} an.", f"Raum: {raum}"], {"date": iso[erst], "start": um, "room": raum}),
+            ([f"Datum: {brief}", f"Thema: {thema}", f"Termin: {erst}", f"Beginn: {zeit} Uhr"], {"date": iso[erst], "start": um}),
+            ([firma, f"Baubesprechung {thema}", f"Datum: {erst}", f"Uhrzeit: {zeit} Uhr"], {"date": iso[erst], "start": um}),
+            ([f"Rechnung vom {leistung}", f"Wir kommen zur Nachbesprechung {thema} am {erst} um {zeit} Uhr.", "Unser Büro ist von 8:00 bis 17:00 Uhr erreichbar."], {"date": iso[erst], "start": um}),
+            ([brief, firma, f"Abnahme {thema}: {erst}, {zeit} Uhr"], {"date": iso[erst], "start": um}),
+            ([f"Wien, am {brief}", f"Wir treffen uns zu {thema} am {tag}, den {erst}, von {zeit} bis {ende} Uhr."], {"date": iso[erst], "start": um, "end": bis}),
+            ([f"Datum: {brief}", f"Der Termin {thema} am {erst} um {zeit} Uhr wird auf den {spaet} um {ende} Uhr verschoben."], {"date": iso[spaet], "start": bis}),
+            ([f"Datum: {brief}", f"Mögliche Termine für {thema}: {erst} oder {spaet}, jeweils {zeit} Uhr."], {"start": um}),
             ([f"Lieferdatum: {leistung}", f"Rechnungsdatum: {brief}", f"Die Einweisung {thema} ist für den {erst} geplant."], {"date": iso[erst]}),
-            ([f"Graz, am {brief}", f"Die Begehung {thema} wurde am {leistung} durchgeführt.", f"Die Nachkontrolle {thema} erfolgt am {erst} ab {zeit} Uhr."], {"date": iso[erst], "start": zeit}),
+            ([f"Graz, am {brief}", f"Die Begehung {thema} wurde am {leistung} durchgeführt.", f"Die Nachkontrolle {thema} erfolgt am {erst} ab {zeit} Uhr."], {"date": iso[erst], "start": um}),
         )[i % 10]
         zeilen, felder = termin
         aus.append({"gruppe": "Termin mit Falle", "dateien": {"einladung.docx": zeilen}, "bitte": r.choice(("Trage den Termin aus dem Schreiben ein.", "Leg den Termin in den Kalender.", "Erstelle einen Termin dazu.")),
@@ -140,6 +142,9 @@ def fallen(je: int, samen: int = 41) -> list[dict]:
     for n, a in enumerate(aus):
         a["id"] = f"f{n + 1:03d}"
     return aus
+
+
+SAETZE = {"bisher": lambda je, samen: aufgaben(je, samen), "fallen": lambda je, samen: fallen(je, samen)}
 
 
 def lies(a: dict, ordner: Path) -> ML.Unterlagen:
@@ -167,7 +172,8 @@ def werte(a: dict, dokument: dict | None) -> dict:
     soll = a.get("felder", {})
     falsch = [k for k, v in ist.items() if k in soll and v != soll[k]] + [k for k, v in ist.items() if k not in soll and k not in a.get("enthaelt", {})]
     fehlt = [k for k in soll if k not in ist]
-    teil = [k for k, moeglich in a.get("enthaelt", {}).items() if not any(m in ist.get(k, "") for m in moeglich)]
+    teil = [k for k, moeglich in a.get("enthaelt", {}).items() if k in ist and not any(m in ist[k] for m in moeglich)]
+    fehlt += [k for k in a.get("enthaelt", {}) if k not in ist]
     return {"aktion_richtig": True, "felder_richtig": not (falsch or fehlt or teil), "falsche_werte": [*falsch, *teil]}
 
 
@@ -182,27 +188,27 @@ def tabelle(zeilen: list[dict]) -> str:
     return "\n".join(aus)
 
 
-BEDEUTUNG = (" Bedeutung der Felder: title = die Zeile, die sagt, was zu tun ist oder worum es geht; due = die Zeile mit der Frist; date, start, end = die Zeile mit Tag und Uhrzeit; room = die Zeile mit dem Raum; "
-             "person, project, attendees = die Zeile mit dieser Angabe; query = die Wörter der Bitte, die sagen, was gesucht wird; value = das Wort der Bitte mit dem Vergleichswert; document = eine Zeile der gemeinten Datei. "
-             "Fülle jedes Feld, dessen Angabe vorhanden ist; dieselbe Zeile darf für mehrere Felder dienen. null nur, wenn die Angabe nirgends steht.")
-
-
-def _ohne_null(schema_alt):
-    """Variante: Pflichtfelder lassen kein null zu. Was aus der gewählten Zeile nicht folgt, bleibt trotzdem offen (action_contract.schneide)."""
+def _titel_pflicht(schema_alt):
+    """Variante: Die Titelzeile lässt kein null zu. Sie bleibt ein wörtliches Zitat aus den Unterlagen."""
     def schema(aktionen, zeilen, wortzahl):
         s = schema_alt(aktionen, zeilen, wortzahl)
         for fall in s["anyOf"][1:]:
-            a = aktionen[fall["properties"]["aktion"]["enum"][0]]
             werte = fall["properties"]["felder"]["properties"]
-            for f in a.felder:
-                if f.pflicht and "anyOf" in werte[f.name]:
+            for f in aktionen[fall["properties"]["aktion"]["enum"][0]].felder:
+                if f.art == "zeile" and "anyOf" in werte.get(f.name, {}):
                     werte[f.name] = werte[f.name]["anyOf"][0]
         return s
 
     return schema
 
 
-VARIANTEN = {"jetzt": ("", lambda s: s), "erklaert": (BEDEUTUNG, lambda s: s), "erklaert_pflicht": (BEDEUTUNG, _ohne_null)}
+TITEL = " title = die Zeile, die sagt, was zu tun ist oder worum es geht."
+VARIANTEN = {"vorher": ("", lambda s: s), "jetzt": ("", lambda s: s), "titel": (TITEL, _titel_pflicht)}
+
+
+def _modell_liest_alles() -> dict:
+    """Vergleich „vorher“: Wie bis zum 29.12. wird das Modell auch nach der Zeile für Frist, Termin, Uhrzeit und beschriftete Felder gefragt."""
+    return {n: dataclasses.replace(a, felder=tuple(dataclasses.replace(f, lesart="") for f in a.felder)) for n, a in AC.vertrag().items()}
 
 
 class Mitschrift:
@@ -217,12 +223,14 @@ class Mitschrift:
         return antwort
 
 
-def lauf(je: int, out: Path, modell=None, variante: str = "jetzt", samen: int = 29) -> list[dict]:
+def lauf(je: int, out: Path, modell=None, variante: str = "jetzt", samen: int = 29, satz: str = "bisher") -> list[dict]:
     """`modell`: nur für Tests; ohne Angabe startet der enge Modellserver des Produkts."""
     server = None
     out.parent.mkdir(parents=True, exist_ok=True)
-    auftrag, schema = AC.AUFTRAG, AC.schema
+    auftrag, schema, code = AC.AUFTRAG, AC.schema, AC.vom_code
     AC.AUFTRAG, AC.schema = auftrag + VARIANTEN[variante][0], VARIANTEN[variante][1](schema)
+    if variante == "vorher":
+        AC.vom_code = lambda f: False
     if modell is None:
         import mikro_fundstelle as W
 
@@ -230,12 +238,12 @@ def lauf(je: int, out: Path, modell=None, variante: str = "jetzt", samen: int = 
 
         server = W.Server(out.with_suffix(".server.log"))
         modell = LlamaServer(f"http://127.0.0.1:{W.PORT}", 600)
-    aktionen, roh = AC.vertrag(), Mitschrift(modell)
+    aktionen, roh = _modell_liest_alles() if variante == "vorher" else AC.vertrag(), Mitschrift(modell)
     ergebnisse: list[dict] = []
     doc = {"commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip(), "aufgaben": ergebnisse}
     try:
         with tempfile.TemporaryDirectory() as t:
-            for a in aufgaben(je, samen):
+            for a in SAETZE[satz](je, samen):
                 u = lies(a, Path(t))
                 t0, dokument, abgelehnt = time.monotonic(), None, ""
                 try:
@@ -254,10 +262,10 @@ def lauf(je: int, out: Path, modell=None, variante: str = "jetzt", samen: int = 
                 kurz = {k: z[k] for k in ("id", "gruppe", "bitte", "aktion_richtig", "felder_richtig", "abgelehnt", "sekunden")}
                 print(json.dumps({**kurz, "aktion": dokument and dokument["aktion"], "ist": {k: v["wert"] for k, v in (dokument or {}).get("felder", {}).items()}, "roh": roh.letzte}, ensure_ascii=False), flush=True)
     finally:
-        AC.AUFTRAG, AC.schema = auftrag, schema
+        AC.AUFTRAG, AC.schema, AC.vom_code = auftrag, schema, code
         if server:
             server.stopp()
-    print(f"Variante {variante}, Werte-Samen {samen}\n{tabelle(ergebnisse)}")
+    print(f"Satz {satz}, Variante {variante}, Werte-Samen {samen}\n{tabelle(ergebnisse)}")
     return ergebnisse
 
 
@@ -268,9 +276,10 @@ def main(argv: list[str] | None = None) -> int:
     la.add_argument("--je", type=int, default=16)
     la.add_argument("--out", type=Path, required=True)
     la.add_argument("--variante", choices=tuple(VARIANTEN), default="jetzt")
+    la.add_argument("--satz", choices=tuple(SAETZE), default="bisher")
     la.add_argument("--samen", type=int, default=29, help="Würfel für Firmen, Daten und Beträge; die Satzmuster bleiben gleich")
     a = ap.parse_args(argv)
-    lauf(a.je, a.out, variante=a.variante, samen=a.samen)
+    lauf(a.je, a.out, variante=a.variante, samen=a.samen, satz=a.satz)
     return 0
 
 

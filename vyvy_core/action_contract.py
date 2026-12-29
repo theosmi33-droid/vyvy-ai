@@ -7,8 +7,9 @@ Klasse A ändert nichts (records.find, records.filter, document.open). Klasse B 
 höchstens einmal (vyvy_core/auth.py). Die Felder von task.create und appointment.create kommen aus dem Katalog in vyvy_core/actions.py; die übrigen vier Namen gibt es dort nicht und stehen nur hier.
 Formulare für form.prefill meldet die Anwendung an.
 
-Das Modell nennt ausschließlich die Aktion, Werte aus festen Listen und Nummern: Zeilen der gelesenen Unterlagen oder Wörter der Bitte. Die Werte schneidet der Code aus, Datum und Uhrzeit liest ein fester
-Leser. Ein Feld ohne Fundstelle bleibt leer und steht im Ergebnis als offen; Unbekanntes wird abgelehnt, nie repariert. Die Unterlagen kommen aus vyvy_core/mikro_lesen.py: Was dort gesperrt ist
+Das Modell nennt ausschließlich die Aktion, Werte aus festen Listen und Nummern: Zeilen der gelesenen Unterlagen (den Titel, die Datei) oder Wörter der Bitte. Die Werte schneidet der Code aus.
+Frist, Termin, Uhrzeit und beschriftete Felder („Raum: …“) sucht der Code selbst (`lies_selbst`): Er nimmt nur, was aus dem Wortlaut eindeutig ist. Brief-, Rechnungs- und Leistungsdatum, Zeiträume und
+Tage ohne Jahreszahl sind nie Frist oder Termin. Ein Feld ohne eindeutige Fundstelle bleibt leer und steht im Ergebnis als offen; Unbekanntes wird abgelehnt, nie repariert. Die Unterlagen kommen aus vyvy_core/mikro_lesen.py: Was dort gesperrt ist
 (Tabellen, Angaben zu einzelnen Personen), erreicht weder das Modell noch ein Feld. Sagt ein Dateiname schon etwas über eine Person, heißt die Datei hier „Datei n (Name nicht gezeigt)“;
 welche das ist, steht für die Anwendung in `Unterlagen.namen`.
 
@@ -50,6 +51,7 @@ class Feld:
     werte: tuple[str, ...] = ()
     kennung: bool = False  # der Wert muss eine Kennung sein
     laenge: int = 400
+    lesart: str = ""  # frist, termin oder uhrzeit: Die Bedeutung steht fest, der Code sucht den Wert selbst
 
 
 @dataclass(frozen=True)
@@ -70,9 +72,12 @@ _WOHER = {  # wie ein Feld des Katalogs belegt wird; ein neues Feld dort fällt 
 }
 
 
+_LESART = {"due": "frist", "date": "termin", "start": "uhrzeit", "end": "uhrzeit"}
+
+
 def _aus_katalog(name: str, bezeichnung: str) -> Aktion:
     spec = AK.CATALOGUE[name]
-    felder = tuple(Feld(f.name, _WOHER[f.name][0], f.required, _WOHER[f.name][1], kennung=f.kind == "id", laenge=f.max_len) for f in spec.fields)
+    felder = tuple(Feld(f.name, _WOHER[f.name][0], f.required, _WOHER[f.name][1], kennung=f.kind == "id", laenge=f.max_len, lesart=_LESART.get(f.name, "")) for f in spec.fields)
     return Aktion(name, "B", spec.authorisation, felder, bezeichnung)
 
 
@@ -128,8 +133,53 @@ def _uhrzeit(text: str, feld: str) -> str | None:
     return einzeln[0] if ist_ende == (feld == "end") else None
 
 
+# ---------------------------------------------------------------- Was ein Tag im Satz bedeutet
+_WOCHENTAGE = r"montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag"
+_VOR_TAG = rf"(?:(?:{_WOCHENTAGE}|mo|di|mi|do|fr|sa|so)\b\.?,?\s*)?(?:den\s+|dem\s+|der\s+)?$"  # was zwischen dem Hinweiswort und dem Tag stehen darf
+_FRIST = re.compile(rf"(?i)(?:\b(?:bis(?:\s+(?:zum|spätestens|einschließlich|am))?|spätestens(?:\s+(?:am|bis|zum))?|fällig(?:\s+(?:am|zum|bis))?|vor\s+dem|fälligkeit(?:sdatum)?|frist)\s*:?"
+                    rf"|\b(?:frist|fällig|stichtag|einsendeschluss|abgabetermin|zahlungsziel)\w*[^.!?]{{0,60}}?(?:\bam\b|\bbis\b|\bzum\b|\bist\b|:))\s*{_VOR_TAG}")
+_NUR_DATUM = re.compile(rf"(?i)^\s*datum\s*:?\s*{_VOR_TAG}")
+_BELEG = re.compile(rf"(?i)(?:\b(?:vom|seit|ab|datiert(?:\s+(?:auf|vom))?|(?:ausgestellt|erstellt|gesendet|geschrieben|geliefert|erbracht|ausgeführt|eingegangen|unterzeichnet|gebucht)\s+am)|\b(?:stand|\w*datum)\s*:?)\s*{_VOR_TAG}")
+_BRIEFKOPF = re.compile(rf"(?!(?i:{_WOCHENTAGE}))(?:[A-ZÄÖÜ][\w./-]*(?:\s[\w./-]+){{0,2}},\s*(?:den\s+|am\s+)?)?")  # „Graz, den …“ oder der Tag allein in der Zeile
+_GESCHEHEN = re.compile(r"(?i)^\s*(?:geliefert|erbracht|ausgeführt|durchgeführt|eingegangen|erhalten|ausgestellt|unterzeichnet|gesendet|zugestellt)\b")
+_VERGANGEN = re.compile(r"(?i)\b(?:wurde|wurden|haben|hat|hatte|hatten|war|waren|ist)\b")
+_BIS = re.compile(r"(?i)\s*(?:bis(?:\s+(?:zum|einschließlich))?|–|-)\s*")
+_VON_TAG = re.compile(r"(?i)\b(?:vom|von|zwischen)\s+\d{1,2}\.\s*(?:\d{1,2}\.)?\s*(?:bis(?:\s+(?:zum|einschließlich))?|–|-)\s*$")
+_ZEITZEILE = re.compile(r"(?i)^\s*(?:uhrzeit|zeit|beginn|start|ende|von|bis)\s*:")
+_ANLASS = re.compile(r"(?i)termin|\bstatt\b|\bfindet\b")
+
+
+def _tage(zeile: str) -> list[tuple[str, str]]:
+    """Jeder Tag mit Jahreszahl und was er im Satz ist: frist, datum („Datum: …“), beleg (Brief, Rechnung, Leistung), zeitraum oder frei."""
+    funde = TE._alle_tage(zeile, "2000-01-01")
+    zeitraum = {k for i in range(1, len(funde)) if _BIS.fullmatch(zeile[funde[i - 1][4]:funde[i][3]]) for k in (i - 1, i)}
+    aus, ende = [], 0
+    for i, (t, m, jahr, von, bis) in enumerate(funde):
+        davor, danach, ende = zeile[ende:von], zeile[bis:], bis
+        if i in zeitraum or _VON_TAG.search(zeile[:von]):
+            art = "zeitraum"
+        elif _FRIST.search(davor):
+            art = "frist"
+        elif _NUR_DATUM.search(davor):
+            art = "datum"
+        elif _BELEG.search(davor) or (_BRIEFKOPF.fullmatch(zeile[:von]) and not danach.strip(" .")) or (_GESCHEHEN.search(danach) and _VERGANGEN.search(davor)):
+            art = "beleg"
+        else:
+            art = "frei"
+        if jahr:
+            try:
+                aus.append((dt.date(int(jahr) + (2000 if len(jahr) == 2 else 0), m, t).isoformat(), art))
+            except ValueError:
+                pass
+    return aus
+
+
 def schneide(f: Feld, zeile: str) -> str | None:
     """Der Wert eines Feldes aus genau dieser Zeile, oder None."""
+    if f.art == "date" and f.lesart:
+        arten = ("frist",) if f.lesart == "frist" else ("frei", "datum")
+        werte = {iso for iso, art in _tage(zeile) if art in arten}
+        return werte.pop() if len(werte) == 1 else None
     if f.art == "date":
         return _datum(zeile)
     if f.art == "time":
@@ -144,6 +194,46 @@ def schneide(f: Feld, zeile: str) -> str | None:
     if not wert or len(wert) > f.laenge or (f.kennung and not _KENNUNG.fullmatch(wert)):
         return None
     return wert
+
+
+def vom_code(f: Feld) -> bool:
+    """Felder, nach denen das Modell nicht gefragt wird."""
+    return f.art == "beschriftet" or bool(f.lesart)
+
+
+def _eindeutig(funde: list[tuple[str, dict]], titel: dict | None) -> tuple[str, dict] | None:
+    """Ein einziger Wert. Stehen mehrere da, entscheidet nur die Titelzeile, und nur, wenn sie selbst genau einen trägt."""
+    if len({w for w, _ in funde}) == 1:
+        return funde[0]
+    am_titel = [(w, z) for w, z in funde if z is titel]
+    return am_titel[0] if len({w for w, _ in am_titel}) == 1 else None
+
+
+def _termin(f: Feld, zeilen: list[dict], titel: dict | None) -> tuple[str, dict] | None:
+    """Der Tag eines Termins, in dieser Reihenfolge: aus Zeilen, die vom Termin reden (Uhrzeit, „Termin“, „findet statt“); aus „Datum: …“ neben „Uhrzeit: …“ oder „Beginn: …“; aus der Titelzeile."""
+    funde = [(iso, z) for z in zeilen if _UHRZEIT.search(z["text"]) or _BEREICH.search(z["text"]) or _ANLASS.search(z["text"]) for iso, art in _tage(z["text"]) if art == "frei"]
+    if not funde and any(_ZEITZEILE.match(z["text"]) for z in zeilen):
+        funde = [(iso, z) for z in zeilen for iso, art in _tage(z["text"]) if art == "datum"]
+    if not funde and titel is not None:
+        funde = [(iso, titel) for iso, art in _tage(titel["text"]) if art == "frei"]
+    return _eindeutig(funde, titel) if funde else None
+
+
+def lies_selbst(f: Feld, zeilen: list[dict], titel: dict | None) -> tuple[str, dict] | None:
+    """Wert und Zeile eines Feldes, das der Code selbst sucht; None, wenn nichts eindeutig ist. `zeilen`: die Datei der Titelzeile, ohne Titel alle."""
+    if f.lesart == "frist":
+        funde = [(iso, z) for z in zeilen for iso, art in _tage(z["text"]) if art == "frist"]
+    elif f.lesart == "termin":
+        return _termin(f, zeilen, titel)
+    elif f.lesart == "uhrzeit":
+        tag = _termin(Feld("date", "date", lesart="termin"), zeilen, titel)
+        quellen = [z for z in zeilen if _ZEITZEILE.match(z["text"]) or (tag and any(iso == tag[0] and art in ("frei", "datum") for iso, art in _tage(z["text"])))]
+        if titel is not None and titel not in quellen and (not tag or not TE._alle_tage(titel["text"], "2000-01-01")):
+            quellen.append(titel)
+        funde = [(w, z) for z in quellen if (w := schneide(f, z["text"])) is not None]
+    else:
+        funde = [(w, z) for z in zeilen if (w := schneide(f, z["text"])) is not None]
+    return _eindeutig(funde, titel) if funde else None
 
 
 def woerter(bitte: str) -> list[tuple[str, int, int]]:
@@ -161,7 +251,8 @@ AUFTRAG = ("Du ordnest die Bitte einer Person genau einer Aktion zu. Antworte nu
 
 
 def nachrichten(aktionen: dict[str, Aktion], u: Unterlagen, bitte: str) -> list[dict]:
-    teile = ["Aktionen: " + "; ".join(f"{a.name} ({', '.join(f.name for f in a.felder)})" for a in aktionen.values())]
+    gefragt = {a.name: ", ".join(f.name for f in a.felder if not vom_code(f)) for a in aktionen.values()}
+    teile = ["Aktionen: " + "; ".join(f"{name} ({felder})" if felder else name for name, felder in gefragt.items())]
     datei = None
     for n, z in enumerate(u.zeilen, 1):
         if z["datei"] != datei:
@@ -184,7 +275,8 @@ def schema(aktionen: dict[str, Aktion], zeilen: int, wortzahl: int) -> dict:
         return {"anyOf": [{"type": "integer", "enum": list(range(1, zeilen + 1))}, nichts]} if zeilen else nichts
 
     def fall(a: Aktion) -> dict:
-        return {"type": "object", "properties": {"aktion": {"type": "string", "enum": [a.name]}, "felder": {"type": "object", "properties": {f.name: wert(f) for f in a.felder}, "required": [f.name for f in a.felder], "additionalProperties": False}},
+        gefragt = [f for f in a.felder if not vom_code(f)]
+        return {"type": "object", "properties": {"aktion": {"type": "string", "enum": [a.name]}, "felder": {"type": "object", "properties": {f.name: wert(f) for f in gefragt}, "required": [f.name for f in gefragt], "additionalProperties": False}},
                 "required": ["aktion", "felder"], "additionalProperties": False}
 
     keine = {"type": "object", "properties": {"aktion": {"type": "string", "enum": ["keine"]}}, "required": ["aktion"], "additionalProperties": False}
@@ -203,10 +295,12 @@ def baue(aktionen: dict[str, Aktion], antwort: str, u: Unterlagen, bitte: str) -
     a = aktionen.get(name) if isinstance(name, str) else None
     if a is None:
         raise Abgelehnt("unbekannte Aktion")
-    if set(doc) != {"aktion", "felder"} or not isinstance(doc["felder"], dict) or set(doc["felder"]) - {f.name for f in a.felder}:
+    gefragt = [f for f in a.felder if not vom_code(f)]
+    if set(doc) != {"aktion", "felder"} or not isinstance(doc["felder"], dict) or set(doc["felder"]) - {f.name for f in gefragt}:
         raise Abgelehnt("unbekanntes Feld")
     felder: dict[str, dict] = {}
-    for f in a.felder:
+    titel: dict | None = None
+    for f in gefragt:
         v = doc["felder"].get(f.name)
         if v is None:
             continue
@@ -226,7 +320,13 @@ def baue(aktionen: dict[str, Aktion], antwort: str, u: Unterlagen, bitte: str) -
             z = u.zeilen[v - 1]
             wert = z["datei"] if f.art == "datei" else schneide(f, z["text"])
             if wert is not None:
+                titel = titel or (z if f.art == "zeile" else None)
                 felder[f.name] = {"wert": wert, "datei": z["datei"], "ort": z["ort"], "zitat": z["text"]}
+    zeilen = [z for z in u.zeilen if titel is None or z["datei"] == titel["datei"]]
+    for f in a.felder:
+        if vom_code(f) and (fund := lies_selbst(f, zeilen, titel)) is not None:
+            wert, z = fund
+            felder[f.name] = {"wert": wert, "datei": z["datei"], "ort": z["ort"], "zitat": z["text"]}
     dokument = {"version": VERSION, "aktion": name, "klasse": a.klasse, "felder": felder}
     pruefe(aktionen, dokument, u, bitte)
     return dokument
