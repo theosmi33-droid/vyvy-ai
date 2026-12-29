@@ -97,3 +97,21 @@ def test_ein_aktionsvorschlag_nennt_fundstellen_und_fuehrt_nichts_aus(modell, tm
         assert rufe(url, "/v1/aktion", "POST", {"bitte": "Öffne", "dateien": ["../geheim.pdf"]}, kopf)[0] == 400
         assert rufe(url, "/v1/aktion", "POST", {"bitte": "Öffne", "dateien": ["fehlt.pdf"]}, kopf)[0] == 404
         assert not dienst.dateien_der_sitzung(kopf["X-Vyvy-Sitzung"])
+
+
+def test_die_messung_wertet_richtige_falsche_und_abgelehnte_antworten(tmp_path):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "live"))
+    import aktion_messung as M
+
+    class Sagt:
+        def __init__(self, text):
+            self.text = text
+
+        def complete(self, *a, **k):
+            return type("C", (), {"text": self.text})()
+
+    keine = M.lauf(1, tmp_path / "a.json", Sagt('{"aktion": "keine"}'))
+    assert [z["aktion_richtig"] for z in keine] == [z["gruppe"] == "Keine Aktion" for z in keine]
+    assert all(z["abgelehnt"] and not z["aktion_richtig"] for z in M.lauf(1, tmp_path / "b.json", Sagt("Unsinn")))
+    a = M.aufgaben(1)[3]
+    assert a["gruppe"] == "Filtern" and M.werte(a, {"aktion": "records.filter", "felder": {k: {"wert": v} for k, v in a["felder"].items()}})["felder_richtig"]
