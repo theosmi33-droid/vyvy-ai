@@ -12,7 +12,7 @@ Leser. Ein Feld ohne Fundstelle bleibt leer und steht im Ergebnis als offen; Unb
 (Tabellen, Angaben zu einzelnen Personen), erreicht weder das Modell noch ein Feld. Sagt ein Dateiname schon etwas über eine Person, heißt die Datei hier „Datei n (Name nicht gezeigt)“;
 welche das ist, steht für die Anwendung in `Unterlagen.namen`.
 
-Noch nicht in den Dienst verdrahtet; mit einem Sprachmodell nicht gemessen."""
+Im Dienst nur als Vorschlag (POST /v1/aktion mit --aktionen), ohne Ausführung; gemessen mit tools/live/aktion_messung.py."""
 
 from __future__ import annotations
 

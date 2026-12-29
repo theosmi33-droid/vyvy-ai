@@ -3,7 +3,7 @@
 Volltext und Vektoren je Mandant in einer SQLite-Datei (vyvy_core/ordner_index.py), gleich gewichtet gemischt (Reciprocal Rank Fusion). Treffer sind Stellen mit Datei, Seite und Zeile; keine Antwort.
 Eine Frage beendet zuerst den Arbeitsprozess, der gerade einliest (nach der laufenden Datei); erst danach startet er wieder. Während das Sprachmodell antwortet, belegt das Einlesen damit keinen Speicher.
 
-Als Bibliothek gebaut, noch nicht in den Dienst verdrahtet.
+Im Dienst nur mit --ordner (vyvy_core/dienst.py).
 
     ordner = OrdnerRag(ablage, einbetter, mandant="m1", rollen=frozenset({"buero"}))
     ordner.verknuepfe(pfad); ordner.indexiere_start()
@@ -133,6 +133,12 @@ class OrdnerRag:
             return zeile[0] if zeile else ""
         finally:
             c.close()
+
+    def halte(self) -> None:
+        """Ende des Programms: Arbeitsprozess beenden, der Index bleibt für den nächsten Start."""
+        with self._sperre:
+            self._gewollt = False
+            self._haelt_an()
 
     def trenne(self) -> None:
         """Ordner abgewählt: Arbeitsprozess beenden und den Index löschen. Nach einem Neustart der Anwendung löscht auch `trenne` ohne vorheriges `verknuepfe`."""

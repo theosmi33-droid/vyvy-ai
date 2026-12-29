@@ -24,6 +24,9 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   POST /v1/abgleich           {"dateien": ["a.pdf", "b.xml"]}: zwei bis fünf Dateien der Sitzung Angabe für Angabe nebeneinander (vyvy_core/belegabgleich.py), ohne Modell; Antwort {"dateien", "zeilen", "zusammenfassung", "hinweise", "kurztext"}
   POST /v1/urteil             nur im Praxistest (--praxistest): {"auftrag", "urteil": verschickt|geaendert|nicht, "frage", "auswahl", "antwort", "grund"} wird auf diesem Rechner festgehalten (vyvy_core/praxistest.py)
   DELETE /v1/sitzung          beendet die Sitzung und löscht ihren Slot
+  POST /v1/ordner             nur mit --ordner: {"frage": "..."}; Fundstellen aus dem verknüpften Ordner (vyvy_core/ordner_rag.py), wörtliche Zeilen, nie Modelltext; Antwort {"status", "text", "sekunden"}
+  GET  /v1/ordner             nur mit --ordner: {"stand": "...", "liest_ein": bool, "fehler": "..."}
+  POST /v1/aktion             nur mit --aktionen: {"bitte": "...", "dateien": ["a.pdf"]}; ein Vorschlag nach vyvy_core/action_contract.py mit Fundstellen. Der Dienst führt NICHTS aus: Zeigen, Bestätigen und Ausführen gehören der einbindenden Anwendung
 
 Mandant und Sitzung kommen NIE aus den Worten oder Parametern der Person: der Mandant steht in der Einrichtung, die Sitzung vergibt der Dienst selbst (unratbar) und die Person nennt sie nur im Kopf.
 Mit VYVY_DIENST_TOKEN ist für /v1 ein Bearer-Token nötig; ohne Token startet der Dienst nur auf der Loopback-Adresse (oder mit ausdrücklichem --ohne-token, wenn davor ein angemeldeter Zugang steht,
@@ -34,6 +37,7 @@ protokolliert (Ausnahme: eine im Praxistest beurteilte Antwort): das Protokoll n
 from __future__ import annotations
 
 import argparse
+import contextlib
 import datetime as dt
 import hmac
 import html
@@ -53,6 +57,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from . import acceptance as acc
+from . import action_contract as AC
+from . import mikro_fundstelle as MF
+from . import mikro_lesen as ML
+from . import ordner_index as OI
+from . import ordner_rag as OR
 from . import bueroweg as BW
 from . import quellenpflicht as QP
 from . import kern as K
@@ -291,7 +300,7 @@ def _status_aus(m: dict) -> tuple[str, str] | None:
 class Dienst:
     def __init__(self, server: LlamaServer, daten: Path, *, mandant: str = "live", max_sitzungen: int = 50, warten_s: float = 8.0, frist_s: float = 120.0, rate_je_minute: float = 20.0,
                  stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False, verwaist_s: float = 45.0,
-                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0, dateihilfe: str = "lesen", praxistest: Path | None = None, erster_entwurf: bool = False) -> None:
+                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0, dateihilfe: str = "lesen", praxistest: Path | None = None, erster_entwurf: bool = False, ordner: OR.OrdnerRag | None = None, aktionen: bool = False) -> None:
         if dateihilfe not in GD.STUFEN:
             raise ValueError(f"Dateihilfe: {', '.join(GD.STUFEN)}")
         self.dateihilfe = dateihilfe
@@ -334,6 +343,13 @@ class Dienst:
                 self._vorrechner = threading.Thread(target=self._rechne_vor, daemon=True)
                 self._vorrechner.start()
         threading.Thread(target=self._wache, daemon=True).start()
+        self.ordner, self.aktionen = ordner, aktionen
+        if ordner is not None:
+            ordner.indexiere_start()
+
+    def _ordner_ruht(self):
+        """Um jede Antwort des Modells: Solange sie läuft, belegt das Einlesen des Ordners keinen Speicher."""
+        return self.ordner.antwortet() if self.ordner is not None else contextlib.nullcontext()
 
     def _baue(self, chat) -> Assistant:
         d = NichtVerbundeneDaten()
@@ -489,6 +505,8 @@ class Dienst:
             self.schliessen(s)
         self.beendet.set()
         self._vor_abbruch.set()
+        if self.ordner is not None:
+            self.ordner.halte()
         if self._vorrechner is not None:
             self._vorrechner.join(5.0)  # eine Kopie auf die Platte darf noch fertig werden
         if self.broker.vorspann is not None:
@@ -644,7 +662,7 @@ class Dienst:
             self._modell_n += 1
         self._vor_abbruch.set()
         try:
-            with self.schlange.platz(self.warten_s if abbruch is None else self.warten_auftrag_s, abbruch, melde), self.broker.hold(owner_key(self.mandant, sitzung)):
+            with self._ordner_ruht(), self.schlange.platz(self.warten_s if abbruch is None else self.warten_auftrag_s, abbruch, melde), self.broker.hold(owner_key(self.mandant, sitzung)):
                 ans, fehler, hinweise = self.registry.mit_sitzung(self.mandant, sitzung, self.who, lauf)
         except Overloaded:
             return 503, BELEGT
@@ -930,6 +948,76 @@ class Dienst:
         except Exception:  # noqa: BLE001 - nie ein Fehlertext mit Inhalten im Protokoll
             return 500, {"fehler": "Beim Abgleich ist ein Fehler aufgetreten. Bitte noch einmal versuchen."}
 
+    # ---- Ordner und Aktionsvorschlag ----
+    def _annehmen(self, sitzung: str, text) -> tuple[int, dict] | None:
+        if not self.kenne(sitzung):
+            return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
+        if not isinstance(text, str) or not text.strip() or len(text) > MAX_FRAGE:
+            return 400, {"fehler": f"Die Frage fehlt oder ist länger als {MAX_FRAGE} Zeichen."}
+        if (warten := self.begrenzer.pruefe(sitzung)) > 0:
+            return 429, {"fehler": "Zu viele Anfragen in kurzer Zeit. Bitte einen Moment warten.", "wiederholen_in_s": max(1, round(warten))}
+        return None
+
+    @contextlib.contextmanager
+    def _modell(self, sitzung: str):
+        """Ein Modellplatz für einen Aufruf außerhalb des Gesprächs, im Slot dieser Sitzung; der Vorrechner tritt solange zurück."""
+        with self._lock:
+            self._modell_n += 1
+        self._vor_abbruch.set()
+        schluessel = owner_key(self.mandant, sitzung)
+        try:
+            with self._ordner_ruht(), self.schlange.platz(self.warten_s), self.broker.hold(schluessel):
+                yield SlotChat(self.broker, schluessel)
+        finally:
+            with self._lock:
+                self._modell_n, self._modell_seit = self._modell_n - 1, self._uhr()
+
+    def ordner_frage(self, sitzung: str, doc: dict) -> tuple[int, dict]:
+        if (nein := self._annehmen(sitzung, doc.get("frage"))) is not None:
+            return nein
+        t0 = time.monotonic()
+        try:
+            with self._modell(sitzung) as modell:
+                erg = OR.antworte(self.ordner, modell, self.who, doc["frage"], heute().isoformat(), frist=self.frist_s)
+        except Overloaded:
+            return 503, BELEGT
+        except OI.OrdnerFehler as e:
+            return 503, {"fehler": str(e)}
+        except Exception:  # noqa: BLE001 - nie ein Fehlertext mit Inhalten im Protokoll
+            return 500, {"fehler": "Bei der Suche im Ordner ist ein Fehler aufgetreten. Bitte noch einmal versuchen."}
+        return 200, {"status": erg.status, "text": erg.text, "sekunden": round(time.monotonic() - t0, 2)}
+
+    def ordner_stand(self) -> dict:
+        return {"stand": self.ordner.stand(self.who).satz(), "liest_ein": self.ordner.liest_ein(), "fehler": self.ordner.fehler}
+
+    def aktion(self, sitzung: str, doc: dict) -> tuple[int, dict]:
+        """Ein Vorschlag, nie eine Ausführung."""
+        bitte, namen = doc.get("bitte"), doc.get("dateien", [])
+        if (nein := self._annehmen(sitzung, bitte)) is not None:
+            return nein
+        if not isinstance(namen, list) or len(namen) > 5 or not all(isinstance(n, str) and DATEINAME.fullmatch(n) for n in namen):
+            return 400, {"fehler": "Bitte höchstens fünf Dateien dieses Gesprächs auswählen."}
+        pfade = [self.datei(sitzung, n) for n in namen]
+        if None in pfade:
+            return 404, {"fehler": "Eine der Dateien gibt es in diesem Gespräch nicht (mehr)."}
+        t0 = time.monotonic()
+        aktionen = AC.vertrag()
+        try:
+            with self._ordner_ruht(), self._leser:
+                u = ML.lies(pfade) if pfade else ML.Unterlagen()
+            with self._modell(sitzung) as modell:
+                dokument = AC.vorschlag(aktionen, modell, u, bitte, frist=min(self.frist_s, MF.FRIST_S))
+        except AC.Abgelehnt as e:
+            return 200, {"status": "abgelehnt", "grund": str(e), "sekunden": round(time.monotonic() - t0, 2)}
+        except Overloaded:
+            return 503, BELEGT
+        except (OSError, TimeoutError):
+            return 503, {"fehler": "Das Sprachmodell antwortet gerade nicht. Es wurde nichts ausgeführt."}
+        except Exception:  # noqa: BLE001
+            return 500, {"fehler": "Beim Vorschlag ist ein Fehler aufgetreten. Es wurde nichts ausgeführt."}
+        ergebnis = {"status": "keine"} if dokument is None else {"status": "vorschlag", "dokument": dokument, "offen": AC.offen(aktionen, dokument), "bezeichnung": aktionen[dokument["aktion"]].bezeichnung}
+        return 200, {**ergebnis, "hinweise": u.hinweise, "sekunden": round(time.monotonic() - t0, 2)}
+
     def gesundheit(self) -> tuple[int, dict]:
         modell = bool(self.server.slot_ids())  # der Dienst öffnet selbst keine Verbindung: der Modellserver wird über den Client des Modells (llm.py, nur Loopback) gefragt
         z = {"modell": modell, "stand": os.environ.get("VYVY_STAND", ""), "sitzungen": self.registry.count(), "belege_offen": len(self._beweis_offen) if self._vorrechner is not None and self._vorrechner.is_alive() else 0, **self.broker.status()}
@@ -1017,6 +1105,12 @@ def handler(dienst: Dienst):
             if pfad == "/health":
                 code, z = dienst.gesundheit()
                 return self._senden(code, z, t0)
+            if pfad == "/v1/ordner" and dienst.ordner is not None:
+                if not self._erlaubt():
+                    return self._senden(401, {"fehler": "Anmeldung nötig"}, t0, extra={"WWW-Authenticate": "Bearer"})
+                if not dienst.kenne(self.headers.get(SITZUNG_KOPF, "")):
+                    return self._senden(404, {"fehler": "Sitzung unbekannt"}, t0)
+                return self._senden(200, dienst.ordner_stand(), t0)
             if pfad == "/v1/dateien":
                 if not self._erlaubt():
                     return self._senden(401, {"fehler": "Anmeldung nötig"}, t0, extra={"WWW-Authenticate": "Bearer"})
@@ -1072,6 +1166,9 @@ def handler(dienst: Dienst):
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
             if pfad == "/v1/buero":
                 code, antwort = dienst.buero(self.headers.get(SITZUNG_KOPF, ""), doc)
+                return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
+            if (pfad == "/v1/ordner" and dienst.ordner is not None) or (pfad == "/v1/aktion" and dienst.aktionen):
+                code, antwort = (dienst.ordner_frage if pfad == "/v1/ordner" else dienst.aktion)(self.headers.get(SITZUNG_KOPF, ""), doc)
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
             if pfad == "/v1/urteil" and dienst.praxistest is not None:
                 code, antwort = dienst.praxistest.urteil(doc)
@@ -1138,7 +1235,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--vorspann-ordner", type=Path, default=None, help="ein Ordner auf der Platte für Kopien des Vorspanns, damit ein Neustart nicht neu rechnet; nie der Slot-Ordner. Braucht --vorspann-stand")
     ap.add_argument("--vorspann-stand", type=json.loads, default=None, help='wozu die Kopien gehören, als JSON: {"modell": SHA-256, "server": Stand, "kontext": je Slot, "kv": Typ}')
     ap.add_argument("--praxistest", type=Path, default=os.environ.get("VYVY_PRAXISTEST") or None, help="Ordner für den Praxistest mit erfundenen Unterlagen: hält Zeiten, Abbrüche und Urteile fest (vyvy_core/praxistest.py); ohne Angabe wird nichts festgehalten")
+    ap.add_argument("--aktionen", action="store_true", default=os.environ.get("VYVY_AKTIONEN") == "1", help="POST /v1/aktion einschalten: Vorschläge mit Fundstelle, ohne Ausführung")
+    ap.add_argument("--ordner", type=Path, default=os.environ.get("VYVY_ORDNER") or None, help="ein Ordner, in dem die Person Fragen stellen kann (POST /v1/ordner); braucht --ordner-modell und --ordner-server")
+    ap.add_argument("--ordner-modell", type=Path, default=os.environ.get("VYVY_ORDNER_MODELL") or None, help="die GGUF-Datei des Embedding-Modells (Prüfsumme in core/ordner_einbetter.json)")
+    ap.add_argument("--ordner-server", type=Path, default=os.environ.get("VYVY_ORDNER_SERVER") or None, help="das Programm llama-server für das Embedding-Modell")
     a = ap.parse_args(argv)
+    if a.ordner and not (a.ordner_modell and a.ordner_server):
+        print("--ordner braucht --ordner-modell und --ordner-server.", file=sys.stderr)
+        return 2
     token = os.environ.get("VYVY_DIENST_TOKEN", "")
     if a.host not in LOOPBACK and not token and not a.ohne_token:
         print("Der Dienst hört nicht nur auf der Loopback-Adresse: VYVY_DIENST_TOKEN setzen oder --ohne-token (nur hinter einem angemeldeten Zugang).", file=sys.stderr)
@@ -1147,7 +1251,15 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Der Modellserver läuft ohne die Pflicht-Flags der Isolation: {fehlt}", file=sys.stderr)
         return 2
     server = LlamaServer.for_pack(model_pack.load()[a.pack], a.server_url, timeout=300)
-    dienst = Dienst(server, a.daten, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist, slot_ordner=a.slot_ordner,
+    ordner = None
+    if a.ordner:
+        ordner = OR.OrdnerRag(a.daten / "ordner", OI.Einbetter.festgelegt([str(a.ordner_server)], a.ordner_modell), mandant=a.mandant, rollen=frozenset({"buero"}))
+        try:
+            ordner.verknuepfe(a.ordner)
+        except OI.OrdnerFehler as e:
+            print(str(e), file=sys.stderr)
+            return 2
+    dienst = Dienst(server, a.daten, ordner=ordner, aktionen=a.aktionen, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist, slot_ordner=a.slot_ordner,
                     vorspann_ordner=a.vorspann_ordner, vorspann_stand=a.vorspann_stand, warten_auftrag_s=a.warten_auftrag, dateihilfe=a.dateihilfe, praxistest=a.praxistest)
     httpd = baue(dienst, a.host, a.port)
 

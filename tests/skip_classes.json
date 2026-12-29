@@ -16,6 +16,7 @@
   "test_buerodatei_ocr.py": "environment",
   "test_mikro_fundstelle.py": "environment",
   "test_action_contract.py": "environment",
+  "test_dienst_ordner_aktion.py": "environment",
   "test_buero_daten.py": "environment",
   "test_lieferumfang.py": "environment",
   "test_mikro_fundstelle_stress.py": "environment",

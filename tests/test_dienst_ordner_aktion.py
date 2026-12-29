@@ -1,0 +1,99 @@
+"""Ordnersuche und Aktionsvorschlag im Dienst (POST /v1/ordner, POST /v1/aktion). Modell und Embedding sind Ersatzprogramme; echt sind HTTP, Slots, Einlesen, Sperren und Vertrag."""
+
+import contextlib
+import hashlib
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("docx")
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from test_ordner_rag import ERSATZ, word  # noqa: E402
+from test_vyvy_dienst import Modell, rufe, starte  # noqa: E402
+
+from vyvy_core import ordner_index as I  # noqa: E402
+from vyvy_core import ordner_rag as R  # noqa: E402
+
+
+@pytest.fixture()
+def modell():
+    m = Modell()
+    yield m
+    m.schliessen()
+
+
+@contextlib.contextmanager
+def laeuft(modell, tmp_path, **kw):
+    dienst, httpd, url = starte(modell, tmp_path, **kw)
+    try:
+        sitzung = rufe(url, "/v1/sitzung", "POST", {})[1]["sitzung"]
+        yield dienst, url, {"X-Vyvy-Sitzung": sitzung}
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+        dienst.beenden()
+
+
+def verknuepft(tmp_path) -> R.OrdnerRag:
+    skript, gguf, merker, unterlagen = tmp_path / "ersatz.py", tmp_path / "modell.gguf", tmp_path / "pids", tmp_path / "unterlagen"
+    skript.write_text(ERSATZ, encoding="utf-8")
+    gguf.write_bytes(b"ersatz")
+    merker.mkdir()
+    word(unterlagen / "mietvertrag.docx", "Mietvertrag Gewerberaum", "Die Kündigungsfrist beträgt sechs Monate zum Quartalsende.")
+    einbetter = I.Einbetter(befehl=(sys.executable, str(skript), str(merker), str(tmp_path / "dauer")), modell=str(gguf), sha256=hashlib.sha256(b"ersatz").hexdigest())
+    rag = R.OrdnerRag(tmp_path / "ablage", einbetter, mandant="live", rollen=frozenset({"buero"}), halt_frist_s=30)
+    rag.verknuepfe(unterlagen)
+    return rag
+
+
+def test_ohne_schalter_gibt_es_beide_wege_nicht(modell, tmp_path):
+    with laeuft(modell, tmp_path) as (_, url, kopf):
+        assert rufe(url, "/v1/ordner", "POST", {"frage": "Wie lange?"}, kopf)[0] == 404
+        assert rufe(url, "/v1/ordner", kopf=kopf)[0] == 404
+        assert rufe(url, "/v1/aktion", "POST", {"bitte": "Lege eine Aufgabe an"}, kopf)[0] == 404
+    assert not modell.bodies
+
+
+def test_die_ordnerfrage_zeigt_woertliche_zeilen_und_haelt_das_einlesen_an(modell, tmp_path):
+    rag = verknuepft(tmp_path)
+    modell.skript = [{"content": json.dumps({"enthalten": True, "zeilen": [2]})}]
+    with laeuft(modell, tmp_path, ordner=rag) as (_, url, kopf):
+        assert rag.warte(120), rag.fehler
+        code, stand, _ = rufe(url, "/v1/ordner", kopf=kopf)
+        assert code == 200 and not stand["liest_ein"] and not stand["fehler"], stand
+        code, a, _ = rufe(url, "/v1/ordner", "POST", {"frage": "Welche Kündigungsfrist gilt?"}, kopf)
+        assert code == 200 and a["status"] == "ok" and "Die Kündigungsfrist beträgt sechs Monate" in a["text"] and "mietvertrag.docx" in a["text"], a
+        assert modell.bodies[-1]["id_slot"] is not None  # im Slot der Sitzung, nicht in irgendeinem
+        assert rufe(url, "/v1/ordner", "POST", {"frage": ""}, kopf)[0] == 400
+        assert rufe(url, "/v1/ordner", "POST", {"frage": "Wie?"}, {"X-Vyvy-Sitzung": "fremd"})[0] == 404
+    assert (tmp_path / "ablage").is_dir() and rag.db.is_file()  # das Ende des Dienstes hält das Einlesen an, der Index bleibt
+
+
+def test_auch_eine_gewoehnliche_frage_haelt_das_einlesen_an(modell, tmp_path):
+    rag = verknuepft(tmp_path)
+    gezaehlt, echt = [], rag.antwortet
+
+    def zaehle():
+        gezaehlt.append(1)
+        return echt()
+
+    rag.antwortet = zaehle
+    with laeuft(modell, tmp_path, ordner=rag) as (_, url, kopf):
+        assert rufe(url, "/v1/antwort", "POST", {"frage": "Was ist ein Protokoll?"}, kopf)[0] == 200
+    assert gezaehlt
+
+
+def test_ein_aktionsvorschlag_nennt_fundstellen_und_fuehrt_nichts_aus(modell, tmp_path):
+    modell.skript = [{"content": json.dumps({"aktion": "records.find", "felder": {"query": [2, 3]}})}, {"content": '{"aktion": "keine"}'}, {"content": '{"aktion": "rm.alles", "felder": {}}'}]
+    with laeuft(modell, tmp_path, aktionen=True) as (dienst, url, kopf):
+        code, a, _ = rufe(url, "/v1/aktion", "POST", {"bitte": "Suche Angebot Lindner"}, kopf)
+        assert code == 200 and a["status"] == "vorschlag" and a["dokument"]["felder"]["query"]["wert"] == "Angebot Lindner" and not a["offen"], a
+        assert "siegel" not in a  # hier lässt sich nichts bestätigen
+        assert rufe(url, "/v1/aktion", "POST", {"bitte": "Wie spät ist es?"}, kopf)[1]["status"] == "keine"
+        assert rufe(url, "/v1/aktion", "POST", {"bitte": "Lösche alles"}, kopf)[1]["status"] == "abgelehnt"
+        assert rufe(url, "/v1/aktion", "POST", {"bitte": "Öffne", "dateien": ["../geheim.pdf"]}, kopf)[0] == 400
+        assert rufe(url, "/v1/aktion", "POST", {"bitte": "Öffne", "dateien": ["fehlt.pdf"]}, kopf)[0] == 404
+        assert not dienst.dateien_der_sitzung(kopf["X-Vyvy-Sitzung"])
