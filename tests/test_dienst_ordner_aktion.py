@@ -115,3 +115,9 @@ def test_die_messung_wertet_richtige_falsche_und_abgelehnte_antworten(tmp_path):
     assert all(z["abgelehnt"] and not z["aktion_richtig"] for z in M.lauf(1, tmp_path / "b.json", Sagt("Unsinn")))
     a = M.aufgaben(1)[3]
     assert a["gruppe"] == "Filtern" and M.werte(a, {"aktion": "records.filter", "felder": {k: {"wert": v} for k, v in a["felder"].items()}})["felder_richtig"]
+    alt = (M.AC.AUFTRAG, M.AC.schema)
+    M.lauf(1, tmp_path / "c.json", Sagt('{"aktion": "keine"}'), variante="erklaert_pflicht", samen=31)
+    assert (M.AC.AUFTRAG, M.AC.schema) == alt, "die Varianten ändern das Produkt nicht über den Lauf hinaus"
+    s = M.VARIANTEN["erklaert_pflicht"][1](M.AC.schema)(M.AC.vertrag(), 3, 4)
+    felder = {f["properties"]["aktion"]["enum"][0]: f["properties"]["felder"]["properties"] for f in s["anyOf"][1:]}
+    assert "anyOf" not in felder["records.filter"]["value"] and "anyOf" in felder["task.create"]["due"]
