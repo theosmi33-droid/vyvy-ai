@@ -5,11 +5,12 @@ Gemessen wird an frisch erzeugten Unterlagen des Teils „pruefung“, die bishe
 
 Notebook 1 (GPU T4, Internet an):
     !git clone https://github.com/theosmi33-droid/vyvy-ai.git && cd vyvy-ai && git checkout <commit>
-    !pip install -q transformers==5.27.1 peft==0.22.0 bitsandbytes==0.50.2 python-docx
+    !pip install -q transformers==5.27.1 peft==0.22.0 bitsandbytes==0.50.2 python-docx==1.2.0 simpleeval==1.0.8
     !cd vyvy-ai && python tools/live/mikro_lora.py trainiere --aus /kaggle/working/aus
     !cd vyvy-ai && python tools/live/mikro_lora.py wandle --aus /kaggle/working/aus
 Notebook 2 (ohne GPU, Internet an, Ausgabe von Notebook 1 als Eingabe):
     !git clone https://github.com/theosmi33-droid/vyvy-ai.git && cd vyvy-ai && git checkout <commit>
+    !pip install -q python-docx==1.2.0 simpleeval==1.0.8
     !cd vyvy-ai && python tools/live/mikro_lora.py messen --adapter /kaggle/input/<notebook-1>/aus --aus /kaggle/working/aus
 """
 
