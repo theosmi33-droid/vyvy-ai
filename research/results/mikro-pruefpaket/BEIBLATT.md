@@ -33,12 +33,12 @@ Stand 29.12.2026 (strengere Personensperre). Keine Freigabe: Geprüft wird ein P
 
 ## 3. Bekannte Grenzen
 
-- **Speicher:** Die 3.800-MiB-Grenze wurde nur mit einer cgroup auf einem Cloud-Rechner (Linux) geprüft: Spitze 3.528 MiB ohne OOM (Lauf 52410302046, Stand `6f236d4c`, 45 Anfragen). **Eine Stichprobe auf einem echten 8-GB-Windows-PC mit Browser und Virenschutz steht aus.**
+- **Speicher:** Die 3.800-MiB-Grenze wurde nur mit einer cgroup auf einem Cloud-Rechner (Linux) geprüft: Spitze 3.529 MiB ohne OOM (Lauf 52416739912, Stand `a6540004`, 45 Anfragen). **Eine Stichprobe auf einem echten 8-GB-Windows-PC mit Browser und Virenschutz steht aus.**
 - **Zeit:** auf Cloud-Rechnern zuletzt Median 10 bis 15 s, längste 75 s; auf einem Büro-PC sind längere Zeiten zu erwarten.
 - **Verlust durch die Sperre (spürbar):** Bei 15 von 88 Fließtext-Aufgaben eines älteren, verbrauchten Satzes ist eine nötige Zeile nicht mehr wählbar (vorher 6): Zeilen, die eine Person nennen und etwas über sie sagen, und Listen, Positionen und Pauschalen. An zwei Sätzen der Ordnersuche fehlt bei 1 von 100 und 2 von 60 Fragen eine nötige Zeile (vorher 0). Stark verrauschte Scans werden meist ganz abgewiesen, gedreht angelegte Seiten immer.
 - **Personensperre ist eine Erkennung, kein Beweis.** Bekannt offen: ein einzelner unbekannter Nachname ohne Anrede mit einer Angabe, die nach keinem heiklen Wort klingt; Beträge ohne Währung in einer Liste ohne Überschrift; ein Geldbetrag in Worten. Im Deutschen ist jedes Hauptwort groß; ohne Namensliste oder Erkennungsmodell bleibt diese Lücke.
 - **Noch nicht mit Modell und Soll gemessen:** der heutige Leseweg samt Sperre und 7.000-Zeichen-Grenze. Die letzte Messung mit Soll (Lauf 52094277624) lief mit dem Leseweg des Prototyps.
-- **Sperren an selbst erzeugten Dokumenten:** 63 Arten, in der Cloud mit je 50 Dokumenten; Stand `6f236d4c` bestanden (Lauf 52410302046), Stand `a6540004` läuft (Lauf 52416739912), lokal mit je 12 ohne Fund. Alle Arten wurden beim Bauen benutzt, also kein unabhängiger Beleg. Zwei Runden eines unabhängigen Prüf-Agenten fanden Lücken, die geschlossen wurden, soweit oben nicht genannt.
+- **Sperren an selbst erzeugten Dokumenten:** 63 Arten, in der Cloud mit je 50 Dokumenten; Stand `a6540004` bestanden (Lauf 52416739912: 63 Arten, 0 mit Tabellenzelle, 0 ohne Hinweis). Alle Arten wurden beim Bauen benutzt, also kein unabhängiger Beleg. Zwei Runden eines unabhängigen Prüf-Agenten fanden Lücken, die geschlossen wurden, soweit oben nicht genannt.
 - **Fehlsperrungen an erzeugtem Bürotext:** Die Sperre vom Morgen des 29.12. nahm bei 169 von 1.500 harmlosen Unterlagen Zeilen weg; jetzt bei 1. Rechnungssummen, die untereinander stehen, sperrt weiterhin die Tabellen-Sperre (rund 100 von 260 erzeugten Rechnungen).
 - **Soll-Angaben bisher:** von Sprachmodellen geschrieben; der Eigentümer hat 12 Fälle selbst nachgesehen.
 
