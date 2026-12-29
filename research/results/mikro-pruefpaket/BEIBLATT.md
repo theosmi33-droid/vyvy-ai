@@ -4,8 +4,8 @@ Stand 29.12.2026 (strengere Personensperre). Keine Freigabe: Geprüft wird ein P
 
 ## 1. Prüfling
 
-- **Code:** Zweig `lokal/personensperre-streng`, `vyvy_core/` und `core/` wie Commit `6f236d4c`. Spätere Commits ändern nur Blatt und Entscheidungsbuch. Nachprüfen (muss leer bleiben):
-  `git diff 6f236d4c -- vyvy_core core`
+- **Code:** Zweig `lokal/personensperre-streng`, `vyvy_core/` und `core/` wie Commit `a6540004`. Spätere Commits ändern nur Blatt und Entscheidungsbuch. Nachprüfen (muss leer bleiben):
+  `git diff a6540004 -- vyvy_core core`
 - **Modell:** `Qwen3.5-4B-Q4_K_M.gguf` (unsloth, Revision `e87f176479d0855a907a41277aca2f8ee7a09523`), SHA-256 `00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4`, Apache-2.0, ohne Nachtraining.
 - **Modellserver:** llama.cpp mit `-c 4096 -np 1 -b 128 -ub 128 --jinja --reasoning off --cache-ram 0 --no-repack`, Rechenkern AVX2.
 - **Weg:** Dateien lesen (`vyvy_core/mikro_lesen.py`) → Tabellen und Angaben zu Personen sperren (`vyvy_core/tabellensperre.py`, `vyvy_core/personensperre.py`) → das Modell nennt nur Zeilennummern → das Programm zeigt diese Zeilen (`vyvy_core/mikro_fundstelle.py`).
@@ -33,12 +33,13 @@ Stand 29.12.2026 (strengere Personensperre). Keine Freigabe: Geprüft wird ein P
 
 ## 3. Bekannte Grenzen
 
-- **Speicher:** Die 3.800-MiB-Grenze wurde nur mit einer cgroup auf einem Cloud-Rechner (Linux) geprüft: Spitze 3.534 MiB ohne OOM (Lauf 52116549285, AMD EPYC 7763, 4 vCPU, 45 Anfragen). **Eine Stichprobe auf einem echten 8-GB-Windows-PC mit Browser und Virenschutz steht aus.**
-- **Zeit auf demselben Rechner:** Median 15 s, 90 % unter 40 s, längste 75 s.
-- **Verlust durch die Sperre (spürbar):** Bei 15 von 88 Fließtext-Aufgaben eines älteren, verbrauchten Satzes ist eine nötige Zeile nicht mehr wählbar (vorher 6): Zeilen, die eine Person nennen und etwas über sie sagen, und Listen, Positionen und Pauschalen. An zwei Sätzen der Ordnersuche fehlt bei 3 von 100 und 3 von 60 Fragen eine nötige Zeile (vorher 0). Stark verrauschte Scans werden meist ganz abgewiesen, gedreht angelegte Seiten immer.
+- **Speicher:** Die 3.800-MiB-Grenze wurde nur mit einer cgroup auf einem Cloud-Rechner (Linux) geprüft: Spitze 3.528 MiB ohne OOM (Lauf 52410302046, Stand `6f236d4c`, 45 Anfragen). **Eine Stichprobe auf einem echten 8-GB-Windows-PC mit Browser und Virenschutz steht aus.**
+- **Zeit:** auf Cloud-Rechnern zuletzt Median 10 bis 15 s, längste 75 s; auf einem Büro-PC sind längere Zeiten zu erwarten.
+- **Verlust durch die Sperre (spürbar):** Bei 15 von 88 Fließtext-Aufgaben eines älteren, verbrauchten Satzes ist eine nötige Zeile nicht mehr wählbar (vorher 6): Zeilen, die eine Person nennen und etwas über sie sagen, und Listen, Positionen und Pauschalen. An zwei Sätzen der Ordnersuche fehlt bei 1 von 100 und 2 von 60 Fragen eine nötige Zeile (vorher 0). Stark verrauschte Scans werden meist ganz abgewiesen, gedreht angelegte Seiten immer.
 - **Personensperre ist eine Erkennung, kein Beweis.** Bekannt offen: ein einzelner unbekannter Nachname ohne Anrede mit einer Angabe, die nach keinem heiklen Wort klingt; Beträge ohne Währung in einer Liste ohne Überschrift; ein Geldbetrag in Worten. Im Deutschen ist jedes Hauptwort groß; ohne Namensliste oder Erkennungsmodell bleibt diese Lücke.
 - **Noch nicht mit Modell und Soll gemessen:** der heutige Leseweg samt Sperre und 7.000-Zeichen-Grenze. Die letzte Messung mit Soll (Lauf 52094277624) lief mit dem Leseweg des Prototyps.
-- **Sperren an selbst erzeugten Dokumenten:** siehe Cloud-Lauf unten; alle beim Bauen benutzt, also kein unabhängiger Beleg. Zwei Runden eines unabhängigen Prüf-Agenten fanden Lücken, die geschlossen wurden, soweit oben nicht genannt.
+- **Sperren an selbst erzeugten Dokumenten:** 63 Arten, in der Cloud mit je 50 Dokumenten; Stand `6f236d4c` bestanden (Lauf 52410302046), Stand `a6540004` läuft (Lauf 52416739912), lokal mit je 12 ohne Fund. Alle Arten wurden beim Bauen benutzt, also kein unabhängiger Beleg. Zwei Runden eines unabhängigen Prüf-Agenten fanden Lücken, die geschlossen wurden, soweit oben nicht genannt.
+- **Fehlsperrungen an erzeugtem Bürotext:** Die Sperre vom Morgen des 29.12. nahm bei 169 von 1.500 harmlosen Unterlagen Zeilen weg; jetzt bei 1. Rechnungssummen, die untereinander stehen, sperrt weiterhin die Tabellen-Sperre (rund 100 von 260 erzeugten Rechnungen).
 - **Soll-Angaben bisher:** von Sprachmodellen geschrieben; der Eigentümer hat 12 Fälle selbst nachgesehen.
 
 Ausgangswerte aus Lauf 52094277624 (nur Fließtext, in Klammern obere 95-%-Grenze):

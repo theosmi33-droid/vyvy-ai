@@ -5,7 +5,7 @@
 
 ## 29.12.2026 – Personensperre sperrt Sätze und Dateien, nicht nur Listen (Eigentümer)
 - **Entscheidung.** Jede Zeile, die erkennbar eine Person nennt und etwas über sie aussagt, wird gesperrt, auch im Fließtext; was erst im Zusammenhang der Datei zu einer Person gehört, ebenfalls. Ersetzt die Regel vom 27.12., nach der ganze Sätze lesbar blieben. Zweig `lokal/personensperre-streng`, nichts auf `main`, Prüfling beim Auditor unverändert.
-- **Preis [Entwicklungsrechner, ohne Modell].** Verbrauchter 200er-Satz: 15 statt 6 von 88 Fließtext-Aufgaben ohne nötige Zeile; Ordnersuche 3 von 100 und 3 von 60 statt 0.
+- **Preis [Entwicklungsrechner, ohne Modell].** Verbrauchter 200er-Satz: 15 statt 6 von 88 Fließtext-Aufgaben ohne nötige Zeile; Ordnersuche 1 von 100 und 2 von 60 statt 0. Nachgebessert am 29.12. (`a6540004`): An erzeugtem Bürotext nahm die Sperre 169 von 1500 harmlosen Unterlagen Zeilen weg („Vertragsbeginn ist …“ nach einer Überschrift als Vor- und Nachname), jetzt 1; die Leck-Prüfungen blieben ohne neuen Fund.
 - **Grenze.** Ein einzelner unbekannter Nachname mit harmlos klingender Angabe wird nicht erkannt. Regeln und Wortlisten schließen das nicht; ein lokales Namenserkennungsmodell wäre eine neue Abhängigkeit und ist nicht entschieden.
 
 ## 28.12.2026 – Öffentliches Repository: Namensprüfung aus dem Test genommen (Eigentümer)
