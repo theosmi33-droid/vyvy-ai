@@ -383,7 +383,7 @@ def test_saetze_und_geschaeftsangaben_bleiben_lesbar(satz):
 
 
 @pytest.mark.parametrize("satz", ["Frau Weber erhält ab Januar ein Monatsgehalt von 3.217,00 €.", "Sehr geehrte Frau Weber,", "Sandra Brunner, Geschäftsführerin", "Bauleitung: Frau Ott",
-                                  "Laut Aktennotiz ist Ngozi Adebayo seit Montag krankgeschrieben.", "Seit März wohnt Okafor in Calw.", "Die Prämie für Ngozi Adebayo beträgt 500 Euro."])
+                                  "Laut Aktennotiz ist Ngozi Adebayo seit Montag krankgeschrieben.", "Seit März wohnt Okafor in Calw.", "Die Prämie für Ngozi Adebayo beträgt 500 Euro.", "Laut Betriebsarzt darf Gruber nicht mehr schwer heben."])
 def test_ein_satz_ueber_eine_person_wird_nicht_gezeigt(satz):
     """Eigentümer 28.12.2026: Wer eine Person nennt und etwas über sie sagt, wird auch im Fließtext nicht gezeigt; die Zeilen davor und danach bleiben."""
     assert personensperre.zeilen(["Objekt: Mühlenpforte 3", satz, "Die Kündigungsfrist beträgt drei Monate."]) == {1}
@@ -411,7 +411,7 @@ def test_die_sperre_rechnet_auch_bei_langen_woertern_nicht_endlos():
 
 @pytest.mark.parametrize("zeilen", [["Dienstleistungsvertrag", "Vertragsbeginn ist der 04.02.2027, die Laufzeit beträgt 24 Monate."], ["Mietvertrag für Bürogeräte", "Vertragsbeginn ist der 09.04.2026."],
                                     ["Betreff: Ihre Anfrage", "Wir bestätigen die Anfrage vom 3. Mai."], ["Kugelschreiber blau, 28 Kartons", "Etikettenrollen, 21 Stück"],
-                                    ["Vorschreibung Kommunalabgabe", "Festgesetzt wird eine Abgabe von 381,97 €."]])
+                                    ["Vorschreibung Kommunalabgabe", "Festgesetzt wird eine Abgabe von 381,97 €."], ["Als Zahlungsreferenz ist KD78895 zu verwenden.", "Binnen Monatsfrist ist Beschwerde möglich."]])
 def test_ueberschrift_und_erster_satz_sind_keine_person(zeilen):
     """29.12.2026: An erzeugtem Bürotext nahm die Sperre 169 von 1500 harmlosen Unterlagen Zeilen weg, weil zwei Hauptwörter über den Umbruch wie Vor- und Nachname aussahen."""
     assert personensperre.zeilen(zeilen) == set() and personensperre.akte(zeilen, zeilen, "unterlage.docx") == set()
