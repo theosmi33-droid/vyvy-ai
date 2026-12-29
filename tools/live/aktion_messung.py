@@ -111,6 +111,18 @@ def tabelle(zeilen: list[dict]) -> str:
     return "\n".join(aus)
 
 
+class Mitschrift:
+    """Reicht an das Modell durch und behält die letzte Antwort im Wortlaut: Die Aufgaben sind erfunden, das Protokoll darf sie zeigen."""
+
+    def __init__(self, modell) -> None:
+        self.modell, self.letzte = modell, ""
+
+    def complete(self, *a, **k):
+        antwort = self.modell.complete(*a, **k)
+        self.letzte = antwort.text
+        return antwort
+
+
 def lauf(je: int, out: Path, modell=None) -> list[dict]:
     """`modell`: nur für Tests; ohne Angabe startet der enge Modellserver des Produkts."""
     server = None
@@ -122,7 +134,7 @@ def lauf(je: int, out: Path, modell=None) -> list[dict]:
 
         server = W.Server(out.with_suffix(".server.log"))
         modell = LlamaServer(f"http://127.0.0.1:{W.PORT}", 600)
-    aktionen = AC.vertrag()
+    aktionen, roh = AC.vertrag(), Mitschrift(modell)
     ergebnisse: list[dict] = []
     doc = {"commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip(), "aufgaben": ergebnisse}
     try:
@@ -131,19 +143,20 @@ def lauf(je: int, out: Path, modell=None) -> list[dict]:
                 u = lies(a, Path(t))
                 t0, dokument, abgelehnt = time.monotonic(), None, ""
                 try:
-                    dokument = AC.vorschlag(aktionen, modell, u, a["bitte"])
+                    dokument = AC.vorschlag(aktionen, roh, u, a["bitte"])
                 except AC.Abgelehnt as e:
                     abgelehnt = str(e)
                 except OSError as e:
                     abgelehnt = f"{type(e).__name__}: {e}"[:200]
-                z = {"id": a["id"], "gruppe": a["gruppe"], "bitte": a["bitte"], "dokument": dokument, "abgelehnt": abgelehnt, "gesperrt": u.gesperrt, "sekunden": round(time.monotonic() - t0, 2), **werte(a, dokument)}
+                z = {"id": a["id"], "gruppe": a["gruppe"], "bitte": a["bitte"], "dokument": dokument, "abgelehnt": abgelehnt, "gesperrt": u.gesperrt, "roh": roh.letzte, "sekunden": round(time.monotonic() - t0, 2), **werte(a, dokument)}
                 if abgelehnt:
                     z["aktion_richtig"] = z["felder_richtig"] = False
                 ergebnisse.append(z)
                 if server:
                     doc["speicher_gib"] = server.speicher()
                 out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-                print(json.dumps({k: z[k] for k in ("id", "gruppe", "aktion_richtig", "felder_richtig", "abgelehnt", "sekunden")}, ensure_ascii=False), flush=True)
+                kurz = {k: z[k] for k in ("id", "gruppe", "bitte", "aktion_richtig", "felder_richtig", "abgelehnt", "sekunden")}
+                print(json.dumps({**kurz, "aktion": dokument and dokument["aktion"], "ist": {k: v["wert"] for k, v in (dokument or {}).get("felder", {}).items()}, "roh": roh.letzte}, ensure_ascii=False), flush=True)
     finally:
         if server:
             server.stopp()
