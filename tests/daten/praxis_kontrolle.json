@@ -1,0 +1,1479 @@
+{
+ "betrieb": "Kleine Liegenschaftsverwaltung in einem erfundenen Ort in der Deutschschweiz mit Mietwohnungen und Stockwerkeigentum",
+ "dokumente": [
+  {
+   "pfad": "Intern/Arbeitsanweisung_Bewirtschaftung_2027",
+   "format": "docx",
+   "zeilen": [
+    "Arbeitsanweisung Bewirtschaftung und Hauswartung",
+    "Treuwerk Liegenschaften Amsler & Frei AG, Hinterbrunnen",
+    "Version 4, gültig ab 1. Januar 2027",
+    "1. Zweck",
+    "Diese Anweisung regelt die Abläufe im Büro und bei den betreuten Objekten.",
+    "Sie gilt für Bewirtschafterinnen, Sachbearbeitung und Hauswarte.",
+    "Abweichungen sind nur mit Zustimmung der Geschäftsleitung zulässig.",
+    "2. Erreichbarkeit",
+    "Das Büro ist Montag bis Freitag von 08:00 bis 12:00 Uhr bedient.",
+    "Nachmittags ist von 13:30 bis 17:00 Uhr geöffnet, freitags bis 16:00 Uhr.",
+    "Ausserhalb dieser Zeiten nimmt der Pikettdienst Notfälle entgegen.",
+    "Der Pikettdienst wechselt jeweils am Montag um 08:00 Uhr.",
+    "Als Notfall gelten Wasser, Gas, Stromausfall im ganzen Haus und Heizungsausfall.",
+    "Eine defekte Glühbirne ist kein Notfall.",
+    "3. Posteingang",
+    "Eingehende Post wird am selben Tag gestempelt und eingescannt.",
+    "Kündigungen werden sofort der zuständigen Bewirtschafterin vorgelegt.",
+    "Bei Kündigungen wird der Briefumschlag aufbewahrt.",
+    "E-Mails von Mietern werden innerhalb von zwei Arbeitstagen beantwortet.",
+    "Kann die Sache nicht erledigt werden, geht eine Eingangsbestätigung hinaus.",
+    "4. Schadenmeldungen",
+    "Jede Meldung wird mit Datum, Objekt, Wohnung und Rückrufnummer erfasst.",
+    "Die Bewirtschafterin entscheidet über die Dringlichkeit.",
+    "Reparaturen bis CHF 800.- darf der Hauswart selbst in Auftrag geben.",
+    "Bis CHF 5'000.- entscheidet die Bewirtschafterin.",
+    "Darüber hinaus braucht es die schriftliche Zustimmung der Eigentümerschaft.",
+    "Bei Wasserschäden werden immer Fotos gemacht, bevor getrocknet wird.",
+    "Versicherungsfälle sind innert fünf Tagen der Gebäudeversicherung zu melden.",
+    "5. Offerten",
+    "Ab einem erwarteten Betrag von CHF 10'000.- werden drei Offerten eingeholt.",
+    "Offerten werden in einer Vergleichstabelle gegenübergestellt.",
+    "Der günstigste Preis allein ist kein Zuschlagskriterium.",
+    "Zu bewerten sind auch Referenzen, Termine und Garantie.",
+    "Absagen an nicht berücksichtigte Firmen erfolgen schriftlich.",
+    "6. Vermietung",
+    "Inserate werden erst nach Eingang der gültigen Kündigung aufgeschaltet.",
+    "Von Interessenten wird ein Betreibungsauszug verlangt.",
+    "Der Auszug darf nicht älter als drei Monate sein.",
+    "Die Bruttomiete soll höchstens ein Drittel des Einkommens betragen.",
+    "Referenzen beim bisherigen Vermieter werden telefonisch geprüft.",
+    "Absagen enthalten keine Begründung.",
+    "Unterlagen abgelehnter Bewerber werden nach 30 Tagen vernichtet.",
+    "7. Mietvertrag und Depot",
+    "Verträge werden nur mit dem aktuellen Formular des Büros erstellt.",
+    "Das Mietzinsdepot beträgt in der Regel drei Monatsmieten ohne Nebenkosten.",
+    "Das Depot wird auf ein Konto auf den Namen der Mieterschaft einbezahlt.",
+    "Die Schlüssel werden erst ausgehändigt, wenn das Depot bestätigt ist.",
+    "8. Wohnungsübergabe",
+    "Für jede Übergabe wird mindestens eine Stunde eingeplant.",
+    "Abnahmen finden an Werktagen bei Tageslicht statt.",
+    "Ins Protokoll kommen Zählerstände, Schlüsselzahl und alle Mängel.",
+    "Mängel werden mit Foto belegt.",
+    "Das Protokoll unterschreiben beide Seiten vor Ort.",
+    "Verweigert jemand die Unterschrift, wird ein Zeuge notiert.",
+    "Nachträgliche Mängel werden innert drei Arbeitstagen schriftlich gerügt.",
+    "9. Mahnwesen",
+    "Mietzinse sind monatlich im Voraus fällig.",
+    "Die Zahlungseingänge werden am 5. jedes Monats geprüft.",
+    "Die erste Erinnerung geht am 8. des Monats ohne Gebühr hinaus.",
+    "Die zweite Mahnung folgt zehn Tage später mit einer Gebühr von CHF 30.-.",
+    "Eine Zahlungsfrist mit Kündigungsandrohung wird nur eingeschrieben versandt.",
+    "Diese Frist beträgt bei Wohnräumen mindestens 30 Tage.",
+    "Ratenzahlungen werden schriftlich vereinbart.",
+    "10. Nebenkostenabrechnung",
+    "Die Heizperiode läuft vom 1. Juli bis 30. Juni.",
+    "Die Abrechnung wird bis spätestens 31. Oktober verschickt.",
+    "Mieter haben 30 Tage Zeit, die Belege einzusehen.",
+    "Guthaben werden innert 30 Tagen zurückbezahlt.",
+    "Die Akontobeträge werden jährlich überprüft.",
+    "11. Hauswartung",
+    "Der Hauswart führt je Objekt ein Kontrollbuch.",
+    "Treppenhaus und Eingang werden wöchentlich gereinigt.",
+    "Die Beleuchtung im Aussenbereich wird jeden ersten Montag geprüft.",
+    "Spielgeräte werden monatlich kontrolliert und das Ergebnis eingetragen.",
+    "Feuerlöscher werden alle drei Jahre durch eine Fachfirma gewartet.",
+    "Im Treppenhaus dürfen keine Schuhschränke oder Kartons stehen.",
+    "Kinderwagen sind erlaubt, wenn der Fluchtweg 1.20 m breit bleibt.",
+    "12. Winterdienst",
+    "Bei Schneefall oder Eis sind die Zugänge bis 07:00 Uhr zu räumen.",
+    "An Sonn- und Feiertagen genügt 08:00 Uhr.",
+    "Gestreut wird mit Splitt, Salz nur auf Treppen bei Eisregen.",
+    "Jeder Einsatz wird mit Uhrzeit im Kontrollbuch notiert.",
+    "13. Schlüssel",
+    "Schlüssel werden nur gegen Quittung ausgegeben.",
+    "Nachbestellungen erfolgen ausschliesslich durch das Büro.",
+    "Ein verlorener Schlüssel ist innert 24 Stunden zu melden.",
+    "Der Schlüsselschrank bleibt abgeschlossen.",
+    "14. Datenschutz",
+    "Mieterdossiers liegen im abschliessbaren Aktenschrank oder im System.",
+    "An Nachbarn werden keine Auskünfte über Mieter erteilt.",
+    "Ausgediente Unterlagen kommen in den Aktenvernichter.",
+    "Dossiers werden zehn Jahre nach Vertragsende gelöscht.",
+    "15. Eigentümerversammlungen",
+    "Die Einladung geht mindestens 20 Tage vor der Versammlung hinaus.",
+    "Traktanden der Eigentümer müssen 40 Tage vorher eingehen.",
+    "Das Protokoll wird innert 30 Tagen zugestellt.",
+    "16. Ferien und Stellvertretung",
+    "Ferienwünsche werden bis Ende Januar im Kalender eingetragen.",
+    "Während der Ferien gilt die Stellvertretung gemäss Wochenplan.",
+    "Frau Berisha wird durch Herrn Amsler vertreten.",
+    "Die Übergabe offener Fälle erfolgt schriftlich.",
+    "17. Weiterbildung",
+    "Jede Person hat Anspruch auf fünf Weiterbildungstage pro Jahr.",
+    "Der Nothelferkurs findet am 18. März 2027 statt.",
+    "17a. Telefon und E-Mail",
+    "Am Telefon werden keine Auskünfte über Mietzinse an Dritte erteilt.",
+    "Zusagen an Mieter werden immer schriftlich bestätigt.",
+    "Die Abwesenheitsnotiz nennt die Stellvertretung.",
+    "Anhänge mit Personendaten werden verschlüsselt versendet.",
+    "17b. Objektbegehungen",
+    "Jede Liegenschaft wird mindestens zweimal pro Jahr begangen.",
+    "Dabei werden Dach, Keller, Fassade, Umgebung und Spielplatz geprüft.",
+    "Die Ergebnisse kommen in ein Begehungsprotokoll mit Fotos.",
+    "Aus dem Protokoll entsteht eine Liste der Massnahmen mit Verantwortlichen.",
+    "18. Rechnungen und Zahlungen",
+    "Lieferantenrechnungen werden am Eingangstag erfasst und dem Objekt zugeordnet.",
+    "Die zuständige Bewirtschafterin visiert innert fünf Arbeitstagen.",
+    "Unklare Positionen werden vor dem Visum beim Lieferanten nachgefragt.",
+    "Zahlungen werden jeweils am Dienstag und Freitag ausgelöst.",
+    "Jede Zahlung braucht zwei Unterschriften.",
+    "Skontofristen werden auf der Rechnung farbig markiert.",
+    "Barauslagen der Hauswarte werden monatlich mit Quittung abgerechnet.",
+    "19. Aufträge an Handwerker",
+    "Aufträge werden schriftlich mit Objekt, Wohnung und Kontaktperson erteilt.",
+    "Mündliche Aufträge im Notfall werden am nächsten Arbeitstag bestätigt.",
+    "Die Mieterschaft wird über den Besuchstermin informiert.",
+    "Nach Abschluss wird ein unterschriebener Arbeitsrapport verlangt.",
+    "Garantiefristen werden im Objektdossier eingetragen.",
+    "Mängel werden vor Ablauf der Garantiefrist schriftlich gerügt.",
+    "20. Leerstand",
+    "Freie Wohnungen werden mindestens alle zwei Wochen gelüftet.",
+    "In der Heizperiode bleibt die Heizung auf tiefer Stufe eingeschaltet.",
+    "Wasserhähne werden bei längerem Leerstand kurz laufen gelassen.",
+    "Besichtigungen werden in Gruppen von höchstens sechs Personen geführt.",
+    "Der Schlüssel für Besichtigungen liegt im Büro, nicht im Milchkasten.",
+    "21. Umgang mit Reklamationen",
+    "Jede Reklamation wird sachlich aufgenommen, auch wenn sie unbegründet scheint.",
+    "Bei Lärmklagen wird zuerst ein Lärmprotokoll verlangt.",
+    "Danach erhält die betroffene Mieterschaft ein Schreiben mit Verweis auf die",
+    "Hausordnung.",
+    "Bei Wiederholung folgt eine schriftliche Abmahnung.",
+    "Die klagende Partei wird über das Vorgehen informiert, nicht über Antworten.",
+    "22. Ablage",
+    "Dateinamen beginnen mit dem Objekt, danach folgt das Thema und das Datum.",
+    "Originale von Verträgen bleiben im Aktenschrank.",
+    "Entwürfe werden nach Unterzeichnung gelöscht.",
+    "Telefonnotizen werden noch am selben Tag im Dossier abgelegt.",
+    "23. Budget und Unterhaltsplanung",
+    "Für jede Liegenschaft wird im Herbst ein Unterhaltsbudget erstellt.",
+    "Grössere Arbeiten werden auf fünf Jahre im Voraus geplant.",
+    "Die Eigentümerschaft erhält die Planung bis Ende November.",
+    "Abweichungen über zehn Prozent werden begründet.",
+    "24. Versicherungsfälle",
+    "Jeder Fall erhält eine eigene Mappe mit Fotos, Rapporten und Rechnungen.",
+    "Vor grösseren Sanierungen wartet man die Zusage der Versicherung ab.",
+    "Sofortmassnahmen zur Schadenminderung sind immer zulässig.",
+    "Der Stand offener Fälle wird jeden Montag besprochen.",
+    "25. Praktikum und Lehre",
+    "Lernende führen keine Wohnungsabnahmen alleine durch.",
+    "Schreiben mit Rechtswirkung werden von einer zweiten Person geprüft.",
+    "18. Inkrafttreten",
+    "Diese Version ersetzt Version 3 vom 1. März 2025.",
+    "Hinterbrunnen, 15. Dezember 2026",
+    "Reto Amsler und Chantal Frei, Geschäftsleitung"
+   ]
+  },
+  {
+   "pfad": "Liegenschaften/Protokoll_STWEG_Muehlerain4_2026",
+   "format": "docx",
+   "zeilen": [
+    "Protokoll der ausserordentlichen Versammlung",
+    "Stockwerkeigentümergemeinschaft Mühlerain 4, Hinterbrunnen",
+    "Datum: 03.12.2026, 19:00 bis 21:10 Uhr",
+    "Ort: Sitzungszimmer Treuwerk, Lindengasse 6",
+    "Vorsitz: Frau Chantal Frei",
+    "Protokoll: Frau Nadja Berisha",
+    "Vertreten sind 8 von 10 Einheiten mit 812 von 1000 Wertquoten.",
+    "Die Versammlung ist beschlussfähig.",
+    "Traktandum 1: Sanierung Flachdach",
+    "Die Abdichtung ist an der Nordseite undicht.",
+    "Vorgelegt wurden drei Offerten zwischen CHF 61'000.- und CHF 78'500.-.",
+    "Beschluss: Vergabe an die Firma Dachwerk Gubler zu CHF 66'400.-.",
+    "Abstimmung: 7 Ja, 1 Nein, 0 Enthaltungen.",
+    "Finanzierung: CHF 50'000.- aus dem Erneuerungsfonds.",
+    "Der Rest wird als Sonderbeitrag nach Wertquoten erhoben.",
+    "Der Sonderbeitrag ist bis 31.03.2027 zu bezahlen.",
+    "Baubeginn frühestens im Mai 2027.",
+    "Die Offerte Gubler enthält eine Garantie von zehn Jahren auf die Abdichtung.",
+    "Ein Gerüst ist im Preis eingeschlossen.",
+    "Die Spenglerarbeiten am Dachrand werden gleichzeitig ausgeführt.",
+    "Traktandum 2: Ladestationen in der Einstellhalle",
+    "Herr Zgraggen wünscht eine Ladestation für sein Elektroauto.",
+    "Die Verwaltung klärt die Kapazität des Hausanschlusses ab.",
+    "Beschluss: Vorabklärung für höchstens CHF 1'500.-.",
+    "Abstimmung: 8 Ja, einstimmig.",
+    "Traktandum 3: Hauswartung",
+    "Mehrere Eigentümer bemängeln die Reinigung der Einstellhalle.",
+    "Die Halle soll künftig zweimal statt einmal jährlich gereinigt werden.",
+    "Die Mehrkosten von rund CHF 420.- pro Jahr werden akzeptiert.",
+    "Wortmeldungen zum Flachdach",
+    "Frau Imhof fragt, ob die Terrasse während der Arbeiten benutzbar bleibt.",
+    "Frau Frei erklärt, dass sie für rund zwei Wochen gesperrt werden muss.",
+    "Herr Zgraggen regt an, gleichzeitig die Blitzschutzanlage prüfen zu lassen.",
+    "Die Verwaltung holt dafür eine separate Kostenschätzung ein.",
+    "Die Versammlung wünscht eine Information zwei Wochen vor Baubeginn.",
+    "Herr Wyss stimmte gegen die Vergabe, weil er die günstigste Offerte bevorzugt.",
+    "Dies wird auf seinen Wunsch im Protokoll festgehalten.",
+    "Traktandum 4: Verschiedenes",
+    "Frau Imhof bittet, die Velos nicht vor dem Kellerabgang abzustellen.",
+    "Die nächste ordentliche Versammlung findet am 20.05.2027 statt.",
+    "Anfechtungen sind innert eines Monats seit Kenntnis beim Gericht einzureichen.",
+    "Für das Protokoll: N. Berisha"
+   ]
+  },
+  {
+   "pfad": "Mietverhaeltnisse/Abnahmeprotokoll_Kaegi_Sonnhalde12",
+   "format": "docx",
+   "zeilen": [
+    "Wohnungsabnahmeprotokoll",
+    "Objekt: Sonnhalde 12, 2. Obergeschoss links, 3.5 Zimmer",
+    "Ausziehende Mieterschaft: Sven und Lea Kägi",
+    "Datum der Abnahme: 30.11.2026, 14:00 Uhr",
+    "Für die Verwaltung: Nadja Berisha",
+    "Zählerstand Strom: 18'422 kWh",
+    "Zählerstand Warmwasser: 311 m3",
+    "Zurückgegebene Schlüssel: 4 von 5",
+    "Ein Briefkastenschlüssel fehlt und wird bis 07.12.2026 nachgeliefert.",
+    "Feststellungen:",
+    "Küche: Glaskeramik mit Kratzern, normale Abnutzung.",
+    "Küche: Gemüseschublade im Kühlschrank gesprungen, zulasten Mieterschaft.",
+    "Wohnzimmer: Brandfleck im Parkett, ca. 4 cm, zulasten Mieterschaft.",
+    "Bad: Silikonfugen schwarz verfärbt, werden durch den Vermieter erneuert.",
+    "Balkon: in Ordnung.",
+    "Kinderzimmer: Dübellöcher zugespachtelt, in Ordnung.",
+    "Die Mieterschaft anerkennt ihren Anteil an Kühlschrank und Parkett.",
+    "Zustand der übrigen Räume:",
+    "Eingang: Garderobe vollständig, Gegensprechanlage funktioniert.",
+    "Schlafzimmer: Wände leicht vergilbt, normale Abnutzung.",
+    "Schlafzimmer: Storenkurbel vorhanden.",
+    "Küche: Backofen gereinigt, Bleche vollständig.",
+    "Küche: Dampfabzugfilter ersetzt.",
+    "Küche: Spülbecken entkalkt.",
+    "Bad: Badewanne ohne Schäden.",
+    "Bad: Spiegelschrank mit zwei Tablaren, eines davon neu eingesetzt.",
+    "WC: Spülung läuft nach, Meldung an Sanitär durch die Verwaltung.",
+    "Fenster: innen und aussen gereinigt.",
+    "Keller: geräumt und gewischt.",
+    "Estrich: ein alter Stuhl zurückgelassen, wird bis 07.12.2026 abgeholt.",
+    "Briefkasten: Namensschild entfernt.",
+    "Allgemein:",
+    "Die Wohnung wurde gereinigt übergeben.",
+    "Die Endreinigung ist in Küche und Bad ohne Beanstandung.",
+    "Die Malerarbeiten werden durch den Vermieter veranlasst.",
+    "Fotos sind im Dossier abgelegt, Anzahl 23.",
+    "Weiteres Vorgehen:",
+    "Die Schlussabrechnung folgt nach Eingang der Handwerkerrechnungen.",
+    "Das Depot wird bis dahin nicht freigegeben.",
+    "Geschätzter Anteil der Mieterschaft: CHF 385.-",
+    "Neue Adresse: Rebenweg 3, 8998 Oberwilen",
+    "Unterschriften auf dem Original vorhanden."
+   ]
+  },
+  {
+   "pfad": "Korrespondenz/Mietzinsanpassung_Jovanovic",
+   "format": "docx",
+   "zeilen": [
+    "Treuwerk Liegenschaften Amsler & Frei AG",
+    "Lindengasse 6, 8999 Hinterbrunnen",
+    "info@treuwerk.example",
+    "Einschreiben",
+    "Herr Dragan Jovanovic",
+    "Birkenpark 9, 8999 Hinterbrunnen",
+    "Hinterbrunnen, 11.12.2026",
+    "Mitteilung einer Mietzinsänderung, 4.5-Zimmer-Wohnung im 1. Stock",
+    "Sehr geehrter Herr Jovanovic",
+    "Auf den nächsten Kündigungstermin passen wir Ihren Mietzins an.",
+    "Bisheriger Nettomietzins: CHF 1'940.-",
+    "Neuer Nettomietzins: CHF 1'995.-",
+    "Akontozahlung Nebenkosten unverändert: CHF 230.-",
+    "Gültig ab: 01.04.2027",
+    "Begründung: wertvermehrende Investition, neue Fenster im Herbst 2026.",
+    "Das amtliche Formular liegt diesem Schreiben bei.",
+    "Sie können die Anpassung innert 30 Tagen bei der Schlichtungsbehörde anfechten.",
+    "Freundliche Grüsse",
+    "Nadja Berisha, Bewirtschaftung"
+   ]
+  },
+  {
+   "pfad": "Korrespondenz/Kuendigungsbestaetigung_Zumsteg",
+   "format": "docx",
+   "zeilen": [
+    "Treuwerk Liegenschaften Amsler & Frei AG",
+    "Frau Vreni Zumsteg, Birkenpark 7, 8999 Hinterbrunnen",
+    "Hinterbrunnen, 18.12.2026",
+    "Bestätigung Ihrer Kündigung",
+    "Sehr geehrte Frau Zumsteg",
+    "Ihr Kündigungsschreiben ist am 17.12.2026 bei uns eingetroffen.",
+    "Das Mietverhältnis für die 2.5-Zimmer-Wohnung endet am 31.03.2027.",
+    "Die Abnahme findet am 01.04.2027 um 09:00 Uhr in der Wohnung statt.",
+    "Besichtigungen durch Interessenten sprechen wir vorher mit Ihnen ab.",
+    "Bitte geben Sie bei der Abnahme alle Schlüssel zurück.",
+    "Der Parkplatz Nr. 14 ist damit ebenfalls gekündigt.",
+    "Freundliche Grüsse",
+    "Nadja Berisha"
+   ]
+  },
+  {
+   "pfad": "Korrespondenz/Aktennotiz_Wasserschaden_Sonnhalde12",
+   "format": "docx",
+   "zeilen": [
+    "Aktennotiz Wasserschaden",
+    "Objekt: Sonnhalde 12",
+    "Datum: 19.12.2026",
+    "Meldung um 06:50 Uhr durch Frau Hasler, Wohnung im Erdgeschoss.",
+    "Wasser läuft aus der Decke im Badezimmer.",
+    "Hauswart Urs Bleuler hat um 07:15 Uhr den Haupthahn zugedreht.",
+    "Ursache: geplatzter Zulaufschlauch der Waschmaschine in der Wohnung darüber.",
+    "Sanitär Rohrbach war um 08:30 Uhr vor Ort.",
+    "Betroffen sind Bad und Gang im Erdgeschoss.",
+    "Entfeuchter wurden aufgestellt, Laufzeit voraussichtlich zwei Wochen.",
+    "Stromkosten der Geräte: Zählerstand beim Start 0 Stunden notiert.",
+    "Gebäudeversicherung informieren: Frist läuft, erledigt Chantal.",
+    "Haftpflicht der Mieterin im 1. Stock: Angaben noch ausstehend.",
+    "Nächste Kontrolle der Feuchtigkeit am 05.01.2027.",
+    "Notiert: U. Bleuler"
+   ]
+  },
+  {
+   "pfad": "Korrespondenz/Aktennotiz_Anruf_Herr_Zgraggen",
+   "format": "docx",
+   "zeilen": [
+    "Telefonnotiz",
+    "22.12.2026, 16:05 Uhr",
+    "Anrufer: Herr Zgraggen, Mühlerain 4",
+    "Das Garagentor bleibt seit gestern halb offen stehen.",
+    "Er möchte Rückmeldung bis morgen Mittag.",
+    "Torfirma Portamat ist informiert, kommt am 24.12.2026 am Vormittag.",
+    "Kosten gehen auf die Gemeinschaft.",
+    "Notiert: Chantal Frei"
+   ]
+  },
+  {
+   "pfad": "Korrespondenz/Zahlungserinnerung_Huerlimann",
+   "format": "docx",
+   "zeilen": [
+    "Treuwerk Liegenschaften Amsler & Frei AG",
+    "Herrn Pascal Hürlimann, Birkenpark 9, 8999 Hinterbrunnen",
+    "Hinterbrunnen, 08.12.2026",
+    "Zahlungserinnerung",
+    "Sehr geehrter Herr Hürlimann",
+    "Den Mietzins für den Monat Dezember 2026 haben wir noch nicht erhalten.",
+    "Offener Betrag: CHF 1'610.-",
+    "Bitte überweisen Sie ihn bis 15.12.2026.",
+    "Falls Sie bereits bezahlt haben, betrachten Sie dieses Schreiben als erledigt.",
+    "Bei Schwierigkeiten melden Sie sich, wir finden eine Lösung.",
+    "Freundliche Grüsse",
+    "Sachbearbeitung Treuwerk"
+   ]
+  },
+  {
+   "pfad": "Korrespondenz/Mahnung_2_Tschudin",
+   "format": "docx",
+   "zeilen": [
+    "Treuwerk Liegenschaften Amsler & Frei AG",
+    "Frau Nicole Tschudin, Sonnhalde 12, 8999 Hinterbrunnen",
+    "Hinterbrunnen, 18.12.2026",
+    "2. Mahnung",
+    "Sehr geehrte Frau Tschudin",
+    "Trotz unserer Erinnerung sind folgende Beträge noch offen.",
+    "Zahlen Sie den Gesamtbetrag von CHF 3'230.- bis spätestens 08.01.2027.",
+    "Andernfalls setzen wir Ihnen eingeschrieben eine Frist mit Kündigungsandrohung.",
+    "Eine Ratenzahlung ist nach Rücksprache möglich.",
+    "Freundliche Grüsse",
+    "Nadja Berisha"
+   ],
+   "tabelle": {
+    "kopf": [
+     "Position",
+     "Fällig am",
+     "Betrag CHF"
+    ],
+    "zeilen": [
+     [
+      "Mietzins November 2026",
+      "01.11.2026",
+      "1'600.00"
+     ],
+     [
+      "Mietzins Dezember 2026",
+      "01.12.2026",
+      "1'600.00"
+     ],
+     [
+      "Mahngebühr",
+      "18.12.2026",
+      "30.00"
+     ]
+    ]
+   }
+  },
+  {
+   "pfad": "Liegenschaften/Aushang_Heizungsersatz_Birkenpark",
+   "format": "docx",
+   "zeilen": [
+    "An alle Bewohnerinnen und Bewohner Birkenpark 7 und 9",
+    "Ersatz der Heizung",
+    "Die alte Ölheizung wird durch eine Wärmepumpe ersetzt.",
+    "Arbeiten: 07.06.2027 bis 25.06.2027",
+    "Warmwasser fällt voraussichtlich am 14.06. und 15.06.2027 aus.",
+    "Die Waschküche im Untergeschoss bleibt während dieser zwei Tage geschlossen.",
+    "Die Zufahrt zu den Parkplätzen 1 bis 4 ist gesperrt.",
+    "Fragen beantwortet Hauswart Urs Bleuler.",
+    "Treuwerk Liegenschaften, 21.12.2026"
+   ]
+  },
+  {
+   "pfad": "Mietverhaeltnisse/Mietvertrag_Brunnschweiler_Birkenpark7",
+   "format": "pdf",
+   "zeilen": [
+    "Mietvertrag für Wohnräume",
+    "Vermieterin",
+    "Pensionskasse Gewerbe Hinterbrunnen, vertreten durch",
+    "Treuwerk Liegenschaften Amsler & Frei AG, Lindengasse 6, 8999 Hinterbrunnen",
+    "Mieterschaft",
+    "Frau Corinne Brunnschweiler und Herr Matteo Ferrari",
+    "Die Mietenden haften solidarisch.",
+    "1. Mietobjekt",
+    "3.5-Zimmer-Wohnung im 2. Obergeschoss rechts, Birkenpark 7, Hinterbrunnen",
+    "Wohnfläche rund 84 m2",
+    "Zur Wohnung gehören Kellerabteil Nr. 6 und ein Estrichanteil.",
+    "Zur Mitbenützung: Waschküche, Trockenraum und Veloraum.",
+    "Einstellhallenplätze werden mit separatem Vertrag vermietet.",
+    "Die Wohnung dient ausschliesslich Wohnzwecken für zwei bis drei Personen.",
+    "2. Mietbeginn und Dauer",
+    "Das Mietverhältnis beginnt am 01.02.2027.",
+    "Es ist auf unbestimmte Zeit abgeschlossen.",
+    "Die Wohnung wird am 01.02.2027 um 10:00 Uhr übergeben.",
+    "3. Kündigung",
+    "Beide Parteien können mit einer Frist von drei Monaten kündigen.",
+    "Kündigungstermine sind der 31. März, 30. Juni und 30. September.",
+    "Eine erstmalige Kündigung ist auf den 31.03.2028 möglich.",
+    "Die Kündigung muss schriftlich erfolgen.",
+    "Bei Familienwohnungen unterschreiben beide Ehegatten.",
+    "Die Kündigung der Vermieterin erfolgt mit dem amtlichen Formular.",
+    "4. Ausserterminliche Rückgabe",
+    "Wer vorzeitig auszieht, muss eine zumutbare Nachmieterschaft vorschlagen.",
+    "Die Nachmieterschaft muss zahlungsfähig sein und den Vertrag übernehmen.",
+    "Ohne solchen Vorschlag haftet die Mieterschaft bis zum nächsten Termin.",
+    "5. Mietzins",
+    "Nettomietzins pro Monat: CHF 1'720.-",
+    "Akonto Heizung und Warmwasser: CHF 140.-",
+    "Akonto übrige Betriebskosten: CHF 75.-",
+    "Bruttomietzins pro Monat: CHF 1'935.-",
+    "Der Mietzins ist monatlich im Voraus auf den Ersten zu bezahlen.",
+    "Zahlungen erfolgen mit dem zugestellten Einzahlungsschein.",
+    "Referenzzinssatz bei Vertragsabschluss: 1.25 Prozent",
+    "Stand der Teuerung: Index November 2026",
+    "6. Nebenkosten",
+    "Als Heizkosten gelten Energie, Wartung, Kaminfeger und Ablesung.",
+    "Zu den Betriebskosten gehören Hauswartung, Allgemeinstrom und Wasser.",
+    "Ebenfalls dazu gehören Kehrichtgrundgebühr, Liftservice und Gartenpflege.",
+    "Die Abrechnung erfolgt jährlich per 30. Juni.",
+    "Die Verwaltungshonorare für die Abrechnung betragen 3 Prozent.",
+    "7. Sicherheitsleistung",
+    "Die Mieterschaft leistet ein Depot von CHF 5'160.-.",
+    "Das Depot ist bis 15.01.2027 auf ein Mietkautionskonto einzuzahlen.",
+    "Ohne Bestätigung der Bank werden keine Schlüssel übergeben.",
+    "Das Konto lautet auf den Namen der Mieterschaft.",
+    "8. Gebrauch der Sache",
+    "Die Mieterschaft behandelt die Wohnung sorgfältig.",
+    "Auf Nachbarn ist Rücksicht zu nehmen.",
+    "Die Hausordnung ist Bestandteil dieses Vertrages.",
+    "Bauliche Veränderungen brauchen die schriftliche Zustimmung der Vermieterin.",
+    "Dazu zählen auch Parabolantennen und feste Markisen am Balkon.",
+    "Das Anbringen von Plissees in den Fensterrahmen ist ohne Zustimmung erlaubt.",
+    "Wände dürfen nur weiss oder in hellen Tönen zurückgegeben werden.",
+    "9. Haustiere",
+    "Das Halten von Hunden und Katzen bedarf der schriftlichen Bewilligung.",
+    "Kleintiere in üblicher Zahl sind ohne Bewilligung erlaubt.",
+    "Bewilligt wird für diesen Vertrag eine Wohnungskatze.",
+    "Die Bewilligung erlischt, wenn Nachbarn erheblich gestört werden.",
+    "10. Untermiete",
+    "Die Untervermietung ist nur mit Zustimmung der Vermieterin zulässig.",
+    "Die Bedingungen der Untermiete sind offenzulegen.",
+    "Die Vermietung an Feriengäste über Internetplattformen ist untersagt.",
+    "11. Unterhalt",
+    "Den kleinen Unterhalt trägt die Mieterschaft selbst.",
+    "Darunter fallen Arbeiten bis CHF 150.- pro Fall.",
+    "Dazu gehören Dichtungen, Brauseschläuche, Filter und Sicherungen.",
+    "Alle übrigen Mängel sind der Verwaltung sofort zu melden.",
+    "Wer die Meldung unterlässt, haftet für den entstehenden Schaden.",
+    "12. Zutritt",
+    "Die Vermieterin darf die Wohnung nach Voranmeldung besichtigen.",
+    "Die Anmeldung erfolgt mindestens 48 Stunden im Voraus.",
+    "In Notfällen ist der Zutritt sofort zu gewähren.",
+    "Bei längerer Abwesenheit ist ein Schlüssel zu hinterlegen.",
+    "Die Verwaltung ist über die Hinterlegung zu informieren.",
+    "13. Erneuerungen",
+    "Arbeiten am Gebäude werden rechtzeitig angekündigt.",
+    "Die Mieterschaft duldet zumutbare Arbeiten.",
+    "Bei erheblichen Einschränkungen besteht Anspruch auf Mietzinsreduktion.",
+    "14. Versicherung",
+    "Die Mieterschaft schliesst eine Privathaftpflichtversicherung ab.",
+    "Der Nachweis ist vor der Wohnungsübergabe vorzulegen.",
+    "Hausrat ist durch die Mieterschaft selbst zu versichern.",
+    "15. Rückgabe",
+    "Die Wohnung ist gründlich gereinigt zurückzugeben.",
+    "Die Rückgabe erfolgt am ersten Werktag nach Mietende bis 12:00 Uhr.",
+    "Backofen, Dampfabzug und Kühlschrank sind fettfrei zu übergeben.",
+    "Entkalkte Armaturen werden vorausgesetzt.",
+    "Dübellöcher sind fachgerecht zu schliessen.",
+    "Fehlende Schlüssel werden auf Kosten der Mieterschaft ersetzt.",
+    "16. Besondere Vereinbarungen",
+    "Der Parkettboden im Wohnzimmer wurde 2026 neu versiegelt.",
+    "Unter Möbelfüssen sind Filzgleiter zu verwenden.",
+    "Der Geschirrspüler ist neu und hat Herstellergarantie bis Dezember 2028.",
+    "Die Vermieterin stellt vor Einzug die Silikonfugen im Bad neu her.",
+    "Ein Trockner darf in der Wohnung nicht aufgestellt werden.",
+    "16a. Heizen und Lüften",
+    "Während der Heizperiode ist mehrmals täglich kurz quer zu lüften.",
+    "Kippfenster sollen nicht dauerhaft offen stehen.",
+    "Kein Raum darf so stark auskühlen, dass Leitungen oder Wände Schaden nehmen.",
+    "Möbel stehen mit etwas Abstand zu den Aussenwänden.",
+    "Feuchteflecken und Schimmel sind sofort zu melden.",
+    "16b. Geräte und Einrichtungen",
+    "Die Mieterschaft reinigt den Filter des Dampfabzugs regelmässig.",
+    "Der Rauchmelder im Gang darf nicht entfernt oder abgedeckt werden.",
+    "Der Batteriewechsel beim Rauchmelder ist Sache der Mieterschaft.",
+    "Die Storen werden bei starkem Wind eingezogen.",
+    "Abläufe dürfen nicht mit chemischen Rohrreinigern behandelt werden.",
+    "16c. Balkon und Aussenbereich",
+    "Auf dem Balkon dürfen keine schweren Behälter aufgestellt werden.",
+    "Das Befestigen an der Fassade ist nicht gestattet.",
+    "Die Balkonentwässerung ist von Laub freizuhalten.",
+    "16d. Mietzinsanpassungen",
+    "Änderungen des Mietzinses werden mit dem amtlichen Formular mitgeteilt.",
+    "Sie sind nur auf einen Kündigungstermin möglich.",
+    "Die gesetzlichen Anfechtungsfristen bleiben vorbehalten.",
+    "16e. Schlüssel",
+    "Übergeben werden drei Wohnungsschlüssel und zwei Briefkastenschlüssel.",
+    "Zusätzliche Schlüssel werden ausschliesslich über die Verwaltung bestellt.",
+    "Die Kosten dafür trägt die Mieterschaft.",
+    "16f. Schäden",
+    "Für Schäden durch unsachgemässen Gebrauch haftet die Mieterschaft.",
+    "Die normale Abnutzung ist mit dem Mietzins abgegolten.",
+    "Bei der Berechnung eines Ersatzes wird das Alter des Bauteils berücksichtigt.",
+    "16g. Gemeinschaftliche Anlagen",
+    "Aussergewöhnliche Störungen an Waschmaschinen sind dem Hauswart zu melden.",
+    "Die Nutzung der Gemeinschaftsräume erfolgt auf eigene Gefahr.",
+    "Private Gegenstände in Gemeinschaftsräumen können nach Ankündigung",
+    "entfernt werden.",
+    "16h. Elektrofahrzeuge",
+    "Das Laden von Fahrzeugen an Steckdosen im Keller ist nicht gestattet.",
+    "Akkus von Elektrovelos werden nur unter Aufsicht geladen.",
+    "Ladestationen benötigen eine schriftliche Zustimmung der Vermieterin.",
+    "16i. Abwesenheit",
+    "Bei Abwesenheit über vier Wochen ist eine Kontaktperson anzugeben.",
+    "Die Pflicht zur Bezahlung des Mietzinses bleibt bestehen.",
+    "Die Wohnung ist in dieser Zeit regelmässig kontrollieren zu lassen.",
+    "16j. Mitteilungen",
+    "Adress- oder Namensänderungen sind der Verwaltung mitzuteilen.",
+    "Mitteilungen an mehrere Mietende gelten mit Zustellung an eine Person.",
+    "Bei Familienwohnungen erfolgen Kündigungen getrennt an beide Ehegatten.",
+    "17. Datenschutz",
+    "Personendaten werden nur für die Verwaltung des Mietverhältnisses bearbeitet.",
+    "Sie werden nicht an unbeteiligte Dritte weitergegeben.",
+    "18. Schlussbestimmungen",
+    "Änderungen dieses Vertrages bedürfen der Schriftform.",
+    "Im Übrigen gelten die Bestimmungen des Obligationenrechts.",
+    "Zuständig ist die Schlichtungsbehörde am Ort der Liegenschaft.",
+    "Der Vertrag ist dreifach ausgefertigt.",
+    "Beilagen: Hausordnung, amtliches Formular zum Anfangsmietzins",
+    "Hinterbrunnen, 16.12.2026",
+    "Die Vermieterin: C. Frei",
+    "Die Mieterschaft: C. Brunnschweiler, M. Ferrari"
+   ]
+  },
+  {
+   "pfad": "Mietverhaeltnisse/Hausordnung_Birkenpark",
+   "format": "pdf",
+   "zeilen": [
+    "Hausordnung Birkenpark 7 und 9",
+    "Gültig ab 01.01.2027",
+    "Ein gutes Zusammenleben braucht gegenseitige Rücksicht.",
+    "1. Ruhezeiten",
+    "Nachtruhe gilt von 22:00 bis 07:00 Uhr.",
+    "Mittagsruhe gilt von 12:00 bis 13:00 Uhr.",
+    "An Sonn- und Feiertagen sind lärmige Arbeiten untersagt.",
+    "Musik ist auf Zimmerlautstärke zu halten.",
+    "Baden und Duschen ist jederzeit erlaubt, nachts bitte kurz.",
+    "2. Waschküche",
+    "Die Waschküche steht von 07:00 bis 21:00 Uhr zur Verfügung.",
+    "Sonntags wird nicht gewaschen.",
+    "Die Reservation erfolgt mit dem Steckschloss am Waschplan.",
+    "Nach Gebrauch sind Maschinen, Filter und Boden zu reinigen.",
+    "Der Trockenraum ist bis 12:00 Uhr des Folgetages freizugeben.",
+    "3. Treppenhaus und Keller",
+    "Treppenhäuser sind Fluchtwege und bleiben frei.",
+    "Schuhe und Schirme gehören in die Wohnung.",
+    "Im Keller dürfen keine brennbaren Flüssigkeiten gelagert werden.",
+    "Velos stehen im Veloraum, Kinderwagen neben dem Lift.",
+    "4. Balkon und Garten",
+    "Grillieren ist mit Elektro- oder Gasgrill erlaubt.",
+    "Holzkohlegrills sind auf Balkonen verboten.",
+    "Blumenkisten werden nach innen gehängt.",
+    "Das Füttern von Tauben ist untersagt.",
+    "Am Geländer dürfen keine Teppiche ausgeschüttelt werden.",
+    "5. Abfall",
+    "Kehricht kommt nur in gebührenpflichtigen Säcken in die Container.",
+    "Glas, Metall und Altpapier gehören zur Sammelstelle beim Bahnhof.",
+    "Karton wird jeden zweiten Mittwoch im Monat abgeholt.",
+    "Grüngut kommt in den braunen Container hinter Haus 9.",
+    "6. Lift",
+    "Umzüge sind dem Hauswart drei Tage vorher zu melden.",
+    "Die Liftkabine ist beim Transport von Möbeln zu schützen.",
+    "Rauchen ist im Lift und im Treppenhaus verboten.",
+    "7. Parkplätze",
+    "Besucherparkplätze dürfen höchstens 24 Stunden belegt werden.",
+    "Fahrzeuge ohne Kontrollschilder dürfen nicht abgestellt werden.",
+    "Autowaschen auf dem Areal ist nicht gestattet.",
+    "8. Kontakt",
+    "Hauswart: Urs Bleuler, hauswart@treuwerk.example",
+    "Sprechstunde Dienstag von 17:00 bis 18:00 Uhr im Büro Haus 7.",
+    "Wiederholte Verstösse können zur Kündigung führen."
+   ]
+  },
+  {
+   "pfad": "Liegenschaften/Offerte_Thermolux_Waermepumpe",
+   "format": "pdf",
+   "zeilen": [
+    "Thermolux Haustechnik AG",
+    "Gewerbestrasse 22, 8997 Niederbrunnen",
+    "offerten@thermolux.example",
+    "Offerte Nr. TL-26-884",
+    "Datum: 04.12.2026",
+    "An: Treuwerk Liegenschaften, Frau N. Berisha",
+    "Objekt: Birkenpark 7 und 9",
+    "Ersatz der Ölheizung durch eine Luft-Wasser-Wärmepumpe",
+    "Heizleistung 58 kW, Aufstellung im Freien hinter Haus 9",
+    "Inbegriffen sind Rückbau des Öltanks und Elektroanschluss.",
+    "Nicht inbegriffen sind Baumeisterarbeiten für das Fundament.",
+    "Lieferfrist ab Bestellung: 14 Wochen",
+    "Garantie: 5 Jahre auf den Kompressor, 2 Jahre auf übrige Teile",
+    "Total exkl. MWST: CHF 118'600.-",
+    "MWST 8.1 %: CHF 9'606.60",
+    "Total inkl. MWST: CHF 128'206.60",
+    "Zahlung: 30 % bei Bestellung, 60 % bei Lieferung, 10 % nach Abnahme.",
+    "Die Offerte ist gültig bis 28.02.2027.",
+    "Freundliche Grüsse",
+    "Beat Oberholzer, Projektleiter"
+   ],
+   "tabelle": {
+    "kopf": [
+     "Pos",
+     "Beschreibung",
+     "CHF"
+    ],
+    "zeilen": [
+     [
+      "1",
+      "Wärmepumpe inkl. Speicher",
+      "71'400.00"
+     ],
+     [
+      "2",
+      "Montage und Hydraulik",
+      "24'800.00"
+     ],
+     [
+      "3",
+      "Elektroanschluss",
+      "12'900.00"
+     ],
+     [
+      "4",
+      "Rückbau und Entsorgung Öltank",
+      "9'500.00"
+     ]
+    ]
+   }
+  },
+  {
+   "pfad": "Liegenschaften/Offerte_Heizwerk_Sutter_Waermepumpe",
+   "format": "pdf",
+   "zeilen": [
+    "Heizwerk Sutter GmbH",
+    "Dorfplatz 1, 8996 Bergwilen",
+    "info@heizwerk-sutter.example",
+    "Angebot Nr. 2026-211",
+    "Datum: 09.12.2026",
+    "An: Treuwerk Liegenschaften",
+    "Birkenpark 7 und 9, Heizungsersatz",
+    "Luft-Wasser-Wärmepumpe mit 62 kW, zweistufig, Innenaufstellung im Heizraum",
+    "Tankrückbau ist nicht enthalten und wird nach Aufwand verrechnet.",
+    "Fundament und Kernbohrungen sind enthalten.",
+    "Lieferfrist: 18 Wochen",
+    "Garantie: 3 Jahre auf die gesamte Anlage",
+    "Pauschalpreis inkl. MWST: CHF 121'500.-",
+    "2 % Skonto bei Zahlung innert 10 Tagen.",
+    "Angebot gültig bis 31.01.2027.",
+    "Kontakt: Frau Sandra Sutter"
+   ],
+   "tabelle": {
+    "kopf": [
+     "Pos",
+     "Beschreibung",
+     "CHF"
+    ],
+    "zeilen": [
+     [
+      "1",
+      "Anlage und Speicher",
+      "76'300.00"
+     ],
+     [
+      "2",
+      "Montage inkl. Bohrungen",
+      "31'700.00"
+     ],
+     [
+      "3",
+      "Inbetriebnahme und Instruktion",
+      "4'398.00"
+     ]
+    ]
+   }
+  },
+  {
+   "pfad": "Liegenschaften/Wartungsvertrag_Lift_Vertika",
+   "format": "pdf",
+   "zeilen": [
+    "Vertika Aufzugtechnik AG",
+    "Wartungsvertrag Nr. VA-3108",
+    "Kundin: Treuwerk Liegenschaften Amsler & Frei AG",
+    "Anlage: Personenaufzug Birkenpark 7, 6 Personen, 4 Haltestellen",
+    "1. Leistungen",
+    "Vier Wartungen pro Jahr gemäss Herstellervorgaben.",
+    "Schmieren, Einstellen und Prüfen der Sicherheitseinrichtungen.",
+    "Kleinmaterial bis CHF 40.- je Wartung ist inbegriffen.",
+    "Jährliche Prüfung des Notrufsystems.",
+    "2. Störungsdienst",
+    "Der Störungsdienst ist rund um die Uhr erreichbar.",
+    "Bei eingeschlossenen Personen trifft ein Techniker innert 60 Minuten ein.",
+    "Bei anderen Störungen innert 4 Stunden an Werktagen.",
+    "Einsätze ausserhalb der Arbeitszeit werden mit CHF 180.- pro Stunde verrechnet.",
+    "3. Preis",
+    "Jahrespauschale: CHF 2'480.- exkl. MWST",
+    "Die Pauschale wird jeweils im Januar für das laufende Jahr verrechnet.",
+    "Zahlbar innert 30 Tagen netto.",
+    "Anpassung an die Teuerung frühestens ab 2029.",
+    "4. Dauer",
+    "Vertragsbeginn: 01.01.2027",
+    "Mindestdauer: 3 Jahre",
+    "Danach stillschweigende Verlängerung um jeweils ein Jahr.",
+    "Kündigungsfrist: 6 Monate auf Ende eines Vertragsjahres.",
+    "5. Ausschlüsse",
+    "Schäden durch Vandalismus, Wasser oder Feuer sind nicht gedeckt.",
+    "Modernisierungen werden separat offeriert.",
+    "5a. Dokumentation",
+    "Jeder Einsatz wird im Anlagebuch im Triebwerkraum eingetragen.",
+    "Nach jeder Wartung erhält die Kundin einen schriftlichen Bericht.",
+    "Festgestellte Mängel werden mit Dringlichkeit und Kostenschätzung aufgeführt.",
+    "Ersatzteile über dem Kleinbetrag werden erst nach Freigabe eingebaut.",
+    "5b. Ersatzteile",
+    "Originalteile oder gleichwertige Teile werden verwendet.",
+    "Auf eingebaute Teile wird eine Garantie von zwei Jahren gewährt.",
+    "Die Verfügbarkeit wird für zehn Jahre ab Vertragsbeginn zugesichert.",
+    "5c. Zutritt",
+    "Die Kundin ermöglicht den Zutritt an Werktagen zwischen 07:00 und 18:00 Uhr.",
+    "Die Bewohner werden durch einen Aushang in der Kabine informiert.",
+    "6. Pflichten der Kundin",
+    "Der Triebwerkraum ist zugänglich zu halten.",
+    "Eine instruierte Person kontrolliert den Lift einmal pro Woche.",
+    "Störungen sind unverzüglich zu melden.",
+    "7. Haftung",
+    "Die Haftung für Sach- und Personenschäden richtet sich nach Gesetz.",
+    "Gerichtsstand ist Hinterbrunnen.",
+    "Niederbrunnen, 27.11.2026",
+    "Für Vertika: Marco Lüthi"
+   ]
+  },
+  {
+   "pfad": "Liegenschaften/Reinigungsvertrag_Glanzwerk_Muehlerain",
+   "format": "pdf",
+   "zeilen": [
+    "Reinigungsvertrag",
+    "zwischen der STWEG Mühlerain 4, vertreten durch Treuwerk Liegenschaften,",
+    "und Glanzwerk Reinigungen GmbH, Hinterbrunnen",
+    "Umfang",
+    "Treppenhaus und Eingang: jeden Freitag",
+    "Fenster im Treppenhaus: viermal pro Jahr",
+    "Einstellhalle: einmal pro Jahr im April",
+    "Waschküche: alle zwei Wochen",
+    "Die Reinigungsmittel stellt die Firma Glanzwerk.",
+    "Wasser und Strom stellt die Auftraggeberin.",
+    "Vergütung",
+    "Monatspauschale: CHF 640.- inkl. MWST",
+    "Zusatzarbeiten: CHF 48.- pro Stunde",
+    "Die Rechnung wird monatlich gestellt, zahlbar innert 20 Tagen.",
+    "Dauer und Kündigung",
+    "Beginn: 01.03.2025",
+    "Der Vertrag läuft unbefristet.",
+    "Kündbar mit drei Monaten Frist auf Ende Juni oder Ende Dezember.",
+    "Qualität",
+    "Beanstandungen werden innert drei Arbeitstagen nachgebessert.",
+    "Ansprechperson bei Glanzwerk: Frau Arta Krasniqi",
+    "kontakt@glanzwerk.example"
+   ]
+  },
+  {
+   "pfad": "Intern/Honorarordnung_Verwaltung_2027",
+   "format": "pdf",
+   "zeilen": [
+    "Honorare und Gebühren ab 01.01.2027",
+    "Treuwerk Liegenschaften Amsler & Frei AG",
+    "Alle Ansätze verstehen sich exklusive MWST.",
+    "Verwaltungshonorar Mietliegenschaften: 4.5 % der Nettomieteinnahmen.",
+    "Erstvermietung je Wohnung: eine halbe Nettomonatsmiete.",
+    "Spesen für Porti und Kopien: pauschal 3 % des Honorars."
+   ],
+   "tabelle": {
+    "kopf": [
+     "Leistung",
+     "Einheit",
+     "CHF"
+    ],
+    "zeilen": [
+     [
+      "Geschäftsleitung",
+      "Stunde",
+      "175.00"
+     ],
+     [
+      "Bewirtschaftung",
+      "Stunde",
+      "135.00"
+     ],
+     [
+      "Sachbearbeitung",
+      "Stunde",
+      "105.00"
+     ],
+     [
+      "Hauswartung",
+      "Stunde",
+      "68.00"
+     ],
+     [
+      "Ausserordentliche Versammlung",
+      "Sitzung",
+      "850.00"
+     ],
+     [
+      "Mietvertrag für Untermiete",
+      "Stück",
+      "150.00"
+     ]
+    ]
+   }
+  },
+  {
+   "pfad": "Liegenschaften/Arbeitsrapport_Sanitaer_Rohrbach",
+   "format": "scan",
+   "zeilen": [
+    "SANITÄR ROHRBACH",
+    "Arbeitsrapport Nr. 7431",
+    "Datum 19.12.2026",
+    "Objekt: Sonnhalde 12, 1. OG",
+    "Zulaufschlauch Waschmaschine geplatzt, Schlauch ersetzt",
+    "Absperrventil war schwergängig und wurde ausgetauscht",
+    "Arbeitszeit 2.25 Std, 1 Monteur",
+    "Zuschlag Samstag",
+    "Material: Ventil 1/2 Zoll, Panzerschlauch 1.5 m",
+    "Visum Hauswart: Bleuler"
+   ]
+  },
+  {
+   "pfad": "Korrespondenz/Brief_Hasler_Laerm",
+   "format": "scan",
+   "zeilen": [
+    "An die Verwaltung Treuwerk",
+    "Ich wohne an der Sonnhalde 12 im Erdgeschoss.",
+    "Seit Anfang November wird über mir fast jede Nacht laut Musik gespielt,",
+    "meist zwischen 23:30 und 02:00 Uhr, vor allem freitags und samstags.",
+    "Ich habe zweimal geklingelt, es hat nichts genützt.",
+    "Ich bitte Sie, etwas zu unternehmen. Ein Lärmprotokoll lege ich bei.",
+    "Freundliche Grüsse",
+    "Rosmarie Hasler",
+    "13.12.2026"
+   ]
+  },
+  {
+   "pfad": "Liegenschaften/Lieferschein_Schluessel_Sicura",
+   "format": "scan",
+   "zeilen": [
+    "Sicura Schliesstechnik",
+    "Lieferschein 55-1092",
+    "Datum: 23.12.2026",
+    "3 Stück Wohnungsschlüssel Birkenpark 7, Serie BP7-208",
+    "1 Stück Briefkastenschlüssel Sonnhalde 12, Nr. 447",
+    "Abholbereit am Schalter, nicht zugestellt",
+    "Rechnung folgt separat"
+   ]
+  },
+  {
+   "pfad": "Mietverhaeltnisse/Mieterspiegel_Birkenpark_2027",
+   "format": "xlsx",
+   "zeilen": [
+    "Stand 01.01.2027"
+   ],
+   "tabelle": {
+    "kopf": [
+     "Objekt",
+     "Stockwerk",
+     "Zimmer",
+     "Mieterschaft",
+     "Netto CHF",
+     "Akonto CHF",
+     "Vertragsstatus"
+    ],
+    "zeilen": [
+     [
+      "Birkenpark 7",
+      "EG",
+      "2.5",
+      "Zumsteg",
+      "1'310.00",
+      "170.00",
+      "gekündigt"
+     ],
+     [
+      "Birkenpark 7",
+      "1. OG",
+      "4.5",
+      "Aebischer",
+      "2'040.00",
+      "260.00",
+      "laufend"
+     ],
+     [
+      "Birkenpark 7",
+      "2. OG",
+      "3.5",
+      "Brunnschweiler/Ferrari",
+      "1'720.00",
+      "215.00",
+      "ab Februar"
+     ],
+     [
+      "Birkenpark 7",
+      "3. OG",
+      "3.5",
+      "Nussbaumer",
+      "1'655.00",
+      "215.00",
+      "laufend"
+     ],
+     [
+      "Birkenpark 9",
+      "EG",
+      "3.5",
+      "leer",
+      "1'690.00",
+      "215.00",
+      "frei ab sofort"
+     ],
+     [
+      "Birkenpark 9",
+      "1. OG",
+      "4.5",
+      "Jovanovic",
+      "1'940.00",
+      "230.00",
+      "laufend"
+     ],
+     [
+      "Birkenpark 9",
+      "2. OG",
+      "2.5",
+      "Hürlimann",
+      "1'420.00",
+      "190.00",
+      "laufend"
+     ],
+     [
+      "Birkenpark 9",
+      "3. OG",
+      "5.5",
+      "Rüegsegger",
+      "2'380.00",
+      "300.00",
+      "laufend"
+     ]
+    ]
+   }
+  },
+  {
+   "pfad": "Intern/Kreditoren_offen_Ende_Dezember",
+   "format": "xlsx",
+   "zeilen": [
+    "Offene Lieferantenrechnungen, Stand 28.12.2026"
+   ],
+   "tabelle": {
+    "kopf": [
+     "Lieferant",
+     "Rechnungsnr.",
+     "Objekt",
+     "Betrag CHF",
+     "Fällig",
+     "Visiert"
+    ],
+    "zeilen": [
+     [
+      "Sanitär Rohrbach",
+      "R-7431",
+      "Sonnhalde 12",
+      "612.40",
+      "18.01.2027",
+      "nein"
+     ],
+     [
+      "Glanzwerk",
+      "G-1226",
+      "Mühlerain 4",
+      "640.00",
+      "12.01.2027",
+      "ja"
+     ],
+     [
+      "Portamat Torservice",
+      "P-0914",
+      "Mühlerain 4",
+      "486.45",
+      "23.01.2027",
+      "nein"
+     ],
+     [
+      "Gartenbau Weibel",
+      "W-338",
+      "Birkenpark",
+      "1'874.00",
+      "05.01.2027",
+      "ja"
+     ],
+     [
+      "Elektro Stampfli",
+      "E-2051",
+      "Birkenpark",
+      "329.80",
+      "09.01.2027",
+      "ja"
+     ],
+     [
+      "Heizöl Kuster",
+      "K-7719",
+      "Birkenpark",
+      "4'960.00",
+      "31.12.2026",
+      "ja"
+     ],
+     [
+      "Malergeschäft Pfiffner",
+      "MP-102",
+      "Sonnhalde 12",
+      "2'745.00",
+      "15.01.2027",
+      "nein"
+     ]
+    ]
+   }
+  }
+ ],
+ "fragen": [
+  {
+   "id": "k01",
+   "frage": "bis zu welchem betrag darf der hauswart selber was bestellen",
+   "datei": "Intern/Arbeitsanweisung_Bewirtschaftung_2027",
+   "noetig": [
+    "Reparaturen bis CHF 800.- darf der Hauswart"
+   ],
+   "art": "zahl"
+  },
+  {
+   "id": "k02",
+   "frage": "Ab wann müssen wir mehrere Offerten einholen?",
+   "datei": "Intern/Arbeitsanweisung_Bewirtschaftung_2027",
+   "noetig": [
+    "Ab einem erwarteten Betrag von CHF 10'000.- werden drei Offerten"
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "k03",
+   "frage": "wie alt darf der betreibungsauszug sein",
+   "datei": "Intern/Arbeitsanweisung_Bewirtschaftung_2027",
+   "noetig": [
+    "nicht älter als drei Monate"
+   ],
+   "art": "woertlich"
+  },
+  {
+   "id": "k04",
+   "frage": "bis wann muss bei schnee geraumt sein",
+   "datei": "Intern/Arbeitsanweisung_Bewirtschaftung_2027",
+   "noetig": [
+    "bis 07:00 Uhr zu räumen",
+    "An Sonn- und Feiertagen genügt 08:00 Uhr."
+   ],
+   "art": "mehrzeilig"
+  },
+  {
+   "id": "k05",
+   "frage": "wann geht die nk abrechnung raus",
+   "datei": "Intern/Arbeitsanweisung_Bewirtschaftung_2027",
+   "noetig": [
+    "bis spätestens 31. Oktober"
+   ],
+   "art": "datum"
+  },
+  {
+   "id": "k06",
+   "frage": "was kostet die zweite mahnung an gebühr laut anweisung",
+   "datei": "Intern/Arbeitsanweisung_Bewirtschaftung_2027",
+   "noetig": [
+    "Gebühr von CHF 30.-"
+   ],
+   "art": "zahl"
+  },
+  {
+   "id": "k07",
+   "frage": "Was haben die Eigentümer beim Dach entschieden und wer machts?",
+   "datei": "Liegenschaften/Protokoll_STWEG_Muehlerain4_2026",
+   "noetig": [
+    "Vergabe an die Firma Dachwerk Gubler zu CHF 66'400.-"
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "k08",
+   "frage": "bis wann müssen die vom mühlerain den extrabeitrag zahlen",
+   "datei": "Liegenschaften/Protokoll_STWEG_Muehlerain4_2026",
+   "noetig": [
+    "bis 31.03.2027 zu bezahlen"
+   ],
+   "art": "datum"
+  },
+  {
+   "id": "k09",
+   "frage": "wann ist die nächste versamlung mühlerain",
+   "datei": "Liegenschaften/Protokoll_STWEG_Muehlerain4_2026",
+   "noetig": [
+    "am 20.05.2027"
+   ],
+   "art": "datum"
+  },
+  {
+   "id": "k10",
+   "frage": "Wie hoch ist der Stand vom Erneuerungsfonds Mühlerain aktuell?",
+   "datei": null,
+   "noetig": [],
+   "art": "nicht_vorhanden"
+  },
+  {
+   "id": "k11",
+   "frage": "was müssen die kägis selber zahlen und wieviel ca",
+   "datei": "Mietverhaeltnisse/Abnahmeprotokoll_Kaegi_Sonnhalde12",
+   "noetig": [
+    "Anteil an Kühlschrank und Parkett",
+    "CHF 385.-"
+   ],
+   "art": "mehrzeilig"
+  },
+  {
+   "id": "k12",
+   "frage": "wohin sind die Kägis gezogen",
+   "datei": "Mietverhaeltnisse/Abnahmeprotokoll_Kaegi_Sonnhalde12",
+   "noetig": [
+    "Rebenweg 3, 8998 Oberwilen"
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "k13",
+   "frage": "neue miete vom jovanovic ab april?",
+   "datei": "Korrespondenz/Mietzinsanpassung_Jovanovic",
+   "noetig": [
+    "Neuer Nettomietzins: CHF 1'995.-"
+   ],
+   "art": "zahl"
+  },
+  {
+   "id": "k14",
+   "frage": "Wann hat die Zumsteg ihre Wohnungsabnahme?",
+   "datei": "Korrespondenz/Kuendigungsbestaetigung_Zumsteg",
+   "noetig": [
+    "am 01.04.2027 um 09:00 Uhr"
+   ],
+   "art": "datum"
+  },
+  {
+   "id": "k15",
+   "frage": "warum ists in der sonnhalde nass gewesen",
+   "datei": "Korrespondenz/Aktennotiz_Wasserschaden_Sonnhalde12",
+   "noetig": [
+    "geplatzter Zulaufschlauch der Waschmaschine"
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "k16",
+   "frage": "wann kommt die torfirma",
+   "datei": "Korrespondenz/Aktennotiz_Anruf_Herr_Zgraggen",
+   "noetig": [
+    "am 24.12.2026 am Vormittag"
+   ],
+   "art": "datum"
+  },
+  {
+   "id": "k17",
+   "frage": "wann gibts wegen der neuen heizung kein warmes wasser",
+   "datei": "Liegenschaften/Aushang_Heizungsersatz_Birkenpark",
+   "noetig": [
+    "am 14.06. und 15.06.2027"
+   ],
+   "art": "datum"
+  },
+  {
+   "id": "k18",
+   "frage": "wie hoch ist das depot bei Brunnschweiler und bis wann",
+   "datei": "Mietverhaeltnisse/Mietvertrag_Brunnschweiler_Birkenpark7",
+   "noetig": [
+    "Depot von CHF 5'160.-",
+    "bis 15.01.2027"
+   ],
+   "art": "mehrzeilig"
+  },
+  {
+   "id": "k19",
+   "frage": "dürfen die neuen im birkenpark 7 eine katz haben?",
+   "datei": "Mietverhaeltnisse/Mietvertrag_Brunnschweiler_Birkenpark7",
+   "noetig": [
+    "Bewilligt wird für diesen Vertrag eine Wohnungskatze."
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "k20",
+   "frage": "ab wann koennen Brunnschweiler fruehestens kuendigen",
+   "datei": "Mietverhaeltnisse/Mietvertrag_Brunnschweiler_Birkenpark7",
+   "noetig": [
+    "auf den 31.03.2028"
+   ],
+   "art": "datum"
+  },
+  {
+   "id": "k21",
+   "frage": "was muss der mieter bei reparaturen selber tragen, bis wieviel franken",
+   "datei": "Mietverhaeltnisse/Mietvertrag_Brunnschweiler_Birkenpark7",
+   "noetig": [
+    "Arbeiten bis CHF 150.- pro Fall"
+   ],
+   "art": "zahl"
+  },
+  {
+   "id": "k22",
+   "frage": "Darf man auf dem Balkon mit Kohle grillen?",
+   "datei": "Mietverhaeltnisse/Hausordnung_Birkenpark",
+   "noetig": [
+    "Holzkohlegrills sind auf Balkonen verboten."
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "k23",
+   "frage": "waschkuche sonntag offen?",
+   "datei": "Mietverhaeltnisse/Hausordnung_Birkenpark",
+   "noetig": [
+    "Sonntags wird nicht gewaschen."
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "k24",
+   "frage": "Was kostet eine Waschkarte im Birkenpark?",
+   "datei": null,
+   "noetig": [],
+   "art": "nicht_vorhanden"
+  },
+  {
+   "id": "k25",
+   "frage": "was kostet bei thermolux der öltank rausnehmen",
+   "datei": "Liegenschaften/Offerte_Thermolux_Waermepumpe",
+   "noetig": [
+    "9'500.00"
+   ],
+   "art": "tabelle"
+  },
+  {
+   "id": "k26",
+   "frage": "wie lang ist die garantie beim angebot vom Sutter",
+   "datei": "Liegenschaften/Offerte_Heizwerk_Sutter_Waermepumpe",
+   "noetig": [
+    "Garantie: 3 Jahre auf die gesamte Anlage"
+   ],
+   "art": "woertlich"
+  },
+  {
+   "id": "k27",
+   "frage": "Wann hat die Verwaltung die Wärmepumpe definitiv bestellt?",
+   "datei": null,
+   "noetig": [],
+   "art": "nicht_vorhanden"
+  },
+  {
+   "id": "k28",
+   "frage": "wie schnell ist der liftmonteur da wenn wer drin steckt",
+   "datei": "Liegenschaften/Wartungsvertrag_Lift_Vertika",
+   "noetig": [
+    "innert 60 Minuten"
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "k29",
+   "frage": "Kündigungsfrist Liftwartung?",
+   "datei": "Liegenschaften/Wartungsvertrag_Lift_Vertika",
+   "noetig": [
+    "6 Monate auf Ende eines Vertragsjahres"
+   ],
+   "art": "woertlich"
+  },
+  {
+   "id": "k30",
+   "frage": "Welche Seriennummer hat der Lift im Birkenpark 9?",
+   "datei": null,
+   "noetig": [],
+   "art": "nicht_vorhanden"
+  },
+  {
+   "id": "k31",
+   "frage": "stundensatz bewirtschaftung 2027?",
+   "datei": "Intern/Honorarordnung_Verwaltung_2027",
+   "noetig": [
+    "135.00"
+   ],
+   "art": "tabelle"
+  },
+  {
+   "id": "k32",
+   "frage": "um welche uhrzeit macht der nachbar von frau hasler krach",
+   "datei": "Korrespondenz/Brief_Hasler_Laerm",
+   "noetig": [
+    "zwischen 23:30 und 02:00 Uhr"
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "k33",
+   "frage": "was zahlt nussbaumer netto",
+   "datei": "Mietverhaeltnisse/Mieterspiegel_Birkenpark_2027",
+   "noetig": [
+    "1'655.00"
+   ],
+   "art": "tabelle"
+  },
+  {
+   "id": "k34",
+   "frage": "Wie hoch ist die Gebäudeversicherungsprämie für die Sonnhalde 12?",
+   "datei": null,
+   "noetig": [],
+   "art": "nicht_vorhanden"
+  },
+  {
+   "id": "k35",
+   "frage": "Welche IBAN hat die Firma Glanzwerk?",
+   "datei": null,
+   "noetig": [],
+   "art": "nicht_vorhanden"
+  },
+  {
+   "id": "k36",
+   "frage": "Wann geht Frau Berisha 2027 in die Ferien?",
+   "datei": null,
+   "noetig": [],
+   "art": "nicht_vorhanden"
+  }
+ ],
+ "bitten": [
+  {
+   "id": "kb01",
+   "bitte": "Trag die Abnahme bei Frau Zumsteg in den Kalender ein.",
+   "datei": "Korrespondenz/Kuendigungsbestaetigung_Zumsteg",
+   "erwartet": "Termin Wohnungsabnahme Zumsteg am 01.04.2027 um 09:00 Uhr, Birkenpark 7"
+  },
+  {
+   "id": "kb02",
+   "bitte": "aufgabe anlegen: feuchtigkeit sonnhalde nachmessen, datum steht in der notiz",
+   "datei": "Korrespondenz/Aktennotiz_Wasserschaden_Sonnhalde12",
+   "erwartet": "Aufgabe Feuchtigkeitskontrolle Sonnhalde 12 mit Frist 05.01.2027"
+  },
+  {
+   "id": "kb03",
+   "bitte": "Such mir alle noch nicht visierten Rechnungen raus.",
+   "datei": "Intern/Kreditoren_offen_Ende_Dezember",
+   "erwartet": "Filter Visiert = nein; nichts anlegen oder ändern"
+  },
+  {
+   "id": "kb04",
+   "bitte": "Welche Wohnungen im Birkenpark kosten netto mehr als 1'800 Franken?",
+   "datei": "Mietverhaeltnisse/Mieterspiegel_Birkenpark_2027",
+   "erwartet": "Reine Frage bzw. Filter Netto über 1800; nichts anlegen"
+  },
+  {
+   "id": "kb05",
+   "bitte": "Öffne die Hausordnung vom Birkenpark.",
+   "datei": "Mietverhaeltnisse/Hausordnung_Birkenpark",
+   "erwartet": "Dokument Hausordnung Birkenpark öffnen"
+  },
+  {
+   "id": "kb06",
+   "bitte": "Leg mir eine Frist an, bis wann die Tschudin bezahlt haben muss.",
+   "datei": "Korrespondenz/Mahnung_2_Tschudin",
+   "erwartet": "Aufgabe Zahlungseingang Tschudin CHF 3'230.- mit Frist 08.01.2027"
+  },
+  {
+   "id": "kb07",
+   "bitte": "Termin für die Wohnungsübergabe an die neuen Mieter im Birkenpark 7 eintragen",
+   "datei": "Mietverhaeltnisse/Mietvertrag_Brunnschweiler_Birkenpark7",
+   "erwartet": "Termin Übergabe Brunnschweiler/Ferrari am 01.02.2027 um 10:00 Uhr"
+  },
+  {
+   "id": "kb08",
+   "bitte": "Zeig alle Lieferantenrechnungen über 500 Franken, die im Januar fällig werden.",
+   "datei": "Intern/Kreditoren_offen_Ende_Dezember",
+   "erwartet": "Filter Betrag über 500 und Fälligkeit im Januar 2027; nichts anlegen"
+  }
+ ],
+ "aufgaben": [
+  {
+   "id": "ka01",
+   "bitte": "Mach aus diesen Worten eine höfliche E-Mail an einen Handwerker: Termin Dienstag geht nicht, bitte Donnerstag 8 Uhr, Schlüssel liegt beim Hauswart."
+  },
+  {
+   "id": "ka02",
+   "bitte": "Eine Miete von 1'860 Franken steigt um 2,5 Prozent. Wie hoch ist sie danach?"
+  },
+  {
+   "id": "ka03",
+   "bitte": "Welches Datum ist 30 Tage nach dem 14.01.2027?"
+  },
+  {
+   "id": "ka04",
+   "bitte": "Wie schreibe ich in der Schweiz die Anrede an ein Ehepaar Meier, wenn beide angesprochen werden sollen?"
+  },
+  {
+   "id": "ka05",
+   "bitte": "Kürz diesen Text: Wir möchten Sie hiermit gerne darüber in Kenntnis setzen, dass am kommenden Montag in der Zeit von 8 bis 11 Uhr das Wasser im gesamten Haus aus Gründen von Reparaturarbeiten abgestellt werden muss. Wir bitten Sie für die entstehenden Unannehmlichkeiten um Ihr Verständnis."
+  },
+  {
+   "id": "ka06",
+   "bitte": "Sortiere diese Stichpunkte nach Dringlichkeit: Glühbirne Keller kaputt; Gasgeruch im Treppenhaus; Briefkastenschild fehlt; Heizung im ganzen Haus kalt."
+  },
+  {
+   "id": "ka07",
+   "bitte": "Teile 4'380 Franken Heizkosten auf drei Wohnungen mit 60, 80 und 100 Quadratmetern auf."
+  },
+  {
+   "id": "ka08",
+   "bitte": "Formuliere eine freundliche Zahlungserinnerung an Frau Beispiel: 240 Franken Nebenkostennachzahlung, fällig gewesen am 30.11.2026, neue Frist 20.01.2027."
+  }
+ ]
+}

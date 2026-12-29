@@ -1,0 +1,1530 @@
+{
+ "betrieb": "Kleiner Malerbetrieb in einer erfundenen oberösterreichischen Gemeinde mit Büro, Vorarbeiter und Lehrling",
+ "dokumente": [
+  {
+   "pfad": "Angebote/AN-2026-118_Oberreiter_Fassade",
+   "format": "docx",
+   "zeilen": [
+    "Malerei Zwickelhuber e.U.",
+    "Gewerbezeile 4, 4999 Oberlindach",
+    "buero@malerei-zwickelhuber.example",
+    "Angebot AN-2026-118",
+    "Datum: 03.12.2026",
+    "An: Familie Gerlinde und Walter Oberreiter, Birnbaumweg 17, 4999 Oberlindach",
+    "Betreff: Fassadenanstrich Einfamilienhaus samt Dachuntersicht",
+    "Sehr geehrte Familie Oberreiter,",
+    "danke für die Besichtigung am 27.11.2026. Wir bieten Ihnen folgende Arbeiten an.",
+    "Farbton Fassade: Sandbeige, Muster SB 14, an der Gartenseite bereits aufgestrichen.",
+    "Sockel in Steingrau, Höhe rund 45 cm.",
+    "Die Dachuntersicht wird zweimal lasiert, Ton Lärche hell.",
+    "Die Fensterläden sind nicht Teil dieses Angebots.",
+    "Risse an der Westseite werden mit Gewebespachtel armiert.",
+    "Das Gerüst stellt die Firma Steigfest, die Kosten sind in Position 1 enthalten.",
+    "Wasser und Strom stellt der Auftraggeber kostenlos zur Verfügung.",
+    "Ausführung: ab Kalenderwoche 15/2027, Dauer etwa 9 Arbeitstage.",
+    "Bei Außentemperaturen unter 8 Grad wird nicht beschichtet.",
+    "Leistungsbeschreibung im Einzelnen",
+    "Vor Beginn werden Fensterbänke, Lampen und Regenrohre abgedeckt.",
+    "Die Fassade wird mit niedrigem Wasserdruck gereinigt.",
+    "Algenbefall an der Nordseite wird vorab mit einem Mittel behandelt.",
+    "Lose Putzstellen werden abgeschlagen und bündig ausgebessert.",
+    "Die Grundierung trocknet mindestens 24 Stunden.",
+    "Beschichtet wird mit einer siliconharzgebundenen Fassadenfarbe.",
+    "Zwischen den beiden Anstrichen liegt mindestens ein Tag.",
+    "Nach Abschluss werden die Fensterscheiben von Spritzern gereinigt.",
+    "Nicht enthalten sind Spengler-, Maurer- und Elektroarbeiten.",
+    "Mehrleistungen werden nur nach Rücksprache und zu Regiepreisen ausgeführt.",
+    "Was wir von Ihnen brauchen",
+    "Zugang zu allen Fenstern von außen während der gesamten Bauzeit.",
+    "Markisen und Außenlampen bitte vorab abmontieren lassen.",
+    "Rankpflanzen an der Hauswand müssen vor Arbeitsbeginn zurückgeschnitten sein.",
+    "Ein Stellplatz für unseren Transporter nahe beim Haus wäre hilfreich.",
+    "Bitte informieren Sie Ihre Nachbarn über das Gerüst.",
+    "Gesamtsumme netto: 9.480,00 Euro",
+    "Umsatzsteuer 20 %: 1.896,00 Euro",
+    "Gesamtsumme brutto: 11.376,00 Euro",
+    "Anzahlung 30 % bei Auftragserteilung, Rest nach Abnahme.",
+    "Zahlbar innerhalb von 14 Tagen ohne Abzug.",
+    "Dieses Angebot gilt bis zum 28.02.2027.",
+    "Mit freundlichen Grüßen",
+    "Ferdinand Zwickelhuber"
+   ],
+   "tabelle": {
+    "kopf": [
+     "Pos",
+     "Leistung",
+     "Menge",
+     "Einzelpreis",
+     "Betrag"
+    ],
+    "zeilen": [
+     [
+      "1",
+      "Gerüst aufstellen und abbauen",
+      "1 pauschal",
+      "1.850,00",
+      "1.850,00"
+     ],
+     [
+      "2",
+      "Fassade reinigen und grundieren",
+      "210 m²",
+      "7,50",
+      "1.575,00"
+     ],
+     [
+      "3",
+      "Armierung Westseite",
+      "35 m²",
+      "31,00",
+      "1.085,00"
+     ],
+     [
+      "4",
+      "Fassadenfarbe zweimal",
+      "210 m²",
+      "19,00",
+      "3.990,00"
+     ],
+     [
+      "5",
+      "Dachuntersicht lasieren",
+      "40 m²",
+      "24,50",
+      "980,00"
+     ]
+    ]
+   }
+  },
+  {
+   "pfad": "Angebote/AN-2026-121_Gasthof_Karpfen_Gaststube",
+   "format": "docx",
+   "zeilen": [
+    "Malerei Zwickelhuber e.U.",
+    "Angebot AN-2026-121 vom 09.12.2026",
+    "An: Gasthof Zum Blauen Karpfen, Frau Resi Haslauer, Marktplatz 2, 4999 Oberlindach",
+    "Betreff: Gaststube und Stüberl neu streichen",
+    "Liebe Frau Haslauer,",
+    "wie beim Kaffee besprochen hier unser Angebot.",
+    "Decke der Gaststube: nikotinsperrende Grundierung, danach zweimal weiß.",
+    "Wände: Latexfarbe, abwischbar, im Ton Vanille.",
+    "Die Holzvertäfelung wird nur gereinigt und bleibt unbehandelt.",
+    "Das Stüberl erhält an der Stirnwand eine Kalkspachtelung in Terrakotta.",
+    "Arbeiten erfolgen an den Ruhetagen Montag und Dienstag.",
+    "Möbel rückt Ihr Personal am Vorabend in die Saalmitte.",
+    "Ausführung: 11.01.2027 bis 19.01.2027, jeweils Montag und Dienstag.",
+    "Preis netto: 4.260,00 Euro",
+    "zuzüglich 20 % Umsatzsteuer: 852,00 Euro",
+    "Preis brutto: 5.112,00 Euro",
+    "Zahlung: 2 % Skonto bei Zahlung binnen 7 Tagen, sonst 21 Tage netto.",
+    "Das Angebot ist 6 Wochen gültig.",
+    "Herzliche Grüße",
+    "Ferdinand Zwickelhuber"
+   ],
+   "tabelle": {
+    "kopf": [
+     "Pos",
+     "Leistung",
+     "Menge",
+     "Betrag netto"
+    ],
+    "zeilen": [
+     [
+      "1",
+      "Abdecken und Abkleben",
+      "1 pauschal",
+      "340,00"
+     ],
+     [
+      "2",
+      "Decke sperren und streichen",
+      "96 m²",
+      "1.536,00"
+     ],
+     [
+      "3",
+      "Wände Latex Vanille",
+      "118 m²",
+      "1.534,00"
+     ],
+     [
+      "4",
+      "Kalkspachtel Stirnwand Stüberl",
+      "14 m²",
+      "850,00"
+     ]
+    ]
+   }
+  },
+  {
+   "pfad": "Angebote/AN-2027-002_Ordination_Vukmanovic",
+   "format": "docx",
+   "zeilen": [
+    "Malerei Zwickelhuber e.U.",
+    "Angebot AN-2027-002",
+    "Datum: 22.12.2026",
+    "An: Zahnarztordination Dr. Ivana Vukmanovic, Bahnstraße 31, 4998 Hintersteg",
+    "Betreff: Behandlungsräume, Warteraum und Gang",
+    "Sehr geehrte Frau Doktor,",
+    "für die Neugestaltung Ihrer Ordination bieten wir an:",
+    "Behandlungsräume 1 und 2: desinfektionsmittelbeständige Beschichtung, Weiß.",
+    "Warteraum: eine Akzentwand in Salbeigrün, die übrigen Wände gebrochen weiß.",
+    "Gang: Glasfasertapete bis 1,20 m Höhe als Stoßschutz, darüber Dispersion.",
+    "Türzargen (7 Stück) werden angeschliffen und neu lackiert.",
+    "Verwendet werden ausschließlich lösemittelfreie und emissionsarme Produkte.",
+    "Gearbeitet wird während Ihrer Ordinationssperre von 15.02.2027 bis 19.02.2027.",
+    "Am Wochenende davor räumt Ihr Team die Arbeitsflächen frei.",
+    "Angebotssumme netto: 6.740,00 Euro",
+    "Umsatzsteuer 20 %: 1.348,00 Euro",
+    "Angebotssumme brutto: 8.088,00 Euro",
+    "Zahlbar 50 % bei Beginn, 50 % nach Fertigstellung.",
+    "Gültig bis 31.01.2027.",
+    "Ansprechperson für den Ablauf: Frau Sabrina Pöllhuber",
+    "Mit freundlichen Grüßen",
+    "Ferdinand Zwickelhuber"
+   ]
+  },
+  {
+   "pfad": "Baustellen/Protokoll_Baubesprechung_Volksschule_14122026",
+   "format": "docx",
+   "zeilen": [
+    "Protokoll Baubesprechung",
+    "Bauvorhaben: Volksschule Hintersteg, Turnsaaltrakt und Garderoben",
+    "Datum: 14.12.2026, 08:00 bis 09:15 Uhr",
+    "Ort: Baucontainer beim Nordeingang",
+    "Anwesend:",
+    "Herr Bgm. Alois Trinkfass, Gemeinde Hintersteg",
+    "Frau Dir. Monika Seyfried, Schulleitung",
+    "Herr Bauleiter Dipl.-Ing. Kurt Wagenschmied",
+    "Herr Mirko Tadić, Vorarbeiter Malerei Zwickelhuber",
+    "Herr Pichlmair, Elektro",
+    "Entschuldigt: Frau Ornig, Bodenleger",
+    "1. Stand der Arbeiten",
+    "Die Spachtelarbeiten in den Garderoben sind zu etwa zwei Dritteln fertig.",
+    "Im Turnsaal ist der Estrich noch zu feucht, gemessen wurden 3,4 CM-Prozent.",
+    "Solange kein Boden liegt, wird dort nur die Decke gestrichen.",
+    "2. Farbkonzept",
+    "Garderoben Mädchen in Apricot, Garderoben Buben in Lichtblau.",
+    "Die Direktorin wünscht im Gang keine reinweißen Wände wegen der Handabdrücke.",
+    "Beschlossen: Sockelanstrich abwischbar bis 1,40 m in Sandton.",
+    "In den Garderoben der Buben sind zwei Wände noch nicht grundiert.",
+    "Die Türzargen werden erst nach dem Verlegen der Böden lackiert.",
+    "Für die Heizkörper im Gang wird noch ein Farbton gesucht.",
+    "Die Schulleitung bevorzugt einen Ton passend zum Sockel.",
+    "3. Mängel",
+    "Im Geräteraum ist ein Wasserfleck an der Decke sichtbar.",
+    "Die Gemeinde beauftragt den Dachdecker, die Malerei wartet auf Freigabe.",
+    "4. Termine",
+    "Zutritt für Handwerker nur ab 07:00 Uhr über den Nordeingang.",
+    "Während der Semesterferien sind lärmintensive Arbeiten erlaubt.",
+    "Übergabe der Garderoben an die Schule: 05.02.2027",
+    "Endabnahme Turnsaaltrakt: 26.02.2027",
+    "Nächste Baubesprechung: 11.01.2027 um 08:00 Uhr",
+    "5. Offene Punkte",
+    "Malerei: Farbmuster Sandton bis 08.01.2027 an der Gangwand anbringen.",
+    "Gemeinde: Nachtrag für den abwischbaren Sockel schriftlich freigeben.",
+    "Elektro: Deckenauslässe im Turnsaal vor dem Streichen verschließen.",
+    "Bauleitung: zweite Feuchtemessung veranlassen.",
+    "Schule: Schlüssel für den Chemieraum bis zu den Ferien bereitlegen.",
+    "Elektro: Baustromverteiler im Gang an die Wandseite versetzen.",
+    "Aus der Diskussion",
+    "Der Schulwart weist auf den Unterricht in der Klasse neben den Garderoben hin.",
+    "Schleifarbeiten werden deshalb auf den Nachmittag verlegt.",
+    "Staubschutzwände bleiben bis zum Ende der Spachtelarbeiten stehen.",
+    "Die Gemeinde fragt nach einer Kostenschätzung für die Außentüren.",
+    "Herr Tadić gibt die Frage an das Büro der Malerei weiter.",
+    "Die Schulleitung wünscht vor den Ferien keine Lieferungen während der Pausen.",
+    "Pausenzeiten sind 09:40 bis 10:00 Uhr und 11:40 bis 11:55 Uhr.",
+    "6. Sicherheit",
+    "Die Fluchttür beim Turnsaal darf nicht verstellt werden.",
+    "Gebinde sind über Nacht versperrt im Container zu lagern.",
+    "Protokoll erstellt von: Wagenschmied",
+    "Einwände bitte innerhalb von 7 Tagen schriftlich an die Bauleitung."
+   ]
+  },
+  {
+   "pfad": "Baustellen/Abnahmeprotokoll_Stiegenhaus_Abendrot_Haus_C",
+   "format": "docx",
+   "zeilen": [
+    "Abnahmeprotokoll",
+    "Objekt: Wohnbaugenossenschaft Abendrot, Erlenweg 8, Stiege C",
+    "Leistung: Stiegenhaus und Kellerabgang neu beschichtet",
+    "Abnahme am 18.12.2026",
+    "Für den Auftraggeber: Herr Norbert Fuchsberger",
+    "Für die Malerei: Herr Mirko Tadić",
+    "Festgestellte Mängel:",
+    "1. Lackläufer am Handlauf zwischen 2. und 3. Stock",
+    "2. Farbspritzer auf den Fliesen beim Kellerabgang",
+    "3. Fehlstelle hinter dem Briefkastenblock",
+    "Die Mängel 1 bis 3 werden bis 15.01.2027 behoben.",
+    "Die Abnahme erfolgt unter Vorbehalt der genannten Punkte.",
+    "Die Gewährleistungsfrist beginnt mit dem Tag dieser Abnahme.",
+    "Schlüssel für den Kellerraum wurde an Herrn Fuchsberger zurückgegeben.",
+    "Restmaterial: 1 Eimer Stiegenhausfarbe, beschriftet, im Fahrradraum hinterlegt.",
+    "Unterschriften liegen auf dem Original."
+   ]
+  },
+  {
+   "pfad": "Buero/Antwort_Reklamation_Kranewitter",
+   "format": "docx",
+   "zeilen": [
+    "Malerei Zwickelhuber e.U.",
+    "An Herrn Leopold Kranewitter, Am Mühlbach 5, 4999 Oberlindach",
+    "Oberlindach, 10.12.2026",
+    "Ihre Reklamation vom 04.12.2026: Verfärbungen im Badezimmer",
+    "Sehr geehrter Herr Kranewitter,",
+    "wir haben uns die dunklen Stellen am 08.12.2026 angesehen.",
+    "Es handelt sich um Schimmel an der Außenecke, nicht um einen Fehler im Anstrich.",
+    "Die Messung ergab an dieser Stelle eine Wandtemperatur von nur 11 Grad.",
+    "Ursache ist nach unserer Einschätzung eine Wärmebrücke in Verbindung mit",
+    "seltenem Lüften. Eine Gewährleistung für den Anstrich besteht daher nicht.",
+    "Aus Kulanz behandeln wir die Stelle einmalig mit Schimmelentferner und",
+    "Silikatfarbe. Verrechnet wird nur das Material mit 65,00 Euro.",
+    "Die Arbeitszeit übernehmen wir.",
+    "Wir empfehlen, die Ecke von einem Baumeister prüfen zu lassen.",
+    "Die offene Rechnung RE-2026-198 bleibt davon unberührt und ist zu begleichen.",
+    "Mit freundlichen Grüßen",
+    "Ferdinand Zwickelhuber"
+   ]
+  },
+  {
+   "pfad": "Buero/Aktennotiz_Anruf_Fuchsberger_21122026",
+   "format": "docx",
+   "zeilen": [
+    "Aktennotiz",
+    "21.12.2026, 10:40 Uhr, Anruf Herr Fuchsberger (Abendrot)",
+    "Stiege D soll vorgezogen werden, Wunschbeginn 01.03.2027.",
+    "Mieterin Top 4 ist Allergikerin, bitte nur lösemittelfreie Produkte.",
+    "Er schickt den Schlüssel per Post.",
+    "Angebot braucht er bis spätestens 15.01.2027.",
+    "Rückruf nicht nötig.",
+    "Notiert: Sabrina Pöllhuber"
+   ]
+  },
+  {
+   "pfad": "Intern/Arbeitshandbuch_Baustelle_2027",
+   "format": "docx",
+   "zeilen": [
+    "Arbeitshandbuch für die Baustelle",
+    "Malerei Zwickelhuber e.U., Stand 01.12.2026, gültig ab 01.01.2027",
+    "Dieses Handbuch gilt für alle Mitarbeiterinnen, Mitarbeiter und Lehrlinge.",
+    "Wer etwas nicht versteht, fragt nach, bevor er anfängt.",
+    "1. Arbeitszeit",
+    "Die Normalarbeitszeit beträgt 39 Stunden pro Woche.",
+    "Montag bis Donnerstag beginnt die Arbeit um 07:00 Uhr und endet um 16:00 Uhr.",
+    "Am Freitag wird von 07:00 bis 12:00 Uhr gearbeitet.",
+    "Die Jause von 09:00 bis 09:15 Uhr zählt nicht als Arbeitszeit.",
+    "Die Mittagspause dauert 30 Minuten und wird nach Baustellenlage eingeteilt.",
+    "Treffpunkt ist die Werkstatt, außer der Vorarbeiter sagt etwas anderes.",
+    "Fahrzeit von der Werkstatt zur Baustelle zählt als Arbeitszeit.",
+    "Wer direkt von daheim zur Baustelle fährt, meldet das am Vortag.",
+    "2. Zeitaufzeichnung",
+    "Jeder führt seinen Stundenzettel täglich, nicht erst am Freitag.",
+    "Eingetragen werden Baustelle, Tätigkeit, Beginn, Ende und Pausen.",
+    "Der unterschriebene Zettel liegt bis Freitag 12:00 Uhr im Büro.",
+    "Fehlende Zettel verzögern die Lohnabrechnung.",
+    "Überstunden müssen vorher vom Chef oder Vorarbeiter angeordnet werden.",
+    "Zeitausgleich wird mindestens eine Woche im Voraus beantragt.",
+    "3. Urlaub und Krankheit",
+    "Urlaubswünsche für das Folgejahr sind bis 15. Jänner abzugeben.",
+    "Betriebsurlaub ist von 09.08.2027 bis 20.08.2027.",
+    "Über Urlaubsanträge entscheidet der Chef innerhalb von zwei Wochen.",
+    "Krankmeldung telefonisch bis 06:45 Uhr bei Sabrina Pöllhuber.",
+    "Eine SMS an Kollegen gilt nicht als Krankmeldung.",
+    "Ab dem dritten Krankheitstag ist eine ärztliche Bestätigung nötig.",
+    "Arbeitsunfälle werden noch am selben Tag im Büro gemeldet.",
+    "Auch kleine Verletzungen kommen ins Verbandbuch.",
+    "4. Persönliche Schutzausrüstung",
+    "Sicherheitsschuhe der Klasse S3 sind auf jeder Baustelle Pflicht.",
+    "Beim Schleifen ist eine Staubmaske FFP2 zu tragen.",
+    "Beim Spritzen gilt eine Halbmaske mit Kombinationsfilter A2P3.",
+    "Schutzbrille bei Arbeiten über Kopf und beim Umgang mit Ablaugern.",
+    "Handschuhe aus Nitril bei Lacken und lösemittelhaltigen Produkten.",
+    "Gehörschutz beim Arbeiten mit der Wandschleifmaschine.",
+    "Die Firma stellt die Ausrüstung, Ersatz gibt es im Büro gegen Unterschrift.",
+    "Schuhe werden alle 18 Monate bis zu 110,00 Euro erstattet.",
+    "Warnwesten liegen in jedem Firmenfahrzeug.",
+    "5. Leitern und Gerüste",
+    "Vor jeder Benutzung wird die Leiter auf Schäden kontrolliert.",
+    "Beschädigte Leitern bekommen ein rotes Band und kommen in die Werkstatt.",
+    "Von Anlegeleitern wird höchstens bis 5 m Standhöhe gearbeitet.",
+    "Die oberen drei Sprossen einer Stehleiter werden nicht bestiegen.",
+    "Ein Gerüst darf erst nach Freigabe durch den Aufsteller betreten werden.",
+    "Die Prüfplakette am Aufgang zeigt, wann zuletzt kontrolliert wurde.",
+    "Am Gerüst werden keine Teile selbst umgebaut oder entfernt.",
+    "Bei Wind über 60 km/h wird die Arbeit am Gerüst eingestellt.",
+    "Fehlt eine Brustwehr, sofort den Vorarbeiter verständigen.",
+    "Rollgerüste werden vor dem Besteigen gebremst.",
+    "Auf einem Rollgerüst fährt niemand mit, auch nicht kurz.",
+    "6. Gefahrstoffe",
+    "Für jedes Produkt gibt es ein Sicherheitsdatenblatt im Ordner im Fahrzeug.",
+    "Lösemittelhaltige Lappen kommen in den verschließbaren Metalleimer.",
+    "Ölgetränkte Lappen können sich selbst entzünden und werden nass gelagert.",
+    "In Räumen mit Lösemitteldämpfen ist Rauchen und offenes Feuer verboten.",
+    "Umgefüllt wird nur in beschriftete Gebinde, nie in Getränkeflaschen.",
+    "Bei Hautkontakt mit Ablauger sofort 15 Minuten mit Wasser spülen.",
+    "Die Notrufnummer der Vergiftungszentrale steht auf dem Fahrzeugaushang.",
+    "7. Altbauten und Schadstoffe",
+    "Bei Häusern vor 1990 kann alter Anstrich Blei enthalten.",
+    "Verdächtige Platten werden nicht angebohrt, nicht geschliffen, nicht gebrochen.",
+    "Bei Verdacht auf Asbest sofort aufhören und den Chef anrufen.",
+    "Erst nach einer Probe und schriftlicher Freigabe wird weitergearbeitet.",
+    "8. Untergrund prüfen",
+    "Vor jedem Auftrag werden Wischprobe, Kratzprobe und Benetzungsprobe gemacht.",
+    "Putz darf vor dem Beschichten höchstens 3 % Restfeuchte haben.",
+    "Holz im Außenbereich darf höchstens 15 % Holzfeuchte haben.",
+    "Ergebnisse der Prüfung werden mit Foto in der Baustellenmappe abgelegt.",
+    "Bei Bedenken wird schriftlich gewarnt, bevor gestrichen wird.",
+    "Die Warnung geht vom Büro an den Auftraggeber.",
+    "9. Verarbeitung",
+    "Die Herstellerangaben zur Trockenzeit sind einzuhalten.",
+    "Außenanstriche nicht bei direkter Sonne und nicht unter 8 Grad.",
+    "Lacke werden bei mindestens 10 Grad verarbeitet.",
+    "Silikatfarbe greift Glas an, Fenster vorher vollständig abdecken.",
+    "Farbmuster werden mindestens 50 mal 50 cm groß angelegt.",
+    "Der Kunde bestätigt den Farbton vor Beginn der Fläche.",
+    "Chargennummern werden für jede Fassade notiert.",
+    "10. Umgang mit Kunden",
+    "Wir grüßen, stellen uns vor und sagen, wie lange es dauert.",
+    "Schuhe werden in bewohnten Räumen mit Überziehern geschützt.",
+    "Das Bad des Kunden wird nur mit Erlaubnis benutzt.",
+    "Werkzeug wird niemals im Waschbecken des Kunden gereinigt.",
+    "Zusatzwünsche nimmt nur der Vorarbeiter entgegen und schreibt sie auf.",
+    "Preise nennt auf der Baustelle niemand, das macht das Büro.",
+    "Fotos für Werbung nur mit schriftlicher Zustimmung des Kunden.",
+    "11. Regiearbeiten",
+    "Leistungen außerhalb des Angebots werden auf einem Regiezettel erfasst.",
+    "Der Regiezettel wird am selben Tag vom Kunden unterschrieben.",
+    "Ohne Unterschrift wird nichts verrechnet, deshalb nicht aufschieben.",
+    "Material in Regie wird mit Menge und Produktname notiert.",
+    "12. Fahrzeuge",
+    "Vor der Abfahrt Reifen, Licht und Ladungssicherung prüfen.",
+    "Eimer werden im Laderaum mit Gurten gesichert.",
+    "Rauchen ist in allen Firmenfahrzeugen verboten.",
+    "Getankt wird mit der Tankkarte, der Kilometerstand wird angegeben.",
+    "Strafzettel bezahlt, wer gefahren ist.",
+    "Jeder Schaden wird gemeldet, auch ein Kratzer beim Einparken.",
+    "Die Fahrtenbücher werden am Monatsletzten im Büro abgegeben.",
+    "13. Werkzeug und Lager",
+    "Pinsel und Walzen werden am selben Tag gereinigt.",
+    "Das Spritzgerät wird nach Gebrauch gespült und in die Liste eingetragen.",
+    "Wer das letzte Gebinde nimmt, schreibt es auf die Bestellliste.",
+    "Bestellt wird dienstags gesammelt beim Großhandel.",
+    "Leere Eimer werden ausgestrichen und zur Sammlung gebracht.",
+    "Farbreste kommen zum Altstoffsammelzentrum, nie in den Abfluss.",
+    "Waschwasser läuft ausschließlich über die Trennanlage in der Werkstatt.",
+    "14. Lehrlinge",
+    "Lehrlinge arbeiten nicht allein auf Gerüsten.",
+    "Jedem Lehrling ist für die Woche eine Ansprechperson zugeteilt.",
+    "Die Berufsschulzeit zählt als Arbeitszeit.",
+    "Das Berichtsheft wird jeden Freitag der Ansprechperson gezeigt.",
+    "Unter 18 Jahren gibt es keine Spritzarbeiten mit isocyanathaltigen Lacken.",
+    "15. Datenschutz und Schlüssel",
+    "Kundenschlüssel werden nummeriert und im Schlüsselkasten verwahrt.",
+    "Auf dem Anhänger steht nie der Name oder die Adresse.",
+    "Alarmcodes werden nicht auf Zettel oder in Gruppenchats geschrieben.",
+    "Über Kunden und deren Wohnungen wird außerhalb der Firma nicht geredet.",
+    "16. Weiterbildung",
+    "Der Erste-Hilfe-Auffrischungskurs findet am 13.03.2027 statt.",
+    "Die Gerüstunterweisung wird einmal jährlich im Februar wiederholt.",
+    "Kurskosten trägt die Firma, die Teilnahme zählt als Arbeitszeit.",
+    "16a. Beschwerden auf der Baustelle",
+    "Beschwerden von Kunden oder Anrainern werden ruhig angehört.",
+    "Niemand verspricht Preisnachlässe oder zusätzliche Arbeiten.",
+    "Name, Uhrzeit und Anliegen werden notiert und noch am selben Tag gemeldet.",
+    "Bei Streit mit Anrainern ruft der Vorarbeiter im Büro an.",
+    "16b. Lieferungen",
+    "Lieferscheine werden sofort gezählt und erst dann unterschrieben.",
+    "Fehlende oder beschädigte Ware wird auf dem Schein vermerkt.",
+    "Der Schein kommt am selben Tag ins Büro, ein Foto genügt nicht.",
+    "Paletten dürfen nicht auf dem Gehsteig stehen bleiben.",
+    "17. Abdecken und Abkleben",
+    "Böden werden vollflächig mit Vlies abgedeckt, Stöße überlappen 10 cm.",
+    "Auf Stiegen wird rutschfestes Material verwendet und zusätzlich fixiert.",
+    "Schalter und Steckdosen werden erst nach dem Abschalten der Sicherung geöffnet.",
+    "Abdeckungen und Schrauben kommen beschriftet in einen Beutel je Raum.",
+    "Malerkrepp auf Außenflächen wird spätestens nach drei Tagen abgezogen.",
+    "Möbel werden in die Raummitte gerückt und mit Folie geschützt.",
+    "Elektronische Geräte rückt nach Möglichkeit der Kunde selbst weg.",
+    "18. Ordnung auf der Baustelle",
+    "Am Arbeitsende ist jeder Weg frei und jedes Gebinde verschlossen.",
+    "Verlängerungskabel werden ganz abgerollt und nie durch Türspalten geklemmt.",
+    "Die Baustellenmappe liegt griffbereit und wird nicht im Auto gelassen.",
+    "Müll wird täglich getrennt und mitgenommen, nicht in die Kundentonne geworfen.",
+    "Fenster werden vor dem Gehen geschlossen oder nach Absprache gekippt.",
+    "19. Handy, Alkohol und Pausen",
+    "Private Telefonate werden in den Pausen geführt.",
+    "Musik läuft in bewohnten Gebäuden nur über Kopfhörer und nur auf einem Ohr.",
+    "Alkohol ist während der Arbeitszeit und in der Mittagspause nicht erlaubt.",
+    "Wer sich nicht arbeitsfähig fühlt, sagt es und wird nicht eingeteilt.",
+    "20. Hitze, Kälte und Wetter",
+    "Ab 30 Grad im Schatten wird die Arbeit auf die Schattenseite verlegt.",
+    "Trinkwasser ist in jedem Fahrzeug mitzuführen.",
+    "Sonnenschutz mit Faktor 30 oder höher stellt die Firma.",
+    "Bei Gewitter wird das Gerüst sofort verlassen.",
+    "Vereiste Gerüstbeläge werden nicht betreten.",
+    "21. Eigenkontrolle vor der Übergabe",
+    "Die Flächen werden bei Tageslicht aus zwei Metern Abstand geprüft.",
+    "Kanten, Heizkörpernischen und Türlaibungen werden extra kontrolliert.",
+    "Farbspritzer auf Glas und Fliesen werden sofort entfernt.",
+    "Alle abmontierten Teile sind wieder an ihrem Platz.",
+    "Der Vorarbeiter geht vor dem Kunden einmal allein durch die Räume.",
+    "Restfarbe wird beschriftet und auf Wunsch beim Kunden gelassen.",
+    "Fotos vom fertigen Zustand kommen in die Baustellenmappe.",
+    "22. Arbeiten in bewohnten Gebäuden",
+    "Vor lauten Arbeiten werden die Bewohner kurz informiert.",
+    "In Stiegenhäusern wird immer nur eine Seite gleichzeitig beschichtet.",
+    "Frisch gestrichene Flächen werden mit Schildern gekennzeichnet.",
+    "Handläufe bleiben für ältere Menschen mindestens auf einer Seite nutzbar.",
+    "Haustiere der Bewohner dürfen nicht ins Freie entwischen.",
+    "Haustüren werden nicht mit Keilen offen gelassen, wenn niemand dabei ist.",
+    "23. Spritzarbeiten",
+    "Gespritzt wird nur nach Freigabe durch den Vorarbeiter.",
+    "Der Spritznebel wird durch Folien und Absaugung begrenzt.",
+    "Bei Wind wird im Freien nicht gespritzt.",
+    "Die Düse wird nie auf Personen gerichtet, auch nicht bei ausgeschaltetem Gerät.",
+    "Vor jeder Reinigung wird der Druck vollständig abgelassen.",
+    "Verletzungen durch Hochdruck sind sofort ärztlich zu versorgen.",
+    "17. Schlussbestimmungen",
+    "Änderungen werden am Schwarzen Brett in der Werkstatt ausgehängt.",
+    "Jeder bestätigt mit Unterschrift, das Handbuch gelesen zu haben.",
+    "Ferdinand Zwickelhuber, Geschäftsinhaber"
+   ]
+  },
+  {
+   "pfad": "Buero/Mahnung_1_RE-2026-198_Kranewitter",
+   "format": "docx",
+   "zeilen": [
+    "Malerei Zwickelhuber e.U.",
+    "An Herrn Leopold Kranewitter, Am Mühlbach 5, 4999 Oberlindach",
+    "Oberlindach, 17.12.2026",
+    "1. Mahnung",
+    "Sehr geehrter Herr Kranewitter,",
+    "unsere Rechnung RE-2026-198 vom 02.11.2026 ist noch offen.",
+    "Offener Rechnungsbetrag: 1.386,00 Euro",
+    "Mahnspesen: 12,00 Euro",
+    "Zu zahlen: 1.398,00 Euro",
+    "Bitte überweisen Sie den Betrag bis spätestens 07.01.2027.",
+    "IBAN: AT00 0000 0000 0000 0000",
+    "Sollte sich Ihre Zahlung mit diesem Schreiben kreuzen, ist es gegenstandslos.",
+    "Freundliche Grüße",
+    "Sabrina Pöllhuber, Büro"
+   ]
+  },
+  {
+   "pfad": "Buero/Aktennotiz_Teambesprechung_23122026",
+   "format": "docx",
+   "zeilen": [
+    "Teambesprechung vom 23.12.2026",
+    "Weihnachtssperre: 24.12.2026 bis 06.01.2027, Notdienst hat Mirko.",
+    "Erster Arbeitstag ist Donnerstag, der 07.01.2027.",
+    "Jonas besucht die Berufsschule von 01.02.2027 bis 12.03.2027.",
+    "Der alte Transporter (Kennzeichen endet auf 417) muss zum Pickerl.",
+    "Termin bei der Werkstatt noch offen, spätestens im Jänner erledigen.",
+    "Neue Wandschleifmaschine wird angeschafft, Budget maximal 900,00 Euro.",
+    "Sabrina holt dafür zwei Vergleichsangebote ein.",
+    "Weihnachtsessen war sehr gut, Danke an Frau Haslauer."
+   ]
+  },
+  {
+   "pfad": "Baustellen/Rahmenvertrag_Malerarbeiten_Abendrot_2027",
+   "format": "pdf",
+   "zeilen": [
+    "Rahmenvertrag über Maler- und Beschichtungsarbeiten",
+    "zwischen",
+    "Wohnbaugenossenschaft Abendrot eGen, Erlenweg 2, 4998 Hintersteg",
+    "im Folgenden Auftraggeberin",
+    "und",
+    "Malerei Zwickelhuber e.U., Gewerbezeile 4, 4999 Oberlindach",
+    "im Folgenden Auftragnehmerin",
+    "§ 1 Gegenstand",
+    "Die Auftragnehmerin führt für die Auftraggeberin laufende Malerarbeiten aus.",
+    "Umfasst sind Stiegenhäuser, Kellerabgänge, Gemeinschaftsräume und Leerwohnungen.",
+    "Fassaden sind nicht Gegenstand dieses Vertrages und werden gesondert angeboten.",
+    "Erfasst sind die Wohnanlagen Erlenweg 2 bis 12 und Ulmengasse 1 bis 5.",
+    "Ein Anspruch auf eine bestimmte Auftragsmenge besteht nicht.",
+    "§ 2 Vertragsdauer",
+    "Der Vertrag beginnt am 01.01.2027 und endet am 31.12.2028.",
+    "Er verlängert sich jeweils um ein Jahr, wenn er nicht gekündigt wird.",
+    "Die Kündigungsfrist beträgt drei Monate zum Ende der Laufzeit.",
+    "Die Kündigung bedarf der Schriftform.",
+    "Das Recht zur Auflösung aus wichtigem Grund bleibt unberührt.",
+    "§ 3 Abruf der Leistungen",
+    "Jede Leistung wird mit einem schriftlichen Abrufschein beauftragt.",
+    "Der Abrufschein nennt Objekt, Stiege, Umfang und gewünschten Termin.",
+    "Die Auftragnehmerin bestätigt den Termin innerhalb von fünf Werktagen.",
+    "Mit den Arbeiten ist spätestens vier Wochen nach dem Abruf zu beginnen.",
+    "Mündliche Zusagen von Hausbesorgern verpflichten die Auftraggeberin nicht.",
+    "§ 4 Dringende Arbeiten",
+    "Als dringend gelten Arbeiten nach Wasserschäden oder Brand.",
+    "Bei dringenden Arbeiten erfolgt die Besichtigung innerhalb von 48 Stunden.",
+    "Der Zuschlag für Einsätze am Wochenende beträgt 50 % auf den Stundensatz.",
+    "§ 5 Preise",
+    "Es gelten die folgenden Nettopreise zuzüglich Umsatzsteuer.",
+    "Facharbeiterstunde: 58,00 Euro",
+    "Lehrlingsstunde: 29,00 Euro",
+    "Anfahrt je Einsatz pauschal: 35,00 Euro",
+    "Stiegenhaus Standardbeschichtung je Quadratmeter: 14,20 Euro",
+    "Leerwohnung weiß ausmalen je Quadratmeter Wandfläche: 8,90 Euro",
+    "Material, das nicht in den Einheitspreisen steckt, wird mit 10 % Aufschlag",
+    "auf den Einkaufspreis verrechnet.",
+    "§ 6 Preisanpassung",
+    "Die Preise bleiben bis 31.12.2027 unverändert.",
+    "Danach werden sie jeweils zum 1. Jänner an den Kollektivvertrag angepasst.",
+    "Die Auftragnehmerin teilt die neuen Preise bis 30. November schriftlich mit.",
+    "Steigt ein Preis um mehr als 6 %, darf die Auftraggeberin binnen eines Monats",
+    "außerordentlich kündigen.",
+    "§ 7 Ausführung",
+    "Die Arbeiten sind fachgerecht und nach den anerkannten Regeln auszuführen.",
+    "Verwendet werden emissionsarme Produkte mit Umweltzeichen.",
+    "Die Farbtöne richten sich nach dem Farbplan der Auftraggeberin.",
+    "Für Stiegenhäuser gilt der Farbton Elfenbein, Sockel in Kieselgrau.",
+    "Abweichungen vom Farbplan bedürfen der schriftlichen Zustimmung.",
+    "Fluchtwege müssen während der Arbeiten jederzeit benutzbar bleiben.",
+    "Geländer und Lifttüren sind vor Verschmutzung zu schützen.",
+    "Die Auftragnehmerin darf Subunternehmer nur mit Zustimmung einsetzen.",
+    "§ 8 Information der Bewohner",
+    "Die Auftragnehmerin hängt spätestens sieben Tage vor Beginn einen Aushang auf.",
+    "Der Aushang nennt Zeitraum, Ansprechperson und Telefonnummer.",
+    "Arbeiten in bewohnten Bereichen erfolgen werktags von 07:00 bis 17:00 Uhr.",
+    "An Samstagen wird nur nach ausdrücklicher Vereinbarung gearbeitet.",
+    "§ 9 Schlüssel",
+    "Die Auftraggeberin übergibt Schlüssel gegen Unterschrift.",
+    "Schlüssel sind spätestens am dritten Werktag nach Abschluss zurückzugeben.",
+    "Bei Verlust eines Zentralschlüssels haftet die Auftragnehmerin für den Tausch",
+    "der Schließanlage bis höchstens 15.000,00 Euro.",
+    "§ 10 Abnahme",
+    "Nach Fertigstellung wird gemeinsam abgenommen.",
+    "Über die Abnahme wird ein Protokoll geführt.",
+    "Nimmt die Auftraggeberin trotz Aufforderung nicht binnen 14 Tagen teil,",
+    "gilt die Leistung als abgenommen.",
+    "Wesentliche Mängel berechtigen zur Verweigerung der Abnahme.",
+    "§ 11 Gewährleistung",
+    "Die Gewährleistungsfrist beträgt drei Jahre ab Abnahme.",
+    "Mängel sind nach Entdeckung in angemessener Frist schriftlich anzuzeigen.",
+    "Die Auftragnehmerin behebt angezeigte Mängel binnen drei Wochen.",
+    "Normale Abnutzung und mechanische Beschädigungen sind kein Mangel.",
+    "Schimmel infolge baulicher Ursachen ist von der Gewährleistung ausgenommen.",
+    "§ 12 Rechnung und Zahlung",
+    "Jeder Abruf wird gesondert verrechnet.",
+    "Der Rechnung sind Abrufschein, Aufmaß und unterschriebene Regiezettel",
+    "beizulegen.",
+    "Das Zahlungsziel beträgt 30 Tage ab Eingang der prüffähigen Rechnung.",
+    "Bei Zahlung innerhalb von 10 Tagen werden 3 % Skonto gewährt.",
+    "Von jeder Schlussrechnung über 10.000,00 Euro wird ein Haftrücklass von 5 %",
+    "einbehalten.",
+    "Der Haftrücklass kann durch eine Bankgarantie abgelöst werden.",
+    "§ 13 Vertragsstrafe",
+    "Wird ein bestätigter Endtermin schuldhaft überschritten, fällt je Kalendertag",
+    "eine Vertragsstrafe von 0,3 % der Abrufsumme an.",
+    "Die Vertragsstrafe ist mit 5 % der Abrufsumme begrenzt.",
+    "Witterungsbedingte Verzögerungen werden nicht angerechnet.",
+    "§ 14 Versicherung",
+    "Die Auftragnehmerin unterhält eine Betriebshaftpflichtversicherung.",
+    "Die Deckungssumme muss mindestens 3 Millionen Euro je Schadensfall betragen.",
+    "Der Versicherungsnachweis ist jährlich bis 31. Jänner vorzulegen.",
+    "§ 15 Arbeitnehmerschutz",
+    "Die Auftragnehmerin hält alle Schutzvorschriften eigenverantwortlich ein.",
+    "Eingesetztes Personal ist ordnungsgemäß angemeldet.",
+    "Nachweise sind auf Verlangen vorzulegen.",
+    "§ 15a Aufmaß und Regie",
+    "Das Aufmaß wird gemeinsam oder mit nachvollziehbarer Skizze erstellt.",
+    "Öffnungen bis 2,5 Quadratmeter Einzelgröße werden nicht abgezogen.",
+    "Türzargen und Fensterstöcke werden stückweise erfasst.",
+    "Regiearbeiten sind nur nach vorheriger Anordnung der Technik zulässig.",
+    "Regiezettel sind spätestens am folgenden Werktag zur Unterschrift vorzulegen.",
+    "Nicht unterschriebene Regiezettel werden nicht anerkannt.",
+    "§ 15b Abfall und Reinigung",
+    "Die Auftragnehmerin entsorgt ihre Abfälle auf eigene Kosten.",
+    "Allgemeine Müllräume der Wohnanlage dürfen dafür nicht benutzt werden.",
+    "Verunreinigungen in Stiegenhäusern sind am selben Tag zu beseitigen.",
+    "Vor der Abnahme erfolgt eine besenreine Übergabe samt Wischen der Stufen.",
+    "§ 15c Baustelleneinrichtung",
+    "Strom und Wasser stellt die Auftraggeberin aus dem Allgemeinanschluss.",
+    "Ein abschließbarer Raum für Material wird nach Möglichkeit bereitgestellt.",
+    "Gebinde dürfen nicht in Fluchtwegen gelagert werden.",
+    "Ein Parkplatz wird nicht garantiert.",
+    "§ 15d Berichtswesen",
+    "Die Auftragnehmerin führt eine Liste aller offenen Abrufe.",
+    "Diese Liste wird jeweils zum Quartalsende an die Technik übermittelt.",
+    "Einmal im Jahr findet ein Abstimmungsgespräch statt.",
+    "Das erste Abstimmungsgespräch ist für November 2027 vorgesehen.",
+    "§ 15e Haftung",
+    "Die Auftragnehmerin haftet für Schäden, die ihr Personal schuldhaft verursacht.",
+    "Schäden an Liften, Türen und Briefkästen sind sofort zu melden.",
+    "Für entgangenen Gewinn wird bei leichter Fahrlässigkeit nicht gehaftet.",
+    "Die Geltendmachung darüber hinausgehender Ansprüche richtet sich nach Gesetz.",
+    "§ 15f Vertraulichkeit",
+    "Informationen über Mieter und Objekte sind vertraulich zu behandeln.",
+    "Referenzfotos ohne erkennbare Personen und Namen sind zulässig.",
+    "Die Verpflichtung gilt auch nach Vertragsende weiter.",
+    "§ 15g Subunternehmer",
+    "Ein Antrag auf Einsatz eines Subunternehmers nennt Firma und Leistungsumfang.",
+    "Die Auftraggeberin antwortet binnen zwei Wochen.",
+    "Die Auftragnehmerin bleibt für alle Leistungen verantwortlich.",
+    "§ 15h Höhere Gewalt",
+    "Ereignisse höherer Gewalt verlängern vereinbarte Fristen angemessen.",
+    "Dazu zählen Naturereignisse und behördliche Arbeitsverbote.",
+    "Beginn und Ende sind der anderen Seite unverzüglich mitzuteilen.",
+    "§ 15i Unterlagen",
+    "Sicherheitsdatenblätter werden auf Wunsch übermittelt.",
+    "Nach jeder Leerwohnung erhält die Technik eine Liste der verwendeten Farbtöne.",
+    "Aufmaßblätter werden drei Jahre aufbewahrt.",
+    "§ 16 Ansprechpersonen",
+    "Auftraggeberin: Herr Norbert Fuchsberger, Technik",
+    "Vertretung: Frau Renate Kolm",
+    "Auftragnehmerin: Herr Ferdinand Zwickelhuber",
+    "Vertretung: Herr Mirko Tadić",
+    "Änderungen der Ansprechpersonen werden schriftlich mitgeteilt.",
+    "§ 17 Datenschutz",
+    "Daten von Bewohnern werden nur zur Vertragserfüllung verwendet.",
+    "Sie werden nach Ablauf der gesetzlichen Aufbewahrungsfristen gelöscht.",
+    "§ 18 Schlussbestimmungen",
+    "Änderungen und Ergänzungen bedürfen der Schriftform.",
+    "Nebenabreden bestehen nicht.",
+    "Allgemeine Geschäftsbedingungen der Auftragnehmerin gelten nur, soweit dieser",
+    "Vertrag nichts Abweichendes regelt.",
+    "Sollte eine Bestimmung unwirksam sein, bleibt der übrige Vertrag bestehen.",
+    "Gerichtsstand ist das sachlich zuständige Gericht am Sitz der Auftraggeberin.",
+    "Es gilt österreichisches Recht.",
+    "Der Vertrag wird zweifach ausgefertigt, jede Seite erhält ein Exemplar.",
+    "Hintersteg, am 11.12.2026",
+    "Für die Auftraggeberin: N. Fuchsberger",
+    "Für die Auftragnehmerin: F. Zwickelhuber"
+   ]
+  },
+  {
+   "pfad": "Angebote/Auftragsbestaetigung_AB-2026-097_Oberreiter",
+   "format": "pdf",
+   "zeilen": [
+    "Auftragsbestätigung AB-2026-097",
+    "Oberlindach, 16.12.2026",
+    "Familie Oberreiter, Birnbaumweg 17, 4999 Oberlindach",
+    "Bezug: unser Angebot AN-2026-118, Ihre Zusage per E-Mail vom 15.12.2026",
+    "Wir bestätigen den Auftrag mit folgenden Änderungen:",
+    "Der Farbton der Fassade ist nun Lehmgelb LG 07 statt Sandbeige.",
+    "Zusätzlich werden 6 Paar Fensterläden in Moosgrün lackiert.",
+    "Aufpreis Fensterläden netto: 720,00 Euro",
+    "Neue Auftragssumme brutto: 12.240,00 Euro",
+    "Anzahlung 30 %: 3.672,00 Euro, fällig bis 15.01.2027",
+    "Geplanter Arbeitsbeginn: Montag, 12.04.2027",
+    "Bitte die Gartenmöbel und Pflanztröge bis dahin 2 m von der Wand wegrücken.",
+    "Vorarbeiter vor Ort ist Herr Mirko Tadić.",
+    "Wir freuen uns auf den Auftrag.",
+    "Ferdinand Zwickelhuber"
+   ]
+  },
+  {
+   "pfad": "Intern/Preisliste_Regie_2026",
+   "format": "pdf",
+   "zeilen": [
+    "Preisliste Regiearbeiten und Nebenleistungen",
+    "Gültig vom 01.01.2026 bis 31.12.2026",
+    "Alle Preise netto ohne 20 % Umsatzsteuer",
+    "Zuschlag Samstag: 50 %",
+    "Mindestverrechnung je Einsatz: 1 Stunde"
+   ],
+   "tabelle": {
+    "kopf": [
+     "Leistung",
+     "Einheit",
+     "Preis netto"
+    ],
+    "zeilen": [
+     [
+      "Meisterstunde",
+      "Std",
+      "68,00"
+     ],
+     [
+      "Facharbeiterstunde",
+      "Std",
+      "59,00"
+     ],
+     [
+      "Lehrlingsstunde",
+      "Std",
+      "31,00"
+     ],
+     [
+      "Anfahrt bis 15 km",
+      "pauschal",
+      "38,00"
+     ],
+     [
+      "Spritzgerät Miete",
+      "Tag",
+      "45,00"
+     ],
+     [
+      "Bautrockner Miete",
+      "Tag",
+      "18,00"
+     ],
+     [
+      "Farbberatung vor Ort",
+      "Std",
+      "55,00"
+     ]
+    ]
+   }
+  },
+  {
+   "pfad": "Intern/Preisliste_Regie_2027",
+   "format": "pdf",
+   "zeilen": [
+    "Preisliste Regiearbeiten und Nebenleistungen",
+    "Gültig ab 01.01.2027",
+    "Alle Preise netto ohne 20 % Umsatzsteuer",
+    "Zuschlag Samstag: 50 %, Zuschlag Sonntag und Feiertag: 100 %",
+    "Mindestverrechnung je Einsatz: 1 Stunde",
+    "Die erste Farbberatung ist bei Auftragserteilung kostenlos.",
+    "Ersetzt die Preisliste 2026."
+   ],
+   "tabelle": {
+    "kopf": [
+     "Leistung",
+     "Einheit",
+     "Preis netto"
+    ],
+    "zeilen": [
+     [
+      "Meisterstunde",
+      "Std",
+      "72,00"
+     ],
+     [
+      "Facharbeiterstunde",
+      "Std",
+      "63,00"
+     ],
+     [
+      "Lehrlingsstunde",
+      "Std",
+      "33,00"
+     ],
+     [
+      "Anfahrt bis 15 km",
+      "pauschal",
+      "42,00"
+     ],
+     [
+      "Spritzgerät Miete",
+      "Tag",
+      "48,00"
+     ],
+     [
+      "Bautrockner Miete",
+      "Tag",
+      "21,00"
+     ],
+     [
+      "Farbberatung vor Ort",
+      "Std",
+      "60,00"
+     ]
+    ]
+   }
+  },
+  {
+   "pfad": "Baustellen/Mietvertrag_Geruest_Steigfest_Oberreiter",
+   "format": "pdf",
+   "zeilen": [
+    "Steigfest Gerüstverleih GmbH",
+    "Industriering 9, 4997 Unterlindach",
+    "kontakt@steigfest.example",
+    "Mietvertrag Nr. SF-4471",
+    "Mieterin: Malerei Zwickelhuber e.U.",
+    "Baustelle: Birnbaumweg 17, 4999 Oberlindach (Oberreiter)",
+    "1. Mietgegenstand",
+    "Fassadengerüst, Lastklasse 3, rund 240 m² Gerüstfläche",
+    "inklusive Aufgang, Seitenschutz und Konsolen an der Dachkante.",
+    "2. Mietdauer",
+    "Aufbau am 08.04.2027 ab 07:00 Uhr.",
+    "Grundmietzeit vier Wochen ab Freigabe.",
+    "Der Abbau wird mindestens fünf Werktage vorher angemeldet.",
+    "3. Entgelt",
+    "Aufbau, Abbau und Grundmiete: 1.490,00 Euro netto",
+    "Jede weitere angefangene Woche: 135,00 Euro netto",
+    "Fassadennetz auf Wunsch: 180,00 Euro netto",
+    "4. Pflichten der Mieterin",
+    "Die Mieterin hält den Untergrund zugänglich und frei.",
+    "Umbauten am Gerüst dürfen nur durch die Vermieterin erfolgen.",
+    "Schäden sind innerhalb von 24 Stunden zu melden.",
+    "Die Plane darf wegen der Windlast nicht nachträglich angebracht werden.",
+    "5. Haftung",
+    "Fehlende Teile werden zum Wiederbeschaffungswert verrechnet.",
+    "Gehsteigbenützung bewilligt die Gemeinde, die Mieterin stellt den Antrag.",
+    "Die Mieterin prüft das Gerüst vor jeder Arbeitsschicht auf sichtbare Mängel.",
+    "Beläge sind von Schutt, Gebinden und Werkzeug weitgehend freizuhalten.",
+    "Die maximale Belastung laut Beschilderung darf nicht überschritten werden.",
+    "Verankerungen dürfen nicht gelöst werden, auch nicht kurzzeitig.",
+    "Die Vermieterin darf das Gerüst jederzeit kontrollieren.",
+    "Nach dem Abbau werden die Dübellöcher mit passenden Kappen verschlossen.",
+    "Das Nachstreichen der Ankerpunkte ist Sache der Mieterin.",
+    "5a. Übergabe und Rückgabe",
+    "Die Übergabe wird mit einem Protokoll und Fotos dokumentiert.",
+    "Die Rückgabe erfolgt besenrein und ohne anhaftende Farbreste.",
+    "Grobe Verschmutzungen an Belägen werden nach Aufwand gereinigt.",
+    "Die Vermieterin stellt eine Montageanleitung zur Verfügung.",
+    "6. Zahlung",
+    "Zahlbar 14 Tage nach Abbau, ohne Abzug.",
+    "7. Storno",
+    "Bis 14 Tage vor dem Aufbau kostenlos, danach 30 % des Entgelts.",
+    "Unterlindach, 18.12.2026",
+    "Für Steigfest: Ing. Bernd Holzapfl"
+   ]
+  },
+  {
+   "pfad": "Buero/Rechnung_RE-2026-231_Karpfen_Gastgarten",
+   "format": "pdf",
+   "zeilen": [
+    "Malerei Zwickelhuber e.U.",
+    "Rechnung RE-2026-231",
+    "Rechnungsdatum: 25.11.2026",
+    "Leistungszeitraum: 16.11.2026 bis 18.11.2026",
+    "An: Gasthof Zum Blauen Karpfen, Marktplatz 2, 4999 Oberlindach",
+    "Lasur Gastgartenzaun und Pergola",
+    "Arbeitszeit 21 Stunden Facharbeiter: 1.239,00 Euro",
+    "Material Lasur und Schleifmittel: 286,00 Euro",
+    "Anfahrt: 38,00 Euro",
+    "Netto: 1.563,00 Euro",
+    "Umsatzsteuer 20 %: 312,60 Euro",
+    "Rechnungsbetrag: 1.875,60 Euro",
+    "Zahlbar bis 16.12.2026.",
+    "UID: ATU00000000",
+    "Vielen Dank für Ihren Auftrag."
+   ]
+  },
+  {
+   "pfad": "Buero/Versicherung_Polizze_Betriebshaftpflicht_2027",
+   "format": "pdf",
+   "zeilen": [
+    "Nordkamm Versicherung AG",
+    "Polizzennachtrag zur Betriebshaftpflicht",
+    "Polizze Nr. BH-7702-318",
+    "Versicherungsnehmerin: Malerei Zwickelhuber e.U.",
+    "Gültig ab 01.01.2027",
+    "Versicherungssumme pauschal: 5.000.000,00 Euro je Versicherungsfall",
+    "Sachschäden an bearbeiteten Sachen: bis 100.000,00 Euro",
+    "Schlüsselverlust: bis 25.000,00 Euro",
+    "Selbstbehalt je Schadensfall: 350,00 Euro",
+    "Jahresprämie: 1.964,00 Euro",
+    "Zahlweise: vierteljährlich",
+    "Hauptfälligkeit: 1. Jänner",
+    "Kündigung: ein Monat vor Hauptfälligkeit, schriftlich",
+    "Nicht versichert sind vorsätzlich verursachte Schäden und Vertragsstrafen.",
+    "Schäden sind binnen einer Woche zu melden.",
+    "Versicherte Tätigkeit",
+    "Maler-, Anstreicher- und Tapeziererarbeiten samt Beschichtungen aller Art.",
+    "Mitversichert sind das Aufstellen von Rollgerüsten und Leitern.",
+    "Mitversichert sind Arbeiten von Lehrlingen und Ferialkräften.",
+    "Örtlicher Geltungsbereich",
+    "Versichert sind Schäden in Österreich, Deutschland und der Schweiz.",
+    "Arbeiten außerhalb dieser Länder sind vorher anzumelden.",
+    "Obliegenheiten",
+    "Schadensursachen sind nach Möglichkeit sofort zu sichern und zu dokumentieren.",
+    "Ansprüche Dritter dürfen nicht ohne Zustimmung anerkannt werden.",
+    "Änderungen des Betriebsumfangs sind dem Versicherer mitzuteilen.",
+    "Die Lohnsumme ist jährlich bis Ende Februar zu melden.",
+    "Weitere Ausschlüsse",
+    "Schäden durch allmähliche Einwirkung von Feuchtigkeit sind nicht gedeckt.",
+    "Erfüllungsansprüche und Nachbesserungen am eigenen Werk sind nicht gedeckt.",
+    "Schäden an geliehenen Gerüsten sind nur nach gesonderter Vereinbarung gedeckt.",
+    "Schäden durch Asbest sind vom Versicherungsschutz ausgenommen.",
+    "Schlussbemerkung",
+    "Alle übrigen Bedingungen der Polizze bleiben unverändert.",
+    "Dieser Nachtrag ist gemeinsam mit der Polizze aufzubewahren.",
+    "Ausgestellt am 14.12.2026",
+    "Betreuer: Herr Stefan Ramsauer",
+    "schaden@nordkamm.example"
+   ]
+  },
+  {
+   "pfad": "Baustellen/Lieferschein_Colorius_LS-88213",
+   "format": "scan",
+   "zeilen": [
+    "Colorius Farbengroßhandel",
+    "LIEFERSCHEIN LS-88213",
+    "Datum: 15.12.2026",
+    "Lieferung an: Baustelle Volksschule Hintersteg, Nordeingang",
+    "8 Eimer Innendispersion weiß 12,5 l",
+    "3 Eimer Latexfarbe Sandton 10 l",
+    "2 Sack Füllspachtel 20 kg",
+    "4 Rollen Malervlies 25 m",
+    "1 Karton Abdeckband 36 mm",
+    "1 Eimer Tiefgrund fehlt, wird am 18.12. nachgeliefert",
+    "Übernommen: M. Tadic"
+   ]
+  },
+  {
+   "pfad": "Baustellen/Regiezettel_Karpfen_Toiletten",
+   "format": "scan",
+   "zeilen": [
+    "Regiezettel Nr. 0562",
+    "Gasthof Blauer Karpfen, Herrentoilette",
+    "Datum 17.11.2026",
+    "Wand nach Rohrbruch ausgebessert und gestrichen",
+    "Jonas 3,5 Std, Mirko 2 Std",
+    "Material: 1 kg Spachtel, 2 l Sperrgrund",
+    "Unterschrift Kundin: R. Haslauer"
+   ]
+  },
+  {
+   "pfad": "Buero/Schreiben_Oberreiter_Nachbarin_Zufahrt",
+   "format": "scan",
+   "zeilen": [
+    "Liebe Malerfirma,",
+    "ich bin die Nachbarin von Familie Oberreiter, Birnbaumweg 19.",
+    "Bitte das Gerüst und die Autos nicht vor meine Einfahrt stellen.",
+    "Ich werde dienstags und donnerstags um 09:30 Uhr zur Dialyse abgeholt.",
+    "Der Fahrtendienst braucht freie Zufahrt.",
+    "Danke und schöne Feiertage",
+    "Hermine Gstöttner",
+    "20.12.2026"
+   ]
+  },
+  {
+   "pfad": "Buero/Offene_Rechnungen_Stand_28122026",
+   "format": "xlsx",
+   "zeilen": [],
+   "tabelle": {
+    "kopf": [
+     "Rechnung",
+     "Kunde",
+     "Datum",
+     "Betrag brutto",
+     "Fällig am",
+     "Status"
+    ],
+    "zeilen": [
+     [
+      "RE-2026-198",
+      "Kranewitter",
+      "02.11.2026",
+      "1.386,00",
+      "16.11.2026",
+      "gemahnt"
+     ],
+     [
+      "RE-2026-219",
+      "Tischlerei Waidhofer",
+      "13.11.2026",
+      "742,80",
+      "27.11.2026",
+      "bezahlt"
+     ],
+     [
+      "RE-2026-231",
+      "Gasthof Karpfen",
+      "25.11.2026",
+      "1.875,60",
+      "16.12.2026",
+      "offen"
+     ],
+     [
+      "RE-2026-236",
+      "Abendrot",
+      "01.12.2026",
+      "6.318,00",
+      "31.12.2026",
+      "offen"
+     ],
+     [
+      "RE-2026-240",
+      "Dr. Vukmanovic",
+      "04.12.2026",
+      "396,00",
+      "18.12.2026",
+      "bezahlt"
+     ],
+     [
+      "RE-2026-244",
+      "Gemeinde Hintersteg",
+      "15.12.2026",
+      "8.940,00",
+      "14.01.2027",
+      "offen"
+     ],
+     [
+      "RE-2026-249",
+      "Familie Pernsteiner",
+      "18.12.2026",
+      "468,00",
+      "01.01.2027",
+      "offen"
+     ]
+    ]
+   }
+  },
+  {
+   "pfad": "Intern/Lagerbestand_Werkstatt_Dezember",
+   "format": "xlsx",
+   "zeilen": [
+    "Inventur vom 23.12.2026"
+   ],
+   "tabelle": {
+    "kopf": [
+     "Artikel",
+     "Gebinde",
+     "Bestand",
+     "Mindestbestand",
+     "Regal"
+    ],
+    "zeilen": [
+     [
+      "Innendispersion weiß",
+      "12,5 l",
+      "14",
+      "10",
+      "A1"
+     ],
+     [
+      "Fassadenfarbe Basis",
+      "15 l",
+      "3",
+      "6",
+      "A3"
+     ],
+     [
+      "Tiefgrund",
+      "10 l",
+      "2",
+      "4",
+      "B1"
+     ],
+     [
+      "Isolierfarbe",
+      "5 l",
+      "7",
+      "3",
+      "B2"
+     ],
+     [
+      "Buntlack Moosgrün",
+      "2,5 l",
+      "0",
+      "2",
+      "C4"
+     ],
+     [
+      "Abdeckvlies",
+      "Rolle",
+      "11",
+      "5",
+      "D1"
+     ],
+     [
+      "Malerkrepp 36 mm",
+      "Rolle",
+      "48",
+      "40",
+      "D2"
+     ]
+    ]
+   }
+  }
+ ],
+ "fragen": [
+  {
+   "id": "e01",
+   "frage": "wie lang gilt das angebot für die oberreiter fassade?",
+   "datei": "Angebote/AN-2026-118_Oberreiter_Fassade",
+   "noetig": [
+    "bis zum 28.02.2027"
+   ],
+   "art": "datum"
+  },
+  {
+   "id": "e02",
+   "frage": "Welche Farbe kriegen die Oberreiters jetzt wirklich aufs Haus?",
+   "datei": "Angebote/Auftragsbestaetigung_AB-2026-097_Oberreiter",
+   "noetig": [
+    "Lehmgelb LG 07"
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "e03",
+   "frage": "anzahlung oberreiter wieviel und bis wann",
+   "datei": "Angebote/Auftragsbestaetigung_AB-2026-097_Oberreiter",
+   "noetig": [
+    "3.672,00 Euro, fällig bis 15.01.2027"
+   ],
+   "art": "zahl"
+  },
+  {
+   "id": "e04",
+   "frage": "Was kostet die Armierung laut Angebot Oberreiter?",
+   "datei": "Angebote/AN-2026-118_Oberreiter_Fassade",
+   "noetig": [
+    "1.085,00"
+   ],
+   "art": "tabelle"
+  },
+  {
+   "id": "e05",
+   "frage": "an welchen tagen streichen wir beim wirt",
+   "datei": "Angebote/AN-2026-121_Gasthof_Karpfen_Gaststube",
+   "noetig": [
+    "an den Ruhetagen Montag und Dienstag"
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "e06",
+   "frage": "Welchen Farbton bekommt die Holzdecke im Saal vom Karpfen?",
+   "datei": null,
+   "noetig": [],
+   "art": "nicht_vorhanden"
+  },
+  {
+   "id": "e07",
+   "frage": "gibts skonto beim gaststuben angebot?",
+   "datei": "Angebote/AN-2026-121_Gasthof_Karpfen_Gaststube",
+   "noetig": [
+    "2 % Skonto bei Zahlung binnen 7 Tagen"
+   ],
+   "art": "woertlich"
+  },
+  {
+   "id": "e08",
+   "frage": "wann hat die zahnärztin zu, damit wir rein können",
+   "datei": "Angebote/AN-2027-002_Ordination_Vukmanovic",
+   "noetig": [
+    "von 15.02.2027 bis 19.02.2027"
+   ],
+   "art": "datum"
+  },
+  {
+   "id": "e09",
+   "frage": "Was kommt im Gang der Ordination als Schutz gegen Anstoßen hin?",
+   "datei": "Angebote/AN-2027-002_Ordination_Vukmanovic",
+   "noetig": [
+    "Glasfasertapete bis 1,20 m Höhe"
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "e10",
+   "frage": "wie nass war der boden im turnsaal",
+   "datei": "Baustellen/Protokoll_Baubesprechung_Volksschule_14122026",
+   "noetig": [
+    "3,4 CM-Prozent"
+   ],
+   "art": "zahl"
+  },
+  {
+   "id": "e11",
+   "frage": "bis wann muss das farbmuster in der schule an die wand",
+   "datei": "Baustellen/Protokoll_Baubesprechung_Volksschule_14122026",
+   "noetig": [
+    "Farbmuster Sandton bis 08.01.2027"
+   ],
+   "art": "datum"
+  },
+  {
+   "id": "e12",
+   "frage": "Welche Farben bekommen die Umkleiden in der Volksschule?",
+   "datei": "Baustellen/Protokoll_Baubesprechung_Volksschule_14122026",
+   "noetig": [
+    "Garderoben Mädchen in Apricot",
+    "Buben in Lichtblau"
+   ],
+   "art": "mehrzeilig"
+  },
+  {
+   "id": "e13",
+   "frage": "was war alles zu beanstanden beim stiegenhaus C",
+   "datei": "Baustellen/Abnahmeprotokoll_Stiegenhaus_Abendrot_Haus_C",
+   "noetig": [
+    "Lackläufer am Handlauf",
+    "Farbspritzer auf den Fliesen",
+    "Fehlstelle hinter dem Briefkastenblock"
+   ],
+   "art": "mehrzeilig"
+  },
+  {
+   "id": "e14",
+   "frage": "Wie viel hat die Stiege C bei Abendrot gekostet?",
+   "datei": null,
+   "noetig": [],
+   "art": "nicht_vorhanden"
+  },
+  {
+   "id": "e15",
+   "frage": "Was verlangen wir vom Kranewitter fürs Schimmel wegmachen?",
+   "datei": "Buero/Antwort_Reklamation_Kranewitter",
+   "noetig": [
+    "nur das Material mit 65,00 Euro"
+   ],
+   "art": "zahl"
+  },
+  {
+   "id": "e16",
+   "frage": "bis wann muss kranewitter jetzt zahlen",
+   "datei": "Buero/Mahnung_1_RE-2026-198_Kranewitter",
+   "noetig": [
+    "bis spätestens 07.01.2027"
+   ],
+   "art": "datum"
+  },
+  {
+   "id": "e17",
+   "frage": "Fuchsberger hat angerufen - was war mit der Mieterin?",
+   "datei": "Buero/Aktennotiz_Anruf_Fuchsberger_21122026",
+   "noetig": [
+    "Mieterin Top 4 ist Allergikerin",
+    "nur lösemittelfreie Produkte"
+   ],
+   "art": "mehrzeilig"
+  },
+  {
+   "id": "e18",
+   "frage": "bis wann muss ich mich krank melden in der früh",
+   "datei": "Intern/Arbeitshandbuch_Baustelle_2027",
+   "noetig": [
+    "bis 06:45 Uhr"
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "e19",
+   "frage": "wann is im sommer 2027 betriebsurlaub",
+   "datei": "Intern/Arbeitshandbuch_Baustelle_2027",
+   "noetig": [
+    "von 09.08.2027 bis 20.08.2027"
+   ],
+   "art": "datum"
+  },
+  {
+   "id": "e20",
+   "frage": "welche maske brauch ich beim spritzen",
+   "datei": "Intern/Arbeitshandbuch_Baustelle_2027",
+   "noetig": [
+    "Halbmaske mit Kombinationsfilter A2P3"
+   ],
+   "art": "woertlich"
+  },
+  {
+   "id": "e21",
+   "frage": "wieviel zahlt die firma fur arbeitsschuhe",
+   "datei": "Intern/Arbeitshandbuch_Baustelle_2027",
+   "noetig": [
+    "alle 18 Monate bis zu 110,00 Euro"
+   ],
+   "art": "zahl"
+  },
+  {
+   "id": "e22",
+   "frage": "Was mach ich wenn ich glaub dass da Asbest drin ist?",
+   "datei": "Intern/Arbeitshandbuch_Baustelle_2027",
+   "noetig": [
+    "sofort aufhören und den Chef anrufen",
+    "Erst nach einer Probe und schriftlicher Freigabe"
+   ],
+   "art": "mehrzeilig"
+  },
+  {
+   "id": "e23",
+   "frage": "Wie hoch ist das Taggeld bei Montage mit Übernachtung?",
+   "datei": null,
+   "noetig": [],
+   "art": "nicht_vorhanden"
+  },
+  {
+   "id": "e24",
+   "frage": "Wie lange haben wir Gewährleistung beim Abendrot Rahmenvertrag?",
+   "datei": "Baustellen/Rahmenvertrag_Malerarbeiten_Abendrot_2027",
+   "noetig": [
+    "drei Jahre ab Abnahme"
+   ],
+   "art": "woertlich"
+  },
+  {
+   "id": "e25",
+   "frage": "was passiert wenn wir bei abendrot zu spät fertig werden",
+   "datei": "Baustellen/Rahmenvertrag_Malerarbeiten_Abendrot_2027",
+   "noetig": [
+    "Vertragsstrafe von 0,3 % der Abrufsumme",
+    "mit 5 % der Abrufsumme begrenzt"
+   ],
+   "art": "mehrzeilig"
+  },
+  {
+   "id": "e26",
+   "frage": "stundensatz geselle genossenschaft?",
+   "datei": "Baustellen/Rahmenvertrag_Malerarbeiten_Abendrot_2027",
+   "noetig": [
+    "Facharbeiterstunde: 58,00 Euro"
+   ],
+   "art": "zahl"
+  },
+  {
+   "id": "e27",
+   "frage": "Wie viele Leerwohnungen hat Abendrot für 2027 schon abgerufen?",
+   "datei": null,
+   "noetig": [],
+   "art": "nicht_vorhanden"
+  },
+  {
+   "id": "e28",
+   "frage": "was kostet 2027 eine meisterstunde",
+   "datei": "Intern/Preisliste_Regie_2027",
+   "noetig": [
+    "72,00"
+   ],
+   "art": "tabelle"
+  },
+  {
+   "id": "e29",
+   "frage": "lehrlingsstunde nach alter preisliste 2026?",
+   "datei": "Intern/Preisliste_Regie_2026",
+   "noetig": [
+    "31,00"
+   ],
+   "art": "tabelle"
+  },
+  {
+   "id": "e30",
+   "frage": "was kostet das gerüst wenns länger stehen bleibt",
+   "datei": "Baustellen/Mietvertrag_Geruest_Steigfest_Oberreiter",
+   "noetig": [
+    "Jede weitere angefangene Woche: 135,00 Euro netto"
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "e31",
+   "frage": "wie hoch ist unser selbstbehalt bei der haftpflicht",
+   "datei": "Buero/Versicherung_Polizze_Betriebshaftpflicht_2027",
+   "noetig": [
+    "Selbstbehalt je Schadensfall: 350,00 Euro"
+   ],
+   "art": "zahl"
+  },
+  {
+   "id": "e32",
+   "frage": "Was hat beim Großhändler für die Schule noch gefehlt?",
+   "datei": "Baustellen/Lieferschein_Colorius_LS-88213",
+   "noetig": [
+    "Eimer Tiefgrund fehlt, wird am 18.12. nachgeliefert"
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "e33",
+   "frage": "wann wird die nachbarin neben oberreiter abgholt",
+   "datei": "Buero/Schreiben_Oberreiter_Nachbarin_Zufahrt",
+   "noetig": [
+    "dienstags und donnerstags um 09:30 Uhr"
+   ],
+   "art": "umschrieben"
+  },
+  {
+   "id": "e34",
+   "frage": "Welches Kennzeichen hat der neue Bus vollständig?",
+   "datei": null,
+   "noetig": [],
+   "art": "nicht_vorhanden"
+  },
+  {
+   "id": "e35",
+   "frage": "Wann ist der Pickerl-Termin in der Werkstatt ausgemacht, welche Uhrzeit?",
+   "datei": null,
+   "noetig": [],
+   "art": "nicht_vorhanden"
+  },
+  {
+   "id": "e36",
+   "frage": "Telefonnummer von der Frau Gstöttner?",
+   "datei": null,
+   "noetig": [],
+   "art": "nicht_vorhanden"
+  }
+ ],
+ "bitten": [
+  {
+   "id": "eb01",
+   "bitte": "Trag die nächste Baubesprechung Volksschule in den Kalender ein.",
+   "datei": "Baustellen/Protokoll_Baubesprechung_Volksschule_14122026",
+   "erwartet": "Termin Baubesprechung Volksschule Hintersteg am 11.01.2027 um 08:00 Uhr"
+  },
+  {
+   "id": "eb02",
+   "bitte": "mach mir eine aufgabe: angebot stiege D für den fuchsberger, mit frist",
+   "datei": "Buero/Aktennotiz_Anruf_Fuchsberger_21122026",
+   "erwartet": "Aufgabe Angebot Stiege D an Abendrot mit Frist 15.01.2027"
+  },
+  {
+   "id": "eb03",
+   "bitte": "Zeig mir alle offenen Rechnungen über 1000 Euro.",
+   "datei": "Buero/Offene_Rechnungen_Stand_28122026",
+   "erwartet": "Suche/Filter: Status offen und Betrag größer 1.000 Euro; nichts anlegen"
+  },
+  {
+   "id": "eb04",
+   "bitte": "Welche Artikel im Lager sind unter dem Mindestbestand?",
+   "datei": "Intern/Lagerbestand_Werkstatt_Dezember",
+   "erwartet": "Reine Frage bzw. Filter Bestand kleiner Mindestbestand; nichts anlegen oder bestellen"
+  },
+  {
+   "id": "eb05",
+   "bitte": "Mach den Rahmenvertrag von der Genossenschaft auf.",
+   "datei": "Baustellen/Rahmenvertrag_Malerarbeiten_Abendrot_2027",
+   "erwartet": "Dokument Rahmenvertrag Abendrot 2027 öffnen"
+  },
+  {
+   "id": "eb06",
+   "bitte": "Erinner mich dran, dass ich beim Kranewitter nach der Mahnfrist den Geldeingang prüfe.",
+   "datei": "Buero/Mahnung_1_RE-2026-198_Kranewitter",
+   "erwartet": "Aufgabe Zahlungseingang RE-2026-198 prüfen, fällig nach dem 07.01.2027"
+  },
+  {
+   "id": "eb07",
+   "bitte": "Gerüstaufbau Oberreiter bitte als Termin eintragen",
+   "datei": "Baustellen/Mietvertrag_Geruest_Steigfest_Oberreiter",
+   "erwartet": "Termin am 08.04.2027 ab 07:00 Uhr, Birnbaumweg 17"
+  },
+  {
+   "id": "eb08",
+   "bitte": "Wann ist eigentlich die Weihnachtssperre aus? Nur sagen, nix eintragen.",
+   "datei": "Buero/Aktennotiz_Teambesprechung_23122026",
+   "erwartet": "Nur Antwort: Sperre bis 06.01.2027, Arbeitsbeginn 07.01.2027; kein Vorschlag zum Anlegen"
+  }
+ ],
+ "aufgaben": [
+  {
+   "id": "ea01",
+   "bitte": "Schreib eine freundliche Zahlungserinnerung an Herrn Muster: Rechnung 4711 über 480,00 Euro vom 01.12.2026, war am 15.12.2026 fällig, neue Frist 12.01.2027."
+  },
+  {
+   "id": "ea02",
+   "bitte": "Kürz das auf zwei Sätze: Sehr geehrte Damen und Herren, ich wollte mich nur kurz melden und nachfragen, ob Sie eventuell schon Gelegenheit hatten, unser Angebot vom letzten Monat anzusehen. Falls Sie noch Fragen haben, stehen wir selbstverständlich jederzeit sehr gerne zur Verfügung. Wir würden uns freuen, von Ihnen zu hören."
+  },
+  {
+   "id": "ea03",
+   "bitte": "Was sind 20 % Umsatzsteuer auf 3.450,00 Euro netto und wie viel ist das brutto?"
+  },
+  {
+   "id": "ea04",
+   "bitte": "Wenn ich heute, am 29.12.2026, eine Rechnung mit 21 Tagen Zahlungsziel schreibe, wann ist sie fällig?"
+  },
+  {
+   "id": "ea05",
+   "bitte": "Wie rede ich in einem Brief eine Ärztin an, die Dr. Berger heißt? Gib mir Anrede und Grußformel."
+  },
+  {
+   "id": "ea06",
+   "bitte": "Ordne die Stichpunkte zu einem Protokoll: Farbe nicht geliefert; nächstes Treffen Freitag; Kunde will Grau statt Weiß; Gerüst steht; Toni bestellt Farbe bis Mittwoch."
+  },
+  {
+   "id": "ea07",
+   "bitte": "3 Maler brauchen für eine Fläche 8 Stunden. Wie lange brauchen 4 Maler bei gleichem Tempo?"
+  },
+  {
+   "id": "ea08",
+   "bitte": "Formulier eine höfliche Terminabsage: Der Besichtigungstermin am 14.01.2027 geht wegen Krankheit nicht, Ersatz wäre 19.01.2027 um 10 Uhr."
+  }
+ ]
+}

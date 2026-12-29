@@ -1,0 +1,52 @@
+"""tools/live/praxislauf.py: die Sätze sind in sich stimmig, und die Bewertung liest die Anzeige richtig. Ohne Modell."""
+
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "live"))
+
+import praxislauf as P  # noqa: E402
+
+from vyvy_core import mikro_fundstelle as MF  # noqa: E402
+
+ZEILEN = [{"datei": "Kunden/Angebot.pdf", "ort": {"seite": 1, "zeile": 3}, "text": "Gesamtbetrag: 1.250,00 Euro"},
+          {"datei": "Kunden/Vertrag.docx", "ort": {"absatz": 7}, "text": "Kündigung bis zum 31.03.2027: schriftlich."}]
+
+
+def test_gezeigt_liest_die_anzeige():
+    assert P.gezeigt(MF.anzeige(ZEILEN, [1, 2]) + "\n\nZu beachten:\n- Alle 2 Dateien durchsucht.") == [{"datei": z["datei"], "text": z["text"]} for z in ZEILEN]
+
+
+def test_urteil():
+    text = MF.anzeige(ZEILEN, [1])
+    f = {"noetig": ["1.250,00 Euro"]}
+    assert P.urteil(f, "Kunden/Angebot.pdf", "ok", text) == "richtig"
+    assert P.urteil(f, "Kunden/Vertrag.docx", "ok", text) == "anderes gezeigt"
+    assert P.urteil(f, None, "ok", text) == "anderes gezeigt"
+    assert P.urteil(f, None, "keine", "") == "richtig"
+    assert P.urteil(f, "Kunden/Angebot.pdf", "keine", "") == "nichts gezeigt"
+    assert P.urteil(f, "Kunden/Angebot.pdf", "zeit", "") == "Zeit oder Fehler"
+
+
+@pytest.mark.parametrize("name", P.SAETZE)
+def test_saetze_sind_stimmig(name):
+    """Nur Kennungen in den Meldungen: Der Kontrollsatz soll nicht über ein Testprotokoll gelesen werden."""
+    doc = P.satz(name)
+    texte = {d["pfad"]: [*d.get("zeilen", []), *[str(x) for r in [(d.get("tabelle") or {}).get("kopf", []), *(d.get("tabelle") or {}).get("zeilen", [])] for x in r]] for d in doc["dokumente"]}
+    assert len(texte) == len(doc["dokumente"]), "doppelter Pfad"
+    assert not [d["pfad"] for d in doc["dokumente"] if d["format"] not in ("docx", "pdf", "scan", "xlsx")]
+    ids = [x["id"] for k in ("fragen", "bitten", "aufgaben") for x in doc[k]]
+    assert len(ids) == len(set(ids))
+    falsch = [f["id"] for f in doc["fragen"] if (f["datei"] is None) != (not f["noetig"]) or (f["datei"] is not None and not (f["datei"] in texte and all(any(n in z for z in texte[f["datei"]]) for n in f["noetig"])))]
+    assert not falsch
+    assert not [b["id"] for b in doc["bitten"] if b.get("datei") and b["datei"] not in texte]
+
+
+def test_unterlagen_werden_geschrieben(tmp_path):
+    zeilen, tabelle = ["Angebot Nr. 4711", "Gültig bis zum 31.03.2027."], {"kopf": ["Pos", "Preis"], "zeilen": [["Farbe", "12,50"]]}
+    doc = {"dokumente": [{"pfad": f"A/{a}", "format": a, "zeilen": zeilen, "tabelle": tabelle} for a in ("docx", "pdf", "scan", "xlsx")]}
+    namen = P.schreibe(doc, tmp_path)
+    assert namen == {"A/docx": "A/docx.docx", "A/pdf": "A/pdf.pdf", "A/scan": "A/scan.pdf", "A/xlsx": "A/xlsx.xlsx"}
+    assert all((tmp_path / n).stat().st_size for n in namen.values())
