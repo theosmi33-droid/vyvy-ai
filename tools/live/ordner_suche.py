@@ -28,6 +28,7 @@ from vyvy_core.auth import Identity  # noqa: E402
 WER = Identity("u1", "m1", frozenset({"buero"}))
 HEUTE = "2026-12-28"
 GRENZEN = (7000, 6000, 5000, 4000, 3000)
+ABSCHNITTE = (1200, 800, 500)  # Zeichen je Abschnitt im Index
 SAETZE = {"synonym": ("synonym",), "lang": ("lang",), "zusammen": ("synonym", "lang")}
 
 
@@ -102,11 +103,13 @@ def main(argv: list[str] | None = None) -> int:
             namen = schreibe(Path(t) / name / "ordner", dokumente)
             rag = R.OrdnerRag(Path(t) / name / "index", einbetter, mandant="m1", rollen=frozenset({"buero"}))
             rag.verknuepfe(Path(t) / name / "ordner")
-            rag.indexiere_start()
-            if not rag.warte(1800):
-                raise SystemExit(f"{name}: nicht alles eingelesen")
-            alle[name] = messe(rag, fragen, namen)
-            print(f"{name}: {len(fragen)} Fragen gemessen", flush=True)
+            for groesse in ABSCHNITTE:
+                I.ABSCHNITT_MAX = groesse
+                I.loesche(rag.db)
+                if not I.aktualisiere(rag.ordner, rag.db, einbetter):  # in diesem Prozess, damit die Größe gilt
+                    raise SystemExit(f"{name}: nicht alles eingelesen")
+                alle[f"{name}, Abschnitte bis {groesse}"] = messe(rag, fragen, namen)
+                print(f"{name}: {len(fragen)} Fragen mit Abschnitten bis {groesse} gemessen", flush=True)
     a.out.parent.mkdir(parents=True, exist_ok=True)
     a.out.write_text(json.dumps(alle, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(tabelle(alle))

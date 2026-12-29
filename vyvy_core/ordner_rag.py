@@ -311,7 +311,7 @@ def unterlagen(passagen: list[Passage], frage: str, davor: list[str], heute: str
         naechste = sorted([*gewaehlt, p], key=lambda x: (x.doc_id, x.meta["abschnitt"]))
         probe = [z for x in naechste for z in x.meta["zeilen"]]
         if sum(len(m["content"]) for m in MF.nachrichten(probe, frage, davor, heute)) > MF.MAX_ZEICHEN:
-            break
+            continue  # eine spätere, kürzere Stelle passt vielleicht noch
         gewaehlt.append(p)
         zeilen = probe
     return Unterlagen(zeilen=zeilen)
