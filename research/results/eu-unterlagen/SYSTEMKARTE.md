@@ -47,7 +47,7 @@ Die Sperre arbeitet mit Regeln und ist **nicht vollständig**. Bekannte Lücken:
 - ausgeschriebene Beträge in Umgangssprache, englische Sätze,
 - Sätze ohne Namen und ohne Signalwort („Die Behandlung beginnt im April“).
 
-Preis der Sperre an 200 bekannten Fragen: Bei 15 von 88 Textaufgaben fehlt eine nötige Zeile (vor der Verschärfung 6). Sie ersetzt weder Zugriffsrechte noch die Entscheidung, welche Ordner verknüpft werden.
+Preis der Sperre an 200 bekannten Fragen: Bei 15 von 88 Textaufgaben fehlt eine nötige Zeile (vor der Verschärfung 6); an zwei Sätzen der Ordnersuche bei 1 von 100 und 2 von 60 Fragen (vorher 0). Sie ersetzt weder Zugriffsrechte noch die Entscheidung, welche Ordner verknüpft werden.
 
 ## Menschliche Aufsicht und Transparenz
 

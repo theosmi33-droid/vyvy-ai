@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 29.12.2026 – Übungsdaten für die Zeilenauswahl; noch kein Training
+Entscheidung: `training/buero_daten.py` erzeugt erfundene Unterlagen aus DE, AT und CH (Vertrag, Rechnung, Lieferschein, Protokoll, Mail, Bescheid) im Format des Produkts, je ein Drittel ohne Treffer; die Wortlaute der Prüfung kommen in der Übung nicht vor.
+Grund: Auswahl mehrzeiliger Angaben und „steht nicht drin“ sind die gemessenen Engpässe. Trainiert wird erst, wenn Phase 1 und 2 stehen und der Auditor keine Kollision meldet.
+Ergebnis: Der Erzeuger fand nebenbei, dass die verschärfte Personensperre 169 von 1500 harmlosen Unterlagen Zeilen wegnahm; behoben (`a6540004`). Rechnungssummen untereinander sperrt weiterhin die Tabellen-Sperre. Die Prüfung stammt aus derselben Feder wie die Übung und ersetzt keinen fremden Satz.
+
 ## 29.12.2026 – EU-Unterlagen für den lokalen Stand; zwei Lizenzbefunde
 
 Entscheidung: Was der lokale Stand ausliefert, steht in `core/lieferumfang.json` und wird von `tests/test_lieferumfang.py` geprüft; lesbar in `research/results/eu-unterlagen/` (Stückliste, Systemkarte), Abnahmestand in der Kriteriendatei selbst.
