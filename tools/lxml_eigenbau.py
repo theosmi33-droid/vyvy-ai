@@ -107,7 +107,7 @@ def bauen(variante: str, arbeit: Path, aus: Path) -> None:
     cmake(holen("libxml2", arbeit), praefix, f"-DLIBXML2_WITH_ICONV={iconv}", *icu, "-DLIBXML2_WITH_ZLIB=OFF", "-DLIBXML2_WITH_LZMA=OFF",
           "-DLIBXML2_WITH_PYTHON=OFF", "-DLIBXML2_WITH_MODULES=OFF", "-DLIBXML2_WITH_SCHEMATRON=ON", "-DLIBXML2_WITH_TESTS=OFF", "-DLIBXML2_WITH_PROGRAMS=OFF")
     cmake(holen("libxslt", arbeit), praefix, "-DLIBXSLT_WITH_CRYPTO=OFF", "-DLIBXSLT_WITH_MODULES=OFF", "-DLIBXSLT_WITH_PYTHON=OFF", "-DLIBXSLT_WITH_TESTS=OFF",
-          "-DLIBXSLT_WITH_PROGRAMS=OFF")
+          "-DLIBXSLT_WITH_PROGRAMS=OFF", *icu[1:])  # die Paketdatei von libxml2 sucht die ICU erneut
 
     lxml = holen("lxml", arbeit)
     with (lxml / "setupinfo.py").open("a", encoding="utf-8") as f:
