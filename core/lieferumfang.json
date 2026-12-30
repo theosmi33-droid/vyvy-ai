@@ -199,8 +199,8 @@
   },
   {
    "teil": "Rust-Bausteine in cryptography und pydantic-core",
-   "befund": "cryptography und pydantic-core enthalten eingebaute Rust-Bausteine. cryptography nennt sie in einer Stückliste (MIT, Apache-2.0, BSD, Unicode-3.0), pydantic-core nicht; die Urheberhinweise und Lizenztexte der einzelnen Bausteine liegen den fertigen Paketen nicht bei.",
-   "weg": "Für das Installationspaket die Texte aus den Quellen der Bausteine (Cargo.lock der festgelegten Fassung) nachtragen."
+   "befund": "Die Texte werden je Baustein aus den Quellen gesammelt; sie enthalten auch Bausteine, die nur zum Bauen oder auf anderen Plattformen gebraucht werden. Zwei Bausteine der Rust-Standardbibliothek für fremde Zielsysteme (fortanix-sgx-abi, vex-sdk) bringen keinen Lizenztext mit; sie stecken nicht in den Dateien für Linux, macOS und Windows.",
+   "weg": "Für das Installationspaket LIZENZTEXTE.txt aus demselben Lauf mitliefern; bei neuen Paketfassungen neu sammeln."
   },
   {
    "teil": "indirekte Pakete",
@@ -209,8 +209,8 @@
   },
   {
    "teil": "Windows-Paket von tesseract und Python",
-   "befund": "Noch nicht zusammengestellt. Verbreitete Windows-Pakete von tesseract bringen weitere Bibliotheken mit, deren Lizenzen zu prüfen sind.",
-   "weg": "Beim Bau des Installationspakets Bibliothek für Bibliothek prüfen."
+   "befund": "tesseract ist aus den Quellen gebaut und die Lizenztexte sind gesammelt (tools/lizenztexte.py), aber noch in keinem Installationspaket; die Texterkennung mit diesem Bau ist nicht getestet, die Sprachdaten deu gehören nicht zum Bau. Das Windows-Paket von Python ist noch nicht zusammengestellt.",
+   "weg": "Beim Bau des Installationspakets diesen Bau und die Sprachdaten aufnehmen und die Erkennung prüfen; Python Bibliothek für Bibliothek prüfen."
   },
   {
    "teil": "Container-Abbild",
