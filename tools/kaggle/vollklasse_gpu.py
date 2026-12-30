@@ -68,6 +68,8 @@ def main(argv: list[str] | None = None) -> int:
     except subprocess.CalledProcessError as e:  # ohne Embedding-Modell entfällt nur der Dienstteil
         print(f"Dienstteil entfällt: {e}", flush=True)
         einbetter = None
+    if einbetter is None and gewollt == ["praxis"]:
+        return 1  # nichts zu messen: keine Modelle laden
     for kennung in a.modelle.split(","):
         m = V.kandidat(kennung)["gpu"]
         ordner = M.waehle_ordner([Path("/tmp/modelle"), a.arbeit / "modelle"], m["bytes"])

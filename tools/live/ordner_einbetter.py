@@ -109,7 +109,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("bauen").add_argument("--out", type=Path, required=True)
     sub.add_parser("pruefen").add_argument("--modell", type=Path, required=True)
     a = ap.parse_args(argv)
-    if os.environ.get("GITHUB_ACTIONS") != "true":
+    # Kaggle ist ebenfalls eine Wegwerfmaschine in der Cloud; dort wird nur gebaut (Eigentümer 30.12.2026).
+    kaggle = a.befehl == "bauen" and bool(os.environ.get("KAGGLE_KERNEL_RUN_TYPE"))
+    if os.environ.get("GITHUB_ACTIONS") != "true" and not kaggle:
         raise SystemExit("Modelle werden nur in einem Prüflauf auf GitHub gebaut und geprüft, nicht auf eigenen Geräten.")
     return bauen(a.out) if a.befehl == "bauen" else pruefen(a.modell)
 

@@ -6,6 +6,8 @@ import re
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "live"))
 
 import vollklasse as V  # noqa: E402
@@ -41,3 +43,18 @@ def test_umwandel_umgebung_entsteht_ohne_ensurepip(tmp_path, monkeypatch):
     venv = next(b for b in befehle if "venv" in b)
     assert "--without-pip" in venv
     assert any("--python" in b and b[-1] == "pip" for b in befehle)
+
+
+def test_einbetter_wird_nur_in_der_cloud_gebaut(tmp_path, monkeypatch):
+    import ordner_einbetter as E
+
+    gebaut = []
+    monkeypatch.setattr(E, "bauen", lambda ziel: gebaut.append(ziel) or 0)
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    monkeypatch.delenv("KAGGLE_KERNEL_RUN_TYPE", raising=False)
+    with pytest.raises(SystemExit):
+        E.main(["bauen", "--out", str(tmp_path)])
+    monkeypatch.setenv("KAGGLE_KERNEL_RUN_TYPE", "Batch")
+    assert E.main(["bauen", "--out", str(tmp_path)]) == 0 and gebaut
+    with pytest.raises(SystemExit):
+        E.main(["pruefen", "--modell", str(tmp_path / "x.gguf")])
