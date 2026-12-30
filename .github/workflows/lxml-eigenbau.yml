@@ -40,10 +40,11 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: ./.github/actions/texterkennung
+
       - name: Laufzeitpakete und amtliches lxml
         run: |
           set -euo pipefail
-          if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-deu; fi
           grep -vE '^(llama-cpp-python|huggingface_hub)==' requirements.txt > pins.txt
           python -m pip install -q -r pins.txt pytest==8.3.3 pytest-timeout==2.4.0 numpy hypothesis==6.170.32
           # macOS-Läufer lösen Rechnernamen sehr langsam auf; jeder Start eines Test-Servers fragt danach (http.server). Gilt für beide Testläufe gleich und berührt lxml nicht.
