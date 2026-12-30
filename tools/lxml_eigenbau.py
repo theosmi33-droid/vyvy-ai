@@ -5,7 +5,8 @@
     python tools/lxml_eigenbau.py pruefen --aus DATEI.json [--arbeit ORDNER] [--variante V]    das installierte lxml untersuchen (Abhängigkeiten, Symbole, Kodierungen)
     python tools/lxml_eigenbau.py vergleich AMTLICH.xml EIGEN.xml --aus DATEI.json             Testergebnisse beider Räder nebeneinander; Rückgabe 1 bei neuem Fehlschlag
 
-Varianten: `ohne-iconv` baut libxml2 ganz ohne iconv und ICU; `system-iconv` (nur Linux und macOS) bindet die iconv-Funktion des Betriebssystems (glibc beziehungsweise /usr/lib/libiconv.2.dylib), die nicht mitgeliefert wird.
+Varianten: `ohne-iconv` baut libxml2 ganz ohne iconv und ICU; `system-iconv` (nur Linux und macOS) bindet die iconv-Funktion des Betriebssystems (glibc beziehungsweise /usr/lib/libiconv.2.dylib);
+`system-icu` (nur Windows) bindet die icu.dll, die Windows 10 ab Version 1903 selbst mitbringt. Was vom Betriebssystem kommt, wird nicht mitgeliefert.
 """
 
 from __future__ import annotations
@@ -45,6 +46,7 @@ def define_macros():
     return _def() + [("LIBXML_STATIC", None), ("LIBXSLT_STATIC", None), ("LIBEXSLT_STATIC", None)]
 '''
 WINDOWS, MAC = sys.platform == "win32", sys.platform == "darwin"
+VARIANTEN = ("ohne-iconv", "system-iconv", "system-icu")
 
 
 def lauf(*befehl: str, **kw) -> None:
@@ -79,15 +81,29 @@ def cmake(quelle: Path, praefix: Path, *optionen: str) -> None:
     lauf("cmake", "--install", str(bau), "--config", "Release")
 
 
+def windows_icu(arbeit: Path) -> list[str]:
+    """Die ICU des Betriebssystems aus dem Windows SDK. Das SDK hat nur den Sammelkopf icu.h; libxml2 erwartet die Namen unicode/*.h."""
+    wurzel = Path(os.environ["ProgramFiles(x86)"]) / "Windows Kits" / "10"
+    lib = max(wurzel.glob("Lib/*/um/x64/icu.lib"), key=lambda p: tuple(int(x) for x in p.parts[-4].split(".")))
+    koepfe = arbeit / "icu-koepfe"
+    (koepfe / "unicode").mkdir(parents=True, exist_ok=True)
+    for name in ("ucnv.h", "ucnv_err.h", "ustring.h", "utypes.h", "uvernum.h"):
+        (koepfe / "unicode" / name).write_text("#include <icu.h>\n", encoding="ascii")
+    return ["-DLIBXML2_WITH_ICU=ON", f"-DICU_INCLUDE_DIR={koepfe.as_posix()}", f"-DICU_UC_LIBRARY={lib.as_posix()}", f"-DICU_DATA_LIBRARY={lib.as_posix()}", f"-DICU_I18N_LIBRARY={lib.as_posix()}"]
+
+
 def bauen(variante: str, arbeit: Path, aus: Path) -> None:
     if WINDOWS and variante == "system-iconv":
         raise SystemExit("Windows hat keine iconv-Funktion im Betriebssystem")
+    if not WINDOWS and variante == "system-icu":
+        raise SystemExit("system-icu gibt es nur für Windows")
     arbeit, aus = arbeit.resolve(), aus.resolve()
     arbeit.mkdir(parents=True, exist_ok=True)
     aus.mkdir(parents=True, exist_ok=True)
     praefix = arbeit / "praefix"
     iconv = "ON" if variante == "system-iconv" else "OFF"
-    cmake(holen("libxml2", arbeit), praefix, f"-DLIBXML2_WITH_ICONV={iconv}", "-DLIBXML2_WITH_ICU=OFF", "-DLIBXML2_WITH_ZLIB=OFF", "-DLIBXML2_WITH_LZMA=OFF",
+    icu = windows_icu(arbeit) if variante == "system-icu" else ["-DLIBXML2_WITH_ICU=OFF"]
+    cmake(holen("libxml2", arbeit), praefix, f"-DLIBXML2_WITH_ICONV={iconv}", *icu, "-DLIBXML2_WITH_ZLIB=OFF", "-DLIBXML2_WITH_LZMA=OFF",
           "-DLIBXML2_WITH_PYTHON=OFF", "-DLIBXML2_WITH_MODULES=OFF", "-DLIBXML2_WITH_SCHEMATRON=ON", "-DLIBXML2_WITH_TESTS=OFF", "-DLIBXML2_WITH_PROGRAMS=OFF")
     cmake(holen("libxslt", arbeit), praefix, "-DLIBXSLT_WITH_CRYPTO=OFF", "-DLIBXSLT_WITH_MODULES=OFF", "-DLIBXSLT_WITH_PYTHON=OFF", "-DLIBXSLT_WITH_TESTS=OFF",
           "-DLIBXSLT_WITH_PROGRAMS=OFF")
@@ -99,7 +115,7 @@ def bauen(variante: str, arbeit: Path, aus: Path) -> None:
     if WINDOWS:
         statisch = [p.stem for p in (praefix / "lib").glob("*.lib")]
         ordnung = [next(s for s in statisch if teil in s.lower()) for teil in ("libexslt", "libxslt", "libxml2")]
-        env["VYVY_LXML_LIBS"] = " ".join(ordnung + ["ws2_32", "bcrypt", "advapi32"])
+        env["VYVY_LXML_LIBS"] = " ".join(ordnung + ["ws2_32", "bcrypt", "advapi32"] + (["icu"] if variante == "system-icu" else []))
         env["LINK"] = "/MAP"  # je Modul eine Zuordnung neben der .pyd: sie nennt jede Bibliothek, aus der Code stammt
     else:
         env["VYVY_LXML_LIBS"] = " ".join(["exslt", "xslt", "xml2", "m"] + (["iconv"] if MAC and variante == "system-iconv" else []))
@@ -178,11 +194,9 @@ def binaer(datei: Path) -> dict:
         abhaengig = re.findall(r"\(NEEDED\).*\[(.+?)\]", ausgabe("readelf", "-d", str(datei)))
         symbole = subprocess.run(["nm", str(datei)], capture_output=True, text=True).stdout.splitlines() + ausgabe("nm", "-D", str(datei)).splitlines()
         definiert = [z for z in symbole if re.search(r" [TtWDdBbRr] ", z)]
-    roh = datei.read_bytes()
     return {"abhaengigkeiten": abhaengig, "symbole_iconv": sorted({z.strip().split()[-1] for z in symbole if "iconv" in z.lower() and z.strip()})[:40],
             "libxml2_fest_eingebaut": any(re.search(r"\b_?xml(ReadMemory|CtxtReadMemory|ParseDocument)\b", z) for z in definiert),
-            "gnu_libiconv_symbole": sorted({z.split()[-1] for z in definiert if re.search(r"\b_?libiconv", z)}),
-            "zeichenfolge_libiconv": b"libiconv" in roh}
+            "gnu_libiconv_symbole": sorted({z.split()[-1] for z in definiert if re.search(r"\b_?libiconv", z)})}
 
 
 def zuordnungen(arbeit: Path) -> dict[str, list[str]]:
@@ -211,6 +225,8 @@ def befunde(variante: str | None, bericht: dict) -> list[str]:
         fehler.append(f"läuft mit libxml2 {bericht['libxml2']}, nicht mit der gebauten")
     if variante and ("iconv" in bericht["merkmale"]) != (variante == "system-iconv"):
         fehler.append(f"Merkmal iconv passt nicht zur Variante: {bericht['merkmale']}")
+    if variante and ("icu" in bericht["merkmale"]) != (variante == "system-icu"):
+        fehler.append(f"Merkmal icu passt nicht zur Variante: {bericht['merkmale']}")
     for liste in bericht.get("zuordnungen_windows", {}).values():
         fehler += [f"Zuordnung nennt {x}" for x in liste if "iconv" in x]
     return fehler
@@ -224,7 +240,7 @@ def pruefen(aus: Path, arbeit: Path | None, variante: str | None) -> int:
     dateien = sorted(p for p in ordner.rglob("*") if p.suffix in (".so", ".pyd", ".dylib", ".dll"))
     dateien += sorted(p for nachbar in ("lxml.libs",) for p in (ordner.parent / nachbar).glob("*"))
     bericht = {"plattform": sys.platform, "variante": variante or "amtliches Rad", "lxml": list(etree.LXML_VERSION), "libxml2": list(etree.LIBXML_VERSION), "libxslt": list(etree.LIBXSLT_VERSION),
-               "merkmale": sorted(etree.LIBXML_FEATURES), "kodierungen": kodierungen(etree), "binaerdateien": {p.name: binaer(p) for p in dateien}}
+               "merkmale": sorted(etree.LIBXML_FEATURES), "iconv_beim_bau": list(getattr(etree, "ICONV_COMPILED_VERSION", None) or []), "kodierungen": kodierungen(etree), "binaerdateien": {p.name: binaer(p) for p in dateien}}
     if WINDOWS and arbeit:
         bericht["zuordnungen_windows"] = zuordnungen(arbeit)
         if not bericht["zuordnungen_windows"]:
@@ -247,7 +263,10 @@ def ergebnisse(xml: Path) -> dict[str, str]:
     r = {}
     for t in ET.parse(xml).getroot().iter("testcase"):
         art = next((k.tag for k in t if k.tag in ("failure", "error", "skipped")), "passed")
-        r[f"{t.get('classname')}::{t.get('name')}"] = art
+        kennung = f"{t.get('classname')}::{t.get('name')}"
+        if len(kennung) > 200:  # parametrisierte Tests mit langen Texten im Namen
+            kennung = kennung[:180] + "…" + hashlib.sha256(kennung.encode()).hexdigest()[:12]
+        r[kennung] = art
     return r
 
 
@@ -267,13 +286,13 @@ def main(argv: list[str] | None = None) -> int:
     p = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     u = p.add_subparsers(dest="was", required=True)
     b = u.add_parser("bauen")
-    b.add_argument("--variante", choices=("ohne-iconv", "system-iconv"), required=True)
+    b.add_argument("--variante", choices=VARIANTEN, required=True)
     b.add_argument("--arbeit", type=Path, required=True)
     b.add_argument("--aus", type=Path, required=True)
     q = u.add_parser("pruefen")
     q.add_argument("--aus", type=Path, required=True)
     q.add_argument("--arbeit", type=Path)
-    q.add_argument("--variante", choices=("ohne-iconv", "system-iconv"))
+    q.add_argument("--variante", choices=VARIANTEN)
     v = u.add_parser("vergleich")
     v.add_argument("amtlich", type=Path)
     v.add_argument("eigen", type=Path)

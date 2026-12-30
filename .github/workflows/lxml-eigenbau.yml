@@ -17,10 +17,14 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-        variante: [ohne-iconv, system-iconv]
+        variante: [ohne-iconv, system-iconv, system-icu]
         exclude:
           - os: windows-latest
             variante: system-iconv
+          - os: ubuntu-latest
+            variante: system-icu
+          - os: macos-latest
+            variante: system-icu
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
     env:
@@ -49,7 +53,7 @@ jobs:
       - name: Tests mit dem amtlichen Rad (Vergleichsbasis)
         run: |
           python -m pytest -q -p no:cacheprovider -o pythonpath=tools --timeout=180 --continue-on-collection-errors --junitxml=aus/tests-amtlich.xml $(tr -d '\r' < aus/testdateien.txt) > aus/tests-amtlich.log 2>&1 || true
-          tail -30 aus/tests-amtlich.log
+          tail -c 100000 aus/tests-amtlich.log > aus/ende && mv aus/ende aus/tests-amtlich.log && tail -30 aus/tests-amtlich.log | cut -c1-300
           test -s aus/tests-amtlich.xml
 
       - name: libxml2, libxslt und lxml bauen
@@ -67,8 +71,12 @@ jobs:
         run: |
           set -euo pipefail
           python -m pytest -q -p no:cacheprovider -o pythonpath=tools --timeout=180 --continue-on-collection-errors --junitxml=aus/tests-eigenbau.xml $(tr -d '\r' < aus/testdateien.txt) > aus/tests-eigenbau.log 2>&1 || true
-          tail -30 aus/tests-eigenbau.log
+          tail -c 100000 aus/tests-eigenbau.log > aus/ende && mv aus/ende aus/tests-eigenbau.log && tail -30 aus/tests-eigenbau.log | cut -c1-300
           python tools/lxml_eigenbau.py vergleich aus/tests-amtlich.xml aus/tests-eigenbau.xml --aus aus/vergleich.json
+
+      - name: Testberichte verkleinern
+        if: always()
+        run: if ls aus/tests-*.xml >/dev/null 2>&1; then gzip -9 aus/tests-*.xml; fi
 
       - name: Belege
         if: always()
