@@ -44,6 +44,11 @@ jobs:
           "$RUNNER_TEMP/maske-bau/bin/pip" install --quiet $(liste bau)
           "$RUNNER_TEMP/maske-bau/bin/python" tools/live/maske_bauen.py --ziel "$RUNNER_TEMP/maske" | tail -n 1 | tee aus/b-maske-modell.txt
           rm -rf "$RUNNER_TEMP/maske-bau"
+      - name: Startzeit der Zusatz-Maske nach Einstellung
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/maske-laufzeit/bin/python" tools/live/maske_probe.py "$RUNNER_TEMP/maske" | tee aus/startzeit.txt
       - name: (b) Textverlust, Sicherheitsnetz und Maske
         timeout-minutes: 30
         run: |
