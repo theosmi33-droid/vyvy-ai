@@ -47,7 +47,7 @@ jobs:
           extra=()
           if [ "$RUNNER_OS" = Linux ]; then extra=(--system-doc /usr/share/doc); fi
           rc=0
-          python tools/lizenztexte.py --ziel lizenzen --llama-quelle llama "${extra[@]}" || rc=$?
+          python tools/lizenztexte.py --ziel lizenzen --llama-quelle llama ${extra[@]+"${extra[@]}"} || rc=$?  # das bash 3.2 von macOS hält ein leeres Feld sonst für unbelegt
           cp versionen.txt lizenzen/
           exit $rc
 
