@@ -26,6 +26,7 @@ import subprocess
 import sys
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -57,10 +58,14 @@ vor wann war was weil welche welchem welchen welcher welches wem wen wer werden 
 _punkt = getattr(math, "sumprod", None) or (lambda a, b: sum(x * y for x, y in zip(a, b)))
 
 
-def _volltext(frage: str) -> str:
+def _wortstuecke(frage: str) -> list[str]:
     """Lange Wörter als ihre Stücke zu fünf Zeichen: So findet „Kündigungsfrist“ auch „Frist zur Kündigung“."""
     worte = [w for w in re.findall(r"[^\W_]+", frage.casefold()) if len(w) >= 3 and w not in _STOPP]
-    return " OR ".join(dict.fromkeys(f'"{w[i:i + 5]}"' for w in worte for i in range(max(1, len(w) - 4))))
+    return list(dict.fromkeys(w[i:i + 5] for w in worte for i in range(max(1, len(w) - 4))))
+
+
+def _volltext(frage: str) -> str:
+    return " OR ".join(f'"{s}"' for s in _wortstuecke(frage))
 
 
 def _mische(*raenge: list[int]) -> list[tuple[int, float]]:
@@ -377,6 +382,39 @@ def passende(passagen: list[Passage], frage: str, davor: list[str], heute: str, 
 
 def unterlagen(passagen: list[Passage], frage: str, davor: list[str], heute: str, grenze: int = FENSTER_MAX) -> Unterlagen:
     return Unterlagen(zeilen=_zeilen(passende(passagen, frage, davor, heute, grenze)))
+
+
+def auszug(zeilen: list[dict], frage: str, passt: Callable[[list[dict]], bool], *, einbetter=None, kopfzeilen: int = 3) -> list[dict]:
+    """Aus langen mitgegebenen Dateien: je Datei die ersten Zeilen, dazu die Abschnitte in der Rangfolge der Ordnersuche (Wortstücke und, wenn vorhanden, Vektoren), solange `passt`.
+    Nur ganze, unveränderte Zeilen in ihrer Reihenfolge: Jede Fundstelle bleibt wörtlich."""
+    ort = lambda z: (z["datei"], json.dumps(z["ort"], sort_keys=True))
+    je_datei: dict[str, list[int]] = {}
+    for i, z in enumerate(zeilen):
+        je_datei.setdefault(z["datei"], []).append(i)
+    teile: list[tuple[list[int], str]] = []  # (Zeilennummern, Text für den Vergleich)
+    for datei, nummern in je_datei.items():
+        for a in I.abschnitte([{"ort": zeilen[i]["ort"], "text": zeilen[i]["text"]} for i in nummern]):
+            orte = {(datei, json.dumps(z["ort"], sort_keys=True)) for z in a["zeilen"]}
+            teile.append(([i for i in nummern if ort(zeilen[i]) in orte], f"{a['kopf']}\n{a['inhalt']}"))
+    stuecke = _wortstuecke(frage)
+    treffer = [sum(s in text.casefold() for s in stuecke) for _, text in teile]
+    raenge = [sorted((j for j in range(len(teile)) if treffer[j]), key=lambda j: (-treffer[j], j))]
+    if einbetter is not None and teile:
+        try:
+            with einbetter.server() as ein:
+                q = array.array("f", ein(frage))
+                naehe = [_punkt(q, array.array("f", ein(text))) for _, text in teile]
+            raenge.append(sorted(range(len(teile)), key=lambda j: (-naehe[j], j)))
+        except (I.OrdnerFehler, OSError):
+            pass  # ohne Vektoren zählt die Wortsuche allein
+    folge = [j for j, _ in _mische(*raenge)]
+    folge += [j for j in range(len(teile)) if j not in set(folge)]
+    gewaehlt = {i for nummern in je_datei.values() for i in nummern[:kopfzeilen]}
+    for j in folge:
+        mehr = gewaehlt | set(teile[j][0])
+        if mehr != gewaehlt and passt([zeilen[i] for i in sorted(mehr)]):
+            gewaehlt = mehr
+    return [zeilen[i] for i in sorted(gewaehlt)]
 
 
 def stufen(passagen: list[Passage], erste_zeichen: int) -> list[list[Passage]]:

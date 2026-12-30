@@ -6,6 +6,8 @@ from types import SimpleNamespace
 
 from tests.test_vyvy_dienst import modell, rufe, sitzung, starte  # noqa: F401
 from vyvy_core import beleghinweis as H
+from vyvy_core.dienst import BELEGE_FRIST_S
+from vyvy_core.slot_broker import owner_key
 from vyvy_core import nachrechnung as NR
 from vyvy_core.llm import Abgebrochen
 
@@ -90,6 +92,34 @@ def test_eine_frage_geht_vor_und_die_pruefung_bleibt_offen(modell, tmp_path, mon
         assert dienst._pruefe_belege() and s in dienst._beweis_offen and not dienst._beweise
         dienst._modell_n = 1
         assert not dienst._pruefe_belege(), "solange jemand wartet, beginnt nichts"
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def test_das_ende_eines_gespraechs_gibt_auch_den_platz_eines_vorschlags_frei(modell, tmp_path):  # noqa: F811
+    dienst, httpd, url = starte(modell, tmp_path)
+    try:
+        s = sitzung(url)
+        with dienst.broker.lease(owner_key(dienst.mandant, s)):  # wie Vorschlag und Ordnerfrage: ein Platz ohne Gespräch im Verzeichnis
+            pass
+        assert dienst.broker.status()["owned"] == 1
+        dienst.schliessen(s)
+        assert dienst.broker.status()["owned"] == 0
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+
+
+def test_eine_pruefung_die_nicht_zustande_kommt_entfaellt_nach_der_frist(modell, tmp_path):  # noqa: F811
+    dienst, httpd, url = starte(modell, tmp_path)
+    try:
+        dienst._beweis_offen["s"], dienst._beweis_seit["s"] = ["rechnung.xlsx"], dienst._uhr()
+        dienst._verwirf_alte_belege()
+        assert dienst._beweis_offen
+        dienst._beweis_seit["s"] -= BELEGE_FRIST_S + 1
+        dienst._verwirf_alte_belege()
+        assert not dienst._beweis_offen
     finally:
         httpd.shutdown()
         httpd.server_close()

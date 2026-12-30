@@ -3,7 +3,7 @@
     python tools/live/praxislauf.py baue --satz entwicklung --out DIR                      nur die Unterlagen schreiben
     python tools/live/praxislauf.py lauf --satz entwicklung --modell F.gguf --out aus/p.json   nur in einer begrenzten cgroup (.github/workflows/last-und-browser.yml, Umfang praxislauf)
 
-Sätze: tests/daten/praxis_<satz>.json. „entwicklung“ darf zum Feinjustieren gelesen werden, „kontrolle“ prüft danach einmal nach, „gegen“ prüft nur Vorschläge und Hauptfeld (einmal, ohne Nachbessern).
+Sätze: tests/daten/praxis_<satz>.json. „entwicklung“ darf zum Feinjustieren gelesen werden, „kontrolle“ prüft danach einmal nach, „gegen“ und „welle“ prüfen nur Vorschläge und Hauptfeld, je einmal ohne Nachbessern; danach sind sie nur noch Regressionssätze („gegen“ seit dem Stand nach 64cdad2d).
 Mit --code bedient derselbe Lauf den Dienst eines anderen Standes (Vorher-Werte am selben Satz).
 Eine Fundstellenfrage gilt als richtig, wenn alle nötigen Zeichenfolgen in den gezeigten Zeilen der richtigen Datei stehen; eine Frage ohne Antwort in den Unterlagen, wenn nichts gezeigt wird.
 Danach wird mit demselben Index ohne Modell nachgesehen, woran eine verfehlte Frage lag: Zeile nicht im Index (Lesen, Sperre), nicht unter den Stellen für das Modell (Suche) oder dort und nicht gewählt (Modell).
@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(ROOT / "tools" / "live")]
 
-SAETZE = ("entwicklung", "kontrolle", "gegen")
+SAETZE = ("entwicklung", "kontrolle", "gegen", "welle")
 PORT_DIENST = 8000
 FRIST_S = 600  # core/live_start.json
 
@@ -230,7 +230,7 @@ def _nachsehen(daten: Path, ordner: Path, einbetter, werte: list[dict]) -> None:
             w["in_stufe1"] = enthaelt(R._zeilen(teile[0]), w["datei"], w["noetig"])
 
 
-def lauf(name: str, modell_datei: Path, out: Path, code_dir: Path = ROOT, nur: str | None = None) -> None:
+def lauf(name: str, modell_datei: Path, out: Path, code_dir: Path = ROOT) -> None:
     import dateifragen as DF
     import mikro_fundstelle as W
     import mikro_stress as S
@@ -245,8 +245,6 @@ def lauf(name: str, modell_datei: Path, out: Path, code_dir: Path = ROOT, nur: s
         raise SystemExit("Ohne Speichergrenze wird nicht gemessen: in einer begrenzten cgroup starten (systemd-run --scope -p MemoryMax=…).")
     out.parent.mkdir(parents=True, exist_ok=True)
     vorlage = satz(name)
-    if nur == "aufgaben":
-        vorlage = {**vorlage, "fragen": [], "bitten": []}
     doc = {"satz": name, "commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=code_dir).stdout.strip(), "grenze_mib": int(grenze) // S.MIB, "fragen": [], "bitten": [], "aufgaben": []}
 
     def speichere() -> None:
@@ -305,16 +303,18 @@ def lauf(name: str, modell_datei: Path, out: Path, code_dir: Path = ROOT, nur: s
                 speichere()
                 print(json.dumps({x: w[x] for x in ("id", "art", "status", "urteil", "vorschau_s", "s")}, ensure_ascii=False), flush=True)
             for b in vorlage["bitten"]:
-                s, dateien = sitzung(), []
+                s, dateien, belege_s = sitzung(), [], None
                 if b.get("datei"):
                     n = Path(namen[b["datei"]]).name
                     DF._hoch(url, s, n, inhalte[namen[b["datei"]]])
+                    t1 = time.monotonic()
                     DF.warte_auf_belege(url)
+                    belege_s = round(time.monotonic() - t1, 1)
                     dateien = [n]
                 t1 = time.monotonic()
                 code, antwort = smoke.rufe(url, "/v1/aktion", "POST", {"bitte": b["bitte"], "dateien": dateien}, s)
                 smoke.rufe(url, "/v1/sitzung", "DELETE", sitzung=s)
-                doc["bitten"].append({**b, "code": code, "antwort": antwort, "s": round(time.monotonic() - t1, 2)})
+                doc["bitten"].append({**b, "code": code, "antwort": antwort, "s": round(time.monotonic() - t1, 2), "belege_s": belege_s})
                 speichere()
                 print(json.dumps({"id": b["id"], "code": code, "status": antwort.get("status")}, ensure_ascii=False), flush=True)
             for a in vorlage["aufgaben"]:
@@ -344,7 +344,6 @@ def main(argv: list[str] | None = None) -> int:
     b, la = sub.add_parser("baue"), sub.add_parser("lauf")
     la.add_argument("--modell", type=Path, required=True)
     la.add_argument("--code", type=Path, default=ROOT, help="Arbeitsbaum, dessen Dienst bedient wird")
-    la.add_argument("--nur", choices=("aufgaben",), help="nur die freien Aufgaben des Satzes")
     for x in (b, la):
         x.add_argument("--satz", choices=SAETZE, default="entwicklung")
         x.add_argument("--out", type=Path, required=True)
@@ -352,7 +351,7 @@ def main(argv: list[str] | None = None) -> int:
     if a.befehl == "baue":
         print(f"{len(schreibe(satz(a.satz), a.out))} Dateien in {a.out}")
     else:
-        lauf(a.satz, a.modell, a.out, a.code.resolve(), a.nur)
+        lauf(a.satz, a.modell, a.out, a.code.resolve())
     return 0
 
 

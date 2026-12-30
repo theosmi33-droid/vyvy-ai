@@ -29,6 +29,7 @@ from typing import Mapping
 
 from . import actions as AK
 from . import mikro_fundstelle as MF
+from . import ordner_rag as OR
 from . import termine as TE
 from .auth import ConfirmationSeal, Identity, Ledger, Policy, canonical
 from .mikro_lesen import Unterlagen
@@ -85,7 +86,8 @@ def _aus_katalog(name: str, bezeichnung: str) -> Aktion:
     return Aktion(name, "B", spec.authorisation, felder, bezeichnung)
 
 
-KOPFZEILEN = 3  # so viel sieht das Modell je Datei, wenn die Unterlagen zu lang sind
+KOPFZEILEN = 3  # so viele erste Zeilen je Datei sieht das Modell immer, auch im Auszug
+AUSZUG_HINWEIS = "Die Unterlagen sind lang: Für diesen Vorschlag wurden nur die passenden Stellen gelesen. Bitte die Angaben in der Datei prüfen."
 
 
 def vertrag(formulare: Mapping[str, tuple[Feld, ...]] | None = None) -> dict[str, Aktion]:
@@ -306,19 +308,22 @@ def auftrag(bitte: str) -> str | None:
     return "task.create" if _VORMERKEN.search(bitte) else None
 
 
-_AUFMACHEN = re.compile(r"(?i)\b(?:öffne[nt]?|oeffne[nt]?|aufmachen|aufrufen)\b|\b(?:mach|ruf|schlag)(?:e|st|en)?\b[^.?!]*\bauf\b(?:\s+bitte)?\s*[.!?]*$")
-_ZEIGEN = re.compile(r"(?i)^\W*(?:bitte\s+)?zeig(?:e|en)?\b")
+_AUFMACHEN = re.compile(r"(?i)\b(?:öffne[nt]?|oeffne[nt]?|aufmachen|aufmachn|aufmoch\w*|ufmach\w*|uftue|uftuä|aufrufen)\b|\b(?:mach|ruf|schlag)(?:e|st|en)?\b[^.?!]*\bauf\b(?:\s+bitte)?\s*[.!?]*$")
+# Ansehen ohne Verb des Öffnens: nur mit genanntem Schriftstück („zeig her“, „schau mal rein“, „ich will das Angebot sehen“).
+_ZEIGEN = re.compile(r"(?i)\b(?:zeig(?:e|en|st|t)?|zeig\s*'?\s*mal|zeigsch|an(?:schauen|sehen|gucken|guckn|luege)|an(?:schaun|schauen)|reinschau\w*|reinguck\w*|durchschau\w*|durchsehen|her\s+damit|auf\s+den\s+(?:bild)?schirm)\b"
+                     r"|\b(?:schau|guck|sieh|lueg|luag)(?:e|st|n)?\b[^.?!]*\b(?:rein|an|amol|mol)\b|\bsehen\b\W*$|\bhol\w*\b[^.?!]*\b(?:her|hervor|raus|füre)\b")
+_DARIN = re.compile(r"(?i)\b\w*(?:frist|termin|betrag|summe|preis|datum|absatz|klausel|position|zeile|seite|paragraph|punkt)\w*\b")  # gesucht ist eine Angabe darin, nicht das Schriftstück
 _NOCH_ANDERES = re.compile(r"(?i)\b(?:und|dann|sowie|nicht|kein\w*|alle[nr]?|sämtliche|erinner\w*|eintrag\w*|anleg\w*|erstell\w*)\b")
 _KEIN_EINZELNES = re.compile(r"(?i)\b(?:welche\w*|wann|wer|was|wie|ob|über|unter|ohne|offen\w*|unbezahlt\w*|fällig\w*|überfällig\w*)\b")
 _ARTEN = ("vertrag", "protokoll", "angebot", "rechnung", "ordnung", "verzeichnis", "bericht", "lieferschein", "mahnung", "preisliste")
-_DOKUMENT = re.compile(rf"(?i)(?:{'|'.join(_ARTEN)}|datei|dokument|unterlage|schreiben|brief|pdf|plan|vereinbarung|police|bescheid)\b")
+_DOKUMENT = re.compile(rf"(?i)(?:{'|'.join(_ARTEN)}|datei|dokument|unterlage|schreiben|brief|pdf|plan|vereinbarung|police|bescheid|liste|mail|anfrage|notiz|aufstellung|kalkulation|tabelle|mappe|akte|zettel)\b")
 
 
 def nur_oeffnen(bitte: str) -> bool:
     """Eine Bitte, die nichts will, als ein Dokument zu öffnen."""
-    if _NOCH_ANDERES.search(bitte) or _FRAGEANFANG.search(bitte):
+    if _NOCH_ANDERES.search(bitte) or _FRAGEANFANG.search(bitte) or auftrag(bitte):
         return False
-    return bool(_AUFMACHEN.search(bitte)) or bool(_ZEIGEN.search(bitte) and _DOKUMENT.search(bitte) and not _KEIN_EINZELNES.search(bitte))
+    return bool(_AUFMACHEN.search(bitte)) or bool(_ZEIGEN.search(bitte) and _DOKUMENT.search(bitte) and not _KEIN_EINZELNES.search(bitte) and not _DARIN.search(bitte))
 
 
 def _gemeinte_datei(u: Unterlagen, bitte: str) -> str | None:
@@ -600,9 +605,9 @@ def pruefe(aktionen: dict[str, Aktion], dokument: dict, u: Unterlagen | None = N
             raise Abgelehnt("„<“ und „>“ gelten nur für Nummer, Datum und Betrag")
 
 
-def vorschlag(aktionen: dict[str, Aktion], modell, u: Unterlagen, bitte: str, frist: float = MF.FRIST_S) -> dict | None:
+def vorschlag(aktionen: dict[str, Aktion], modell, u: Unterlagen, bitte: str, frist: float = MF.FRIST_S, einbetter=None) -> dict | None:
     """Ein Aufruf des Modells. None, wenn keine Aktion passt; `Abgelehnt`, wenn die Antwort nicht in den Vertrag passt oder die Unterlagen nicht in das Fenster.
-    Sind die Unterlagen zu lang, sieht das Modell nur den Anfang jeder Datei, und es gilt nur, was nichts aus dem Inhalt übernimmt (Klasse A, etwa Öffnen)."""
+    Sind die Unterlagen zu lang, sieht das Modell je Datei den Anfang und die Abschnitte, die zur Bitte passen (vyvy_core/ordner_rag.auszug); die Person erfährt das im Hinweis."""
     if "document.open" in aktionen and nur_oeffnen(bitte):
         return oeffnen(aktionen, u, bitte)
     befohlen = auftrag(bitte)
@@ -610,8 +615,10 @@ def vorschlag(aktionen: dict[str, Aktion], modell, u: Unterlagen, bitte: str, fr
     texte = nachrichten(aktionen, u, bitte)
     gekuerzt = sum(len(m["content"]) for m in texte) > MF.MAX_ZEICHEN
     if gekuerzt:
-        u = Unterlagen(zeilen=[z for d in dict.fromkeys(z["datei"] for z in u.zeilen) for z in [y for y in u.zeilen if y["datei"] == d][:KOPFZEILEN]], hinweise=u.hinweise)
+        passt = lambda zeilen: sum(len(m["content"]) for m in nachrichten(aktionen, Unterlagen(zeilen=zeilen), bitte)) <= MF.MAX_ZEICHEN
+        u = Unterlagen(zeilen=OR.auszug(u.zeilen, bitte, passt, einbetter=einbetter, kopfzeilen=KOPFZEILEN), hinweise=u.hinweise)
         texte = nachrichten(aktionen, u, bitte)
+        u.hinweise.append(AUSZUG_HINWEIS)
     zu_lang = "die Unterlagen sind zu lang für diesen Rechner"
     if gekuerzt and sum(len(m["content"]) for m in texte) > MF.MAX_ZEICHEN:
         raise Abgelehnt(zu_lang)
@@ -621,8 +628,6 @@ def vorschlag(aktionen: dict[str, Aktion], modell, u: Unterlagen, bitte: str, fr
         form = schema({befohlen: aktionen[befohlen]}, len(u.zeilen), len(woerter(bitte)))["anyOf"][1]
     antwort = modell.complete(texte, schema=form, max_tokens=160, **grenzen).text
     dokument = baue(aktionen, antwort, u, bitte)
-    if gekuerzt and (dokument is None or dokument["klasse"] != "A"):
-        raise Abgelehnt(zu_lang)
     return dokument
 
 

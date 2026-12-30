@@ -104,6 +104,7 @@ ZU_LANG = {  # was am meisten Platz braucht, bestimmt den Ausweg
 }
 DATEINAME = re.compile(r"[\w][\w .()-]{0,78}")
 SITZUNG_KOPF = "X-Vyvy-Sitzung"
+BELEGE_FRIST_S = 180.0  # so lange darf die Belegprüfung im Hintergrund auf sich warten lassen
 _NETZHINWEIS = " Für aktuelle Angaben bitte die Websuche einschalten."  # aus kern.py; im Dienst gibt es keine Websuche, die man einschalten könnte
 
 
@@ -341,6 +342,7 @@ class Dienst:
         self._lock_k = threading.Lock()
         self._beweise: dict[str, dict] = {}  # Sitzung -> {Belege: Ergebnis des Beweisprüfers}; nur im Arbeitsspeicher, endet mit der Sitzung
         self._beweis_offen: dict[str, list[str]] = {}  # Sitzung -> Dateien, die noch zu prüfen sind, wenn niemand wartet
+        self._beweis_seit: dict[str, float] = {}  # Sitzung -> seit wann
         self._nachtrag: dict[str, list[dict]] = {}  # was ohne Modell beantwortet wurde und noch in den Verlauf der Sitzung gehört (die Sitzung kann gerade mit einer Frage beschäftigt sein)
         self._leser = threading.Semaphore(2)  # höchstens zwei Dateien zugleich lesen: die Texterkennung teilt sich die CPU mit dem Modell
         self._neutral: dict[dt.date, tuple] = {}
@@ -411,6 +413,7 @@ class Dienst:
             try:
                 self.broker.vorspann.pflege()
                 offen = self._naechste_fassung()
+                self._verwirf_alte_belege()
                 if self._beweis_offen and self._modell_n == self._lesen_n == 0:
                     chat.reset_cache()  # ein Beleg im Gespräch geht vor
                     if self._pruefe_belege():
@@ -435,6 +438,12 @@ class Dienst:
         """Das Einlesen geht dem Vorrechnen vor: Beides zugleich braucht dieselben Kerne und auf 8 GB denselben Speicher (Praxislauf 52586690397: 22 Dateien in 298 s)."""
         return self.ordner is not None and self.ordner.liest_ein()
 
+    def _verwirf_alte_belege(self) -> None:
+        """Die Prüfung ist eine Zugabe. Kommt sie in `BELEGE_FRIST_S` nicht zustande (kein freier Platz, immer wieder unterbrochen), entfällt sie: Nichts wartet endlos."""
+        with self._lock_k:
+            for s in [s for s in self._beweis_offen if self._uhr() - self._beweis_seit.get(s, self._uhr()) > BELEGE_FRIST_S]:
+                del self._beweis_offen[s]
+
     def _pruefe_belege(self) -> bool:
         """Ein Durchgang des Beweisprüfers für ein Gespräch, in einem freien Platz und nur in Ruhe; eine Frage bricht ihn ab, er beginnt danach neu. Falsch, wenn gerade kein Platz frei ist."""
         st = self.broker.status()
@@ -449,7 +458,7 @@ class Dienst:
 
         def modell(nachrichten: list[dict], grammatik: str) -> str:
             with self.broker.lease(inhaber) as platz:
-                return self.broker.server.complete(nachrichten, slot=platz.slot, cache=platz.cache, grammar=grammatik, max_tokens=700, timeout=600, abbruch=abbruch).text
+                return self.broker.server.complete(nachrichten, slot=platz.slot, cache=platz.cache, grammar=grammatik, max_tokens=700, timeout=BELEGE_FRIST_S, abbruch=abbruch).text
 
         try:
             if bel := beleghinweis.belege(self.daten / "dateien" / sitzung, namen):
@@ -496,6 +505,7 @@ class Dienst:
             if a.faden is not None and a.faden is not threading.current_thread():
                 a.faden.join(5.0)
         ok = self.registry.close(self.mandant, sitzung)
+        ok = self.broker.release(owner_key(self.mandant, sitzung)) and ok  # Vorschlag und Ordnerfrage belegen einen Platz, ohne ein Gespräch im Verzeichnis anzulegen
         ordner = self.daten / "dateien" / sitzung
         buerodatei.vergiss_ordner(ordner)
         with self._lock_k:
@@ -960,7 +970,7 @@ class Dienst:
         with self._lock_k:
             if (sitzung, name) in self._karten:  # das Gespräch kann inzwischen beendet sein: dann entsteht keine Karte mehr
                 self._karten[(sitzung, name)] = doc
-                self._beweis_offen[sitzung] = BW.liste(pfad.parent)
+                self._beweis_offen[sitzung], self._beweis_seit[sitzung] = BW.liste(pfad.parent), self._uhr()
 
     def karte(self, sitzung: str, name: str) -> dict | None:
         with self._lock_k:
@@ -1070,7 +1080,7 @@ class Dienst:
             with self._ordner_ruht(), self._leser:
                 u = ML.lies(pfade) if pfade else ML.Unterlagen()
             with self._modell(sitzung) as modell:
-                dokument = AC.vorschlag(aktionen, modell, u, bitte, frist=min(self.frist_s, MF.FRIST_S))
+                dokument = AC.vorschlag(aktionen, modell, u, bitte, frist=min(self.frist_s, MF.FRIST_S), einbetter=self.ordner.einbetter if self.ordner is not None else None)
         except AC.Abgelehnt as e:
             return 200, {"status": "abgelehnt", "grund": str(e), "sekunden": round(time.monotonic() - t0, 2)}
         except Overloaded:

@@ -13,7 +13,7 @@ from . import schnellweg as SW
 from . import termine as TE
 
 _ZAHL = r"\d{1,4}|" + "|".join(sorted(A.ZAHLWORT, key=len, reverse=True))
-_FRIST = re.compile(rf"(?i)\b(?P<n>{_ZAHL})\s+(?P<e>tag(?:e|en)?|wochen?|monat(?:e|en)?|jahr(?:e|en)?)\b")
+_FRIST = re.compile(rf"(?i)\b(?P<n>{_ZAHL})\s+(?P<e>tag(?:e|en)?|täg(?:e|en)?|wochen?|monat(?:e|en)?|jahr(?:e|en)?)\b")
 _ZWISCHEN = re.compile(r"(?is)\s*(?P<r>nach|ab|seit|vor|später als|früher als)\s+(?:(?:dem|der|den|diesem)\s+)?(?:(?:[\wäöüß-]*(?:datum|eingang|zugang|erhalt|lieferung|abnahme|termin|beginn)\w*)\s*,?\s*(?:(?:vom|am)\s+)?(?:dem\s+)?)?"
                        r"(?:(?:montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag),?\s*(?:den\s+)?)?")
 _PLUS = re.compile(r"(?i)\s*(?:plus|\+)\s*")
@@ -21,12 +21,28 @@ _MINUS = re.compile(r"(?i)\s*(?:minus|abzüglich|-|–)\s*")
 _DANACH = re.compile(r"(?i)\s*(?:später|danach)\b")
 _DAVOR = re.compile(r"(?i)\s*(?:früher|davor|vorher|zuvor)\b")
 _AB = re.compile(r"(?i)\b(?:ab|seit)\s+(?:dem\s+)?$")
-_EINHEIT = {"tag": "tage", "woc": "wochen", "mon": "monate", "jah": "jahre"}
+_EINHEIT = {"täg": "tage", "tag": "tage", "woc": "wochen", "mon": "monate", "jah": "jahre"}
 _FRAGEFORM = re.compile(r"(?i)^\W*(?:welche[rsnm]?|wann|was|bis|wie|auf welche[ns]|an welche[mn]|rechne|berechne|nenn\w*|sag\w*|gib)\b|\?")
 _SCHREIBEN = re.compile(r"(?i)\b(?:schreib\w*|formulier\w*|verfass\w*|entwirf|entwurf|mail|brief|antwort\w*|aufsetzen|erinner\w*|aufgabe|termin eintragen|kalender)\b")
 _TEXTRECHNUNG = re.compile(r"(?i)\b(?:wie\s*viel\w*|wie\s+lange|wie\s+teuer|wie\s+hoch|was\s+kostet|was\s+kosten|berechne\w*|rechne\w*|reicht\s+(?:das|die|der)|braucht?\s+(?:man|er|sie|ich|wir))\b")
 _ZAHLEN = re.compile(r"\d+(?:[.,'’]\d+)*")
 _PROZENT = re.compile(r"(?i)%|\b(?:prozent|skonto|raten?|mwst|umsatzsteuer|mehrwertsteuer|ust)\b")  # dafür hat das Programm eigene Rechner
+# Fristen, die ohne „nach“ oder „vor“ eindeutig sind: Die Worte sagen, ob das Datum der Beginn oder das Ende ist.
+_ZIEL = re.compile(r"(?i)\bzahl(?:ungs|igs)(?:ziel|frist)|\bzahlbar\b|\b(?:skonto|einspruchs|widerspruchs|widerrufs|rücktritts|reklamations|rüge|annahme)frist|\b(?:innerhalb|binnen|innert)\b|\bzeit\s+(?:zum|für)\b|\btage\s+netto\b")
+_BEGINN = re.compile(r"(?i)\brechn(?:ung|ig)\w*\b[^.?!]{0,40}?\b(?:vom|mit|am)\b|\brechnungsdatum\b|\b(?:datiert|ausgestellt|eingegangen|eingelangt|zugegangen|zugestellt|erhalten|bekommen|gekommen|geliefert|abgenommen|übergeben|unterschrieben|bestellt|geschickt)\b")
+_VOR_ENDE = re.compile(r"(?i)kündigungsfrist|\b(?:vorher|im voraus|zuvor|vorlauf)\b|\bfrist\s+zur\s+kündigung")
+_ENDE = re.compile(r"(?i)\b(?:endet|ende[nt]?\s+soll|auslaufen|ausläuft|läuft\b[^.?!]{0,40}\baus|vertragsende|ablauf|zum)\b")
+_UNKLAR = re.compile(r"(?i)monatsende|quartalsende|jahresende|ende\s+des\s+(?:monats|quartals|jahres)|\bbis\s+zum\s+\d{1,2}\.\s*des\b")
+
+
+def _aus_den_worten(text: str) -> str | None:
+    if _UNKLAR.search(text):
+        return None
+    if _VOR_ENDE.search(text):
+        return "vor" if _ENDE.search(text) and re.search(r"(?i)kündig", text) else None
+    return "nach" if _ZIEL.search(text) and _BEGINN.search(text) and not _ENDE.search(text.replace("zum Zahlen", "").replace("zum Bezahlen", "")) else None
+
+
 NICHT_NACHGERECHNET = "Diese Textaufgabe hat die KI selbst gerechnet, das Programm hat sie nicht geprüft: bitte nachrechnen. Verlässlich rechnet Vyvy Fristen, Skonto, Raten und offene Posten."
 
 
@@ -48,6 +64,7 @@ def datumsrechnung(text: str, land: str = "") -> dict | None:
             richtung = "vor"
         elif _AB.search(text[max(0, ds - 12):ds]) and len(zwischen) < 60 and not re.match(r"(?i)\s*vor\b", danach):
             richtung = "nach"
+    richtung = richtung or _aus_den_worten(text)
     if richtung is None:
         return None
     try:

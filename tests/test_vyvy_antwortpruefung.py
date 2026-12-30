@@ -87,3 +87,10 @@ def test_der_kern_verlangt_einen_neuen_versuch_und_nimmt_den_richtigen():
 def test_offene_rechnungen_werden_nachgerechnet(satz, falsch):
     funde = P.nachgerechnet(satz)
     assert (funde == []) if not falsch else (len(funde) == 1 and falsch in funde[0]), funde
+
+
+@pytest.mark.parametrize("unten", ["Vyvy", "Ihr Vyvy", "**Vyvy AI**"])
+def test_unter_einem_brief_steht_nie_der_name_des_programms(unten):
+    brief = f"Sehr geehrter Herr Gasser,\n\ndie Arbeiten sind fertig.\n\nMit freundlichen Grüßen\n{unten}"
+    assert P.unterschrift(brief, "Schreib Herrn Gasser, dass die Arbeiten fertig sind.") == "Sehr geehrter Herr Gasser,\n\ndie Arbeiten sind fertig.\n\nMit freundlichen Grüßen"
+    assert P.unterschrift(brief, "Schreib Herrn Gasser und unterschreib als Vyvy.") == brief

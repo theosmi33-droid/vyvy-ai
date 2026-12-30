@@ -275,8 +275,8 @@ def test_der_modellaufruf_gibt_ein_schema_mit_nummern_vor():
     assert titel == {"type": "integer", "enum": list(range(1, len(ZEILEN) + 1))}
     assert list(s[1 + list(AKTIONEN).index("task.create")]["properties"]["felder"]["properties"]) == ["title"]
     assert "task.create (title, due, person, project);" in modell.calls[0]["messages"][1]["content"]
-    with pytest.raises(C.Abgelehnt):
-        C.vorschlag(AKTIONEN, modell, L.Unterlagen(zeilen=UNTERLAGEN.zeilen * 100), BITTE)
+    with pytest.raises(C.Abgelehnt, match="zu lang"):  # schon der Anfang der Datei passt nicht ins Fenster
+        C.vorschlag(AKTIONEN, modell, L.Unterlagen(zeilen=[{"datei": "a.docx", "ort": {"absatz": 1}, "text": "x " * 5000}]), BITTE)
 
 
 def test_ein_verraeterischer_dateiname_erreicht_das_modell_nicht_und_die_anwendung_findet_die_datei(tmp_path):
@@ -291,22 +291,47 @@ def test_ein_verraeterischer_dateiname_erreicht_das_modell_nicht_und_die_anwendu
     assert all(u.namen.get(z["datei"], z["datei"]).endswith(".docx") for z in u.zeilen)
 
 
-def test_zu_lange_unterlagen_lassen_sich_oeffnen_aber_nicht_auswerten():
+def test_lange_unterlagen_oeffnen_ohne_modell():
     zeilen = [{"datei": d, "ort": {"absatz": i}, "text": f"Rahmenvertrag {d}" if i == 1 else f"Klausel {i}: Sitzung am 2. April 2027 " + "x" * 80} for d in ("alt.docx", "neu.docx") for i in range(1, 80)]
+    u = L.Unterlagen(zeilen=zeilen)
+    modell = Scripted(lambda n, s: antwort("task.create", title=1))
+    d = C.vorschlag(AKTIONEN, modell, u, "Mach den neuen Rahmenvertrag auf.")
+    assert d["felder"]["document"]["wert"] == "neu.docx" and not modell.calls
+    assert C.vorschlag(AKTIONEN, modell, u, "Öffne den Rahmenvertrag.")["felder"] == {}  # welcher von beiden, bleibt offen
+
+
+def test_lange_unterlagen_werden_aus_den_passenden_stellen_bedient():
+    zeilen = [{"datei": "v.docx", "ort": {"absatz": i}, "text": "Wartungsvertrag für die Lüftung" if i == 1 else f"Punkt {i}: Die Anlage wird regelmäßig gereinigt und geprüft. " + "x" * 90} for i in range(1, 120)]
+    zeilen[84]["text"] = "Die Kündigung muss spätestens am 30. September 2027 zugegangen sein."
     u = L.Unterlagen(zeilen=zeilen)
     gesehen = []
 
-    def waehlt(aktion, **felder):
-        return Scripted(lambda n, s: gesehen.append(n[1]["content"]) or antwort(aktion, **felder))
+    def waehlt(nachrichten, schema):
+        text = nachrichten[1]["content"]
+        gesehen.append(text)
+        nummer = next(int(z.split(":")[0]) for z in text.split("\n") if "Die Kündigung muss" in z)
+        return antwort("task.create", title=nummer)
 
-    d = C.vorschlag(AKTIONEN, waehlt("task.create", title=1), u, "Mach den neuen Rahmenvertrag auf.")  # reines Öffnen: ohne Modell
-    assert d["felder"]["document"]["wert"] == "neu.docx" and not gesehen
-    assert C.vorschlag(AKTIONEN, waehlt("keine"), u, "Öffne den Rahmenvertrag.")["felder"] == {}  # welcher von beiden, bleibt offen
-    d = C.vorschlag(AKTIONEN, waehlt("document.open", document=C.KOPFZEILEN + 1), u, "Den neuen Rahmenvertrag brauche ich.")  # andere Worte: das Modell wählt am Anfang der Dateien
-    assert d["felder"]["document"]["wert"] == "neu.docx" and "Klausel 4" not in gesehen[-1]
-    for modell in (waehlt("task.create", title=2), Scripted(lambda n, s: json.dumps({"aktion": "keine"}))):  # aus dem Anfang allein wird nichts übernommen und nichts verneint
-        with pytest.raises(C.Abgelehnt, match="zu lang"):
-            C.vorschlag(AKTIONEN, modell, u, BITTE)
+    d = C.vorschlag(AKTIONEN, Scripted(waehlt), u, "Leg mir die Frist für die Kündigung an.")
+    assert d["felder"]["due"]["wert"] == "2027-09-30" and d["felder"]["due"]["ort"] == {"absatz": 85}
+    assert len(gesehen[0]) <= C.MF.MAX_ZEICHEN and "Wartungsvertrag für die Lüftung" in gesehen[0]
+    assert C.AUSZUG_HINWEIS in u.hinweise
+
+
+@pytest.mark.parametrize("bitte", [
+    "Zeig her das Protokoll.", "Ich bräuchte nochmal das Protokoll, zeig her.", "Chasch mer s Protokoll ufmache?", "Schau mal ins Protokoll rein", "Ich möchte den Vertrag sehen",
+    "Hol mir das Angebot her", "Lass mich die Rechnung anschauen", "Kannst du mir das Leistungsverzeichnis auf den Schirm holen?",
+])
+def test_ansehen_in_alltagsworten_ist_oeffnen(bitte):
+    assert C.nur_oeffnen(bitte)
+
+
+@pytest.mark.parametrize("bitte", [
+    "Zeig mir die offenen Rechnungen", "Schau mal ins Protokoll rein, wann die Sitzung ist", "Zeig mir im Vertrag die Kündigungsfrist", "Erinner mich, das Angebot anzuschauen",
+    "Leg eine Aufgabe an: Protokoll anschauen", "Zeig mir das Angebot und leg eine Frist an", "Sieh dir an, ob der Vertrag passt",
+])
+def test_nicht_jede_bitte_mit_ansehen_ist_oeffnen(bitte):
+    assert not C.nur_oeffnen(bitte)
 
 
 @pytest.mark.parametrize("bitte,aktion", [

@@ -463,9 +463,14 @@ def unterschrift(text: str, frage: str, auswahl: str = "") -> str:
     """Unter einem neu geschriebenen Schreiben steht nicht der Name von jemandem, ÜBER den oder AN den geschrieben wird: Hat er die mitgeschickte Nachricht selbst unterschrieben oder nennt die Frage ihn mit „Herr“, „Frau“
     oder „Kollege“, wird er zu [Ihr Name]. Schreibt die Person für jemanden oder nennt sie sich selbst, bleibt der Name. Der Aufrufer lässt Bearbeitungen eines eigenen Textes aus."""
     unten = _gezeichnet(text)
-    if unten is None or _SELBST.search(frage):
+    if unten is None:
         return text
     von, bis, name = unten
+    if re.fullmatch(r"(?i)(?:(?:ihr|dein|euer)e?\s+)?vyvy(?:\s+ai)?", name.strip()) and "vyvy" not in frage.casefold():  # das Programm schreibt für die Person, es unterschreibt nicht
+        ende = text.find("\n", bis)
+        return text[:von].rstrip(" \t\n*") + (text[ende:] if ende >= 0 else "")
+    if _SELBST.search(frage):
+        return text
     if not _SCHREIBEN.search(frage) and not (_ANTWORT_VERLANGT.search(frage) or re.search(r"(?i)\bbestätig", frage)):  # „Mach das höflicher“: der eigene Text behält seinen Namen
         return text
     if not _SCHREIBEN.search(frage) and not any(_nachname(m[1]) == _nachname(name) for m in _GEZEICHNET.finditer(auswahl)):  # „bestätig bitte nur den Eingang“: Der Absender der mitgeschickten Nachricht unterschreibt nie die Antwort

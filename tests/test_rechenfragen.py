@@ -41,3 +41,26 @@ def test_eine_sortierbitte_ist_keine_aufgabe(text, ja):
     assert dialog._ordnet_text(text) is ja
     if ja:
         assert not dialog.WEGE[0].gilt(None, text, "zentral", False)
+
+
+@pytest.mark.parametrize("text,tag", [
+    ("Eine Rechnung ist mit 17. November 2026 datiert und hat 45 Tage Zahlungsziel. Welcher Tag ist der letzte zum Zahlen?", "01.01.2027"),
+    ("Rechnung vom 3.3.2027, zahlbar innerhalb von 14 Tagen. Bis wann?", "17.03.2027"),
+    ("Wir haben die Rechnung am 12.01.2027 bekommen, Zahlungsziel 30 Tage. Wann ist sie fällig?", "11.02.2027"),
+    ("D Rechnig vom 3. März 2027, Zahligsziel 30 Täg, bis wann?", "02.04.2027"),
+    ("Skontofrist 10 Tage, Rechnungsdatum 5.2.2027, letzter Tag?", "15.02.2027"),
+    ("Unser Vertrag endet am 31.12.2027, Kündigungsfrist 3 Monate. Bis wann muss ich kündigen?", "30.09.2027"),
+])
+def test_zahlungsziel_und_frist_in_alltagsworten(text, tag):
+    d = RF.datumsrechnung(text, "AT")
+    assert d and tag in SW.fuehre_aus(d)
+
+
+@pytest.mark.parametrize("text", [
+    "Die Rechnung vom 3.3.2027 ist innerhalb von 14 Tagen nach Monatsende zahlbar. Wann?",
+    "Der Vertrag läuft am 31.12.2027 aus. Wir brauchen 2 Wochen zum Räumen. Was ist zu tun?",
+    "Rechnung vom 3.3.2027 und vom 5.3.2027, 14 Tage Zahlungsziel. Wann?",
+    "Er hat am 3.3.2027 angerufen und kommt in 3 Wochen. Wann war das?",
+])
+def test_unklare_frist_bleibt_beim_modell(text):
+    assert RF.datumsrechnung(text, "AT") is None
