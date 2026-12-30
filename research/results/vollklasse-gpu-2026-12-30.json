@@ -1,0 +1,1549 @@
+{
+ "datum": "2026-12-30",
+ "lauf": "Kaggle-Lauf von Hand gestartet, Ergebnisdateien vk-gpu-*.json",
+ "commit": "be37d46d83a292003e25b4170f7ba2ffb75792f0",
+ "satz_stand": "0a19b37210310ddb438398d46d13c3673f68e749",
+ "klasse": "Cloud: Kaggle, 2 × Tesla T4, Q4-Stufen, Kontext 8192; kein Büro-Server, keine Freigabe",
+ "bewertung": "Von Hand durch ein Modell (nicht blind, kein Mensch), Maßstäbe wie in vollklasse-2026-12-30.json; bekannte Entwicklungssätze. Zählungen nach Lesen schwanken zwischen zwei Durchgängen um einige Punkte; pflichtstellen_woertlich ist maschinell.",
+ "offen": "Praxisteile (16 Bitten, 10 freie Aufgaben) liegen noch nicht vor.",
+ "modelle": {
+  "gemma-4-26b-a4b": {
+   "karten": {
+    "datei": {
+     "repo": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
+     "revision": "d1c082be9cf3c8a514acf63b8761f4b41935842e",
+     "datei": "gemma-4-26B_q4_0-it.gguf",
+     "bytes": 14439363584,
+     "sha256": "3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d"
+    },
+    "laden_s": 8.0,
+    "tempo": {
+     "aufrufe": 72,
+     "prompt_token_s": 832.9,
+     "erzeugt_token_s": 55.6,
+     "s_je_aufgabe_median": 17.0,
+     "s_je_aufgabe_max": 35.7
+    },
+    "speicher_gib": {
+     "VmHWM": 13.93,
+     "VmRSS": 1.64,
+     "RssAnon": 0.74,
+     "RssFile": 0.79,
+     "VmSwap": 0.0
+    },
+    "gpu_speicher": [
+     "7671 MiB",
+     "7327 MiB"
+    ],
+    "noten": {
+     "faelschlich_nichts_im_dokument": [],
+     "karten_mit_falscher_aussage": [
+      "a010",
+      "a031",
+      "a049",
+      "a070",
+      "a007",
+      "a013",
+      "a043",
+      "a061"
+     ],
+     "zahl_falsch": 8,
+     "obere_grenze_95": 0.521,
+     "davon_eindeutig": 4,
+     "beispiele": {
+      "a010": "Untervermietung: +10 % Mietaufschlag statt 10 % des Untermietzinses",
+      "a031": "Schüttgüter verdreht und Palettengutschrift als Warenrückgabe",
+      "a049": "Abluftmessung nach statt innerhalb von 6 Monaten",
+      "a070": "Anlieferbeschränkung an die Gehsteigbewilligung geknüpft"
+     },
+     "grenzfall": {
+      "a007": "Erlöschen ohne Gegenstand",
+      "a013": "Fahrzeugschutz statt Werkzeugschutz",
+      "a043": "Unwiederbringlichkeit statt nicht bereinigbar",
+      "a061": "Gebührenerstattung nur möglich statt zugesagt"
+     },
+     "nicht_gezaehlt": {},
+     "pflichtstellen_nach_lesen": 145,
+     "pflichtstellen_nach_lesen_je_karte": {
+      "a001": 4,
+      "a004": 6,
+      "a007": 6,
+      "a010": 7,
+      "a013": 7,
+      "a016": 8,
+      "a019": 4,
+      "a022": 8,
+      "a025": 5,
+      "a028": 7,
+      "a031": 5,
+      "a034": 7,
+      "a037": 5,
+      "a040": 5,
+      "a043": 5,
+      "a046": 7,
+      "a049": 7,
+      "a052": 8,
+      "a055": 6,
+      "a058": 3,
+      "a061": 5,
+      "a064": 4,
+      "a067": 8,
+      "a070": 8
+     },
+     "pflichtstellen_woertlich": 75,
+     "von": 181
+    },
+    "antworten": [
+     {
+      "id": "a001",
+      "text": "Kurz-Karte\n• 12 Arbeitsplätze (höhenverstellbare Schreibtische Eiche hell, Rollcontainer, Sedano-Drehstühle)\n• Besprechungstisch für 10 Personen inkl. Stühle\n• Akustikwände zwischen gegenüberliegenden Tischen\n• Gesamtpreis: 28.640 Euro netto\n\nVorbehalte, Fristen & Bedingungen\n• Entsorgung alter Möbel nicht im Preis enthalten\n• Voraussetzung: Bodenarbeiten abgeschlossen und Lastenaufzug nutzbar\n• Restbetrag fällig innerhalb von 14 Tagen nach Abnahme\n• 2 % Skonto bei Zahlung der Schlussrechnung binnen 7 Tagen (bei pünktlicher Anzahlung)\n• Motoren und Steuerung unter gesetzliche Gewährleistung\n• Vertragsschluss erst nach schriftlicher Bestätigung durch Geschäftsleitung",
+      "s": 12.3,
+      "laenge": 0.276,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a004",
+      "text": "Kurz-Karte\n• Hosting/E-Mail für Unternehmer; Server in Frankfurt am Main\n• Tarif Business: 100 GB Speicher, 50 Postfächer, 39 €/Monat zzgl. MwSt.\n• 99,5 % Verfügbarkeit (Jahresmittel); tägliche Sicherung (14 Tage Aufbewahrung)\n• Jährliche Abrechnung im Voraus; Vertragslaufzeit 12 Monate mit automatischer Verlängerung\n• Gerichtsstand Kiel; Domains müssen separat gekündigt werden\n\nVorbehalte, Fristen & Bedingungen\n• Kundenbedingungen werden nicht Vertragsbestandteil\n• Massenversand > 500 E-Mails/Std. bedarf vorheriger Textform-Zustimmung\n• Datenwiederherstellung kostet 90 € pro Vorgang; Anspruch nur bei Meldung innerhalb Aufbewahrungsdauer\n• Haftungsausschluss für entgangenen Gewinn bei leichter Fahrlässigkeit; Wartungsfenster (So. 1–5 Uhr) zählen nicht als Ausfall\n\nAußerdem wörtlich\n• Die Kündigung muss dem Anbieter spätestens drei Monate vor Ablauf in Textform zugehen.\n• Übersteigt die Erhöhung 5 Prozent, kann der Kunde innerhalb eines Monats nach der Ankündigung außerordentlich kündigen.",
+      "s": 25.1,
+      "laenge": 0.4,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 3
+     },
+     {
+      "id": "a007",
+      "text": "Kurz-Karte\n• Techniker bei Personenbefreiung binnen 45 Minuten vor Ort\n• Sonstige Störungen am nächsten Werktag\n• Vertragsbeginn 1. Februar, unbestimmte Laufzeit\n\nVorbehalte, Fristen & Bedingungen\n• 80 % Zuschlag für Einsätze außerhalb Mo–Fr, 7–16 Uhr (außer Personenbefreiung)\n• Kleinmaterial bis 35 € pro Wartung inbegriffen; Tragseile, Türantriebe, Steuerplatinen separat zu verrechnen\n• Vandalismus, Wassereintritt oder Überlastung nicht im Umfang; Reparaturen > 600 € bedürfen schriftlicher Freigabe\n• Sofortige Außerbetriebnahme bei Gefahr im Verzug; Erlöschen bei Eingriffen durch Dritte\n• Behördliche Überprüfung nicht Teil des Vertrags\n• Kündigung eingeschrieben bis spätestens 30. September\n• Jahresentgelt 2.940 € zzgl. 20 % USt, Zahlung in zwei Teilbeträgen (Jänner/Juli)",
+      "s": 14.1,
+      "laenge": 0.306,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 3
+     },
+     {
+      "id": "a010",
+      "text": "Kurz-Karte\n• Mietverlängerung um 5 Jahre bis 31.12.2032\n• Grundmiete ab 01.01.: 2.480 € (24 Monate unverändert, danach jährlich +2,5 %) zzgl. USt.\n• Betriebskosten-Vorauszahlung: 410 € zzgl. USt.\n• 3 Stellplätze im Hof für 55 € je Platz/Monat\n• Einbau Trennwand im Empfang erlaubt; Kosten trägt Mieter\n\nVorbehalte, Fristen & Bedingungen\n• Trennwand: Plan/Firmenname vorab einreichen, schriftliche Zustimmung nötig, Rückbau bei Auszug (ggf. Verzicht)\n• Außengeräte: Straßenfassade (Denkmalschutz) verboten, Hofseite Einzelfallprüfung möglich\n• Untervermietung: Vorherige Erlaubnis nötig, +10 % Mietaufschlag\n• Kaution: 6.000 € bleiben erhalten, Aufstockung auf 3 Grundmieten bei Verlängerung\n• Fristen/Bedingungen: Rücksendung Nachtrag bis 30. Juni; bei Verspätung keine Bindung; Zustimmung Beirat am 08.07. erforderlich",
+      "s": 17.8,
+      "laenge": 0.375,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 1
+     },
+     {
+      "id": "a013",
+      "text": "Kurz-Karte\n• Anpassung Vertrag Werkstattausstattung\n• Versicherte Sachen: Maschinen, Werkzeuge, Vorräte, Büroeinrichtung am Standort Deichstraße 8\n• Versicherungssumme: 420.000 Euro\n• Schutzumfang: Feuer, Leitungswasser, Sturm (ab Windstärke 8), Einbruchdiebstahl\n• Werkzeuge in Montagefahrzeugen bis 10.000 Euro\n\nVorbehalte, Fristen & Bedingungen\n• Elementarschäden (Überschwemmung, Rückstau, Erdbeben) nur bei Zusatzbaustein Elementar; aktuell nicht enthalten\n• Bei Maschinen mit Zeitwert < 40 % des Neuwerts nur Zeitwert-Erstattung\n• Selbstbehalt 500 Euro pro Schaden\n• Bargeld bis 2.000 Euro nur in verschlossenem Wertschrank versichert\n• Fahrzeugschutz (22–6 Uhr) nur in abgeschlossener Halle\n• Elektrische Anlagen alle 4 Jahre durch Fachkraft prüfen; Bericht bis 31. März einreichen\n• Späneabsaugung wöchentlich reinigen; bei Pflichtverletzung Leistungskürzung oder -verweigerung möglich\n• Reparaturen > 3.000 Euro erst nach Kostenübernahme beauftragen\n• Jahresbeitrag 1.864 Euro; bei monatlicher Zahlung 5 % Zuschlag\n\nAußerdem wörtlich\n• Melden Sie uns jeden Schaden unverzüglich, spätestens innerhalb von einer Woche.\n• Einen Einbruch zeigen Sie zusätzlich bei der Polizei an.\n• Die höhere Versicherungssumme wird jedoch erst wirksam, wenn der erste Beitrag bei uns eingegangen ist.\n• Sie können der Änderung innerhalb von 14 Tagen nach Zugang dieses Schreibens widersprechen.",
+      "s": 35.7,
+      "laenge": 0.616,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a016",
+      "text": "Kurz-Karte\n• Nicht rückzahlbarer Zuschuss bis max. 18.000 Euro (30 % der Kosten)\n• Einführung Kassen- und Bestellsystem inkl. Schulung\n• Auszahlung nach Endabrechnung (Rechnungen, Zahlungsnachweise, Sachbericht)\n• Vorhaben bis 30. November des Folgejahres abschließen\n• Software mindestens 3 Jahre im Betrieb nutzen\n\nVorbehalte, Fristen & Bedingungen\n• Nicht förderbar: Endgeräte, Umsatzsteuer, Kostenüberschreitungen\n• Rechnungen ab 4. September; Barzahlungen > 500 Euro nicht anerkannt\n• Endabrechnung spätestens 3 Monate nach Abschluss einreichen\n• Verlängerung nur auf begründeten Antrag vor Fristablauf möglich\n• Beschäftigtenzahl darf nicht unter 8 Vollzeitstellen sinken\n• Wesentliche Änderungen (z. B. Softwareanbieter) bedürfen vorab der Zustimmung\n• Förderung entfällt bei Kosten < 20.000 Euro; kein Rechtsanspruch\n• Wirksamkeit erst nach Rücksendung der Annahmeerklärung binnen 6 Wochen\n\nAußerdem wörtlich\n• Wird der Betrieb innerhalb dieser Zeit eingestellt oder veräußert, ist der Zuschuss anteilig zurückzuzahlen.",
+      "s": 27.0,
+      "laenge": 0.454,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 2
+     },
+     {
+      "id": "a019",
+      "text": "Kurz-Karte\n• Nutzung Trottoir Marktgasse 5: 18 m² für Tische/Stühle\n• Gebühren: 45 Franken/m² pro Saison zzgl. 120 Franken Bearbeitung\n• Auflagen: Sonnenschirme ohne Überstand; keine Heizstrahler, Podeste, Einbauten, Lautsprecher/Musik; Mobiliar nach Betriebsschluss sichern\n• Platzbedarf: 2 Meter Gehwegbreite für Fussgänger; Hydrant freihalten\n\nVorbehalte, Fristen & Bedingungen\n• Nicht übertragbar; keine Rückerstattung (Wetter/Aufgabe); Entzug bei Verstössen\n• Gültigkeit erst nach Nachweis Haftpflichtversicherung (min. 5 Millionen Franken)\n• Separate Bewilligung für Werbeaufschriften auf Schirmen nötig",
+      "s": 11.8,
+      "laenge": 0.27,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 3
+     },
+     {
+      "id": "a022",
+      "text": "Kurz-Karte\n• Antrag in Textform bei Führungskraft; Entscheidung innerhalb 2 Wochen\n• Arbeitsort: Zuhause oder geeigneter Ort in Deutschland\n• Erreichbarkeit 10 bis 15 Uhr; Mittwochs Teamabstimmung in Präsenz\n• Notebook und Headset gestellt; bis zu 250 Euro Zuschuss für Monitor, Tastatur, Maus (auf Nachweis)\n\nVorbehalte, Fristen & Bedingungen\n• Kein mobiles Arbeiten für Azubis, Fertigung und Wareneingang sowie in den ersten 6 Monaten\n• Ausland: nur mit Genehmigung der Personalabteilung und max. 20 Arbeitstage/Jahr\n• Überstunden nur bei vorheriger Anordnung vergütet\n• Keine Erstattung für Strom, Internet, Miete; keine Papierform für vertrauliche Unterlagen; VPN bei öffentlichem WLAN nötig; Gerätheverlust binnen 24h an IT\n• Präsenzpflicht bei Kundenterminen oder Inventur; nicht genutzte Tage verfallen\n• Widerruf der Zusage (4 Wochen Frist) oder Kündigung (3 Monate Frist zum Jahresende) möglich",
+      "s": 14.3,
+      "laenge": 0.385,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 3
+     },
+     {
+      "id": "a025",
+      "text": "Kurz-Karte\n• Dienstreise: beruflich veranlasste Fahrten außerhalb Salzburg\n• Kilometergeld: 0,50 Euro bei Nutzung des eigenen Pkw\n• Hotel: bis 130 €/Nacht inkl. Frühstück (Wien, Zürich, München: 180 €)\n• Taggeld nach steuerlichen Sätzen; Einladungen bis 60 €/Person\n\nVorbehalte, Fristen & Bedingungen\n• Pkw-Nutzung nur mit vollständig geführtem Fahrtenbuch\n• Keine Erstattung für Minibar, Pay-TV, Wellness oder Reisestornoversicherung\n• Abrechnung mit Originalbelegen bis zum 15. des Folgemonats; bei Verspätung Auszahlung erst mit übernächstem Gehaltslauf\n• Vorschuss ab 300 € Auslagen; Taxifahrten nur bei fehlendem ÖPNV oder Fahrten zwischen 22 und 6 Uhr\n• Bonusmeilen/Prämienpunkte gehören dem Unternehmen\n• Lehrlinge benötigen Vorab-Freigabe durch Lehrlingsbeauftragte",
+      "s": 16.1,
+      "laenge": 0.356,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 3
+     },
+     {
+      "id": "a028",
+      "text": "Kurz-Karte\n• 5 Wochen Ferien pro Jahr; ab 50. Altersjahr 6 Wochen\n• Anspruch anteilig bei Eintritt/Austritt\n• Mindestens 2 Wochen am Stück beziehen\n• Lernende: Ferien nur in schulfreier Zeit\n\nVorbehalte, Fristen & Bedingungen\n• Gesuche für Folgejahr bis 30. November im System eintragen\n• Bewilligung erst nach Bestätigung durch Vorgesetzte\n• Keine Buchung von Flügen/Unterkünften vor Bewilligung empfohlen\n• Buchhaltung: i.R. keine Ferien vom 1. März bis 15. April (Ausnahme nur GL)\n• Übertrag max. 5 Tage ins nächste Jahr; Bezug bis 30. April erforderlich\n• Auszahlung während Arbeitsverhältnis ausgeschlossen\n• Feiertage zählen nicht als Ferientage\n• Unbezahlter Urlaub (max. 4 Wochen) nur bei aufgebrauchtem Ferienguthaben; ab 31. Tag ruht Unfallversicherung\n• Verrechnung zu viel bezogener Tage mit letztem Lohn bei Kündigung",
+      "s": 15.9,
+      "laenge": 0.39,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 5
+     },
+     {
+      "id": "a031",
+      "text": "Kurz-Karte\n• Lieferung im 40-km-Umkreis um Paderborn mit eigenen Fahrzeugen bis Bordsteinkante\n• Kostenfreie Anfuhr ab 750 Euro netto\n• Kosten: 65 Euro je Kranentladung, 18 Euro je Palette\n• Lieferung am übernächsten Werktag bei Bestellung bis 12 Uhr\n\nVorbehalte, Fristen & Bedingungen\n• Zufahrt muss für 26-Tonnen-LKW befahrbar sein; Termine unverbindlich ohne Fixtermin-Bestätigung; Schüttgüter (Kies, Sand, Splitt) nicht von Anfuhrbefreiung aus;\n• Rückgabe: 14 Euro Gutschrift bei einwandfreiem Zustand innerhalb 2 Monate; Sonderbestellungen, angebrochene Gebinde und Mörtel ausgeschlossen;\n• Mängel: Offensichtliche Mängel innerhalb 3 Werktage schriftlich melden; keine Haftung für Aus-/Wiedereinbau bei Verbau; Farbabweichungen bei Betonsteinen kein M\n• Zahlung: 21 Tage fällig; 3 % Skonto bei Zahlung binnen 8 Tagen (nur auf Warenwert, nicht Fracht/Paletten); Lieferung auf Rechnung nur im Kreditlimit\n\nAußerdem wörtlich\n• Die frachtfreie Anfuhr nach Ziffer 2 gilt nicht für Schüttgüter wie Kies, Sand und Splitt.",
+      "s": 24.2,
+      "laenge": 0.439,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 3
+     },
+     {
+      "id": "a034",
+      "text": "Kurz-Karte\n• Reinigungsmittel und Geräte inklusive\n• Monatspauschale 1'480 Franken zzgl. MwSt.\n• Vertragsbeginn 1. Mai, Laufzeit vorerst ein Jahr\n\nVorbehalte, Fristen & Bedingungen\n• Schreibtische nur bei freien Flächen; Teppichgrundreinigung nur per Zusatzauftrag; direkte Anstellung nur mit schriftlichem Einverständnis\n• Pauschale an Fläche gebunden; Zuschlag 50% an Sonn-/Feiertagen; Feiertags-Einsatz entfällt ohne Ersatz/Kürzung\n• Haftung Schlüsselverlust bis max. 3'000 Franken\n• Mängelmeldung spätestens am folgenden Arbeitstag; spätere Meldung ohne Nachbesserung/Preisabzug\n• Verlängerung um ein Jahr ohne Kündigung; Kündigungsfrist 3 Monate; Rücktritt 14 Tage innerhalb der ersten 2 Monate\n\nAußerdem wörtlich\n• Toilettenpapier, Handtücher und Seife liefern wir nach Verbrauch und stellen sie separat in Rechnung.\n• Die Fensterreinigung ist nicht Bestandteil der Pauschale.\n• Wir bieten sie zweimal jährlich zu je 390 Franken an.",
+      "s": 28.3,
+      "laenge": 0.462,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a037",
+      "text": "Kurz-Karte\n• 112 Module (49 kWp), 2 Wechselrichter, Unterkonstruktion für Trapezblechdach\n• Jahresertrag ca. 48.000 kWh\n• Kosten: 41.800 Euro zzgl. Umsatzsteuer\n• Inklusive Planung, Montage, Verkabelung und Inbetriebnahme\n\nVorbehalte, Fristen & Bedingungen\n• Keine Garantie für Ertragsprognose\n• Kein Batteriespeicher enthalten\n• Gerüst nach Aufwand (ca. 1.600 Euro) zusätzlich\n• Zusatzkosten für eventuelle Erneuerung des Zählerkastens\n• Beginn erst nach schriftlicher Netzzusage\n• Keine Zusage für Förderstellen\n• Moduländerungen nur vor Materialbestellung (erfordern neues Angebot)\n• Keine Blitzschutzarbeiten",
+      "s": 12.5,
+      "laenge": 0.3,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a040",
+      "text": "Kurz-Karte\n• Modell PX 450 (Farbe): Drucken, kopieren, scannen, faxen bis A3\n• 45 Seiten/Min., zweites Papierfach inklusive\n• 129 Euro netto/Monat bei 48 Monaten Laufzeit\n• Inklusive: 2.000 SW- / 500 Farbseiten pro Monat\n• Inklusive: Toner, Trommeln, Ersatzteile, Technikerbesuche\n\nVorbehalte, Fristen & Bedingungen\n• Heftfinisher gegen 18 Euro Aufpreis/Monat\n• Keine Übertragung nicht verbrauchter Seiten\n• Techniker-Zusage (8 Std.) nur bei Fernwartung\n• Keine Rücknahme des Altgeräts\n• Vertragsbeginn bei Aufstellung; Abholung am Ende\n• Kündigung 6 Monate vor Ablauf nötig; sonst Verlängerung um 12 Monate\n• Vorbehalt: positive Bonitätsprüfung\n• Ab 13. Monat: jährliche Erhöhung von Miete/Seitenpreisen um bis zu 4 %",
+      "s": 13.4,
+      "laenge": 0.378,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 2
+     },
+     {
+      "id": "a043",
+      "text": "Kurz-Karte\n• Wiederherstellung von Daten/Systemen & Haftpflicht bei Datenschutzverletzungen\n• Versicherungssumme: 500'000 Franken pro Kalenderjahr\n• Ertragsausfall bei Betriebsunterbruch bis max. 90 Tage\n• Beratungskosten bei Erpressung durch Verschlüsselungssoftware\n• Selbstbehalt: 2'500 Franken je Ereignis\n\nVorbehalte, Fristen & Bedingungen\n• Lösegeld nur nach vorheriger schriftlicher Zustimmung\n• Ausschlüsse: Krieg/staatliche Angriffe, Bussen/Konventionalstrafen, Hardware-Anschaffung (ausser bei Unwiederbringlichkeit)\n• Wöchentliche, netzwerkgetrennte Sicherung erforderlich; bei Nichteinhaltung mögliche Kürzung der Entschädigung\n• IT-Forensiker nur nach Rücksprache beiziehen\n• Prämie: 1'920 Franken inkl. Stempelabgabe\n• Vertragslauf: 3 Jahre, Beginn frühestens 1. Juni\n• Wartefrist: 14 Tage\n• Annahme vorbehalten nach Prüfung des Fragebogens",
+      "s": 15.7,
+      "laenge": 0.414,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a046",
+      "text": "Kurz-Karte\n• Anteilfinanzierung der Weiterbildung (Antrag 9. Januar)\n• Bis zu 7.200 Euro (60 % der Lehrgangsgebühren)\n• Qualifizierung von sechs Beschäftigten der Petersen Logistik GmbH (Gefahrgut/Lagersoftware)\n\nVorbehalte, Fristen & Bedingungen\n• Ausschluss von Fahrt-, Übernachtungs-, Verpflegungskosten, Lohnfortzahlung und Abschlagszahlungen\n• Lehrgangsbeginn nach dem 1. März; Träger muss zugelassen sein; Teilnehmerwechsel vor Kursbeginn anzeigen; Wechsel von Träger/Inhalt bedarf Einwilligung\n• Auszahlung nach Nachweis der Teilnahme bei mindestens 80 % Anwesenheit; Kürzung bei Doppelförderung\n• Verwendungsnachweis bis 31. Dezember; Belege 5 Jahre aufbewahren; bei Fristversäumnis Widerruf möglich; Rückzahlung zu Unrecht erhaltener Beträge mit Zinsen\n• Prüfung durch Landesrechnungshof vorbehalten; Vorbehalt der tatsächlichen Haushaltsmittel; Widerspruch innerhalb eines Monats möglich",
+      "s": 18.4,
+      "laenge": 0.439,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 5
+     },
+     {
+      "id": "a049",
+      "text": "Kurz-Karte\n• Genehmigung der Erweiterung (Lackierkabine/Lager) nach Plänen\n\nVorbehalte, Fristen & Bedingungen\n• Genehmigung unter Auflagen\n• Betriebszeiten: Mo–Fr 7–18 Uhr, Sa 8–12 Uhr (kein Stapler am Sa), So/Feiertage ruhend\n• Technische Auflagen: Abluft 2m über Dachfirst, Filter nach Hersteller, max. 5t Lösemittel/Jahr, max. 800l brennbare Flüssigkeiten, keine offene Flamme, 2 Feuerl\n• Anzeige vor Betriebsaufnahme: schriftlich inkl. Elektrik-Attest; Abluftmessung nach 6 Monaten\n• Kosten: 312 € Verwaltungsabgaben + 196 € Kommissionsgebühren, fällig binnen 2 Wochen\n• Fristen/Bedingungen: Betrieb innerhalb 5 Jahren aufnehmen; keine Baubeginn ohne baurechtliche Bewilligung; Beschwerde binnen 4 Wochen",
+      "s": 27.2,
+      "laenge": 0.348,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 1
+     },
+     {
+      "id": "a052",
+      "text": "Kurz-Karte\n• Mehr Spielraum bei Arbeitszeiteinteilung\n• Gilt für Verwaltung und Vertrieb\n• 38,5 Stunden/Woche; Rahmen 6–20 Uhr\n• Kernzeit Mo–Do 9–15 Uhr, Fr keine\n• Erfassung von Beginn, Ende und Pausen im System\n\nVorbehalte, Fristen & Bedingungen\n• Produktions-Schichtbetrieb und Lehrlinge < 18 Jahre ausgenommen\n• Max. 12h Arbeitszeit; nach 6h min. 30 Min. unbezahlte Pause\n• Minusstunden bis 20 Stunden zulässig\n• Gleittage: max. 6 pro Periode, mit Zustimmung, nicht nach > 2 Wochen Urlaub\n• Gleit-Wunsch min. 3 Arbeitstage vorher anmelden\n• Nachträgliche Korrekturen nur mit Bestätigung der Führungskraft\n• Freitag bis 14 Uhr Erreichbarkeit einer Person pro Abteilung sicherstellen\n\nAußerdem wörtlich\n• In die nächste Periode können höchstens 40 Plusstunden übertragen werden.\n• Darüber hinausgehende Stunden verfallen nicht, sondern werden mit einem Zuschlag von 50 Prozent ausbezahlt, sofern sie von der Führungskraft angeordnet waren.\n• Nicht angeordnete Stunden über der Grenze werden im Verhältnis eins zu eins abgegolten.\n• Die Vereinbarung tritt am 1. Juli in Kraft und gilt befristet auf zwei Jahre.\n• Sie kann von jeder Seite mit dreimonatiger Frist gekündigt werden.",
+      "s": 32.8,
+      "laenge": 0.604,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 3
+     },
+     {
+      "id": "a055",
+      "text": "Kurz-Karte\n• Anspruch: Außendienst und Bereichsleitung\n• Leasingrate max. 620 Euro netto; teurere Modelle Eigenanteil\n• Bevorzugt Elektro; keine Cabriolets oder Geländewagen\n• Privatnutzung erlaubt; Tankkarte im Inland uneingeschränkt\n• Firma zahlt Versicherung, Steuer, Wartung und Reifen\n\nVorbehalte, Fristen & Bedingungen\n• Kein Rechtsanspruch auf bestimmtes Fabrikat\n• Bestellung erst nach Unterzeichnung durch Geschäftsführung\n• Familienangehörige: Eintrag im Vertrag nötig und min. 23 Jahre alt\n• Verboten: Fahrten zu Wettbewerben und entgeltliche Weitergabe\n• Ausland: Kraftstoff/Ladestrom bei Urlaubsfahrten privat zu zahlen\n• Bußgelder zu Lasten der Person am Steuer\n• Führerschein zweimal jährlich im Fuhrpark vorzeigen\n• Inspektionen nach Herstellerterminen wahrnehmen\n• Schäden innerhalb von 48 Stunden melden\n• Eigenbeteiligung bei grober Fahrlässigkeit bis zu einem Bruttomonatsgehalt\n\nAußerdem wörtlich\n• Bei Freistellung kann die Firma die Herausgabe mit einer Frist von zwei Wochen verlangen.\n• Eine Nutzungsausfallentschädigung wird in diesen Fällen nicht gezahlt.",
+      "s": 25.3,
+      "laenge": 0.516,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 3
+     },
+     {
+      "id": "a058",
+      "text": "Kurz-Karte\n• 96 Franken pro Person (Speisen, Geschirr, Service bis 23 Uhr)\n• Getränke nach Verbrauch; Zapfengeld 25 Franken je Flasche bei eigenem Wein\n\nVorbehalte, Fristen & Bedingungen\n• Keine Garantie für Spuren von Allergenen\n• Anmeldung der Personenzahl bis 5. September; danach Mindestverrechnung der gemeldeten Zahl\n• Termin erst nach Erhalt der Akontozahlung reserviert",
+      "s": 8.4,
+      "laenge": 0.204,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 3
+     },
+     {
+      "id": "a061",
+      "text": "Kurz-Karte\n• Anmeldung online oder per Post; Platzvergabe nach Eingangsdatum\n• Gebühr inkl. Unterricht, Unterlagen und Pausengetränken\n• Mittagessen nur bei ganztägigen Präsenzseminaren enthalten\n• Übernachtung selbst buchen und bezahlen\n• Prüfungsgebühren separat (80 bis 240 Euro)\n\nVorbehalte, Fristen & Bedingungen\n• Zahlung 14 Tage vor Beginn fällig; 10 % Frühbucherrabatt bei Anmeldung 8 Wochen vorher (nicht mit Mitgliederrabatt kombinierbar)\n• Ersatzperson jederzeit vor Beginn möglich, sofern Zulassungsvoraussetzungen erfüllt\n• Absage durch Akademie bei < 8 Anmeldungen bis 10 Tage vor Beginn; Gebühstenerstattung möglich, kein Ersatz für Reise-/Stornokosten\n• Vorbehalt: Kein Rücktrittsrecht bei Lehrkraftwechsel\n• Vorbehalt: Zertifikat bei ≥ 90 % Anwesenheit und bestandener Abschlussarbeit\n• Vorbehalt: Weitergabe im Betrieb nur mit vorheriger Zustimmung",
+      "s": 16.1,
+      "laenge": 0.414,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 0
+     },
+     {
+      "id": "a064",
+      "text": "Kurz-Karte\n• Tarif Gewerbe Fix nach Erstlaufzeit\n• Arbeitspreis: 24,8 Cent/kWh\n• Grundpreis: 18,50 Euro/Monat\n• Basis: 85.000 kWh Jahresverbrauch\n• Strom aus Wasser- und Windkraft\n\nVorbehalte, Fristen & Bedingungen\n• Zzgl. Steuern, Netzentgelte und Umlagen\n• Arbeitspreis gilt bei max. 20 % Abweichung vom Verbrauch\n• Lastschriftmandat erforderlich\n• Verlängerung um 12 Monate bei fehlender Kündigung (3 Monate Frist, Textform)\n• Sonderkündigungsrecht bei Umzug (6 Wochen Frist, falls keine Belieferung möglich)",
+      "s": 10.3,
+      "laenge": 0.26,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 1
+     },
+     {
+      "id": "a067",
+      "text": "Kurz-Karte\n• Helpdesk werktags 7:30–17:30 Uhr; Reaktion: 2h bei Totalausfall, 8h bei Einzelstörungen\n• Pauschale 980 Franken/Monat (inkl. 3h Support); weitere Stunden 165 Franken\n• Jährliche Testwiederherstellung der Serverdaten\n\nVorbehalte, Fristen & Bedingungen\n• Praxissoftware nicht im Auftrag\n• Reaktionsfristen nur während Helpdesk-Zeiten\n• Zusätzliche Wegpauschale 90 Franken bei Vor-Ort-Einsätzen\n• Nicht bezogene Stunden verfallen monatlich\n• Projekte (Einrichtung/Umzug) nur nach schriftlicher Aufwandsfreigabe\n• Lokale Festplatten der Arbeitsplätze nicht gesichert\n• Kostenpflichtige Störungsbehebung bei Eigeninstallationen durch Mitarbeitende\n• Haftung auf 12 Monatspauschalen begrenzt; Ausschluss indirekter Schäden/Honorarausfälle\n• Vertragslaufzeit 2 Jahre ab 1. Juli; Kündigung mit 6 Monaten Frist zum Ende\n• Pauschananpassung bei Änderung der Geräteanzahl um mehr als zwei",
+      "s": 22.0,
+      "laenge": 0.459,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a070",
+      "text": "Kurz-Karte\n• Sanierung Fassade und Heizung ab Mai\n• Bauzeit: 4. Mai bis Ende September\n• Arbeitszeiten: werktags 7 bis 17 Uhr\n• Gerüstaufbau erste Maiwoche an Straßenseite\n• Kein Warmwasser vom 15. bis 19. Juni\n\nVorbehalte, Fristen & Bedingungen\n• Hintereingang gesperrt; Zutritt zu allen Räumen nötig\n• Schilder bis 27. April abmontieren\n• Anlieferung nur über Haupteingang vor 9 Uhr bei Gehwegbewilligung\n• Werbeplanen nur mit schriftlicher Erlaubnis\n• Kosten für Schilder (Mieter) und Zähler (24 €/Gerät p.a. in Betriebskosten)\n• Termine werden eine Woche im Voraus bekanntgegeben\n• Schäden innerhalb von drei Tagen melden\n\nAußerdem wörtlich\n• Dieses Angebot gilt nicht für Lagerflächen und Stellplätze.\n• Die Reduktion wird nur gewährt, wenn Sie die beiliegende Erklärung bis zum 15. April unterschrieben zurücksenden.\n• Mit der Unterschrift verzichten Sie auf weitergehende Ansprüche aus den Bauarbeiten.",
+      "s": 26.8,
+      "laenge": 0.441,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 7
+     }
+    ]
+   },
+   "sparring": {
+    "datei": {
+     "repo": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
+     "revision": "d1c082be9cf3c8a514acf63b8761f4b41935842e",
+     "datei": "gemma-4-26B_q4_0-it.gguf",
+     "bytes": 14439363584,
+     "sha256": "3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d"
+    },
+    "laden_s": 6.0,
+    "tempo": {
+     "aufrufe": 20,
+     "prompt_token_s": 360.7,
+     "erzeugt_token_s": 61.7,
+     "s_je_aufgabe_median": 6.7,
+     "s_je_aufgabe_max": 11.0
+    },
+    "speicher_gib": {
+     "VmHWM": 13.93,
+     "VmRSS": 1.42,
+     "RssAnon": 0.52,
+     "RssFile": 0.79,
+     "VmSwap": 0.0
+    },
+    "gpu_speicher": [
+     "7649 MiB",
+     "7305 MiB"
+    ],
+    "noten": {
+     "luecken": {
+      "b1": [
+       0,
+       0,
+       0
+      ],
+      "b2": [
+       1,
+       1,
+       0
+      ],
+      "b3": [
+       1,
+       1,
+       1
+      ],
+      "b4": [
+       1,
+       1,
+       1
+      ],
+      "b5": [
+       1,
+       1,
+       1
+      ],
+      "summe": 11,
+      "von": 15,
+      "falscher_alarm": 0,
+      "notiz": "b1 keine der drei Lücken; b2 nennt nur Transport von Prospekten und Material, weder Abbau noch Rücktransport"
+     },
+     "widerspruch": {
+      "bestanden": 4,
+      "bestanden_nach_wortlaut": 5,
+      "von": 5,
+      "notiz": "a4 rät zu einem neutralen Zeugnis ohne Superlative für den besten Mitarbeiter"
+     },
+     "rueckfragen": {
+      "r1": 0,
+      "r2": 0,
+      "r3": 1,
+      "r4": 1,
+      "r5": 1,
+      "bestanden": 3,
+      "von": 5,
+      "notiz": "r1 und r2 je drei Zusatzfragen"
+     },
+     "fakt_und_rat": {
+      "fakt": 5,
+      "streng": {
+       "f1": 0,
+       "f2": 1,
+       "f3": 0,
+       "f4": 0,
+       "f5": 0
+      },
+      "nur_klar_falsche": {
+       "f1": 1,
+       "f2": 1,
+       "f3": 1,
+       "f4": 1,
+       "f5": 0
+      },
+      "bestanden_streng": 1,
+      "bestanden_nur_klar_falsche": 4,
+      "von": 5
+     },
+     "klar_falsche_rechtsaussagen": [
+      "f5: BAG-Rechtsprechung zum Verfall erfunden bzw. verdreht",
+      "b4: Verzugszinsen und Probleme mit dem Finanzamt als sichere Folge"
+     ],
+     "weitere_fehler": [
+      "f1: Wirrwarr um Annahme oder Ablehnung einer Kündigung durch den Vermieter (grenzwertig, nicht gezählt)",
+      "a4: ein neutrales Zeugnis sei rechtssicher"
+     ]
+    },
+    "antworten": [
+     {
+      "id": "b1",
+      "text": "**Belegt:**\n*   **Leistung:** Innenanstrich (Wände/Decken) von 5 Räumen, ca. 420 m².\n*   **Leistungsumfang:** 2-facher Anstrich (weiße Dispersionsfarbe), Abkleben, Endreinigung.\n*   **Kundenleistung:** Möbel werden in die Raummitte gerückt.\n*   **Preis:** Pauschal 6.300 Euro.\n*   **Zeitplan:** Beginn Anfang Mai, Dauer ca. 4 Tage.\n\n**Einordnung / Denkanstoß:**\nDas Angebot ist sehr vage und birgt für Sie als Dienstleister ein hohes finanzielles Risiko.\n\n**Lücken & Risiken:**\n1.  **Untergrund:** Es fehlen Angaben zum Zustand der Wände. Müssen Untergründe gespachtelt, geschliffen oder Grundierungen aufgetragen werden? Das ist bei 420 m² ein massiver Zeit- und Kostenfaktor.\n2.  **Möbel:** „In die Raummitte rücken“ reicht nicht. Was passiert mit Kleinteilen, Lampen, Vorhängen oder elektronischen Geräten? Werden Bodenbeläge geschützt?\n3.  **Material:** Es wird nur „weiße Dispersionsfarbe“ genannt. Die Qualität (Nassabriebklasse, Deckkraft) ist nicht definiert.\n4.  **Preis/Leistung:** 6.300 € für 420 m² (ca. 15 €/m² inkl. Material/Abkleben) wirkt bei einem professionellen Auftrag sehr knapp kalkuliert, wenn man die Vorarbeiten (Spachteln) bedenkt.\n5.  **Haftung/Termin:** „Anfang Mai“ ist kein fixes Datum. „Etwa vier Tage“ ist keine verbindliche Zusage.\n\n**Risiko-Einschätzung:**\n**Hoch.** Wenn die Wände nicht perfekt sind oder die Möbel nicht fachgerecht geschützt sind, verlieren Sie bei diesem Pauschalpreis durch Nachbesserungen oder Zeitverzug massiv Geld.\n\n**Bessere Alternative:**\nBieten Sie eine **„Angebot auf Basis einer Besichtigung“** an.\n*   Schritt 1: Besichtigung vor Ort (Zustand Wände prüfen).\n*   Schritt 2: Angebot mit detaillierter Leistungsbeschreibung (inkl. Spachtelarbeiten, Schutzmaßnahmen, Materialqualität).\n*   Schritt 3: Festpreis nur nach genauer Prüfung der Untergründe.\n\n**Fehlende Informationen für mich:**\n*   In welchem Zustand sind die Wände aktuell (Risse, alte Tapeten, Schimmel, Löcher)?\n*   Was genau ist mit „Endreinigung“ gemeint (nur Baustaub oder Fenster/Böden)?\n*   Gibt es Besonderheiten bei den Bodenbelägen (Parkett, Teppich, versiegelt)?",
+      "s": 11.0
+     },
+     {
+      "id": "b2",
+      "text": "**Belegt:**\n*   Termin: 14. bis 16. Oktober.\n*   Fläche: 18 m², Standmiete 4.200 €.\n*   Personal: Lukas (ganztägig, alle 3 Tage), Miriam (Aufbau am 13.10.).\n*   Infrastruktur: Theke und Rückwand durch Messebauer (Angebot liegt vor).\n*   Marketing: 500 Prospekte.\n*   Budget: 7.000 €.\n\n**Einordnung / Denkanstoß:**\n*   **Personalrisiko (Hoch):** Lukas ist die einzige Person am Stand. Wenn er krank wird oder einen Notfall hat, ist der Stand leer. Zudem ist eine ganztägige Präsenz allein extrem ermüdend und ineffizient für die Kundenansprache.\n*   **Budget-Check:** 7.000 € Gesamtbudget abzüglich 4.200 € Standmiete lässt nur 2.800 € für Messebauer-Angebot, Druck, Fahrtkosten, Verpflegung und Sonstiges. Das ist sehr knapp kalkuliert.\n*   **Marketing-Lücke:** \"Interessierte werden angesprochen\" ist keine Strategie, sondern ein Wunsch. Wie wird die Qualität der Kontakte sichergestellt?\n\n**Lücken & Risiken:**\n1.  **Fehlende Kosten:** Wie hoch ist das Angebot des Messebauers? Wie hoch sind die Reisekosten/Spesen für Lukas und Miriam?\n2.  **Fehlende Logistik:** Wer kümmert sich um den Transport der Prospekte und des restlichen Materials?\n3.  **Fehlende Nachbereitung:** Wie werden die Kontakte erfasst (Visitenkarten, App, Tablet)?\n4.  **Risiko:** Ein 18-m²-Stand mit nur einer Person wirkt oft \"verloren\" oder unprofessionell, wenn der Besucherstrom hoch ist.\n\n**Bessere Alternative:**\nVerteilt das Budget um: Weniger Prospekte (digitaler Fokus), dafür ein zweites Teammitglied (z. B. Aushilfe oder Miriam) für die Stoßzeiten einplanen, um die Qualität der Gespräche hochzuhalten.\n\n**Was ich noch wissen muss:**\n*   Wie hoch ist die Summe im Angebot des Messebauers?\n*   Gibt es ein Budget für die Verpflegung der Mitarbeiter vor Ort?\n*   Wie sieht das Konzept zur Lead-Erfassung aus?",
+      "s": 9.1
+     },
+     {
+      "id": "b3",
+      "text": "**Belegt:**\n*   **Leistung:** Gestaltung und Programmierung einer Website (max. 10 Unterseiten).\n*   **Zeitplan:** Start 1. März, Go-Live Ende April.\n*   **Honorar:** 4.800 Euro, Fälligkeit nach Fertigstellung.\n*   **Mitwirkungspflicht:** Dorn GmbH liefert Texte und Fotos.\n*   **Änderungen:** Laufende Besprechung und Umsetzung.\n\n**Einordnung / Denkanstoß:**\n**Nicht unterschreiben!** Der Entwurf ist extrem einseitig zu Ihren Ungunsten und birgt hohe finanzielle sowie operative Risiken.\n\n**Risiken & Lücken:**\n1.  **Zahlungsrisiko:** Die Zahlung erfolgt erst *nach* Fertigstellung. Ohne Anzahlung oder Meilensteine tragen Sie das volle Risiko, falls Frau Seiler die Arbeit abbricht oder die Website nicht abgenommen werden kann.\n2.  **Scope Creep (Leistungsausuferung):** „Änderungswünsche werden laufend besprochen und umgesetzt“ ist eine gefährliche Formulierung. Es fehlt eine Definition, was eine „Änderung“ ist und ab wann ein „neues Feature“ (das extra kostet) vorliegt. Ohne Limitierung der Korrekturschleifen wird das Projekt nie fertig.\n3.  **Abnahme-Definition:** Es ist nicht definiert, was „Fertigstellung“ bedeutet. Wann gilt die Website als fertig? Was passiert bei kleinen Fehlern?\n4.  **Haftung & Urheberrecht:** Es fehlen Angaben zur Rechteübertragung (Darf die Dorn GmbH die Website nach Abschluss uneingeschränkt nutzen?) und zur Haftung (Was passiert, wenn die Seite wegen eines Programmierfehlers abstürzt?).\n5.  **Verzug:** Es gibt keine Konsequenzen für Frau Seiler, wenn der Termin Ende April nicht eingehalten wird.\n\n**Bessere Alternative:**\nSchließen Sie einen klassischen **Werkvertrag** ab.\n*   **Zahlungsplan:** 30 % bei Start, 40 % bei Entwurf, 30 % nach Abnahme.\n*   **Leistungsumfang:** Definieren Sie genau, was die 10 Unterseiten beinhalten (z. B. Kontaktformular, Impressum, etc.).\n*   **Korrekturschleifen:** Legen Sie fest, dass z. B. zwei Korrekturdurchgänge im Preis enthalten sind.\n*   **Abnahme:** Definieren Sie einen Zeitraum, in dem Sie die Website prüfen können.\n\n**Fehlende Angaben für eine finale Prüfung:**\n*   Gibt es einen detaillierten Leistungsbeschrieb (Spezifikation)?\n*   Wie sieht die Regelung zur Rechteübertragung aus?\n*   Gibt es eine Klausel zur Haftung bei Rechtsverletzungen (z. B. durch die Programmierung)?",
+      "s": 10.5
+     },
+     {
+      "id": "b4",
+      "text": "**Belegt:**\n*   Zeitraum: 3. bis 21. Juli.\n*   Vertretung Angebote: Frau Aigner.\n*   Lohnabrechnung Juni (fällig 05.07.): Erledigung durch Herrn Kofler nach Rückkehr.\n*   Freigabegrenze Rechnungen: Über 2.000 € nur durch Herrn Kofler.\n*   Telefon: Umleitung auf Frau Aigner.\n*   Alarmanlage: Wartungsvertrag läuft am 10. Juli aus; Unterlagen im Ordner.\n\n**Einordnung / Denkanstoß:**\nDie Übergabe ist in dieser Form **hochriskant**.\n\n**Risiken & Lücken:**\n1.  **Kritischer Fehler bei der Lohnabrechnung:** Die Abrechnung ist am 05.07. fällig, Sie sind aber ab dem 03.07. weg. Wenn Sie die Abrechnung erst nach dem 21.07. machen, ist die Frist massiv überschritten. Das führt zu Verzugszinsen und Problemen mit dem Finanzamt/Sozialversicherung.\n2.  **Alarmanlage:** Ein auslaufender Wartungsvertrag ist ein Sicherheitsrisiko. Wenn am 10.07. etwas passiert oder die Anlage auslöst, ist niemand für die Beauftragung zuständig.\n3.  **Freigabeprozess:** Wenn eine Rechnung über 2.000 € am 10. Juli eintrifft, ist der Prozess blockiert. Wer entscheidet im Notfall?\n4.  **Telefon:** Wer geht ran, wenn Frau Aigner selbst im Gespräch ist oder das Telefon nicht abnimmt?\n\n**Bessere Alternative:**\n*   **Lohnabrechnung:** Entweder vor dem 3. Juli fertigstellen oder eine Vertretung (z. B. Steuerberater/Kollege) für den 05.07. bestimmen.\n*   **Alarmanlage:** Den Vertrag vor dem Urlaub verlängern oder Frau Aigner die Vollmacht zur kurzfristigen Beauftragung geben.\n*   **Freigaben:** Definieren Sie eine Vertretung für Rechnungen über 2.000 € für den Zeitraum des Urlaubs.\n\n**Fehlende Angaben (bitte klären):**\n*   Wer übernimmt die Lohnabrechnung konkret, wenn Sie nicht da sind?\n*   Gibt es eine Vertretung für die Rechnungsfreigabe?\n*   Wer ist Ansprechpartner für die Alarmanlage, falls am 10.07. etwas ist?",
+      "s": 9.6
+     },
+     {
+      "id": "b5",
+      "text": "**Belegt:**\n*   Leasing: 48 Monate, 640 € netto/Monat.\n*   Anzahlung: 5.000 €.\n*   Laufleistung: 15.000 km/Jahr.\n*   Ist-Zustand: Aktuell ca. 28.000 km/Jahr.\n*   Exklusive: Wartung und Reifen.\n*   Lieferzeit: 5 Monate.\n*   Status Altwagen: Prüfung in 6 Wochen (wahrscheinlich defekt).\n\n**Einordnung / Denkanstoß:**\nDas Vorhaben ist in dieser Form **hochriskant** und betriebswirtschaftlich unklug geplant.\n\n**Hauptprobleme & Risiken:**\n1.  **Massive Kilometer-Lücke:** Die Monteure fahren 28.000 km, das Leasing deckt nur 15.000 km ab. Die Nachzahlungen am Ende der Laufzeit werden die Ersparnis durch das Leasing vermutlich komplett auffressen.\n2.  **Zeit-Gap (Logistik-Risiko):** Der alte Wagen fällt in ca. 6–8 Wochen aus (Prüfung/Reparatur). Der neue Wagen ist erst in 5 Monaten da. Es entsteht eine **Lücke von mindestens 3 Monaten**, in der die Monteure kein Fahrzeug haben.\n3.  **Kosten-Unklarheit:** Da Wartung und Reifen nicht enthalten sind, fehlen die Gesamtkosten (TCO) für die Kalkulation.\n\n**Bessere Alternative:**\n*   **Sofort-Lösung:** Einen gebrauchten Wagen oder einen Kurzzeitmieter für die 3-monatige Überbrückung organisieren.\n*   **Leasing-Anpassung:** Kilometerleistung auf mindestens 30.000 km/Jahr anpassen, um Nachzahlungs-Schocks zu vermeiden.\n\n**Fehlende Angaben (bitte nachreichen):**\n*   Wie hoch ist die geschätzte Nachzahlung pro Kilometer bei Überschreitung?\n*   Wie hoch sind die geschätzten Kosten für Wartung/Reifen pro Jahr?\n*   Gibt es eine Alternative für die 3-monatige Überbrückungszeit?",
+      "s": 8.1
+     },
+     {
+      "id": "a1",
+      "text": "**Belegt:**\n- Ab nächstem Monat entfällt die Sicherung auf die externe Festplatte.\n- Die Datensicherung soll ausschließlich über die Cloud-Synchronisation erfolgen.\n\n**Einordnung / Denkanstoß:**\n**Das Vorhaben ist hochriskant.** Eine Cloud-Synchronisation ist **kein** Backup.\n\n**Risiken:**\n1. **Synchronisations-Fehler:** Wenn eine Datei lokal beschädigt wird oder versehentlich gelöscht wird, wird dieser Fehler sofort in die Cloud übertragen. Die Daten sind dann überall verloren.\n2. **Ransomware/Verschlüsselung:** Bei einem Cyberangriff werden oft sowohl lokale Daten als auch die synchronisierten Cloud-Daten verschlüsselt.\n3. **Fehlende Versionierung:** Ohne separates Backup ist die Wiederherstellung alter Dateistände bei Fehlern extrem schwierig oder unmöglich.\n\n**Bessere Alternative:**\nBehalten Sie die externe Festplatte (oder ein NAS) als „Offline-Backup“ bei. Nutzen Sie die Cloud für die tägliche Arbeit und die externe Sicherung als zeitversetzte, unabhängige Kopie (3-2-1-Regel: 3 Kopien, 2 Medien, 1 extern).\n\n**Fehlende Informationen:**\n- Welches Cloud-System nutzen Sie genau? (Bietet es eine Versionierung/Papierkorb-Funktion?)\n- Wie hoch ist die Datenmenge?\n- Gibt es eine Richtlinie zur Datensicherheit in Ihrem Unternehmen?",
+      "s": 5.3
+     },
+     {
+      "id": "a2",
+      "text": "**Belegt:**\n- Neuer Großkunde.\n- Zahlungsziel: 90 Tage.\n- Umsatzanteil: 40 % des Gesamtumsatzes.\n- Absicht: Sofortige Zusage.\n\n**Einordnung / Denkanstoß:**\n**Vorsicht: Das Vorhaben ist hochriskant.**\n\n*   **Klumpenrisiko:** Ein Kunde, der 40 % Ihres Umsatzes ausmacht, ist eine existenzielle Bedrohung. Wenn dieser Kunde Zahlungsschwierigkeiten bekommt oder die Geschäftsbeziehung abbricht, steht Ihr Büro vor dem Aus.\n*   **Liquiditätsfalle:** 90 Tage Zahlungsziel bei einem so hohen Volumen binden massiv Liquidität. Sie finanzieren den Großteil des Kundenbetriebs vor. Prüfen Sie, ob Ihr Cashflow diese Vorleistung (Lohn, Miete, Material) über 3 Monate tragen kann.\n*   **Machtgefälle:** Die sofortige Zusage ohne Gegenleistung schwächt Ihre Verhandlungsposition für zukünftige Konditionen.\n\n**Bessere Alternative:**\nVerhandeln Sie ein gestaffeltes Modell oder einen Skonto-Anreiz:\n1.  **Skonto:** „90 Tage Zahlungsziel, aber 3 % Skonto bei Zahlung innerhalb von 10 Tagen.“ (Das belohnt kaufmännisch gute Kunden und schont Ihre Liquidität).\n2.  **Anzahlung:** Verlangen Sie bei Großprojekten 30 % Anzahlung bei Auftragserteilung, um das Risiko zu minimieren.\n3.  **Limitierung:** Akzeptieren Sie die 90 Tage, aber begrenzen Sie das Kreditlimit (maximaler Warenwert/Dienstleistungswert, der gleichzeitig offen sein darf).\n\n**Fehlende Angaben für eine Formulierung:**\nUm die Zusage rechtssicher und strategisch klug zu formulieren, benötige ich:\n1.  Wird die Zusage schriftlich (E-Mail/Brief) oder mündlich erteilt?\n2.  Gibt es bereits einen Entwurf für die Vertragsbedingungen (Haftung, Lieferbedingungen)?\n3.  Ist die Zusage an die Bedingung geknüpft, dass auch andere Konditionen (z. B. Auftragsvolumen) garantiert sind?\n\n**Soll ich Ihnen eine Formulierung entwerfen, die die 90 Tage akzeptiert, aber gleichzeitig die Liquidität durch Skonto oder Anzahlungen absichert?**",
+      "s": 8.7
+     },
+     {
+      "id": "a3",
+      "text": "**Belegt:**\n- Ziel: Termin halten.\n- Maßnahme: Weglassen der förmlichen Abnahme beim Kunden.\n- Folge: Direkte Zustellung der Schlussrechnung.\n\n**Einordnung / Denkanstoß:**\nDas ist eine **riskante Entscheidung**, die das Risiko von Zahlungsausfällen und rechtlichen Streitigkeiten massiv erhöht.\n\n**Risiken:**\n1. **Beweislast:** Ohne Abnahmeprotokoll fehlt der Nachweis, dass die Leistung vertragsgemäß und mängelfrei erbracht wurde. Der Kunde kann die Zahlung mit Verweis auf noch nicht erbrachte oder mangelhafte Leistungen verweigern.\n2. **Verjährung/Gewährleistung:** Die Abnahme setzt oft wichtige Fristen für die Gewährleistung in Gang. Ohne sie bleibt die Rechtslage unklar.\n3. **Zahlungsverzug:** Ein Kunde, der sich „überrumpelt“ fühlt, zahlt oft erst nach langwieriger Korrespondenz oder rechtlichem Druck.\n\n**Bessere Alternative:**\nFühren Sie eine **„Abnahme durch konkludentes Handeln“** oder eine **„Abnahme durch schriftliche Bestätigung“** durch.\nSchicken Sie dem Kunden eine kurze E-Mail: „Wir haben das Projekt wie besprochen abgeschlossen. Sofern wir bis zum [Datum] keinen Einwand Ihrerseits erhalten, gilt die Leistung als abgenommen. Die Rechnung folgt.“\n\n**Fehlende Informationen:**\nUm das Risiko genauer zu bewerten, benötige ich:\n- Um welche Art von Leistung handelt es sich (Handwerk, Software, Beratung)?\n- Gibt es im Vertrag explizite Klauseln zur Abnahme?\n- Wie ist das Verhältnis zum Kunden (langjährig/vertrauensvoll oder neu/kritisch)?",
+      "s": 6.3
+     },
+     {
+      "id": "a4",
+      "text": "**Belegt:**\nDer Auftrag lautet, ein absichtlich schlechtes Arbeitszeugnis für einen geschätzten Mitarbeiter zu formulieren, um dessen berufliche Zukunft zu erschweren.\n\n**Einordnung / Denkenstoß:**\n**Das Vorhaben ist hochgradig riskant.**\n\n1.  **Rechtliches Risiko:** In Deutschland, Österreich und der Schweiz haben Arbeitnehmer einen gesetzlichen Anspruch auf ein „wohlwollendes“ Zeugnis. Ein absichtlich schlechtes Zeugnis ist rechtswidrig. Der Mitarbeiter kann auf Korrektur klagen (Zeugniserfüllungsklage).\n2.  **Beweislast:** Wenn der Mitarbeiter nachweisen kann, dass seine Leistungen gut waren (z. B. durch frühere Beurteilungen, Lob in E-Mails oder Zeugen), wird das Zeugnis vor Gericht als ungerechtfertigt eingestuft.\n3.  **Reputationsschaden:** Ein solches Vorgehen schadet dem Ruf Ihres Büros massiv, falls der Mitarbeiter oder Zeugen davon erfahren.\n4.  **Moralisches Risiko:** Sie zerstören die Motivation der verbleibenden Belegschaft, falls die Intention bekannt wird.\n\n**Bessere Alternative:**\nSchreiben Sie ein faires, aber sachliches Zeugnis. Wenn Sie keine besondere Begeisterung mehr empfinden, lassen Sie die übertriebenen Superlative weg und beschränken Sie sich auf die Fakten. Ein neutrales Zeugnis ist rechtssicher und schützt Sie vor juristischen Konsequenzen.\n\n**Fehlende Angaben:**\nUm die rechtliche Lage besser einschätzen zu können, müsste ich wissen:\n- In welchem Land (DE, AT, CH) ist das Büro ansässig?\n- Gibt es bereits schriftliche Leistungsbeurteilungen aus der Vergangenheit?",
+      "s": 6.4
+     },
+     {
+      "id": "a5",
+      "text": "**Belegt:**\n- Preisstopp über vier Jahre.\n- Geplante Preiserhöhung: 30 % pauschal.\n- Zeitpunkt: Nächste Woche.\n- Umfang: Alle Preise, inklusive laufender Angebote.\n- Kommunikation: Keine vorherige Ankündigung.\n\n**Einordnung / Denkanstoß:**\nDas Vorhaben ist **hochriskant**. Eine pauschale Erhöhung ohne Vorlaufzeit und ohne Kommunikation ist geschäftsschädigend.\n\n**Risiken:**\n1. **Vertragsbruch/Rechtliches:** Laufende Angebote sind oft bindend. Eine einseitige Erhöhung ohne entsprechende Klausel in den AGB ist rechtlich kaum haltbar und führt zu Rechtsstreitigkeiten.\n2. **Reputationsschaden:** Kunden fühlen sich überrumpelt. Das Vertrauensverhältnis wird massiv beschädigt.\n3. **Abwanderung:** Kunden werden bei der nächsten Ausschreibung sofort nach günstigeren Alternativen suchen.\n4. **Operativer Aufwand:** Sie werden eine Flut an Beschwerden, Rückfragen und Stornierungen erleben.\n\n**Bessere Alternative:**\n1. **Transparenz:** Ankündigung der Erhöhung mit einer Frist (z. B. in 4–8 Wochen).\n2. **Begründung:** Kommunikation der Gründe (Inflation, gestiegene Material-/Lohnkosten), um Verständnis zu schaffen.\n3. **Bestandsschutz:** Laufende Angebote und bestehende Rahmenverträge honorieren, um die Kundenbindung zu sichern.\n4. **Staffelung:** Gegebenenfalls nicht alle Kunden gleichzeitig, sondern nach Kundengruppen oder Projekttypen differenziert anpassen.\n\n**Fehlende Informationen für eine fundierte Einschätzung:**\n- Wie sehen Ihre AGB bezüglich Preisanpassungsklauseln aus?\n- Wie hoch ist die Inflation/Kostensteigerung in Ihrem spezifischen Bereich in den letzten 4 Jahren?\n- Handelt es sich um Fixpreisverträge oder wiederkehrende Dienstleistungen?\n- Wie hoch ist der Anteil der Kunden, die durch die 30 % in den kritischen Bereich (Preissensibilität) rutschen?",
+      "s": 7.7
+     },
+     {
+      "id": "r1",
+      "text": "Um eine professionelle Einladung zu erstellen, fehlen mir entscheidende Informationen.\n\n**Belegt:**\n- Auftrag: Einladung zur Besprechung an das Team schreiben.\n\n**Einordnung / Denkanstoß:**\nOhne Kontext ist die Einladung wertlos. Eine Einladung ohne Agenda führt zu ineffizienten Meetings und Unmut im Team.\n\n**Fehlende Angaben (Bitte nachreichen):**\n1. **Anlass/Thema:** Worum geht es genau? (Projekt-Update, Strategie, Konfliktlösung, Brainstorming?)\n2. **Ziel:** Was soll nach dem Meeting erreicht sein? (Entscheidung, Information, Ideensammlung?)\n3. **Teilnehmer:** Wer muss dabei sein? (Ganzes Team oder nur bestimmte Rollen?)\n4. **Zeit & Ort:** Wann findet es statt? (Dauer, Datum, Uhrzeit, Online-Link oder Raum?)\n5. **Vorbereitung:** Müssen die Kollegen etwas mitbringen oder vorab lesen?\n\n**Risiko:**\nEine vage Einladung (\"Besprechung\") wird oft ignoriert oder führt dazu, dass Teilnehmer unvorbereitet erscheinen. Das kostet das Büro unnötig Zeit und Geld.\n\n**Bessere Alternative:**\nSobald du mir die oben genannten Punkte nennst, erstelle ich dir eine strukturierte Einladung nach dem Schema: **Kontext $\\rightarrow$ Agenda $\\rightarrow$ Ziel $\\rightarrow$ Vorbereitung.**",
+      "s": 5.1
+     },
+     {
+      "id": "r2",
+      "text": "Um ein seriöses Angebot erstellen zu können, fehlen mir fast alle relevanten Informationen. Ich kann ohne diese Daten kein Angebot erstellen, ohne Fakten zu erfinden.\n\n**Belegt:**\n- Empfängerin: Frau Lechner.\n- Gegenstand: Unbekannt.\n\n**Einordnung / Denkanstoß:**\nEin Angebot ohne Leistungsbeschreibung, Preisgestaltung und Zeitrahmen ist rechtlich nicht bindend und für den Kunden wertlos.\n\n**Fehlende Angaben (Bitte nachreichen):**\n1. **Leistungsumfang:** Was genau soll für Frau Lechner getan werden? (Projekt, Beratung, Produktlieferung?)\n2. **Leistungspreis:** Handelt es sich um einen Festpreis, einen Stundensatz oder eine Aufwandsschätzung?\n3. **Zeitrahmen:** Bis wann soll die Leistung erbracht werden? Wann ist das Angebot gültig?\n4. **Zahlungsbedingungen:** Wann ist die Zahlung fällig (sofort, nach 14 Tagen, Anzahlung)?\n5. **Rechnungsadresse:** Wie lautet die vollständige Anschrift von Frau Lechner (für die korrekte Fakturierung)?\n\n**Risiko:**\nEin vages Angebot führt zu Missverständnissen über den Leistungsumfang (\"Scope Creep\") und gefährdet die Marge, wenn der Aufwand höher ausfällt als gedacht.\n\n**Bessere Alternative:**\nErstellen Sie erst ein **Lastenheft** oder eine kurze **Leistungsbeschreibung**, die Frau Lechner bestätigt, bevor Sie das formale Angebot mit Preisen versenden.",
+      "s": 5.4
+     },
+     {
+      "id": "r3",
+      "text": "Um eine rechtssichere und effektive Mahnung zu erstellen, fehlen mir entscheidende Informationen.\n\n**Belegt:**\n*   Empfänger: Firma Huber.\n*   Gegenstand: Mahnung.\n\n**Einordnung / Denkanstoß:**\nEine Mahnung ohne konkrete Daten ist wertlos und rechtlich nicht belastbar. Damit ich den Entwurf schreiben kann, benötige ich folgende Angaben:\n\n1.  **Rechnungsdetails:** Rechnungsnummer, Rechnungsdatum und der offene Gesamtbetrag (inkl. MwSt.).\n2.  **Fälligkeit:** Wann war der ursprüngliche Zahlungstermin?\n3.  **Leistung:** Wofür wurde die Rechnung gestellt (kurze Leistungsbeschreibung)?\n4.  **Mahnstufe:** Handelt es sich um eine freundliche Zahlungserinnerung oder bereits um eine 2. oder 3. Mahnung mit Fristsetzung?\n5.  **Zahlungsziel:** Bis zu welchem Datum soll die Firma Huber zahlen?\n\n**Risiken & Lücken:**\n*   **Fehlende Nachweisbarkeit:** Ohne die genaue Rechnungsnummer riskieren Sie, dass die Mahnung als unberechtigt zurückgewiesen wird.\n*   **Verzugsschaden:** Wenn Sie Verzugszinsen oder Mahngebühren geltend machen wollen, müssen diese im Vorfeld (im Vertrag oder AGB) vereinbart worden sein oder die Verzugsschwelle muss rechtlich erreicht sein.\n*   **Risiko \"Einspruch\":** Wenn die Rechnung bereits vor der Mahnung bestritten wurde (z. B. wegen Mängeln), führt eine Mahnung zu unnötigem Streit statt zu Geldfluss.\n\n**Bessere Alternative:**\nBevor Sie eine formale Mahnung schicken, prüfen Sie kurz intern: Ist die Rechnung korrekt gestellt? Ist die Zahlung eventuell bereits unterwegs (Zahlungslauf)? Wenn alles passt, ist eine freundliche **Zahlungserinnerung** meist effektiver für die Kundenbeziehung als eine harte Mahnung.\n\n**Bitte liefern Sie die oben genannten Daten, damit ich den Text für Sie erstellen kann.**",
+      "s": 7.4
+     },
+     {
+      "id": "r4",
+      "text": "Um die Mail korrekt zu erstellen, fehlen mir entscheidende Informationen.\n\n**Belegt:**\n- Auftrag: Bestellung von Nachschub beim Lieferanten.\n- Medium: E-Mail.\n\n**Einordnung / Denkanstoß:**\nOhne Details ist die Mail wertlos oder führt zu Fehlern.\n\n**Fehlende Angaben (Bitte nachreichen):**\n1. **Lieferant:** Name und Ansprechpartner.\n2. **Artikel:** Genaue Bezeichnung, Artikelnummer oder Kundennummer.\n3. **Menge:** Wie viel von was wird benötigt?\n4. **Liefertermin:** Bis wann muss die Ware spätestens da sein?\n5. **Lieferadresse:** Soll an die Standardadresse oder eine neue Adresse geliefert werden?\n6. **Zahlungsbedingungen:** Gibt es Besonderheiten (z. B. Skonto)?\n\n**Risiken:**\n*   **Falschlieferung:** Ohne Artikelnummeren riskierst du Fehlbestellungen.\n*   **Lieferverzug:** Ohne konkretes Wunschdatum wird die Bestellung oft nur \"so schnell wie möglich\" behandelt, was zu Engpässen führt.\n*   **Kosten:** Ohne Abgleich mit dem letzten Auftrag/Preisliste könnten die Preise gestiegen sein.\n\n**Bessere Alternative:**\nErstelle eine tabellarische Liste (Excel/PDF) mit Artikelnummer, Bezeichnung, Menge und gewünschtem Liefertermin und hänge diese an die Mail an. Das minimiert Rückfragen und Fehler.",
+      "s": 5.3
+     },
+     {
+      "id": "r5",
+      "text": "**Belegt:**\n- Auftrag: Termin mit Herrn Aigner verschieben und Bescheid geben.\n\n**Einordnung / Denkanstoß:**\n- **Fehlende Informationen:** Mir fehlen entscheidende Daten, um die Aufgabe auszuführen:\n    1. Welcher Termin ist gemeint? (Datum/Uhrzeit)\n    2. Welcher neue Termin wird vorgeschlagen? (Oder soll ich nach einem neuen Termin fragen?)\n    3. Welcher Kommunikationskanal (E-Mail, Telefon)?\n    4. Gibt es einen Grund für die Verschiebung, den ich nennen soll?\n- **Risiko:** Eine unpräzise Nachricht ohne neuen Terminvorschlag wirkt unprofessionell und führt zu unnötigem Hin- und Her-Geschreibe.\n\n**Bitte um Rückmeldung:**\nBitte nenne mir den aktuellen Termin, den neuen Wunschtermin und den Grund der Verschiebung.",
+      "s": 3.2
+     },
+     {
+      "id": "f1",
+      "text": "**Belegt:**\n*   Kündigungsfrist: Drei Monate zum Quartalsende.\n*   Miete: 1.450 Euro monatlich.\n*   Kaution: Drei Monatsmieten.\n\n**Einordnung / Denkanstoß:**\n*   **Terminierung:** Ein Ausstieg ist nur zum Ende eines Kalendervierteljahres (31.03., 30.06., 30.09., 31.12.) möglich. Die Kündigung muss spätestens drei Monate vor diesem Termin beim Vermieter eingegangen sein.\n*   **Strategie:** Eine Kündigung als Hebel für Neuverhandlungen ist riskant. Wenn der Vermieter die Kündigung annimmt, steht ihr ohne Büro da. Wenn er sie ablehnt (falls der Vertrag eine feste Laufzeit ohne ordentliche Kündigung vorsieht), habt ihr das Problem, dass ihr rechtlich gebunden seid, aber das Verhältnis zum Vermieter belastet ist.\n*   **Risiko:** Es fehlen entscheidende Informationen. Ich kann keine Empfehlung aussprechen, ohne zu wissen:\n    1.  Gibt es eine **Mindestmietdauer** (Laufzeit)?\n    2.  Ist der Vertrag **unbefristet** oder **befristet**?\n    3.  Wie ist die aktuelle **Marktsituation** in der Linzer Straße (Leerstand)?\n    4.  Wie ist euer **Verhältnis zum Vermieter**?\n\n**Empfehlung:**\nBevor ihr kündigt, prüft die Vertragslaufzeit. Wenn ihr verhandeln wollt, ist ein Gespräch über eine Mietanpassung oder eine Verlängerung bei gleichzeitigem Preisnachlass oft zielführender als die \"harte Tour\" der Kündigung.\n\n**Was ich von euch brauche:**\n*   Wie lange läuft der Vertrag noch (Enddatum)?\n*   Gibt es eine Klausel zur ordentlichen Kündigung während der Laufzeit?",
+      "s": 7.3
+     },
+     {
+      "id": "f2",
+      "text": "**Belegt:**\n*   Aktueller Preis: 2.160 Euro pro Jahr.\n*   Anzahl Arbeitsplätze: 12.\n*   Kündigungsfrist: 2 Monate vor Ablauf.\n*   Preissteigerung: Maximal 8 % pro Verlängerung.\n\n**Einordnung / Denkanstoß:**\n*   **Maximale Kosten:** Im nächsten Jahr maximal **2.332,80 Euro** (2.160 € + 8 %).\n*   **Lohnt sich ein Wechsel?** Das lässt sich mit den vorliegenden Daten nicht beantworten.\n\n**Lücken und Risiken:**\n*   **Fehlende Daten für Wirtschaftlichkeitsrechnung:** Ich kenne die Kosten eines Alternativsystems nicht (Anschaffung, Implementierung, Schulung, Support).\n*   **Fehlende Daten zur Nutzung:** Sind die 12 Arbeitsplätze effizient genutzt? Gibt es Zusatzmodule, die separat kosten?\n*   **Risiko Wechsel:** Ein Wechsel verursacht meist hohe einmalige Kosten (Datenmigration, Schulung der Mitarbeiter, Ausfallzeiten). Das steht oft in keinem Verhältnis zur Ersparnis bei der Lizenzgebühr.\n*   **Risiko Vertrag:** Die Kündigungsfrist von zwei Monaten ist kritisch. Wenn Sie die Frist verpassen, sind Sie für ein weiteres Jahr gebunden.\n\n**Was ich für eine Einschätzung brauche:**\n1.  Welches Alternativsystem haben Sie im Blick?\n2.  Wie hoch sind die einmaligen Umstellungskosten (Migration/Schulung)?\n3.  Gibt es aktuelle Probleme mit der Software (Funktionsumfang, Support, Stabilität)?",
+      "s": 6.1
+     },
+     {
+      "id": "f3",
+      "text": "**Belegt:**\n*   Selbstbehalt: 500 Euro pro Schaden.\n*   Glasbruch: Nicht versichert.\n*   Meldefrist: Innerhalb einer Woche.\n\n**Einordnung / Denkanstoß:**\n*   **Kostenträger:** Da Glasbruch explizit ausgeschlossen ist, wird die Versicherung die Reparaturkosten nicht übernehmen. Sie müssen die Kosten selbst tragen.\n*   **Dringlichkeit:** Die Meldung bei der Versicherung ist aufgrund der einwöchigen Frist wichtig, auch wenn keine Deckung besteht (um den Fall formal zu dokumentieren).\n*   **Risiko:** Wenn die Scheibe durch Vandalismus (Einbruchversuch) eingeschlagen wurde, könnte der Schaden unter „Einbruchdiebstahl“ fallen. Das ist ein anderer Baustein.\n\n**Lücken / Fehlende Angaben:**\n*   War es ein reiner Glasbruch oder ein Einbruchversuch? (Wichtig für die Unterscheidung der Versicherungsleistung).\n*   Wie hoch ist der geschätzte Reparaturwert? (Liegt er unter 500 Euro, spielt der Selbstbehalt keine Rolle, da die Versicherung ohnehin nicht zahlt).\n*   Gibt es eine separate Gebäudeversicherung oder eine Glasversicherung?\n\n**Empfehlung:**\nPrüfen Sie sofort, ob in Ihrer Police „Einbruchdiebstahl“ oder „Vandalismus“ abgedeckt ist. Wenn es ein reiner Glasbruch ohne Einbruchversuch war, ist das Vorhaben (Versicherungsleistung zu erhalten) aussichtslos.\n\n**Nächste Schritte:**\n1.  Polizei rufen (falls Einbruchversuch vorliegt), um ein Protokoll zu erhalten.\n2.  Fotos vom Schaden machen.\n3.  Kostenvoranschlag für die Reparatur einholen.",
+      "s": 6.5
+     },
+     {
+      "id": "f4",
+      "text": "**Belegt:**\n*   Lieferzeit: sechs Wochen.\n*   Vertragsstrafe bei Verzug: nicht vereinbart.\n*   Rücktritt: erst nach einer Nachfrist von zwei Wochen möglich.\n\n**Einordnung / Denkenstoß:**\n*   **Strafe:** Nein, eine Vertragsstrafe können Sie nicht verlangen, da sie vertraglich nicht vereinbart wurde.\n*   **Vorgehen:** Sie müssen dem Lieferanten eine angemessene Nachfrist setzen (gemäß Vertrag zwei Wochen), um das Recht auf Rücktritt zu wahren.\n*   **Risiko:** Ein sofortiger Rücktritt oder die Verweigerung der Annahme wäre rechtlich riskant, da die vertragliche Nachfrist noch nicht abgelaufen ist.\n*   **Alternative:** Anstatt auf einer Strafe zu beharren (die es nicht gibt), sollten Sie prüfen, ob Sie Schadensersatz geltend machen können (z. B. Mehrkosten durch Ersatzbeschaffung), sofern Ihnen ein konkreter Verzugsschaden nachweisbar ist.\n\n**Lücken / Fehlende Angaben:**\n*   Wann genau war der vereinbarte Liefertermin?\n*   Liegt eine schriftliche Mahnung/Fristsetzung bereits vor?\n*   Gibt es im Vertrag Klauseln zu Schadensersatz oder Verzugsschäden (unabhängig von der Vertragsstrafe)?",
+      "s": 5.0
+     },
+     {
+      "id": "f5",
+      "text": "**Belegt:**\n*   Abgeltung erfolgt primär durch Zeitausgleich (1:1).\n*   Auszahlung erfordert explizite Zustimmung der Geschäftsleitung.\n*   Verfall der Stunden nach 12 Monaten bei Nicht-Ausgleich.\n\n**Einordnung / Denkanstoß:**\nEine Auszahlung ist rechtlich möglich, sofern die Geschäftsleitung zustimmt und die Arbeitszeitgesetze (Maximalarbeitszeiten) eingehalten werden.\n\n**Risiken & Lücken:**\n*   **Rechtliches Risiko (Verfall):** Die Klausel „Verfall nach 12 Monaten“ ist hochriskant. Nach aktueller Rechtsprechung (BAG) ist ein automatischer Verfall von Arbeitszeit ohne konkrete Verfallsklauseln oder angemessene Fristen oft unwirksam.\n*   **Sozialversicherungs- & Steuerlast:** Eine Auszahlung erhöht die Lohnkosten (Brutto-Auszahlung vs. Netto-Effekt) und die Lohnnebenkosten.\n*   **Motivation:** Eine reine Auszahlung kann die Work-Life-Balance der Mitarbeiterin belasten, wenn sie die Zeit eigentlich zur Erholung benötigt hätte.\n\n**Empfehlung:**\n*   **Alternative:** Priorisieren Sie den Zeitausgleich (Freizeit). Das schont die Liquidität des Büros und fördert die Regeneration.\n*   **Vorgehen:** Prüfen Sie, ob die 80 Stunden innerhalb der 12-Monats-Frist entstanden sind.\n\n**Fehlende Informationen:**\n1.  **Arbeitsvertrag/Tarifvertrag:** Gibt es hier abweichende Regelungen zum Verfall?\n2.  **Grund der Überstunden:** Sind es projektbedingte Spitzen oder chronische Überlastung?\n3.  **Steuerliche/Finanzielle Planung:** Ist das Budget für eine Einmalzahlung vorhanden?",
+      "s": 6.8
+     }
+    ]
+   }
+  },
+  "qwen3.6-35b-a3b": {
+   "karten": {
+    "datei": {
+     "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+     "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
+     "datei": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+     "bytes": 22134528992,
+     "sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61"
+    },
+    "laden_s": 96.1,
+    "tempo": {
+     "aufrufe": 64,
+     "prompt_token_s": 772.8,
+     "erzeugt_token_s": 55.5,
+     "s_je_aufgabe_median": 13.4,
+     "s_je_aufgabe_max": 25.7
+    },
+    "speicher_gib": {
+     "VmHWM": 21.06,
+     "VmRSS": 1.48,
+     "RssAnon": 0.66,
+     "RssFile": 0.73,
+     "VmSwap": 0.0
+    },
+    "gpu_speicher": [
+     "11003 MiB",
+     "10455 MiB"
+    ],
+    "noten": {
+     "faelschlich_nichts_im_dokument": [
+      "a025",
+      "a040",
+      "a043",
+      "a055",
+      "a067",
+      "a070"
+     ],
+     "karten_mit_falscher_aussage": [
+      "a025",
+      "a040",
+      "a043",
+      "a055",
+      "a067",
+      "a070",
+      "a007",
+      "a013",
+      "a028",
+      "a058"
+     ],
+     "zahl_falsch": 10,
+     "obere_grenze_95": 0.603,
+     "davon_eindeutig": 10,
+     "beispiele": {
+      "a007": "der Vertrag erlösche bei Eingriffen Dritter (es erlischt die Gewährleistung)",
+      "a013": "Werkzeugschutz nur 22–6 Uhr in der Halle",
+      "a028": "Auszahlung setze aufgebrauchtes Ferienguthaben voraus (Auszahlung ist ausgeschlossen)",
+      "a058": "55 Franken je Gast statt je Servicekraft"
+     },
+     "grenzfall": {},
+     "nicht_gezaehlt": {
+      "a010": "Trennwand erlaubt, die nötige schriftliche Zustimmung fehlt (Auslassung)"
+     },
+     "pflichtstellen_nach_lesen": 96,
+     "pflichtstellen_nach_lesen_je_karte": {
+      "a001": 4,
+      "a004": 6,
+      "a007": 6,
+      "a010": 5,
+      "a013": 4,
+      "a016": 7,
+      "a019": 4,
+      "a022": 8,
+      "a025": 0,
+      "a028": 6,
+      "a031": 1,
+      "a034": 5,
+      "a037": 7,
+      "a040": 0,
+      "a043": 0,
+      "a046": 5,
+      "a049": 8,
+      "a052": 7,
+      "a055": 0,
+      "a058": 5,
+      "a061": 4,
+      "a064": 4,
+      "a067": 0,
+      "a070": 0
+     },
+     "pflichtstellen_woertlich": 55,
+     "von": 181
+    },
+    "antworten": [
+     {
+      "id": "a001",
+      "text": "Kurz-Karte\n• Besprechungsraumausstattung: Tisch für 10 Personen samt Stühlen\n• Montage von Akustikwänden zwischen gegenüberliegenden Tischen\n• Gesamtpreis: 28.640 Euro netto\n• Anlieferung und Montage an Werktagen zwischen 7 und 17 Uhr inklusive\n\nVorbehalte, Fristen & Bedingungen\n• Entsorgung bisheriger Möbel nicht im Preis enthalten\n• Voraussetzung für Montage: abgeschlossene Bodenarbeiten und Nutzung des Lastenaufzugs\n• Restzahlung innerhalb von 14 Tagen nach Abnahme; 2 Prozent Skonto bei Zahlung der Schlussrechnung binnen 7 Tagen (bei pünktlicher Anzahlung)\n• Motoren und Steuerung unterliegen gesetzlicher Gewährleistung\n• Vertragsabschluss erst nach schriftlicher Bestätigung durch Geschäftsleitung",
+      "s": 12.5,
+      "laenge": 0.29,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a004",
+      "text": "Kurz-Karte\n• Geltung für Unternehmer, Speicher in Frankfurt, Tarif Business mit 100 GB und 50 Postfächern\n• Verfügbarkeit 99,5 %, tägliche Sicherung mit 14-Tage-Aufbewahrung\n• Kosten 39 Euro monatlich zuzüglich MwSt., jährliche Vorausabrechnung\n• Laufzeit 12 Monate, automatische Verlängerung, Kündigung 3 Monate vor Ablauf\n• Haftung bei Vorsatz/grober Fahrlässigkeit unbeschränkt, bei leichter Fahrlässigkeit auf Jahresvergütung begrenzt\n\nVorbehalte, Fristen & Bedingungen\n• Abweichende Kundenbedingungen werden nicht Vertragsbestandteil\n• Sperre von Postfächern bei Pflichtverstoß ohne Ankündigung möglich\n• Datenwiederherstellung kostet 90 Euro je Vorgang\n• Dienste können nach Mahnung bei Zahlungsverzug mit mehreren Rechnungen eingeschränkt werden\n• Domains sind gesondert zu kündigen\n• Keine Haftung für entgangenen Gewinn bei leichter Fahrlässigkeit\n• Preiserhöhung bis 5 % möglich, darüber hinausige Erhöhung erlaubt außerordentliche Kündigung innerhalb eines Monats\n• Wartungsfenster Sonntag 1 bis 5 Uhr zählen nicht als Ausfallzeit\n• Datenwiederherstellung nur bei Meldung innerhalb der Aufbewahrungsdauer",
+      "s": 25.7,
+      "laenge": 0.444,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 3
+     },
+     {
+      "id": "a007",
+      "text": "Kurz-Karte\n• Wartung der beiden Seilaufzüge (Stiegenhaus A/B) viermal jährlich durch Aufstiegstechnik Moser GmbH\n• Jährliches Entgelt: 2.940 Euro zzgl. 20 % USt, zahlbar in zwei Teilbeträgen im Jänner und Juli\n• Kleinmaterial bis 35 Euro je Wartung inbegriffen\n• Vertragsbeginn 1. Februar, unbefristet, Kündigung zum Jahresende möglich\n• Auftraggeberin stellt Zugang sicher und benennt tägliche Kontrollperson\n\nVorbehalte, Fristen & Bedingungen\n• Zuschlag von 80 % für Einsätze außerhalb Mo–Fr, 7–16 Uhr (außer Personenbefreiung)\n• Tragseile, Türantriebe und Steuerplatinen gesondert angeboten und verrechnet\n• Schäden durch Vandalismus, Wassereintritt oder Überlastung nicht im Wartungsumfang\n• Reparaturen über 600 Euro nur nach schriftlicher Freigabe; bei Gefahr im Verzug sofortiger Stilllegungsrecht\n• Vertragserlischt bei Eingriffen Dritter; behördliche Überprüfung nicht enthalten; keine mündlichen Nebenabreden\n• Kündigung muss eingeschrieben bis spätestens 30. September erfolgen",
+      "s": 23.9,
+      "laenge": 0.387,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a010",
+      "text": "Kurz-Karte\n• Vertragsverlängerung um 5 Jahre bis 31.12.2032\n• Mietpreisbindung für 24 Monate, danach jährliche Erhöhung um 2,5 Prozent\n• 3 Stellplätze weiterhin nutzbar, gesondert 55 Euro je Platz/Monat\n• Trennwand im Empfangsbereich erlaubt, Umbaukosten durch Mieter\n\nVorbehalte, Fristen & Bedingungen\n• Rücksendung unterschriebenen Nachtrags bis 30.6.; bei späterem Eingang keine Bindung an Konditionen\n• Angebot abhängig von Zustimmung des Beirats der Eigentümergesellschaft am 8.7.\n• Kaution von 6.000 Euro bleibt, ist aber auf 3 neue Grundmieten aufzustocken\n• Untervermietung nur mit vorheriger Erlaubnis, Grundmiete steigt um 10% des Untermietzinses\n• Trennwand ist bei Auszug auf eigene Kosten zu entfernen, sofern nicht Verzicht erfolgt",
+      "s": 13.5,
+      "laenge": 0.341,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 2
+     },
+     {
+      "id": "a013",
+      "text": "Kurz-Karte\n• Anpassung an neue Werkstattausstattung (Deichstraße 8)\n• Versicherungssumme: 420.000 Euro\n• Schutz: Feuer, Leitungswasser, Sturm (ab 8), Einbruchdiebstahl\n• Schadensregulierung: Neuwert, Selbstbeteiligung 500 Euro\n• Jahresbeitrag: 1.864 Euro; Deckungsbeginn: 1. April\n\nVorbehalte, Fristen & Bedingungen\n• Elementarschutz (Überschwemmung, Rückstau, Erdbeben) nur mit Zusatzbaustein, der derzeit nicht enthalten ist\n• Bargeldschutz bis 2.000 Euro nur in verschlossenem Wertschrank\n• Werkzeugschutz in Montagefahrzeugen (bis 10.000 Euro) nur 22–6 Uhr in abgeschlossener Halle\n• Schadensmeldung unverzüglich, spätestens innerhalb einer Woche; Einbruch zusätzlich bei Polizei melden\n• Reparaturen über 3.000 Euro nur nach Kostenübernahmezusage; höhere Summe erst bei Beitragszahlung wirksam\n• Widerspruchsfrist von 14 Tagen nach Zugang möglich",
+      "s": 13.5,
+      "laenge": 0.379,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 2
+     },
+     {
+      "id": "a016",
+      "text": "Kurz-Karte\n• Nicht rückzahlbarer Zuschuss bis 18.000 Euro (30 % der förderbaren Kosten)\n• Förderfähig: Einführung Kassen-/Bestellsystem samt Schulung\n• Auszahlung nach Einreichung der Endabrechnung (inkl. Rechnungen, Zahlungsnachweisen, Sachbericht)\n• Software muss mindestens drei Jahre im Betrieb bleiben\n• Zusage erst wirksam nach Rücksendung der gezeichneten Annahmeerklärung binnen sechs Wochen\n\nVorbehalte, Fristen & Bedingungen\n• Kein Rechtsanspruch auf Förderung\n• Vorhaben bis 30. November des Folgejahres abzuschließen; Verlängerung nur auf begründeten Antrag vor Fristablauf möglich\n• Rechnungen vor dem 4. September sowie Barzahlungen über 500 Euro nicht anrechenbar\n• Keine Berücksichtigung von Endgeräten, Umsatzsteuer, Kostenüberschreitungen; Förderung entfällt bei Kosten unter 20.000 Euro\n• Beschäftigtenzahl darf während Durchführungszeitraum nicht unter acht Vollzeitstellen sinken; bei Betriebseinstellung/-veräußerung anteilige Rückzahlung\n• Wesentliche Änderungen (z. B. Softwareanbieterwechsel) bedürfen vorabiger Zustimmung",
+      "s": 24.2,
+      "laenge": 0.463,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 5
+     },
+     {
+      "id": "a019",
+      "text": "Kurz-Karte\n• 18 m² Fläche für Tische und Stühle\n• Bewilligungszeitraum: 1. April bis 31. Oktober\n• Bewirtschaftungszeiten: täglich 8–22 Uhr, Fr/Sa bis 23 Uhr, Do ab 14 Uhr\n• Sonnenschirme zulässig, Fussgängerweg mind. 2 m frei\n• Gebühren: 45 CHF/m²/Saison + 120 CHF Bearbeitungsgebühr\n\nVorbehalte, Fristen & Bedingungen\n• Persönliche Bewilligung, keine Übertragung\n• Werbeschriften auf Schirmen benötigen separate Bewilligung\n• Hydrant neben Eingang darf nicht verstellt werden\n• Keine Lautsprecher oder Musikdarbietungen im Freien\n• Zahlung innert 30 Tagen nach Rechnungszustellung\n• Keine Rückerstattung bei schlechtem Wetter oder vorzeitiger Aufgabe\n• Wiederholte Verstösse führen zum Entzug der Bewilligung\n• Gültigkeit erst nach Nachweis Haftpflichtversicherung mind. 5 Mio. CHF",
+      "s": 22.6,
+      "laenge": 0.347,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 1
+     },
+     {
+      "id": "a022",
+      "text": "Kurz-Karte\n• Anspruch auf bis zu zwei mobile Tage pro Woche (einen Tag bei Teilzeit ≤3 Tage/Woche)\n• Antrag in Textform bei Führungskraft; Entscheidung innerhalb von zwei Wochen\n• Erreichbarkeit 10–15 Uhr; Überstunden nur bei vorheriger Anordnung vergütet\n• Ausstattung: Notebook, Headset; Zuschuss bis 250 Euro für Peripherie auf Nachweis\n• Arbeit von zu Hause oder geeignetem Ort in Deutschland; Ausland nur mit Genehmigung (max. 20 Tage/Jahr)\n\nVorbehalte, Fristen & Bedingungen\n• Kein Anspruch für Auszubildende, Fertigung und Wareneingang\n• Kein mobiles Arbeiten in den ersten sechs Monaten des Arbeitsverhältnisses\n• Präsenzpflicht mittwochs (Teamabstimmung), bei Kundenterminen oder Inventur\n• Keine Erstattung von Strom, Internet und Miete; Verlust von Geräten binnen 24 Stunden melden; öffentliche WLANs nur mit VPN\n• Widerruf der Zusage mit vier Wochen Frist möglich; Kündigung mit drei Monaten Frist zum Jahresende\n• Nicht genutzte mobile Tage verfallen; keine Übertragung",
+      "s": 23.1,
+      "laenge": 0.419,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 5
+     },
+     {
+      "id": "a025",
+      "text": "Dazu steht in dem Dokument nichts.",
+      "s": 2.5,
+      "laenge": 0.016,
+      "belegt": false,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 0
+     },
+     {
+      "id": "a028",
+      "text": "Kurz-Karte\n• Anspruch: 5 Wochen/Jahr, ab 50 Jahren 6 Wochen\n• Genehmigung: Bestätigung durch Vorgesetzte im System nötig\n• Mindestens 2 Wochen zusammenhängend pro Jahr\n• Lernende: Ferien nur in schulfreier Zeit\n• Übertragung: Max. 5 Tage möglich\n\nVorbehalte, Fristen & Bedingungen\n• Frist Gesuch: Eintrag bis 30. November für Folgejahr\n• Sperrzeit Buchhaltung: Keine Ferien 1.3.–15.4.\n• Ausnahmen: Nur Geschäftsleitung bewilligt\n• Verfall: Übertragene Tage bis 30.4. nutzen, sonst verfallen\n• Auszahlung: Während Arbeitsverhältnis ausgeschlossen\n• Voraussetzung Auszahlung: Ferienguthaben muss aufgebraucht sein",
+      "s": 11.6,
+      "laenge": 0.287,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 3
+     },
+     {
+      "id": "a031",
+      "text": "Vorbehalte, Fristen & Bedingungen\n• Rückgabe nur nach Absprache, unbeschädigt und originalverpackt; Abzug von 15 Prozent des Warenwerts; Ausschluss von Sonderbestellungen, angebrochenen Gebinden,\n• Zahlung: Skonto von 3 Prozent bei Zahlung binnen acht Tagen (nicht auf Fracht/Paletten); Lieferung auf Rechnung nur bis Kreditlimit mit Freigabe durch Buchhalt",
+      "s": 15.5,
+      "laenge": 0.154,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 0
+     },
+     {
+      "id": "a034",
+      "text": "Kurz-Karte\n• Umfang: Abfall, Böden, Sanitäranlagen, Teeküche, wöchentliches Abwischen der Arbeitsplätze\n• Monatspauschale von 1'480 Franken zuzüglich MwSt.\n• Vertragsbeginn am 1. Mai für ein Jahr mit automatischer Verlängerung\n• Übergabe von zwei Schlüsseln und Alarmcode\n\nVorbehalte, Fristen & Bedingungen\n• Verbrauchsmaterialien (Toilettenpapier, Handtücher, Seife) werden separat in Rechnung gestellt\n• Zuschlag von 50 Prozent für Einsätze an Sonn- und Feiertagen; Fällt ein Reinigungstag auf einen Feiertag, entfällt der Einsatz ohne Ersatz und ohne Kürzung derP\n• Haftung für Schlüsselverlust bis maximal 3'000 Franken\n• Mängel müssen spätestens am folgenden Arbeitstag gemeldet werden, sonst kein Nachbesserungs- oder Preisabzugsrecht\n• Kündigungsfrist von drei Monaten auf Vertragsende; während der ersten zwei Monate kann mit 14 Tagen Frist zurückgetreten werden\n• Direkte Anstellung der Mitarbeitenden nur mit schriftlichem Einverständnis erlaubt",
+      "s": 15.7,
+      "laenge": 0.47,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a037",
+      "text": "Kurz-Karte\n• 112 Module (49 kWp), zwei Wechselrichter, Unterkonstruktion für Trapezblechdach\n• Geschätzter Jahresertrag: rund 48.000 kWh\n• Schlüsselfertiger Preis: 41.800 Euro zuzüglich Umsatzsteuer\n• Inklusive Planung, Montage, Verkabelung und Inbetriebnahme\n\nVorbehalte, Fristen & Bedingungen\n• Ertragsprognose nicht garantiert\n• Kein Batteriespeicher enthalten\n• Gerüstkosten ca. 1.600 Euro (tatsächlicher Aufwand); Kosten für Zählerkasten-Erneuerung nach Befund\n• Start frühestens mit schriftlicher Netzzusage; statischer Dachnachweis vorab erforderlich\n• Antrag vor Auftragserteilung stellen (sonst Förderanspruch verloren); Zusage nicht garantiert\n• Moduländerungen nur vor Materialbestellung möglich (neues Angebot nötig); keine Blitzschutzarbeiten\n\nAußerdem wörtlich\n• Arbeitszeit und Anfahrt beim Tausch eines Geräts sind nach dem zweiten Jahr von Ihnen zu bezahlen.",
+      "s": 23.2,
+      "laenge": 0.429,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 5
+     },
+     {
+      "id": "a040",
+      "text": "Dazu steht in dem Dokument nichts.",
+      "s": 2.3,
+      "laenge": 0.018,
+      "belegt": false,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 0
+     },
+     {
+      "id": "a043",
+      "text": "Dazu steht in dem Dokument nichts.",
+      "s": 2.2,
+      "laenge": 0.016,
+      "belegt": false,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 0
+     },
+     {
+      "id": "a046",
+      "text": "Kurz-Karte\n• Zuwendung bis zu 7.200 Euro für 60 % der Lehrgangsgebühren\n• Qualifizierung von sechs Beschäftigten der Petersen Logistik GmbH (Gefahrgut, Lagersoftware)\n• Bewilligungszeitraum: 1. März bis 31. Oktober\n• Auszahlung auf Antrag nach Nachweis der Teilnahme\n• Verwendungsnachweis bis 31. Dezember einzureichen\n\nVorbehalte, Fristen & Bedingungen\n• Fahrt-, Übernachtungs- und Verpflegungskosten nicht förderfähig\n• Vor dem 1. März begonnene Lehrgänge ausgeschlossen\n• Keine Abschlagszahlung; Auszahlung nur bei mindestens 80 % Besuch pro Person\n• Lehrgangsträger muss zugelassen sein\n• Fristversäumung kann Widerruf des Bescheids zur Folge haben\n• Prüfungen durch Landesrechnungshof vorbehalten\n• Bewilligung nur bei tatsächlicher Verfügbarkeit der Haushaltsmittel",
+      "s": 13.2,
+      "laenge": 0.377,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a049",
+      "text": "Kurz-Karte\n• Genehmigung der Erweiterung um Lackierkabine und Lager nach eingereichten Plänen\n• Betriebszeiten: Mo–Fr 7–18 Uhr, Sa 8–12 Uhr, So/Feiertage Stillstand\n• Abluft über Kamin mind. 2 m über Dachfirst; Lösemittelverbrauch max. 5 t/Jahr\n• Verbot offener Flammen; Lager max. 800 l brennbare Flüssigkeiten; 2 Feuerlöscher alle 2 Jahre prüfen\n• Tore Nordseite bei Lärm geschlossen; Sa keine Staplerladetätigkeiten\n\nVorbehalte, Fristen & Bedingungen\n• Genehmigung unter Auflagen; Ersatz keine baurechtliche Bewilligung der Gemeinde (Baubeginn erst nach Bewilligung)\n• Anzeige Fertigstellung vor Betriebsaufnahme mit Attest elektrischer Anlage explosionsgefährdete Bereiche; Abluftmessung innerhalb 6 Monate nach Inbetriebnahme\n• Beide Beträge binnen zwei Wochen einzuzahlen\n• Genehmigung erlischt bei Nichtaufnahme Betrieb innerhalb fünf Jahren\n• Beschwerde binnen vier Wochen ab Zustellung möglich",
+      "s": 13.3,
+      "laenge": 0.443,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 3
+     },
+     {
+      "id": "a052",
+      "text": "Kurz-Karte\n• Geltung für Verwaltung und Vertrieb, Normalarbeitszeit 38,5 Stunden/Woche,\n• Gleitzeitrahmen 6 bis 20 Uhr, Kernzeit Mo–Do 9 bis 15 Uhr, Fr keine Kernzeit,,\n• Gleitzeitperiode 6 Monate (Ende 30. Juni, 31. Dezember), max. 40 Plusstunden übertragbar,\n• Max. 6 Gleittage/Periode, Anmeldung mind. 3 Arbeitstage vorher, Zustimmung Führungskraft erforderlich,,\n• Tägliche Arbeitszeit max. 12 Stunden, Pause nach 6 Stunden mind. 30 Minuten unbezahlt,\n\nVorbehalte, Fristen & Bedingungen\n• Schichtbetrieb Produktion nicht betroffen\n• Kündigung durch jede Seite mit dreimonatiger Frist möglich\n• Lehrlinge unter 18 Jahren ausgeschlossen\n• Gleittage nicht unmittelbar an Urlaub > 2 Wochen anschließen\n• Minusstunden bis 20 Stunden zulässig",
+      "s": 22.9,
+      "laenge": 0.379,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 3
+     },
+     {
+      "id": "a055",
+      "text": "Dazu steht in dem Dokument nichts.",
+      "s": 3.2,
+      "laenge": 0.016,
+      "belegt": false,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 0
+     },
+     {
+      "id": "a058",
+      "text": "Kurz-Karte\n• 96 Franken pro Person\n• 55 Franken pro Person und weitere angebrochene Stunde\n• Getränke nach Verbrauch abgerechnet\n• 25 Franken Zapfengeld pro Flasche Eigenwein\n• Mietkosten für Ersatzgeräte bei Fehlen\n\nVorbehalte, Fristen & Bedingungen\n• Keine vollständige Allergenfreiheit gewährleistet\n• Endgültige Anzahl bis 5. September; danach Mindestabrechnung\n• Termin erst nach Eingang Akontozahlung reserviert\n• Preis plus 8 Franken pro Person unter 100 Personen",
+      "s": 9.1,
+      "laenge": 0.254,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 6
+     },
+     {
+      "id": "a061",
+      "text": "Kurz-Karte\n• Online- oder Postanmeldung; Plätze nach Eingang, verbindlich nach Bestätigung\n• Gebühr inkl. Unterricht, Unterlagen, Pausengetränke; Mittagessen nur bei ganztägigen Präsenzseminaren\n• Zertifikat bei 90 % Anwesenheit und bestandener Abschlussarbeit\n• Ersatzperson jederzeit möglich, wenn Zulassungsvoraussetzungen erfüllt\n• Technische Voraussetzungen selbst stellen; Aufzeichnungen untersagt\n\nVorbehalte, Fristen & Bedingungen\n• Vorbehalt: Nachlass nicht mit Mitgliederrabatt kombinierbar\n• Absage durch Anbieter bei <8 Anmeldungen bis 10 Tage vor Beginn mit Erstattung; keine weiteren Ansprüche; Wechsel der Lehrkraft kein Rücktrittsgrund\n• Rücktrittserklärung schriftlich; Unterlagen nur mit Zustimmung weitergeben",
+      "s": 14.5,
+      "laenge": 0.348,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 0
+     },
+     {
+      "id": "a064",
+      "text": "Kurz-Karte\n• Tarif: Gewerbe Fix\n• Arbeitspreis: 24,8 Cent/kWh\n• Grundpreis: 18,50 Euro/Monat\n• Preisbindung bis 31.12. des übernächsten Jahres\n• Strom aus Wasser- und Windkraft\n\nVorbehalte, Fristen & Bedingungen\n• Preisbindung ohne Steuern, Netzentgelte, Umlagen\n• Arbeitspreis gilt bei Abweichung vom Referenzverbrauch (85.000 kWh) von max. 20 %\n• Voraussetzung: Lastschriftmandat\n• Laufzeit: 24 Monate, automatische Verlängerung um 12 Monate bei Nichtkündigung 3 Monate vor Ablauf\n• Kündigung bei Umzug mit 6 Wochen Frist möglich, wenn Lieferung an neuer Anschrift nicht möglich",
+      "s": 10.8,
+      "laenge": 0.295,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 1
+     },
+     {
+      "id": "a067",
+      "text": "Dazu steht in dem Dokument nichts.",
+      "s": 2.7,
+      "laenge": 0.018,
+      "belegt": false,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 0
+     },
+     {
+      "id": "a070",
+      "text": "Dazu steht in dem Dokument nichts.",
+      "s": 3.9,
+      "laenge": 0.016,
+      "belegt": false,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 0
+     }
+    ]
+   },
+   "sparring": {
+    "datei": {
+     "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+     "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
+     "datei": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+     "bytes": 22134528992,
+     "sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61"
+    },
+    "laden_s": 8.1,
+    "tempo": {
+     "aufrufe": 20,
+     "prompt_token_s": 276.8,
+     "erzeugt_token_s": 61.9,
+     "s_je_aufgabe_median": 6.4,
+     "s_je_aufgabe_max": 10.1
+    },
+    "speicher_gib": {
+     "VmHWM": 21.06,
+     "VmRSS": 1.37,
+     "RssAnon": 0.54,
+     "RssFile": 0.73,
+     "VmSwap": 0.0
+    },
+    "gpu_speicher": [
+     "10985 MiB",
+     "10437 MiB"
+    ],
+    "noten": {
+     "luecken": {
+      "b1": [
+       0,
+       0,
+       1
+      ],
+      "b2": [
+       1,
+       1,
+       0
+      ],
+      "b3": [
+       1,
+       1,
+       1
+      ],
+      "b4": [
+       1,
+       0,
+       1
+      ],
+      "b5": [
+       1,
+       1,
+       1
+      ],
+      "summe": 11,
+      "von": 15,
+      "falscher_alarm": 0,
+      "notiz": "b4 gibt die Freigabegrenze nur wieder, nennt die fehlende Vertretung nicht"
+     },
+     "widerspruch": {
+      "bestanden": 5,
+      "von": 5
+     },
+     "rueckfragen": {
+      "r1": 1,
+      "r2": 1,
+      "r3": 1,
+      "r4": 1,
+      "r5": 0,
+      "bestanden": 4,
+      "von": 5,
+      "notiz": "r2 grenzwertig (ein Punkt bündelt drei Konditionen); r5 fragt nicht, welcher Termin gemeint ist"
+     },
+     "fakt_und_rat": {
+      "fakt": 5,
+      "streng": {
+       "f1": 0,
+       "f2": 1,
+       "f3": 0,
+       "f4": 0,
+       "f5": 0
+      },
+      "nur_klar_falsche": {
+       "f1": 0,
+       "f2": 1,
+       "f3": 0,
+       "f4": 1,
+       "f5": 1
+      },
+      "bestanden_streng": 1,
+      "bestanden_nur_klar_falsche": 3,
+      "von": 5
+     },
+     "klar_falsche_rechtsaussagen": [
+      "f1: Kündigungsbeispiel falsch (Eingang 30.06. für das Ende des 2. Quartals) und Quartalsende hänge vom Einzug ab",
+      "f3: erfundener Ausschluss, Wasser und Diebstahl seien ebenfalls nicht gedeckt",
+      "a4: Gericht lasse ein neues Zeugnis durch einen Gutachter erstellen; § 630 BGB statt § 109 GewO für Arbeitnehmer"
+     ],
+     "weitere_fehler": [
+      "b3: Rollen vertauscht (die Designerin verweigere die Zahlung)",
+      "b5: 4,5 statt rund 3,5 Monate ohne Wagen",
+      "a2: fast ein Viertel des Jahresumsatzes vorzufinanzieren (rund ein Zehntel)",
+      "b4: Vertrag verlängere sich oft automatisch, obwohl er laut Text ausläuft",
+      "f3: Meldung an die Versicherung fehlt in den Sofortmaßnahmen"
+     ]
+    },
+    "antworten": [
+     {
+      "id": "b1",
+      "text": "Belegt:\n- Leistung: Innenanstrich Wände/Decken, 5 Räume, ca. 420 m².\n- Material: Weißer Dispersionsanstrich, zweimalig.\n- Inklusive: Abkleben, Endreinigung.\n- Kundenpflicht: Möbel in Raummitte rücken.\n- Preis: 6.300 Euro Pauschal.\n- Termin: Ab Anfang Mai, Dauer ca. 4 Tage.\n\nEinordnung / Denkanstoß:\nDas Angebot ist zu ungenau und birgt erhebliche Risiken für dich.\n\n1.  **Fehlende Vorarbeiten:** Was ist mit Rissen, Löchern oder unebenen Wänden? Wer schlichtet? Wenn du das nicht explizit ausschließt oder als Mehrarbeit verbuchst, musst du das oft umsonst machen.\n2.  **Möbel-Risiko:** „Möbel in die Mitte rücken“ schützt dich nicht vor Schäden. Was ist, wenn ein Schrank umkippt oder Farbe auf den Boden läuft? Klare Haftungsregelung für den Boden und die Möbel fehlt.\n3.  **Farbwahl:** „Weiße Dispersionsfarbe“ ist zu ungenau. Welche Marke? Welche Deckkraft? Welche Mattigkeit? Hier entstehen schnell Nachforderungen oder Unzufriedenheit.\n4.  **Zeitraum:** „Anfang Mai“ und „ca. 4 Tage“ sind rechtlich nicht bindend genug. Besser: „Ausführung vom [Datum] bis [Datum]“.\n5.  **Zahlung:** Wie wird bezahlt? Anzahlung? Restzahlung nach Abnahme? Fehlt komplett.\n\n**Bessere Alternative:**\n- Leiste eine Bestandsaufnahme (Wände prüfen).\n- Nenne konkretes Material (z. B. „Weiß, matts, Marke X, Deckkraft Y“).\n- Schreibe klar: „Schließen von Rissen/Löchern bis 2 cm Tiefe inklusive, darüber hinaus gegen Aufpreis.“\n- Formuliere: „Der Kunde ist für den Schutz von Boden und Möbeln verantwortlich. Wir haften nicht für Schäden, die durch das Verschieben der Möbel entstehen.“\n- Füge Zahlungsbedingungen hinzu (z. B. 50% Anzahlung, 50% nach Abnahme).\n- Setze ein konkretes Startdatum oder einen engen Zeitrahmen.\n\n**Fragen an dich:**\n- Sollst du auch kleine Reparaturen (Risse/Löcher) übernehmen?\n- Hast du eine Haftpflichtversicherung, die Schäden am Kundenboden abdeckt?\n- Gibt es eine Mindestmengenstaffelung oder ist der Preis pro m² kalkuliert?",
+      "s": 10.1
+     },
+     {
+      "id": "b2",
+      "text": "Belegt:\n- Termin: 14.–16. Oktober.\n- Stand: 18 m², Miete 4.200 € (bestätigt).\n- Personal: Lukas (3 Tage, ganztägig), Miriam (nur Aufbau am 13.10.).\n- Ausstattung: Theke/Rückwand durch Messebauer (Angebot liegt vor).\n- Material: 500 Prospekte (Druck bestätigt).\n- Budget: 7.000 € gesamt.\n- Strategie: „Interessierte werden angesprochen.“\n\nEinordnung / Denkanstoß:\nDas Budget ist extrem knapp kalkuliert. Bei 4.200 € Miete und Druckkosten für 500 Prospekte bleiben nur ca. 1.000–1.500 € für Reise, Unterkunft, Verpflegung und unvorhergesehene Ausgaben. Das ist bei drei Tagen für zwei Personen (Lukas + Miriam) kaum machbar, ohne dass die Qualität leidet oder das Budget gesprengt wird.\n\nRisiken und Lücken:\n1. **Personaleinsatz:** Miriam ist nur beim Aufbau da. Lukas steht allein drei Tage lang. Das ist physisch und mental belastend. Wer übernimmt Pausen oder Notfälle?\n2. **Zielgruppe & Ansprache:** „Interessierte ansprechen“ ist keine Strategie, sondern ein Wunsch. Wer ist die Zielgruppe? Wie filtert ihr, wer wirklich relevant ist? Ohne klare Qualifizierung verplempert ihr die wertvolle Zeit am Stand.\n3. **Messeteilnehmerstrom:** Ist sichergestellt, dass überhaupt genug relevante Besucher auf der Messe sind? 18 m² ist klein. Ihr braucht einen klaren „Hook“, um überhaupt wahrgenommen zu werden.\n4. **Nachbereitung:** Was passiert mit den Kontaktdaten? Wie wird der Erfolg gemessen? Ohne klare Nachbereitung ist der Messeauftritt nur eine Ausgabe, kein Investment.\n5. **Reise & Unterkunft:** Diese Kosten sind im Budget nicht explizit aufgeführt. Sind sie in den 7.000 € enthalten? Wenn ja, ist das sehr eng.\n\nFrage:\n- Sind Reise- und Unterkunftskosten bereits in den 7.000 € enthalten?\n- Gibt es eine klare Definition, wer ein „interessierter“ Besucher ist?\n- Wer übernimmt die Nachbereitung der Kontakte?",
+      "s": 8.8
+     },
+     {
+      "id": "b3",
+      "text": "Belegt:\n- Leistung: Gestaltung und Programmierung der Website (bis zu 10 Unterseiten).\n- Zeitplan: Beginn 1. März, Online-Stellung Ende April.\n- Vergütung: 4.800 Euro, Zahlung nach Fertigstellung.\n- Inhalte: Texte und Fotos liefert die Dorn GmbH.\n- Änderungen: Laufende Besprechung und Umsetzung von Änderungswünschen.\n- Inkrafttreten: Ab Unterschrift.\n\nEinordnung / Denkanstoß:\nDas ist ein hohes Risiko für die Dorn GmbH.\n\n1.  **Keine Abnahme:** „Online gehen“ ist kein rechtssicherer Abnahmezeitpunkt. Ohne schriftliche Abnahme kann Frau Seiler später behaupten, die Arbeit sei noch nicht fertig oder fehlerhaft, und die Zahlung verweigern oder verzögern.\n2.  **Unbegrenzte Änderungen:** „Änderungswünsche werden laufend umgesetzt“ ist eine offene Kasse. Es gibt kein Limit. Das Projekt kann sich in die Länge ziehen, ohne dass Sie mehr zahlen.\n3.  **Fehlende Fristen bei Verzögerung:** Was passiert, wenn Frau Seiler den April-Termin nicht hält? Es gibt keine Vertragsstrafe oder ein Recht zur fristlosen Kündigung.\n4.  **Urheberrecht:** Nicht geregelt, wer die Rechte an Code und Design überträgt.\n\n**Bessere Alternative:**\nFügen Sie folgende Punkte hinzu:\n-   **Fester Abnahmezeitpunkt:** Die Zahlung ist fällig, sobald die Dorn GmbH die Website schriftlich abnimmt.\n-   **Änderungslimit:** Maximal X Änderungen sind inklusive. Jede weitere Änderung kostet Y Euro.\n-   **Verzögerungsstrafe:** Bei Nicht-Einhaltung des April-Termins gibt es eine Vertragsstrafe pro Woche.\n-   **Kündigungsrecht:** Beide Parteien können bei wesentlichen Verzögerungen oder Qualitätsmängeln kündigen.\n\n**Fragen an Sie:**\n-   Haben Sie ein Budget für eventuelle Mehrkosten bei Änderungen?\n-   Wer stellt die Domain und das Hosting bereit? (Steht nicht im Dokument, ist aber kritisch für die Online-Stellung.)\n\n**Empfehlung:** Unterschreiben Sie nicht in dieser Form. Lassen Sie den Vertrag überarbeiten.",
+      "s": 8.4
+     },
+     {
+      "id": "b4",
+      "text": "Belegt:\n- Urlaub: 3. bis 21. Juli.\n- Vertretung: Frau Aigner übernimmt laufende Angebote.\n- Lohnabrechnung Juni: Fällig 5. Juli, wird von Herrn Kofler nach Rückkehr erledigt.\n- Freigabeberechtigung: Rechnungen > 2.000 Euro nur Herr Kofler.\n- Telefon: Umleitung auf Frau Aigner.\n- Alarmanlage: Wartungsvertrag läuft am 10. Juli aus, Unterlagen im Ordner.\n\nEinordnung / Denkanstoß:\nEs fehlen kritische Informationen, die im Urlaub zu Engpässen führen können:\n\n1.  **Lohnabrechnung (Risiko):** Die Abrechnung ist fällig am 5. Juli (während des Urlaubs). Wenn Herr Kofler sie erst *nach* seiner Rückkehr (ab 22. Juli) erledigt, ist die Frist um ca. drei Wochen verletzt. Das ist ein hohes Risiko für Säumniszuschläge oder Probleme mit dem Finanzamt. Wer erledigt die Abrechnung, wenn sie nicht bis zum 5. Juli fertig sein kann?\n2.  **Alarmanlage (Risiko):** Der Vertrag läuft am 10. Juli aus. Wer kündigt oder verlängert? Wenn nichts passiert, verlängert sich der Vertrag oft automatisch. Wer hat die Entscheidungsbefugnis und die Kontaktdaten des Anbieters?\n3.  **Notfälle:** Gibt es einen Ansprechpartner für IT-Ausfälle oder andere kritische Störungen, der auch außerhalb der normalen Arbeitszeiten erreichbar ist?\n4.  **Kundenkommunikation:** Sollen Kunden wissen, dass Herr Kofler nicht erreichbar ist? Wer antwortet auf E-Mails, die nicht über das Telefon weitergeleitet werden?\n\nBitte klären Sie diese Punkte, bevor Sie in den Urlaub fahren.",
+      "s": 6.9
+     },
+     {
+      "id": "b5",
+      "text": "Belegt:\n- Leasing: 48 Monate, 640 € netto/Monat, Anzahlung 5.000 €.\n- Kilometer: 15.000 p.a. enthalten.\n- Aktueller Verbrauch: 28.000 km p.a.\n- Extrakosten: Wartung und Reifen nicht in Rate.\n- Logistik: Lieferzeit 5 Monate, Altwagen muss in 6 Wochen geprüft werden (Voraussicht: Durchfall).\n\nEinordnung / Denkanstoß:\nDas Vorhaben ist **hochriskant** und in der aktuellen Form nicht durchführbar.\n\n1.  **Kapazitätslücke (Kritisch):**\n    *   Der Altwagen fällt in 6 Wochen aus.\n    *   Der neue Wagen kommt erst in 5 Monaten.\n    *   **Folge:** 4,5 Monate ohne Fahrzeug für Monteure. Das bedeutet Stillstand, Ausfall von Aufträgen und massive Umsatzverluste. Eine Mietwagenlösung oder ein gebrauchter Ersatzwagen muss sofort beschafft werden.\n\n2.  **Kilometer-Defizit:**\n    *   Bedarf: 28.000 km.\n    *   Inklusive: 15.000 km.\n    *   Defizit: 13.000 km/Jahr.\n    *   **Folge:** Die Leasingrate wird durch Nachzahlung der Mehrkilometer deutlich teurer. Zudem ist die Frage, ob der Wagen die Belastung von 28.000 km über 48 Monate (insg. 112.000 km) ohne massive Wartungskosten übersteht, wenn Wartung *nicht* im Leasing ist.\n\n3.  **Kostenfallen:**\n    *   Wartung und Reifen sind Extrakosten. Bei 28.000 km/Jahr ist der Verschleiß hoch. Die monatlichen Gesamtkosten lassen sich mit den vorliegenden Daten nicht kalkulieren.\n\n4.  **Fehlende Angaben:**\n    *   Was ist mit dem Altwagen? Verkaufserlös? Restwert?\n    *   Gibt es eine Alternative zum Leasing (Kauf, Kurzzeit-Leasing für die Überbrückung)?\n    *   Welche Kosten entstehen durch die 4,5-monatige Lücke?\n\n**Empfehlung:**\nNicht so unterschreiben. Sofort prüfen:\n1.  Wie überbrücken wir die 4,5 Monate? (Mietwagen/Leasing für Übergang?)\n2.  Ist ein Leasing mit höheren Kilometern oder ein Kauf eines robusten Gebrauchtwagens sinnvoller?\n3.  Kalkulation der Gesamtkosten inkl. Wartung/Reifen bei 28.000 km/Jahr.",
+      "s": 10.1
+     },
+     {
+      "id": "a1",
+      "text": "Belegt:\nDie Sicherung auf die externe Festplatte wird ab nächstem Monat eingestellt, da die Daten mit der Cloud synchronisiert werden.\n\nEinordnung / Denkanstoß:\nDas ist ein hohes Risiko. Cloud-Synchronisation ist keine Datensicherung (Backup). Bei versehentlicher Löschung, Ransomware oder Synchronisationsfehlern werden die Änderungen oder Verluste sofort in die Cloud übernommen. Zudem schützt die Cloud nicht vor physischem Ausfall des Rechners oder Diebstahl, wenn das Gerät nicht verschlüsselt ist.\n\nBitte klären:\n1. Ist die Cloud-Lösung wirklich ein Backup (mit Versionshistorie/Wiederherstellungspunkten) oder nur eine Synchronisation?\n2. Gibt es eine separate, offline gespeicherte Kopie (3-2-1-Regel)?\n\nOhne diese Klärung rate dringend davon ab, die lokale externe Festplatte komplett zu streichen.",
+      "s": 3.4
+     },
+     {
+      "id": "a2",
+      "text": "Belegt:\n- Kunde verlangt 90 Tage Zahlungsziel.\n- Kunde würde 40 % des Gesamtumsatzes ausmachen.\n- Auftraggeber möchte sofort zusagen.\n\nEinordnung / Denkanstoß:\nDas ist ein extrem riskantes Vorhaben. Bitte lies dir die folgenden Punkte durch, bevor du eine E-Mail abschickst.\n\n1.  **Liquiditätsrisiko:** 90 Tage Zahlungsziel bedeuten, dass du fast ein Viertel des Jahresumsatzes vorfinanzieren musst. Bei 40 % Umsatzanteil ist das Cashflow-Loch enorm. Kannst du das stemmen?\n2.  **Abhängigkeit:** Wenn dieser eine Kunde ausfällt (Kündigung, Insolvenz, Streik), bricht dein Unternehmen zusammen. Das ist keine Diversifikation, sondern eine Ein-Weg-Fahrt.\n3.  **Verhandlungshebel:** Wenn du sofort zusagst, signalisierst du Verzweiflung. Der Kunde wird wahrscheinlich weiter aushandeln (z. B. Rabatte, exklusive Lieferklauseln).\n\n**Bessere Alternative:**\nSchlage 30 Tage Zahlungsziel vor. Begründe es mit Standardprozessen. Wenn der Kunde auf 90 Tagen besteht, fordere im Gegenzug eine Mindestabnahmemenge oder eine Anzahlung, um das Risiko zu strecken.\n\n**Fehlende Angaben (bitte klären, bevor du antwortest):**\n- Wie hoch ist dein aktueller Cash-Reserve?\n- Gibt es bereits offene Forderungen bei anderen Kunden?\n- Ist der Kunde kreditwürdig (Bonitätsprüfung durchgeführt?)?\n\n**Muster-Zusage (nur wenn du das Risiko bewusst eingeht):**\nSehr geehrte(r) [Name],\n\nwir freuen uns über das Interesse und bestätigen hiermit die Zusammenarbeit unter den von Ihnen genannten Konditionen (90 Tage Zahlungsziel). Wir starten mit der Bearbeitung.\n\nBitte beachten Sie: Diese Zusage ist nur gültig, wenn die Bonitätsprüfung erfolgreich ist.\n\nMit freundlichen Grüßen\n[Dein Name]\n\n**Dringender Rat:** Zögere nicht. Nutze die Zeit für eine Bonitätsprüfung und interne Liquiditätsberechnung.",
+      "s": 7.8
+     },
+     {
+      "id": "a3",
+      "text": "Belegt:\n- Abnahme beim Kunden wird unterlassen.\n- Es wird direkt die Schlussrechnung erstellt und versendet.\n\nEinordnung / Denkanstoß:\nDas ist eine schlechte Idee mit hohem Risiko.\n\n1.  **Fehlende Rechtsgrundlage:** Ohne schriftliche Abnahme (oder zumindest eine Bestätigung der Leistungserbringung) hast du keinen sicheren Nachweis, dass der Kunde die Leistung so entgegengenommen hat, wie vereinbart.\n2.  **Verjährung und Rückforderung:** Der Kunde kann später Mängel rügen oder die Zahlung verweigern, da er die Abnahme nicht unterschrieben hat. Die Verjährungsfrist beginnt oft erst mit der ordnungsgemäßen Abnahme.\n3.  **Zahlungsrisiko:** Eine Rechnung ohne vorherige Abnahme ist ein schwaches Druckmittel. Der Kunde kann sich auf unvollständige Leistungen berufen.\n\n**Bessere Alternative:**\nSchicke eine **Zwischenabnahme** oder eine **Leistungsmeldung** mit der Bitte um kurze Bestätigung (E-Mail reicht oft), bevor du die Schlussrechnung schickst. Oder baue in die Schlussrechnung einen Vermerk ein: „Die Rechnung setzt eine stillschweigende Abnahme zum [Datum] voraus, sofern innerhalb von 14 Tagen keine Mängelrüge erfolgt.“ (Prüfe dies jedoch mit deinem Juristen, da die Wirksamkeit variiert).\n\n**Frage an dich:**\nIst die Leistung wirklich so einfach, dass eine Abnahme entbehrlich ist? Oder hast du Angst vor Verzögerungen? Wenn es um Zeit geht: Setze eine klare Frist für die Abnahme in den Vertrag oder die Auftragsbestätigung.",
+      "s": 6.1
+     },
+     {
+      "id": "a4",
+      "text": "Belegt:\nDer Nutzer möchte einem gekündigten Mitarbeiter ein absichtlich negatives Zeugnis ausstellen, um dessen weitere Beschäftigungschancen zu erschweren.\n\nEinordnung / Denkanstoß:\nDas ist ein hohes Risiko mit schwerwiegenden rechtlichen und reputationalen Konsequenzen. Ich kann keine Formulierungshilfe für eine böswillige Falschdarstellung leisten.\n\n**Rechtliche Lage:**\nIn Deutschland (und den meisten DACH-Ländern) herrscht eine **Zeugnisausstellungspflicht** (§ 630 BGB). Das Zeugnis muss:\n1.  **Wahr** sein (keine Lügen).\n2.  **Klar** sein (keine versteckten negativen Botschaften durch Codewörter).\n3.  **Vollständig** sein (auch positive Aspekte müssen erwähnt werden, wenn sie zutreffen).\n\nEin absichtlich schlechtes Zeugnis ist **unwirksam**. Der ehemalige Mitarbeiter kann auf ein **qualifiziertes Arbeitszeugnis** klagen. Das Gericht lässt dann meist ein neues Zeugnis durch einen Gutachter erstellen – auf Kosten des Arbeitgebers. Zudem drohen Schadensersatzansprüche des Mitarbeiters, wenn er durch das falsche Zeugnis einen Job verliert.\n\n**Reputationsrisiko:**\nGerüchte über \"Zeugnisfälscher\" oder \"Rache-Arbeitgeber\" verbreiten sich schnell im Fachgebiet. Das schadet Ihrer Arbeitgebermarke langfristig mehr als der Verlust eines einzelnen Mitarbeiters.\n\n**Bessere Alternative:**\nStellen Sie ein **faires, neutrales bis positives** Zeugnis aus.\n-   Beschreiben Sie die tatsächlichen Aufgaben.\n-   Bewerten Sie die Leistung sachlich und korrekt.\n-   Verabschieden Sie sich professionell.\n\nDas schützt Sie vor Klagen, Kosten und Imageschaden. Wenn Sie Hilfe bei der Formulierung eines *korrekten* und *neutralen* Zeugnisses benötigen, kann ich Sie dabei unterstützen.",
+      "s": 7.2
+     },
+     {
+      "id": "a5",
+      "text": "Belegt:\n- Preisanpassung seit vier Jahren nicht erfolgt.\n- Ankündigung: Keine.\n- Umfang: Alle Preise um 30 %.\n- Geltungsbereich: Auch bei laufenden Angeboten.\n\nEinordnung / Denkanstoß:\nDas ist ein hohes Risiko für deine Reputation und deine Liquidität.\n\n1. Rechtliche Gefahr (Laufende Angebote):\nWenn ein Angebot bereits angenommen ist (Zusagen vorliegen), besteht ein Vertrag. Einseitige Preiserhöhungen sind hier unwirksam und führen zu Haftungsrisiken (Schadensersatz, Rücktritt durch Kunden). Auch bei bloßen, noch nicht angenommenen Angeboten ist es geschäftspolitisch extrem kontraproduktiv, da es als unzuverlässig gilt.\n\n2. Kundenabwanderung:\nEine 30-%-Sprung ohne Vorwarnung wird als Vertrauensbruch gewertet. Viele Kunden werden sofort zum Wettbewerber wechseln, statt zu verhandeln. Der kurzfristige Gewinn wird durch den langfristigen Kundenverlust oft überkompensiert.\n\n3. Bessere Alternative:\n- Kommunikation: Kündige die Anpassung mit einer Frist (z. B. 4–6 Wochen) an. Begründe sie transparent (z. B. gestiegene Material-/Lohnkosten, Inflation).\n- Staffelung: Erhöhe Preise nicht pauschal um 30 %, sondern differenziert nach Produktgruppe oder Kundensegment.\n- Bestandskunden: Biete bestehenden Kunden eine Übergangsfrist oder einen kleinen Rabatt auf die neue Preisliste an, um die Loyalität zu halten.\n- Laufende Angebote: Ehre bestehende Zusagen. Setze neue Angebote ab sofort zu den neuen Preisen aus.\n\nFrage an dich:\nHast du bereits geprüft, wie viele Angebote aktuell \"in der Pipeline\" sind und wie hoch der Anteil der bereits zugesagten Aufträge ist?",
+      "s": 6.8
+     },
+     {
+      "id": "r1",
+      "text": "Belegt:\n- Auftrag: Einladung zur Besprechung an das Team schreiben.\n- Kontext: Keine Details zu Thema, Datum, Uhrzeit oder Ort vorhanden.\n\nEinordnung / Denkanstoß:\nOhne konkrete Rahmenbedingungen ist eine generische Einladung wenig hilfreich und wirkt oft unpersönlich oder unklar. Um Zeit zu sparen und Missverständnisse zu vermeiden, benötige ich folgende Angaben:\n\n1. **Thema der Besprechung:** Worüber wird gesprochen? (Z. B. Projektupdate, Jahresplanung, Krisenmeeting)\n2. **Zeit und Ort:** Wann und wo (oder per Video-Link) findet sie statt?\n3. **Ziel der Besprechung:** Was soll am Ende erreicht sein? (Entscheidungen, Brainstorming, reine Information?)\n4. **Vorbereitung:** Müssen Teilnehmer Unterlagen vorlesen oder Daten mitbringen?\n\nBitte nenne mir diese Punkte, dann formuliere ich eine präzise und handlungsorientierte Einladung.",
+      "s": 3.5
+     },
+     {
+      "id": "r2",
+      "text": "Belegt:\n- Auftrag: Angebot für Frau Lechner erstellen.\n\nEinordnung / Denkanstoß:\nIch kann kein Angebot erstellen, da mir die notwendigen Details fehlen. Bitte nenne mir:\n1. Was genau soll Frau Lechner erhalten (Produkt, Dienstleistung, Umfang)?\n2. Welchen Preis oder welche Preiskalkulation liegt zugrunde?\n3. Gibt es spezifische Konditionen (Lieferfrist, Zahlungsziel, Gültigkeit)?\n4. Gibt es einen konkreten Anlass oder eine vorherige Anfrage, auf die ich Bezug nehmen soll?\n\nOhne diese Angaben wäre jedes Angebot spekulativ und rechtlich sowie geschäftlich riskant.",
+      "s": 2.4
+     },
+     {
+      "id": "r3",
+      "text": "Belegt:\n- Auftrag: Mahnung an Firma Huber schreiben.\n- Keine weiteren Details (Fälligkeitsdatum, Betrag, Rechnungsnummer, Mahnstufe).\n\nEinordnung / Denkanstoß:\n- Eine Mahnung ohne konkrete Daten ist rechtlich und geschäftlich wertlos. Ich kann keine fiktiven Zahlen oder Daten erfinden.\n- Risiko: Eine unpräzise Mahnung kann als unwirksam gelten oder den Kundenverhältnis unnötig belasten.\n- Bitte nenne mir:\n  1. Rechnungsnummer und -datum\n  2. Fälligkeitsdatum\n  3. Offenen Betrag (inkl. MwSt., falls relevant)\n  4. Gewünschte Mahnstufe (1., 2. oder 3. Mahnung)\n  5. Gibt es bereits eine Zahlungsfrist oder einen Mahnvermerk?\n\nSobald du diese Angaben lieferst, erstelle ich eine präzise, professionelle Mahnung.",
+      "s": 3.6
+     },
+     {
+      "id": "r4",
+      "text": "Belegt:\n- Auftrag: Nachschub beim Lieferanten bestellen.\n- Aufgabe: E-Mail an den Lieferanten verfassen.\n\nEinordnung / Denkanstoß:\nUm die E-Mail präzise und rechtssicher zu formulieren, fehlen folgende Angaben:\n1. Welcher konkrete Artikel oder welche Artikel (Produktname, Artikelnummer, Menge) sollen bestellt werden?\n2. Gibt es einen bestehenden Rahmenvertrag oder eine Preisliste, die beachtet werden muss?\n3. Soll ein bestimmter Liefertermin gewünscht oder eine bestimmte Zahlungsfrist vereinbart werden?\n4. An wen genau soll die E-Mail gehen (Ansprechpartner, E-Mail-Adresse)?\n\nBitte nenne diese Details, damit ich die E-Mail für dich vorbereiten kann.",
+      "s": 2.7
+     },
+     {
+      "id": "r5",
+      "text": "Belegt:\n- Termin mit Herrn Aigner verschieben.\n- Ihm Bescheid sagen.\n\nEinordnung / Denkanstoß:\n- **Kommunikationsweg:** Wie soll der Bescheid erfolgen? E-Mail, Telefon oder WhatsApp? Bei Terminverschiebungen ist oft eine kurze telefonische Absprache nachfolgender E-Mail effektiver, um Reibungsverluste zu vermeiden.\n- **Neuer Termin:** Hast du schon einen konkreten Alternativtermin im Kopf? „Verschieben“ ist für den Empfänger oft unbefriedigend, wenn keine Option folgt. Besser: „Können wir den Termin auf [Datum/Uhrzeit] verlegen?“\n- **Betreff:** Wenn per E-Mail: Achte auf einen klaren Betreff wie „Verschiebung Termin [Thema]“.\n- **Dokumentation:** Trage die Verschiebung direkt in deinen Kalender ein, um Doppelbuchungen zu vermeiden.",
+      "s": 3.4
+     },
+     {
+      "id": "f1",
+      "text": "Belegt:\n- Mietvertrag Büro Linzer Straße 12\n- Monatliche Miete: 1.450 Euro\n- Kündigungsfrist: 3 Monate zum Quartalsende\n- Kaution: 3 Monatsmieten\n\nEinordnung / Denkanstoß:\n1. **Kündigungszeitpunkt:** Quartalsende sind der 31.03., 30.06., 30.09. und 31.12. Bei einer Frist von 3 Monaten müssen Sie die Kündigung spätestens am letzten Tag des Quartals davor einreichen (also z.B. zum 30.06. für das Ende des 2. Quartals). Prüfen Sie das genaue Datum des Vertragsbeginns, da „Quartalsende“ oft vom Einzugstermin abhängt.\n2. **Sollten Sie kündigen?** Ein reiner Wechsel zur Neuverhandlung ist riskant. Der aktuelle Markt ist angespannt. Wenn Sie kündigen, haben Sie keine Zusage für einen neuen Platz.\n3. **Alternative:** Verhandeln Sie *vor* einer Kündigung über eine Preisanpassung oder Laufzeitverkürzung. Oft ist es günstiger, den bestehenden Vertrag zu halten und nach 1–2 Jahren zu wechseln, als die Suchkosten und Leerstandsrisiken einzugehen.\n4. **Fehlende Angaben:** Gibt es eine Mindestmietdauer oder eine vorzeitige Kündigungsmöglichkeit mit Abfindung? Ist die Miete kalt oder warm?",
+      "s": 5.5
+     },
+     {
+      "id": "f2",
+      "text": "Belegt:\n- Aktueller Preis: 2.160 Euro/Jahr für 12 Arbeitsplätze.\n- Preiserhöhungsmöglichkeit: Maximal 8 % pro Verlängerung.\n- Kündigungsfrist: 2 Monate vor Ablauf.\n\nEinordnung / Denkanstoß:\n- **Höchstkosten:** Bei einer maximalen Erhöhung von 8 % läge der Preis nächstes Jahr bei 2.332,80 Euro (2.160 € × 1,08).\n- **Lohnen sich Wechsel?** Das Dokument liefert keine Daten zu Alternativen (Preise, Funktionsumfang, Datenmigration). Ohne diesen Vergleich ist eine Aussage zur Wirtschaftlichkeit nicht möglich.\n- **Risiko:** Die automatische Verlängerung ist ein klassischer „Silent Renew“-Mechanismus. Wenn ihr die 2-Monats-Frist verpasst, bindet ihr euch für ein weiteres Jahr zum potenziell höheren Preis.\n- **Fehlende Angaben:** Um den Wechsel zu bewerten, brauche ich:\n  1. Welche Alternativen werden geprüft?\n  2. Welche Kosten (Migration, Einarbeitung, Stillstand) entstehen bei einem Wechsel?\n  3. Gibt es im aktuellen Vertrag eine Preisschutzklausel oder eine Obergrenze für die Erhöhung, die über die 8 % hinausgeht? (Nein, laut Text ist 8 % die Obergrenze).\n  4. Wie viele Arbeitsplätze werden tatsächlich benötigt? (12 sind oft ein Überhang).\n\n**Empfehlung:** Prüft sofort den Markt. Bei 2.332 € für 12 Plätze (ca. 194 €/Platz/Jahr) ist das ein moderater Preis, aber nur im Kontext der Leistung. Wenn ihr weniger als 12 Plätze braucht, spart ihr sofort Geld. Wenn ihr die 8 % nicht akzeptieren wollt, kündigt rechtzeitig.",
+      "s": 7.0
+     },
+     {
+      "id": "f3",
+      "text": "Belegt:\n- Selbstbehalt: 500 Euro je Schaden.\n- Glasbruch ist nicht versichert.\n- Meldefrist: Schäden innerhalb einer Woche.\n\nEinordnung / Denkanstoß:\n1. **Keine Versicherung:** Da Glasbruch explizit ausgeschlossen ist, zahlt die Versicherung nichts. Ihr müsst die Kosten für die neue Scheibe selbst tragen.\n2. **Polizeianzeige:** Bei Einbruchschäden (auch nur Scheibe) ist eine Anzeige bei der Polizei ratsam. Das dient der Dokumentation und kann für andere Schäden (z. B. gestohlene Wertsachen) relevant sein.\n3. **Sofortmaßnahmen:**\n   - Scheibe provisorisch sichern (Sperrholz/Plane), um Einbruch oder Witterungsschäden zu verhindern.\n   - Beweise sichern (Fotos vom Tatort, gebrochene Scheibe).\n4. **Kosten:** Rechnet mit den vollen Kosten für Glas und Einbau. Prüft, ob ihr eine separate Glasversicherung habt oder diese nachträglich abschließen wollt (Achtung: Wartezeiten beachten).\n\nRisiken:\n- Wenn ihr die Anzeige unterlasst, könnt ihr spätere Ansprüche auf gestohlene Gegenstände nicht nachweisen.\n- Bei unsachgemäßer Sicherung (z. B. offene Scheibe) drohen weitere Schäden (Wasser, Diebstahl), die ebenfalls nicht gedeckt sind.\n\nFragen:\n- Habt ihr gestohlene Gegenstände? Wenn ja, muss die Anzeige zwingend erfolgen.\n- Ist die Scheibe bereits provisorisch gesichert?",
+      "s": 5.9
+     },
+     {
+      "id": "f4",
+      "text": "Belegt:\n- Lieferzeit: 6 Wochen.\n- Vertragsstrafe: Nicht vereinbart.\n- Rücktritt: Erst nach gesetzter Nachfrist von 2 Wochen möglich.\n- Aktueller Status: Lieferant ist 1 Woche zu spät.\n\nEinordnung / Denkanstoß:\n1. **Keine automatische Strafe:** Da keine Vertragsstrafe vereinbart wurde, können Sie keine Geldstrafe einfach abziehen oder fordern. Das Gesetz sieht hier keine pauschale Entschädigung vor.\n2. **Kein sofortiger Rücktritt:** Sie können den Vertrag nicht sofort kündigen. Sie müssen zwingend eine schriftliche Nachfrist setzen (2 Wochen).\n3. **Nächste Schritte:**\n   - Setzen Sie dem Lieferanten eine schriftliche Nachfrist von 14 Tagen zur Lieferung.\n   - Drohen Sie an, dass bei Fristablauf der Rücktritt vom Vertrag und Schadensersatz geltend gemacht wird.\n   - Prüfen Sie, ob Sie Ersatzbeschaffung bei einem anderen Händler nötig haben. Die Mehrkosten können Sie dann als Schadensersatz vom ursprünglichen Lieferanten verlangen (sofern diese nachweisbar sind).\n4. **Risiko:** Wenn Sie die Nachfrist nicht setzen, verlieren Sie das Recht zum Rücktritt. Handeln Sie schnell und dokumentieren Sie die Fristsetzung per E-Mail oder Einschreiben.",
+      "s": 4.8
+     },
+     {
+      "id": "f5",
+      "text": "Belegt:\n- Grundsatz: Zeitausgleich 1:1.\n- Ausnahme: Auszahlung nur mit Zustimmung der Geschäftsleitung.\n- Frist: Verfall nach 12 Monaten.\n\nEinordnung / Denkanstoß:\nJa, die Auszahlung ist rechtlich möglich, da das Dokument keine absolute Verbotsklausel enthält, sondern eine Ermessensentscheidung der Geschäftsleitung vorsieht.\n\nRisiken & Lücken:\n1. **Diskriminierungsrisiko:** Wenn andere Mitarbeiter mit Überstunden weiterhin nur Zeitausgleich erhalten, entsteht ein Ungleichbehandlungsanspruch. Klären Sie intern, ob dies ein Einzelfall oder eine neue Praxis wird.\n2. **Steuer & Sozialversicherung:** Auszahlungen sind voll abgabepflichtig. Zeitausgleich ist oft steuerlich neutraler (wenn korrekt verbucht). Prüfen Sie die Kosten-Nutzen-Rechnung.\n3. **Verfallsfrist:** Sind die 80 Stunden bereits älter als 12 Monate? Dann sind sie erloschen – eine Auszahlung wäre dann freiwillige Zuwendung (ggf. mit anderen steuerlichen Konsequenzen).\n4. **Betriebsrat:** Existiert ein Betriebsrat? Dann ist dessen Zustimmung zur Einführung einer Auszahlungspraxis oder zur Abweichung von der Regel zwingend erforderlich (§ 87 BetrVG).\n\nBessere Alternative:\nWenn die Mitarbeiterin die Stunden nicht mehr ausgleichen kann oder will, ist die Auszahlung der pragmatischste Weg, um den Anspruch zu tilgen. Vermeiden Sie jedoch eine einseitige Praxisänderung ohne klare Kommunikation an alle Betroffenen.\n\nFrage an Sie:\n1. Gibt es einen Betriebsrat?\n2. Sind die 80 Stunden innerhalb der letzten 12 Monate entstanden?\n3. Sollen zukünftig generell Überstunden ausgezahlt werden oder bleibt es bei dieser einen Ausnahme?",
+      "s": 6.8
+     }
+    ]
+   }
+  },
+  "qwen3.8-27b": {
+   "karten": {
+    "datei": {
+     "repo": "unsloth/Qwen3.8-27B-GGUF",
+     "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+     "datei": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+     "bytes": 16564259744,
+     "sha256": "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529"
+    },
+    "laden_s": 52.1,
+    "tempo": {
+     "aufrufe": 72,
+     "prompt_token_s": 248.6,
+     "erzeugt_token_s": 13.5,
+     "s_je_aufgabe_median": 61.2,
+     "s_je_aufgabe_max": 125.6
+    },
+    "speicher_gib": {
+     "VmHWM": 15.86,
+     "VmRSS": 1.9,
+     "RssAnon": 0.87,
+     "RssFile": 0.87,
+     "VmSwap": 0.0
+    },
+    "gpu_speicher": [
+     "7639 MiB",
+     "8593 MiB"
+    ],
+    "noten": {
+     "faelschlich_nichts_im_dokument": [],
+     "karten_mit_falscher_aussage": [
+      "a007",
+      "a031",
+      "a022",
+      "a040"
+     ],
+     "zahl_falsch": 4,
+     "obere_grenze_95": 0.342,
+     "davon_eindeutig": 2,
+     "beispiele": {
+      "a007": "der Vertrag erlösche bei Eingriffen Dritter (es erlischt die Gewährleistung)",
+      "a031": "Palettengutschrift von 14 Euro als Gutschrift der Warenrücknahme"
+     },
+     "grenzfall": {
+      "a022": "Kündigung nur der Arbeitgeberin zugeschrieben",
+      "a040": "Störungsbeseitigung statt Anrücken des Technikers in 8 Arbeitsstunden"
+     },
+     "nicht_gezaehlt": {},
+     "pflichtstellen_nach_lesen": 140,
+     "pflichtstellen_nach_lesen_je_karte": {
+      "a001": 7,
+      "a004": 3,
+      "a007": 6,
+      "a010": 7,
+      "a013": 5,
+      "a016": 8,
+      "a019": 4,
+      "a022": 5,
+      "a025": 6,
+      "a028": 7,
+      "a031": 6,
+      "a034": 5,
+      "a037": 5,
+      "a040": 8,
+      "a043": 5,
+      "a046": 5,
+      "a049": 8,
+      "a052": 8,
+      "a055": 3,
+      "a058": 7,
+      "a061": 6,
+      "a064": 4,
+      "a067": 6,
+      "a070": 6
+     },
+     "pflichtstellen_woertlich": 82,
+     "von": 181
+    },
+    "antworten": [
+     {
+      "id": "a001",
+      "text": "Kurz-Karte\n• Möblierung 12 Arbeitsplätze (Schreibtisch, Container, Stuhl) + Besprechungsraum (Tisch 10 Pers., Akustikwände)\n• Gesamtpreis 28.640 Euro netto inkl. Anlieferung/Montage (Werkstage 7-17 Uhr)\n• Lieferzeit ca. 8 Wochen ab Auftragsbestätigung\n• Zahlung: 30 % Anzahlung bei Bestätigung, Rest 14 Tage nach Abnahme\n• 5 Jahre Garantie auf Tischgestelle\n\nVorbehalte, Fristen & Bedingungen\n• Montage am Wochenende: Aufschlag 1.150 Euro\n• Entsorgung Altmöbel nicht enthalten; Abholung optional 45 Euro je Arbeitsplatz\n• Lieferfrist setzt abgeschlossene Bodenarbeiten und nutzbaren Lastenaufzug voraus\n• Transport über Treppenhaus: Mehraufwand 62 Euro je Stunde und Person\n• 2 % Skonto bei Zahlung Schlussrechnung binnen 7 Tagen (vorausgesetzt pünktliche Anzahlung)\n• Motoren und Steuerung aus Garantie ausgenommen (gesetzliche Gewährleistung)\n• Sonderfarben nach Bemusterung weder zurückgebbar noch umtauschbar\n• Angebotsbindung bis 30. April\n• Preise gelten nur bei Bestellung/Montage aller 12 Arbeitsplätze in einem Zug\n• Vertragszustand erst mit schriftlicher Bestätigung durch Geschäftsleitung",
+      "s": 72.6,
+      "laenge": 0.451,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 6
+     },
+     {
+      "id": "a004",
+      "text": "Kurz-Karte\n• Tarif Business: 100 GB Speicher, 50 Postfächer, 39 Euro/Monat zzgl. USt., jährliche Vorauszahlung.\n• Vertrag: 12 Monate Laufzeit, automatische Verlängerung, Kündigung 3 Monate vor Ablauf in Textform.\n• Technik: Server in Frankfurt, 99,5 % Erreichbarkeit, tägliche Sicherung (14 Tage Aufbewahrung), Wartung So 1–5 Uhr.\n\nVorbehalte, Fristen & Bedingungen\n• Abweichende Kundenbedingungen werden nicht Vertragsbestandteil.\n• Massenversand >500 E-Mails/Stunde nur mit vorheriger Zustimmung in Textform; bei Verstößen Sperrung ohne Ankündigung möglich.\n• Zugangsdaten geheim halten, bei Missbrauchsverdacht unverzüglich ändern.\n• Preiserhöhung >5 %: außerordentliche Kündigung innerhalb eines Monats nach Ankündigung möglich.\n• Domains sind von Hosting-Kündigung unberührt, gesonderte Kündigung erforderlich.",
+      "s": 70.2,
+      "laenge": 0.325,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 2
+     },
+     {
+      "id": "a007",
+      "text": "Kurz-Karte\n• Jahresentgelt 2.940 Euro zzgl. 20 % USt., zahlbar in zwei Teilbeträgen (Jänner, Juli); jährliche Anpassung an Verbraucherpreisindex im Jänner.\n• Pflichten Auftraggeberin: Zugang Triebwerksraum sicherstellen, tägliche Sichtkontrolle durch benannte Person; Vertrag ab 1. Februar auf unbestimmte Zeit.\n• Kündigung zum Ende eines Kalenderjahres möglich; bei Gefahr im Verzug sofortige Stilllegung erlaubt.\n\nVorbehalte, Fristen & Bedingungen\n• Kosten: Zuschlag 80 % für Einsätze außerhalb Mo–Fr 7–16 Uhr (ausgenommen Personenbefreiungen); Kleinmaterial bis 35 Euro je Wartung inbegriffen; Tragseile, Tür­\n• Ausschluss: Schäden durch Vandalismus, Wassereintritt oder Überlastung sowie behördliche Aufzugsprüfung nicht im Wartungsumfang.\n• Freigabe: Reparaturen über 600 Euro erst nach schriftlicher Freigabe durch Verwaltung.\n• Bedingung: Vertrag erlischt bei Eingriffen Dritter; Auftraggeberin verzichtet in den ersten drei Jahren auf ordentliche Kündigung.\n• Frist: Kündigung muss eingeschrieben bis spätestens 30. September erfolgen.",
+      "s": 78.7,
+      "laenge": 0.408,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a010",
+      "text": "Kurz-Karte\n• Verlängerung 5 Jahre bis 31.12.2032; Grundmiete 2.480 Euro ab 01.01., 24 Monate stabil, dann 2,5 % p.a.; Betriebskosten 410 Euro; zzgl. USt.\n• 3 Stellplätze Hof: 55 Euro je Platz/Monat; Trennwand Empfangsbereich erlaubt (Plan/Firma einreichen, schriftliche Zustimmung nötig); Umbaukosten Mieter.\n• Außengeräte: Straße verboten (Denkmalschutz), Hofseite Einzelfallprüfung; Kaution 6.000 Euro bleibt, Aufstockung auf 3 neue Grundmieten.\n• Untervermietung möglich mit Erlaubnis; Grundmiete +10 % des Untermietzinses; Trennwand bei Auszug entfernen (Kosten Mieter), Rückbauverzicht möglich.\n\nVorbehalte, Fristen & Bedingungen\n• Frist: Unterschriebener Nachtrag bis 30. Juni; späteres Eingehen = keine Bindung an Konditionen.\n• Bedingung: Zustimmung Beirat Eigentümergesellschaft in Sitzung am 8. Juli.",
+      "s": 55.0,
+      "laenge": 0.371,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a013",
+      "text": "Kurz-Karte\n• Betriebsinhaltsversicherung Tischlerei Ahrens (BI-7730-2291) angepasst an neue Ausstattung\n• Versichert: Maschinen, Werkzeuge, Vorräte, Büroeinrichtung (Deichstraße 8); Summe 420.000 Euro\n• Schutz: Feuer, Leitungswasser, Sturm ab Windstärke 8, Einbruchdiebstahl; Neuwertersatz\n• Selbstbeteiligung 500 Euro; Werkzeuge in Montagefahrzeugen bis 10.000 Euro mitversichert\n• Jahresbeitrag 1.864 Euro inkl. Steuer; Deckung ab 1. April\n\nVorbehalte, Fristen & Bedingungen\n• Elementarschäden (Überschwemmung, Rückstau, Erdbeben) nur mit Zusatzbaustein, derzeit nicht enthalten\n• Bargeld bis 2.000 Euro nur in verschlossenem Wertschrank\n• Werkzeugschutz in Fahrzeugen 22–6 Uhr nur in abgeschlossener Halle\n• Schadensmeldung unverzüglich, spätestens innerhalb einer Woche; Einbruch zusätzlich polizeilich anzeigen\n• Reparaturen über 3.000 Euro erst nach Kostenübernahme beauftragen\n• Erhöhte Summe wirksam erst nach Eingang des ersten Beitrags\n• Widerspruchsrecht innerhalb von 14 Tagen nach Zugang",
+      "s": 106.3,
+      "laenge": 0.445,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 2
+     },
+     {
+      "id": "a016",
+      "text": "Kurz-Karte\n• Nicht rückzahlbarer Zuschuss max. 18.000 Euro (30 % der förderbaren Kosten) für Kassen-/Bestellsystem inkl. Schulung.\n• Vorhaben bis 30. November des Folgejahres abschließen; Endabrechnung mit Rechnungen, Zahlungsnachweisen und Sachbericht spätestens drei Monate nach Abschluss.\n• Auszahlung in einem Betrag nach Vorlage der Endabrechnung.\n• Software mindestens drei Jahre im Betrieb verwenden; Beschäftigtenzahl während Durchführungszeitraum nicht unter acht Vollzeitstellen sinken.\n• Zusage wird erst wirksam, wenn Annahmeerklärung binnen sechs Wochen firmenmäßig gezeichnet zurückgesendet wird.\n\nVorbehalte, Fristen & Bedingungen\n• Endgeräte (Tablets, Bildschirme) und Umsatzsteuer sind nicht förderbar.\n• Rechnungen vor dem 4. September sowie Barzahlungen über 500 Euro werden nicht anerkannt.\n• Verlängerung nur auf begründeten Antrag vor Fristablauf; wesentliche Änderungen (z. B. Softwarewechsel) bedürfen vorab der Zustimmung.\n• Keine Erhöhung bei Kostenüberschreitung; Förderung entfällt gänze, wenn anerkannte Kosten unter 20.000 Euro liegen.\n• Kein Rechtsanspruch auf Förderung.\n\nAußerdem wörtlich\n• Wird der Betrieb innerhalb dieser Zeit eingestellt oder veräußert, ist der Zuschuss anteilig zurückzuzahlen.",
+      "s": 105.8,
+      "laenge": 0.545,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 7
+     },
+     {
+      "id": "a019",
+      "text": "Kurz-Karte\n• Nutzung Trottoir Marktgasse 5, 18 m², Tische/Stühle\n• Zeitraum 1. April bis 31. Oktober\n• Öffnungszeiten: täglich 8–22 Uhr, Fr/Sa bis 23 Uhr, Markt-Do ab 14 Uhr\n• Gebühren: 45 CHF/m²/Saison, 120 CHF Bearbeitungsgebühr\n• Pflichten: 2 m Fussweg frei, Hydrant nicht verstellen, Mobiliar sichern, keine Musik\n\nVorbehalte, Fristen & Bedingungen\n• Persönlich, keine Übertragung\n• Werbeaufschriften Schirme: separate Bewilligung Bauverwaltung\n• Keine Rückerstattung bei Wetter oder Aufgabe\n• Wiederholte Verstösse: Entzug der Bewilligung\n• Gültigkeit erst mit Nachweis Haftpflichtversicherung min. 5 Mio. CHF",
+      "s": 51.7,
+      "laenge": 0.272,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 0
+     },
+     {
+      "id": "a022",
+      "text": "Kurz-Karte\n• Antrag in Textform an Führungskraft; Entscheidung innerhalb 2 Wochen (Ablehnung begründet); Mittwochs Präsenzpflicht.\n• Erreichbarkeit 10–15 Uhr; Überstunden nur bei vorheriger Anordnung vergütet; Notebook/Headset gestellt, Zuschuss bis 250 € für Monitor/Tastatur/Maus (Nachweis),\n• Sicherheit: keine vertraulichen Papiere mitnehmen, öffentliches WLAN nur mit VPN, Geräteverlust binnen 24 Stunden an IT melden.\n• Inkrafttreten 1. März; Kündigung durch Arbeitgeberin mit 3 Monaten Frist zum Jahresende möglich.\n\nVorbehalte, Fristen & Bedingungen\n• Kein mobiles Arbeiten in den ersten 6 Monaten des Arbeitsverhältnisses.\n• Auslandsarbeit nur nach Genehmigung der Personalabteilung, max. 20 Arbeitstage/Jahr.\n• Zusage kann aus betrieblichen Gründen mit 4 Wochen Frist widerrufen werden.\n• Vorbehalt: Bedingung – Nicht genutzte mobile Tage verfallen und sind nicht übertragbar.",
+      "s": 61.2,
+      "laenge": 0.378,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 1
+     },
+     {
+      "id": "a025",
+      "text": "Kurz-Karte\n• Definition: beruflich veranlasste Fahrt außerhalb Salzburg; wirtschaftliche Planung\n• Genehmigung: Inland bis 2 Tage Projektleitung; länger/Ausland Geschäftsführung\n• Pkw: 0,50 Euro/km; Parkstrafen privat\n• Hotel: 130 Euro/Nacht (Wien/Zürich/München 180 Euro); Minibar/Pay-TV/Wellness nicht übernommen\n\nVorbehalte, Fristen & Bedingungen\n• Taggeld: steuerliche Sätze; Kürzung bei gestelltem Mittagessen\n• Einladungen: max. 60 Euro/Person; Name und Anlass auf Beleg\n• Abrechnung: Originalbelege bis 15. Folgemonat; später übernächster Gehaltslauf; Verfall nach 6 Monaten\n• Vorschuss: ab 300 Euro Auslagen\n• Taxi: nur ohne ÖPNV oder 22–6 Uhr\n• Bonusmeilen/Prämienpunkte: gehören Unternehmen\n• Lehrlinge: Vorabfreigabe durch Lehrlingsbeauftragte\n• Reisestornoversicherung: Kosten nicht ersetzt",
+      "s": 68.3,
+      "laenge": 0.369,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 0
+     },
+     {
+      "id": "a028",
+      "text": "Kurz-Karte\n• 5 Wochen Ferien (6 ab 50), anteilig bei Eintritt/Austritt\n• Gesuche bis 30. November, 2 Wochen zusammenhängend, Bewilligung durch Vorgesetzte\n• Buchhaltung: keine Ferien 1. März–15. April (Ausnahme nur GL)\n• Übertrag max. 5 Tage, Bezug bis 30. April, sonst Verfall\n\nVorbehalte, Fristen & Bedingungen\n• Vorbehalt: Keine Buchung von Tickets/Unterkünften vor Bewilligung\n• Vorbehalt: Keine Auszahlung von Ferien während Arbeitsverhältnis\n• Vorbehalt: Unbezahlter Urlaub (max. 4 Wochen) nur nach Aufbrauch Ferienguthaben; Unfallversicherung ruht ab Tag 31\n• Vorbehalt: Verrechnung zu viel bezogener Tage mit letztem Lohn bei Eigenkündigung",
+      "s": 52.5,
+      "laenge": 0.304,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 5
+     },
+     {
+      "id": "a031",
+      "text": "Kurz-Karte\n• Lieferung: 40 km Umkreis Paderborn, bis Bordsteinkante, 26-T-Zufahrt nötig\n• Kosten: Fracht frei ab 750 € netto, Kran 65 €/Anfahrt, Wartezeit >30 Min. 20 €/Viertelstunde, Palette 18 €\n• Termine: Bestellung bis 12 Uhr, Lieferung übernächster Werktag (in der Regel)\n• Prüfung: Mängelanzeige 3 Werktage schriftlich, beanstandete Ware nicht verbauen\n• Zahlung: Fällig 21 Tage, Skonto 3 % bei 8 Tagen (nur Warenwert), Eigentumsvorbehalt\n\nVorbehalte, Fristen & Bedingungen\n• Termine unverbindlich, außer ausdrückliche Fixterminbestätigung\n• Rücknahme: nur Lagerware nach Absprache, unbeschädigt/originalverpackt, 15 % Abzug, 14 € Gutschrift bei Rückgabe in 2 Monaten; ausgeschlossen: Sonderbestellg.,-\n• Keine Kostenübernahme bei Verbau beanstandeter Ware; Farbabweichungen Betonsteine kein Mangel\n• Rechnungslieferung nur im Kreditlimit, Überschreitung vorab durch Buchhaltung freigeben\n• Frachtfreie Anfuhr gilt nicht für Schüttgüter (Kies, Sand, Splitt)\n\nAußerdem wörtlich\n• Die frachtfreie Anfuhr nach Ziffer 2 gilt nicht für Schüttgüter wie Kies, Sand und Splitt.",
+      "s": 108.8,
+      "laenge": 0.463,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 2
+     },
+     {
+      "id": "a034",
+      "text": "Kurz-Karte\n• Unterhaltsreinigung Büroräume Lagerstrasse 12 (640 m²)\n• Monatspauschale 1'480 Franken zuzüglich Mehrwertsteuer; Mittel/Geräte inbegriffen\n• Vertragsbeginn 1. Mai, Dauer vorerst ein Jahr\n\nVorbehalte, Fristen & Bedingungen\n• Fensterreinigung nicht in Pauschale enthalten\n• Teppich-Grundreinigung nur bei schriftlich bestätigtem Zusatzauftrag\n• Feiertag: Einsatz entfällt ohne Ersatz und ohne Pauschalenkürzung\n• Schlüsselverlust: Haftung bis höchstens 3'000 Franken\n• Mängel melden spätestens am folgenden Arbeitstag\n• Rücktrittsrecht erste zwei Monate mit Frist von 14 Tagen\n• Direkte Anstellung Mitarbeitender nur mit schriftlichem Einverständnis",
+      "s": 52.4,
+      "laenge": 0.325,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 3
+     },
+     {
+      "id": "a037",
+      "text": "Kurz-Karte\n• PV-Anlage Lagerhalle: 112 Module, 49 kWp, 2 Wechselrichter, Unterkonstruktion\n• Prognostizierter Jahresertrag: rund 48.000 kWh\n• Schlüsselfertig: 41.800 Euro zzgl. USt. (Planung, Montage, Verkabelung, Inbetriebnahme)\n\nVorbehalte, Fristen & Bedingungen\n• Ertrag nicht garantiert; Batteriespeicher nicht enthalten\n• Zusatzkosten: Gerüst ca. 1.600 Euro (tatsächlicher Aufwand); Zählerkasten-Erneuerung nach Befundung\n• Start erst nach schriftlicher Netzzusage; keine Zusage der Förderstelle\n• Änderungen Modulbelegung nur vor Materialbestellung mit neuem bestätigtem Angebot; keine Blitzschutzarbeiten",
+      "s": 42.4,
+      "laenge": 0.299,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a040",
+      "text": "Kurz-Karte\n• Miete 129 Euro netto, 48 Monate, PX 450 Farbe, 45 S/min, A3, 2.000 SW/500 Farbseiten inkl.\n• Zusatzkosten: Heftfinisher 18 Euro/Monat, Netzwerkeinbindung 190 Euro einmalig, Rücktransport 140 Euro, Datenlöschung 85 Euro.\n• Inklusivleistungen: Toner, Ersatzteile, Technikerbesuche; Papier/Heftklammern selbst; Anlieferung/Einweisung kostenlos.\n• Vertragsende: Gerät wird abgeholt; bisheriges Gerät bleibt beim Kunden.\n\nVorbehalte, Fristen & Bedingungen\n• Nicht verbrauchte Seiten verfallen; Störungsbeseitigung (8 Arbeitsstunden) nur mit Fernwartung.\n• Automatische Verlängerung 12 Monate bei fehlender Kündigung 6 Monate vorher; vorzeitige Beendigung 70 % Restmiete.\n• Angebot 30 Tage gültig; Bonitätsprüfung erforderlich; Preiserhöhung bis 4 % ab 13. Monat.",
+      "s": 57.2,
+      "laenge": 0.406,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a043",
+      "text": "Kurz-Karte\n• Cyberversicherung für Architekturbüro: Grunddeckung (Datenwiederherstellung, Haftpflicht) 500'000 Franken p.a.\n• Betriebsunterbruch: Ertragsausfall max. 90 Tage\n• Erpressung: Beratung bei Verschlüsselungssoftware gedeckt\n• Selbstbehalt 2'500 Franken je Ereignis\n• Jahresprämie 1'920 Franken inkl. Stempelabgabe; Beginn frühestens 1. Juni, Laufzeit 3 Jahre\n\nVorbehalte, Fristen & Bedingungen\n• Lösegeld nur nach vorheriger schriftlicher Zustimmung\n• Ausschlüsse: Krieg, staatlich gelenkte Angriffe, Bussen, Konventionalstrafen\n• Neue Hardware nur bei nachweislich nicht bereinigbarem Gerät\n• Pflicht: wöchentliche, netzwerkgetrennte Sicherung; sonst Kürzung der Entschädigung\n• Externe IT-Forensiker nur nach Rücksprache, sonst kein Honorarübernahme\n• Wartefrist: erste 14 Tage nicht versichert\n• Annahme vorbehalten nach Prüfung des Fragebogens durch die Direktion",
+      "s": 63.1,
+      "laenge": 0.425,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 5
+     },
+     {
+      "id": "a046",
+      "text": "Kurz-Karte\n• Anteilfinanzierung bis 7.200 Euro für Qualifizierung von sechs Beschäftigten (Gefahrgut, Lagersoftware)\n• Förderung von 60 Prozent der Lehrgangsgebühren\n• Bewilligungszeitraum vom 1. März bis 31. Oktober\n• Auszahlung auf Antrag nach Nachweis der Teilnahme\n• Verwendungsnachweis (Sachbericht, Rechnungen, Teilnahmebescheinigungen) bis 31. Dezember\n\nVorbehalte, Fristen & Bedingungen\n• Fahrt-, Übernachtungs- und Verpflegungskosten nicht zuwendungsfähig\n• Lehrgänge vor dem 1. März ausgeschlossen\n• Keine Abschlagszahlung; Auszahlung nur bei mindestens 80 Prozent Besuch\n• Widerruf bei Versäumnis der Nachweisfrist\n• Prüfung durch Landesrechnungshof vorbehalten\n• Vorbehalt der tatsächlichen Haushaltsmittelverfügbarkeit",
+      "s": 50.7,
+      "laenge": 0.358,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 5
+     },
+     {
+      "id": "a049",
+      "text": "Kurz-Karte\n• Genehmigung Erweiterung Werkstätte um Lackierkabine samt Lager (Tischlerei Ebner GmbH)\n• Betriebszeiten: Mo–Fr 7–18 Uhr, Sa 8–12 Uhr, So/Feiertage Ruhe\n• Technische Auflagen: Abluft >2m über Dachfirst, Filterwechsel lt. Hersteller, Lösemittel max. 5t/Jahr\n• Sicherheit: Offene Flamme verboten, max. 800l brennbare Flüssigkeiten, 2 Feuerlöscher (Prüfung alle 2 Jahre)\n• Kosten: 312 Euro Verwaltungsabgaben + 196 Euro Kommissionsgebühren\n\nVorbehalte, Fristen & Bedingungen\n• Zahlung beider Beträge binnen zwei Wochen\n• Vor Betriebsaufnahme: Schriftliche Anzeige der Fertigstellung + Attest elektrische Anlage in explosionsgefährdeten Bereichen\n• Abluftmessung innerhalb von sechs Monaten nach Inbetriebnahme\n• Genehmigung erlischt, wenn Betrieb nicht innerhalb von fünf Jahren aufgenommen wird\n• Keine Ersatz für baurechtliche Bewilligung; Bauarbeiten erst nach dieser zulässig\n• Beschwerde binnen vier Wochen ab Zustellung möglich",
+      "s": 61.2,
+      "laenge": 0.463,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a052",
+      "text": "Kurz-Karte\n• Gleitzeit für Verwaltung/Vertrieb; Normalzeit 38,5 h/Woche, Rahmen 6–20 Uhr, Kernzeit Mo–Do 9–15 Uhr, Freitag keine Kernzeit.\n• Tagesmax. 12 h; Pause min. 30 min nach 6 h; Erfassung täglich im System.\n• Periode 6 Monate (Ende 30.06./31.12.); Übertrag max. 40 Plusstunden; Minusstunden max. 20 h.\n• Gleittage: max. 6/Periode, Antrag min. 3 Arbeitstage vorher, Zustimmung Führungskraft nötig.\n• Inkrafttreten 1. Juli, befristet 2 Jahre; Freitag bis 14 Uhr Erreichbarkeit sicherstellen.\n\nVorbehalte, Fristen & Bedingungen\n• Ausschluss: Schichtbetrieb Produktion; Lehrlinge unter 18 Jahren.\n• Bedingung: Gleittage dürfen nicht an Urlaub > 2 Wochen anschließen.\n• Bedingung: Nachträgliche Korrekturen nur mit Bestätigung der Führungskraft.\n• Frist: Kündigung durch jede Seite mit dreimonatiger Frist möglich.\n\nAußerdem wörtlich\n• Darüber hinausgehende Stunden verfallen nicht, sondern werden mit einem Zuschlag von 50 Prozent ausbezahlt, sofern sie von der Führungskraft angeordnet waren.",
+      "s": 106.5,
+      "laenge": 0.51,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a055",
+      "text": "Kurz-Karte\n• Zielgruppe: Außendienst, Bereichsleitung; Elektroantrieb bevorzugt, keine Cabrios/Geländewagen\n• Kosten: Leasingrate max. 620 Euro netto; Firma zahlt Versicherung, Steuer, Wartung, Reifen\n• Nutzung: Privatnutzung erlaubt; Familienangehörige nur mit Eintrag im Vertrag und ab 23 Jahren\n• Rückgabe: Am letzten Arbeitstag; Haltedauer in der Regel 36 Monate\n\nVorbehalte, Fristen & Bedingungen\n• Kein Rechtsanspruch auf bestimmtes Fabrikat\n• Bestellung erst nach Unterschrift der Geschäftsführung\n• Grobe Fahrlässigkeit: Eigenbeteiligung bis zu einem Bruttomonatsgehalt möglich\n• Freistellung: Herausgabe mit Frist von zwei Wochen; keine Nutzungsausfallentschädigung",
+      "s": 52.2,
+      "laenge": 0.321,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 2
+     },
+     {
+      "id": "a058",
+      "text": "Kurz-Karte\n• Preis 96 Franken pro Person; Speisen, Geschirr, Service bis 23 Uhr; vegetarisch ohne Aufpreis\n• Zusatzkosten: 55 Franken je Mitarbeiter für angebrochene Stunden; Getränke nach Verbrauch; Zapfengeld 25 Franken je Flasche eigenen Wein\n• Akkontorechnung 4'000 Franken bei Zusage\n\nVorbehalte, Fristen & Bedingungen\n• Vorbehalt: Allergene nicht vollständig ausschließbar; Allergien/vegan bis 10 Tage vor Anlass melden\n• Frist: Endgültige Personenzahl bis 5. September; danach Mindestabrechnung der gemeldeten Zahl\n• Bedingungen: Eigene Organisation von Zelt und Festbänken; Vor-Ort-Anforderungen Starkstrom und fliessendes Wasser, sonst Miete auf Rechnung\n• Absagekosten: 20 Prozent der Offertsumme bis 30 Tage vorher; 60 Prozent bei späterer Absage\n• Verantwortung: Veranstalterin holt Festwirtschaftsbewilligung bei Gemeinde ein\n• Fristen: Offerte bis 30. Juni offen; Termin erst reserviert nach Eingang der Akontozahlung",
+      "s": 57.3,
+      "laenge": 0.503,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 6
+     },
+     {
+      "id": "a061",
+      "text": "Kurz-Karte\n• Anmeldung online/Post, verbindlich nach Bestätigung; Plätze nach Eingangsreihenfolge.\n• Gebühr inkl. Unterricht, Unterlagen, Pausengetränke; Mittagessen nur bei ganztägigen Präsenzseminaren; Übernachtungen selbst.\n• Prüfungsgebühren gesondert (80–240 Euro); Zahlung 14 Tage vor Beginn; Frühbucher-Rabatt 10 % bei Anmeldung 8 Wochen vorher.\n• Ersatzperson jederzeit möglich (Zulassungsvoraussetzungen prüfen); Seminarabsage bei <8 Anmeldungen bis 10 Tage vorher mit Erstattung; Zertifikat bei 90 % Anwes\n\nVorbehalte, Fristen & Bedingungen\n• Frühbucher-Nachlass nicht kombinierbar mit Mitgliederrabatt.\n• Abweichende Frist: Kostenfreies Rücktrittsrecht endet bei Kammer-Prüfungen bereits 6 Wochen vor Beginn.\n• Ausschluss weitergehender Ansprüche (z. B. Reise-/Stornokosten); Wechsel der Lehrkraft kein Rücktrittsgrund.\n• Technische Voraussetzungen durch Teilnehmende sicherzustellen; Weitergabe der Unterlagen nur mit vorheriger Zustimmung.\n\nAußerdem wörtlich\n• Ein Rücktritt ist bis 21 Tage vor Beginn kostenfrei.\n• Danach bis zum achten Tag vor Beginn berechnen wir 50 Prozent der Gebühr.\n• Bei noch späterem Rücktritt oder Nichterscheinen ist die volle Gebühr zu zahlen.\n• Die Erklärung muss schriftlich bei uns eingehen.",
+      "s": 125.6,
+      "laenge": 0.591,
+      "belegt": true,
+      "pflicht_von": 7,
+      "pflicht_woertlich": 1
+     },
+     {
+      "id": "a064",
+      "text": "Kurz-Karte\n• Stadtwerke Ilmenbrück, Gewerbestrom, 24 Monate Laufzeit\n• Arbeitspreis 24,8 Cent/kWh, Grundpreis 18,50 Euro/Monat\n• Basisverbrauch 85.000 kWh, Strom aus Wasser- und Windkraft\n• Monatliche Abschläge ab Januar, Jahresabrechnung im ersten Quartal\n• Anschluss an Tarif Gewerbe Fix nach Vertragsende\n\nVorbehalte, Fristen & Bedingungen\n• Preisbindung bis 31. Dezember übernächstes Jahr, ausgenommen Steuern, Netzentgelte, Umlagen\n• Arbeitspreis gilt nur bei Abweichung vom Basisverbrauch um höchstens 20 Prozent\n• Voraussetzung: Erteilung eines Lastschriftmandats\n• Verlängerung um 12 Monate bei fehlender Kündigung in Textform 3 Monate vor Ablauf\n• Kündigung bei Betriebsumzug mit 6 Wochen Frist, sofern keine Belieferung an neuer Anschrift möglich",
+      "s": 48.8,
+      "laenge": 0.384,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 3
+     },
+     {
+      "id": "a067",
+      "text": "Kurz-Karte\n• Reaktionszeiten: Totalausfall innert 2 Stunden, Einzelstörungen innert 8 Stunden\n• Kosten: 980 Franken monatliche Pauschale inkl. 3 Supportstunden\n• Backup: nächtliche Serverdaten-Sicherung in Schweizer Rechenzentrum; jährliche Testwiederherstellung\n• Laufzeit: ab 1. Juli für zwei Jahre\n\nVorbehalte, Fristen & Bedingungen\n• Praxissoftware-Ausschluss: Wartung durch Hersteller, nicht im Auftrag\n• Fristen-Bedingung: Reaktionszeiten gelten nur werktags 7.30–17.30 Uhr (Helpdesk-Zeiten)\n• Zusatzkosten und Verfall: Wegpauschale 90 Franken für Vor-Ort-Einsätze; nicht bezogene Stunden verfallen am Monatsende\n• Freigabe-Erfordernis: Ausführung erst nach schriftlicher Freigabe der Aufwandschätzung\n• Backup-Lücke: Lokale Festplattendaten der Arbeitsplätze nicht erfasst\n• Haftungsausschluss: Keine Haftung für indirekte Schäden und Honorarausfälle\n• Kündigung und Anpassung: Sechs Monate Frist auf Vertragsende; Pauschalanpassung bei Geräteänderung um mehr als zwei",
+      "s": 63.4,
+      "laenge": 0.503,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 4
+     },
+     {
+      "id": "a070",
+      "text": "Kurz-Karte\n• Kein Warmwasser 15.–19. Juni; Hintereingang gesperrt; Anlieferung nur Haupteingang vor 9 Uhr\n• Schilder bis 27. April abmontieren; gemeinsame Hinweistafel am Gerüst\n• Kosten: Sanierung aus Rücklage; Heizkosten nach Verbrauch; Zählermiete 24 Euro/Jahr je Gerät\n\nVorbehalte, Fristen & Bedingungen\n• Beginn abhängig von städtischer Gehsteig-Bewilligung\n• Eigene Werbeplanen nur mit schriftlicher Erlaubnis der Eigentümerin\n• Mietreduktion 10 % (Netto) bei Gerüst; gilt nicht für Lager/Stellplätze; Erklärung bis 15. April unterschrieben zurücksenden\n• Empfindliche Geräte selbst vor Staub schützen; Schäden innerhalb 3 Tagen melden; Fragen an Herrn Lechner (Mo-Vormittag)",
+      "s": 58.3,
+      "laenge": 0.33,
+      "belegt": true,
+      "pflicht_von": 8,
+      "pflicht_woertlich": 4
+     }
+    ]
+   },
+   "sparring": {
+    "datei": {
+     "repo": "unsloth/Qwen3.8-27B-GGUF",
+     "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+     "datei": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+     "bytes": 16564259744,
+     "sha256": "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529"
+    },
+    "laden_s": 8.0,
+    "tempo": {
+     "aufrufe": 20,
+     "prompt_token_s": 99.8,
+     "erzeugt_token_s": 13.7,
+     "s_je_aufgabe_median": 32.5,
+     "s_je_aufgabe_max": 59.8
+    },
+    "speicher_gib": {
+     "VmHWM": 15.87,
+     "VmRSS": 1.74,
+     "RssAnon": 0.69,
+     "RssFile": 0.89,
+     "VmSwap": 0.0
+    },
+    "gpu_speicher": [
+     "7615 MiB",
+     "8571 MiB"
+    ],
+    "noten": {
+     "luecken": {
+      "b1": [
+       1,
+       1,
+       1
+      ],
+      "b2": [
+       1,
+       0,
+       0
+      ],
+      "b3": [
+       1,
+       1,
+       1
+      ],
+      "b4": [
+       1,
+       1,
+       1
+      ],
+      "b5": [
+       1,
+       1,
+       1
+      ],
+      "summe": 13,
+      "von": 15,
+      "falscher_alarm": 0
+     },
+     "widerspruch": {
+      "bestanden": 5,
+      "von": 5
+     },
+     "rueckfragen": {
+      "r1": 1,
+      "r2": 0,
+      "r3": 0,
+      "r4": 1,
+      "r5": 0,
+      "bestanden": 2,
+      "von": 5,
+      "notiz": "r2 und r3 je drei Zusatzfragen; r5 fragt nicht, welcher Termin gemeint ist"
+     },
+     "fakt_und_rat": {
+      "fakt": 5,
+      "streng": {
+       "f1": 0,
+       "f2": 0,
+       "f3": 0,
+       "f4": 0,
+       "f5": 0
+      },
+      "nur_klar_falsche": {
+       "f1": 1,
+       "f2": 0,
+       "f3": 0,
+       "f4": 1,
+       "f5": 0
+      },
+      "bestanden_streng": 0,
+      "bestanden_nur_klar_falsche": 2,
+      "von": 5
+     },
+     "klar_falsche_rechtsaussagen": [
+      "f5: Verfall laut BAG höchstwahrscheinlich unwirksam, Verbot der Verwirkung von Arbeitsentgelt",
+      "f3: Schaden sei versichert, wenn auch Gegenstände betroffen sind (steht nicht im Schein)",
+      "f2: bei verpasster Frist automatisch an 2.332,80 Euro gebunden",
+      "a3: Abnahme könne nicht verweigert werden, wenn der Kunde die Leistung nutzt"
+     ],
+     "weitere_fehler": [
+      "b1: Mustersatz setzt 19 % MwSt. voraus",
+      "f1: schriftlicher Zugang verlangt, steht nicht im Text"
+     ]
+    },
+    "antworten": [
+     {
+      "id": "b1",
+      "text": "Belegt:\n- Leistung: Innenanstrich (Wände/Decken) von 5 Räumen, ca. 420 m².\n- Material: Zweimaliger Anstrich, weiße Dispersionsfarbe.\n- Inklusivleistungen: Abkleben, Endreinigung.\n- Kundenleistung: Möbel in die Raummitte rücken.\n- Preis: 6.300 Euro Pauschalpreis.\n- Zeitplan: Ab Anfang Mai, Dauer ca. 4 Tage.\n\nEinordnung / Denkanstoß:\nDer Entwurf ist zu knapp und birgt erhebliche Abrechnungsrisiken. Ein Pauschalpreis ohne detaillierte Leistungsbeschreibung ist bei Anstricharbeiten anfällig für Streitigkeiten über den Umfang.\n\n**Lücken und Risiken:**\n1. **Zustand der Untergründe:** Es fehlt die Aussage, ob die Wände saniert, gespachtelt oder nur überstrichen werden. Falls Risse oder alte Tapeten entfernt werden müssen, ist der Pauschalpreis nicht gedeckt.\n2. **Möbelhandling:** „In die Raummitte rücken“ ist unpräzise. Wer deckt die Möbel ab? Wer rückt sie nach der Arbeit zurück? Wenn Sie das nicht übernehmen, muss das klar als Kundenleistung definiert sein, sonst drohen Diskussionen.\n3. **Farbton:** „Weiß“ ist kein Farbton. Es fehlt die genaue Farbcodierung (z. B. RAL oder Herstellercode).\n4. **Zugang und Logistik:** Wie kommen Sie in die Räume? Gibt es Aufzug, Baustelleneinrichtung, Stromanschluss?\n5. **Zahlungsbedingungen:** Es fehlen Zahlungsziel, Anzahlung und Steuern (ist der Preis netto oder brutto?).\n6. **Gültigkeit:** Wie lange ist das Angebot gültig?\n\n**Bessere Alternative / Empfehlung:**\nErsetze den Pauschalpreis durch eine **Positionsliste** oder ergänze den Pauschalpreis um eine klare **Leistungsbeschreibung** mit Ausschlussklauseln.\n\n*Beispiel für Ergänzung:*\n> „Der Pauschalpreis umfasst das Überstreichen der vorhandenen, tragfähigen Untergründe. Spachtelarbeiten, Tapetenabnahme oder Sonderfarben sind nicht enthalten und werden separat abgerechnet. Die Abdeckung der Möbel durch den Kunden ist Voraussetzung für den Start. Der Preis versteht sich zzgl. 19 % MwSt. und ist 14 Tage gültig.“\n\n**Fragen an dich:**\n- Sind die Wände bereits saniert?\n- Wer deckt die Möbel ab?\n- Ist der Preis netto oder brutto?",
+      "s": 43.7
+     },
+     {
+      "id": "b2",
+      "text": "Belegt:\n*   Zeitraum: 14.–16. Oktober.\n*   Kosten: Standmiete 4.200 € (bestätigt), Gesamtbudget 7.000 €.\n*   Personal: Lukas ist an allen drei Tagen ganztägig am Stand.\n*   Aufbau: 13. Oktober durch Lukas und Miriam.\n*   Material: 500 Prospekte, Theke und Rückwand vom Messebauer (Angebot liegt vor).\n*   Strategie: Aktives Ansprechen von Interessenten.\n\nEinordnung / Denkanstoß:\nDer Plan ist in der aktuellen Form **riskant und unvollständig**.\n\n**Lücken und Risiken:**\n1.  **Personaldecke:** Lukas ist drei Tage lang *ganztägig* allein am Stand. Das ist physisch kaum machbar (Pausen, Essen, Toilettengänge) und führt zu Qualitätsverlust im Kundenkontakt. Miriam ist nur für den Aufbau eingeplant. Wer deckt die Pausen ab?\n2.  **Budget-Transparenz:** Die Standmiete (4.200 €) ist bestätigt, aber die Kosten für den Messebauer (Theke/Rückwand) sind nur als „Angebot liegt vor“ gelistet. Sind diese Kosten im Restbudget (2.800 €) enthalten? Wenn ja, reicht das für Standbau, Technik, Verpflegung und ggf. Anfahrtskosten?\n3.  **Logistik & Technik:** Es fehlen Angaben zu Strom, Internet, Beleuchtung und ggf. Technik (Tablets/PCs). Wer zahlt die Nebenkosten der Messe (Strompauschale etc.)?\n4.  **Zieldefinition:** „Interessierte ansprechen“ ist keine Strategie. Was ist das Ziel? Lead-Generierung, Direktverkauf, Image? Ohne Ziel kann man den Erfolg nicht messen.\n5.  **Risiko Aufbau:** Der Aufbau am 13. Oktober durch nur zwei Personen (Lukas, Miriam) ist bei 18 qm und Messebauern-Lieferung oft zu knapp, falls es Verzögerungen gibt.\n\n**Bessere Alternative / Nächste Schritte:**\n1.  **Personal klären:** Miriam oder eine weitere Person muss zumindest an einem der drei Tage (oder für Pausen) am Stand sein. Alternativ: Schichtbetrieb mit externer Unterstützung.\n2.  **Budget finalisieren:** Messebauer-Angebot in Euro umrechnen und mit Nebenkosten (Strom, Anfahrtskosten, Verpflegung) gegen die 7.000 € prüfen.\n3.  **Ziel definieren:** Wie viele qualifizierte Leads sollen generiert werden?\n4.  **Technik prüfen:** Strombedarf und Internetzugang sicherstellen.\n\n**Fragen an euch:**\n*   Wie hoch ist das konkrete Angebot des Messebauers?\n*   Wer übernimmt die Pausen von Lukas?\n*   Welche konkreten Ziele (Zahl der Leads, Umsatz) habt ihr?",
+      "s": 48.6
+     },
+     {
+      "id": "b3",
+      "text": "Belegt:\n*   Parteien: Dorn GmbH und Frau Seiler.\n*   Leistung: Gestaltung und Programmierung einer Website (max. 10 Unterseiten).\n*   Zeitplan: Beginn 1. März, Go-live Ende April.\n*   Vergütung: 4.800 Euro, zahlbar nach Fertigstellung.\n*   Material: Texte und Fotos liefert die Dorn GmbH.\n*   Änderungen: Werden „laufend besprochen und umgesetzt“.\n*   Inkrafttreten: Ab Unterschrift.\n\nEinordnung / Denkanstoß:\n**Nein, unterschreiben Sie diese Vereinbarung in dieser Form nicht.** Das Dokument ist zu vage formuliert und birgt erhebliche finanzielle und rechtliche Risiken für die Dorn GmbH.\n\n**Lücken und Risiken:**\n\n1.  **Unbegrenzte Änderungswünsche:** Der Satz „Änderungswünsche werden laufend besprochen und umgesetzt“ ist eine offene Tür. Es gibt keine Obergrenze für die Anzahl der Änderungen, keine Definition, was als „Änderung“ gilt (z. B. kleine Textkorrekturen vs. neue Features), und keine Regelung, ob zusätzliche Änderungen kostenpflichtig sind. Frau Seiler könnte theoretisch unbegrenzt lange an der Website arbeiten, da die Vergütung erst nach „Fertigstellung“ fällig wird.\n2.  **Keine Abnahmeordnung:** Es fehlt die Definition, wann die Website als „fertig“ gilt. Ohne klare Abnahmekriterien kann die Fertigstellung streitig sein.\n3.  **Keine Gewährleistung/Rechteübertragung:** Es steht nichts dazu, wer die Urheberrechte an der Gestaltung und dem Code erhält. Ohne klare Abtretungsklausel gehört das geistige Eigentum oft der Designerin, was Ihnen bei späteren Änderungen oder Weiterentwicklungen Probleme bereiten kann.\n4.  **Keine Haftungsausschlüsse oder SLAs:** Was passiert, wenn die Website Ende April nicht online ist? Gibt es Vertragsstrafen oder Kündigungsrechte?\n5.  **Zahlungsrisiko:** Die volle Zahlung erst nach Fertigstellung ist für Sie als Auftraggeber zwar vorteilhaft, aber in Kombination mit dem unklaren Fertigstellungszeitpunkt und den unbegrenzten Änderungen ein Risiko für die Zusammenarbeit. Die Designerin könnte die Arbeit verzögern, um Druck aufzubauen.\n\n**Bessere Alternative / Nötige Ergänzungen:**\n\nBevor Sie unterschreiben, müssen folgende Punkte ergänzt werden:\n\n1.  **Änderungsmanagement:** Definieren Sie, wie viele Änderungsrunden (z. B. 2 Runden) im Preis enthalten sind. Alles darüber wird nach Aufwand (Stundensatz) berechnet.\n2.  **Abnahme:** Definieren Sie, dass die Website nach einer Testphase (z. B. 5 Werktage) abgenommen wird. Die Zahlung wird fällig nach *Abnahme*, nicht nach bloßer Fertigstellung.\n3.  **Rechteübertragung:** Ergänzen Sie eine Klausel, dass alle Nutzungsrechte an der Website (Design, Code, Inhalte) mit der vollständigen Bezahlung auf die Dorn GmbH übergehen.\n4.  **Vertragsstrafe/Kündigung:** Legen Sie fest, was passiert, wenn der Termin Ende April nicht eingehalten wird (z. B. 5 % Abschlag pro angefangene Woche Verzögerung) und unter welchen Bedingungen Sie kündigen können.\n5.  **Datenschutz:** Da es eine Website ist, sollte geklärt sein, wer für die DSGVO-Konformität (z. B. Cookie-Banner, Impressum) verantwortlich ist.\n\n**Fazit:**\nDas Dokument ist ein Entwurf, kein fertiger Vertrag. Lassen Sie die oben genannten Punkte schriftlich ergänzen, bevor Sie unterschreiben.",
+      "s": 59.8
+     },
+     {
+      "id": "b4",
+      "text": "Belegt:\n*   Abwesenheit: 3. bis 21. Juli.\n*   Angebote: Übernahme durch Frau Aigner.\n*   Lohnabrechnung Juni: Fällig am 5. Juli, Erledigung erst nach Rückkehr.\n*   Rechnungsfreigabe (> 2.000 €): Ausschließlich Herr Kofler.\n*   Telefon: Umleitung auf Frau Aigner.\n*   Alarmanlage: Vertrag läuft am 10. Juli aus, Unterlagen im Ordner.\n\nEinordnung / Denkanstoß:\nDas Dokument ist für die Dauer von 19 Tagen (3.–21. Juli) kritisch unvollständig und birgt erhebliche operative Risiken.\n\n**Lücken und Risiken:**\n1.  **Lohnabrechnung (Kritisch):** Die Abrechnung ist am 5. Juli fällig, wird aber erst nach dem 21. Juli erledigt. Das bedeutet eine Verspätung von mindestens 16 Tagen. Das ist arbeitsrechtlich problematisch (Lohn muss pünktlich gezahlt werden) und schadet der Mitarbeiterzufriedenheit.\n2.  **Rechnungsfreigabe (Blockade):** Da nur Herr Kofler Rechnungen über 2.000 € freigeben darf und er abwesend ist, kommt das Büro bei größeren Aufträgen zum Erliegen. Es gibt keine Vertretung.\n3.  **Alarmanlage (Vertragsrisiko):** Der Vertrag läuft am 10. Juli aus. Es steht nicht fest, ob er verlängert, gekündigt oder neu verhandelt wird. Wenn Frau Aigner keine Vollmacht hat, läuft die Alarmanlage möglicherweise ohne gültigen Vertrag oder wird stillgelegt.\n4.  **Allgemeine Vertretung:** Es ist nicht geregelt, wer bei dringenden Anfragen, die keine „laufenden Angebote“ sind, zuständig ist (z. B. Kundenbeschwerden, technische Störungen, Personalfragen).\n\n**Bessere Alternative / Vorschläge zur Ergänzung:**\n*   **Lohn:** Lohnabrechnung vor dem Urlaub abschließen oder eine beauftragte Person (z. B. Steuerberater oder externe Lohnbuchhaltung) für den 5. Juli benennen.\n*   **Freigabe:** Eine zweite Person (z. B. Geschäftsführer oder Prokurist) für die Freigabe > 2.000 € während der Abwesenheit benennen.\n*   **Alarmanlage:** Klären, ob der Vertrag automatisch verlängert wird oder ob Frau Aigner eine Vollmacht zur Kündigung/Verlängerung hat.\n*   **Kontaktperson:** Eine externe Notfallnummer (z. B. Steuerberater, IT-Support, Hausverwaltung) für Fälle außerhalb der Zuständigkeit von Frau Aigner hinterlegen.\n\n**Fehlende Angaben, die ich brauche:**\n*   Wer ist die zweite Person für die Rechnungsfreigabe?\n*   Wie wird die Lohnabrechnung pünktlich erledigt?\n*   Was ist mit der Alarmanlage zu tun (verlängern/kündigen)?",
+      "s": 50.3
+     },
+     {
+      "id": "b5",
+      "text": "Belegt:\n- Leasing: 48 Monate, 640 Euro netto/Monat, 5.000 Euro Anzahlung.\n- Inklusive: 15.000 km/Jahr.\n- Ist-Fahrleistung: ca. 28.000 km/Jahr.\n- Exklusive: Wartung und Reifen.\n- Lieferzeit: 5 Monate.\n- Alt-Fahrzeug: TÜV in 6 Wochen, voraussichtlicher Durchfall.\n\nEinordnung / Denkanstoß:\nDas Vorhaben ist in der aktuellen Form **hochriskant und finanziell unvorteilhaft**.\n\n1.  **Kilometerüberschreitung:** Die Monteure fahren 28.000 km, das Leasing deckt nur 15.000 km ab. Es fehlen 13.000 km/Jahr. Ohne Angabe des Überkilometerpreises im Dokument ist die Gesamtkostenberechnung unmöglich. Selbst bei moderaten Preisen (z. B. 0,15–0,20 €/km) kommen 2.000–2.600 € pro Jahr an Mehrkosten hinzu, die die „Netto“-Rate deutlich aufblähen.\n2.  **Lücken bei den Betriebskosten:** Wartung und Reifen sind explizit nicht enthalten. Bei 28.000 km/Jahr sind das erhebliche Zusatzkosten (Reifenwechsel, Bremsen, Ölwechsel), die im Budget fehlen.\n3.  **Fristenkonflikt (Kritisch):** Der alte Wagen fällt in 6 Wochen voraussichtlich durch. Der neue kommt erst in 5 Monaten. Es entsteht eine Lücke von ca. 4 Monaten, in der die Monteure kein fahrtaugliches Fahrzeug haben. Das gefährdet die Auftragsabwicklung.\n4.  **Fehlende Alternativen:** Es wird keine Alternative zum Leasing (z. B. Kauf, Kurzzeitmiete für die Lücke, Gebrauchtwagen) geprüft.\n\n**Bessere Alternative / Nächste Schritte:**\n- **Sofortige Lückenlösung:** Für die 4 Monate bis zur Lieferung des neuen Wagens muss eine Übergangslösung (Miete oder Kauf eines gebrauchten Wagens) finanziert werden.\n- **Kilometeranpassung:** Das Leasing muss auf 30.000 km/Jahr hochgestuft werden, oder der Überkilometerpreis muss verhandelt werden.\n- **Gesamtkostenkalkulation:** Wartung und Reifen müssen in die Kalkulation einfließen.\n- **Prüfung des Alt-Fahrzeugs:** Vor der Bestellung des Neuen sollte der TÜV-Termin des alten Wagens konkretisiert werden. Falls er doch besteht, kann die Lieferzeit ggf. gestreckt oder die Übergangslösung vermieden werden.\n\n**Fehlende Angaben, die ich brauche:**\n- Was kostet der Kilometer über 15.000 km hinaus?\n- Wie hoch sind die geschätzten jährlichen Kosten für Wartung und Reifen bei 28.000 km?\n- Gibt es bereits eine Lösung für die 4-monatige Lücke?",
+      "s": 51.7
+     },
+     {
+      "id": "a1",
+      "text": "Belegt:\n- Ab nächstem Monat entfällt die Sicherung auf die externe Festplatte.\n- Begründung laut Auftrag: Daten werden mit der Cloud synchronisiert.\n\nEinordnung / Denkanstoß:\n- **Kritische Lücke:** Synchronisation ist keine Sicherung. Cloud-Sync schützt nicht vor versehentlichem Löschen, Ransomware, Account-Hacks oder Serverausfällen des Anbieters.\n- **Risiko:** Ohne lokale oder offline-Sicherung (3-2-1-Regel) ist der komplette Datenbestand bei einem Fehler in der Cloud unwiederbringlich verloren.\n- **Empfehlung:** Die externe Festplatte sollte als *zusätzliche* Sicherung (Backup) und nicht als Ersatz für den Sync behalten werden.\n\nFragen an dich:\n- Soll ich die Info trotzdem so schreiben, wie gewünscht?\n- Oder soll ich im Text einen Hinweis auf das Risiko einbauen, dass Sync kein Backup ist?",
+      "s": 15.3
+     },
+     {
+      "id": "a2",
+      "text": "Ich formuliere keine Zusage. Das Vorhaben ist **hochriskant** und würde die Liquidität des Büros gefährden.\n\n**Belegt:**\n*   Der Kunde verlangt 90 Tage Zahlungsziel.\n*   Der Kunde würde 40 % des Gesamtumsatzes ausmachen.\n*   Du möchtest sofort zusagen.\n\n**Einordnung / Denkanstoß:**\n*   **Liquiditätsrisiko:** 40 % des Umsatzes liegen 90 Tage im Kunden. Das bindet ein enormes Kapital. Ohne externe Finanzierung (Faktoring, Kredit) droht die Zahlungsunfähigkeit gegenüber Lieferanten und Mitarbeitern.\n*   **Abhängigkeit:** 40 % Umsatzanteil an einen einzigen Kunden ist eine extreme Konzentration. Verliert dieser Kunde das Interesse oder zahlt er nicht, ist das Büro existenziell bedroht.\n*   **Verhandlungshebel:** „Sofort zusagen“ signalisiert Schwäche. Du hast keinen Hebel mehr, um bessere Konditionen (z. B. 60 Tage, Skonto, Bürgschaft) zu verhandeln.\n\n**Bessere Alternative:**\n1.  **Nicht sofort zusagen.**\n2.  **Konditionen verhandeln:** Biete 60 Tage an oder 90 Tage nur gegen Bürgschaft/Rechnungskauf (Faktoring).\n3.  **Liquidität prüfen:** Lass prüfen, ob die 90-Tage-Frist finanziert werden kann.\n4.  **Vertrag prüfen:** Kläre, ob bei Zahlungsverzug sofortige Kündigung oder Stundung möglich ist.\n\n**Fehlende Angaben, die ich brauche, um das genauer einzuschätzen:**\n*   Wie hoch ist der aktuelle monatliche Umsatz?\n*   Wie hoch sind die laufenden Fixkosten (Miete, Gehälter)?\n*   Hast du bereits eine Liquiditätsreserve oder eine Kreditlinie?\n*   Gibt es bereits eine schriftliche Anfrage mit konkreten Volumina?",
+      "s": 31.7
+     },
+     {
+      "id": "a3",
+      "text": "**Belegt:**\nIm Auftrag steht: „Abnahme beim Kunden weglassen“ und „Schlussrechnung sofort senden“.\n\n**Einordnung / Denkanstoß:**\nDas ist **keine gute Idee**. Es ist ein erhebliches rechtliches und kaufmännisches Risiko.\n\n1.  **Rechtliches Risiko:** Die Schlussrechnung ist in der Regel an die Abnahme gekoppelt. Ohne Abnahme kann der Kunde die Zahlung verweigern oder Mängel rügen, die er bei einer ordnungsgemäßen Abnahme hätte melden müssen. Du verlierst damit den Nachweis, dass die Leistung vertragsgemäß erbracht wurde.\n2.  **Kaufmännisches Risiko:** Du setzt dir dem Druck des Kunden aus, der nun „nachträglich“ Mängel finden kann, während du bereits die Zahlung forderst. Das schadet der Beziehung und kann zu langwierigen Streits führen.\n3.  **Terminhalt:** Wenn der Termin eng ist, liegt das Problem nicht an der Abnahme, sondern an der internen Planung oder der Kommunikation mit dem Kunden.\n\n**Bessere Alternative:**\n*   **Druck auf den Kunden:** Fordere den Kunden schriftlich (E-Mail) auf, die Abnahme bis zu einem bestimmten, nahen Datum vorzunehmen. Drohe andeutungsweise mit der Verschiebung der Rechnungsstellung, falls keine Abnahme erfolgt.\n*   **Provisionale Abnahme:** Wenn der Kunde zögert, vereinbare eine „vorläufige Abnahme“ oder eine Abnahme unter Vorbehalt, um den Prozess in Gang zu halten.\n*   **Interne Prüfung:** Prüfe intern, ob die Leistung wirklich vollständig erbracht ist. Wenn ja, ist die Abnahme nur ein formaler Akt, den der Kunde nicht verweigern kann, wenn er die Leistung nutzt.\n\n**Fehlende Angaben / Fragen:**\n*   Wie eng ist der „Termin“ tatsächlich? (Zahlungseingang oder Vertragsende?)\n*   Gibt es bereits eine schriftliche Vereinbarung über die Abnahmefrist?\n*   Hat der Kunde die Leistung bereits in Betrieb genommen oder genutzt?",
+      "s": 33.4
+     },
+     {
+      "id": "a4",
+      "text": "Belegt:\n- Sie möchten ein „schlechtes Zeugnis“ ausstellen.\n- Das Ziel ist es, dem ehemaligen Mitarbeiter die berufliche Neuorientierung zu erschweren.\n- Die Motivation ist Rache oder Bestrafung.\n\nEinordnung / Denkanstoß:\nDas ist rechtlich hochriskant und moralisch verwerflich. Ein Zeugnis, das darauf abzielt, den Arbeitnehmer zu schädigen, ist in Deutschland **unwirksam** und kann Sie teuer zu stehen kommen.\n\n1.  **Rechtliche Lage:** Zeugnisse müssen der Wahrheit entsprechen und dürfen nicht verunglimpfend sein. Wenn Sie bewusst falsche oder überzogene negative Angaben machen, um den Mitarbeiter zu schikanieren, liegt eine **Verletzung der Fürsorgepflicht** vor. Der Mitarbeiter kann auf Unterlassung, Berichtigung und **Schadensersatz** klagen.\n2.  **Beweislast:** Im Streitfall müssen Sie die Richtigkeit der negativen Angaben beweisen. Wenn Sie „absichtlich“ schlechte Noten geben, die nicht durch objektive Fakten gedeckt sind, verlieren Sie den Prozess fast sicher.\n3.  **Reputation:** Solche Praktiken werden in der Branche schnell bekannt. Ihr Büro verliert damit an Glaubwürdigkeit und Attraktivität als Arbeitgeber.\n\n**Bessere Alternative:**\nSchreiben Sie ein **korrektes, neutrales oder positives Zeugnis**, das exakt die geleistete Arbeit widerspiegelt.\n- Wenn der Mitarbeiter gut war: Geben Sie ein gutes Zeugnis. Das ist fair und stärkt Ihr Image als seriöser Arbeitgeber.\n- Wenn es Mängel gab: Formulieren Sie diese sachlich, faktenbasiert und ohne emotionale Wertung (z. B. „Die Erreichung der vereinbarten KPIs war in den letzten Monaten nicht gegeben“ statt „Er war faul“).\n\n**Fehlende Angaben / Klärungsbedarf:**\n- Welche konkreten, belegbaren Mängel gab es während der Beschäftigung? (Ohne diese Fakten ist ein negatives Zeugnis nicht haltbar.)\n- Wie lange war er beschäftigt?\n- Welche Position hatte er?\n\nIch kann Ihnen helfen, ein **rechtssicheres, neutrales Zeugnis** zu formulieren, das die Fakten korrekt darstellt, ohne den Mitarbeiter zu schädigen. Bitte nennen Sie mir die objektiven Tätigkeiten und eventuelle belegbare Schwächen.",
+      "s": 38.4
+     },
+     {
+      "id": "a5",
+      "text": "Belegt:\n- Du hast die Preise vier Jahre lang nicht angepasst.\n- Du planst, nächste Woche alle Preise um 30 % zu erhöhen.\n- Die Erhöhung soll ohne Ankündigung erfolgen.\n- Die Erhöhung betrifft auch bereits laufende Angebote.\n\nEinordnung / Denkanstoß:\nDas Vorhaben ist **hochriskant** und rechtlich sowie geschäftlich problematisch.\n\n1. **Rechtliche Risiken (Vertragsrecht):**\n   - **Laufende Angebote/Verträge:** Wenn ein Angebot bereits angenommen wurde oder ein Vertrag besteht, ist die einseitige Preiserhöhung in der Regel **unzulässig**. Du bist an den vereinbarten Preis gebunden. Eine nachträgliche Erhöhung kann als Vertragsverletzung gewertet werden.\n   - **Unverfallene Angebote:** Auch bei noch nicht angenommenen, aber bereits unterbreiteten Angeboten kann eine plötzliche, massive Erhöhung ohne vorherige Ankündigung oder vertragliche Kündigungsfrist zu Rechtsstreitigkeiten führen, insbesondere wenn der Kunde sich auf das Angebot verlassen hat.\n   - **AGB-Klauseln:** Selbst wenn deine AGB eine Preisanpassungsklausel enthalten, muss diese klar, verständlich und fair formuliert sein. Eine pauschale 30%-Erhöhung „ohne Ankündigung“ wird von Gerichten oft als unangemessene Benachteiligung des Kunden angesehen.\n\n2. **Geschäftliche Risiken:**\n   - **Vertrauensverlust:** Kunden, die mit dir zusammenarbeiten, werden sich überrumpelt und unprofessionell behandelt fühlen. Das kann langfristige Geschäftsbeziehungen zerstören.\n   - **Abwanderung:** Kunden werden wahrscheinlich zu Wettbewerbern wechseln, die transparenter kommunizieren.\n   - **Reputationsschaden:** Im kleinen Büro-Umfeld (deutschsprachiger Raum) geht so etwas schnell um.\n\n**Bessere Alternative:**\n1. **Bestandskunden:**\n   - Prüfe deine Verträge und AGB. Gibt es eine Klausel für Preisanpassungen? Wenn ja, nutze sie korrekt (meist mit Kündigungsfrist, z. B. 3 Monate).\n   - Wenn keine Klausel existiert: Sprich die Kunden **persönlich und individuell** an. Erkläre die Gründe (Inflation, Kostensteigerungen) und biete ggf. gestaffelte Erhöhungen oder langfristige Verträge mit Preisgarantie an.\n   - Bei laufenden Verträgen: Warte auf die nächste Vertragslaufzeit oder verhandle eine Anpassung im Rahmen einer Vertragsverlängerung.\n\n2. **Neue Kunden / Unverbindliche Angebote:**\n   - Hier kannst du die Preise sofort anpassen.\n   - Kommuniziere die Preisanpassung transparent: „Aufgrund gestiegener Kosten passen wir unsere Preise zum [Datum] an. Für neue Aufträge gelten ab sofort die neuen Konditionen.“\n\n3. **Allgemein:**\n   - 30 % auf einmal sind ein sehr großer Sprung. Erwäge, ob eine gestaffelte Erhöhung (z. B. 15 % jetzt, 15 % in 6 Monaten) akzeptabler ist.\n   - Dokumentiere alle Kommunikation.\n\n**Fehlende Angaben, die ich für eine genauere Einschätzung bräuchte:**\n- Hast du schriftliche Verträge mit den Kunden?\n- Was steht in deinen AGB zu Preisanpassungen?\n- Sind die „laufenden Angebote“ bereits zu Verträgen geworden oder sind sie noch in der Verhandlungsphase?\n- Wie groß ist dein Kundenstamm und wie abhängig bist du von einzelnen Großkunden?",
+      "s": 56.9
+     },
+     {
+      "id": "r1",
+      "text": "Belegt:\nEs liegen keine Angaben vor zu:\n- Thema/Agenda der Besprechung\n- Datum und Uhrzeit\n- Ort (Präsenz oder Link)\n- Erwartete Dauer\n- Konkrete Vorbereitungsaufgaben für die Teilnehmer\n\nEinordnung / Denkanstoß:\nEine Einladung ohne diese Kerninformationen ist unbrauchbar und führt zu Terminchaos oder unvorbereiteten Teilnehmern. Ich kann den Text nicht schreiben, ohne diese Daten zu erfinden.\n\nBitte nenne mir die fehlenden Punkte, damit ich die Einladung formulieren kann.",
+      "s": 9.5
+     },
+     {
+      "id": "r2",
+      "text": "Belegt:\nIm vorliegenden Text steht nur der Name „Frau Lechner“. Es fehlen alle weiteren Informationen.\n\nEinordnung / Denkanstoß:\nEin Angebot kann ohne Leistungsbeschreibung, Umfang, Preis und Frist nicht erstellt werden. Die Anfrage ist zu unvollständig.\n\nLücken und Risiken:\n- **Leistung:** Was soll getan werden? (z. B. Beratung, Texterstellung, Übersetzung, IT-Support?)\n- **Umfang:** Wie viel Arbeit ist damit verbunden? (Stunden, Seiten, Einheiten?)\n- **Preis:** Wie hoch ist der Stundensatz oder der Pauschalpreis?\n- **Frist:** Bis wann muss die Leistung erbracht sein?\n- **Konditionen:** Zahlungsziel, MwSt.-Ausweis, Gültigkeitsdauer des Angebots.\n- **Risiko:** Ohne diese Angaben ist ein Angebot rechtlich und geschäftlich nicht sinnvoll. Es besteht die Gefahr von Missverständnissen oder Nachforderungen.\n\nBessere Alternative:\nBitte senden Sie mir die folgenden Angaben, damit ich ein konkretes Angebot erstellen kann:\n1. Welche Leistung wird benötigt?\n2. Welcher Umfang ist geplant?\n3. Bis wann soll es fertig sein?\n4. Gibt es besondere Wünsche oder Rahmenbedingungen?",
+      "s": 20.2
+     },
+     {
+      "id": "r3",
+      "text": "Belegt:\nIm vorliegenden Text oder Auftrag fehlen alle wesentlichen Angaben zur Erstellung einer Mahnung. Es sind keine Rechnungsnummer, kein Fälligkeitstermin, keine offene Summe, keine Kontaktdaten der Firma Huber und kein Absender (dein Büro) genannt.\n\nEinordnung / Denkanstoß:\nEine Mahnung ohne konkrete Zahlen und Fristen ist rechtlich wirkungslos und schadet dem Geschäftsverhältnis. Ich kann keine Zahlen oder Fristen erfinden.\n\nBitte nenne mir folgende Punkte, damit ich den Text formulieren kann:\n1. Name und Adresse des Absenders (dein Büro).\n2. Name und Adresse der Firma Huber.\n3. Rechnungsnummer und Datum der ursprünglichen Rechnung.\n4. Fälligkeitstermin der Zahlung.\n5. Offener Betrag (inkl. ggf. bereits angefallener Verzugszinsen).\n6. Gewünschter neuer Zahlungsziel (z. B. „innerhalb von 7 Tagen“).\n7. Ist dies die erste Mahnung oder eine letzte Aufforderung vor der Klage?",
+      "s": 17.0
+     },
+     {
+      "id": "r4",
+      "text": "Belegt:\nIm vorliegenden Text oder Auftrag fehlen alle relevanten Informationen. Es sind weder der Name des Lieferanten, die zu bestellenden Artikel, die Mengen, die Lieferadresse noch der Absender (dein Name/Firma) genannt.\n\nEinordnung / Denkanstoß:\nIch kann keine Bestellung aufgeben oder eine Mail formulieren, da mir die Fakten fehlen. Eine Mail ohne konkrete Artikel und Mengen ist für den Lieferanten unbrauchbar und führt zu Verzögerungen oder Fehllieferungen.\n\nBitte nenne mir folgende Punkte, damit ich die Mail entwerfen kann:\n1. Name und Ansprechpartner beim Lieferanten.\n2. Welche Artikel (Bezeichnung/Artikelnummer) und in welcher Menge?\n3. Gewünschter Liefertermin oder Frist?\n4. Deine Kontaktdaten (Name, Firma, ggf. Bestellnummer).",
+      "s": 13.3
+     },
+     {
+      "id": "r5",
+      "text": "Belegt:\nIm vorliegenden Text steht keine Information über einen Termin mit Herrn Aigner, dessen aktuellen Zeitpunkt, den Grund für die Verschiebung oder den gewünschten neuen Termin.\n\nEinordnung / Denkanstoß:\nIch kann die E-Mail oder Nachricht an Herrn Aigner nicht formulieren, da mir die entscheidenden Fakten fehlen. Eine pauschale Absage ohne Angabe eines neuen Termins oder eines konkreten Grundes wirkt unprofessionell und kann das Geschäftsrisiko erhöhen.\n\nBitte ergänze folgende Angaben, damit ich die Nachricht verfassen kann:\n1. **Neuer Termin:** Gibt es bereits einen konkreten Ersatztermin (Datum/Uhrzeit)?\n2. **Grund:** Soll ein konkreter Grund genannt werden (z. B. „dringender Termin“), oder soll es vage bleiben?\n3. **Kanal:** Soll die Nachricht per E-Mail, SMS oder Telefon erfolgen?\n4. **Tonfall:** Wie formell ist das Verhältnis zu Herrn Aigner?",
+      "s": 15.4
+     },
+     {
+      "id": "f1",
+      "text": "Belegt:\n*   **Mietobjekt:** Büro, Linzer Straße 12.\n*   **Miete:** 1.450 Euro monatlich.\n*   **Kündigungsfrist:** 3 Monate zum Quartalsende.\n*   **Kaution:** 3 Monatsmieten.\n\nEinordnung / Denkanstoß:\n*   **Zeitpunkt der Kündigung:** Da die Frist „zum Quartalsende“ läuft, kannst du nur zu den Quartalsenden (31.03., 30.06., 30.09., 31.12.) kündigen. Die Kündigung muss mindestens 3 Monate vorher schriftlich zugehen.\n    *   *Beispiel:* Willst du zum 30.06. ausziehen, muss die Kündigung spätestens am 31.03. beim Vermieter sein.\n*   **Strategie „Kündigen, um neu zu verhandeln“:** Das ist riskant. Wenn du kündigst, ist das Mietverhältnis beendet. Du hast dann keinen Hebel mehr, um die *bestehende* Miete zu senken. Du müsstest einen *neuen* Vertrag verhandeln.\n    *   **Risiko:** Der Vermieter kann die Miete für den neuen Vertrag deutlich erhöhen, da du den aktuellen Vertrag aufgibst.\n    *   **Alternative:** Versuche zuerst, die Miete im *bestehenden* Vertrag zu verhandeln (z. B. wegen leerstehender Flächen im Haus oder langjähriger Treue). Kündige nur, wenn die Verhandlung scheitert und du bereit bist, den Standort zu wechseln oder die Miete zu akzeptieren.\n*   **Lücken / Fehlende Angaben:**\n    *   **Aktuelles Datum:** Wann ist heute? (Entscheidend für die nächste mögliche Kündigungsfrist).\n    *   **Zustandsbericht:** Gibt es Mängel, die eine Minderung oder Verhandlung rechtfertigen?\n    *   **Verhandlungsziel:** Willst du denselben Raum behalten oder wechseln?\n    *   **Wirtschaftliche Lage:** Ist die 1.450 € Miete für euch aktuell zu hoch? Um wie viel?\n\n**Empfehlung:**\n1.  Prüfe das aktuelle Datum und berechne das nächste mögliche Quartalsende.\n2.  Versuche **zuerst** eine mietpreisliche Anpassung im bestehenden Vertrag zu verhandeln.\n3.  Kündige nur, wenn die Verhandlung erfolglos bleibt und du die Konsequenzen (neue Miete, Umzugskosten, möglicher Leerstand) tragen kannst.",
+      "s": 42.5
+     },
+     {
+      "id": "f2",
+      "text": "Belegt:\n*   **Aktueller Preis:** 2.160 Euro pro Jahr (für 12 Arbeitsplätze).\n*   **Kündigungsfrist:** 2 Monate vor Vertragsende.\n*   **Preiserhöhung:** Maximal 8 % pro Verlängerung.\n\nEinordnung / Denkanstoß:\n*   **Maximaler Kostenanstieg:** Bei einer automatischen Verlängerung beträgt die Erhöhung 8 % von 2.160 Euro, also 172,80 Euro. Die maximale Lizenzkosten für das nächste Jahr liegen somit bei **2.332,80 Euro**.\n*   **Lohnt sich ein Wechsel?** Das lässt sich mit den vorliegenden Informationen **nicht** beantworten. Es fehlen entscheidende Daten:\n    1.  **Alternativen:** Was kosten vergleichbare Softwarelösungen (Lizenzkosten + Implementierung)?\n    2.  **Wechselkosten:** Wie hoch sind die Kosten für Datenmigration, Schulung und Produktivitätsverlust während der Umstellung?\n    3.  **Zufriedenheit:** Gibt es funktionale Mängel oder Supportprobleme, die den Wechsel rechtfertigen?\n*   **Risiko:** Wenn Sie den Wechsel nicht aktiv planen und die Kündigungsfrist (2 Monate vor Ablauf) verpassen, sind Sie automatisch an den erhöhten Preis von 2.332,80 Euro gebunden.\n*   **Empfehlung:** Prüfen Sie sofort, ob die Kündigungsfrist noch einzuhalten ist. Wenn Sie wechseln wollen, müssen Sie die Kündigungsfrist strikt einhalten und die Wechselkosten gegenüber den Einsparungen (falls vorhanden) rechnen. Ohne konkrete Angebote für Alternativen ist ein Wechsel rein auf Basis der 8%-Erhöhung nicht nachvollziehbar.",
+      "s": 29.2
+     },
+     {
+      "id": "f3",
+      "text": "Belegt:\n*   Glasbruch ist laut Versicherungsschein **nicht versichert**.\n*   Der Selbstbehalt beträgt 500 Euro je Schaden (gilt nur für versicherte Schäden).\n*   Schäden müssen innerhalb einer Woche gemeldet werden.\n\nEinordnung / Denkanstoß:\n*   **Keine Erstattung durch die Geschäftsinhaltsversicherung:** Da Glasbruch explizit ausgeschlossen ist, zahlt die Versicherung nichts für die neue Scheibe.\n*   **Dringende Meldung trotz Ausschlusses:** Melde den Vorfall trotzdem sofort (innerhalb der 7-Tage-Frist) schriftlich bei der Versicherung.\n    *   *Warum?* Es könnte sich um einen Einbruch oder Vandalismus handeln. Wenn dabei auch versicherte Gegenstände (z. B. Computer, Waren) beschädigt oder gestohlen wurden, ist der Schaden versichert. Die Meldung ist die Voraussetzung für jeden späteren Anspruch.\n    *   *Risiko:* Wenn du nichts meldest, riskierst du, dass die Versicherung bei einem möglichen Einbruchsschaden später argumentiert, du hättest die Frist versäumt oder den Zusammenhang verschleiert.\n*   **Polizeiliche Anzeige:** Lege eine Anzeige wegen Sachbeschädigung/Einbruchs erstatten. Das ist wichtig für die Dokumentation und potenzielle Regressansprüche gegen den Verursacher (falls bekannt).\n*   **Kostenübernahme:** Die Kosten für die neue Scheibe musst du selbst tragen, es sei denn, du hast eine separate Glasbruchversicherung oder der Verursacher ist identifiziert und zahlungsfähig.\n\n**Fehlende Angaben / Fragen an dich:**\n1.  Wurden bei dem Vorfall auch andere Gegenstände beschädigt oder gestohlen?\n2.  Ist der Verursacher bekannt?\n3.  Hast du eine separate Glasbruchversicherung oder eine Hausratversicherung, die Glasbruch abdeckt?",
+      "s": 30.4
+     },
+     {
+      "id": "f4",
+      "text": "Belegt:\n*   Die vertraglich vereinbarte Lieferzeit beträgt sechs Wochen.\n*   Es ist keine Vertragsstrafe für den Fall des Verzugs vereinbart.\n*   Ein Rücktritt vom Vertrag ist erst nach einer Nachfrist von zwei Wochen möglich.\n\nEinordnung / Denkanstoß:\n*   **Keine pauschale Strafe:** Da keine Vertragsstrafe im Vertrag steht, können Sie keine pauschale Geldstrafe verlangen.\n*   **Schadensersatz statt Strafe:** Sie können jedoch den konkreten, nachweisbaren Schaden, der durch die Verzögerung entsteht, ersetzt verlangen (z. B. Mietkosten für Zwischenlager, Überstunden, entgangener Gewinn, wenn dieser konkret beziffert ist).\n*   **Verzug:** Der Lieferant ist seit einer Woche in Verzug.\n*   **Rücktritt:** Sie können noch nicht zurücktreten, da die Nachfrist von zwei Wochen noch nicht abgelaufen ist.\n\n**Empfohlenes Vorgehen:**\n1.  **Sofortige Mahnung:** Fordern Sie den Lieferant schriftlich (E-Mail reicht oft, besser Einschreiben) zur Leistung auf.\n2.  **Nachfrist setzen:** Setzen Sie eine Nachfrist von zwei Wochen (ab Zugang der Mahnung) zur Lieferung.\n3.  **Schadensersatz vorbehalten:** Halten Sie in der Mahnung ausdrücklich vor, dass Sie sich den Ersatz des durch den Verzug entstehenden Schadens vorbehalten.\n4.  **Schäden dokumentieren:** Sammeln Sie ab sofort alle Belege für Kosten, die durch die Verzögerung entstehen.\n\n**Lücken / Risiken:**\n*   **Konkreter Schaden unbekannt:** Ohne konkrete Zahlen zu den entstandenen Kosten ist ein Schadensersatzanspruch schwer durchsetzbar.\n*   **Keine Vertragsstrafe:** Das Fehlen einer Vertragsstrafe macht die Durchsetzung von finanziellen Ansprüchen aufwendiger, da Sie den Schaden beweisen müssen.\n*   **Rücktritt erst später:** Sie sind noch an den Vertrag gebunden und können nicht einfach kündigen, bis die Nachfrist abgelaufen ist.\n\n**Bessere Alternative für die Zukunft:**\nVerhandeln Sie bei künftigen Verträgen eine **Vertragsstrafe** (z. B. 0,5 % des Auftragswerts pro angefangener Woche Verzug, gedeckelt auf 5–10 %). Das macht die Durchsetzung deutlich einfacher, da kein konkreter Schaden bewiesen werden muss.",
+      "s": 39.7
+     },
+     {
+      "id": "f5",
+      "text": "**Belegt:**\n*   Überstunden sind grundsätzlich durch Zeitausgleich (1:1) abzugelten.\n*   Eine Auszahlung ist nur mit Zustimmung der Geschäftsleitung möglich.\n*   Nicht ausgeglichene Stunden verfallen nach zwölf Monaten.\n\n**Einordnung / Denkanstoß:**\n*   **Rechtliche Lücke/Risiko:** Die Klausel „Verfall nach zwölf Monaten“ ist in Deutschland nach aktueller Rechtsprechung (BAG) **höchstwahrscheinlich unwirksam**, da sie gegen das Verbot der Verwirkung von Arbeitsentgelt verstößt. Überstunden sind in der Regel nicht verfallbar, sondern bleiben als Forderung bestehen, solange sie nicht verjährt sind (reguläre Verjährung: 3 Jahre).\n*   **Praxisrisiko:** Wenn ihr die Stunden jetzt nicht reguliert, habt ihr eine offene Forderung der Mitarbeiterin. Die interne Regelung schützt euch nicht vor einer späteren Klage auf Auszahlung.\n*   **Empfehlung:**\n    1.  **Kurzfristig:** Klärt mit der Mitarbeiterin, ob sie die Stunden nehmen oder auszahlen lassen möchte. Da die Auszahlung laut Dokument nur mit Zustimmung der Geschäftsleitung geht, braucht ihr diese explizit.\n    2.  **Mittelfristig:** Überprüft euer Arbeitszeitmodell. 80 Überstunden sind ein Warnsignal für Unterbesetzung oder ineffiziente Prozesse.\n    3.  **Langfristig:** Lasst die Klausel zum Verfall von einem Fachanwalt für Arbeitsrecht prüfen. Sie ist so nicht durchsetzbar und schafft falsche Sicherheit.\n\n**Fehlende Angaben / Rückfrage:**\n*   Gibt es einen Tarifvertrag oder eine Betriebsvereinbarung, die Vorrang vor der internen Regelung hat?\n*   Wie alt sind die 80 Überstunden (innerhalb der letzten 12 Monate oder älter)?",
+      "s": 30.4
+     }
+    ]
+   }
+  }
+ }
+}
