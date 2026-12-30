@@ -89,7 +89,8 @@ def windows_icu(arbeit: Path) -> list[str]:
     (koepfe / "unicode").mkdir(parents=True, exist_ok=True)
     for name in ("ucnv.h", "ucnv_err.h", "ustring.h", "utypes.h", "uvernum.h"):
         (koepfe / "unicode" / name).write_text("#include <icu.h>\n", encoding="ascii")
-    return ["-DLIBXML2_WITH_ICU=ON", f"-DICU_INCLUDE_DIR={koepfe.as_posix()}", f"-DICU_UC_LIBRARY={lib.as_posix()}", f"-DICU_DATA_LIBRARY={lib.as_posix()}", f"-DICU_I18N_LIBRARY={lib.as_posix()}"]
+    bibliotheken = [f"-DICU_{teil}_LIBRARY_RELEASE={lib.as_posix()}" for teil in ("UC", "DATA", "I18N")]  # ohne _RELEASE überschreibt FindICU die Angabe
+    return ["-DLIBXML2_WITH_ICU=ON", f"-DICU_INCLUDE_DIR={koepfe.as_posix()}", *bibliotheken]
 
 
 def bauen(variante: str, arbeit: Path, aus: Path) -> None:
