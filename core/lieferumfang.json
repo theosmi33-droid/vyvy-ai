@@ -182,8 +182,8 @@
  "offen": [
   {
    "teil": "lxml",
-   "befund": "Die Lizenzdatei des Pakets nennt iconv (LGPL 2.1) als Bestandteil der fertigen Pakete. Im fertigen macOS-Paket ist GNU libiconv fest eingebunden (nachgeprüft 29.12.2026); Windows- und Linux-Paket nicht selbst nachgeprüft. Die Standardbibliothek oder defusedxml ersetzen es nicht: python-docx und drafthorse verlangen lxml.",
-   "weg": "lxml für das Installationspaket selbst bauen, libxml2 ohne iconv; oder das fertige Paket prüfen und belegen, dass iconv fehlt."
+   "befund": "Die amtlichen fertigen Pakete bringen GNU libiconv (LGPL 2.1) mit: unter Linux und macOS an den Symbolen nachgewiesen, unter Windows mit libiconv 1.19 gebaut (30.12.2026). Der Eigenbau ohne libiconv ist für alle drei Plattformen gelungen (tools/lxml_eigenbau.py, research/results/lxml-eigenbau-2026-12-30.json); er ist noch in keinem Installationspaket.",
+   "weg": "Im Installationspaket das selbst gebaute Rad verwenden: Linux und macOS gegen die iconv-Funktion des Betriebssystems, Windows gegen die icu.dll des Betriebssystems (ab Windows 10 Version 1903); so fällt keine geprüfte Zeichenkodierung weg. Die Lizenzdatei des Quellpakets nennt iconv weiterhin."
   },
   {
    "teil": "reportlab, Schrift DarkGarden",

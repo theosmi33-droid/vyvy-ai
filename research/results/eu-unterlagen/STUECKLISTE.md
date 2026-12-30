@@ -67,11 +67,26 @@ Versionen der selbst festgelegten Pakete: `requirements.txt`.
 - reportlab: Schrift Bitstream Vera, wird in erzeugte PDF eingebettet – Bitstream-Vera-Lizenz
 - cryptography: OpenSSL – Apache-2.0
 
+## lxml ohne GNU libiconv (30.12.2026, Cloud)
+
+libxml2 2.15.4 und libxslt 1.1.45 statisch, ohne zlib, lxml 6.2.1 dagegen gebaut. Je Plattform liefen dieselben Testdateien zum Lesen von Word, Excel und PDF erst mit dem amtlichen Rad, dann mit dem Eigenbau; kein Test wurde durch den Eigenbau neu rot. Einzelheiten: `../lxml-eigenbau-2026-12-30.json`.
+
+| Plattform | Variante | Aus dem Betriebssystem | Nicht mehr lesbar (von den geprüften Kodierungen) | Tests Eigenbau | Lauf |
+|---|---|---|---|---|---|
+| Linux | gegen iconv der glibc | libc, libm | nichts | 2522 bestanden, 0 rot | 52725255250 |
+| Linux | ohne iconv | libc, libm | 18, siehe unten | 2522 bestanden, 0 rot | 52725255250 |
+| macOS | gegen /usr/lib/libiconv.2.dylib | libSystem, libiconv | nichts | 2492 bestanden, 1 rot wie mit dem amtlichen Rad | 52725255250 |
+| macOS | ohne iconv | libSystem | 18, siehe unten | 2492 bestanden, 1 rot wie mit dem amtlichen Rad | 52722968180 |
+| Windows | gegen icu.dll | u. a. icu.dll, bcrypt.dll | nichts | 2248 bestanden, 48 rot wie mit dem amtlichen Rad | 52725255250 |
+| Windows | ohne iconv | u. a. bcrypt.dll | 18, siehe unten | 2248 bestanden, 48 rot wie mit dem amtlichen Rad | 52725255250 |
+
+Ohne iconv und ICU entfallen (lesend): UTF-32, windows-1250, -1251, -1253, -1254, IBM437, IBM850, IBM037, macintosh, KOI8-R, Shift_JIS, EUC-JP, GB2312, GBK, GB18030, Big5, EUC-KR, außerdem Python-Zeichenketten mit Zeichen jenseits der BMP (etwa Emoji) als Eingabe. Erhalten bleiben UTF-8, UTF-16, US-ASCII, ISO-8859-1, -2, -5, -7, -9, -15 und windows-1252. In jeder Eigenbau-Variante entfällt außerdem das Lesen komprimierter XML-Dateien (zlib).
+
 ## Offen vor einer Auslieferung
 
 | Teil | Befund | Weg |
 |---|---|---|
-| lxml | Die Lizenzdatei des Pakets nennt iconv (LGPL 2.1) als Bestandteil der fertigen Pakete. Im fertigen macOS-Paket ist GNU libiconv fest eingebunden (nachgeprüft 29.12.2026); Windows- und Linux-Paket nicht selbst nachgeprüft. Die Standardbibliothek oder defusedxml ersetzen es nicht: python-docx und drafthorse verlangen lxml. | lxml für das Installationspaket selbst bauen, libxml2 ohne iconv; oder das fertige Paket prüfen und belegen, dass iconv fehlt. |
+| lxml | Die amtlichen fertigen Pakete bringen GNU libiconv (LGPL 2.1) mit: unter Linux und macOS an den Symbolen nachgewiesen, unter Windows mit libiconv 1.19 gebaut (30.12.2026). Der Eigenbau ohne libiconv ist für alle drei Plattformen gelungen (tools/lxml_eigenbau.py, research/results/lxml-eigenbau-2026-12-30.json); er ist noch in keinem Installationspaket. | Im Installationspaket das selbst gebaute Rad verwenden: Linux und macOS gegen die iconv-Funktion des Betriebssystems, Windows gegen die icu.dll des Betriebssystems (ab Windows 10 Version 1903); so fällt keine geprüfte Zeichenkodierung weg. Die Lizenzdatei des Quellpakets nennt iconv weiterhin. |
 | reportlab, Schrift DarkGarden | GPL-2.0 mit Schrift-Ausnahme, im Paket enthalten, vom Produkt nicht genutzt. | tools/schriften_beschneiden.py entfernt nach dem Installieren alle mitgelieferten Schriften außer Bitstream Vera, auch die ungeprüften Type-1-Schriften; der Container-Bau ruft es auf. Jeder weitere Installationsweg ruft dasselbe Werkzeug auf. |
 | Rust-Bausteine in cryptography und pydantic-core | cryptography und pydantic-core enthalten eingebaute Rust-Bausteine. cryptography nennt sie in einer Stückliste (MIT, Apache-2.0, BSD, Unicode-3.0), pydantic-core nicht; die Urheberhinweise und Lizenztexte der einzelnen Bausteine liegen den fertigen Paketen nicht bei. | Für das Installationspaket die Texte aus den Quellen der Bausteine (Cargo.lock der festgelegten Fassung) nachtragen. |
 | indirekte Pakete | Versionen nicht festgelegt. | Für das Installationspaket eine Liste mit Versionen und Prüfsummen erzeugen. |
