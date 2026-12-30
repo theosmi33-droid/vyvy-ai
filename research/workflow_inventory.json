@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 108,
+ "count": 109,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -5783,6 +5783,46 @@
    "artifacts": {
     "produced": [
      "lxml-${{ matrix.os }}-${{ matrix.variante }}"
+    ],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [],
+   "github": {
+    "state": "active",
+    "total_runs": 0,
+    "last_run": null,
+    "last_conclusion": null,
+    "active_now": 0
+   },
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "Nachweis für die offene Lizenzlage der Auslieferung (Kriterium 4.1)",
+   "way_back": "-"
+  },
+  {
+   "file": "lizenztexte.yml",
+   "name": "Lizenztexte",
+   "purpose": "Sammelt je Plattform die Lizenztexte aller mitgelieferten Bestandteile aus den frisch installierten Paketen (tools/lizenztexte.py, Kriterium 4.1). Rot heißt: ein Text fehlt oder ein Fund ist nicht erklärt.",
+   "repo_map_state": "Messlauf",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": true,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "lizenztexte-${{ matrix.os }}"
     ],
     "consumed": []
    },
