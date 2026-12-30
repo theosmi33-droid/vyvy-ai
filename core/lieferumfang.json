@@ -216,7 +216,7 @@
   {"komponente": "lxml", "kennung": "GPL", "erklaerung": "LICENSES.txt nennt das Testskript test.py des Quellbaums (GPL). Es ist nicht Teil des installierten Pakets."},
   {"komponente": "pillow", "kennung": "GPL", "erklaerung": "FreeType steht unter der FTL oder der GPL nach Wahl, genutzt wird die FTL. Der Abschnitt zu XZ Utils zählt GPL-Texte für Skripte auf, die nicht in liblzma stecken."},
   {"komponente": "pillow", "kennung": "LGPL", "erklaerung": "Der Abschnitt zu XZ Utils nennt LGPL nur für getopt_long in den Befehlszeilenwerkzeugen; liblzma selbst ist gemeinfrei."},
-  {"komponente": "pypdfium2", "kennung": "GPL", "erklaerung": "Der ICU-Text nennt autoconf-Hilfsskripte des Quellbaums (GPL mit Ausnahme), die nicht in der Bibliothek stecken."},
+  {"komponente": "pypdfium2", "kennung": "GPL", "erklaerung": "Der ICU-Text nennt autoconf-Hilfsskripte des Quellbaums (GPL mit Ausnahme), die nicht in der Bibliothek stecken. Die LLVM-Ausnahme im Text zu llvm-libc erwähnt die GPLv2 nur zur Verträglichkeit."},
   {"komponente": "pypdfium2", "kennung": "CC-BY", "erklaerung": "CC-BY-4.0 gilt laut Paketbeschreibung für Dokumentation und Beispiele von pypdfium2, nicht für die ausgelieferte Bibliothek."},
   {"komponente": "et-xmlfile", "kennung": "GPL", "erklaerung": "Der Text der PSF-Lizenz erklärt deren Verträglichkeit mit der GPL; kein GPL-Bestandteil."},
   {"komponente": "typing-extensions", "kennung": "GPL", "erklaerung": "Der Text der PSF-Lizenz erklärt deren Verträglichkeit mit der GPL; kein GPL-Bestandteil."}
