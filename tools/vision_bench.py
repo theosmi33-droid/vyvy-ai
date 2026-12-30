@@ -15,7 +15,10 @@ import argparse
 import json
 import random
 import re
-import resource
+try:
+    import resource  # nur POSIX; die Messung selbst gibt es unter Windows nicht
+except ImportError:
+    resource = None
 import subprocess
 import time
 from pathlib import Path

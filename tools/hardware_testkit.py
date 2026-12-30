@@ -20,7 +20,10 @@ import json
 import os
 import platform
 import re
-import resource
+try:
+    import resource  # nur POSIX; die Messung selbst gibt es unter Windows nicht
+except ImportError:
+    resource = None
 import shutil
 import subprocess
 import sys
