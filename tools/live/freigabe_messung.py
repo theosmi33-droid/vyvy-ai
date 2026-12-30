@@ -211,7 +211,7 @@ def ersetzt_wo(vorher: str, nachher: str) -> bytearray:
 
 def werte_maske(docs: list[dict], maskiert: list[list[str]]) -> dict:
     """Zeichengenau: Funde je festem Muster (nur Buchstaben und Ziffern) und was außerhalb davon ersetzt wurde."""
-    erg = {"fest": {}, "firma": {}, "geschaeft": {}, "daneben": {}}
+    erg = {"fest": {}, "firma": {}, "geschaeft": {}, "daneben": {}, "daneben_zeilen": []}
     for d, zeilen in zip(docs, maskiert):
         m = [ersetzt_wo(a, b) for a, b in zip(d["zeilen"], zeilen)]
         muster = [bytearray(len(z)) for z in d["zeilen"]]
@@ -232,10 +232,14 @@ def werte_maske(docs: list[dict], maskiert: list[list[str]]) -> dict:
         x = erg["daneben"].setdefault(gruppe(d), [0, 0, 0, 0])  # Zeichen außerhalb der Muster, davon ersetzt, Dateien, davon betroffen
         daneben = 0
         for z, text in enumerate(d["zeilen"]):
+            hier = 0
             for i, c in enumerate(text):
                 if c.isalnum() and not muster[z][i]:
                     x[0] += 1
-                    daneben += m[z][i]
+                    hier += m[z][i]
+            daneben += hier
+            if hier and gruppe(d) == "Rechnungen" and len(erg["daneben_zeilen"]) < 60:  # nur im Ergebnis, erfundene Zeilen: was trifft die Maske auf Rechnungen sonst noch?
+                erg["daneben_zeilen"].append([text, zeilen[z]])
         x[1] += daneben
         x[2] += 1
         x[3] += daneben > 0
