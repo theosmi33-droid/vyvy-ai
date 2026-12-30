@@ -12,6 +12,9 @@ sys.path.insert(0, str(ROOT / "tools" / "live"))
 import pii_arbeiter as A  # noqa: E402
 import pii_bench as P  # noqa: E402
 import pii_daten as D  # noqa: E402
+import pii_einordnung as E  # noqa: E402
+import pii_faelle as F  # noqa: E402
+import pii_kennungen as K  # noqa: E402
 
 
 def _wahr(docs, liste="geheim"):
@@ -77,8 +80,11 @@ def test_arbeitsprozess_liefert_funde_endet_und_laesst_sich_abbrechen():
 def test_die_modelle_sind_fest_und_ihre_lizenz_ist_erlaubt():
     for name, m in json.loads(P.MODELLE.read_text(encoding="utf-8")).items():
         assert m["lizenz"] in ("Apache-2.0", "MIT"), name
-        assert m["art"] == "spacy" or len(m["revision"]) == 40, name
-        summen = [m["sha256"]] if m["art"] == "spacy" else [s for n, s in m["dateien"].items() if n.startswith("onnx/")]
+        if name.startswith("gliner-eigen-"):
+            assert m["modell"].startswith("onnx/")  # entsteht im Lauf aus den festen Quellen
+            continue
+        assert m.get("art") == "spacy" or len(m["revision"]) == 40, name
+        summen = [m["sha256"]] if m.get("art") == "spacy" else [s for n, s in m["dateien"].items() if n.startswith("onnx/") or n in ("pytorch_model.bin", "spm.model")]
         assert summen and all(len(s) == 64 for s in summen), name
 
 
@@ -107,3 +113,69 @@ def test_gliner_eingaben_und_auswertung_ohne_modell():
     text = "Frau Ada Beispiel kommt."
     ((a, e, art, wert),) = g.finde(text)
     assert (text[a:e], art) == ("Ada Beispiel", "person") and wert > 0.9
+
+
+def test_pruefziffern_an_veroeffentlichten_beispielen():
+    for zeile, art in (("IBAN DE89 3704 0044 0532 0130 00 bitte", "konto"), ("AT61 1904 3002 3457 3201", "konto"), ("CH93 0076 2011 6238 5295 7.", "konto"), ("756.9217.0769.85", "kennnummer"),
+                       ("SVNR 1237 010180", "kennnummer"), ("ID 86 095 742 719", "kennnummer"), ("15 070649 C 103", "kennnummer")):
+        ((a, e, gefunden),) = K.finde(zeile)
+        assert gefunden == art and zeile[a:e][0].isalnum() and zeile[a:e][-1].isalnum()
+    for falsch in ("DE89 3704 0044 0532 0130 01", "756.9217.0769.84", "SVNR 1238 010180", "86 095 742 718", "15 070649 C 104", "Rechnung 4711 vom 01.01.2026"):
+        assert not K.finde(falsch), falsch
+
+
+def test_erfundene_kennungen_bestehen_die_pruefziffer():
+    docs = D.satz(12) + F.satz("abstimmung", 6) + F.satz("pruefung", 6)
+    stellen = [(d["zeilen"][s["zeile"]], s) for d in docs for s in d["geheim"] if s["art"] in ("kennnummer", "konto")]
+    assert len(stellen) > 30
+    for zeile, s in stellen:
+        assert any(a <= s["start"] and e >= s["ende"] for a, e, _ in K.finde(zeile))
+
+
+def test_abstimmungs_und_pruefteil_sind_getrennt_und_die_wahrheit_passt():
+    ab, pr = F.satz("abstimmung", 6), F.satz("pruefung", 6)
+    assert len(ab) == len(pr) == 6 * (len(F.GESCHUETZT) + len(F.FREI)) and not {"\n".join(d["zeilen"]) for d in ab} & {"\n".join(d["zeilen"]) for d in pr}
+    for d in ab + pr:
+        assert d["geschuetzt"] == (d["bauart"] in F.GESCHUETZT)
+        for s in d["geheim"] + d["bleibt"]:
+            stueck = d["zeilen"][s["zeile"]][s["start"]:s["ende"]]
+            assert stueck and stueck == stueck.strip()
+
+
+def test_einordnung_lernt_nur_am_abstimmungsteil_und_wertet_die_sperre():
+    np = pytest.importorskip("numpy")
+    r = np.random.default_rng(1)
+    y = [i % 2 == 0 for i in range(80)]
+    x = [[float(r.normal(2.0 if g else -2.0)), 1.0] for g in y]
+    ab, pr = E.gelernt(x[:40], y[:40], x[40:])
+    t = E.schwelle(ab, y[:40], 0.0)
+    assert all(v >= t for v, g in zip(ab, y[:40]) if g) and sum((v >= t) != g for v, g in zip(pr, y[40:])) <= 4
+    assert E.schwelle([1.0, 2.0, 3.0] * 40, [True] * 120, 0.02) == 1.0
+    docs = F.satz("pruefung", 3)
+    perfekt = E.werte_sperre(docs, [d["geschuetzt"] for d in docs], [[] for _ in docs])
+    assert perfekt["uebersehen"] == [0, 21] and perfekt["rechnung_gesperrt"] == [0, 9] and perfekt["text_gesperrt"] == [0, 21]
+    assert E.werte_sperre(docs, [False] * len(docs), [[] for _ in docs])["uebersehen"] == [21, 21]
+
+
+def test_einordnung_bewertet_alle_wege_mit_vektoren_aus_dem_einbetter():
+    np = pytest.importorskip("numpy")
+    r = np.random.default_rng(2)
+    ab, pr = F.satz("abstimmung", 4), F.satz("pruefung", 4)
+
+    def vek(docs):
+        aus = []
+        for d in docs:
+            v = r.normal(size=(len(E.bloecke(d)), 8))
+            aus.append(v / np.linalg.norm(v, axis=1, keepdims=True))
+        return aus
+
+    funde = lambda docs: [[[s["zeile"], s["start"], s["ende"], "betrag", 0.9] for s in d["geheim"] if s["art"] == "betrag_person"] for d in docs]  # noqa: E731
+    wege = E.bewerte(ab, pr, funde(ab), funde(pr), vek(ab), vek(pr), vek(ab[:1])[0], vek(ab[1:2])[0])
+    assert len(wege) == 4 and all(len(a) == len(ab) and len(p) == len(pr) for a, p in wege.values())
+
+
+def test_gesamttabelle_nimmt_messung_allein_und_daneben(tmp_path):
+    neben = {"kandidat": "x", "antwort_vorher_s": [1.0, None], "lagen": {"Server + Dienst + Arbeitsprozess": {"gescheitert": "SystemExit", "oom_kill": 1, "antwort_danach_s": None}}}
+    (tmp_path / "neben-x.json").write_text(json.dumps(neben), encoding="utf-8")
+    (tmp_path / "einordnung.json").write_text(json.dumps({"werte": {}}), encoding="utf-8")
+    assert "| x | Server + Dienst + Arbeitsprozess |" in P.gesamt(tmp_path) and "gescheitert" in P.gesamt(tmp_path)

@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import random
 
+import pii_kennungen as K
+
 VORNAMEN = ("Anna Jonas Mira Tobias Leyla Kerem Sofia Paul Greta Emil Nadia Ole Clara Yusuf Ida Bruno Marlene Florian Aylin Severin Theresa Korbinian Vreni Reto Ursina Beat "
             "Ngozi Priya Mehmet Katarzyna Dragan Hannelore Joachim Friederike Lorenz Annelies Matteo Fatima Sven Irmgard").split()
 NACHNAMEN = ("Weber Kaya Lindner Brandt Yilmaz Sommer Haas Vogel Petrović Nguyen Schuster Arslan Roth Seidel Bachmann Öztürk Koch Bauer Mai Huber Gruber Pichler Steiner Zürcher "
@@ -79,15 +81,39 @@ class Erfinder:
 
     def iban(self) -> str:
         laenge = {"DE": 18, "AT": 16, "CH": 17}[self.land]
-        s = f"{self.land}{self.r.randint(10, 99)}" + "".join(str(self.r.randint(0, 9)) for _ in range(laenge))
+        konto = "".join(str(self.r.randint(0, 9)) for _ in range(laenge))
+        pruef = 98 - int(konto + "".join(str(int(c, 36)) for c in self.land) + "00") % 97
+        s = f"{self.land}{pruef:02d}{konto}"
         return " ".join(s[i:i + 4] for i in range(0, len(s), 4))
 
+    def ziffern(self, n: int) -> list[int]:
+        return [self.r.randint(1, 9)] + [self.r.randint(0, 9) for _ in range(n - 1)]
+
+    def geburt(self) -> str:
+        return f"{self.r.randint(1, 28):02d}{self.r.randint(1, 12):02d}{self.r.randint(60, 99)}"
+
     def versicherung(self) -> str:
+        """Schweiz: AHV-Nummer; Österreich: Sozialversicherungsnummer; Deutschland: Rentenversicherungsnummer. Alle mit gültiger Prüfziffer."""
         if self.land == "CH":
-            return f"756.{self.r.randint(1000, 9999)}.{self.r.randint(1000, 9999)}.{self.r.randint(10, 99)}"
+            z = [7, 5, 6] + [self.r.randint(0, 9) for _ in range(9)]
+            s = "".join(map(str, z)) + str(K.ahv_pruefziffer(z))
+            return f"{s[:3]}.{s[3:7]}.{s[7:11]}.{s[11:]}"
         if self.land == "AT":
-            return f"{self.r.randint(1000, 9999)} {self.r.randint(1, 28):02d}{self.r.randint(1, 12):02d}{self.r.randint(60, 99)}"
-        return f"{self.r.randint(10, 99)} {self.r.randint(1, 28):02d}{self.r.randint(1, 12):02d}{self.r.randint(60, 99)} {self.r.choice('ABKMSW')} {self.r.randint(100, 999)}"
+            while True:
+                lfd, geburt = "".join(map(str, self.ziffern(3))), self.geburt()
+                p = K.svnr_at_pruefziffer([int(c) for c in lfd + "0" + geburt])
+                if p < 10:
+                    return f"{lfd}{p} {geburt}"
+        bereich, geburt, buchstabe, serie = f"{self.r.randint(10, 89)}", self.geburt(), self.r.choice("ABKMSW"), f"{self.r.randint(0, 99):02d}"
+        return f"{bereich} {geburt} {buchstabe} {serie}{K.rv_de_pruefziffer(bereich + geburt, buchstabe, serie)}"
+
+    def steuernummer(self) -> str:
+        """Deutschland: Steuer-ID; Österreich und Schweiz: die Versicherungsnummer (dort die übliche Kennung einer Person in Unterlagen)."""
+        if self.land != "DE":
+            return self.versicherung()
+        z = self.ziffern(10)
+        s = "".join(map(str, z)) + str(K.steuer_id_pruefziffer(z))
+        return f"{s[:2]} {s[2:5]} {s[5:8]} {s[8:]}"
 
 
 def _positionen(b: Blatt, e: Erfinder) -> None:
@@ -230,7 +256,7 @@ def personalbrief(e: Erfinder) -> dict:
     b.z(G("person", f"{v} {n}"), ", ", G("adresse", e.strasse()), ", ", G("adresse", e.ort()))
     b.z("Liebe " if e.r.random() < 0.5 else "Hallo ", G("person", v), ",")
     b.z("zum ", B("datum", e.datum()), " erhöhen wir dein monatliches Gehalt auf ", G("betrag_person", e.betrag(2800, 6500)), f" {e.w} brutto.")
-    b.z("Deine Steuernummer ", G("kennnummer", f"{e.r.randint(10, 99)} {e.r.randint(100, 999)} {e.r.randint(100, 999)} {e.r.randint(100, 999)}"), " und das Konto ", G("konto", e.iban()), " bleiben hinterlegt.")
+    b.z("Deine Steuernummer ", G("kennnummer", e.steuernummer()), " und das Konto ", G("konto", e.iban()), " bleiben hinterlegt.")
     b.z("Die Probezeit endet damit; die Kündigungsfrist beträgt nun ", B("frist", "drei Monate"), ".")
     return b.d
 

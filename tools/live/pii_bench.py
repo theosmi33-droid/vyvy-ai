@@ -2,6 +2,8 @@
 
     pii_bench.py laden   <kandidat> --ziel DIR               Modell am festen Stand holen und prüfen (nur im Prüflauf; Liste: tools/live/pii_modelle.json)
     pii_bench.py lauf    <kandidat> --ziel DIR --out X.json  messen: Funde, Textverlust, Speicherspitze, Dauer, Freigabe beim Ende und beim Abbruch
+    pii_bench.py neben   <kandidat> --ziel DIR --out X.json [--einbetter F.gguf]  Spitze neben dem echten Modellserver und Dienst (nach „live.py einrichten“, in einer Speichergrenze)
+    pii_bench.py vergleich --ziel DIR --gegen DIR2           Anteil gleicher Funde zweier GLiNER-Dateien
     pii_bench.py abgleich <kandidat> --ziel DIR              eigene GLiNER-Ansteuerung gegen die Bibliothek „gliner“ (braucht torch)
     pii_bench.py pakete                                      Lizenzangaben und mitgelieferte Bibliotheken der installierten Pakete
     pii_bench.py gesamt  --aus DIR                           eine Tabelle über alle Ergebnisse"""
@@ -9,6 +11,7 @@
 from __future__ import annotations
 
 import argparse
+import contextlib
 import hashlib
 import json
 import math
@@ -17,6 +20,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -25,10 +29,10 @@ HIER = Path(__file__).resolve().parent
 sys.path.insert(0, str(HIER))
 import pii_arbeiter as A  # noqa: E402
 import pii_daten as D  # noqa: E402
+import pii_kennungen as K  # noqa: E402
 
 MODELLE = HIER / "pii_modelle.json"
 GESCHUETZTE_KLASSEN = ("lohn", "personal", "medizin")
-SPERRT_DIE_DATEI = ("betrag", "gesundheit")  # Funde dieser Arten sperren in der Variante „Dateisperre“ das ganze Dokument
 MiB = 1024 * 1024
 
 
@@ -53,7 +57,7 @@ def laden(kandidat: str, ziel: Path) -> None:
     if os.environ.get("GITHUB_ACTIONS") != "true":
         raise SystemExit("Modelle werden nur im Prüflauf auf GitHub geholt.")
     m = modell(kandidat)
-    if m["art"] == "spacy":
+    if m.get("art") == "spacy":
         rad = ziel / m["url"].rsplit("/", 1)[1]
         _hole(m["url"], rad, m["sha256"])
         subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--no-deps", str(rad)], check=True)
@@ -121,19 +125,19 @@ def zaehle(docs: list[dict], je_doc: list[list[bytearray]]) -> dict:
     return erg
 
 
-def varianten(docs: list[dict], spannen: list[list[list]], schwellen: tuple[float, ...]) -> dict:
+def mit_kennungen(docs: list[dict], spannen: list[list[list]], iban: bool) -> list[list[list]]:
+    """Die Funde und dazu die Kennungen mit bestandener Prüfziffer (tools/live/pii_kennungen.py), mit oder ohne IBAN."""
+    return [sp + [[nr, a, e, art, 1.0] for nr, z in enumerate(d["zeilen"]) for a, e, art in K.finde(z) if iban or art != "konto"] for d, sp in zip(docs, spannen)]
+
+
+def varianten(docs: list[dict], spannen: list[list[list]], schwelle: float) -> dict:
     """Dieselben Funde in mehreren Bauweisen gewertet."""
-    aus = {}
-    for s in schwellen:
-        roh = [[x for x in sp if x[4] >= s] for sp in spannen]
-        mit = [r + A.wiederholungen(d["zeilen"], r) for d, r in zip(docs, roh)]
-        name = f" (Schwelle {s})" if len(schwellen) > 1 else ""
-        aus["A nur Modell" + name] = zaehle(docs, [masken(d, x) for d, x in zip(docs, roh)])
-        aus["A Modell + Namen im ganzen Dokument" + name] = zaehle(docs, [masken(d, x) for d, x in zip(docs, mit)])
-        if any(x[3] in SPERRT_DIE_DATEI for sp in roh for x in sp):
-            aus["A + Dateisperre bei Lohn- oder Gesundheitsfund" + name] = zaehle(docs, [masken(d, x, any(y[3] in SPERRT_DIE_DATEI for y in x)) for d, x in zip(docs, mit)])
-        aus["B Schutzklasse fehlerfrei erkannt + Modell" + name] = zaehle(docs, [masken(d, x, d["klasse"] in GESCHUETZTE_KLASSEN) for d, x in zip(docs, mit)])
-    return aus
+    roh = [[x for x in sp if x[4] >= schwelle] for sp in spannen]
+    namen = [r + A.wiederholungen(d["zeilen"], r) for d, r in zip(docs, roh)]
+    nummern, alles = mit_kennungen(docs, namen, False), mit_kennungen(docs, namen, True)
+    werte = lambda je, sperrt=lambda d: False: zaehle(docs, [masken(d, x, sperrt(d)) for d, x in zip(docs, je)])  # noqa: E731
+    return {"A nur Modell": werte(roh), "A Modell + Namen im ganzen Dokument": werte(namen), "A + Prüfziffer Steuer- und Versicherungsnummern": werte(nummern), "A + Prüfziffer auch IBAN": werte(alles),
+            "B Obergrenze (Klasse fehlerfrei) + A mit Prüfziffer": werte(alles, lambda d: d["klasse"] in GESCHUETZTE_KLASSEN)}
 
 
 def freigabeliste(docs: list[dict]) -> dict:
@@ -200,13 +204,15 @@ def speicher() -> dict:
     return aus
 
 
-def arbeite(auftrag: dict, abbrechen: bool = False) -> dict:
+def arbeite(auftrag: dict, abbrechen: bool = False, bei_start=None) -> dict:
     """Ein Lauf des Arbeitsprozesses. `abbrechen`: nach dem ersten Dokument hart beenden, wie wenn eine Frage kommt."""
     with tempfile.TemporaryFile() as fehler:
         t = time.monotonic()
-        p = subprocess.Popen([sys.executable, str(HIER / "pii_arbeiter.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=fehler)
+        p = subprocess.Popen([os.environ.get("PII_PYTHON") or sys.executable, str(HIER / "pii_arbeiter.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=fehler)
         p.stdin.write(json.dumps(auftrag).encode())
         p.stdin.close()
+        if bei_start:
+            bei_start(p.pid)
         aus = {"spannen": [], "zeiten": []}
         for zeile in p.stdout:
             x = json.loads(zeile)
@@ -232,35 +238,131 @@ def arbeite(auftrag: dict, abbrechen: bool = False) -> dict:
     return aus
 
 
-def lauf(kandidat: str, ziel: Path, je: int, out: Path, ballast_mb: int) -> dict:
+def _auftrag(kandidat: str, ziel: Path, docs: list[dict]) -> dict:
+    m = modell(kandidat)
+    return {"art": m["art"], "ordner": str(ziel), "modell": m.get("modell", ""), "dokumente": [d["zeilen"] for d in docs], "threads": os.cpu_count()}
+
+
+def lauf(kandidat: str, ziel: Path, je: int, out: Path) -> dict:
     m = modell(kandidat)
     docs = D.satz(je)
-    auftrag = {"art": m["art"], "ordner": str(ziel), "modell": m.get("modell", ""), "dokumente": [d["zeilen"] for d in docs], "threads": os.cpu_count()}
+    auftrag = _auftrag(kandidat, ziel, docs)
     vorher = speicher()
     a = arbeite(auftrag)
     nachher = speicher()
     abbruch = arbeite(auftrag, abbrechen=True)
-    neben = {}
-    if ballast_mb:
-        ballast = b"\x01" * (ballast_mb * MiB)  # steht für Modellserver und Dienst, die während des Einlesens geladen bleiben
-        try:
-            x = arbeite({**auftrag, "dokumente": auftrag["dokumente"][:30]})
-            neben = {"ballast_mib": ballast_mb, "arbeiter_vmhwm_mib": x.get("vmhwm_mib"), "gruppe": speicher(), "dokumente_fertig": len(x["spannen"])}
-        except SystemExit:
-            neben = {"ballast_mib": ballast_mb, "gruppe": speicher(), "gescheitert": True}
-        del ballast
     zeichen = sum(len(z) for d in docs for z in d["zeilen"])
     zeiten = sorted(a["zeiten"])
-    erg = {"kandidat": kandidat, "lizenz": m["lizenz"], "herkunft": m["herkunft"], "dateien_mib": m["bytes"] // MiB, "rechner": _rechner(),
+    datei = ziel / m.get("modell", "")
+    erg = {"kandidat": kandidat, "lizenz": m["lizenz"], "herkunft": m["herkunft"], "dateien_mib": (datei.stat().st_size if m.get("modell") and datei.is_file() else m.get("bytes", 0)) // MiB, "rechner": _rechner(),
            "dokumente": len(docs), "zeichen": zeichen, "laden_s": round(a["laden_s"], 2), "start_bis_bereit_s": round(a["start_bis_bereit_s"], 2),
            "s_je_dokument_median": round(statistics.median(zeiten), 3), "s_je_dokument_p90": round(zeiten[int(0.9 * (len(zeiten) - 1))], 3), "s_je_1000_zeichen": round(1000 * sum(zeiten) / zeichen, 3),
            "arbeiter_vmhwm_mib": a.get("vmhwm_mib"), "gruppe_vorher": vorher, "gruppe_nachher": nachher, "freigabe_ende_ms": round(a["freigabe_ms"]), "freigabe_abbruch_ms": round(abbruch["freigabe_ms"]),
-           "neben_ballast": neben,
-           "werte": {**varianten(docs, a["spannen"], (0.3, 0.5) if m["art"] == "gliner" else (0.0,)), "C Freigabeliste, fehlerfrei eingeordnet (ohne Modell)": freigabeliste(docs)}}
+           "werte": {**varianten(docs, a["spannen"], 0.3 if m["art"] == "gliner" else 0.0), "C Freigabeliste, fehlerfrei eingeordnet (ohne Modell)": freigabeliste(docs)}}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(erg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(bericht(erg))
     return erg
+
+
+# ---------------------------------------------------------------- Neben dem Modellserver
+class Messfuehler:
+    """Alle 0,2 s: anteiliger Speicher (PSS) aller Prozesse dieses Laufs und der fest belegte Speicher der Gruppe; behalten wird die Spitze."""
+
+    def __init__(self, baum, pss) -> None:
+        self.baum, self.pss, self.spitze = baum, pss, {"pss_zusammen_mib": 0, "anonym_mib": 0}
+        self.ende = threading.Event()
+        self.faden = threading.Thread(target=self._miss, daemon=True)
+
+    def _miss(self) -> None:
+        while not self.ende.wait(0.2):
+            summe = round(1024 * sum(self.pss(p) for p in self.baum(os.getpid())))
+            self.spitze["pss_zusammen_mib"] = max(self.spitze["pss_zusammen_mib"], summe)
+            self.spitze["anonym_mib"] = max(self.spitze["anonym_mib"], speicher().get("anonym", 0))
+
+    def __enter__(self):
+        self.faden.start()
+        return self
+
+    def __exit__(self, *_) -> None:
+        self.ende.set()
+        self.faden.join()
+
+
+def neben(kandidat: str, ziel: Path, je: int, out: Path, einbetter: Path | None) -> dict:
+    """Modellserver (4B) und Dienst laufen wie im Büro, dazu liest der Arbeitsprozess ein. Gemessen in der Speichergrenze, in der dieser Aufruf steht."""
+    sys.path.insert(0, str(HIER.parents[1]))
+    import mikro_fundstelle as W
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    auftrag = _auftrag(kandidat, ziel, D.satz(je))
+    absatz = "Die Verwaltung prüft die eingegangenen Rechnungen, vergleicht die Beträge mit den Bestellungen und legt die Frist für die Zahlung fest. "
+
+    def frage(nummer: int) -> float | None:
+        body = json.dumps({"messages": [{"role": "user", "content": f"Anfrage {nummer}. " + absatz * 40 + "Fasse das in drei Sätzen zusammen."}], "max_tokens": 80, "temperature": 0, "cache_prompt": False,
+                           "chat_template_kwargs": {"enable_thinking": False}}).encode()
+        t = time.monotonic()
+        try:
+            with urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{W.PORT}/v1/chat/completions", data=body, headers={"Content-Type": "application/json"}), timeout=900) as r:
+                json.load(r)
+        except (OSError, ValueError):
+            return None  # der Modellserver antwortet nicht mehr: auch das ist ein Ergebnis
+        return round(time.monotonic() - t, 1)
+
+    server = W.Server(out.with_suffix(".server.log"))
+    dienst = None
+    try:
+        with tempfile.TemporaryDirectory() as t, out.with_suffix(".dienst.log").open("wb") as protokoll:
+            (Path(t) / "daten").mkdir()
+            dienst = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", "127.0.0.1", "--port", "8000", "--pack", "qwen3.5-4b", "--mandant", "live", "--frist", "600", "--nativ"],
+                                      stdout=protokoll, stderr=subprocess.STDOUT, cwd=HIER.parents[1], env={**os.environ, "VYVY_SERVER_URL": f"http://127.0.0.1:{W.PORT}", "VYVY_DATEN": str(Path(t) / "daten")})
+            for _ in range(120):
+                try:
+                    with urllib.request.urlopen("http://127.0.0.1:8000/health", timeout=3):
+                        break
+                except OSError:
+                    time.sleep(1)
+            erg = {"kandidat": kandidat, "rechner": _rechner(), "modellserver": "Qwen3.5-4B Q4_K_M", "grenze": "3800 MiB ohne Auslagerung", "antwort_vorher_s": [frage(1), frage(2)], "lagen": {}}
+            for lage in ("Server + Dienst + Arbeitsprozess", "dazu der Einbetter der Ordnersuche"):
+                if lage.startswith("dazu") and einbetter is None:
+                    continue
+                vor = speicher().get("oom_kill", 0)
+                m = Messfuehler(W._baum, W._pss)
+                try:
+                    with _einbetter(einbetter if lage.startswith("dazu") else None) as ein, m:
+                        if ein:
+                            for d in auftrag["dokumente"][:40]:
+                                ein("\n".join(d)[:1800])
+                        x = arbeite(auftrag)
+                    ergebnis = {"arbeiter_vmhwm_mib": x.get("vmhwm_mib"), "dokumente_fertig": len(x["spannen"]), "s_je_dokument_median": round(statistics.median(x["zeiten"]), 3)}
+                except (SystemExit, Exception) as e:  # zu wenig Speicher zeigt sich als Abbruch eines Prozesses
+                    ergebnis = {"gescheitert": type(e).__name__}
+                erg["lagen"][lage] = {**ergebnis, **m.spitze, "oom_kill": speicher().get("oom_kill", 0) - vor, "antwort_danach_s": frage(3 + len(erg["lagen"])), "dienst_laeuft": dienst.poll() is None}
+                out.write_text(json.dumps(erg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")  # jede Lage sofort sichern
+            with contextlib.suppress(OSError):
+                erg["server_gib"] = server.speicher()
+            erg["gruppe"] = speicher()
+    finally:
+        if dienst:
+            dienst.terminate()
+        server.stopp()
+    out.write_text(json.dumps(erg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    print("\n".join([f"### {kandidat}: neben Modellserver und Dienst", "", "```json", json.dumps(erg, ensure_ascii=False, indent=1), "```"]))
+    return erg
+
+
+@contextlib.contextmanager
+def _einbetter(datei: Path | None):
+    if datei is None:
+        yield None
+        return
+    import ordner_einbetter
+
+    from vyvy_core import ordner_index as I
+
+    aufruf, arbeit = ordner_einbetter.server_aufruf()
+    with I.Einbetter.festgelegt(aufruf, datei, arbeitsordner=arbeit, threads=os.cpu_count()).server() as ein:
+        yield ein
 
 
 def _rechner() -> str:
@@ -273,17 +375,22 @@ def _rechner() -> str:
 
 def bericht(e: dict) -> str:
     kopf = {k: v for k, v in e.items() if k != "werte"}
-    arten = "\n".join(f"- {name}: {je_art(v)}" for name, v in e["werte"].items() if name.startswith("A Modell + Namen"))
+    arten = "\n".join(f"- {name}: {je_art(v)}" for name, v in e["werte"].items() if name in ("A Modell + Namen im ganzen Dokument", "A + Prüfziffer auch IBAN"))
     return "\n".join([f"### {e['kandidat']}", "", "```json", json.dumps(kopf, ensure_ascii=False, indent=1), "```", "", tabelle(e["werte"]), "", "Nicht vollständig geschwärzt je Art:", arten])
 
 
 def gesamt(aus: Path) -> str:
-    docs = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(aus.rglob("*.json"))]
-    z = ["| Modell | Lizenz | Dateien MiB | Spitze Arbeitsprozess MiB | Spitze Gruppe MiB | Laden s | s je Dokument (Median, p90) | Freigabe Ende / Abbruch ms | oom_kill |", "|---|---|---|---|---|---|---|---|---|"]
+    alle = [json.loads(p.read_text(encoding="utf-8")) for p in sorted(aus.rglob("*.json"))]
+    docs = [d for d in alle if "kandidat" in d and "lagen" not in d]
+    z = ["| Modell | Datei MiB | Spitze Arbeitsprozess MiB | Spitze Gruppe allein MiB | Laden s | s je Dokument (Median, p90) | Freigabe Ende / Abbruch ms |", "|---|---|---|---|---|---|---|"]
     for d in docs:
-        g = d["neben_ballast"].get("gruppe") or d["gruppe_nachher"]
-        z.append(f"| {d['kandidat']} | {d['lizenz']} | {d['dateien_mib']} | {d['arbeiter_vmhwm_mib']} | {d['gruppe_nachher'].get('spitze', '–')} | {d['laden_s']} | {d['s_je_dokument_median']}, "
-                 f"{d['s_je_dokument_p90']} | {d['freigabe_ende_ms']} / {d['freigabe_abbruch_ms']} | {g.get('oom_kill', '–')} |")
+        z.append(f"| {d['kandidat']} | {d['dateien_mib']} | {d['arbeiter_vmhwm_mib']} | {d['gruppe_nachher'].get('spitze', '–')} | {d['laden_s']} | {d['s_je_dokument_median']}, {d['s_je_dokument_p90']} | "
+                 f"{d['freigabe_ende_ms']} / {d['freigabe_abbruch_ms']} |")
+    z += ["", "| Modell | Lage neben dem Modellserver | Spitze PSS aller Prozesse MiB | fest belegt MiB | Arbeitsprozess MiB | fertig | oom_kill | Antwort vorher / danach s |", "|---|---|---|---|---|---|---|---|"]
+    for d in (d for d in alle if "lagen" in d):
+        for lage, x in d["lagen"].items():
+            z.append(f"| {d['kandidat']} | {lage} | {x.get('pss_zusammen_mib')} | {x.get('anonym_mib')} | {x.get('arbeiter_vmhwm_mib', 'gescheitert')} | {x.get('dokumente_fertig', 0)} | {x.get('oom_kill')} | "
+                     f"{d['antwort_vorher_s'][-1]} / {x.get('antwort_danach_s')} |")
     werte = {f"{d['kandidat']}: {name}": v for d in docs for name, v in d["werte"].items() if not name.startswith("C ")}
     if docs:
         werte["C Freigabeliste, fehlerfrei eingeordnet (ohne Modell)"] = docs[0]["werte"]["C Freigabeliste, fehlerfrei eingeordnet (ohne Modell)"]
@@ -308,6 +415,14 @@ def abgleich(kandidat: str, ziel: Path, faelle: int = 40) -> str:
     return f"Abgleich mit der Bibliothek ({kandidat}): {gemeinsam} von {alle} Funden gleich."
 
 
+def vergleich(ziel: Path, gegen: Path, gegen_modell: str, modell_datei: str) -> str:
+    """Zwei GLiNER-Dateien an denselben Dokumenten: Anteil gleicher Funde ab Schwelle 0,3."""
+    docs = [d["zeilen"] for d in D.satz(4)]
+    a, b = (arbeite({"art": "gliner", "ordner": str(o), "modell": m, "dokumente": docs, "threads": os.cpu_count()})["spannen"] for o, m in ((ziel, modell_datei), (gegen, gegen_modell)))
+    mengen = [{(i, *s[:4]) for i, sp in enumerate(x) for s in sp if s[4] >= 0.3} for x in (a, b)]
+    return f"Gleiche Funde: {len(mengen[0] & mengen[1])} von {len(mengen[0] | mengen[1])}."
+
+
 def pakete() -> str:
     from importlib import metadata
 
@@ -322,18 +437,23 @@ def pakete() -> str:
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("was", choices=("laden", "lauf", "abgleich", "pakete", "gesamt"))
+    ap.add_argument("was", choices=("laden", "lauf", "neben", "vergleich", "abgleich", "pakete", "gesamt"))
     ap.add_argument("kandidat", nargs="?")
     ap.add_argument("--ziel", type=Path)
     ap.add_argument("--out", type=Path)
     ap.add_argument("--aus", type=Path)
     ap.add_argument("--je", type=int, default=20, help="Dokumente je Bauart")
-    ap.add_argument("--ballast-mib", type=int, default=0)
+    ap.add_argument("--gegen", type=Path)
+    ap.add_argument("--einbetter", type=Path)
     a = ap.parse_args(argv)
     if a.was == "laden":
         laden(a.kandidat, a.ziel)
     elif a.was == "lauf":
-        lauf(a.kandidat, a.ziel, a.je, a.out, a.ballast_mib)
+        lauf(a.kandidat, a.ziel, a.je, a.out)
+    elif a.was == "neben":
+        neben(a.kandidat, a.ziel, a.je, a.out, a.einbetter)
+    elif a.was == "vergleich":
+        print(vergleich(a.ziel, a.gegen, modell("gliner-multi")["modell"], modell(a.kandidat)["modell"]))
     elif a.was == "abgleich":
         print(abgleich(a.kandidat, a.ziel))
     elif a.was == "pakete":

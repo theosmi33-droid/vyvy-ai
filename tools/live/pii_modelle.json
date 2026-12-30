@@ -58,5 +58,46 @@
   "bytes": 44398316,
   "lizenz": "MIT",
   "herkunft": "Original des Herstellers"
+ },
+ "gliner-multi-original": {
+  "repo": "urchade/gliner_multi_pii-v1",
+  "revision": "1fcf13e85f4eef5394e1fcd406cf2ca9ea82351d",
+  "dateien": {
+   "pytorch_model.bin": "3003753fba99e40645cf088c7367a2c6211fc174897dc64f1f9c147c29d18d2d",
+   "gliner_config.json": null
+  },
+  "bytes": 1155900840,
+  "lizenz": "Apache-2.0",
+  "herkunft": "Original des Herstellers, nur Quelle der Umwandlung"
+ },
+ "mdeberta-basis": {
+  "repo": "microsoft/mdeberta-v3-base",
+  "revision": "a0484667b22365f84929a935b5e50a51f71f159d",
+  "dateien": {
+   "spm.model": "13c8d666d62a7bc4ac8f040aab68e942c861f93303156cc28f5c7e885d86d6e3",
+   "tokenizer_config.json": null,
+   "config.json": null
+  },
+  "bytes": 4305656,
+  "lizenz": "MIT",
+  "herkunft": "Original des Herstellers, nur Tokenizer und Aufbau"
+ },
+ "gliner-eigen-fp32": {
+  "art": "gliner",
+  "modell": "onnx/fp32.onnx",
+  "lizenz": "Apache-2.0",
+  "herkunft": "selbst umgewandelt aus urchade/gliner_multi_pii-v1 (tools/live/pii_umwandeln.py)"
+ },
+ "gliner-eigen-q8": {
+  "art": "gliner",
+  "modell": "onnx/q8.onnx",
+  "lizenz": "Apache-2.0",
+  "herkunft": "selbst umgewandelt aus urchade/gliner_multi_pii-v1 (tools/live/pii_umwandeln.py)"
+ },
+ "gliner-eigen-q4": {
+  "art": "gliner",
+  "modell": "onnx/q4.onnx",
+  "lizenz": "Apache-2.0",
+  "herkunft": "selbst umgewandelt aus urchade/gliner_multi_pii-v1 (tools/live/pii_umwandeln.py)"
  }
 }
