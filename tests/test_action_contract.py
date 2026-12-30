@@ -318,6 +318,37 @@ def test_lange_unterlagen_werden_aus_den_passenden_stellen_bedient():
     assert C.AUSZUG_HINWEIS in u.hinweise
 
 
+def _lang(treffer: str, weitere: str = "") -> "L.Unterlagen":
+    zeilen = [{"datei": "v.docx", "ort": {"absatz": i}, "text": "Wartungsvertrag" if i == 1 else f"Punkt {i}: Die Anlage wird regelmäßig gereinigt und geprüft. " + "x" * 90} for i in range(1, 120)]
+    zeilen[84]["text"] = treffer
+    if weitere:
+        zeilen[40]["text"] = weitere
+    return L.Unterlagen(zeilen=zeilen)
+
+
+def _waehlt_zeile(beginn: str):
+    return Scripted(lambda n, s: antwort("task.create", title=next(int(z.split(":")[0]) for z in n[1]["content"].split("\n") if beginn in z)))
+
+
+@pytest.mark.parametrize("bitte", ["Leg mir die Frist an, bis wann die Kündigung spätestens zugegangen sein muss.", "Erinnere mich zwei Tage vor der Kündigung daran."])
+def test_ein_auszurechnender_tag_wird_nie_abgeschrieben(bitte):
+    u = _lang("Die Kündigung muss drei Monate vor Vertragsende zugegangen sein.", "Die Vertragslaufzeit endet spätestens am 31. Dezember 2027.")
+    d = C.vorschlag(AKTIONEN, _waehlt_zeile("Die Kündigung muss"), u, bitte)
+    assert "due" not in d["felder"] and "title" in d["felder"]
+
+
+def test_aus_einem_auszug_zaehlt_nur_die_gewaehlte_zeile_fuer_das_datum():
+    u = _lang("Die Kündigung ist schriftlich zu erklären.", "Die Vertragslaufzeit endet spätestens am 31. Dezember 2027.")
+    d = C.vorschlag(AKTIONEN, _waehlt_zeile("Die Kündigung ist"), u, "Leg eine Aufgabe für die Kündigung an.")
+    assert "due" not in d["felder"]
+
+
+def test_eine_zeile_ueber_etwas_anderes_wird_nicht_zum_titel():
+    u = L.Unterlagen(zeilen=[{"datei": "p.docx", "ort": {"absatz": 1}, "text": "Ruedi regt an, auch Regenjacken mitzubestellen."}])
+    d = C.vorschlag(AKTIONEN, Scripted(lambda n, s: antwort("task.create", title=1)), u, "Erstell eine Aufgabe, dass wir die neuen Arbeitshosen bestellen müssen.")
+    assert "Arbeitshosen" in d["felder"]["title"]["wert"] and d["felder"]["title"]["datei"] == C.FRAGE
+
+
 @pytest.mark.parametrize("bitte", [
     "Zeig her das Protokoll.", "Ich bräuchte nochmal das Protokoll, zeig her.", "Chasch mer s Protokoll ufmache?", "Schau mal ins Protokoll rein", "Ich möchte den Vertrag sehen",
     "Hol mir das Angebot her", "Lass mich die Rechnung anschauen", "Kannst du mir das Leistungsverzeichnis auf den Schirm holen?",

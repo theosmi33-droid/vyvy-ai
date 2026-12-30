@@ -362,13 +362,20 @@ _UEBERSCHRIEBEN = re.compile(r"(?i)^\s*(?:betreff|titel|thema|aufgabe|termin)\s*
 _FUELLWORT = re.compile(r"^(?:einladung|brief|schreib|dokument|datei|unterlage|anhang|mail|protokoll|vertrag|angebot|rechnung|erinner|aufgabe|frist|termin|kalender|anleg|eintrag|erstell|vormerk|bitte|naechst|dies|mein|unser|einen|einem|daran|nicht|vergess|wegen|fuer|mache?n?$|trage?n?$|lege?n?$|kannst|koennt|woche|monat|morgen|heute|daraus|damit|davon|wann)")
 
 
+# „Zwei Tage vor der Schulung“, „bis wann spätestens“: Der gesuchte Tag steht nirgends, er wäre erst auszurechnen. Ein abgeschriebenes Datum wäre falsch.
+_RELATIV = re.compile(r"(?i)\b(?:\d{1,3}|ein(?:en|e|em|er)?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|vierzehn|paar)\s+(?:werk|arbeits|kalender)?(?:tage?n?|wochen?|monate?n?|jahre?n?|stunden?)\s+(?:vor|nach|später|früher|vorher|davor|danach|zuvor)"
+                      r"|\bbis\s+wann\b|\brechtzeitig\s+vor\b|\bam\s+vortag\b|\b(?:tags?|woche|monat)\s+(?:davor|zuvor|vorher)\b")
+RELATIV_HINWEIS = "Der Tag müsste erst ausgerechnet werden und bleibt deshalb offen: bitte selbst eintragen."
+
+
 def _traegt(zeile: str, bitte: str) -> bool:
     """Taugt die vom Modell gewählte Zeile als Titel? Überschriebene Betreffzeilen immer; sonst muss sie ein Wort der Bitte aufgreifen (wenn die Bitte überhaupt eines nennt) oder selbst eine Frist oder einen Termin nennen."""
     if _UEBERSCHRIEBEN.match(zeile):
         return True
     if _KEIN_TITEL.search(zeile):
         return False
-    inhalt = [w for w in re.findall(r"[a-z]{4,}", _falte(bitte)) if not _FUELLWORT.match(w)]
+    nomen = [_falte(w) for w in re.findall(r"(?<!^)(?<![.!?:] )\b[A-ZÄÖÜ][a-zäöüß]{3,}", bitte.strip())]  # nennt die Bitte eine Sache beim Namen, muss die Zeile eine davon nennen; ein gemeinsames Tätigkeitswort („bestellen“) reicht nicht
+    inhalt = [w for w in nomen if not _FUELLWORT.match(w)] or [w for w in re.findall(r"[a-z]{4,}", _falte(bitte)) if not _FUELLWORT.match(w)]
     gefaltet = _falte(zeile)
     return not inhalt or any(w[:6] in gefaltet for w in inhalt) or any(art in ("frist", "frei") for _, art in _tage(zeile))
 
@@ -481,7 +488,7 @@ def schema(aktionen: dict[str, Aktion], zeilen: int, wortzahl: int) -> dict:
     return {"anyOf": [keine, *(fall(a) for a in aktionen.values())]}
 
 
-def baue(aktionen: dict[str, Aktion], antwort: str, u: Unterlagen, bitte: str) -> dict | None:
+def baue(aktionen: dict[str, Aktion], antwort: str, u: Unterlagen, bitte: str, auszug: bool = False) -> dict | None:
     """Aus der Antwort des Modells das Vertragsdokument; None bei „keine“. Wirft `Abgelehnt` bei allem, was nicht in den Vertrag passt."""
     try:
         doc = json.loads(antwort)
@@ -523,12 +530,18 @@ def baue(aktionen: dict[str, Aktion], antwort: str, u: Unterlagen, bitte: str) -
                 titel = titel or (z if f.art == "zeile" else None)
                 felder[f.name] = {"wert": wert, "datei": z["datei"], "ort": z["ort"], "zitat": z["text"]}
     zeilen = [z for z in u.zeilen if titel is None or z["datei"] == titel["datei"]]
+    if auszug:  # aus einem Auszug ist „der einzige Tag der Datei“ keine Aussage: nur die gewählte Zeile zählt
+        zeilen = [titel] if titel is not None else []
     for f in a.felder:
         if vom_code(f) and (fund := lies_selbst(f, zeilen, titel)) is not None:
             wert, z = fund
             felder[f.name] = {"wert": wert, "datei": z["datei"], "ort": z["ort"], "zitat": z["text"]}
     if a.name in ("task.create", "appointment.create"):
-        _ergaenze(a, felder, titel, u, bitte)
+        _ergaenze(a, felder, titel, u, bitte, auszug)
+        for f in a.felder:
+            if f.lesart in ("frist", "termin") and f.name in felder and (_RELATIV.search(bitte) or _RELATIV.search(felder[f.name]["zitat"] if felder[f.name]["datei"] != FRAGE else "")):
+                del felder[f.name]
+                u.hinweise.append(RELATIV_HINWEIS)
     if a.name == "records.filter" and (gefiltert := felder.get("field", {}).get("wert")) in _GEORDNET:  # Zahlen liest der Code: Das Modell ließ den Wert in 16 von 16 Bitten leer (Lauf 52546800446)
         felder.pop("value", None)
         if (zahl := zahlwert(gefiltert, bitte)) is not None:
@@ -541,7 +554,7 @@ def baue(aktionen: dict[str, Aktion], antwort: str, u: Unterlagen, bitte: str) -
     return dokument
 
 
-def _ergaenze(a: Aktion, felder: dict, titel: dict | None, u: Unterlagen, bitte: str) -> None:
+def _ergaenze(a: Aktion, felder: dict, titel: dict | None, u: Unterlagen, bitte: str, auszug: bool = False) -> None:
     """Aufgabe und Termin: Was die Person selbst sagt, geht vor; ein Titel, der nicht trägt, wird durch ihre Worte ersetzt oder bleibt leer. Aus einer unpassenden Zeile wird auch kein Datum übernommen."""
     befehl = auftrag(bitte) is not None
     if titel is not None and not _traegt(titel["text"], bitte):
@@ -549,7 +562,7 @@ def _ergaenze(a: Aktion, felder: dict, titel: dict | None, u: Unterlagen, bitte:
         for f in a.felder:
             if vom_code(f):
                 felder.pop(f.name, None)
-                if (fund := lies_selbst(f, [z for z in u.zeilen if z["datei"] == titel["datei"]], None)) is not None:
+                if not auszug and (fund := lies_selbst(f, [z for z in u.zeilen if z["datei"] == titel["datei"]], None)) is not None:
                     felder[f.name] = {"wert": fund[0], "datei": fund[1]["datei"], "ort": fund[1]["ort"], "zitat": fund[1]["text"]}
         titel = None
     for f in a.felder:
@@ -627,7 +640,7 @@ def vorschlag(aktionen: dict[str, Aktion], modell, u: Unterlagen, bitte: str, fr
     if befohlen:  # die Bitte nennt die Aktion: Das Modell kann nur noch ihre Felder füllen, nicht in die Suche ausweichen
         form = schema({befohlen: aktionen[befohlen]}, len(u.zeilen), len(woerter(bitte)))["anyOf"][1]
     antwort = modell.complete(texte, schema=form, max_tokens=160, **grenzen).text
-    dokument = baue(aktionen, antwort, u, bitte)
+    dokument = baue(aktionen, antwort, u, bitte, auszug=gekuerzt)
     return dokument
 
 
