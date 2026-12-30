@@ -83,6 +83,18 @@ libxml2 2.15.4 und libxslt 1.1.45 statisch, ohne zlib, lxml 6.2.1 dagegen gebaut
 
 Ohne iconv und ICU entfallen (lesend): UTF-32, windows-1250, -1251, -1253, -1254, IBM437, IBM850, IBM037, macintosh, KOI8-R, Shift_JIS, EUC-JP, GB2312, GBK, GB18030, Big5, EUC-KR, außerdem Python-Zeichenketten mit Zeichen jenseits der BMP (etwa Emoji) als Eingabe. Erhalten bleiben UTF-8, UTF-16, US-ASCII, ISO-8859-1, -2, -5, -7, -9, -15 und windows-1252. In jeder Eigenbau-Variante entfällt außerdem das Lesen komprimierter XML-Dateien (zlib).
 
+## Pillow: nichts unter GPL oder LGPL im Paket (30.12.2026, Cloud)
+
+Geprüft sind die installierten Räder von Pillow 11.3.0 je Plattform mit `tools/pillow_pruefen.py`: jede mitgelieferte Binärdatei nach eingebundenen Bibliotheken, nach Symbolen von libimagequant (GPL), FriBiDi und getopt_long (beide LGPL) und nach GPL- oder LGPL-Hinweisen im Dateiinhalt (Lauf 52764121648).
+
+| Plattform | Binärdateien | libimagequant | FriBiDi | getopt_long | Hinweise in Dateien |
+|---|---|---|---|---|---|
+| Linux x86-64 | 25 | nicht eingebaut | nicht mitgeliefert | nicht enthalten | keine |
+| macOS arm64 | 26 | nicht eingebaut | nicht mitgeliefert | nicht enthalten | keine |
+| Windows x86-64 | 8 | nicht eingebaut | nicht mitgeliefert | nicht enthalten | keine |
+
+Die Lizenzdatei des Pakets nennt GPL und LGPL trotzdem: FreeType steht wahlweise unter der FTL oder der GPL, und der Abschnitt zu XZ Utils beschreibt auch Skripte und Befehlszeilenprogramme, die nicht im Rad stecken. Das Linux-Rad enthält raqm (MIT), das FriBiDi (LGPL) erst zur Laufzeit vom Betriebssystem lädt, falls es dort vorhanden ist. Zu entfernen oder zu ersetzen ist nichts. Grenze der Prüfung: Unter Windows sind ohne Programmdatenbank nur die ausgeführten Symbole lesbar; dort stützt sich der Befund auf Merkmale, Abhängigkeiten, Dateinamen und Dateiinhalt.
+
 ## Offen vor einer Auslieferung
 
 | Teil | Befund | Weg |
