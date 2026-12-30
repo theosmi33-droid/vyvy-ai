@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 107,
+ "count": 108,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -5759,6 +5759,46 @@
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "Nachweis für Mehrplatzbetrieb, Abbruch und Zero-Retention am echten Modell; neu 22.12.2026",
+   "way_back": "-"
+  },
+  {
+   "file": "lxml-eigenbau.yml",
+   "name": "lxml Eigenbau",
+   "purpose": "Lässt sich lxml ohne mitgeliefertes LGPL-libiconv bauen (Kriterium 4.1)? Je Plattform: libxml2 und libxslt statisch bauen, lxml dagegen, Abhängigkeiten und Symbole prüfen, die Tests zum Lesen von Word, Excel und PDF erst mit dem amtlichen Rad und dann mit dem ",
+   "repo_map_state": "Messlauf",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": true,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "lxml-${{ matrix.os }}-${{ matrix.variante }}"
+    ],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [],
+   "github": {
+    "state": "active",
+    "total_runs": 0,
+    "last_run": null,
+    "last_conclusion": null,
+    "active_now": 0
+   },
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "Nachweis für die offene Lizenzlage der Auslieferung (Kriterium 4.1)",
    "way_back": "-"
   }
  ]
