@@ -141,6 +141,23 @@ def fehler_je_bauart(erg: dict) -> str:
     return "\n".join(f"- {name}: " + (", ".join(f"{a} {k}/{n}" for a, (n, k) in sorted(v["fehler_je_bauart"].items()) if k) or "keine") for name, v in erg.items())
 
 
+def werte_blind(docs: list[dict], sperrt: list[bool]) -> dict[str, list[int]]:
+    """[falsch, von] für den blinden Satz: nur die Entscheidung über die ganze Datei."""
+    paare = list(zip(docs, sperrt))
+    frei = [(d, g) for d, g in paare if not d["geschuetzt"]]
+    return {"uebersehen": [sum(not g for d, g in paare if d["geschuetzt"]), sum(d["geschuetzt"] for d in docs)],
+            "rechnung_gesperrt": [sum(g for d, g in frei if d["art"] == "rechnung"), sum(d["art"] == "rechnung" for d, _ in frei)],
+            "anderes_gesperrt": [sum(g for d, g in frei if d["art"] != "rechnung"), sum(d["art"] != "rechnung" for d, _ in frei)]}
+
+
+def tabelle_blind(erg: dict) -> str:
+    z = ["| Weg | Arbeitspunkt | übersehene geschützte Dateien (obere 95-%-Grenze) | Rechnungen falsch gesperrt | anderes falsch gesperrt |", "|---|---|---|---|---|"]
+    for name, v in erg.items():
+        weg, _, punkt = name.partition(" | ")
+        z.append(f"| {weg} | {punkt or '–'} | {_q(v['uebersehen'], True)} | {_q(v['rechnung_gesperrt'])} | {_q(v['anderes_gesperrt'])} |")
+    return "\n".join(z)
+
+
 # ---------------------------------------------------------------- Lauf
 def bewerte(ab: list[dict], pr: list[dict], funde_ab: list, funde_pr: list, vek_ab: list, vek_pr: list, v_g, v_f) -> dict[str, tuple[list[float], list[float]]]:
     """Je Weg die Bewertungen beider Teile. `vek_*`: je Dokument die Vektoren seiner Blöcke (normiert), `v_g`, `v_f`: die der Beschreibungen."""
@@ -167,14 +184,15 @@ def bewerte(ab: list[dict], pr: list[dict], funde_ab: list, funde_pr: list, vek_
     return {"(a1) Einbetter: Klassenbeschreibungen": a1, "(a2) Einbetter: Beispiele": a2, "(b) Funde des Modells, Gewichte gelernt": gelernt(m_ab, y, m_pr), "(c) Funde und Einbetter": gelernt(beide_ab, y, beide_pr)}
 
 
-def lauf(ziel: Path, einbetter_datei: Path, out: Path, je_ab: int, je_pr: int) -> dict:
+def lauf(ziel: Path, einbetter_datei: Path, out: Path, je_ab: int, je_pr: int, blind: Path | None = None) -> dict:
     import numpy as np
     import ordner_einbetter
 
     from vyvy_core import ordner_index as I
 
     ab, pr = F.satz("abstimmung", je_ab), F.satz("pruefung", je_pr)
-    alle = ab + pr
+    bl = json.loads(blind.read_text(encoding="utf-8")) if blind else []
+    alle = ab + pr + bl
     m = P.modell("gliner-multi")
     a = P.arbeite({"art": m["art"], "ordner": str(ziel), "modell": m["modell"], "dokumente": [d["zeilen"] for d in alle], "threads": os.cpu_count()})
     funde = a["spannen"]
@@ -189,8 +207,9 @@ def lauf(ziel: Path, einbetter_datei: Path, out: Path, je_ab: int, je_pr: int) -
         v_g = np.array([ein(t) for t in BESCHREIBUNGEN_GESCHUETZT])
         v_f = np.array([ein(t) for t in BESCHREIBUNGEN_FREI])
     n = len(ab)
-    wege = bewerte(ab, pr, funde[:n], funde[n:], vek[:n], vek[n:], v_g, v_f)
-    roh = [[x for x in s if x[4] >= 0.3] for s in funde[n:]]
+    m_pr = n + len(pr)
+    wege = bewerte(ab, pr, funde[:n], funde[n:m_pr], vek[:n], vek[n:m_pr], v_g, v_f)
+    roh = [[x for x in s if x[4] >= 0.3] for s in funde[n:m_pr]]
     geschwaerzt = P.mit_kennungen(pr, [r + P.A.wiederholungen(d["zeilen"], r) for d, r in zip(pr, roh)], iban=True)
     y = [d["geschuetzt"] for d in ab]
     erg = {"keine Sperre": werte_sperre(pr, [False] * len(pr), geschwaerzt), "Einordnung fehlerfrei (Obergrenze)": werte_sperre(pr, [d["geschuetzt"] for d in pr], geschwaerzt),
@@ -199,12 +218,22 @@ def lauf(ziel: Path, einbetter_datei: Path, out: Path, je_ab: int, je_pr: int) -
         for punkt, anteil in (("streng", 0.0), ("ausgewogen", UEBERSEHEN_AUSGEWOGEN)):
             t = schwelle(s_ab, y, anteil)
             erg[f"{name} | {punkt}"] = werte_sperre(pr, [v >= t for v in s_pr], geschwaerzt)
+    erg_blind = {}
+    if bl:  # Schwellen und Gewichte nur vom Abstimmungsteil, wie oben; der blinde Satz wird genau damit einmal gewertet
+        roh_bl = [[x for x in s if x[4] >= 0.3] for s in funde[m_pr:]]
+        erg_blind["(b0) feste Regel: Lohn- oder Gesundheitsfund"] = werte_blind(bl, [any(x[3] in ("betrag", "gesundheit") for x in r) for r in roh_bl])
+        for name, (s_ab, s_bl) in bewerte(ab, bl, funde[:n], funde[m_pr:], vek[:n], vek[m_pr:], v_g, v_f).items():
+            for punkt, anteil in (("streng", 0.0), ("ausgewogen", UEBERSEHEN_AUSGEWOGEN)):
+                t = schwelle(s_ab, y, anteil)
+                erg_blind[f"{name} | {punkt}"] = werte_blind(bl, [v >= t for v in s_bl])
     doc = {"rechner": P._rechner(), "abstimmung": len(ab), "pruefung": len(pr), "geschuetzt_in_der_pruefung": sum(d["geschuetzt"] for d in pr),
-           "einbetter_start_s": round(start_s, 2), "einbetter_s_je_dokument": round(s_je_dok, 3), "gliner_s_je_dokument_median": round(sorted(a["zeiten"])[len(alle) // 2], 3), "werte": erg}
+           "einbetter_start_s": round(start_s, 2), "einbetter_s_je_dokument": round(s_je_dok, 3), "gliner_s_je_dokument_median": round(sorted(a["zeiten"])[len(alle) // 2], 3), "werte": erg, "blind": erg_blind}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    print("\n".join(["### Einordnung ganzer Dateien (Prüfteil)", "", "```json", json.dumps({k: v for k, v in doc.items() if k != "werte"}, ensure_ascii=False, indent=1), "```", "", tabelle(erg),
+    print("\n".join(["### Einordnung ganzer Dateien (Prüfteil)", "", "```json", json.dumps({k: v for k, v in doc.items() if k not in ("werte", "blind")}, ensure_ascii=False, indent=1), "```", "", tabelle(erg),
                      "", "Falsch eingeordnet je Bauart:", fehler_je_bauart(erg)]))
+    if erg_blind:
+        print("\n".join(["", "### Blinder Satz (ohne Kenntnis des Verfahrens geschrieben)", "", tabelle_blind(erg_blind)]))
     return doc
 
 
@@ -216,10 +245,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--je-abstimmung", type=int, default=20)
     ap.add_argument("--je-pruefung", type=int, default=30)
+    ap.add_argument("--blind", type=Path)
     a = ap.parse_args(argv)
     if os.environ.get("GITHUB_ACTIONS") != "true":
         raise SystemExit("Modelle laufen nur im Prüflauf auf GitHub.")
-    lauf(a.ziel, a.einbetter, a.out, a.je_abstimmung, a.je_pruefung)
+    lauf(a.ziel, a.einbetter, a.out, a.je_abstimmung, a.je_pruefung, a.blind)
     return 0
 
 

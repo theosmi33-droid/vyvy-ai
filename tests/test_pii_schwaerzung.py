@@ -179,3 +179,10 @@ def test_gesamttabelle_nimmt_messung_allein_und_daneben(tmp_path):
     (tmp_path / "neben-x.json").write_text(json.dumps(neben), encoding="utf-8")
     (tmp_path / "einordnung.json").write_text(json.dumps({"werte": {}}), encoding="utf-8")
     assert "| x | Server + Dienst + Arbeitsprozess |" in P.gesamt(tmp_path) and "gescheitert" in P.gesamt(tmp_path)
+
+
+def test_blinder_satz_zaehlt_uebersehene_und_falsch_gesperrte():
+    import pii_einordnung as E
+
+    docs = [{"geschuetzt": True, "art": "brief"}, {"geschuetzt": False, "art": "rechnung"}, {"geschuetzt": False, "art": "brief"}]
+    assert E.werte_blind(docs, [False, True, False]) == {"uebersehen": [1, 1], "rechnung_gesperrt": [1, 1], "anderes_gesperrt": [0, 1]}

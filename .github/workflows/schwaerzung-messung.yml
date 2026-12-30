@@ -127,7 +127,7 @@ jobs:
           set -euo pipefail
           mkdir -p aus
           { grep -m1 'model name' /proc/cpuinfo; nproc; } | tee aus/rechner.txt
-          "$RUNNER_TEMP/laufzeit/bin/python" tools/live/pii_einordnung.py lauf --ziel "$RUNNER_TEMP/modell" --einbetter "$RUNNER_TEMP/einbetter/granite-embedding-97m-multilingual-r2-Q8_0.gguf" --out aus/einordnung.json | tee aus/einordnung.txt
+          "$RUNNER_TEMP/laufzeit/bin/python" tools/live/pii_einordnung.py lauf --ziel "$RUNNER_TEMP/modell" --einbetter "$RUNNER_TEMP/einbetter/granite-embedding-97m-multilingual-r2-Q8_0.gguf" --out aus/einordnung.json --blind tests/daten/pii_einordnung_blind.json | tee aus/einordnung.txt
           sed -n '/^###/,$p' aus/einordnung.txt >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
