@@ -19,7 +19,8 @@ import mikro_stress_belege as G  # noqa: E402
 from vyvy_core import ordner_index as I  # noqa: E402
 from vyvy_core import ordner_rag as R  # noqa: E402
 from vyvy_core.auth import Identity  # noqa: E402
-from vyvy_core.betriebssystem import lebt, rechteliste  # noqa: E402
+from tests.ersatzprogramm import nur_eigene_person  # noqa: E402
+from vyvy_core.betriebssystem import lebt  # noqa: E402
 from vyvy_core.llm import Scripted  # noqa: E402
 from vyvy_core.rag import InMemoryRag, secure_search  # noqa: E402
 
@@ -80,14 +81,6 @@ def lies_ein(rag, ordner) -> None:
     rag.verknuepfe(ordner)
     rag.indexiere_start()
     assert rag.warte(120), rag.fehler
-
-
-def nur_eigene_person(pfad: Path) -> bool:
-    """Linux und macOS: Rechte 600. Windows: in der Rechteliste steht nur das eigene Konto (Dateirechte im POSIX-Sinn gibt es dort nicht)."""
-    if sys.platform != "win32":
-        return oct(pfad.stat().st_mode)[-3:] == "600"
-    konten = rechteliste(pfad)
-    return len(konten) == 1 and konten[0].casefold().endswith("\\" + os.environ["USERNAME"].casefold())
 
 
 def pids(merker: Path) -> list[int]:

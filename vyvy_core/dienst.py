@@ -84,6 +84,7 @@ from .cloud_sessions import SessionRegistry
 from .data import NichtVerbundeneDaten
 from .llm import Abgebrochen, Completion, EingabeZuLang, LlamaServer
 from .praxistest import Protokoll
+from .betriebssystem import auf_stopp_warten
 from .router import Answer, Assistant
 from .slot_broker import Overloaded, SlotBroker, SlotChat, flags_missing, owner_key
 
@@ -1342,6 +1343,7 @@ def main(argv: list[str] | None = None) -> int:
 
     signal.signal(signal.SIGTERM, ende)
     signal.signal(signal.SIGINT, ende)
+    auf_stopp_warten(f"dienst-{a.port}", ende)  # Windows: der Weg, auf dem tools/live das Aufräumen erbittet
     print(f"Vyvy-Dienst auf http://{a.host}:{httpd.server_address[1]}  (Modellserver {server.url}, {dienst.broker.status()['slots']} Slots)", file=sys.stderr, flush=True)
     try:
         httpd.serve_forever()

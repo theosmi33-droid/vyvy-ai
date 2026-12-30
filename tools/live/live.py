@@ -27,7 +27,6 @@ import os
 import platform
 import re
 import shutil
-import signal
 import subprocess
 import sys
 import tarfile
@@ -40,7 +39,8 @@ ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
-from vyvy_core.betriebssystem import lebt as prozess_lebt  # noqa: E402
+from vyvy_core.resources import arbeitsspeicher_bytes  # noqa: E402
+from vyvy_core.betriebssystem import bitte_beenden, lebt as prozess_lebt, privater_ordner  # noqa: E402
 
 CFG = json.loads((ROOT / "core" / "live_start.json").read_text(encoding="utf-8"))
 HOME = Path(os.environ.get("VYVY_LIVE_DIR", str(Path.home() / "vyvy-live")))
@@ -409,6 +409,8 @@ def ram_gb() -> float:
     try:
         if platform.system() == "Darwin":
             gesamt = float(subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True, timeout=10).stdout.strip())
+        elif not hasattr(os, "sysconf"):  # Windows
+            gesamt = float(arbeitsspeicher_bytes())
         else:
             gesamt = min(float(os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES")), *speichergrenzen(), float("inf"))
         return gesamt / 1024**3
@@ -479,7 +481,7 @@ def start(allein: bool = False) -> int:
         if not modell_ok():
             print(f"Die Modelldatei {pfad} hat nicht die gepinnte Größe oder Prüfsumme und wird nicht gestartet. Löschen und neu einrichten.", file=sys.stderr)
             return 2
-        slot_ordner().mkdir(mode=0o700, parents=True, exist_ok=True)
+        privater_ordner(slot_ordner())
         cpu, befehle = prozessor()
         kern = wahl("VYVY_KERN", *KERNE)
         ohne_amx = kern == "auto" and "amx_int8" in befehle  # der Modellserver nähme sonst den Kern mit AMX: 13,3 statt 7,9 GB beim 9B, auf 16 GB lagert der Rechner dann aus
@@ -530,7 +532,7 @@ def start(allein: bool = False) -> int:
 def stoppe(name: str) -> None:
     pid = HOME / f"{name}.pid"
     if lebt(pid):
-        os.kill(int(pid.read_text()), signal.SIGTERM)  # der Dienst löscht beim Ende die Slots aller Sitzungen
+        bitte_beenden(int(pid.read_text()), f"{name}-{CFG['ports'][name]}")  # der Dienst löscht beim Ende die Slots aller Sitzungen
         for _ in range(60):
             if not lebt(pid):
                 break

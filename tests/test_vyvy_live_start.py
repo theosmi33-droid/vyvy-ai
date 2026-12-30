@@ -2,6 +2,7 @@
 Dienst auf echten Sockets (Ersatz-Modellserver). Nachweisstand: Attrappe; Bau des Modellservers, Download und Tempo auf der Codespace-Maschine sind nicht gemessen."""
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -13,6 +14,7 @@ sys.path.insert(0, str(ROOT))
 import live  # noqa: E402
 import smoke  # noqa: E402
 
+from tests.ersatzprogramm import ersatzprogramm, schreibschutz  # noqa: E402
 from tests.test_vyvy_dienst import Modell, starte  # noqa: E402
 
 CFG = live.CFG
@@ -33,7 +35,7 @@ def test_der_serverbefehl_hoert_nur_auf_loopback_traegt_die_pflicht_flags_und_le
     monkeypatch.setattr(live, "_hat_dev_shm", lambda: True)  # Linux; ohne /dev/shm (macOS) gilt der private Ordner, siehe tests/test_vyvy_alltag.py
     argv = live.server_befehl("llama-server", "m.gguf", True, 4)
     w = " ".join(argv)
-    assert "--host 127.0.0.1" in w and "--cache-ram 0" in w and "--no-cache-idle-slots" in w and "--slot-save-path /dev/shm/" in w and "--jinja" in w and "--reasoning off" in w
+    assert "--host 127.0.0.1" in w and "--cache-ram 0" in w and "--no-cache-idle-slots" in w and f"--slot-save-path {Path('/dev/shm')}{os.sep}" in w and "--jinja" in w and "--reasoning off" in w
     assert f"-b {CFG['batch']} -ub {CFG['batch']}" in w and CFG["batch"] <= 256, "kleiner Stapel: ein Abbruch greift zwischen zwei Stapeln"
     assert f"-np {CFG['slots']}" in w and f"-c {CFG['slots'] * CFG['kontext_je_slot']}" in w
     assert "--reasoning" not in " ".join(live.server_befehl("llama-server", "m.gguf", False, 4))
@@ -265,8 +267,7 @@ def rechner(tmp_path, monkeypatch):
     """Ein Rechner mit einem Ersatz für das Programm llama-server (nur --help und --version) und dem Modell; gibt alle gestarteten Zeilen zurück."""
     programm = tmp_path / "opt" / "llama-server"
     programm.parent.mkdir()
-    programm.write_text('#!/bin/sh\ncase "$1" in\n--help) echo "--reasoning" ;;\n--version) echo "lade Bibliotheken" >&2; echo "version: 1.0 (build 13065, commit abc1234)" >&2 ;;\nesac\n')
-    programm.chmod(0o755)
+    ersatzprogramm(programm, 'import sys\nif sys.argv[1:2] == ["--help"]:\n    print("--reasoning")\nif sys.argv[1:2] == ["--version"]:\n    print("lade Bibliotheken\\nversion: 1.0 (build 13065, commit abc1234)", file=sys.stderr)\n')
     modell = tmp_path / "m" / CFG["modell"]["datei"]
     modell.parent.mkdir()
     modell.write_bytes(b"modell")
@@ -333,7 +334,7 @@ def test_startet_nur_der_dienst_neu_gilt_der_stand_des_laufenden_modellservers(r
 def test_nennt_der_modellserver_keinen_stand_lehnt_der_dienst_die_kopie_ab(rechner, tmp_path, capsys):
     from vyvy_core import vorspann
 
-    rechner.programm.write_text('#!/bin/sh\necho "version: 1.0 (build 0, commit unknown)" >&2\n')
+    ersatzprogramm(rechner.programm, 'import sys\nprint("version: 1.0 (build 0, commit unknown)", file=sys.stderr)\n')
     assert live.start() == 0
     stand = json.loads(_wert(rechner.zeile("vyvy_core.dienst")[0], "--vorspann-stand"))
     assert stand["server"] == "" and vorspann._platte_oeffnen(tmp_path / "platte", tmp_path / "slots", stand) is None
@@ -380,10 +381,8 @@ def mit_kernen(rechner, tmp_path, monkeypatch):
     """Der Programmordner eines Release, schreibgeschützt wie /opt/llama, und eine CPU mit AVX2 (`cpu(mehr)` ändert sie)."""
     for n in ("base", "vulkan", "cpu-x64", "cpu-haswell", "cpu-alderlake", "cpu-skylakex", "cpu-sapphirerapids"):
         (rechner.programm.parent / f"libggml-{n}.so").write_bytes(b"")
-    rechner.programm.parent.chmod(0o500)
-    lader = tmp_path / "ld.so"
-    lader.write_text('#!/bin/sh\nexec "$@"\n')
-    lader.chmod(0o755)
+    schreibschutz(rechner.programm.parent, True)
+    lader = ersatzprogramm(tmp_path / "ld.so", "import subprocess, sys\nraise SystemExit(subprocess.call(sys.argv[1:]))\n")
     monkeypatch.setattr(live, "LADER", lader)
     echt = live.prozessor
 
@@ -394,7 +393,7 @@ def mit_kernen(rechner, tmp_path, monkeypatch):
     cpu("")
     rechner.cpu = cpu
     yield rechner
-    rechner.programm.parent.chmod(0o700)
+    schreibschutz(rechner.programm.parent, False)
 
 
 @pytest.mark.parametrize("kern, mehr, erwartet", [("avx2", "", {"haswell"}), ("avx2", AVX512, {"haswell"}), ("avx512", AVX512, {"skylakex"}), ("amx", AVX512 + " amx_int8", {"sapphirerapids"})])
@@ -443,7 +442,7 @@ def test_geht_die_wahl_nicht_startet_der_gewoehnliche_server(mit_kernen, tmp_pat
     elif fehler == "kerne":
         monkeypatch.setitem(live.KERNE, "avx2", ("gibt-es-nicht",))
     else:
-        live.LADER.write_text("#!/bin/sh\nexit 127\n")
+        ersatzprogramm(live.LADER, "raise SystemExit(127)\n")
     assert live.start() == 0
     assert mit_kernen.zeile("--slot-save-path")[0][0] == str(mit_kernen.programm) and meldung in capsys.readouterr().err
 
@@ -498,11 +497,11 @@ def test_der_arbeitsspeicher_ist_die_engste_grenze_der_eigenen_gruppe(monkeypatc
     dateien = {"/proc/self/cgroup": eigene, **{f"/sys/fs/cgroup/{g}/memory.max".replace("//", "/"): f"{w}\n" for g, w in grenzen.items()}}
 
     def lies(self, *a, **k):
-        if (text := dateien.get(str(self))) is None:
+        if (text := dateien.get(self.as_posix())) is None:
             raise FileNotFoundError(str(self))
         return text
 
     monkeypatch.setattr(live.platform, "system", lambda: "Linux")
-    monkeypatch.setattr(live.os, "sysconf", lambda name: {"SC_PAGE_SIZE": 4096, "SC_PHYS_PAGES": 16 * GB // 4096}[name])
+    monkeypatch.setattr(live.os, "sysconf", lambda name: {"SC_PAGE_SIZE": 4096, "SC_PHYS_PAGES": 16 * GB // 4096}[name], raising=False)  # Windows hat keines
     monkeypatch.setattr(live.Path, "read_text", lies)
     assert live.ram_gb() == (erwartet or 16)

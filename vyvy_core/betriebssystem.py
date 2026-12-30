@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import functools
 import os
+import signal
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 ADMINISTRATOREN = "S-1-5-32-544"  # Windows legt Dateien eines Prozesses mit erhöhten Rechten unter dieser Gruppe an
@@ -34,6 +36,48 @@ def lebt(pid: int) -> bool:
         return bool(kern32.GetExitCodeProcess(griff, ctypes.byref(ende))) and ende.value == 259  # STILL_ACTIVE
     finally:
         kern32.CloseHandle(griff)
+
+
+def _ereignisse():
+    """Windows: kernel32 mit den Signaturen für benannte Ereignisse."""
+    import ctypes
+    from ctypes import wintypes
+
+    kern32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kern32.CreateEventW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.BOOL, wintypes.LPCWSTR]
+    kern32.OpenEventW.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.LPCWSTR]
+    kern32.CreateEventW.restype = kern32.OpenEventW.restype = wintypes.HANDLE
+    kern32.SetEvent.argtypes = kern32.CloseHandle.argtypes = [wintypes.HANDLE]
+    kern32.WaitForSingleObject.argtypes = [wintypes.HANDLE, wintypes.DWORD]
+    return kern32
+
+
+def auf_stopp_warten(name: str, ende) -> None:
+    """Windows kennt kein SIGTERM von außen: os.kill beendet sofort, ohne Aufräumen. Stattdessen legt der Prozess ein benanntes Ereignis an; setzt es jemand (bitte_beenden), läuft `ende`. Anderswo geschieht hier nichts."""
+    if sys.platform != "win32":
+        return
+    kern32 = _ereignisse()
+    griff = kern32.CreateEventW(None, True, False, f"Local\\vyvy-stopp-{name}")  # Local\\: nur diese Windows-Sitzung
+    if not griff:
+        return
+
+    def warte() -> None:
+        if kern32.WaitForSingleObject(griff, 0xFFFFFFFF) == 0:
+            ende()
+
+    threading.Thread(target=warte, name="stopp", daemon=True).start()
+
+
+def bitte_beenden(pid: int, name: str = "") -> None:
+    """Bittet einen Prozess, sich zu beenden und aufzuräumen: SIGTERM, unter Windows das Ereignis aus auf_stopp_warten. Gibt es keines, wird der Prozess beendet."""
+    if sys.platform == "win32" and name:
+        kern32 = _ereignisse()
+        griff = kern32.OpenEventW(0x0002, False, f"Local\\vyvy-stopp-{name}")  # EVENT_MODIFY_STATE
+        if griff:
+            kern32.SetEvent(griff)
+            kern32.CloseHandle(griff)
+            return
+    os.kill(pid, signal.SIGTERM)
 
 
 @functools.lru_cache(maxsize=1)

@@ -16,6 +16,8 @@ import sys
 import threading
 from pathlib import Path
 
+from .betriebssystem import nur_ich
+
 URTEILE = {"verschickt": "So verschickt", "geaendert": "Nach Änderung verschickt", "nicht": "Hätte ich so nicht verschickt"}
 AUSGANG = {"fertig": "beantwortet", "abgebrochen": "von der Person abgebrochen", "verlassen": "Seite geschlossen", "fehler": "Fehlermeldung"}
 MAX_TEXT = 20000
@@ -27,6 +29,7 @@ class Protokoll:
         self.datei = Path(ordner) / "praxistest.jsonl"
         self.datei.parent.mkdir(parents=True, exist_ok=True)
         os.close(os.open(self.datei, os.O_CREAT | os.O_APPEND | os.O_WRONLY, 0o600))  # nicht beschreibbar: der Dienst startet nicht, statt eine Woche lang nichts festzuhalten
+        nur_ich(self.datei)  # unter Windows gilt die Angabe 0o600 nicht; dort zählt die Rechteliste
         self._lock = threading.Lock()
 
     def _schreibe(self, art: str, **felder) -> bool:

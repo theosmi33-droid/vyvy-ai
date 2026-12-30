@@ -89,6 +89,21 @@ def context_headroom(prompt_tokens: int, max_new_tokens: int, context: int, marg
     return {"need": need, "context": context, "fits": need <= context, "over_by": max(need - context, 0)}
 
 
+def arbeitsspeicher_bytes() -> int:
+    """Windows: der eingebaute Arbeitsspeicher (Linux und macOS fragen ihre eigenen Stellen, tools/live/live.py ram_gb)."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Stand(ctypes.Structure):
+        _fields_ = [("dwLength", wintypes.DWORD), ("dwMemoryLoad", wintypes.DWORD), *[(n, ctypes.c_ulonglong) for n in (
+            "ullTotalPhys", "ullAvailPhys", "ullTotalPageFile", "ullAvailPageFile", "ullTotalVirtual", "ullAvailVirtual", "ullAvailExtendedVirtual")]]
+
+    stand = Stand(dwLength=ctypes.sizeof(Stand))
+    if not ctypes.WinDLL("kernel32", use_last_error=True).GlobalMemoryStatusEx(ctypes.byref(stand)):
+        raise OSError("GlobalMemoryStatusEx ist gescheitert")
+    return stand.ullTotalPhys
+
+
 def spitzen_rss_mib() -> float:
     """Höchstwert des Arbeitsspeichers dieses Prozesses in MiB; unter Windows der größte Arbeitssatz, sonst ru_maxrss."""
     if sys.platform == "win32":
