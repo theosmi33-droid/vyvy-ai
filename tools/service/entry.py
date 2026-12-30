@@ -225,7 +225,7 @@ def _pid(name: str) -> Path:
 
 def ernte(schluss: threading.Event) -> None:
     """Holt beendete Kindprozesse ab. Ohne das stünden sie weiter in der Prozesstabelle, und live.lebt() hielte sie für lebend: ein Absturz bliebe unbemerkt, und das Beenden wartete je Prozess 30 s."""
-    while not schluss.wait(0.2):
+    while hasattr(os, "WNOHANG") and not schluss.wait(0.2):  # nur dort gibt es beendete Prozesse abzuholen
         for name in ("modell", "dienst"):
             try:
                 os.waitpid(int(_pid(name).read_text()), os.WNOHANG)

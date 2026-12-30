@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -9,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import ci_gate as G  # noqa: E402
+from tests.ersatzprogramm import bash  # noqa: E402
 
 HEAD = "h" * 40
 ANC = {"a" * 40, "b" * 40, "c" * 40}
@@ -109,7 +111,7 @@ def test_the_final_job_tests_is_green_only_when_every_part_is_green():
     assert "ERGEBNISSE: ${{ join(needs.*.result, ' ') }}" in schluss
     pruefung = re.search(r"(?m)^        run: (test .*ERGEBNISSE.*)$", schluss).group(1)
     for ergebnisse, gruen in (("success success", True), ("failure success", False), ("success cancelled", False), ("skipped success", False), ("success", False), ("", False)):
-        assert (subprocess.run(["bash", "-c", pruefung], env={"ERGEBNISSE": ergebnisse}).returncode == 0) is gruen, ergebnisse
+        assert (subprocess.run([bash(), "-c", pruefung], env={"ERGEBNISSE": ergebnisse, **{k: os.environ[k] for k in ("SYSTEMROOT",) if k in os.environ}}).returncode == 0) is gruen, ergebnisse
 
 
 def test_the_parts_run_independently_and_the_result_keeps_its_name_and_its_commit():

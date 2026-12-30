@@ -8,6 +8,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import engine_pair as E  # noqa: E402
+from tests.ersatzprogramm import ersatzprogramm  # noqa: E402
 
 CHILD = """
 import json, os, sys, time
@@ -20,7 +21,7 @@ print(json.dumps({"engine": "%s", "start_s": 1.0, "stop_s": 0.2, "ready": True, 
 def _child(tmp_path, name, rate):
     p = tmp_path / f"{name}.py"
     p.write_text(CHILD % (rate, name))
-    return f'{name}:{sys.executable} {p} {{pidfile}}'
+    return f'{name}:{Path(sys.executable).as_posix()} {p.as_posix()} {{pidfile}}'  # die Befehlszeile wird wie in der Shell zerlegt
 
 
 def test_stats_keep_every_value_and_distinct_needs_separated_ranges():
@@ -45,7 +46,7 @@ def test_the_order_is_a_b_b_a_per_round_and_each_engine_is_measured_cold_and_war
 def test_a_failing_child_is_counted_not_hidden(tmp_path):
     bad = tmp_path / "bad.py"
     bad.write_text("import sys; sys.exit(3)")
-    r = E.one_run(f"{sys.executable} {bad}", cold=False, pidfile=tmp_path / "p.txt", cache_dirs=[])
+    r = E.one_run(f"{Path(sys.executable).as_posix()} {bad.as_posix()}", cold=False, pidfile=tmp_path / "p.txt", cache_dirs=[])
     assert r["exit_code"] == 3 and r["result"] == {}
     s = E.summarize([r])
     assert s["ok"] == 0 and s["exit_codes"] == [3]
@@ -60,8 +61,7 @@ def test_memory_comes_from_the_kernel_as_pss_rss_anon_and_file():
     assert E.sample_memory(2**22 + 1) == {}
 
 
-FAKE_SERVER = """#!{python}
-import http.server, json, os, sys
+FAKE_SERVER = """import http.server, json, os, sys
 port = int(sys.argv[sys.argv.index("--port") + 1])
 assert os.path.isdir("slots"), "slot directory missing"
 class H(http.server.BaseHTTPRequestHandler):
@@ -80,11 +80,8 @@ http.server.HTTPServer(("127.0.0.1", port), H).serve_forever()
 
 
 def test_the_llama_side_starts_the_server_with_its_slot_directory_and_reads_the_stream(tmp_path, capsys):
-    import stat
-
     srv = tmp_path / "fake-server"
-    srv.write_text(FAKE_SERVER.format(python=sys.executable))
-    srv.chmod(srv.stat().st_mode | stat.S_IEXEC)
+    ersatzprogramm(srv, FAKE_SERVER.format())
     sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
     import engine_pair_run as R
 

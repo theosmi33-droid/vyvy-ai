@@ -2,7 +2,6 @@
 
 import json
 import re
-import stat
 import sys
 from pathlib import Path
 
@@ -14,9 +13,9 @@ sys.path.insert(0, str(ROOT))
 from tools.benchmark import compare_results, hardware_probe, run_benchmark, schema  # noqa: E402
 from tools.free_compute import cost_guard, guard_matrix, registry  # noqa: E402
 from tools.free_compute.providers.kaggle import KaggleProvider  # noqa: E402
+from tests.ersatzprogramm import ersatzprogramm  # noqa: E402
 
-FAKE_BENCH = '''#!/usr/bin/env python3
-import json, sys
+FAKE_BENCH = '''import json, sys
 a = sys.argv
 t = int(a[a.index("-t") + 1]); n_p = int(a[a.index("-p") + 1]); n_g = int(a[a.index("-n") + 1])
 rate = 10.0 * t if n_g else 50.0 * t
@@ -64,8 +63,7 @@ def test_the_hardware_probe_reads_this_machine_without_personal_data():
 
 def test_run_benchmark_writes_valid_records_raw_data_apart_and_the_comparison_never_merges_cpus(tmp_path):
     bench = tmp_path / "llama-bench"
-    bench.write_text(FAKE_BENCH, encoding="utf-8")
-    bench.chmod(bench.stat().st_mode | stat.S_IEXEC)
+    ersatzprogramm(bench, FAKE_BENCH)
     model = tmp_path / "m.gguf"
     model.write_bytes(b"x" * 2048)
     for variant in ("base", "spec"):

@@ -12,6 +12,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "benchmark"))
 import cpu_levers as H  # noqa: E402
+from tests.ersatzprogramm import ersatzprogramm  # noqa: E402
 
 KERNE = [[0, 1], [2, 3]]
 GB = 1024**3
@@ -101,7 +102,7 @@ def test_der_rechenkern_nutzt_die_schalter_des_starts_und_faellt_sonst_auf_die_o
         monkeypatch.setenv(k, "alt")
     monkeypatch.setattr(H, "schalter_da", lambda name: False)
     assert H.kern_einstellen("avx2", "aus") == {"weg": "gefilterte Ordnerkopie", "repack_von_hand": True}
-    assert os.environ["VYVY_SERVER_BIN"].endswith("-avx2/llama-server") and "VYVY_KERN" not in os.environ
+    assert Path(os.environ["VYVY_SERVER_BIN"]).as_posix().endswith("-avx2/llama-server") and "VYVY_KERN" not in os.environ
     assert H.kern_einstellen("auto", "auto") == {"weg": "Auswahl des Modellservers", "repack_von_hand": False} and "VYVY_SERVER_BIN" not in os.environ
     monkeypatch.setattr(H, "schalter_da", lambda name: True)
     assert H.kern_einstellen("avx2", "aus") == {"weg": "VYVY_KERN", "repack_von_hand": False}
@@ -258,10 +259,10 @@ def test_ein_abbruch_des_dienstes_erreicht_den_modellserver(monkeypatch):
 def test_was_vor_der_frage_begann_zaehlt_nicht_zu_ihr():
     mit = H.Mitschrift(horcht=0, ziel=1)
     try:
-        beginn = H.time.monotonic()
+        beginn = H.time.perf_counter()
         mit.leeren()
         mit.merke(beginn, {"prompt_n": 1})
-        mit.merke(H.time.monotonic(), {"prompt_n": 2})
+        mit.merke(H.time.perf_counter(), {"prompt_n": 2})
         assert mit.aufrufe == [{"prompt_n": 2}]
     finally:
         mit.ende()
@@ -303,8 +304,7 @@ def test_ein_benutzter_swap_faellt_in_der_tabelle_auf():
 
 
 # ---- der ganze Ablauf mit einem Ersatz-Modellserver ----
-ERSATZ = '''#!{python}
-import json, os, sys
+ERSATZ = '''import json, os, sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 a = sys.argv
 if "--version" in a:
@@ -344,8 +344,7 @@ def _freier_port():
         return s.getsockname()[1]
 
 
-BENCH = '''#!{python}
-import json, sys
+BENCH = '''import json, sys
 print("load_backend: loaded CPU backend from /x/libggml-cpu-haswell.so", file=sys.stderr)
 print(json.dumps([{{"n_prompt": 512, "avg_ts": 15.78, "stddev_ts": 0.04}}, {{"n_prompt": 0, "avg_ts": 3.62, "stddev_ts": 0.01}}]))
 '''
@@ -366,8 +365,7 @@ def test_der_ganze_ablauf_kalt_warm_vergleich_mit_und_ohne_vorspann(tmp_path, mo
     for name, text in (("llama-server", ERSATZ), ("llama-bench", BENCH)):
         f = H.live.binaer_pfad().with_name(name)
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(text.format(python=sys.executable))
-        f.chmod(0o755)
+        ersatzprogramm(f, text.format())
     H.avx2_kopie()
 
     def warte(url, bis):  # wie live.warte, ohne die 2 s zwischen zwei Blicken

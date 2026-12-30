@@ -1,11 +1,12 @@
 """Ersatzprogramme und Zugriffsrechte der Tests auf jedem Betriebssystem.
 
-Ein Ersatzprogramm ist überall Python-Code: unter Linux und macOS eine Datei mit Shebang, unter Windows eine .exe neben einer leeren Datei gleichen Namens. Die .exe ist der Starter von distlib, mit dem pip seine
-Konsolenbefehle anlegt; Windows hängt „.exe“ beim Start selbst an, und endet der Starter, endet auch sein Python.
+Ein Ersatzprogramm ist überall Python-Code in einer ausführbaren Datei: unter Linux und macOS mit Shebang, unter Windows mit dem Starter von distlib davor, mit dem pip seine Konsolenbefehle anlegt. Windows führt
+eine solche Datei auch ohne Endung aus, wenn sie mit ganzem Pfad genannt wird; endet der Starter, endet auch sein Python. Im Code ist `__file__` auf beiden Wegen die Datei selbst.
 """
 
 import io
 import os
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -21,11 +22,24 @@ def ersatzprogramm(pfad: Path, code: str) -> Path:
 
     inhalt = io.BytesIO()
     with zipfile.ZipFile(inhalt, "w") as z:
-        z.writestr("__main__.py", code)
+        z.writestr("__main__.py", "import sys\n__file__ = sys.argv[0]\n" + code)
     starter = (Path(distlib.__file__).parent / "t64.exe").read_bytes()
-    pfad.with_name(pfad.name + ".exe").write_bytes(starter + f'#!"{sys.executable}"\r\n'.encode() + inhalt.getvalue())
-    pfad.write_bytes(b"")
+    pfad.write_bytes(starter + f'#!"{sys.executable}"\r\n'.encode() + inhalt.getvalue())
     return pfad
+
+
+def bash() -> str:
+    """Die bash aus dem Suchpfad. Ohne den ganzen Pfad nähme Windows zuerst die aus System32 (das Linux-Untersystem)."""
+    return shutil.which("bash") or "bash"
+
+
+def lueckendatei(pfad: Path, bytes_: int) -> None:
+    """Eine Datei dieser Größe ohne Inhalt und ohne Platzbedarf; unter Windows muss sie dafür als Lückendatei gekennzeichnet sein."""
+    pfad.write_bytes(b"")
+    if sys.platform == "win32":
+        subprocess.run(["fsutil", "sparse", "setflag", str(pfad)], capture_output=True, check=True)
+    with pfad.open("r+b") as f:
+        f.truncate(bytes_)
 
 
 def nur_eigene_person(pfad: Path) -> bool:
@@ -38,15 +52,27 @@ def nur_eigene_person(pfad: Path) -> bool:
     return len(konten) == 1 and konten[0].casefold().endswith("\\" + os.environ["USERNAME"].casefold())
 
 
-def schreibschutz(ordner: Path, an: bool) -> None:
-    """Macht den Ordner für die eigene Person unbeschreibbar und wieder beschreibbar: chmod, unter Windows ein Verbot in der Rechteliste (chmod wirkt dort nicht auf Ordner)."""
-    if sys.platform != "win32":
-        ordner.chmod(0o500 if an else 0o700)
-        return
+def _verbot(pfad: Path, rechte: str, an: bool) -> None:
     from vyvy_core.betriebssystem import nur_ich
 
     konto = os.environ["USERNAME"]
     if an:
-        nur_ich(ordner)  # sonst setzt das Produkt die geerbte Rechteliste zurück und damit auch das Verbot
-    befehl = ["/deny", f"{konto}:(OI)(CI)(WD,AD,DC)"] if an else ["/remove:d", konto]
-    subprocess.run(["icacls", str(ordner), *befehl], capture_output=True, check=True)
+        nur_ich(pfad)  # sonst setzt das Produkt die geerbte Rechteliste zurück und damit auch das Verbot
+    befehl = ["/deny", f"{konto}:{rechte}"] if an else ["/remove:d", konto]
+    subprocess.run(["icacls", str(pfad), *befehl], capture_output=True, check=True)
+
+
+def schreibschutz(ordner: Path, an: bool) -> None:
+    """Macht den Ordner für die eigene Person unbeschreibbar und wieder beschreibbar: chmod, unter Windows ein Verbot in der Rechteliste (chmod wirkt dort nicht auf Ordner)."""
+    if sys.platform != "win32":
+        ordner.chmod(0o500 if an else 0o700)
+    else:
+        _verbot(ordner, "(OI)(CI)(WD,AD,DC)", an)
+
+
+def lesesperre(datei: Path, an: bool) -> None:
+    """Macht die Datei für die eigene Person unlesbar und wieder lesbar."""
+    if sys.platform != "win32":
+        datei.chmod(0 if an else 0o600)
+    else:
+        _verbot(datei, "(RD)", an)

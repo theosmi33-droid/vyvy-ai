@@ -83,8 +83,13 @@ def im_hintergrund(hoeren: tuple[str, int], ziel: tuple[str, int]) -> int:
 
 async def _als_programm(hoeren: tuple[str, int], ziel: tuple[str, int]) -> None:
     aufgabe = asyncio.create_task(weiterleiten(hoeren, ziel))
-    for sig in (signal.SIGTERM, signal.SIGINT):
-        asyncio.get_running_loop().add_signal_handler(sig, aufgabe.cancel)
+    schleife = asyncio.get_running_loop()
+    if sys.platform == "win32":  # dort gibt es add_signal_handler nicht; von außen kommt Strg+Untbr
+        for sig in (signal.SIGBREAK, signal.SIGINT):
+            signal.signal(sig, lambda *_: schleife.call_soon_threadsafe(aufgabe.cancel))
+    else:
+        for sig in (signal.SIGTERM, signal.SIGINT):
+            schleife.add_signal_handler(sig, aufgabe.cancel)
     with contextlib.suppress(asyncio.CancelledError):
         await aufgabe
 

@@ -28,7 +28,8 @@ from pathlib import Path
 
 
 def drop_caches() -> bool:
-    os.sync()
+    if hasattr(os, "sync"):  # Windows hat das nicht
+        os.sync()
     for cmd in (["sh", "-c", "echo 3 > /proc/sys/vm/drop_caches"], ["sudo", "-n", "sh", "-c", "echo 3 > /proc/sys/vm/drop_caches"]):
         try:
             if subprocess.run(cmd, capture_output=True, timeout=30).returncode == 0:

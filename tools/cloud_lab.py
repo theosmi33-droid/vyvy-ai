@@ -38,6 +38,7 @@ from vyvy_core import audio_pipeline, dateien, dialog, inputs  # noqa: E402
 from vyvy_core import tools as T  # noqa: E402
 from vyvy_core.acceptance import GRANTS, MAIL  # noqa: E402
 from vyvy_core.auth import Identity, Ledger, Policy  # noqa: E402
+from vyvy_core.betriebssystem import nur_ich  # noqa: E402
 from vyvy_core.data import FixtureData  # noqa: E402
 from vyvy_core.llm import LlamaServer  # noqa: E402
 from vyvy_core.router import FREE_PROMPT, Answer, Assistant  # noqa: E402
@@ -226,7 +227,7 @@ class Lab:
         """The private folder for the files the person asked for (mode 0700, removed with the lab): one sub-folder per conversation."""
         if getattr(self, "_dateien", None) is None:
             self._dateien = Path(tempfile.mkdtemp(prefix="vyvy-dateien-"))
-            os.chmod(self._dateien, 0o700)
+            nur_ich(self._dateien)
         return self._dateien
 
     def datei_pfad(self, sid: str, name: str) -> Path | None:

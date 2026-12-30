@@ -16,6 +16,7 @@ import pytest
 from vyvy_core import model_pack, operating_profile as op, os_guard
 from vyvy_core.auth import Ledger, NotExecuted, SqliteLedgerStore
 from vyvy_core.supervisor import CORE_ONLY, NORMAL, PROTECTION, ModelSpec, Policy, Reading, RefusedStart, Supervisor, http_health, popen_launcher, proc_reading
+from tests.ersatzprogramm import ersatzprogramm
 
 ROOT = Path(__file__).resolve().parent.parent
 STUB = ROOT / "tests" / "fixtures" / "fake_llama_server.py"
@@ -408,8 +409,7 @@ def start_fixture(tmp_path, status="entwicklung"):
     p = copy.deepcopy(next(x for x in DOC["profiles"] if x["id"].startswith("edge-4gb/main")))
     p["model"]["sha256"], p["model"]["bytes"], p["status"] = hashlib.sha256(model.read_bytes()).hexdigest(), model.stat().st_size, status
     server = tmp_path / "llama-server"
-    server.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{STUB}" "$@"\n')
-    server.chmod(0o755)
+    ersatzprogramm(server, f"import runpy\nrunpy.run_path({str(STUB)!r}, run_name='__main__')\n")
     host = hardware.Host(9 * 10**9, "Intel i5-8500", 6, 6, ("avx2", "fma"), None, None, "Linux 6.8")
     return rl, p, model, server, host
 
