@@ -43,11 +43,7 @@ Der Gesamtzweig liegt nicht auf `main`. Er kann mehr als die oben beschriebene S
 
 Vor dem Modell und vor jedem Index entfernt der Leser Angaben zu einzelnen Personen (unter anderem Gehalt, Gesundheit, Abmahnung, Kündigung) sowie gesperrte Tabellenzeilen. Verrät schon der Kopf, der Betreff oder der Dateiname einen Personalvorgang, wird die ganze Datei gesperrt. Ein gesperrter Dateiname geht nicht ans Modell.
 
-Die Sperre arbeitet mit Regeln und ist **nicht vollständig**. Bekannte Lücken:
-
-- ein einzelner unbekannter Nachname mit harmlos klingender Angabe („Okafor 4200 / Mbeki 3900“),
-- ausgeschriebene Beträge in Umgangssprache, englische Sätze,
-- Sätze ohne Namen und ohne Signalwort („Die Behandlung beginnt im April“).
+Die Sperre arbeitet mit Regeln und ist **nicht vollständig**.
 
 Positionen und Summen kaufmännischer Belege (PDF, Scan, E-Rechnung) werden seit dem 29.12.2026 nicht mehr als Personentabelle gesperrt (`495051bd`).
 
