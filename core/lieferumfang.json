@@ -191,6 +191,11 @@
    "weg": "tools/schriften_beschneiden.py entfernt nach dem Installieren alle mitgelieferten Schriften außer Bitstream Vera, auch die ungeprüften Type-1-Schriften; der Container-Bau ruft es auf. Jeder weitere Installationsweg ruft dasselbe Werkzeug auf."
   },
   {
+   "teil": "Rust-Bausteine in cryptography und pydantic-core",
+   "befund": "cryptography und pydantic-core enthalten eingebaute Rust-Bausteine. cryptography nennt sie in einer Stückliste (MIT, Apache-2.0, BSD, Unicode-3.0), pydantic-core nicht; die Urheberhinweise und Lizenztexte der einzelnen Bausteine liegen den fertigen Paketen nicht bei.",
+   "weg": "Für das Installationspaket die Texte aus den Quellen der Bausteine (Cargo.lock der festgelegten Fassung) nachtragen."
+  },
+  {
    "teil": "indirekte Pakete",
    "befund": "Versionen nicht festgelegt.",
    "weg": "Für das Installationspaket eine Liste mit Versionen und Prüfsummen erzeugen."

@@ -73,9 +73,28 @@ Versionen der selbst festgelegten Pakete: `requirements.txt`.
 |---|---|---|
 | lxml | Die Lizenzdatei des Pakets nennt iconv (LGPL 2.1) als Bestandteil der fertigen Pakete. Im fertigen macOS-Paket ist GNU libiconv fest eingebunden (nachgeprüft 29.12.2026); Windows- und Linux-Paket nicht selbst nachgeprüft. Die Standardbibliothek oder defusedxml ersetzen es nicht: python-docx und drafthorse verlangen lxml. | lxml für das Installationspaket selbst bauen, libxml2 ohne iconv; oder das fertige Paket prüfen und belegen, dass iconv fehlt. |
 | reportlab, Schrift DarkGarden | GPL-2.0 mit Schrift-Ausnahme, im Paket enthalten, vom Produkt nicht genutzt. | tools/schriften_beschneiden.py entfernt nach dem Installieren alle mitgelieferten Schriften außer Bitstream Vera, auch die ungeprüften Type-1-Schriften; der Container-Bau ruft es auf. Jeder weitere Installationsweg ruft dasselbe Werkzeug auf. |
+| Rust-Bausteine in cryptography und pydantic-core | cryptography und pydantic-core enthalten eingebaute Rust-Bausteine. cryptography nennt sie in einer Stückliste (MIT, Apache-2.0, BSD, Unicode-3.0), pydantic-core nicht; die Urheberhinweise und Lizenztexte der einzelnen Bausteine liegen den fertigen Paketen nicht bei. | Für das Installationspaket die Texte aus den Quellen der Bausteine (Cargo.lock der festgelegten Fassung) nachtragen. |
 | indirekte Pakete | Versionen nicht festgelegt. | Für das Installationspaket eine Liste mit Versionen und Prüfsummen erzeugen. |
 | Windows-Paket von tesseract und Python | Noch nicht zusammengestellt. Verbreitete Windows-Pakete von tesseract bringen weitere Bibliotheken mit, deren Lizenzen zu prüfen sind. | Beim Bau des Installationspakets Bibliothek für Bibliothek prüfen. |
 | Container-Abbild | Baut auf Ubuntu 24.04 auf; dessen Systempakete stehen unter anderem unter GPL und LGPL. | Eigentümerentscheid, ob das Abbild Teil der Auslieferung ist. |
 | eigener Code | Das Repository steht unter AGPL-3.0-only. Eine geschlossene Auslieferung braucht die gesonderte kommerzielle Lizenz des Rechteinhabers. | Eigentümerentscheid. |
 
-Lizenztexte: Sie liegen in den installierten Paketen (`*.dist-info`), bei llama.cpp neben dem Programm, die eigene in `LICENSE` und `NOTICE`. Ein Installationspaket, das sie gesammelt mitliefert, gibt es noch nicht.
+Lizenztexte: `tools/lizenztexte.py` sammelt sie aus der installierten Umgebung in einen Ordner samt `LIZENZTEXTE.txt` und `verzeichnis.json` (Arbeitsablauf `lizenztexte.yml` für Linux, macOS und Windows). Ein Installationspaket, das sie mitliefert, gibt es noch nicht.
+
+## Abweichende Lizenzen in den eingesammelten Texten
+
+Ohne Copyleft, aber nicht namentlich auf der Liste des Eigentümers: FreeType License (pillow, pypdfium2), IJG (libjpeg), libtiff, libpng, zlib, Unicode (babel, ICU, ein Rust-Baustein in cryptography), Bitstream Vera (reportlab), 0BSD oder gemeinfrei (liblzma, Teile von llama.cpp), PSF (typing-extensions, et-xmlfile), Apache-2.0 mit LLVM-Ausnahme (PDFium).
+
+Nennungen von Copyleft-Lizenzen, je mit Erklärung in `core/lieferumfang.json`:
+
+| Bestandteil | Genannt | Bedeutung |
+|---|---|---|
+| lxml | LGPL | LICENSES.txt nennt iconv (LGPL 2.1) als Bestandteil der amtlichen fertigen Pakete. Für die Auslieferung wird lxml ohne libiconv selbst gebaut (tools/lxml_eigenbau.py); der Lizenztext des Quellpakets bleibt gleich. |
+| lxml | GPL | LICENSES.txt nennt das Testskript test.py des Quellbaums (GPL). Es ist nicht Teil des installierten Pakets. |
+| pillow | GPL | FreeType steht unter der FTL oder der GPL nach Wahl, genutzt wird die FTL. Der Abschnitt zu XZ Utils zählt GPL-Texte für Skripte auf, die nicht in liblzma stecken. |
+| pillow | LGPL | Der Abschnitt zu XZ Utils nennt LGPL nur für getopt_long in den Befehlszeilenwerkzeugen; liblzma selbst ist gemeinfrei. |
+| pypdfium2 | GPL | Der ICU-Text nennt autoconf-Hilfsskripte des Quellbaums (GPL mit Ausnahme), die nicht in der Bibliothek stecken. Die LLVM-Ausnahme im Text zu llvm-libc erwähnt die GPLv2 nur zur Verträglichkeit. |
+| pypdfium2 | CC-BY | CC-BY-4.0 gilt laut Paketbeschreibung für Dokumentation und Beispiele von pypdfium2, nicht für die ausgelieferte Bibliothek. |
+| et-xmlfile | GPL | Der Text der PSF-Lizenz erklärt deren Verträglichkeit mit der GPL; kein GPL-Bestandteil. |
+| typing-extensions | GPL | Der Text der PSF-Lizenz erklärt deren Verträglichkeit mit der GPL; kein GPL-Bestandteil. |
+| reportlab | GPL, LGPL | Texte zur Schrift DarkGarden; nach `tools/schriften_beschneiden.py` sind Schrift und Texte entfernt. |
