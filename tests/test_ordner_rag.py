@@ -19,6 +19,7 @@ import mikro_stress_belege as G  # noqa: E402
 from vyvy_core import ordner_index as I  # noqa: E402
 from vyvy_core import ordner_rag as R  # noqa: E402
 from vyvy_core.auth import Identity  # noqa: E402
+from vyvy_core.betriebssystem import lebt, rechteliste  # noqa: E402
 from vyvy_core.llm import Scripted  # noqa: E402
 from vyvy_core.rag import InMemoryRag, secure_search  # noqa: E402
 
@@ -44,14 +45,6 @@ class H(BaseHTTPRequestHandler):
         self._sende({"data": [{"embedding": v}]})
 ThreadingHTTPServer(("127.0.0.1", int(a[a.index("--port") + 1])), H).serve_forever()
 '''
-
-
-def lebt(pid: int) -> bool:
-    try:
-        os.kill(pid, 0)
-    except OSError:
-        return False
-    return True
 
 
 @pytest.fixture
@@ -87,6 +80,14 @@ def lies_ein(rag, ordner) -> None:
     rag.verknuepfe(ordner)
     rag.indexiere_start()
     assert rag.warte(120), rag.fehler
+
+
+def nur_eigene_person(pfad: Path) -> bool:
+    """Linux und macOS: Rechte 600. Windows: in der Rechteliste steht nur das eigene Konto (Dateirechte im POSIX-Sinn gibt es dort nicht)."""
+    if sys.platform != "win32":
+        return oct(pfad.stat().st_mode)[-3:] == "600"
+    konten = rechteliste(pfad)
+    return len(konten) == 1 and konten[0].casefold().endswith("\\" + os.environ["USERNAME"].casefold())
 
 
 def pids(merker: Path) -> list[int]:
@@ -320,7 +321,7 @@ def test_mit_eigenem_index_der_anwendung_wird_nichts_angelegt_und_abwaehlen_loes
     assert R.waehle_adapter(None, rag) is rag and not rag.db.parent.exists()
     word(ordner / "a.docx", "Akte", "Der Vorgang ist abgelegt.")
     lies_ein(rag, ordner)
-    assert rag.db.is_file() and oct(rag.db.stat().st_mode)[-3:] == "600"
+    assert rag.db.is_file() and nur_eigene_person(rag.db)
     neu = R.OrdnerRag(rag.db.parent, rag.einbetter, mandant="m1")  # Neustart: derselbe Ordner behält den Index
     neu.verknuepfe(ordner)
     assert len(neu._hinweise()) == 1

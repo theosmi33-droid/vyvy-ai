@@ -75,14 +75,14 @@ class Job:
             self.handle = None
 
 
-def confine(pid: int, memory_mb: int, job_memory_mb: int = 0) -> dict:
+def confine(pid: int, memory_mb: int, job_memory_mb: int = 0, *, ohne_grenze: bool = False) -> dict:
     """Create a job with a per-process memory limit of `memory_mb` and KILL_ON_JOB_CLOSE and assign the process `pid`; with `job_memory_mb` > 0 the memory of ALL processes of the job together is limited as well (the
     class budget of the whole stack: server plus auxiliary services). Returns {"applied", "mechanism", "limit_mb", "job_limit_mb", "reason", "job"}; never raises."""
     out = {"applied": False, "mechanism": "job_object", "limit_mb": memory_mb, "job_limit_mb": max(job_memory_mb, 0), "reason": "", "job": None}
     if not available():
         out["reason"] = "kein Windows: Job-Objekte gibt es nur dort"
         return out
-    if memory_mb <= 0:
+    if memory_mb <= 0 and not ohne_grenze:
         out["reason"] = "ungültige Speichergrenze"
         return out
     try:
@@ -100,8 +100,10 @@ def confine(pid: int, memory_mb: int, job_memory_mb: int = 0) -> dict:
             out["reason"] = f"CreateJobObjectW fehlgeschlagen (Fehler {ctypes.get_last_error()})"
             return out
         info = ext()
-        info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_PROCESS_MEMORY | JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-        info.ProcessMemoryLimit = memory_mb * 1_000_000
+        info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+        if not ohne_grenze:
+            info.BasicLimitInformation.LimitFlags |= JOB_OBJECT_LIMIT_PROCESS_MEMORY
+            info.ProcessMemoryLimit = memory_mb * 1_000_000
         if job_memory_mb > 0:
             info.BasicLimitInformation.LimitFlags |= JOB_OBJECT_LIMIT_JOB_MEMORY
             info.JobMemoryLimit = job_memory_mb * 1_000_000

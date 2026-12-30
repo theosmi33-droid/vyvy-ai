@@ -32,7 +32,9 @@ from pathlib import Path
 from . import mikro_fundstelle as MF
 from . import ordner_index as I
 from . import personensperre as PS
+from . import win_job
 from .auth import Identity
+from .betriebssystem import privater_ordner
 from .fundstelle import _ort
 from .llm import Abgebrochen
 from .mikro_lesen import Unterlagen
@@ -109,6 +111,7 @@ class OrdnerRag:
         self._halt = self.db.with_name(self.db.name + ".halt")
         self.ordner: Path | None = None
         self.fehler = ""
+        self._bindung: win_job.Job | None = None
         self._sperre = threading.RLock()
         self._antworten = 0
         self._gewollt = False
@@ -220,10 +223,12 @@ class OrdnerRag:
         self._halt.unlink(missing_ok=True)
         wurzel = str(Path(__file__).resolve().parents[1])
         umgebung = {**os.environ, "PYTHONPATH": os.pathsep.join(x for x in (wurzel, os.environ.get("PYTHONPATH", "")) if x)}
-        self.db.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        privater_ordner(self.db.parent)
         p = subprocess.Popen([sys.executable, "-m", "vyvy_core.ordner_index"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=umgebung,
                              start_new_session=True)  # eigene Prozessgruppe: beim Abbruch gehen Texterkennung und Modell mit
         assert p.stdin is not None
+        # Windows kennt keine Prozessgruppe, die sich am Stück beenden lässt: ein Job-Objekt nimmt Texterkennung und Modell mit, auch wenn dieses Programm selbst endet
+        self._bindung = win_job.confine(p.pid, 0, ohne_grenze=True)["job"] if win_job.available() else None
         p.stdin.write(I.auftrag(self.ordner, self.db, self.einbetter, self._halt).encode())
         p.stdin.close()
         self._arbeiter = p
@@ -234,11 +239,17 @@ class OrdnerRag:
         if p is None or p.poll() is None:
             return
         self._arbeiter = None
+        self._loese()
         if p.returncode == 0:
             self._gewollt = False
         elif p.returncode != I.ANGEHALTEN and p.returncode >= 0:  # abgebrochen (negativ) wird später fortgesetzt, ein Fehler nicht
             self._gewollt = False
             self.fehler = "Das Modell für die Ordnersuche steht nicht bereit." if p.returncode == I.OHNE_MODELL else "Das Einlesen ist fehlgeschlagen."
+
+    def _loese(self) -> None:
+        if self._bindung is not None:
+            self._bindung.close()
+            self._bindung = None
 
     def _haelt_an(self) -> None:
         """Arbeitsprozess nach der laufenden Datei beenden; nach Ablauf der Frist samt Kindprozessen abbrechen. Danach ist sein Speicher frei."""
@@ -254,8 +265,11 @@ class OrdnerRag:
                     with contextlib.suppress(ProcessLookupError):
                         os.killpg(p.pid, signal.SIGKILL)
                 else:
+                    self._loese()
                     p.kill()
                 p.wait()
+                self._arbeiter = None  # abgebrochen, kein Fehler: wird später fortgesetzt (unter Windows ist die Endekennung dabei positiv)
+                self._loese()
         self._beendet()
         self._halt.unlink(missing_ok=True)
 
@@ -417,7 +431,7 @@ def antworte(ordner: OrdnerRag, modell, who: Identity, frage: str, heute: str, d
         stand = ordner.stand(who)
         bekannt = ordner._hinweise()
         teile = stufen(passagen, stufe1) if stufe1 else [passagen]
-        beginn, zeichen, gelesen = time.monotonic(), 0, []
+        beginn, zeichen, gelesen = time.perf_counter(), 0, []  # unter Windows misst monotonic nur auf 16 Millisekunden
         for n, teil in enumerate(teile, 1):
             u = Unterlagen(zeilen=_zeilen(teil))
             gelesen += [p.meta["name"] for p in teil]
@@ -425,11 +439,11 @@ def antworte(ordner: OrdnerRag, modell, who: Identity, frage: str, heute: str, d
             if u.zeilen:
                 melde({"art": "lesen", "stufe": n, "stufen": len(teile)})
                 zeichen += sum(len(m["content"]) for m in MF.nachrichten(u.zeilen, frage, davor, heute))
-            erg = MF.antworte(modell, u, frage, davor, heute, max(1.0, frist - (time.monotonic() - beginn)), abbruch, lambda g, t: melde({"art": "fortschritt", "gelesen": g, "gesamt": t}))
+            erg = MF.antworte(modell, u, frage, davor, heute, max(1.0, frist - (time.perf_counter() - beginn)), abbruch, lambda g, t: melde({"art": "fortschritt", "gelesen": g, "gesamt": t}))
             if erg.status != "keine":
                 break
         if zeichen:
-            ordner.fenster = fenster(ordner.fenster, zeichen, time.monotonic() - beginn, erg.status)
+            ordner.fenster = fenster(ordner.fenster, zeichen, time.perf_counter() - beginn, erg.status)
     if erg.status in ("keine", "nichts_lesbar"):
         kopf = WIRD_EINGELESEN if stand.wartet() and not gelesen and not ordner.fehler else KEIN_TREFFER  # wo noch nichts gelesen ist, wurde auch nichts „nicht gefunden“
         return MF.Ergebnis("keine", "\n\n".join([kopf, "Zu beachten:\n" + "\n".join(f"- {h}" for h in u.hinweise)]), [])

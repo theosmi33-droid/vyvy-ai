@@ -15,7 +15,22 @@ permissions:
   contents: read
 
 jobs:
+  # einmal je Stand: tesseract für Windows aus den Quellen bauen und zwischenlagern, damit ihn nicht jeder Teil selbst baut
+  bau:
+    name: Texterkennung für Windows
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: ./.github/actions/texterkennung
+
   teil:
+    needs: bau
     name: ${{ matrix.os }} Teil ${{ matrix.teil }}
     strategy:
       fail-fast: false
@@ -43,6 +58,8 @@ jobs:
           set -euo pipefail
           grep -vE '^(llama-cpp-python|huggingface_hub)==' requirements.txt > pins.txt
           python -m pip install -q -r pins.txt pytest==8.3.3 pytest-timeout==2.4.0 numpy hypothesis==6.170.32
+          # macOS-Läufer lösen Rechnernamen sehr langsam auf (rund 35 s je Start eines http.server); die Ersatzserver der Tests fragen danach. Der Dienst selbst fragt nicht (tests/test_dienst_start.py).
+          if [ "$RUNNER_OS" = macOS ]; then echo 'import socket; socket.getfqdn = lambda name="": name or "localhost"' > "$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/sitecustomize.py"; fi
 
       - name: Tests dieses Teils
         run: |

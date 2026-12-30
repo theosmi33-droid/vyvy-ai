@@ -12,9 +12,11 @@ from __future__ import annotations
 
 import csv
 import io
+import os
 import re
 import struct
 import subprocess
+import sys
 import tempfile
 import zlib
 from collections import defaultdict
@@ -24,6 +26,8 @@ from typing import Protocol
 from . import schema as sc
 
 SAFE_ENV = {"PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "LANG": "C.UTF-8", "OMP_THREAD_LIMIT": "1"}
+# Windows: ohne SYSTEMROOT starten viele Programme nicht; TESSDATA_PREFIX sagt tesseract, wo die Sprachdaten liegen
+SAFE_ENV.update({k: os.environ[k] for k in ("SYSTEMROOT", "TEMP", "TMP", "TESSDATA_PREFIX") if sys.platform == "win32" and k in os.environ})
 
 
 class Rasterizer(Protocol):

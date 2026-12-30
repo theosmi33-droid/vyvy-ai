@@ -47,6 +47,7 @@ import os
 import re
 import secrets
 import signal
+import socketserver
 import sqlite3
 import sys
 import threading
@@ -1272,9 +1273,17 @@ def handler(dienst: Dienst):
     return H
 
 
+class _Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def server_bind(self) -> None:
+        # http.server fragt hier den vollen Rechnernamen ab (socket.getfqdn); auf manchen Rechnern dauert das eine halbe Minute, gebraucht wird der Name nicht
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[0], self.server_address[1]
+
+
 def baue(dienst: Dienst, host: str, port: int) -> ThreadingHTTPServer:
-    httpd = ThreadingHTTPServer((host, port), handler(dienst))
-    httpd.daemon_threads = True
+    httpd = _Server((host, port), handler(dienst))
     return httpd
 
 

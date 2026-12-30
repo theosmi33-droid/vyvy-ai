@@ -31,6 +31,8 @@ import threading
 from pathlib import Path
 from typing import Callable
 
+from .betriebssystem import gehoert_mir, nur_ich
+
 NEUTRALE_FRAGE = {"role": "user", "content": "Hallo"}
 MAX_DATEIEN = 8  # je Tag; eine Datei hat beim 9B rund 250 MB (gemessen 22.12.2026: 1.551 Token, drei Zwischenstände zu 50 MB)
 MAX_IM_SPEICHER = 4  # so viele davon ohne Kopie auf der Platte: gut 1 GB; mit Kopie liegt im Slot-Ordner nur ein Link
@@ -76,9 +78,9 @@ def _platte_oeffnen(platte: Path, slot_ordner: Path, stand: dict | None) -> Path
     else:
         try:
             p.mkdir(mode=0o700, parents=True, exist_ok=True)
-            if p.stat().st_mode & 0o077:
-                p.chmod(0o700)
-            if p.stat().st_uid == os.geteuid():
+            if gehoert_mir(p):
+                if os.name == "nt" or p.stat().st_mode & 0o077:
+                    nur_ich(p)
                 return p
             grund = "er gehört einem anderen Benutzer"
         except OSError as e:

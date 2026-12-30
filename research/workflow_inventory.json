@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 110,
+ "count": 111,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -3120,6 +3120,48 @@
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "laut Repository-Karte aktuell; läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf); wird von anderen Abläufen aufgerufen; läuft gerade; zuletzt vor 0.0 Tagen gelaufen (in Arbeit)",
+   "way_back": "-"
+  },
+  {
+   "file": "paket-windows.yml",
+   "name": "Windows-Paket",
+   "purpose": "Baut zweimal unabhängig ein Prüfpaket für Windows (tools/paket_windows.py), liest darin mit dem eigenen tesseract eine gescannte Seite und vergleicht beide Bauten. Kein Installationsprogramm, keine Freigabe.",
+   "repo_map_state": "Messlauf",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": true,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "paket-windows-${{ matrix.lauf }}"
+    ],
+    "consumed": [
+     "paket-windows-*"
+    ]
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [],
+   "github": {
+    "state": "active",
+    "total_runs": 0,
+    "last_run": null,
+    "last_conclusion": null,
+    "active_now": 0
+   },
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "Nachweis für die Installierbarkeit unter Windows (Kriterium 4.2)",
    "way_back": "-"
   },
   {
