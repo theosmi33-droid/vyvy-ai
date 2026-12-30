@@ -362,6 +362,8 @@ def aktualisiere(ordner: Path, db: Path, einbetter: Einbetter, halt=lambda: Fals
             return True
         if halt():
             return False
+        if arbeiter is not None:
+            arbeiter.beginne()  # lädt neben dem Embedding-Modell: In kurzen Pausen zählt die Anlaufzeit
         with einbetter.server() as ein:
             while offen:
                 if halt():

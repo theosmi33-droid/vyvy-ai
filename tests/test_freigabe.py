@@ -404,3 +404,17 @@ def test_ein_weg_aus_der_freigabe_wird_auch_dann_nicht_gelesen_wenn_er_nicht_als
     for frei in ((".",), ("A",)):
         assert I.aktualisiere(ordner.resolve(), tmp_path / "index.db", einbetter(tmp_path), frei=frei)
         assert b"Sperrkanarie" not in (tmp_path / "index.db").read_bytes()
+
+
+def test_der_vorab_gestartete_maskenprozess_dient_dem_ersten_dokument_und_endet_auch_ungenutzt(tmp_path):
+    arbeiter = M.Arbeiter(M.Maske(str(tmp_path), art="attrappe"))
+    arbeiter.beginne()
+    erster = arbeiter.p
+    assert erster.poll() is None
+    assert arbeiter.maskiere(["Die Geheimstraße 4"]) == ["Die [ADRESSE] 4"] and arbeiter.p is erster
+    arbeiter.ende()
+    assert erster.poll() is not None
+    arbeiter.beginne()
+    ungenutzt = arbeiter.p
+    arbeiter.ende()
+    assert ungenutzt.poll() is not None and arbeiter.p is None

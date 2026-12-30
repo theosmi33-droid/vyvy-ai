@@ -325,14 +325,18 @@ class Maske:
 
 
 class Arbeiter:
-    """Hält den Arbeitsprozess für die Dauer eines Einlesens; er startet beim ersten Dokument und nach einem Fehler neu."""
+    """Hält den Arbeitsprozess für die Dauer eines Einlesens; er startet beim ersten Dokument (oder mit `beginne` vorab) und nach einem Fehler neu."""
 
     def __init__(self, maske: Maske) -> None:
         self.maske = maske
         self.p: subprocess.Popen | None = None
+        self._bereit = False
         self._zeilen: queue.Queue = queue.Queue()
 
-    def _starte(self) -> None:
+    def beginne(self) -> None:
+        """Startet den Prozess, ohne auf ihn zu warten: Er lädt sein Modell, während anderes anläuft."""
+        if self.p is not None:
+            return
         self.maske.pruefe()
         wurzel = str(Path(__file__).resolve().parents[1])
         umgebung = {**os.environ, "PYTHONPATH": wurzel}
@@ -340,7 +344,7 @@ class Arbeiter:
             p = subprocess.Popen([self.maske.python, "-m", "vyvy_core.maske"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, env=umgebung, cwd=wurzel)
         except OSError:
             raise MaskenStartFehler("Die Zusatz-Maske lässt sich nicht starten.") from None
-        self.p, self._zeilen = p, queue.Queue()
+        self.p, self._zeilen, self._bereit = p, queue.Queue(), False
 
         def lies(strom=p.stdout, ziel=self._zeilen) -> None:
             for zeile in strom:
@@ -350,11 +354,21 @@ class Arbeiter:
         threading.Thread(target=lies, daemon=True).start()
         try:
             self._sende({"art": self.maske.art, "ordner": self.maske.ordner, "modell": MODELLDATEI, "threads": self.maske.threads})
+        except MaskenFehler:
+            self.ende()
+            raise MaskenStartFehler("Die Zusatz-Maske lässt sich nicht starten.") from None
+
+    def _starte(self) -> None:
+        self.beginne()
+        if self._bereit:
+            return
+        try:
             if not self._antwort(self.maske.start_frist_s).get("bereit"):
                 raise MaskenFehler("unerwartete Antwort")
         except MaskenFehler:
             self.ende()
             raise MaskenStartFehler("Die Zusatz-Maske lässt sich nicht starten.") from None
+        self._bereit = True
 
     def _sende(self, x: dict) -> None:
         try:
@@ -375,8 +389,7 @@ class Arbeiter:
     def maskiere(self, zeilen: list[str]) -> list[str]:
         if not zeilen:
             return []
-        if self.p is None:
-            self._starte()
+        self._starte()
         try:
             self._sende({"zeilen": zeilen})
             aus = self._antwort(self.maske.frist_s).get("zeilen")
