@@ -1,0 +1,96 @@
+name: Schwärzung von Angaben zu Personen (Prototyp, Messung an erfundenen Unterlagen)
+
+# Prototyp tools/live/pii_arbeiter.py, Messung tools/live/pii_bench.py, Unterlagen tools/live/pii_daten.py (alle frei erfunden, DE/AT/CH). Je Modell eine Maschine, gemessen unter 3800 MiB ohne Auslagerung.
+# Ausgegeben und gesichert werden nur Summen. Die Gewichte werden je Auftrag vom Hersteller geholt und geprüft (tools/live/pii_modelle.json); sie sind nie in Git, Artefakt oder Cache.
+# Dauer geschätzt: je Modell 5 bis 25 Minuten. Kostenloser Läufer, kein Geheimnis, keine Kundendaten. Nachweisstand: virtuelle Maschine, kein Büro-PC.
+on:
+  push:
+    branches: [lokal/datenschutz-architektur]
+
+permissions:
+  contents: read
+
+jobs:
+  messen:
+    name: ${{ matrix.kandidat }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        kandidat: [privacy-filter, gliner-multi, gliner-klein, spacy]
+    env:
+      KANDIDAT: ${{ matrix.kandidat }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Laufzeit
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/laufzeit"
+          P="$RUNNER_TEMP/laufzeit/bin/pip"
+          if [ "$KANDIDAT" = spacy ]; then
+            "$P" install --quiet spacy==3.8.21
+          else
+            "$P" install --quiet numpy==2.6.0 onnxruntime==1.32.0
+            "$P" install --quiet --no-deps tokenizers==0.22.2
+          fi
+      - name: Modell holen und prüfen
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/laufzeit/bin/python" tools/live/pii_bench.py laden "$KANDIDAT" --ziel "$RUNNER_TEMP/modell"
+      - name: Lizenzangaben der Laufzeit
+        run: |
+          set -euo pipefail
+          "$RUNNER_TEMP/laufzeit/bin/python" tools/live/pii_bench.py pakete | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Messen unter 3800 MiB
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          mkdir -p aus
+          { grep -m1 'model name' /proc/cpuinfo; nproc; free -m | head -n 2; uname -r; } | tee aus/rechner.txt
+          sync && echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null  # sonst zählt die schon gelesene Modelldatei nicht zur Grenze
+          sudo systemd-run --scope --quiet --uid="$(id -u)" --gid="$(id -g)" -p MemoryMax=3800M -p MemorySwapMax=0 -- \
+            env PATH="$PATH" HOME="$HOME" GITHUB_ACTIONS="$GITHUB_ACTIONS" \
+            "$RUNNER_TEMP/laufzeit/bin/python" tools/live/pii_bench.py lauf "$KANDIDAT" --ziel "$RUNNER_TEMP/modell" --ballast-mib 1200 --out "aus/$KANDIDAT.json" | tee "aus/$KANDIDAT.txt"
+          cat "aus/$KANDIDAT.txt" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: schwaerzung-${{ matrix.kandidat }}
+          path: aus/
+          retention-days: 14
+          if-no-files-found: warn
+      - name: Eigene Ansteuerung gegen die Bibliothek gliner
+        if: ${{ !cancelled() && startsWith(matrix.kandidat, 'gliner') }}
+        continue-on-error: true  # ein Abgleich, kein Teil der Messung
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          P="$RUNNER_TEMP/laufzeit/bin/pip"
+          "$P" install --quiet torch --index-url https://download.pytorch.org/whl/cpu
+          "$P" install --quiet gliner==0.2.31 onnxruntime==1.32.0
+          "$RUNNER_TEMP/laufzeit/bin/python" tools/live/pii_bench.py abgleich "$KANDIDAT" --ziel "$RUNNER_TEMP/modell" | tail -n 1 | tee -a "$GITHUB_STEP_SUMMARY"
+
+  gesamt:
+    name: Gesamttabelle
+    needs: messen
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: schwaerzung-*
+          path: ergebnisse
+      - name: Eine Tabelle über alle Modelle
+        run: |
+          set -euo pipefail
+          python tools/live/pii_bench.py gesamt --aus ergebnisse | tee -a "$GITHUB_STEP_SUMMARY"

@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 107,
+ "count": 108,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -5759,6 +5759,40 @@
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "Nachweis für Mehrplatzbetrieb, Abbruch und Zero-Retention am echten Modell; neu 22.12.2026",
+   "way_back": "-"
+  },
+  {
+   "file": "schwaerzung-messung.yml",
+   "name": "Schwärzung von Angaben zu Personen (Prototyp, Messung an erfundenen Unterlagen)",
+   "purpose": "Prototyp tools/live/pii_arbeiter.py, Messung tools/live/pii_bench.py, Unterlagen tools/live/pii_daten.py (alle frei erfunden, DE/AT/CH). Je Modell eine Maschine, gemessen unter 3800 MiB ohne Auslagerung. Ausgegeben und gesichert werden nur Summen. Die Gewichte",
+   "repo_map_state": "Messlauf",
+   "triggers": {
+    "workflow_dispatch": false,
+    "schedule": [],
+    "push_or_pull_request": true,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "schwaerzung-${{ matrix.kandidat }}"
+    ],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [],
+   "github": {},
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "läuft automatisch (Zeitplan, Push, Aufruf oder Folgelauf)",
    "way_back": "-"
   }
  ]

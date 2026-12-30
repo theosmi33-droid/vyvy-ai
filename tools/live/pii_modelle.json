@@ -1,0 +1,62 @@
+{
+ "privacy-filter": {
+  "repo": "openai/privacy-filter",
+  "revision": "7ffa9a043d54d1be65afb281eddf0ffbe629385b",
+  "dateien": {
+   "onnx/model_q4.onnx": "8f7dee8b46d096f052b359375dfba5d983cc4d18c44a783bf548615c472f8dea",
+   "onnx/model_q4.onnx_data": "f30998e28c71c5374cc7e8b7de8f0f83e981592c0c2d652d2ad4928454dbb496",
+   "tokenizer.json": "0614fe83cadab421296e664e1f48f4261fa8fef6e03e63bb75c20f38e37d07d3",
+   "tokenizer_config.json": null,
+   "config.json": null
+  },
+  "bytes": 945151810,
+  "art": "token",
+  "modell": "onnx/model_q4.onnx",
+  "lizenz": "Apache-2.0",
+  "herkunft": "Original des Herstellers"
+ },
+ "gliner-multi": {
+  "repo": "onnx-community/gliner_multi_pii-v1",
+  "revision": "2e0397a7e8a250d76c37122232b3cbde42c8d629",
+  "dateien": {
+   "onnx/model.onnx": "7704865e414f24591da6aee08716a25677855bc8a84af81396d90e40df1e68d2",
+   "tokenizer.json": "914bd3c8fb7b525af9e23b60d0ec7b1248ddb2b99014efd9c02ebeb022f8cab7",
+   "tokenizer_config.json": null,
+   "special_tokens_map.json": null,
+   "added_tokens.json": null,
+   "spm.model": "13c8d666d62a7bc4ac8f040aab68e942c861f93303156cc28f5c7e885d86d6e3",
+   "gliner_config.json": null
+  },
+  "bytes": 1177769597,
+  "art": "gliner",
+  "modell": "onnx/model.onnx",
+  "lizenz": "Apache-2.0",
+  "herkunft": "ONNX-Umwandlung von urchade/gliner_multi_pii-v1 (Apache-2.0) durch Dritte ohne eigene Lizenzangabe; für eine Auslieferung selbst umwandeln"
+ },
+ "gliner-klein": {
+  "repo": "knowledgator/gliner-pii-base-v1.0",
+  "revision": "5401231a6168725c3e8c7255a8992d6160db4f3d",
+  "dateien": {
+   "onnx/model.onnx": "c6ccec44625d46bfe3191152e41d6564b69bc9d4313b7f3e419e8372679e9fed",
+   "tokenizer.json": null,
+   "tokenizer_config.json": null,
+   "special_tokens_map.json": null,
+   "added_tokens.json": null,
+   "spm.model": "c679fbf93643d19aab7ee10c0b99e460bdbc02fedf34b92b05af343b4af586fd",
+   "gliner_config.json": null
+  },
+  "bytes": 675885279,
+  "art": "gliner",
+  "modell": "onnx/model.onnx",
+  "lizenz": "Apache-2.0",
+  "herkunft": "Original des Herstellers"
+ },
+ "spacy": {
+  "art": "spacy",
+  "url": "https://github.com/explosion/spacy-models/releases/download/de_core_news_md-3.8.0/de_core_news_md-3.8.0-py3-none-any.whl",
+  "sha256": "b903f59220f1e76dd672acdaa7fa454d6703fe056c5ccd6457820e70874116d0",
+  "bytes": 44398316,
+  "lizenz": "MIT",
+  "herkunft": "Original des Herstellers"
+ }
+}
