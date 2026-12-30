@@ -45,12 +45,18 @@ WEITERE = {"FreeType License": r"FreeType Project LICENSE|\bFTL\b", "IJG": r"Ind
            "PSF": r"PYTHON SOFTWARE FOUNDATION LICENSE|\bPSF-2\.0\b", "Bitstream Vera": r"Bitstream Vera", "Boost": r"Boost Software License", "LLVM-Ausnahme": r"LLVM[- ]Exception"}
 
 
+# Der Zusatz "LLVM Exceptions" zur Apache-Lizenz nennt die GPLv2 nur, um das Verbinden mit solcher Software zusätzlich zu erlauben: kein Fund. Jede andere Nennung bleibt einer.
+LLVM_ZUSATZ = re.compile(r"In addition, if you combine or link compiled forms of this Software with software that is licensed under the GPLv2 .{0,700}?with respect to the Combined Software\.")
+
+
 def normal(name: str) -> str:
     return re.sub(r"[-_.]+", "-", name).lower()
 
 
 def kennungen(text: str, muster: dict[str, str]) -> list[str]:
     flach = " ".join(text.split())
+    if muster is COPYLEFT:
+        flach = LLVM_ZUSATZ.sub("", flach)
     gross_klein = 0 if muster is WEITERE else re.I  # GNU-Lizenzen stehen auch in gemischter Schreibung da
     return [k for k, m in muster.items() if re.search(m, flach, re.I if k in ("zlib", "0BSD oder gemeinfrei") else gross_klein)]
 
@@ -284,9 +290,7 @@ def sammle(ziel: Path, umfang: dict, suchpfad: list[str] | None = None, llama: P
         if muster and not (k and any(fnmatch.fnmatch(Path(t["quelle"]).name, muster) for t in k["texte"])):
             offen.append(f"{teil['teil']} (in {teil['in']}): Text {muster} fehlt")
 
-    erklaert = {}
-    for e in umfang.get("lizenzfunde_erklaert", []):
-        erklaert.setdefault((normal(e["komponente"]), e["kennung"]), []).append((e.get("datei", "*"), e["erklaerung"]))
+    erklaert = umfang.get("lizenzfunde_erklaert", [])  # "komponente" und "datei" dürfen Platzhalter enthalten
     copyleft, weitere = [], []
     for k in s.komponenten:
         if k["art"] == "eigener Code":
@@ -303,7 +307,8 @@ def sammle(ziel: Path, umfang: dict, suchpfad: list[str] | None = None, llama: P
             genannt.update(kennungen(b["lizenz"], WEITERE))
         weitere += [{"komponente": k["komponente"], "kennung": x} for x in sorted(genannt)]
     for f in copyleft:
-        f["erklaerung"] = next((text for muster, text in erklaert.get((normal(f["komponente"]), f["kennung"]), []) if fnmatch.fnmatch(f["datei"], muster)), None)
+        f["erklaerung"] = next((e["erklaerung"] for e in erklaert if e["kennung"] == f["kennung"] and fnmatch.fnmatchcase(normal(f["komponente"]), normal(e["komponente"]))
+                                and fnmatch.fnmatchcase(f["datei"], e.get("datei", "*"))), None)
 
     bericht = {"schema": 1, "plattform": sys.platform, "komponenten": s.komponenten, "copyleft_funde": copyleft, "weitere_lizenzen": weitere,
                "unerklaert": sorted({f"{f['komponente']}: {f['kennung']} in {f['datei']}" for f in copyleft if not f["erklaerung"]}), "offen": offen}

@@ -164,7 +164,7 @@
   "zweck": "Vorschlag für das Windows-Paket der Texterkennung, aus den Quellen gebaut (vcpkg); noch in keinem Installationspaket.",
   "vcpkg_commit": "9eec002df1cd109f8f104cd966a763daf9751489",
   "triplet": "x64-windows-static",
-  "bestandteile": ["curl", "giflib", "leptonica", "libarchive", "libjpeg-turbo", "libpng", "libwebp", "openjpeg", "tesseract", "tiff", "zlib"]
+  "bestandteile": ["curl", "giflib", "leptonica", "libarchive", "libjpeg-turbo", "libpng", "libspng", "libwebp", "openjpeg", "tesseract", "tiff", "zlib"]
  },
  "mitgebrachte_teile": [
   {
@@ -223,7 +223,14 @@
    "weg": "Eigentümerentscheid."
   }
  ],
+ "rust_ohne_text": [
+  {"kiste": "fortanix-sgx-abi", "grund": "Nur für das Ziel x86_64-fortanix-unknown-sgx (library/std/Cargo.toml), wird für Linux, macOS und Windows nicht gebaut; das Paket von crates.io bringt keinen Lizenztext mit."},
+  {"kiste": "vex-sdk", "grund": "Nur für das Zielsystem vexos (library/std/Cargo.toml), wird für Linux, macOS und Windows nicht gebaut; das Paket von crates.io bringt keinen Lizenztext mit."}
+ ],
  "lizenzfunde_erklaert": [
+  {"komponente": "Rust-Bausteine in cryptography", "kennung": "GPL", "datei": "*/self_cell-*_LICENSE-GPLv2", "erklaerung": "self_cell steht wahlweise unter Apache-2.0 oder GPL-2.0; gewählt ist Apache-2.0."},
+  {"komponente": "Rust-Bausteine in cryptography", "kennung": "LGPL", "datei": "*/self_cell-*_LICENSE-GPLv2", "erklaerung": "Der mitgelieferte GPL-2.0-Text der nicht gewählten Wahlmöglichkeit erwähnt die LGPL; gewählt ist Apache-2.0."},
+  {"komponente": "Rust-Standardbibliothek *", "kennung": "MPL", "datei": "Stückliste: fortanix-sgx-abi *", "erklaerung": "Nur für das Ziel x86_64-fortanix-unknown-sgx; nicht in den Dateien für Linux, macOS und Windows."},
   {"komponente": "lxml", "kennung": "LGPL", "erklaerung": "LICENSES.txt nennt iconv (LGPL 2.1) als Bestandteil der amtlichen fertigen Pakete. Für die Auslieferung wird lxml ohne libiconv selbst gebaut (tools/lxml_eigenbau.py); der Lizenztext des Quellpakets bleibt gleich."},
   {"komponente": "lxml", "kennung": "GPL", "erklaerung": "LICENSES.txt nennt das Testskript test.py des Quellbaums (GPL). Es ist nicht Teil des installierten Pakets."},
   {"komponente": "pillow", "kennung": "GPL", "erklaerung": "FreeType steht unter der FTL oder der GPL nach Wahl, genutzt wird die FTL. Der Abschnitt zu XZ Utils zählt GPL-Texte für Skripte auf, die nicht in liblzma stecken."},

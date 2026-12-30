@@ -136,3 +136,10 @@ def test_das_windows_paket_wird_je_bestandteil_gesammelt(tmp_path):
     b = L.sammle(tmp_path / "aus", {"windows_tesseract": vorgabe}, suchpfad=[str(tmp_path)], wurzel=tmp_path, vcpkg=inst)
     assert [k["komponente"] for k in b["komponenten"][1:]] == ["tesseract für Windows: tesseract", "tesseract für Windows: zlib"]
     assert [x for x in b["offen"] if "Windows" in x] == ["tesseract für Windows: Bestandteile weichen ab, zusätzlich ['zlib'], fehlt []"]
+
+
+def test_der_llvm_zusatz_ist_kein_fund_jede_andere_nennung_bleibt_einer():
+    zusatz = ("In addition, if you combine or link compiled forms of this Software with software that is licensed under the GPLv2 (\"Combined Software\") and if a court\n"
+              "determines a conflict, you may waive such Section(s), but only in their entirety and only with respect to the Combined Software.")
+    assert L.kennungen(APACHE + zusatz, L.COPYLEFT) == []
+    assert L.kennungen(zusatz + "\nThis file is licensed under the GPLv2.", L.COPYLEFT) == ["GPL"]

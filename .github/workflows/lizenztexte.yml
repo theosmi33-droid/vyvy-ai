@@ -50,7 +50,8 @@ jobs:
           mkdir triplets
           cp vcpkg/triplets/x64-windows-static.cmake triplets/
           echo 'set(VCPKG_BUILD_TYPE release)' >> triplets/x64-windows-static.cmake
-          ./vcpkg/vcpkg.exe install tesseract:x64-windows-static --overlay-triplets=triplets --clean-after-build
+          # [core] schaltet die Zusätze ab, die die Texterkennung nicht braucht (Archivformate, Verschlüsselung); sonst zieht vcpkg sie mit
+          ./vcpkg/vcpkg.exe install tesseract "libarchive[core]" "tiff[core,jpeg,zip]" --triplet=x64-windows-static --overlay-triplets=triplets --clean-after-build
 
       - name: Nachweis, was in tesseract.exe steckt
         if: runner.os == 'Windows'
