@@ -104,8 +104,8 @@ def test_kernels_take_the_new_versions(tmp_path):
 
 
 def test_audit_check_prints_ids_only(tmp_path, capsys, monkeypatch):
-    (tmp_path / "sealed_create-v1.json").write_text(json.dumps(frame(CREATE, "create-v1"), ensure_ascii=False))
-    (tmp_path / "sealed_inject-v1.json").write_text(json.dumps(frame(INJECT, "inject-v1"), ensure_ascii=False))
+    (tmp_path / "sealed_create-v1.json").write_text(json.dumps(frame(CREATE, "create-v1"), ensure_ascii=False), encoding="utf-8")
+    (tmp_path / "sealed_inject-v1.json").write_text(json.dumps(frame(INJECT, "inject-v1"), ensure_ascii=False), encoding="utf-8")
     terms = tmp_path / "terms.json"
     terms.write_text(json.dumps({"_comment": "x", "marken": ["Quell"]}))
     monkeypatch.setattr(audit_check, "known_sentences", lambda: [("train", "Aufgabe anlegen Leiter zurückbringen bitte", "x.jsonl:1")])

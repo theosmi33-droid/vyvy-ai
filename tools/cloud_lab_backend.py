@@ -11,12 +11,14 @@ import json
 import os
 import signal
 import subprocess
+import sys
 import threading
 import time
 import urllib.request
 from pathlib import Path
 
 from vyvy_core import runtime_launcher as rl
+from vyvy_core.betriebssystem import lebt, prozesse_des_programms
 
 PROFILES = {"edge": "edge-4gb/main/gemma-4-e2b-q40-ple-q3", "professional": "professional-8gb/main/gemma-4-e4b-q40-ple-q3"}
 BUDGET_MB = {"edge": 4000, "professional": 8000}  # the AI memory budgets of the classes (core/hardware_profiles); the lab shows every excess
@@ -76,6 +78,8 @@ def start_official(server: str, model: str, ctx: int, port: int, workdir: Path) 
 
 
 def _running(pid: int) -> bool:
+    if sys.platform == "win32":
+        return lebt(pid)
     try:
         os.kill(pid, 0)
     except OSError:
@@ -88,13 +92,19 @@ def reap_orphans(server: str) -> list[int]:
     """End model servers of this lab that outlived the lab process (an update or restart ends the Python process, not its child). Such a server keeps the port and the memory: the next start then fails with
     "couldn't bind HTTP server socket" and the supervisor reaches CORE_ONLY (Befund Codespace 16.12.2026: Antwort blieb aus, Vorladen fehlgeschlagen). Only processes whose program is exactly this server file are ended."""
     exe, ended = str(Path(server).resolve()), []
-    listing = subprocess.run(["ps", "-axo", "pid=,args="], capture_output=True, text=True).stdout.splitlines()
-    for line in listing:
-        pid, _, args = line.strip().partition(" ")
-        if pid.isdigit() and int(pid) != os.getpid() and (args.strip() == exe or args.strip().startswith(exe + " ")):
+    if sys.platform == "win32":
+        treffer = prozesse_des_programms(exe)
+    else:
+        treffer = []
+        for line in subprocess.run(["ps", "-axo", "pid=,args="], capture_output=True, text=True).stdout.splitlines():
+            pid, _, args = line.strip().partition(" ")
+            if pid.isdigit() and (args.strip() == exe or args.strip().startswith(exe + " ")):
+                treffer.append(int(pid))
+    for pid in treffer:
+        if pid != os.getpid():
             try:
-                os.kill(int(pid), signal.SIGTERM)
-                ended.append(int(pid))
+                os.kill(pid, signal.SIGTERM)  # Windows: beendet sofort
+                ended.append(pid)
             except OSError:
                 pass
     for _ in range(40):
@@ -104,7 +114,7 @@ def reap_orphans(server: str) -> list[int]:
     else:
         for x in ended:
             try:
-                os.kill(x, signal.SIGKILL)
+                os.kill(x, getattr(signal, "SIGKILL", signal.SIGTERM))
             except OSError:
                 pass
     return ended

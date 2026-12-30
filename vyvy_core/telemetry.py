@@ -17,13 +17,20 @@ from __future__ import annotations
 
 import os
 import subprocess
+import sys
 import time
 from contextlib import contextmanager
+
+from .resources import arbeitssatz_mib
 
 
 def rss_mb(pids: list[int]) -> float | None:
     total, seen = 0.0, False
     for pid in pids:
+        if sys.platform == "win32":
+            if (mib := arbeitssatz_mib(pid)) is not None:
+                total, seen = total + mib, True
+            continue
         try:
             for line in open(f"/proc/{pid}/status", encoding="utf-8"):
                 if line.startswith("VmRSS:"):

@@ -27,7 +27,7 @@ def repo(tmp_path, monkeypatch):
     run(tmp_path, "add", "-A")
     run(tmp_path, "commit", "-qm", "start")
     sealed = tmp_path / "private.json"
-    sealed.write_text(json.dumps(SEALED, ensure_ascii=False))
+    sealed.write_text(json.dumps(SEALED, ensure_ascii=False), encoding="utf-8")
     monkeypatch.setattr(pg, "ROOT", tmp_path)
     monkeypatch.setattr(pg, "MANIFEST", tmp_path / "research" / "acceptance" / "protected.json")
     monkeypatch.setattr(pg, "_BLOB_CACHE", {})

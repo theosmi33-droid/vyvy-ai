@@ -71,7 +71,7 @@ def timed(fn, repeats: int, inner: int) -> float:
 
 
 def run(shapes, repeats: int = 7) -> dict:
-    with tempfile.TemporaryDirectory() as d:
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:  # Windows hält die geladene Bibliothek fest
         lib = build(Path(d))
         has = bool(lib.have_avx2())
         rng = np.random.default_rng(0)

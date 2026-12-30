@@ -51,9 +51,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 
 import check_holdout_leak as leak  # noqa: E402
+from vyvy_core.betriebssystem import nur_ich, privater_ordner  # noqa: E402
 
 SLOT = re.compile(r"\{([A-Z_]+)\}")
 THRESHOLD = 0.8
@@ -199,15 +201,15 @@ def init(folder: Path) -> str:
     """Create the private folder with a random seed and an empty grammar; never overwrites."""
     if ROOT == folder.resolve() or ROOT in folder.resolve().parents:
         raise SystemExit("the private folder stays outside the public repository")
-    folder.mkdir(mode=0o700, parents=True, exist_ok=True)
+    privater_ordner(folder)
     seed = folder / "seed.txt"
     if not seed.exists():
         seed.write_text(secrets.token_urlsafe(32) + "\n", encoding="utf-8")
-        seed.chmod(0o600)
+        nur_ich(seed)
     grammar = folder / "grammar.json"
     if not grammar.exists():
         grammar.write_text(json.dumps({"schema": 1, "words": {}, "frames": []}, indent=1) + "\n", encoding="utf-8")
-        grammar.chmod(0o600)
+        nur_ich(grammar)
     return f"private folder {folder}: seed.txt and grammar.json ready"
 
 
@@ -252,7 +254,7 @@ def main(argv: list[str] | None = None) -> int:
     out = folder / f"sealed_{args.version}.json"
     out.write_text(json.dumps({"name": f"sealed blind set {args.version}", **entry, "items": items},
                               ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    out.chmod(0o600)
+    nur_ich(out)
     if args.record:
         record(entry)
     print(f"{len(items)} questions from {entry['frames']} frames in {out}: " + ", ".join(

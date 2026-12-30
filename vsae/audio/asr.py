@@ -8,7 +8,9 @@ not a library linked into Vyvy. No model is bundled and none has been run here: 
 from __future__ import annotations
 
 import json
+import os
 import subprocess
+import sys
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -62,8 +64,11 @@ class WhisperCppCli:
         with tempfile.TemporaryDirectory(prefix="vyvy-asr-") as tmp:
             prefix = Path(tmp) / "out"
             started = time.perf_counter()
+            env = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}
+            if sys.platform == "win32":
+                env["SystemRoot"] = os.environ.get("SystemRoot", r"C:\Windows")  # ohne sie starten Programme dort nicht zuverlässig
             run = subprocess.run([str(self.binary), "-m", str(self.model), "-f", str(audio), "-l", language, "-t", str(self.threads), "-oj", "-of", str(prefix)],
-                                 capture_output=True, timeout=self.timeout, env={"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8"}, check=False)
+                                 capture_output=True, timeout=self.timeout, env=env, check=False)
             elapsed = time.perf_counter() - started
             result = prefix.with_suffix(".json")
             if run.returncode != 0 or not result.exists():

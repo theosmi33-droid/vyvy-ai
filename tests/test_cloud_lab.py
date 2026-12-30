@@ -92,7 +92,7 @@ def test_the_start_path_takes_relative_paths_to_the_server_and_the_model(tmp_pat
     rt, ev, meta = B.start_frozen(p["id"], str(server.relative_to(tmp_path)), model.name, F.free_port(), Path("labwork"), profile=p, host=host)
     try:
         assert rt.sup.state == "NORMAL" and meta["geprueft"] and meta["modus"] == "low_ram"
-        assert str(rt.sup.main.argv[0]).startswith("/") and str(model.resolve()) in rt.sup.main.argv
+        assert Path(rt.sup.main.argv[0]).is_absolute() and str(model.resolve()) in rt.sup.main.argv
     finally:
         ev.set()
         rt.stop("Test")

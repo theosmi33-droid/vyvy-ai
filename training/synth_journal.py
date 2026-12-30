@@ -115,7 +115,7 @@ class Journal:
                "updated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "seconds_this_session": round(time.time() - self.started)}
         tmp = self.progress_path.with_suffix(".tmp")
         tmp.write_text(json.dumps(doc, indent=1) + "\n", encoding="utf-8")
-        with tmp.open("rb") as f:
+        with tmp.open("r+b") as f:  # Windows synchronisiert nur eine zum Schreiben geöffnete Datei
             os.fsync(f.fileno())
         os.replace(tmp, self.progress_path)
 

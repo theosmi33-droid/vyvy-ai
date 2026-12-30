@@ -38,6 +38,32 @@ def lebt(pid: int) -> bool:
         kern32.CloseHandle(griff)
 
 
+def prozesse_des_programms(pfad: str) -> list[int]:
+    """Windows: die Nummern der laufenden Prozesse, deren Programmdatei genau `pfad` ist. Prozesse, die sich nicht befragen lassen (fremdes Konto), zählen nicht."""
+    import ctypes
+    from ctypes import wintypes
+
+    kern32, psapi = ctypes.WinDLL("kernel32", use_last_error=True), ctypes.WinDLL("psapi", use_last_error=True)
+    kern32.OpenProcess.restype = wintypes.HANDLE
+    kern32.QueryFullProcessImageNameW.argtypes = [wintypes.HANDLE, wintypes.DWORD, wintypes.LPWSTR, ctypes.POINTER(wintypes.DWORD)]
+    kern32.CloseHandle.argtypes = [wintypes.HANDLE]
+    nummern, benutzt = (wintypes.DWORD * 16384)(), wintypes.DWORD()
+    if not psapi.EnumProcesses(nummern, ctypes.sizeof(nummern), ctypes.byref(benutzt)):
+        return []
+    treffer = []
+    for pid in nummern[: benutzt.value // ctypes.sizeof(wintypes.DWORD)]:
+        griff = kern32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not griff:
+            continue
+        name, laenge = ctypes.create_unicode_buffer(32768), wintypes.DWORD(32768)
+        try:
+            if kern32.QueryFullProcessImageNameW(griff, 0, name, ctypes.byref(laenge)) and os.path.normcase(name.value) == os.path.normcase(pfad):
+                treffer.append(pid)
+        finally:
+            kern32.CloseHandle(griff)
+    return treffer
+
+
 def _ereignisse():
     """Windows: kernel32 mit den Signaturen für benannte Ereignisse."""
     import ctypes

@@ -104,23 +104,45 @@ def arbeitsspeicher_bytes() -> int:
     return stand.ullTotalPhys
 
 
+def _windows_speicher(pid: int | None = None) -> tuple[float, float] | None:
+    """Windows: (Arbeitssatz, Höchstwert) in MiB, für den eigenen Prozess oder den mit der Nummer `pid`; None, wenn er sich nicht befragen lässt."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Zaehler(ctypes.Structure):
+        _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD), *[(n, ctypes.c_size_t) for n in (
+            "PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage", "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage", "PagefileUsage", "PeakPagefileUsage")]]
+
+    kern32, psapi = ctypes.WinDLL("kernel32", use_last_error=True), ctypes.WinDLL("psapi", use_last_error=True)
+    kern32.GetCurrentProcess.restype = kern32.OpenProcess.restype = wintypes.HANDLE
+    kern32.CloseHandle.argtypes = [wintypes.HANDLE]
+    psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(Zaehler), wintypes.DWORD]
+    griff = kern32.GetCurrentProcess() if pid is None else kern32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not griff:
+        return None
+    stand = Zaehler(cb=ctypes.sizeof(Zaehler))
+    try:
+        if not psapi.GetProcessMemoryInfo(griff, ctypes.byref(stand), stand.cb):
+            return None
+        return stand.WorkingSetSize / 1048576, stand.PeakWorkingSetSize / 1048576
+    finally:
+        if pid is not None:
+            kern32.CloseHandle(griff)
+
+
+def arbeitssatz_mib(pid: int) -> float | None:
+    """Windows: der Arbeitsspeicher, den der Prozess gerade belegt."""
+    werte = _windows_speicher(pid)
+    return None if werte is None else werte[0]
+
+
 def spitzen_rss_mib() -> float:
     """Höchstwert des Arbeitsspeichers dieses Prozesses in MiB; unter Windows der größte Arbeitssatz, sonst ru_maxrss."""
     if sys.platform == "win32":
-        import ctypes
-        from ctypes import wintypes
-
-        class Zaehler(ctypes.Structure):
-            _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD), *[(n, ctypes.c_size_t) for n in (
-                "PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage", "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage", "PagefileUsage", "PeakPagefileUsage")]]
-
-        kern32, psapi = ctypes.WinDLL("kernel32", use_last_error=True), ctypes.WinDLL("psapi", use_last_error=True)
-        kern32.GetCurrentProcess.restype = wintypes.HANDLE
-        psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(Zaehler), wintypes.DWORD]
-        stand = Zaehler(cb=ctypes.sizeof(Zaehler))
-        if not psapi.GetProcessMemoryInfo(kern32.GetCurrentProcess(), ctypes.byref(stand), stand.cb):
-            raise ctypes.WinError(ctypes.get_last_error())
-        return stand.PeakWorkingSetSize / 1048576
+        werte = _windows_speicher()
+        if werte is None:
+            raise OSError("Der Arbeitsspeicher dieses Prozesses lässt sich nicht lesen")
+        return werte[1]
     import resource
 
     return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1048576 if sys.platform == "darwin" else 1024)

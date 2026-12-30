@@ -6,6 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import serve_and_run as sr  # noqa: E402
+from tests.ersatzprogramm import nur_eigene_person  # noqa: E402
 
 FAKE = textwrap.dedent("""
     import http.server, sys
@@ -23,7 +24,7 @@ def test_two_servers_start_are_healthy_and_end(tmp_path, capsys):
     script.write_text(FAKE, encoding="utf-8")
     probe = tmp_path / "probe.py"
     probe.write_text("import sys, urllib.request\nfor p in sys.argv[1:]:\n    urllib.request.urlopen(f'http://127.0.0.1:{p}/health', timeout=3)\n", encoding="utf-8")
-    rc = sr.main(["--server", sys.executable, "--port", "18941", "--route-port", "18942", "--route-args", str(script), "--log", str(tmp_path / "s.log"), "--wait", "20", "--", str(script), "--", sys.executable, str(probe), "18941", "18942"])
+    rc = sr.main(["--server", sys.executable, "--port", "18941", "--route-port", "18942", "--route-args", script.as_posix(), "--log", str(tmp_path / "s.log"), "--wait", "20", "--", str(script), "--", sys.executable, str(probe), "18941", "18942"])
     assert rc == 0
     assert "writing" in capsys.readouterr().out
     assert not sr.healthy(18941, 1) and not sr.healthy(18942, 1)  # both are gone
@@ -36,4 +37,4 @@ def test_the_directory_of_the_slot_save_path_is_created_because_the_runtime_refu
     script = tmp_path / "fake.py"
     script.write_text(FAKE, encoding="utf-8")
     rc = sr.main(["--server", sys.executable, "--port", "18951", "--log", str(tmp_path / "s.log"), "--wait", "20", "--", str(script), "--slot-save-path", "slots", "--", sys.executable, "-c", "pass"])
-    assert rc == 0 and os.path.isdir(tmp_path / "slots") and (os.stat(tmp_path / "slots").st_mode & 0o077) == 0  # private
+    assert rc == 0 and os.path.isdir(tmp_path / "slots") and nur_eigene_person(tmp_path / "slots")

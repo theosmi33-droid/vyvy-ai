@@ -25,7 +25,7 @@ def test_jeder_lauf_behaelt_die_pflicht_flags_und_den_kleinen_stapel(name):
     w = " ".join(argv)
     assert not flags_missing(argv) and "--host 127.0.0.1" in w and "-b 128 -ub 128" in w and argv.count("-t") == 1
     assert ("-t 2 -C 0x5 --cpu-strict 1" in w) == (H.LAEUFE[name]["threads"] == "physisch")
-    assert ("-avx2/llama-server" in argv[0]) == (H.LAEUFE[name]["kern"] == "avx2")
+    assert ("-avx2/llama-server" in Path(argv[0]).as_posix()) == (H.LAEUFE[name]["kern"] == "avx2")
 
 
 def test_lauf_a_ist_die_zeile_des_produkts_und_c_unterscheidet_sich_von_b_nur_im_modell():

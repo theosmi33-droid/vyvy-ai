@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import release_manifest  # noqa: E402
 import verify_adapter  # noqa: E402
+from tests.ersatzprogramm import bash  # noqa: E402
 
 WORKFLOW = (ROOT / ".github" / "workflows" / "bench-lora.yml").read_text(encoding="utf-8")
 
@@ -102,5 +103,5 @@ def test_the_title_guard_lets_only_the_bare_tag_through():
 
     guard = '[ "$title" = "$ADAPTER" ] || { echo "refused" >&2; exit 1; }'
     for title, ok in (("vyvy-1.5b-dX", True), ("vyvy-1.5b-dX (rejected)", False), ("vyvy-1.5b-dX (candidate)", False)):
-        done = subprocess.run(["bash", "-c", f'ADAPTER=vyvy-1.5b-dX; title="{title}"; {guard}'], capture_output=True)
+        done = subprocess.run([bash(), "-c", f'ADAPTER=vyvy-1.5b-dX; title="{title}"; {guard}'], capture_output=True)
         assert (done.returncode == 0) is ok, title
