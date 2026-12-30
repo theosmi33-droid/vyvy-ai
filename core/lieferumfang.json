@@ -12,6 +12,7 @@
   "PSF-2.0"
  ],
  "erlaubt_begruendung": "Die ersten vier nennt der Eigentümer; MIT-0 und MIT-CMU sind gleich freizügig; PSF-2.0 hat der Eigentümer am 20.12.2026 zugelassen.",
+ "zugelassen_windows_tesseract": {"lizenzen": ["curl", "ISC", "zlib"], "begruendung": "Freizügige Lizenzen, vom Eigentümer am 30.12.2026 für den Windows-Bau von tesseract zugelassen; gelten nicht für Pakete, Modelle oder die Laufzeit."},
  "pakete": {
   "annotated-types": {
    "lizenz": "MIT",
@@ -154,17 +155,17 @@
   {
    "name": "tesseract",
    "lizenz": "Apache-2.0",
-   "version": "nicht festgelegt"
+   "version": "Windows-Prüfpaket: 5.5.3; sonst nicht festgelegt"
   },
   {
    "name": "tesseract-ocr-deu (Sprachdaten)",
    "lizenz": "Apache-2.0",
-   "version": "nicht festgelegt"
+   "version": "Windows-Prüfpaket: tessdata_fast 88169441a5a6; sonst nicht festgelegt"
   }
  ],
  "rust_bausteine": ["cryptography", "pydantic-core"],
  "windows_tesseract": {
-  "zweck": "Vorschlag für das Windows-Paket der Texterkennung, aus den Quellen gebaut (vcpkg); noch in keinem Installationspaket.",
+  "zweck": "Texterkennung für das Windows-Paket, aus den Quellen gebaut (vcpkg); bisher nur im Prüfpaket (tools/paket_windows.py).",
   "vcpkg_commit": "9eec002df1cd109f8f104cd966a763daf9751489",
   "triplet": "x64-windows-static",
   "sprachdaten": {"repo": "https://github.com/tesseract-ocr/tessdata_fast", "commit": "88169441a5a6de8aa40939d709b3db1ab4270774", "dateien": {"deu.traineddata": "97ed7b2b60f2771c07040660ef0f6daf596dc7bf", "LICENSE": "d645695673349e3947e8e5ae42332d0ac3164cd7"}},
@@ -193,7 +194,7 @@
  "offen": [
   {
    "teil": "lxml",
-   "befund": "Die amtlichen fertigen Pakete bringen GNU libiconv (LGPL 2.1) mit: unter Linux und macOS an den Symbolen nachgewiesen, unter Windows mit libiconv 1.19 gebaut (30.12.2026). Der Eigenbau ohne libiconv ist für alle drei Plattformen gelungen (tools/lxml_eigenbau.py, research/results/lxml-eigenbau-2026-12-30.json); er ist noch in keinem Installationspaket.",
+   "befund": "Die amtlichen fertigen Pakete bringen GNU libiconv (LGPL 2.1) mit: unter Linux und macOS an den Symbolen nachgewiesen, unter Windows mit libiconv 1.19 gebaut (30.12.2026). Der Eigenbau ohne libiconv ist für alle drei Plattformen gelungen (tools/lxml_eigenbau.py, research/results/lxml-eigenbau-2026-12-30.json); es steckt im Windows-Prüfpaket, ein Installationspaket gibt es noch nicht.",
    "weg": "Im Installationspaket das selbst gebaute Rad verwenden: Linux und macOS gegen die iconv-Funktion des Betriebssystems, Windows gegen die icu.dll des Betriebssystems (ab Windows 10 Version 1903); so fällt keine geprüfte Zeichenkodierung weg. Die Lizenzdatei des Quellpakets nennt iconv weiterhin."
   },
   {
@@ -213,8 +214,8 @@
   },
   {
    "teil": "Windows-Paket von tesseract und Python",
-   "befund": "tesseract ist aus den Quellen gebaut und die Lizenztexte sind gesammelt (tools/lizenztexte.py), aber noch in keinem Installationspaket; die Texterkennung mit diesem Bau ist nicht getestet, die Sprachdaten deu gehören nicht zum Bau. Das Windows-Paket von Python ist noch nicht zusammengestellt.",
-   "weg": "Beim Bau des Installationspakets diesen Bau und die Sprachdaten aufnehmen und die Erkennung prüfen; Python Bibliothek für Bibliothek prüfen."
+   "befund": "Ein Prüfpaket (tools/paket_windows.py) enthält Anwendung, Python-Pakete, tesseract mit den Sprachdaten deu und die Lizenztexte; darin ist die Texterkennung an einer selbst erzeugten Seite geprüft, nicht an echten Scans (Lauf 52753870971). Python selbst, Sprachmodell und llama-server gehören noch nicht dazu, ein Installationsprogramm gibt es nicht. In tesseract.exe ist die Microsoft-C-Laufzeit fest eingebunden (Microsoft-Lizenz).",
+   "weg": "Python (einbettbare Fassung) Bibliothek für Bibliothek prüfen und aufnehmen, dann das Installationsprogramm bauen."
   },
   {
    "teil": "Container-Abbild",

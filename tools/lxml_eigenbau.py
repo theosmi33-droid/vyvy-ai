@@ -102,6 +102,8 @@ def bauen(variante: str, arbeit: Path, aus: Path) -> None:
     arbeit.mkdir(parents=True, exist_ok=True)
     aus.mkdir(parents=True, exist_ok=True)
     praefix = arbeit / "praefix"
+    if WINDOWS:
+        os.environ["CL"] = "/Brepro"  # ohne Zeitstempel übersetzen, damit zwei Bauten desselben Stands gleich sind
     iconv = "ON" if variante == "system-iconv" else "OFF"
     icu = windows_icu(arbeit) if variante == "system-icu" else ["-DLIBXML2_WITH_ICU=OFF"]
     cmake(holen("libxml2", arbeit), praefix, f"-DLIBXML2_WITH_ICONV={iconv}", *icu, "-DLIBXML2_WITH_ZLIB=OFF", "-DLIBXML2_WITH_LZMA=OFF",
@@ -117,7 +119,7 @@ def bauen(variante: str, arbeit: Path, aus: Path) -> None:
         statisch = [p.stem for p in (praefix / "lib").glob("*.lib")]
         ordnung = [next(s for s in statisch if teil in s.lower()) for teil in ("libexslt", "libxslt", "libxml2")]
         env["VYVY_LXML_LIBS"] = " ".join(ordnung + ["ws2_32", "bcrypt", "advapi32"] + (["icu"] if variante == "system-icu" else []))
-        env["LINK"] = "/MAP"  # je Modul eine Zuordnung neben der .pyd: sie nennt jede Bibliothek, aus der Code stammt
+        env["LINK"] = "/MAP /Brepro"  # je Modul eine Zuordnung neben der .pyd: sie nennt jede Bibliothek, aus der Code stammt
     else:
         env["VYVY_LXML_LIBS"] = " ".join(["exslt", "xslt", "xml2", "m"] + (["iconv"] if MAC and variante == "system-iconv" else []))
         env["LDFLAGS"] = env.get("LDFLAGS", "") + " -Wl,-t"  # der Binder nennt jede gelesene Datei

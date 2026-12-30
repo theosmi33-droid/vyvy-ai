@@ -17,8 +17,8 @@ Die Gewichte liegen nie in Git und in keinem Artefakt.
 | Teil | Lizenz | Stand |
 |---|---|---|
 | llama.cpp (ggml-org/llama.cpp) | MIT | Commit `8387d233a5c1024f236c53ce6d9dea8087deb535` |
-| tesseract | Apache-2.0 | nicht festgelegt |
-| tesseract-ocr-deu (Sprachdaten) | Apache-2.0 | nicht festgelegt |
+| tesseract | Apache-2.0 | Windows-Prüfpaket: 5.5.3; sonst nicht festgelegt |
+| tesseract-ocr-deu (Sprachdaten) | Apache-2.0 | Windows-Prüfpaket: tessdata_fast `88169441a5a6`; sonst nicht festgelegt |
 
 ## Python-Pakete
 
@@ -87,11 +87,11 @@ Ohne iconv und ICU entfallen (lesend): UTF-32, windows-1250, -1251, -1253, -1254
 
 | Teil | Befund | Weg |
 |---|---|---|
-| lxml | Die amtlichen fertigen Pakete bringen GNU libiconv (LGPL 2.1) mit: unter Linux und macOS an den Symbolen nachgewiesen, unter Windows mit libiconv 1.19 gebaut (30.12.2026). Der Eigenbau ohne libiconv ist für alle drei Plattformen gelungen (tools/lxml_eigenbau.py, research/results/lxml-eigenbau-2026-12-30.json); er ist noch in keinem Installationspaket. | Im Installationspaket das selbst gebaute Rad verwenden: Linux und macOS gegen die iconv-Funktion des Betriebssystems, Windows gegen die icu.dll des Betriebssystems (ab Windows 10 Version 1903); so fällt keine geprüfte Zeichenkodierung weg. Die Lizenzdatei des Quellpakets nennt iconv weiterhin. |
+| lxml | Die amtlichen fertigen Pakete bringen GNU libiconv (LGPL 2.1) mit: unter Linux und macOS an den Symbolen nachgewiesen, unter Windows mit libiconv 1.19 gebaut (30.12.2026). Der Eigenbau ohne libiconv ist für alle drei Plattformen gelungen (tools/lxml_eigenbau.py, research/results/lxml-eigenbau-2026-12-30.json); es steckt im Windows-Prüfpaket, ein Installationspaket gibt es noch nicht. | Im Installationspaket das selbst gebaute Rad verwenden: Linux und macOS gegen die iconv-Funktion des Betriebssystems, Windows gegen die icu.dll des Betriebssystems (ab Windows 10 Version 1903); so fällt keine geprüfte Zeichenkodierung weg. Die Lizenzdatei des Quellpakets nennt iconv weiterhin. |
 | reportlab, Schrift DarkGarden | GPL-2.0 mit Schrift-Ausnahme, im Paket enthalten, vom Produkt nicht genutzt. | tools/schriften_beschneiden.py entfernt nach dem Installieren alle mitgelieferten Schriften außer Bitstream Vera, auch die ungeprüften Type-1-Schriften; der Container-Bau ruft es auf. Jeder weitere Installationsweg ruft dasselbe Werkzeug auf. |
 | Rust-Bausteine in cryptography und pydantic-core | Die Texte werden je Baustein aus den Quellen gesammelt; sie enthalten auch Bausteine, die nur zum Bauen oder auf anderen Plattformen gebraucht werden. Zwei Bausteine der Rust-Standardbibliothek für fremde Zielsysteme (fortanix-sgx-abi, vex-sdk) bringen keinen Lizenztext mit; sie stecken nicht in den Dateien für Linux, macOS und Windows. | Für das Installationspaket `LIZENZTEXTE.txt` aus demselben Lauf mitliefern; bei neuen Paketfassungen neu sammeln. |
 | indirekte Pakete | Versionen nicht festgelegt. | Für das Installationspaket eine Liste mit Versionen und Prüfsummen erzeugen. |
-| Windows-Paket von tesseract und Python | tesseract ist aus den Quellen gebaut und die Lizenztexte sind gesammelt (siehe unten), aber noch in keinem Installationspaket; die Texterkennung mit diesem Bau ist nicht getestet, die Sprachdaten `deu` gehören nicht zum Bau. Das Windows-Paket von Python ist noch nicht zusammengestellt. | Beim Bau des Installationspakets diesen Bau und die Sprachdaten aufnehmen und die Erkennung prüfen; Python Bibliothek für Bibliothek prüfen. |
+| Windows-Paket von tesseract und Python | Ein Prüfpaket (tools/paket_windows.py) enthält Anwendung, Python-Pakete, tesseract mit den Sprachdaten `deu` und die Lizenztexte; darin ist die Texterkennung an einer selbst erzeugten Seite geprüft, nicht an echten Scans (Lauf 52753870971). Python selbst, Sprachmodell und llama-server gehören noch nicht dazu, ein Installationsprogramm gibt es nicht. In tesseract.exe ist die Microsoft-C-Laufzeit fest eingebunden (Microsoft-Lizenz). | Python (einbettbare Fassung) Bibliothek für Bibliothek prüfen und aufnehmen, dann das Installationsprogramm bauen. |
 | Container-Abbild | Baut auf Ubuntu 24.04 auf; dessen Systempakete stehen unter anderem unter GPL und LGPL. | Eigentümerentscheid, ob das Abbild Teil der Auslieferung ist. |
 | eigener Code | Das Repository steht unter AGPL-3.0-only. Eine geschlossene Auslieferung braucht die gesonderte kommerzielle Lizenz des Rechteinhabers. | Eigentümerentscheid. |
 
@@ -111,7 +111,7 @@ Bausteine ohne eigene Textdatei, die wahlweise unter Apache-2.0 stehen, erhalten
 
 ### tesseract für Windows (30.12.2026, Cloud)
 
-Vorschlag, nicht entschieden: tesseract 5.5.3 mit vcpkg (fester Commit in `core/lieferumfang.json`) aus den Quellen als eine `tesseract.exe` gebaut; laut `dumpbin` lädt sie nur Bibliotheken von Windows. Die Microsoft-C-Laufzeit ist fest eingebunden (Microsoft-Lizenz, nicht in der Liste des Eigentümers).
+Im Prüfpaket, noch in keinem Installationsprogramm: tesseract 5.5.3 mit vcpkg (fester Commit in `core/lieferumfang.json`) aus den Quellen als eine `tesseract.exe` gebaut; laut `dumpbin` lädt sie nur Bibliotheken von Windows. Die Microsoft-C-Laufzeit ist fest eingebunden (Microsoft-Lizenz, nicht in der Liste des Eigentümers).
 
 | Bestandteil | Lizenz |
 |---|---|
@@ -127,11 +127,13 @@ Vorschlag, nicht entschieden: tesseract 5.5.3 mit vcpkg (fester Commit in `core/
 | openjpeg | BSD-2-Clause |
 | zlib | zlib |
 
+Die Lizenzen von curl, ISC und zlib hat der Eigentümer am 30.12.2026 für diesen Bau zugelassen (`zugelassen_windows_tesseract` in `core/lieferumfang.json`); die Lizenztexte aller Bestandteile sammelt `tools/lizenztexte.py --vcpkg`. Noch nicht ausdrücklich zugelassen sind die Lizenzen von Leptonica, libjpeg-turbo (IJG), libpng und libtiff.
+
 curl bringt die Fähigkeit zum Laden aus dem Netz mit; die Anwendung übergibt der Texterkennung nur lokale Dateien. Ein Bau ohne curl wäre möglich, verlangt aber eine eigene Bauvorschrift.
 
 ## Abweichende Lizenzen in den eingesammelten Texten
 
-Ohne Copyleft, aber nicht namentlich auf der Liste des Eigentümers: FreeType License (pillow, pypdfium2), IJG (libjpeg), libtiff, libpng, zlib, Unicode (babel, ICU, Rust-Bausteine in cryptography und pydantic-core), Boost (ein Hinweis in einem Rust-Baustein von pydantic-core), curl, ISC und Leptonica (tesseract für Windows), Bitstream Vera (reportlab), 0BSD oder gemeinfrei (liblzma, Teile von llama.cpp), PSF (typing-extensions, et-xmlfile), Apache-2.0 mit LLVM-Ausnahme (PDFium).
+Ohne Copyleft, aber nicht namentlich auf der Liste des Eigentümers: FreeType License (pillow, pypdfium2), IJG (libjpeg), libtiff, libpng, zlib, Unicode (babel, ICU, Rust-Bausteine in cryptography und pydantic-core), Boost (ein Hinweis in einem Rust-Baustein von pydantic-core), curl, ISC und Leptonica (tesseract für Windows; curl, ISC und zlib hat der Eigentümer dafür am 30.12.2026 zugelassen), Bitstream Vera (reportlab), 0BSD oder gemeinfrei (liblzma, Teile von llama.cpp), PSF (typing-extensions, et-xmlfile), Apache-2.0 mit LLVM-Ausnahme (PDFium).
 
 Nennungen von Copyleft-Lizenzen, je mit Erklärung in `core/lieferumfang.json`:
 

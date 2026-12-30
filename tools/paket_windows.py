@@ -76,8 +76,11 @@ def bauen(aus: Path, tesseract: Path, lxml: Path, llama: Path | None) -> None:
         pakete = aus / "pakete"
         pip("install", "-q", "--no-deps", "--no-compile", "--no-index", "--target", str(pakete), *[str(r) for r in sorted(raeder.glob("*.whl"))])
     shutil.rmtree(pakete / "bin", ignore_errors=True)  # Startdateien mit dem Pfad des Baurechners
-    for spur in pakete.glob("*.dist-info/direct_url.json"):
+    for spur in [*pakete.glob("*.dist-info/direct_url.json"), *pakete.glob("lxml/**/*.map")]:  # Pfad des Baurechners; Zuordnung des Binders
         spur.unlink()
+    for verzeichnis in pakete.glob("*.dist-info/RECORD"):  # nennt sonst Entferntes samt Prüfsumme, die je Bau anders ist
+        zeilen = verzeichnis.read_bytes().splitlines(keepends=True)
+        verzeichnis.write_bytes(b"".join(z for z in zeilen if (pakete / z.split(b",")[0].decode("utf-8").strip('"')).is_file()))
     # nur Bitstream Vera: die übrigen Schriften von reportlab, darunter eine unter GPL, kommen nicht ins Paket
     sys.path.insert(0, str(ROOT / "tools"))
     import schriften_beschneiden
