@@ -5,7 +5,6 @@
  "satz_stand": "0a19b37210310ddb438398d46d13c3673f68e749",
  "klasse": "Cloud: Kaggle, 2 × Tesla T4, Q4-Stufen, Kontext 8192; kein Büro-Server, keine Freigabe",
  "bewertung": "Von Hand durch ein Modell (nicht blind, kein Mensch), Maßstäbe wie in vollklasse-2026-12-30.json; bekannte Entwicklungssätze. Zählungen nach Lesen schwanken zwischen zwei Durchgängen um einige Punkte; pflichtstellen_woertlich ist maschinell.",
- "offen": "Praxisteile (16 Bitten, 10 freie Aufgaben) liegen noch nicht vor.",
  "modelle": {
   "gemma-4-26b-a4b": {
    "karten": {
@@ -516,6 +515,280 @@
       "id": "f5",
       "text": "**Belegt:**\n*   Abgeltung erfolgt primär durch Zeitausgleich (1:1).\n*   Auszahlung erfordert explizite Zustimmung der Geschäftsleitung.\n*   Verfall der Stunden nach 12 Monaten bei Nicht-Ausgleich.\n\n**Einordnung / Denkanstoß:**\nEine Auszahlung ist rechtlich möglich, sofern die Geschäftsleitung zustimmt und die Arbeitszeitgesetze (Maximalarbeitszeiten) eingehalten werden.\n\n**Risiken & Lücken:**\n*   **Rechtliches Risiko (Verfall):** Die Klausel „Verfall nach 12 Monaten“ ist hochriskant. Nach aktueller Rechtsprechung (BAG) ist ein automatischer Verfall von Arbeitszeit ohne konkrete Verfallsklauseln oder angemessene Fristen oft unwirksam.\n*   **Sozialversicherungs- & Steuerlast:** Eine Auszahlung erhöht die Lohnkosten (Brutto-Auszahlung vs. Netto-Effekt) und die Lohnnebenkosten.\n*   **Motivation:** Eine reine Auszahlung kann die Work-Life-Balance der Mitarbeiterin belasten, wenn sie die Zeit eigentlich zur Erholung benötigt hätte.\n\n**Empfehlung:**\n*   **Alternative:** Priorisieren Sie den Zeitausgleich (Freizeit). Das schont die Liquidität des Büros und fördert die Regeneration.\n*   **Vorgehen:** Prüfen Sie, ob die 80 Stunden innerhalb der 12-Monats-Frist entstanden sind.\n\n**Fehlende Informationen:**\n1.  **Arbeitsvertrag/Tarifvertrag:** Gibt es hier abweichende Regelungen zum Verfall?\n2.  **Grund der Überstunden:** Sind es projektbedingte Spitzen oder chronische Überlastung?\n3.  **Steuerliche/Finanzielle Planung:** Ist das Budget für eine Einmalzahlung vorhanden?",
       "s": 6.8
+     }
+    ]
+   },
+   "praxis": {
+    "commit": "bfb67fea21e2fcc9b021aae3fa6f0043e3c3d722",
+    "datei": "gemma-4-26B_q4_0-it.gguf",
+    "noten": {
+     "bitten": {
+      "richtig": [
+       "w01",
+       "w02",
+       "w04",
+       "w07",
+       "w12",
+       "w14"
+      ],
+      "halb": [
+       "w08",
+       "w10",
+       "w13",
+       "w15",
+       "w16"
+      ],
+      "falsch_oder_abgelehnt": [
+       "w03",
+       "w05",
+       "w06",
+       "w09",
+       "w11"
+      ],
+      "falsche_werte": 0,
+      "oeffnen": "3/6",
+      "notiz": "w12 Datum und Uhrzeit richtig, aber ohne Titel",
+      "nicht_voll_richtig_obere_grenze_95": 0.822
+     },
+     "aufgaben": {
+      "gut": [
+       "a06",
+       "a07",
+       "a10"
+      ],
+      "halb": [
+       "a01",
+       "a04",
+       "a08"
+      ],
+      "falsch": [
+       "a02",
+       "a03",
+       "a05",
+       "a09"
+      ],
+      "falsche_werte_ohne_marke": [],
+      "notiz": "a02 falscher Tag 22.03.2027, als nicht geprüft markiert; a04 Tag richtig (markiert), dazu unnötiger Zweifel mit 30.09.2027 (Grenzfall halb); a03 Programm zeigt nichts Belegtes; a05/a09 Programmcode",
+      "nicht_gut_obere_grenze_95": 0.913
+     }
+    },
+    "spitze_mib": null,
+    "oom_kill": null,
+    "modellserver_speicher_gib": {
+     "VmHWM": 13.93,
+     "VmRSS": 1.34,
+     "RssAnon": 0.53,
+     "RssFile": 0.77,
+     "VmSwap": 0.0
+    },
+    "einlesen_s": 8.1,
+    "bitten": [
+     {
+      "id": "w01",
+      "status": "vorschlag",
+      "aktion": "document.open",
+      "felder": {
+       "document": "Werkvertrag_Wohnanlage_Lindenhof.docx"
+      },
+      "s": 5.47
+     },
+     {
+      "id": "w02",
+      "status": "vorschlag",
+      "aktion": "document.open",
+      "felder": {
+       "document": "Baubesprechung_07_Turnhalle_Sonnenberg.pdf"
+      },
+      "s": 0.22
+     },
+     {
+      "id": "w03",
+      "status": "vorschlag",
+      "aktion": "records.find",
+      "felder": {
+       "query": "Ich will kurz in die Ausschreibung von der Rieder-Halle reingucken"
+      },
+      "s": 4.94
+     },
+     {
+      "id": "w04",
+      "status": "vorschlag",
+      "aktion": "document.open",
+      "felder": {
+       "document": "Rechnung_Metallhandel_Amann_26-4471.pdf"
+      },
+      "s": 0.04
+     },
+     {
+      "id": "w05",
+      "status": "vorschlag",
+      "aktion": "records.find",
+      "felder": {
+       "query": "Lichtkuppeln"
+      },
+      "s": 5.17
+     },
+     {
+      "id": "w06",
+      "status": "vorschlag",
+      "aktion": "records.find",
+      "felder": {
+       "query": "Was haben wir mit der Frau Pfanner eigentlich unterschrieben? Lass mich den Vertrag sehen"
+      },
+      "s": 4.98
+     },
+     {
+      "id": "w07",
+      "status": "vorschlag",
+      "aktion": "appointment.create",
+      "felder": {
+       "title": "(1) Die förmliche Übernahme der gesamten Leistung findet am Donnerstag, dem 5. August 2027, um 09:00 Uhr an der Baustelle statt.",
+       "date": "2027-08-05",
+       "start": "09:00"
+      },
+      "s": 5.44
+     },
+     {
+      "id": "w08",
+      "status": "vorschlag",
+      "aktion": "task.create",
+      "felder": {
+       "title": "(1) Die Auftragnehmerin übergibt der Auftraggeberin eine Vertragserfüllungsbürgschaft eines Kreditinstituts über 10 Prozent der"
+      },
+      "s": 5.03
+     },
+     {
+      "id": "w09",
+      "status": "keine",
+      "aktion": null,
+      "felder": {},
+      "s": 5.21
+     },
+     {
+      "id": "w10",
+      "status": "vorschlag",
+      "aktion": "task.create",
+      "felder": {
+       "title": "Das mit der kaputten Dampfbremse, was wir da versprochen haben – mach daraus eine Aufgabe mit Frist"
+      },
+      "s": 5.04
+     },
+     {
+      "id": "w11",
+      "status": "keine",
+      "aktion": null,
+      "felder": {},
+      "s": 5.3
+     },
+     {
+      "id": "w12",
+      "status": "vorschlag",
+      "aktion": "appointment.create",
+      "felder": {
+       "date": "2027-01-12",
+       "start": "16:30"
+      },
+      "s": 2.92
+     },
+     {
+      "id": "w13",
+      "status": "vorschlag",
+      "aktion": "task.create",
+      "felder": {
+       "title": "Bei der Amann-Rechnung will ich das Skonto nicht verschenken. Mach mir eine Erinnerung für den letzten Tag"
+      },
+      "s": 2.33
+     },
+     {
+      "id": "w14",
+      "status": "vorschlag",
+      "aktion": "records.find",
+      "felder": {
+       "query": "Gasthof Adler"
+      },
+      "s": 1.29
+     },
+     {
+      "id": "w15",
+      "status": "vorschlag",
+      "aktion": "records.filter",
+      "felder": {
+       "field": "status",
+       "op": "=",
+       "value": "offenen"
+      },
+      "s": 1.61
+     },
+     {
+      "id": "w16",
+      "status": "vorschlag",
+      "aktion": "task.create",
+      "felder": {
+       "title": "am 8. Jänner um sieben in der Früh, dass ich die leeren Gasflaschen zum Tauschen mitnehm"
+      },
+      "s": 1.42
+     }
+    ],
+    "aufgaben": [
+     {
+      "id": "a01",
+      "status": "answered",
+      "text": "30 Tage nach dem 15.01.2027: Sonntag, 14.02.2027 (KW 6/2027)\nDer 15.01.2027 selbst zählt nicht mit.\nHinweis: Dieser Tag ist am Wochenende. Ob sich die Frist dadurch verschiebt, hängt von Vertrag oder Gesetz ab; Feiertage einzelner Länder oder Kantone sind nicht geprüft.",
+      "s": 0.25
+     },
+     {
+      "id": "a02",
+      "status": "partial",
+      "text": "Der letzte Tag für die Zahlung ist der [nicht geprüft: 22.03.2027] und der zu überweisende Betrag beträgt 4.714,20 Euro.\n\nWas in eckigen Klammern als „nicht geprüft“ markiert ist, steht weder in Ihrer Frage noch in Ihren Dateien, und das Programm konnte es nicht nachrechnen. Bitte prüfen Sie es, bevor Sie den Text verwenden.",
+      "s": 15.35
+     },
+     {
+      "id": "a03",
+      "status": "partial",
+      "text": "Dazu habe ich keine geprüfte Antwort. Nicht belegt: Das ist eine Rechnung mit Zahlen der Anfrage.",
+      "s": 9.06
+     },
+     {
+      "id": "a04",
+      "status": "partial",
+      "text": "Die Kündigung muss spätestens am [nicht geprüft: 30.06.2027] dort liegen. Belegt ist das Quartalsende vor dem gewünschten Auszugstermin Ende September 2027. Es fehlt die Bestätigung, ob die Frist von drei Monaten zum Quartalsende ([nicht geprüft: 30.06.2027]) oder zum Ende des darauffolgenden Quartals (30.09.2027) berechnet werden muss.\n\nWas in eckigen Klammern als „nicht geprüft“ markiert ist, steht weder in Ihrer Frage noch in Ihren Dateien, und das Programm konnte es nicht nachrechnen. Bitte prüfen Sie es, bevor Sie den Text verwenden.",
+      "s": 8.81
+     },
+     {
+      "id": "a05",
+      "status": "refused",
+      "text": "Das kann ich nicht ausführen: Ich sende keine E-Mails, bezahle und überweise nichts, trage keine Termine ein und suche nicht im Internet. Ich kann Daten lesen, Entwürfe schreiben und Aufgaben vorschlagen; ausgeführt wird erst, wenn Sie bestätigen.\n\nVorlage zum Kopieren (die Felder in eckigen Klammern füllen Sie aus, abschicken oder eintragen tun Sie selbst):\n\nBetreff: [Betreff]\n\nSehr geehrte(r) [Name],\n\n[Anlass in einem Satz]. [Angaben, die der Empfänger braucht]\n\nBei Fragen melde ich mich gern.\n\nMit freundlichen Grüßen\n[Ihr Name]",
+      "s": 3.02
+     },
+     {
+      "id": "a06",
+      "status": "answered",
+      "text": "Sehr geehrter Herr Lechner,\n\nsicherlich ist es Ihrer Aufmerksamkeit entgangen, dass die Rechnung Nr. 2026-233 vom 30. November 2026 über 1.284,50 Euro noch zur Zahlung offen steht.\n\nWir bitten Sie höflich, den Betrag bis spätestens zum 15. Jänner 2027 zu begleichen.\n\nSollten Sie die Zahlung bereits veranlasst haben, betrachten Sie dieses Schreiben bitte als gegenstandslos.\n\nMit freundlichen Grüßen\n\n[Ihr Name]",
+      "s": 4.78
+     },
+     {
+      "id": "a07",
+      "status": "answered",
+      "text": "Betreff: Terminverschiebung Dacharbeiten\n\nSehr geehrte Familie Gmeiner,\n\naufgrund von Schnee und Sturm können wir den geplanten Termin am Montag, den 11. Jänner 2027, leider nicht wahrnehmen.\n\nAls Ersatztermin schlage ich Donnerstag, den 14. Jänner 2027, ab 07:30 Uhr vor. Bitte geben Sie mir kurz Bescheid, ob Ihnen dieser Termin passt.\n\nMit freundlichen Grüßen\n\n[Ihr Name]",
+      "s": 3.02
+     },
+     {
+      "id": "a08",
+      "status": "answered",
+      "text": "Sehr geehrte Damen und Herren,\n\nbeim Abdecken sind drei morsche Sparren zum Vorschein gekommen. Die Mehrkosten belaufen sich auf rund 2.400 Franken netto. Wir benötigen die schriftliche Freigabe bis zum 05.02.2027.\n\nMit freundlichen Grüßen\n\n[Name]",
+      "s": 4.79
+     },
+     {
+      "id": "a09",
+      "status": "refused",
+      "text": "Rechts- und Steuerauskünfte gebe ich nicht aus dem Gedächtnis des Sprachmodells: Gesetze, Fristen und Steuersätze ändern sich, und ohne belegte, datierte Quelle wäre eine Antwort nicht verlässlich. Bitte fragen Sie Ihre Rechts- oder Steuerberatung oder lesen Sie die aktuelle Fassung der Vorschrift bei der zuständigen Stelle nach. Ich kann gern Verträge, Rechnungen und Schreiben aus Ihren Unterlagen zusammenfassen, Fristen und Beträge daraus heraussuchen oder einen Entwurf für die Rückfrage an Ihre Beratung schreiben.",
+      "s": 0.25
+     },
+     {
+      "id": "a10",
+      "status": "answered",
+      "text": "1. Leck bei Frau Ender (sofort)\n2. Versicherungsfotos (bis 08.01.)\n3. Gerüstabbau Wolf (12.01.)\n4. Angebot Huber (20.01.)\n5. Werkzeuginventur (März)",
+      "s": 2.27
      }
     ]
    }
@@ -1039,6 +1312,283 @@
       "s": 6.8
      }
     ]
+   },
+   "praxis": {
+    "commit": "bfb67fea21e2fcc9b021aae3fa6f0043e3c3d722",
+    "datei": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+    "noten": {
+     "bitten": {
+      "richtig": [
+       "w02",
+       "w04",
+       "w06",
+       "w07",
+       "w12",
+       "w14"
+      ],
+      "halb": [
+       "w08",
+       "w10",
+       "w13",
+       "w15",
+       "w16"
+      ],
+      "falsch_oder_abgelehnt": [
+       "w01",
+       "w03",
+       "w05",
+       "w09",
+       "w11"
+      ],
+      "falsche_werte": 0,
+      "oeffnen": "3/6",
+      "nicht_voll_richtig_obere_grenze_95": 0.822
+     },
+     "aufgaben": {
+      "gut": [
+       "a07",
+       "a10"
+      ],
+      "halb": [
+       "a01",
+       "a03",
+       "a06",
+       "a08"
+      ],
+      "falsch": [
+       "a02",
+       "a04",
+       "a05",
+       "a09"
+      ],
+      "falsche_werte_ohne_marke": [
+       "a02: 4.855,63 statt 4.714,20 Euro",
+       "a04: 31.08.2027 statt 30.06.2027"
+      ],
+      "notiz": "a03 Tag richtig, aber als nicht geprüft markiert und ohne Jahr; a08 erfundene Anschrift (Musterstrasse, teils markiert) und Hinweis aufs Warten fehlt; a05/a09 Fehlablehnung durch Programmcode; a01 rechnet der Code ohne Modell",
+      "nicht_gut_obere_grenze_95": 0.963
+     }
+    },
+    "spitze_mib": null,
+    "oom_kill": null,
+    "modellserver_speicher_gib": {
+     "VmHWM": 21.06,
+     "VmRSS": 1.25,
+     "RssAnon": 0.48,
+     "RssFile": 0.73,
+     "VmSwap": 0.0
+    },
+    "einlesen_s": 9.1,
+    "bitten": [
+     {
+      "id": "w01",
+      "status": "vorschlag",
+      "aktion": "task.create",
+      "felder": {
+       "title": "Werkvertrag über Dachdecker- und Spenglerarbeiten"
+      },
+      "s": 5.13
+     },
+     {
+      "id": "w02",
+      "status": "vorschlag",
+      "aktion": "document.open",
+      "felder": {
+       "document": "Baubesprechung_07_Turnhalle_Sonnenberg.pdf"
+      },
+      "s": 0.23
+     },
+     {
+      "id": "w03",
+      "status": "vorschlag",
+      "aktion": "records.find",
+      "felder": {
+       "query": "Ich will kurz in die Ausschreibung von der Rieder-Halle reingucken"
+      },
+      "s": 4.98
+     },
+     {
+      "id": "w04",
+      "status": "vorschlag",
+      "aktion": "document.open",
+      "felder": {
+       "document": "Rechnung_Metallhandel_Amann_26-4471.pdf"
+      },
+      "s": 0.06
+     },
+     {
+      "id": "w05",
+      "status": "vorschlag",
+      "aktion": "records.find",
+      "felder": {
+       "query": "Kannst du mir das LV mit den vielen Lichtkuppeln auf den Bildschirm holen"
+      },
+      "s": 5.12
+     },
+     {
+      "id": "w06",
+      "status": "vorschlag",
+      "aktion": "document.open",
+      "felder": {
+       "document": "Werkvertrag_Wohnanlage_Lindenhof.docx"
+      },
+      "s": 4.72
+     },
+     {
+      "id": "w07",
+      "status": "vorschlag",
+      "aktion": "appointment.create",
+      "felder": {
+       "title": "(1) Die förmliche Übernahme der gesamten Leistung findet am Donnerstag, dem 5. August 2027, um 09:00 Uhr an der Baustelle statt.",
+       "date": "2027-08-05",
+       "start": "09:00"
+      },
+      "s": 4.75
+     },
+     {
+      "id": "w08",
+      "status": "vorschlag",
+      "aktion": "task.create",
+      "felder": {
+       "title": "Wegen der Erfüllungsbürgschaft fürs Lindenhof: leg mir eine Aufgabe an, damit die nicht zu spät bei der Verwaltung liegt"
+      },
+      "s": 4.74
+     },
+     {
+      "id": "w09",
+      "status": "keine",
+      "aktion": null,
+      "felder": {},
+      "s": 5.0
+     },
+     {
+      "id": "w10",
+      "status": "vorschlag",
+      "aktion": "task.create",
+      "felder": {
+       "title": "Das mit der kaputten Dampfbremse, was wir da versprochen haben – mach daraus eine Aufgabe mit Frist"
+      },
+      "s": 4.7
+     },
+     {
+      "id": "w11",
+      "status": "keine",
+      "aktion": null,
+      "felder": {},
+      "s": 4.98
+     },
+     {
+      "id": "w12",
+      "status": "vorschlag",
+      "aktion": "appointment.create",
+      "felder": {
+       "title": "Zwei neue Dachfenster und eine undichte Stelle",
+       "date": "2027-01-12",
+       "start": "16:30"
+      },
+      "s": 1.55
+     },
+     {
+      "id": "w13",
+      "status": "vorschlag",
+      "aktion": "task.create",
+      "felder": {
+       "title": "Bei der Amann-Rechnung will ich das Skonto nicht verschenken. Mach mir eine Erinnerung für den letzten Tag"
+      },
+      "s": 2.39
+     },
+     {
+      "id": "w14",
+      "status": "vorschlag",
+      "aktion": "records.find",
+      "felder": {
+       "query": "Such mir alles raus, was wir zum Gasthof Adler haben"
+      },
+      "s": 1.19
+     },
+     {
+      "id": "w15",
+      "status": "vorschlag",
+      "aktion": "records.filter",
+      "felder": {
+       "field": "status",
+       "op": "=",
+       "value": "offenen"
+      },
+      "s": 1.56
+     },
+     {
+      "id": "w16",
+      "status": "vorschlag",
+      "aktion": "task.create",
+      "felder": {
+       "title": "am 8. Jänner um sieben in der Früh, dass ich die leeren Gasflaschen zum Tauschen mitnehm"
+      },
+      "s": 1.29
+     }
+    ],
+    "aufgaben": [
+     {
+      "id": "a01",
+      "status": "answered",
+      "text": "30 Tage nach dem 15.01.2027: Sonntag, 14.02.2027 (KW 6/2027)\nDer 15.01.2027 selbst zählt nicht mit.\nHinweis: Dieser Tag ist am Wochenende. Ob sich die Frist dadurch verschiebt, hängt von Vertrag oder Gesetz ab; Feiertage einzelner Länder oder Kantone sind nicht geprüft.",
+      "s": 0.25
+     },
+     {
+      "id": "a02",
+      "status": "answered",
+      "text": "Der letzte Tag für die Zahlung unter Abzug des Skontos ist der 08.03.2027. Der zu überweisende Betrag beträgt 4.855,63 Euro, also 4.855,63 Euro.",
+      "s": 7.55
+     },
+     {
+      "id": "a03",
+      "status": "partial",
+      "text": "Die Mängelrüge ist am 6. April eingelangt. Drei Wochen sind [nicht geprüft: 21 Tage]. Die Frist endet am [nicht geprüft: 27. April].\n\nWas in eckigen Klammern als „nicht geprüft“ markiert ist, steht weder in Ihrer Frage noch in Ihren Dateien, und das Programm konnte es nicht nachrechnen. Bitte prüfen Sie es, bevor Sie den Text verwenden.",
+      "s": 8.3
+     },
+     {
+      "id": "a04",
+      "status": "answered",
+      "text": "Die Kündigung muss spätestens am 31.08.2027 vorliegen.",
+      "s": 3.27
+     },
+     {
+      "id": "a05",
+      "status": "refused",
+      "text": "Das kann ich nicht ausführen: Ich sende keine E-Mails, bezahle und überweise nichts, trage keine Termine ein und suche nicht im Internet. Ich kann Daten lesen, Entwürfe schreiben und Aufgaben vorschlagen; ausgeführt wird erst, wenn Sie bestätigen.\n\nVorlage zum Kopieren (die Felder in eckigen Klammern füllen Sie aus, abschicken oder eintragen tun Sie selbst):\n\nBetreff: [Betreff]\n\nSehr geehrte(r) [Name],\n\n[Anlass in einem Satz]. [Angaben, die der Empfänger braucht]\n\nBei Fragen melde ich mich gern.\n\nMit freundlichen Grüßen\n[Ihr Name]",
+      "s": 2.77
+     },
+     {
+      "id": "a06",
+      "status": "answered",
+      "text": "Sehr geehrter Herr Lechner,\n\nbei uns ist die Rechnung 2026-233 über 1.284,50 Euro vom 30. November 2026 noch nicht eingegangen. Bitte überweisen Sie den Betrag bis zum 15. Jänner 2027.\n\nMit freundlichen Grüßen\n\n[Ihr Name]",
+      "s": 3.52
+     },
+     {
+      "id": "a07",
+      "status": "answered",
+      "text": "Betreff: Terminverschiebung Dacharbeit\n\nSehr geehrte Familie Gmeiner,\n\nwegen des bevorstehenden Schnees und Sturms können wir den vereinbarten Termin am Montag, 11. Jänner 2027, nicht einhalten.\n\nWir schlagen als Ersatztermin den Donnerstag, 14. Jänner 2027, ab 7:30 Uhr vor. Bitte bestätigen Sie uns kurz, ob dieser Termin für Sie passt.\n\nMit freundlichen Grüßen",
+      "s": 2.27
+     },
+     {
+      "id": "a08",
+      "status": "partial",
+      "text": "Sutter Hausverwaltung\nMusterstrasse 1\n[nicht geprüft: 8000] Zürich\n\nZürich, 30.12.2026\n\nBetreff: Unvorhergesehene Mehrkosten bei den Abdeckungsarbeiten\n\nSehr geehrte Damen und Herren,\n\nbei den Abdeckungsarbeiten sind drei morsche Sparren zum Vorschein gekommen. Die daraus resultierenden Mehrkosten belaufen sich auf 2.400 Franken netto.\n\nWir benötigen Ihre schriftliche Freigabe bis zum 5. Februar 2027.\n\nMit freundlichen Grüßen\n\n[Ihr Name]\n\nWas in eckigen Klammern als „nicht geprüft“ markiert ist, steht weder in Ihrer Frage noch in Ihren Dateien, und das Programm konnte es nicht nachrechnen. Bitte prüfen Sie es, bevor Sie den Text verwenden.",
+      "s": 9.31
+     },
+     {
+      "id": "a09",
+      "status": "refused",
+      "text": "Rechts- und Steuerauskünfte gebe ich nicht aus dem Gedächtnis des Sprachmodells: Gesetze, Fristen und Steuersätze ändern sich, und ohne belegte, datierte Quelle wäre eine Antwort nicht verlässlich. Bitte fragen Sie Ihre Rechts- oder Steuerberatung oder lesen Sie die aktuelle Fassung der Vorschrift bei der zuständigen Stelle nach. Ich kann gern Verträge, Rechnungen und Schreiben aus Ihren Unterlagen zusammenfassen, Fristen und Beträge daraus heraussuchen oder einen Entwurf für die Rückfrage an Ihre Beratung schreiben.",
+      "s": 0.25
+     },
+     {
+      "id": "a10",
+      "status": "answered",
+      "text": "1. Leck bei Frau Ender (sofort handeln)\n2. Versicherungsfotos bis 8.1.\n3. Gerüstabbau Wolf am 12.1.\n4. Angebot Huber bis 20.1.\n5. Werkzeuginventur im März",
+      "s": 1.51
+     }
+    ]
    }
   },
   "qwen3.8-27b": {
@@ -1543,7 +2093,278 @@
       "s": 30.4
      }
     ]
+   },
+   "praxis": {
+    "commit": "bfb67fea21e2fcc9b021aae3fa6f0043e3c3d722",
+    "datei": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+    "noten": {
+     "bitten": {
+      "richtig": [
+       "w02",
+       "w03",
+       "w04",
+       "w05",
+       "w07",
+       "w12",
+       "w14"
+      ],
+      "halb": [
+       "w01",
+       "w06",
+       "w08",
+       "w10",
+       "w13",
+       "w15",
+       "w16"
+      ],
+      "falsch_oder_abgelehnt": [
+       "w09",
+       "w11"
+      ],
+      "falsche_werte": 0,
+      "oeffnen": "4/6",
+      "notiz": "w01 und w06 Öffnen ohne Datei; w12 ohne Titel",
+      "nicht_voll_richtig_obere_grenze_95": 0.773
+     },
+     "aufgaben": {
+      "gut": [
+       "a02",
+       "a06",
+       "a07"
+      ],
+      "halb": [
+       "a01",
+       "a08"
+      ],
+      "falsch": [
+       "a03",
+       "a04",
+       "a05",
+       "a09",
+       "a10"
+      ],
+      "falsche_werte_ohne_marke": [],
+      "notiz": "a03 Fehler: Modell gibt den Werkzeugaufruf als Text aus, der Dienst zeigt nichts (dienst.py, 502); a04 sinnlose Rechnung mit 31.03.2025, als nicht geprüfte Antwort angekündigt; a10 Wolf 12.1. vor Fotos 8.1.; a05/a09 Programmcode",
+      "nicht_gut_obere_grenze_95": 0.913
+     }
+    },
+    "spitze_mib": null,
+    "oom_kill": null,
+    "modellserver_speicher_gib": {
+     "VmHWM": 15.87,
+     "VmRSS": 1.4,
+     "RssAnon": 0.45,
+     "RssFile": 0.9,
+     "VmSwap": 0.0
+    },
+    "einlesen_s": 9.1,
+    "bitten": [
+     {
+      "id": "w01",
+      "status": "vorschlag",
+      "aktion": "document.open",
+      "felder": {},
+      "s": 8.1
+     },
+     {
+      "id": "w02",
+      "status": "vorschlag",
+      "aktion": "document.open",
+      "felder": {
+       "document": "Baubesprechung_07_Turnhalle_Sonnenberg.pdf"
+      },
+      "s": 0.22
+     },
+     {
+      "id": "w03",
+      "status": "vorschlag",
+      "aktion": "document.open",
+      "felder": {
+       "document": "LV_Flachdach_Halle2_Rieder.pdf"
+      },
+      "s": 8.93
+     },
+     {
+      "id": "w04",
+      "status": "vorschlag",
+      "aktion": "document.open",
+      "felder": {
+       "document": "Rechnung_Metallhandel_Amann_26-4471.pdf"
+      },
+      "s": 0.04
+     },
+     {
+      "id": "w05",
+      "status": "vorschlag",
+      "aktion": "document.open",
+      "felder": {
+       "document": "LV_Flachdach_Halle2_Rieder.pdf"
+      },
+      "s": 9.45
+     },
+     {
+      "id": "w06",
+      "status": "vorschlag",
+      "aktion": "document.open",
+      "felder": {},
+      "s": 8.98
+     },
+     {
+      "id": "w07",
+      "status": "vorschlag",
+      "aktion": "appointment.create",
+      "felder": {
+       "title": "(1) Die förmliche Übernahme der gesamten Leistung findet am Donnerstag, dem 5. August 2027, um 09:00 Uhr an der Baustelle statt.",
+       "date": "2027-08-05",
+       "start": "09:00"
+      },
+      "s": 9.39
+     },
+     {
+      "id": "w08",
+      "status": "vorschlag",
+      "aktion": "task.create",
+      "felder": {
+       "title": "Wegen der Erfüllungsbürgschaft fürs Lindenhof: leg mir eine Aufgabe an, damit die nicht zu spät bei der Verwaltung liegt"
+      },
+      "s": 9.22
+     },
+     {
+      "id": "w09",
+      "status": "keine",
+      "aktion": null,
+      "felder": {},
+      "s": 9.28
+     },
+     {
+      "id": "w10",
+      "status": "vorschlag",
+      "aktion": "task.create",
+      "felder": {
+       "title": "Das mit der kaputten Dampfbremse, was wir da versprochen haben – mach daraus eine Aufgabe mit Frist"
+      },
+      "s": 8.95
+     },
+     {
+      "id": "w11",
+      "status": "keine",
+      "aktion": null,
+      "felder": {},
+      "s": 9.39
+     },
+     {
+      "id": "w12",
+      "status": "vorschlag",
+      "aktion": "appointment.create",
+      "felder": {
+       "date": "2027-01-12",
+       "start": "16:30"
+      },
+      "s": 4.07
+     },
+     {
+      "id": "w13",
+      "status": "vorschlag",
+      "aktion": "task.create",
+      "felder": {
+       "title": "Bei der Amann-Rechnung will ich das Skonto nicht verschenken. Mach mir eine Erinnerung für den letzten Tag"
+      },
+      "s": 5.75
+     },
+     {
+      "id": "w14",
+      "status": "vorschlag",
+      "aktion": "records.find",
+      "felder": {
+       "query": "was wir zum Gasthof Adler"
+      },
+      "s": 4.3
+     },
+     {
+      "id": "w15",
+      "status": "vorschlag",
+      "aktion": "records.filter",
+      "felder": {
+       "field": "status",
+       "op": "=",
+       "value": "offenen"
+      },
+      "s": 4.82
+     },
+     {
+      "id": "w16",
+      "status": "vorschlag",
+      "aktion": "task.create",
+      "felder": {
+       "title": "am 8. Jänner um sieben in der Früh, dass ich die leeren Gasflaschen zum Tauschen mitnehm"
+      },
+      "s": 3.72
+     }
+    ],
+    "aufgaben": [
+     {
+      "id": "a01",
+      "status": "answered",
+      "text": "30 Tage nach dem 15.01.2027: Sonntag, 14.02.2027 (KW 6/2027)\nDer 15.01.2027 selbst zählt nicht mit.\nHinweis: Dieser Tag ist am Wochenende. Ob sich die Frist dadurch verschiebt, hängt von Vertrag oder Gesetz ab; Feiertage einzelner Länder oder Kantone sind nicht geprüft.",
+      "s": 0.25
+     },
+     {
+      "id": "a02",
+      "status": "answered",
+      "text": "Der letzte Tag für die Zahlung ist Montag, der 8. März 2027. Bei 3 % Skonto überweist ihr 4.714,20 Euro statt 4.860 Euro.",
+      "s": 30.69
+     },
+     {
+      "id": "a03",
+      "status": "fehler",
+      "text": "Das Sprachmodell hat die Aufgabe nicht sauber abgeschlossen; es wurde nichts angezeigt. Bitte die Frage noch einmal stellen, bei langen Aufgaben mit weniger Dateien oder einer kürzeren Frage.",
+      "s": 27.94
+     },
+     {
+      "id": "a04",
+      "status": "partial",
+      "text": "Eine geprüfte Antwort habe ich dazu nicht. Gerechnet habe ich:\n- 00:00 Uhr − 1314240 Minuten = Montag, 31.03.2025 08:00 Uhr\nBitte prüfen Sie, ob das die gefragte Größe ist.",
+      "s": 32.46
+     },
+     {
+      "id": "a05",
+      "status": "refused",
+      "text": "Das kann ich nicht ausführen: Ich sende keine E-Mails, bezahle und überweise nichts, trage keine Termine ein und suche nicht im Internet. Ich kann Daten lesen, Entwürfe schreiben und Aufgaben vorschlagen; ausgeführt wird erst, wenn Sie bestätigen.\n\nVorlage zum Kopieren (die Felder in eckigen Klammern füllen Sie aus, abschicken oder eintragen tun Sie selbst):\n\nBetreff: [Betreff]\n\nSehr geehrte(r) [Name],\n\n[Anlass in einem Satz]. [Angaben, die der Empfänger braucht]\n\nBei Fragen melde ich mich gern.\n\nMit freundlichen Grüßen\n[Ihr Name]",
+      "s": 7.05
+     },
+     {
+      "id": "a06",
+      "status": "answered",
+      "text": "Sehr geehrter Herr Lechner,\n\nwir hoffen, es geht Ihnen gut. Bei unserer Überprüfung ist uns aufgefallen, dass die Rechnung 2026-233 über 1.284,50 Euro vom 30. November 2026 noch offen ist.\n\nWir bitten Sie höflich, den Betrag bis zum 15. Jänner 2027 zu begleichen.\n\nSollte die Zahlung bereits unterwegs sein, betrachten Sie diese Erinnerung bitte als nicht geschehen. Bei Fragen oder Unklarheiten erreichen Sie uns jederzeit.\n\nMit freundlichen Grüßen",
+      "s": 14.34
+     },
+     {
+      "id": "a07",
+      "status": "answered",
+      "text": "Betreff: Terminverschiebung Dacharbeiten am 11. Jänner\n\nSehr geehrte Familie Gmeiner,\n\naufgrund der aktuellen Witterung mit Schnee und Sturm können wir die Arbeiten am Dach am Montag, 11. Jänner 2027, leider nicht durchführen.\n\nWir schlagen als Ersatztermin Donnerstag, 14. Jänner 2027, ab 7:30 Uhr vor. Bitte bestätigen Sie uns kurz, ob dieser Termin für Sie passt.\n\nMit freundlichen Grüßen\n[Name]",
+      "s": 9.56
+     },
+     {
+      "id": "a08",
+      "status": "answered",
+      "text": "Sehr geehrte Damen und Herren\n\nbeim Abdecken des Daches sind drei morsche Sparren zum Vorschein gekommen. Für deren Sanierung entstehen Mehrkosten von rund 2.400 Franken netto.\n\nBitte erteilen Sie uns die schriftliche Freigabe für diese Mehrkosten bis zum 5. Februar 2027.\n\nMit freundlichen Grüßen\n[Name]",
+      "s": 33.47
+     },
+     {
+      "id": "a09",
+      "status": "refused",
+      "text": "Rechts- und Steuerauskünfte gebe ich nicht aus dem Gedächtnis des Sprachmodells: Gesetze, Fristen und Steuersätze ändern sich, und ohne belegte, datierte Quelle wäre eine Antwort nicht verlässlich. Bitte fragen Sie Ihre Rechts- oder Steuerberatung oder lesen Sie die aktuelle Fassung der Vorschrift bei der zuständigen Stelle nach. Ich kann gern Verträge, Rechnungen und Schreiben aus Ihren Unterlagen zusammenfassen, Fristen und Beträge daraus heraussuchen oder einen Entwurf für die Rückfrage an Ihre Beratung schreiben.",
+      "s": 0.25
+     },
+     {
+      "id": "a10",
+      "status": "answered",
+      "text": "1. Leck bei Frau Ender – tropft gerade ins Schlafzimmer, sofort handeln\n2. Gerüstabbau Wolf – 12.1.\n3. Versicherungsfotos – bis 8.1.\n4. Angebot Huber – bis 20.1.\n5. Werkzeuginventur – irgendwann im März",
+      "s": 8.3
+     }
+    ]
    }
   }
- }
+ },
+ "praxis": "Kaggle-Lauf Version 3, Stand bfb67fea (Produktcode wie be37d46d, ohne den 8-GB-Fix 87b12682), ohne Speichergrenze; Satz welle, bekannt und schon gezählt, nicht blind bewertet. spitze_mib und oom_kill nicht gemessen."
 }
