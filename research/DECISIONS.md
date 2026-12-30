@@ -6,7 +6,7 @@
 ## 31.12.2026 – Ungeprüfte Tage und selbst gewählte Formeln werden in der Antwort benannt (Eigentümer)
 - **Grund.** Datums- und Rechenwerkzeug bestätigen, was das Modell hineingibt: Ein geratener Tag und ein Ergebnis aus falscher Formel galten als belegt (nachgestellt ohne Modell; gleiches Verhalten auf `main`).
 - **Entscheidung.** Ein Tag, den nur das Modell genannt hat, steht in der Klammer „nicht geprüft“. Bei einer frei geschriebenen Formel hinter einer genannten Zahl steht die Rechnung als Hinweis dabei. Abgewiesen wird nicht: Das sperrte auch richtige Antworten. `kern.py` und `tools.py` unverändert.
-- **Ergebnis.** Auf `lokal/rechen-datum-hinweis`, nicht auf `main`. Gezielte Tests lokal: 2.058 bestanden, 27 übersprungen, 2 rot (eine Ursache behoben, der andere Test einzeln grün), danach die Dienst-Tests mit 109 bestanden. Wirkung mit einem echten Modell nicht gemessen.
+- **Ergebnis.** Auf `lokal/rechen-datum-hinweis`, nicht auf `main`. Gezielte Tests lokal: 2.058 bestanden, 27 übersprungen, 2 rot (eine Ursache behoben, der andere Test einzeln grün), danach die Dienst-Tests mit 109 bestanden. Öffentliche Tests für `5fede768` auf GitHub grün (Lauf 52861089871). Wirkung mit einem echten Modell nicht gemessen.
 
 ## 28.12.2026 – Öffentliches Repository: Namensprüfung aus dem Test genommen (Eigentümer)
 - **Entscheidung.** Der öffentliche Test enthält keine Schreibweise fremder Namen mehr; die Prüfung liegt in der Prüfung vor dem Push. Neutrale Begriffe wie „Partneranwendung“ bleiben.
