@@ -167,7 +167,7 @@
   "zweck": "Vorschlag für das Windows-Paket der Texterkennung, aus den Quellen gebaut (vcpkg); noch in keinem Installationspaket.",
   "vcpkg_commit": "9eec002df1cd109f8f104cd966a763daf9751489",
   "triplet": "x64-windows-static",
-  "sprachdaten": {"repo": "https://github.com/tesseract-ocr/tessdata_fast", "commit": "88169441a5a6de8aa40939d709b3db1ab4270774", "datei": "deu.traineddata", "sha256": ""},
+  "sprachdaten": {"repo": "https://github.com/tesseract-ocr/tessdata_fast", "commit": "88169441a5a6de8aa40939d709b3db1ab4270774", "dateien": {"deu.traineddata": "97ed7b2b60f2771c07040660ef0f6daf596dc7bf", "LICENSE": "d645695673349e3947e8e5ae42332d0ac3164cd7"}},
   "bestandteile": ["curl", "giflib", "leptonica", "libarchive", "libjpeg-turbo", "libpng", "libspng", "libwebp", "openjpeg", "tesseract", "tiff", "zlib"]
  },
  "mitgebrachte_teile": [

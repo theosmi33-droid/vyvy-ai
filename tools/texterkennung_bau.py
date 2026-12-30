@@ -14,6 +14,7 @@ import hashlib
 import json
 import shutil
 import subprocess
+import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,13 +28,17 @@ def lauf(*befehl) -> None:
     subprocess.run([str(x) for x in befehl], check=True)
 
 
-def hole_stand(repo: str, commit: str, ziel: Path, *dateien: str) -> None:
-    """Genau ein Commit: git prüft die Inhalte gegen die Kennung. Mit Dateinamen werden nur diese Dateien übertragen."""
+def hole_stand(repo: str, commit: str, ziel: Path) -> None:
+    """Genau ein Commit: git prüft die Inhalte gegen die Kennung."""
     ziel.mkdir(parents=True)
     lauf("git", "init", "-q", ziel)
-    lauf("git", "-C", ziel, "remote", "add", "origin", repo)
-    lauf("git", "-C", ziel, "fetch", "-q", "--depth", "1", *(["--filter=blob:none"] if dateien else []), "origin", commit)
-    lauf("git", "-C", ziel, "checkout", "-q", "FETCH_HEAD", *(["--", *dateien] if dateien else []))
+    lauf("git", "-C", ziel, "fetch", "-q", "--depth", "1", repo, commit)
+    lauf("git", "-C", ziel, "checkout", "-q", "FETCH_HEAD")
+
+
+def git_kennung(daten: bytes) -> str:
+    """Die Kennung, unter der git genau diesen Inhalt führt; sie gehört zum festgelegten Commit."""
+    return hashlib.sha1(b"blob %d\0" % len(daten) + daten).hexdigest()
 
 
 def windows(arbeit: Path, aus: Path) -> None:
@@ -63,17 +68,16 @@ def windows(arbeit: Path, aus: Path) -> None:
 
 
 def sprachdaten(aus: Path) -> None:
+    """Die Sprachdaten und ihre Lizenz am festgelegten Commit, gegen die dort geführten git-Kennungen geprüft (das ganze Archiv mit allen Sprachen wäre um ein Vielfaches größer)."""
     s = vorgabe()["sprachdaten"]
-    stand = aus / "sprachdaten-quelle"
-    hole_stand(s["repo"], s["commit"], stand, s["datei"], "LICENSE")
-    summe = hashlib.sha256((stand / s["datei"]).read_bytes()).hexdigest()
-    print(f"{s['datei']}: SHA-256 {summe}")
-    if s.get("sha256") and summe != s["sha256"]:
-        raise SystemExit("Prüfsumme der Sprachdaten passt nicht")
     (aus / "tessdata").mkdir(parents=True, exist_ok=True)
-    shutil.copy2(stand / s["datei"], aus / "tessdata" / s["datei"])
-    shutil.copy2(stand / "LICENSE", aus / "tessdata" / "LICENSE")
-    shutil.rmtree(stand, ignore_errors=True)
+    for datei, kennung in s["dateien"].items():
+        with urllib.request.urlopen(f"{s['repo'].replace('https://github.com/', 'https://raw.githubusercontent.com/')}/{s['commit']}/{datei}", timeout=300) as antwort:
+            daten = antwort.read()
+        if git_kennung(daten) != kennung:
+            raise SystemExit(f"{datei} passt nicht zum festgelegten Stand")
+        print(f"{datei}: {len(daten)} Bytes, SHA-256 {hashlib.sha256(daten).hexdigest()}")
+        (aus / "tessdata" / datei).write_bytes(daten)
 
 
 def main(argv: list[str] | None = None) -> None:
