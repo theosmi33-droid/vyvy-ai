@@ -38,8 +38,9 @@ def lueckendatei(pfad: Path, bytes_: int) -> None:
     pfad.write_bytes(b"")
     if sys.platform == "win32":
         subprocess.run(["fsutil", "sparse", "setflag", str(pfad)], capture_output=True, check=True)
-    with pfad.open("r+b") as f:
-        f.truncate(bytes_)
+    with pfad.open("r+b") as f:  # ein Byte am Ende: truncate füllte unter Windows die ganze Länge mit Nullen und damit die Platte
+        f.seek(bytes_ - 1)
+        f.write(b"\0")
 
 
 def nur_eigene_person(pfad: Path) -> bool:
