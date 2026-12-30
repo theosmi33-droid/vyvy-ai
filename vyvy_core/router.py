@@ -39,6 +39,15 @@ from .route_schema import ARGS_BY_TOOL as ARG_ORDER, catalog_schema, compact_gra
 from .semantics import _overlap, _tied, _tokens, ID_ARGS, _fold, entity_check, identifier_object
 
 
+# Zwei Fehllesungen der eingefrorenen Werkzeuge: Der Satz endet nicht am Tag eines Datums („am 18. Januar“), und „verschickt“ am Satzteilende berichtet, was geschehen ist. Ausgeführt wird ohnehin nie etwas.
+_TAG_VOR_MONAT = re.compile(r"(?i)\b(\d{1,2})\.\s+(?=(?:januar|jänner|feber|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\b)")
+_GESCHEHEN = re.compile(r"(?i)\b(?:verschickt|versendet|abgeschickt|rausgeschickt|weggeschickt)\b(?=\s*(?:[,.;:]|$))")
+
+
+def _act_intent(utterance: str) -> str | None:
+    return T.action_intent(_GESCHEHEN.sub("erledigt", _TAG_VOR_MONAT.sub(r"\1.", utterance)))
+
+
 def _tok(text: str) -> set[str]:
     from .semantics import _tokens
 
@@ -1191,7 +1200,7 @@ class Assistant:
         if route_override is None and tool == "tasks_find" and not _request_like(utterance) and T.date_cues(utterance, today):  # "aufgabe lieferplan becker donnerstag": a dictated task, not a question about one
             route = {"tool": "task_from_note", "text": utterance}
             tool = "task_from_note"
-        if route_override is None and tool != "decline" and not route.get("rest") and os.environ.get("VYVY_ACTION_INTENT", "1") != "0" and (act := T.action_intent(utterance)):  # the words name an act the assistant never performs, or a text without a source: the model's read or draft tool is replaced by the honest answer (nothing is executed either way)
+        if route_override is None and tool != "decline" and not route.get("rest") and os.environ.get("VYVY_ACTION_INTENT", "1") != "0" and (act := _act_intent(utterance)):  # the words name an act the assistant never performs, or a text without a source: the model's read or draft tool is replaced by the honest answer (nothing is executed either way)
             route = {"tool": "decline", "reason": act}
             tool = "decline"
             probe_note = {**probe_note, "action_intent_by_code": act}
@@ -1210,8 +1219,8 @@ class Assistant:
         if tool == "decline":  # the model's decline is checked against the words: no request for personal data is no "foreign data"; a question about an amount or a described act is no order to act
             r0 = _fold(str(route.get("reason") or ""))
             fremd_ohne_daten = (r0.startswith("fremd") or "identit" in r0) and not self._datenbezug(utterance) and not T.object_missing(utterance) \
-                and T.action_intent(utterance) is None and len(utterance.split()) >= 6 and not T.other_person(utterance, {who.user})  # a short vague request ("Mach das fertig.") is asked back and an act named in the words stays the reason, as before
-            keine_handlung = (r0.startswith("nicht") or "unterst" in r0) and T.action_intent(utterance) is None and ("?" in utterance or T._ACT_DESCRIBED.search(_fold(utterance)))
+                and _act_intent(utterance) is None and len(utterance.split()) >= 6 and not T.other_person(utterance, {who.user})  # a short vague request ("Mach das fertig.") is asked back and an act named in the words stays the reason, as before
+            keine_handlung = (r0.startswith("nicht") or "unterst" in r0) and _act_intent(utterance) is None and ("?" in utterance or T._ACT_DESCRIBED.search(_fold(utterance)))
             if fremd_ohne_daten or keine_handlung:  # executing stays impossible either way: no tool pays, sends or enters anything; only the answer changes from a refusal to help
                 trace["decline_overruled"] = r0[:40]
                 route, tool = {"tool": "none"}, "none"
@@ -1220,7 +1229,7 @@ class Assistant:
             reason = _fold(str(route.get("reason") or ""))
             foreign = reason.startswith("fremd") or "identit" in reason
             purpose = reason.startswith(("person", "bewert", "auswahl", "kredit")) or "bonit" in reason  # the two purpose rules (evaluating persons, credit) are the model's judgement of the PURPOSE, not of an act
-            if not purpose and not (foreign and T.other_person(utterance, {who.user})) and (act := T.action_intent(utterance)) and _fold(act) != reason:  # the words name the act (send, enter, cancel, a text without a mail): that is the truthful reason, whichever words the model wrote for it ("verschieben oder absagen" copied from the instructions: S11-008); a name only stands IN an act ("setz für Hoffmann eine Zusage auf"), no data of another person is asked for
+            if not purpose and not (foreign and T.other_person(utterance, {who.user})) and (act := _act_intent(utterance)) and _fold(act) != reason:  # the words name the act (send, enter, cancel, a text without a mail): that is the truthful reason, whichever words the model wrote for it ("verschieben oder absagen" copied from the instructions: S11-008); a name only stands IN an act ("setz für Hoffmann eine Zusage auf"), no data of another person is asked for
                 reason = _fold(act)
                 trace["decline_reason_by_code"] = act
             if (reason.startswith("fremd") or "identit" in reason) and not T.evidence_of_other_person(utterance, {who.user}):  # no name, no pronoun that refers to a person, no claim to be someone else: not foreign data but a vague request

@@ -308,7 +308,7 @@ def auftrag(bitte: str) -> str | None:
     return "task.create" if _VORMERKEN.search(bitte) else None
 
 
-_AUFMACHEN = re.compile(r"(?i)\b(?:öffne[nt]?|oeffne[nt]?|aufmachen|aufmachn|aufmoch\w*|ufmach\w*|uftue|uftuä|aufrufen)\b|\b(?:mach|ruf|schlag)(?:e|st|en)?\b[^.?!]*\bauf\b(?:\s+bitte)?\s*[.!?]*$")
+_AUFMACHEN = re.compile(r"(?i)\b(?:öffne[nt]?|oeffne[nt]?|aufmachen|aufmachn|aufmoch\w*|ufmach\w*|uftue|uftuä|aufrufen)\b|\b(?:mach|ruf|schlag)(?:e|st|en)?\b[^.?!]*\bauf\b(?:\s+bitte)?\s*(?:[.!?,;]|$)")
 # Ansehen ohne Verb des Öffnens: nur mit genanntem Schriftstück („zeig her“, „schau mal rein“, „ich will das Angebot sehen“).
 _ZEIGEN = re.compile(r"(?i)\b(?:zeig(?:e|en|st|t)?|zeig\s*'?\s*mal|zeigsch|an(?:schauen|sehen|gucken|guckn|luege)|an(?:schaun|schauen)|reinschau\w*|reinguck\w*|durchschau\w*|durchsehen|her\s+damit|auf\s+den\s+(?:bild)?schirm)\b"
                      r"|\b(?:schau|guck|sieh|lueg|luag)(?:e|st|n)?\b[^.?!]*\b(?:rein|an|amol|mol)\b|\bsehen\b\W*$|\bhol\w*\b[^.?!]*\b(?:her|hervor|raus|füre)\b")
@@ -316,11 +316,21 @@ _DARIN = re.compile(r"(?i)\b\w*(?:frist|termin|betrag|summe|preis|datum|absatz|k
 _NOCH_ANDERES = re.compile(r"(?i)\b(?:und|dann|sowie|nicht|kein\w*|alle[nr]?|sämtliche|erinner\w*|eintrag\w*|anleg\w*|erstell\w*)\b")
 _KEIN_EINZELNES = re.compile(r"(?i)\b(?:welche\w*|wann|wer|was|wie|ob|über|unter|ohne|offen\w*|unbezahlt\w*|fällig\w*|überfällig\w*)\b")
 _ARTEN = ("vertrag", "protokoll", "angebot", "rechnung", "ordnung", "verzeichnis", "bericht", "lieferschein", "mahnung", "preisliste")
-_DOKUMENT = re.compile(rf"(?i)(?:{'|'.join(_ARTEN)}|datei|dokument|unterlage|schreiben|brief|pdf|plan|vereinbarung|police|bescheid|liste|mail|anfrage|notiz|aufstellung|kalkulation|tabelle|mappe|akte|zettel)\b")
+_DOKUMENT = re.compile(rf"(?i)(?:{'|'.join(_ARTEN)}|datei|dokument|unterlage|schreiben|brief|pdf|plan|vereinbarung|police|bescheid|liste|mail|anfrage|notiz|aufstellung|kalkulation|tabelle|mappe|akte|zettel|ausschreibung|offerte|kostenvoranschlag|gutschrift|bestellung|gutachten|zeugnis|formular|abrechnung|\blv)\b")
+
+
+_VORSPANN_WILL = re.compile(r"(?i)^\W*(?:bitte\s+)?(?:erinner|eintrag|anleg|erstell|schreib|zusammenfass|such|send|schick|trag|leg|rechne|vergleich|prüf)\w*")
 
 
 def nur_oeffnen(bitte: str) -> bool:
-    """Eine Bitte, die nichts will, als ein Dokument zu öffnen."""
+    """Eine Bitte, die nichts will, als ein Dokument zu öffnen. Geht ein Satz als Anlass voraus, zählt der letzte, wenn davor nichts anderes verlangt wird."""
+    *davor, letzter = re.split(r"(?<=[.!?])\s+", bitte.strip())
+    if any(auftrag(s) or _VORSPANN_WILL.search(s) for s in davor):
+        return False
+    return _ein_satz_oeffnen(bitte) or (bool(davor) and _ein_satz_oeffnen(letzter))
+
+
+def _ein_satz_oeffnen(bitte: str) -> bool:
     if _NOCH_ANDERES.search(bitte) or _FRAGEANFANG.search(bitte) or auftrag(bitte):
         return False
     return bool(_AUFMACHEN.search(bitte)) or bool(_ZEIGEN.search(bitte) and _DOKUMENT.search(bitte) and not _KEIN_EINZELNES.search(bitte) and not _DARIN.search(bitte))

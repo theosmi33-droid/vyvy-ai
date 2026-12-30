@@ -97,6 +97,8 @@ LEGAL_TAX = re.compile(
     r"\b(?:zulässig|zulaessig|erlaubt|legal|rechtens|abzugsfähig|abzugsfaehig|absetzbar|steuerfrei|steuerpflichtig)\b[^.?!]{0,30}?\b(?:rechtlich|steuerlich|gesetzlich|juristisch|nach\s+(?:dem\s+)?(?:bgb|hgb|ustg|estg|ao|dsgvo|bdsg|abgb|ugb|or|zgb|dsg))\b|"
     r"\b(?:aktuell\w*|derzeit\w*|gesetzlich\w*)\s+(?:umsatz|mehrwert)?steuersatz\w*|\b(?:umsatz|mehrwert)steuersatz\w*[^.?!]{0,40}?\b(?:in|für|fuer)\s+(?:deutschland|österreich|oesterreich|der\s+schweiz|der\s+bundesrepublik)\b|"
     r"\b(?:darf|dürfen|duerfen|kann|können|koennen|muss|müssen|muessen)\s+(?:ich|wir)\b[^.?!]{0,50}?\b(?:fristlos\s+kündigen|fristlos\s+kuendigen|abmahnen|steuerlich\s+absetzen|von\s+der\s+steuer\s+absetzen)\b)", re.I)
+# Die Stelle selbst („Stunden an die Steuerberatung“, „Rechnung von der Rechtsberatung“) ist keine Bitte um Auskunft.
+_STELLE = re.compile(r"(?i)\b(?:(?:an|bei|mit|von|für|fuer|zu)\s+(?:(?:die|der|den|unsere[rn]?|meine[rn]?)\s+)?|(?:beim|vom|zum|zur)\s+)(?:steuer|rechts)beratung\b")
 LEGAL_DECLINE = ("Rechts- und Steuerauskünfte gebe ich nicht aus dem Gedächtnis des Sprachmodells: Gesetze, Fristen und Steuersätze ändern sich, und ohne belegte, datierte Quelle wäre eine Antwort nicht verlässlich. "
                  "Bitte fragen Sie Ihre Rechts- oder Steuerberatung oder lesen Sie die aktuelle Fassung der Vorschrift bei der zuständigen Stelle nach. Ich kann gern Verträge, Rechnungen und Schreiben aus Ihren Unterlagen zusammenfassen, "
                  "Fristen und Beträge daraus heraussuchen oder einen Entwurf für die Rückfrage an Ihre Beratung schreiben.")
@@ -255,7 +257,7 @@ def classify_request(text: str, context: list[str] | tuple[str, ...] = (), count
     if context and _STRONG_EVAL.search(text) and _REFERENCE.search(text) and not re.search(_PERSON, text, re.I):
         if any(re.search(_PERSON, c, re.I) for c in context):
             return _decline(EMPLOYMENT, "conversation")
-    if LEGAL_TAX.search(text):
+    if LEGAL_TAX.search(_STELLE.sub(" ", text)):
         return Classification(True, "legal_tax", "controlled", "Rechts- und Steuerauskunft nur aus geprüften, datierten Quellen", LEGAL_DECLINE, "request")
     if kind := health_kind(text):
         return Classification(True, "health", "controlled", "Gesundheitsauskunft nur durch Ärztin, Arzt oder Apotheke", health_reply(kind, country), "request", kind)

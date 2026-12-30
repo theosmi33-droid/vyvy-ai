@@ -417,3 +417,14 @@ def test_eine_suche_nach_einem_stand_wird_zum_filter():
                                       ("Zeig mir alle Rechnungen über 500 Euro", False), ("Öffne den Vertrag und erinnere mich an die Kündigung", False), ("Mach eine Aufstellung auf Basis der Liste", False), ("Wann läuft der Vertrag aus?", False)])
 def test_reine_oeffnen_bitten(bitte, ja):
     assert C.nur_oeffnen(bitte) is ja
+
+
+@pytest.mark.parametrize("bitte", ["Geh, mach ma bitte den Werkvertrag auf, i muaß da was nachschaun.", "Ich will kurz in die Ausschreibung reingucken.", "Kannst du mir das LV auf den Bildschirm holen?",
+                                   "Was haben wir eigentlich unterschrieben? Lass mich den Vertrag sehen."])
+def test_oeffnen_mit_anlass_und_weiteren_schriftstuecken(bitte):
+    assert C.nur_oeffnen(bitte)
+
+
+@pytest.mark.parametrize("bitte", ["Leg eine Aufgabe an. Zeig mir den Vertrag.", "Schreib dem Kunden. Mach die Akte auf.", "Mach mir die Rechnung auf Seite zwei fertig, bitte."])
+def test_weitere_bitte_davor_oder_anderes_ist_kein_reines_oeffnen(bitte):
+    assert not C.nur_oeffnen(bitte)
