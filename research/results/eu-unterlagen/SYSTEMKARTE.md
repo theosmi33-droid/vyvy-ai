@@ -42,11 +42,7 @@ Keiner dieser Zweige liegt auf `main`.
 
 Vor dem Modell und vor jedem Index entfernt der Leser Angaben zu einzelnen Personen (unter anderem Gehalt, Gesundheit, Abmahnung, Kündigung) sowie gesperrte Tabellenzeilen. Verrät schon der Kopf, der Betreff oder der Dateiname einen Personalvorgang, wird die ganze Datei gesperrt. Ein gesperrter Dateiname geht nicht ans Modell.
 
-Die Sperre arbeitet mit Regeln und ist **nicht vollständig**. Bekannte Lücken:
-
-- ein einzelner unbekannter Nachname mit harmlos klingender Angabe („Okafor 4200 / Mbeki 3900“),
-- ausgeschriebene Beträge in Umgangssprache, englische Sätze,
-- Sätze ohne Namen und ohne Signalwort („Die Behandlung beginnt im April“).
+Die Sperre arbeitet mit Regeln und ist **nicht vollständig**.
 
 Preis der Sperre an 200 bekannten Fragen: Bei 15 von 88 Textaufgaben fehlt eine nötige Zeile (vor der Verschärfung 6); an zwei Sätzen der Ordnersuche bei 1 von 100 und 2 von 60 Fragen (vorher 0). Sie ersetzt weder Zugriffsrechte noch die Entscheidung, welche Ordner verknüpft werden.
 
