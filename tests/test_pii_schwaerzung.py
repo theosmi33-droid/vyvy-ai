@@ -186,3 +186,17 @@ def test_blinder_satz_zaehlt_uebersehene_und_falsch_gesperrte():
 
     docs = [{"geschuetzt": True, "art": "brief"}, {"geschuetzt": False, "art": "rechnung"}, {"geschuetzt": False, "art": "brief"}]
     assert E.werte_blind(docs, [False, True, False]) == {"uebersehen": [1, 1], "rechnung_gesperrt": [1, 1], "anderes_gesperrt": [0, 1]}
+
+
+def test_blinder_satz_liest_auszeichnungen_und_fuellt_nummern(tmp_path):
+    import json
+
+    import pii_bench as P
+
+    datei = tmp_path / "b.json"
+    datei.write_text(json.dumps([{"art": "brief", "land": "DE", "geschuetzt": True, "zeilen": ["Herr {{person|Muster}}, Konto {{konto|*}}.", "Ohne Angabe"]}]), encoding="utf-8")
+    d = P.blind_laden(datei)[0]
+    person, konto = d["geheim"]
+    assert d["zeilen"][0][person["start"]:person["ende"]] == "Muster" and d["klasse"] == "lohn"
+    assert d["zeilen"][0][konto["start"]:konto["ende"]].startswith("DE") and "{" not in d["zeilen"][0] and d["zeilen"][1] == "Ohne Angabe"
+    assert P.kennzahlen(P.zaehle([d], [P.masken(d, [])]))["offen"] == 2

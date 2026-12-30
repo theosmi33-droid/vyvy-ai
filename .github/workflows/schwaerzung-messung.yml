@@ -66,7 +66,7 @@ jobs:
           sync && echo 3 | sudo tee /proc/sys/vm/drop_caches > /dev/null  # sonst zählt die schon gelesene Modelldatei nicht zur Grenze
           sudo systemd-run --scope --quiet --uid="$(id -u)" --gid="$(id -g)" -p MemoryMax=3800M -p MemorySwapMax=0 -p OOMPolicy=continue -- \
             env PATH="$PATH" HOME="$HOME" GITHUB_ACTIONS="$GITHUB_ACTIONS" \
-            "$RUNNER_TEMP/laufzeit/bin/python" tools/live/pii_bench.py lauf "$KANDIDAT" --ziel "$RUNNER_TEMP/modell" --out "aus/$KANDIDAT.json" | tee "aus/$KANDIDAT.txt"
+            "$RUNNER_TEMP/laufzeit/bin/python" tools/live/pii_bench.py lauf "$KANDIDAT" --ziel "$RUNNER_TEMP/modell" --out "aus/$KANDIDAT.json" --blind tests/daten/pii_schwaerzung_blind.json | tee "aus/$KANDIDAT.txt"
           cat "aus/$KANDIDAT.txt" >> "$GITHUB_STEP_SUMMARY"
       - name: Modellserver, Dienst und Einbetter einrichten
         if: ${{ !cancelled() }}

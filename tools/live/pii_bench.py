@@ -16,6 +16,8 @@ import hashlib
 import json
 import math
 import os
+import random
+import re
 import statistics
 import subprocess
 import sys
@@ -243,7 +245,29 @@ def _auftrag(kandidat: str, ziel: Path, docs: list[dict]) -> dict:
     return {"art": m["art"], "ordner": str(ziel), "modell": m.get("modell", ""), "dokumente": [d["zeilen"] for d in docs], "threads": os.cpu_count()}
 
 
-def lauf(kandidat: str, ziel: Path, je: int, out: Path) -> dict:
+_MARKE = re.compile(r"\{\{(\w+)\|([^{}]*)\}\}")
+
+
+def blind_laden(datei: Path) -> list[dict]:
+    """Der ohne Kenntnis des Verfahrens geschriebene Satz: Angaben stehen als {{art|Text}} in der Zeile. „*“ bei Konto und Kennnummer füllt der Erfinder, damit keine Nummer im Repo steht."""
+    aus = []
+    for i, d in enumerate(json.loads(datei.read_text(encoding="utf-8"))):
+        e = D.Erfinder(random.Random(f"blind-{i}"), d["land"])
+        blatt = D.Blatt(d["art"], GESCHUETZTE_KLASSEN[0] if d["geschuetzt"] else "kaufmaennisch", d["land"])
+        for zeile in d["zeilen"]:
+            teile, ende = [], 0
+            for m in _MARKE.finditer(zeile):
+                art, wert = m.groups()
+                if wert == "*":
+                    wert = e.iban() if art == "konto" else e.steuernummer() if i % 2 else e.versicherung()
+                teile += [zeile[ende:m.start()], D.G(art, wert)]
+                ende = m.end()
+            blatt.z(*teile, zeile[ende:])
+        aus.append(blatt.d)
+    return aus
+
+
+def lauf(kandidat: str, ziel: Path, je: int, out: Path, blind: Path | None = None) -> dict:
     m = modell(kandidat)
     docs = D.satz(je)
     auftrag = _auftrag(kandidat, ziel, docs)
@@ -259,6 +283,10 @@ def lauf(kandidat: str, ziel: Path, je: int, out: Path) -> dict:
            "s_je_dokument_median": round(statistics.median(zeiten), 3), "s_je_dokument_p90": round(zeiten[int(0.9 * (len(zeiten) - 1))], 3), "s_je_1000_zeichen": round(1000 * sum(zeiten) / zeichen, 3),
            "arbeiter_vmhwm_mib": a.get("vmhwm_mib"), "gruppe_vorher": vorher, "gruppe_nachher": nachher, "freigabe_ende_ms": round(a["freigabe_ms"]), "freigabe_abbruch_ms": round(abbruch["freigabe_ms"]),
            "werte": {**varianten(docs, a["spannen"], 0.3 if m["art"] == "gliner" else 0.0), "C Freigabeliste, fehlerfrei eingeordnet (ohne Modell)": freigabeliste(docs)}}
+    if blind:  # nur werten, nichts daran einstellen
+        bl = blind_laden(blind)
+        b = arbeite(_auftrag(kandidat, ziel, bl))
+        erg["blind"] = {**varianten(bl, b["spannen"], 0.3 if m["art"] == "gliner" else 0.0), "C Freigabeliste, fehlerfrei eingeordnet (ohne Modell)": freigabeliste(bl)}
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(erg, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(bericht(erg))
@@ -374,9 +402,13 @@ def _rechner() -> str:
 
 
 def bericht(e: dict) -> str:
-    kopf = {k: v for k, v in e.items() if k != "werte"}
+    kopf = {k: v for k, v in e.items() if k not in ("werte", "blind")}
     arten = "\n".join(f"- {name}: {je_art(v)}" for name, v in e["werte"].items() if name in ("A Modell + Namen im ganzen Dokument", "A + Prüfziffer auch IBAN"))
-    return "\n".join([f"### {e['kandidat']}", "", "```json", json.dumps(kopf, ensure_ascii=False, indent=1), "```", "", tabelle(e["werte"]), "", "Nicht vollständig geschwärzt je Art:", arten])
+    text = "\n".join([f"### {e['kandidat']}", "", "```json", json.dumps(kopf, ensure_ascii=False, indent=1), "```", "", tabelle(e["werte"]), "", "Nicht vollständig geschwärzt je Art:", arten])
+    if "blind" in e:
+        text += "\n\n#### Blinder Satz (ohne Kenntnis des Verfahrens geschrieben)\n\n" + tabelle(e["blind"]) + "\n\nNicht vollständig geschwärzt je Art:\n" + "\n".join(
+            f"- {name}: {je_art(v)}" for name, v in e["blind"].items() if name in ("A Modell + Namen im ganzen Dokument", "A + Prüfziffer auch IBAN"))
+    return text
 
 
 def gesamt(aus: Path) -> str:
@@ -445,11 +477,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--je", type=int, default=20, help="Dokumente je Bauart")
     ap.add_argument("--gegen", type=Path)
     ap.add_argument("--einbetter", type=Path)
+    ap.add_argument("--blind", type=Path)
     a = ap.parse_args(argv)
     if a.was == "laden":
         laden(a.kandidat, a.ziel)
     elif a.was == "lauf":
-        lauf(a.kandidat, a.ziel, a.je, a.out)
+        lauf(a.kandidat, a.ziel, a.je, a.out, a.blind)
     elif a.was == "neben":
         neben(a.kandidat, a.ziel, a.je, a.out, a.einbetter)
     elif a.was == "vergleich":
