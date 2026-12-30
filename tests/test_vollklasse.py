@@ -1,5 +1,6 @@
 """tools/live/vollklasse.py: Kandidaten sind gepinnt und frei lizenziert, die Übernahme aus dem Messstand ist fest. Ohne Modell."""
 
+import importlib.util
 import json
 import re
 import sys
@@ -28,3 +29,15 @@ def test_der_messstand_ist_fest():
 def test_tempo_zaehlt_nur_genannte_werte():
     e = [{"s": 10.0, "roh": [{"tempo": {"prompt_per_second": 20.0, "predicted_per_second": None}}]}, {"s": 30.0, "roh": []}]
     assert V.tempo(e) == {"aufrufe": 1, "prompt_token_s": 20.0, "erzeugt_token_s": None, "s_je_aufgabe_median": 20.0, "s_je_aufgabe_max": 30.0}
+
+
+def test_umwandel_umgebung_entsteht_ohne_ensurepip(tmp_path, monkeypatch):
+    spec = importlib.util.spec_from_file_location("vollklasse_gpu", Path(__file__).resolve().parents[1] / "tools" / "kaggle" / "vollklasse_gpu.py")
+    gpu = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(gpu)
+    befehle = []
+    monkeypatch.setattr(gpu, "lauf", befehle.append)
+    gpu.einrichten(tmp_path)
+    venv = next(b for b in befehle if "venv" in b)
+    assert "--without-pip" in venv
+    assert any("--python" in b and b[-1] == "pip" for b in befehle)

@@ -5,6 +5,8 @@ Von Hand, privates Notebook, Internet an, Accelerator GPU T4 x2:
     !git clone -q https://github.com/theosmi33-droid/vyvy-ai /kaggle/working/repo && git -C /kaggle/working/repo fetch -q origin lokal/aios-vollklasse && git -C /kaggle/working/repo checkout -q <COMMIT>
     !python /kaggle/working/repo/tools/kaggle/vollklasse_gpu.py --commit <COMMIT>
 
+Einzelne Teile gehen mit --teile (karten, sparring, praxis), etwa --teile praxis.
+
 Ergebnis: /kaggle/working/ergebnis/*.json mit allen Antworten; bewertet wird von Hand. Zeiten dieser Karten sind nicht die eines bestimmten Büro-Servers.
 """
 
@@ -31,8 +33,11 @@ def einrichten(arbeit: Path) -> Path:
     pins = [z.strip() for z in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines() if "==" in z and z.split("==")[0].strip() not in ("llama-cpp-python", "huggingface_hub")]
     lauf([sys.executable, "-m", "pip", "install", "--quiet", *pins])
     lauf(["bash", "-c", "apt-get update -qq && apt-get install -y -qq tesseract-ocr tesseract-ocr-deu >/dev/null"])
-    lauf([sys.executable, "-m", "venv", str(arbeit / "umwandeln")])
-    lauf([str(arbeit / "umwandeln" / "bin" / "python"), str(ROOT / "tools" / "live" / "ordner_einbetter.py"), "bauen", "--out", str(arbeit / "einbetter")])
+    umwandeln = str(arbeit / "umwandeln" / "bin" / "python")
+    # Auf Kaggle scheitert ensurepip: die Umgebung entsteht ohne pip, pip kommt von außen hinein.
+    lauf([sys.executable, "-m", "venv", "--clear", "--without-pip", str(arbeit / "umwandeln")])
+    lauf([sys.executable, "-m", "pip", "--python", umwandeln, "install", "--quiet", "pip"])
+    lauf([umwandeln, str(ROOT / "tools" / "live" / "ordner_einbetter.py"), "bauen", "--out", str(arbeit / "einbetter")])
     return arbeit / "einbetter" / "granite-embedding-97m-multilingual-r2-Q8_0.gguf"
 
 
@@ -42,8 +47,12 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--commit", required=True)
     ap.add_argument("--modelle", default="qwen3.6-35b-a3b,gemma-4-26b-a4b,qwen3.8-27b")
+    ap.add_argument("--teile", default="karten,sparring,praxis")
     ap.add_argument("--arbeit", type=Path, default=Path("/kaggle/working"))
     a = ap.parse_args(argv)
+    gewollt = a.teile.split(",")
+    if set(gewollt) - {"karten", "sparring", "praxis"}:
+        raise SystemExit("--teile kennt nur karten, sparring und praxis")
     M.pruefe_commit(a.commit)
     karten = M.gpus()
     if not karten:
@@ -66,13 +75,13 @@ def main(argv: list[str] | None = None) -> int:
               "--max-bytes", str(m["bytes"] + 1_000_000), "--verify-sha", "--workers", "1"])
         datei = next(ordner.rglob(m["datei"]))
         os.environ["VYVY_MODELL_ORDNER"] = str(datei.parent)
-        teile = [["lauf", "--teil", t, "--datei", str(datei), "--server", str(server)] for t in ("karten", "sparring")] + ([["praxis", "--einbetter", str(einbetter)]] if einbetter else [])
+        teile = [["lauf", "--teil", t, "--datei", str(datei), "--server", str(server)] for t in ("karten", "sparring") if t in gewollt] + ([["praxis", "--einbetter", str(einbetter)]] if einbetter and "praxis" in gewollt else [])
         for teil in teile:
             name = teil[2] if teil[0] == "lauf" else "praxis"
             r = subprocess.run([sys.executable, str(ROOT / "tools" / "live" / "vollklasse.py"), *teil, "--modell", kennung, "--geraet", "gpu", "--out", str(aus / f"{kennung}-{name}.json")])
             print("ERGEBNIS " + json.dumps({"modell": kennung, "teil": name, "rueckgabe": r.returncode}), flush=True)
         datei.unlink()
-    return 0
+    return 1 if "praxis" in gewollt and einbetter is None else 0
 
 
 if __name__ == "__main__":
