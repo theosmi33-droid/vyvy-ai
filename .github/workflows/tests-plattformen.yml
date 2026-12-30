@@ -1,0 +1,62 @@
+name: Tests auf allen Plattformen
+
+# Die ganze Testsuite unter Linux, macOS und Windows, in denselben Teilen wie tests.yml (tools/testteile.py). Rot heißt: auf mindestens einem System läuft der Kern nicht wie auf Linux.
+on:
+  push:
+    branches: [lokal/auslieferung-eu]
+    paths: ["vyvy_core/**", "core/**", "vsae/**", "tools/**", "training/**", "runner/**", "tests/**", "docs/**", "requirements.txt", ".gitattributes", "research/manifests/**", "research/provenance/**", "research/sbom/**", ".github/workflows/tests-plattformen.yml", ".github/actions/texterkennung/**"]
+  workflow_dispatch:
+
+concurrency:
+  group: tests-plattformen-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  teil:
+    name: ${{ matrix.os }} Teil ${{ matrix.teil }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        teil: ["1", "2", "3", "4", "5", "lizenz"]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      TEIL: ${{ matrix.teil }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: ./.github/actions/texterkennung
+
+      - name: Pakete wie in tests.yml
+        run: |
+          set -euo pipefail
+          grep -vE '^(llama-cpp-python|huggingface_hub)==' requirements.txt > pins.txt
+          python -m pip install -q -r pins.txt pytest==8.3.3 pytest-timeout==2.4.0 numpy hypothesis==6.170.32
+
+      - name: Tests dieses Teils
+        run: |
+          set -euo pipefail
+          if [ "$TEIL" = lizenz ]; then python tools/testteile.py lizenz; else python tools/testteile.py "$TEIL" 5; fi | tr -d '\r' > dateien.txt
+          python -m pytest -q -o pythonpath=tools $(cat dateien.txt) -rs --timeout=600 --durations=15 --junitxml=junit.xml 2>&1 | tee ausgabe.txt
+
+      - name: Ergebnis
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: tests-${{ matrix.os }}-${{ matrix.teil }}
+          path: |
+            junit.xml
+            ausgabe.txt
+          if-no-files-found: ignore
+          retention-days: 14

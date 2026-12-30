@@ -1,0 +1,5 @@
+# Gleiche Bytes auf jedem Betriebssystem (Prüfsummen über Lizenz, Lieferumfang und Belege)
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+research/results/evidence-secured-*/** -text

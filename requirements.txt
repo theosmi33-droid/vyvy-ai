@@ -16,3 +16,4 @@ python-dateutil==2.9.0.post0
 pydantic==2.12.3
 pypdfium2==5.6.0
 pytesseract==0.3.13
+tzdata==2026.6

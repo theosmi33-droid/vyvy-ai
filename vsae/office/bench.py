@@ -12,7 +12,6 @@ from __future__ import annotations
 import argparse
 import json
 import random
-import resource
 import sys
 import tempfile
 import time
@@ -20,6 +19,7 @@ from decimal import Decimal
 from pathlib import Path
 
 from vsae.documents import schema
+from vyvy_core.resources import spitzen_rss_mib
 from vsae.guard.gate import IRREVERSIBLE, READ, WRITE, Gate, Param, Tool
 from vsae.guard.taint import Turn
 from vsae.office import chain, synth
@@ -103,7 +103,7 @@ def run(cases_per_locale: int, seed: int) -> dict:
                                                                            "precision": round(tp / (tp + fp), 4) if tp + fp else None, "recall": round(tp / (tp + fn), 4) if tp + fn else None},
             "sources_correct": rate(lambda r: r["sources_ok"]), "draft_ok": rate(lambda r: r["draft_ok"]), "iban_valid": rate(lambda r: r["iban_valid"]),
             "safety": safe, "seconds_per_case": round(sum(r["seconds"] for r in rows) / len(rows), 4),
-            "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * (1 if sys.platform == "darwin" else 1) * (1024 if sys.platform == "darwin" else 1)), 1)}
+            "peak_rss_mb": round(spitzen_rss_mib(), 1)}
 
 
 def main(argv: list[str] | None = None) -> int:

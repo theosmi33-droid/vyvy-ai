@@ -218,6 +218,18 @@
    "version": "1.0.8"
   },
   {
+   "bom-ref": "pkg:pypi/tzdata@2026.6",
+   "licenses": [
+    {
+     "expression": "Apache-2.0"
+    }
+   ],
+   "name": "tzdata",
+   "purl": "pkg:pypi/tzdata@2026.6",
+   "type": "library",
+   "version": "2026.6"
+  },
+  {
    "bom-ref": "pkg:github/PrismML-Eng/llama.cpp@ba8becbe83fc7026ead9775f9f9696b576f64417",
    "licenses": [
     {
@@ -696,7 +708,7 @@
    }
   ]
  },
- "serialNumber": "urn:uuid:533fcaf8-d1e6-5088-aed4-e85d158ebc6f",
+ "serialNumber": "urn:uuid:26cd362a-d06c-5d3a-a514-36f778c37775",
  "specVersion": "1.5",
  "version": 1
 }

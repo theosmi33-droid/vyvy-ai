@@ -509,7 +509,7 @@ def test_volle_platte_der_dienst_laeuft_ohne_kopie_weiter(aufbau, platte, monkey
     assert list(platte.iterdir()) == [] and len(list(ordner.glob("*.bin"))) == 1 and s.fragen()[-1][3] is True and len(gerechnet(s)) == 1, "nichts für morgen, kein zweiter Versuch"
 
 
-@pytest.mark.skipif(os.geteuid() == 0, reason="root darf überall schreiben")
+@pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root darf überall schreiben")
 def test_schreibgeschuetzter_ordner_der_dienst_laeuft_ohne_kopie_weiter(aufbau, platte, capsys):
     platte.mkdir(mode=0o700)
     platte.chmod(0o500)

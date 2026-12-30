@@ -9,6 +9,7 @@ and therefore cannot be admitted: it is not guessed.
 
 from __future__ import annotations
 
+import sys
 import threading
 import time
 from contextlib import contextmanager
@@ -86,3 +87,25 @@ def context_headroom(prompt_tokens: int, max_new_tokens: int, context: int, marg
     shift is off in the pinned runtime, so the server would stop the answer at the end of the window: the engine recognises that as `finish_reason == length` and does not show a half text)."""
     need = prompt_tokens + max_new_tokens + margin
     return {"need": need, "context": context, "fits": need <= context, "over_by": max(need - context, 0)}
+
+
+def spitzen_rss_mib() -> float:
+    """Höchstwert des Arbeitsspeichers dieses Prozesses in MiB; unter Windows der größte Arbeitssatz, sonst ru_maxrss."""
+    if sys.platform == "win32":
+        import ctypes
+        from ctypes import wintypes
+
+        class Zaehler(ctypes.Structure):
+            _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD), *[(n, ctypes.c_size_t) for n in (
+                "PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage", "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage", "PagefileUsage", "PeakPagefileUsage")]]
+
+        kern32, psapi = ctypes.WinDLL("kernel32", use_last_error=True), ctypes.WinDLL("psapi", use_last_error=True)
+        kern32.GetCurrentProcess.restype = wintypes.HANDLE
+        psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(Zaehler), wintypes.DWORD]
+        stand = Zaehler(cb=ctypes.sizeof(Zaehler))
+        if not psapi.GetProcessMemoryInfo(kern32.GetCurrentProcess(), ctypes.byref(stand), stand.cb):
+            raise ctypes.WinError(ctypes.get_last_error())
+        return stand.PeakWorkingSetSize / 1048576
+    import resource
+
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1048576 if sys.platform == "darwin" else 1024)

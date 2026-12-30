@@ -53,6 +53,7 @@ Die Gewichte liegen nie in Git und in keinem Artefakt.
 | six | MIT | python-dateutil |
 | typing-extensions | PSF-2.0 | Pint |
 | typing-inspection | MIT | pydantic |
+| tzdata | Apache-2.0 | selbst festgelegt |
 
 Versionen der selbst festgelegten Pakete: `requirements.txt`.
 

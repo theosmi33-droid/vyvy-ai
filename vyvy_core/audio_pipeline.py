@@ -12,7 +12,6 @@ files: one process per file.
 from __future__ import annotations
 
 import os
-import resource
 import subprocess
 import tempfile
 from dataclasses import dataclass, field
@@ -21,6 +20,11 @@ from pathlib import Path
 from . import audio_split
 from .audio_guard import cut_repetition_loop, check_wav, sounds_like_something
 from .inputs import detect
+
+try:
+    import resource
+except ImportError:  # Windows: ohne diese Grenzen wird kein Umwandler gestartet (to_canonical_wav)
+    resource = None
 
 ALLOWED_KINDS = {"wav", "mp3", "flac", "ogg", "m4a", "mp4"}
 MAX_INPUT_BYTES = 200_000_000
@@ -78,6 +82,8 @@ def to_canonical_wav(data: bytes, name: str, *, ffmpeg: str = "ffmpeg", limits: 
         v = check_wav(data)
         if v.ok and v.sample_rate == 16000 and v.channels == 1:
             return _checked(data, ["wav direct (header gate passed)"])
+    if resource is None:
+        return AudioResult(False, reason="Umwandlung dieses Formats ist unter Windows noch nicht eingerichtet; nur WAV mit 16 kHz mono wird angenommen", steps=["no limits on this system"])
     with tempfile.TemporaryDirectory(prefix="vyvy-audio-") as d:
         src, dst = str(Path(d) / "in.bin"), str(Path(d) / "out.wav")
         Path(src).write_bytes(data)
