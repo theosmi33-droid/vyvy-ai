@@ -1,7 +1,10 @@
 """tools/lizenztexte.py: die Texte aller mitgelieferten Bestandteile werden eingesammelt, Fehlendes und abweichende Lizenzen fallen auf (Kriterium 4.1)."""
 
+import hashlib
+import io
 import json
 import sys
+import tarfile
 from importlib import metadata
 from pathlib import Path
 
@@ -68,6 +71,68 @@ def test_die_installierten_pakete_haben_texte_und_nur_erklaerte_funde(tmp_path):
     if fehlt:
         pytest.skip(f"hier nicht installiert: {fehlt}")
     b = L.sammle(tmp_path / "aus", umfang)
-    assert [x for x in b["offen"] if not x.startswith("llama.cpp:")] == []  # dessen Quelle liegt nur im Arbeitsablauf lizenztexte.yml vor
+    # die Quelle von llama.cpp, die Rust-Bausteine (Netz) und das Windows-Paket gibt es nur im Arbeitsablauf lizenztexte.yml
+    assert [x for x in b["offen"] if not (x.startswith("llama.cpp:") or x.endswith("nicht eingesammelt"))] == []
     # DarkGarden (GPL) liegt nur in einer Umgebung, in der tools/schriften_beschneiden.py nicht gelaufen ist; bei der Auslieferung muss der Fund verschwunden sein
     assert [x for x in b["unerklaert"] if "DarkGarden" not in x] == []
+
+
+def _tar(dateien: dict[str, str]) -> bytes:
+    puffer = io.BytesIO()
+    with tarfile.open(fileobj=puffer, mode="w:gz") as tar:
+        for name, inhalt in dateien.items():
+            info = tarfile.TarInfo(name)
+            info.size = len(inhalt.encode())
+            tar.addfile(info, io.BytesIO(inhalt.encode()))
+    return puffer.getvalue()
+
+
+def _rust(tmp_path: Path, **extra) -> dict:
+    site = tmp_path / "site"
+    fassung = "a" * 40
+    binaer = f"x/index.crates.io-0123abcd/mit-1.0.0/src/lib.rs /rustc/{fassung}/library/core x/index.crates.io-0123abcd/fremd-2.0.0/src/lib.rs"
+    _paket(site, "rostig", {"INFO/licenses/LICENSE": "MIT License\n", "INFO/licenses/LICENSE.APACHE": APACHE, "rostig/_rust.so": binaer})
+    kisten = {"mit": ("MIT", {"LICENSE": "MIT License\nCopyright (c) Kiste\n"}), "doppelt": ("MIT/Apache-2.0", {}), "nurmit": ("MIT", {}),
+              "streng": ("MPL-2.0", {"LICENSE": "Text\n"})}
+    netz, lock = {}, 'version = 4\n[[package]]\nname = "rostig"\nversion = "1.0"\n'
+    for name, (lizenz, dateien) in kisten.items():
+        daten = _tar({f"{name}-1.0.0/{n}": t for n, t in {"Cargo.toml": f'[package]\nname = "{name}"\nlicense = "{lizenz}"\n', "src/license.rs": "kein Text", **dateien}.items()})
+        netz[f"https://static.crates.io/crates/{name}/{name}-1.0.0.crate"] = daten
+        lock += f'[[package]]\nname = "{name}"\nversion = "1.0.0"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\nchecksum = "{hashlib.sha256(daten).hexdigest()}"\n'
+    sdist = _tar({"rostig-1.0/Cargo.lock": lock})
+    netz["https://pypi.org/pypi/rostig/1.0/json"] = json.dumps({"urls": [{"packagetype": "sdist", "url": "sdist", "digests": {"sha256": hashlib.sha256(sdist).hexdigest()}}]}).encode()
+    netz["sdist"] = sdist
+    for n, inhalt in {"LICENSE-APACHE": APACHE, "LICENSE-MIT": "MIT License\n", "COPYRIGHT": "Rust\n", "library/compiler-builtins/LICENSE.txt": "MIT\n", "library/Cargo.lock": "version = 4\n"}.items():
+        netz[L.RUST_QUELLE.format(fassung, n)] = inhalt.encode()
+    umfang = {"pakete": {"rostig": {"lizenz": "MIT"}}, "rust_bausteine": ["rostig"], **extra}
+    return L.sammle(tmp_path / "aus", umfang, suchpfad=[str(site)], wurzel=tmp_path, holer=netz.__getitem__, plattform="linux")
+
+
+def test_rust_bausteine_texte_und_luecken(tmp_path):
+    b = _rust(tmp_path)
+    k = next(x for x in b["komponenten"] if x["komponente"] == "Rust-Bausteine in rostig")
+    assert {t["quelle"] for t in k["texte"]} == {"mit-1.0.0/LICENSE", "streng-1.0.0/LICENSE", "Apache-2.0-Volltext für Kisten ohne eigene Textdatei.txt"}
+    assert k["apache_gewaehlt_ohne_eigene_datei"] == ["doppelt-1.0.0"]
+    assert [x for x in b["offen"] if "Vyvy" not in x] == ["Rust-Bausteine in rostig: nurmit-1.0.0 (MIT) bringt keinen Lizenztext mit und erlaubt nicht wahlweise Apache-2.0",
+                                                          "Rust-Bausteine in rostig: fremd-2.0.0 steckt in der fertigen Datei, steht aber in keiner Cargo.lock"]
+    assert b["unerklaert"] == ["Rust-Bausteine in rostig: MPL in Stückliste: streng (MPL-2.0)"]
+
+
+def test_erklaerte_kiste_ohne_text_und_erklaerung_nur_fuer_die_genannte_datei(tmp_path):
+    b = _rust(tmp_path, rust_ohne_text=[{"kiste": "nurmit", "grund": "kein Text im Paket"}],
+              lizenzfunde_erklaert=[{"komponente": "Rust-Bausteine in rostig", "kennung": "MPL", "datei": "Stückliste: anders *", "erklaerung": "gilt nur dort"}])
+    assert not [x for x in b["offen"] if "nurmit" in x]
+    assert len(b["unerklaert"]) == 1
+
+
+def test_das_windows_paket_wird_je_bestandteil_gesammelt(tmp_path):
+    inst = tmp_path / "installed"
+    (inst / "vcpkg" / "info").mkdir(parents=True)
+    for name, text in (("tesseract", "Apache License\n"), ("zlib", "zlib\n")):
+        (inst / "vcpkg" / "info" / f"{name}_1.0_x64-windows-static.list").write_text("", encoding="utf-8")
+        (inst / "x64-windows-static" / "share" / name).mkdir(parents=True)
+        (inst / "x64-windows-static" / "share" / name / "copyright").write_text(text, encoding="utf-8")
+    vorgabe = {"triplet": "x64-windows-static", "bestandteile": ["tesseract"]}
+    b = L.sammle(tmp_path / "aus", {"windows_tesseract": vorgabe}, suchpfad=[str(tmp_path)], wurzel=tmp_path, vcpkg=inst)
+    assert [k["komponente"] for k in b["komponenten"][1:]] == ["tesseract für Windows: tesseract", "tesseract für Windows: zlib"]
+    assert [x for x in b["offen"] if "Windows" in x] == ["tesseract für Windows: Bestandteile weichen ab, zusätzlich ['zlib'], fehlt []"]

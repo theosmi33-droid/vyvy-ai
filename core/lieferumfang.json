@@ -159,6 +159,13 @@
    "version": "nicht festgelegt"
   }
  ],
+ "rust_bausteine": ["cryptography", "pydantic-core"],
+ "windows_tesseract": {
+  "zweck": "Vorschlag für das Windows-Paket der Texterkennung, aus den Quellen gebaut (vcpkg); noch in keinem Installationspaket.",
+  "vcpkg_commit": "9eec002df1cd109f8f104cd966a763daf9751489",
+  "triplet": "x64-windows-static",
+  "bestandteile": ["curl", "giflib", "leptonica", "libarchive", "libjpeg-turbo", "libpng", "libwebp", "openjpeg", "tesseract", "tiff", "zlib"]
+ },
  "mitgebrachte_teile": [
   {
    "in": "pypdfium2",

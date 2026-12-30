@@ -17,7 +17,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 75
     env:
       PYTHONUTF8: "1"
     defaults:
@@ -40,15 +40,39 @@ jobs:
           git init -q llama && git -C llama fetch -q --depth 1 https://github.com/ggml-org/llama.cpp "$commit" && git -C llama checkout -q FETCH_HEAD
           if [ "$RUNNER_OS" = Linux ]; then sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-deu; fi
 
+      - name: tesseract für Windows aus den Quellen bauen (vcpkg)
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          commit=$(python -c 'import json; print(json.load(open("core/lieferumfang.json", encoding="utf-8"))["windows_tesseract"]["vcpkg_commit"])')
+          git init -q vcpkg && git -C vcpkg fetch -q --depth 1 https://github.com/microsoft/vcpkg "$commit" && git -C vcpkg checkout -q FETCH_HEAD
+          ./vcpkg/bootstrap-vcpkg.bat -disableMetrics
+          mkdir triplets
+          cp vcpkg/triplets/x64-windows-static.cmake triplets/
+          echo 'set(VCPKG_BUILD_TYPE release)' >> triplets/x64-windows-static.cmake
+          ./vcpkg/vcpkg.exe install tesseract:x64-windows-static --overlay-triplets=triplets --clean-after-build
+
+      - name: Nachweis, was in tesseract.exe steckt
+        if: runner.os == 'Windows'
+        run: |
+          set -euo pipefail
+          exe=vcpkg/installed/x64-windows-static/tools/tesseract/tesseract.exe
+          mkdir -p lizenzen-nachweis
+          "$exe" --version 2>&1 | tee lizenzen-nachweis/tesseract-version.txt
+          dumpbin=$(find "/c/Program Files/Microsoft Visual Studio" -name dumpbin.exe -path '*Hostx64/x64*' | head -1)
+          MSYS2_ARG_CONV_EXCL='*' "$dumpbin" /nologo /dependents "$(cygpath -w "$exe")" | grep -iE '^\s+\S+\.dll\s*$' | tr -d ' \r' | tee lizenzen-nachweis/tesseract-dlls.txt
+
       - name: Lizenztexte sammeln
         run: |
           set -euo pipefail
           python -m pip freeze > versionen.txt
           extra=()
           if [ "$RUNNER_OS" = Linux ]; then extra=(--system-doc /usr/share/doc); fi
+          if [ "$RUNNER_OS" = Windows ]; then extra=(--vcpkg vcpkg/installed); fi
           rc=0
-          python tools/lizenztexte.py --ziel lizenzen --llama-quelle llama ${extra[@]+"${extra[@]}"} || rc=$?  # das bash 3.2 von macOS hält ein leeres Feld sonst für unbelegt
+          python tools/lizenztexte.py --ziel lizenzen --llama-quelle llama --rust ${extra[@]+"${extra[@]}"} || rc=$?  # das bash 3.2 von macOS hält ein leeres Feld sonst für unbelegt
           cp versionen.txt lizenzen/
+          if [ -d lizenzen-nachweis ]; then cp lizenzen-nachweis/* lizenzen/; fi
           exit $rc
 
       - name: Ergebnis
