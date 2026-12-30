@@ -27,6 +27,9 @@ relicensed by it:
   revision and checked by size and SHA-256.
 - Granite Embedding 97M multilingual r2 (folder search), Copyright IBM, Apache License 2.0; converted by this project from the original repository, revision and SHA-256 in
   core/ordner_einbetter.json. The weights are not part of this repository.
+- Only if the person switches on the optional additional mask for fixed patterns (vyvy_core/maske.py): the recognition model urchade/gliner_multi_pii-v1 (Apache License 2.0) with the tokenizer
+  of microsoft/mdeberta-v3-base (MIT License), converted to 8-bit ONNX by tools/live/maske_bauen.py (revisions and SHA-256 in core/maske_modell.json); at run time onnxruntime (MIT), tokenizers
+  (Apache-2.0) and numpy (BSD-3-Clause) in their own Python environment. Neither the weights nor these packages are part of this repository, of the service image or of requirements.txt.
 - llama.cpp (ggml-org/llama.cpp, and the fork PrismML-Eng/llama.cpp for one
   profile; commits in research/sbom/vyvy-core.cdx.json), Copyright (c) 2023-2026
   The ggml authors, MIT License. The service image contains the built

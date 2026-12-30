@@ -4,10 +4,15 @@ Volltext und Vektoren je Mandant in einer SQLite-Datei (vyvy_core/ordner_index.p
 Gelesen wird in zwei Stufen: zuerst die bestplatzierten Stellen (rund 2.000 Zeichen), die übrigen nur, wenn das Modell dort nichts findet. Zusammen ist es dasselbe Fenster wie in einem Durchgang.
 Eine Frage beendet zuerst den Arbeitsprozess, der gerade einliest (nach der laufenden Datei); erst danach startet er wieder. Während das Sprachmodell antwortet, belegt das Einlesen damit keinen Speicher.
 
+Gesperrt ist alles, was nicht ausdrücklich freigegeben wurde. `verknuepfe` nennt nur den Ordner, in dem freigegeben werden darf; gelesen, gezählt und gesucht wird erst, was `gib_frei` freigibt (einzelne
+Arbeitsordner darin oder „.“ für alles). Personal-, Lohn- und Gesundheitsordner gehören nicht dazu; das sagt die Oberfläche vor der Freigabe. `widerrufe` nimmt eine Freigabe zurück und das Gelesene aus dem Index.
+Die Freigaben stehen neben dem Index und überdauern einen Neustart; lassen sie sich nicht lesen oder gehören sie zu einem anderen Ordner, ist nichts freigegeben.
+Wahlweise ersetzt eine Zusatz-Maske für feste Muster (vyvy_core/maske.py) Anschrift, Telefon, IBAN, Geburtsdatum und Kennnummern vor dem Index. Sie ist keine Sperre für Lohn- oder Gesundheitsangaben.
+
 Im Dienst nur mit --ordner (vyvy_core/dienst.py).
 
     ordner = OrdnerRag(ablage, einbetter, mandant="m1", rollen=frozenset({"buero"}))
-    ordner.verknuepfe(pfad); ordner.indexiere_start()
+    ordner.verknuepfe(pfad); ordner.gib_frei("Rechnungen"); ordner.indexiere_start()
     antworte(ordner, modell, wer, "Wie lange ist die Kündigungsfrist?", "2026-12-28")
 """
 
@@ -30,6 +35,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from . import maske as M
 from . import mikro_fundstelle as MF
 from . import ordner_index as I
 from . import personensperre as PS
@@ -43,6 +49,10 @@ KEIN_TREFFER = "In den durchsuchten Dateien nicht gefunden."
 NOCH_NICHT = "noch nicht eingelesen"
 WIRD_EINGELESEN = "Der Ordner wird noch eingelesen. Bitte gleich noch einmal fragen."
 NICHT_VERKNUEPFT = "Für diese Anmeldung ist kein Ordner verknüpft."
+NICHTS_FREIGEGEBEN = "Noch ist kein Ordner freigegeben. Es wird nichts gelesen."
+FREIGABE_GEAENDERT = "Die Freigabe wurde während der Suche geändert. Bitte noch einmal fragen."
+MASKE_FEHLT = "Die Zusatz-Maske ist eingeschaltet, lässt sich aber nicht starten. Es wird nichts eingelesen."
+ORDNER_MAX, ORDNER_TIEFE = 200, 2  # so viele Unterordner werden zur Freigabe angeboten
 RRF_K = 60
 STELLEN = 40  # so viele Abschnitte holt `antworte`; ans Modell gehen die ersten, die in sein Fenster passen
 FENSTER_MAX = 6_000  # Zeichen der ganzen Anfrage: 6.000 und 7.000 finden gleich viele nötige Zeilen (133 von 160, Lauf 52443967621)
@@ -83,16 +93,20 @@ class Stand:
     dateien: int = 0
     nicht: list[tuple[str, str]] = field(default_factory=list)  # (Datei, Grund)
     teilweise: list[tuple[str, str]] = field(default_factory=list)
+    freigegeben: bool = True
 
     def wartet(self) -> int:
         return sum(grund == NOCH_NICHT for _, grund in self.nicht)
 
     def satz(self) -> str:
+        if not self.freigegeben:
+            return NICHTS_FREIGEGEBEN
         warten = f" Davon wird noch eingelesen: {self.wartet()}." if self.wartet() else ""
-        teil = f" Nur teilweise durchsucht: {len(self.teilweise)} (gesperrte Tabellen oder unlesbare Teile)." if self.teilweise else ""
+        teil = f" Nur teilweise durchsucht: {len(self.teilweise)} (unlesbare oder verborgene Teile)." if self.teilweise else ""
         if not self.nicht:
-            return f"Alle {self.dateien} Dateien des Ordners wurden durchsucht.{teil}"
-        return f"Nicht durchsucht: {len(self.nicht)} von {self.dateien} Dateien des Ordners.{warten}{teil}"
+            alle = "Die eine Datei der freigegebenen Ordner wurde" if self.dateien == 1 else f"Alle {self.dateien} Dateien der freigegebenen Ordner wurden"
+            return f"{alle} durchsucht.{teil}"
+        return f"Nicht durchsucht: {len(self.nicht)} von {self.dateien} Dateien der freigegebenen Ordner.{warten}{teil}"
 
 
 def fenster(bisher: int, zeichen: int, sekunden: float, status: str) -> int:
@@ -105,13 +119,17 @@ def fenster(bisher: int, zeichen: int, sekunden: float, status: str) -> int:
 
 
 class OrdnerRag:
-    """Ein Ordner je Mandant. Ohne `verknuepfe` wird nichts gelesen und nichts angelegt."""
+    """Ein Ordner je Mandant. Ohne `verknuepfe` und `gib_frei` wird nichts gelesen und kein Index angelegt."""
 
-    def __init__(self, ablage: str | Path, einbetter: I.Einbetter, *, mandant: str, rollen: frozenset[str] = frozenset(), halt_frist_s: float = 60.0) -> None:
+    def __init__(self, ablage: str | Path, einbetter: I.Einbetter, *, mandant: str, rollen: frozenset[str] = frozenset(), halt_frist_s: float = 60.0, maske: M.Maske | None = None) -> None:
         self.einbetter, self.mandant, self.rollen, self.halt_frist_s = einbetter, mandant, frozenset(rollen), halt_frist_s
+        self.maske, self.maske_an = maske, False  # `maske`: wie die Zusatz-Maske gestartet würde; eingeschaltet wird sie mit `setze_maske`
+        self.frei: list[str] = []
+        self.stand_nr = 0  # zählt jede Änderung an Freigabe oder Maske: Eine Antwort, die dabei lief, gilt nicht
         name = hashlib.sha256(mandant.encode()).hexdigest()[:24]
         self.db = Path(ablage).resolve() / f"{name}.db"
         self._halt = self.db.with_name(self.db.name + ".halt")
+        self._zustand = self.db.with_name(name + ".frei.json")
         self.ordner: Path | None = None
         self.fehler = ""
         self._sperre = threading.RLock()
@@ -123,6 +141,7 @@ class OrdnerRag:
 
     # ------------------------------------------------------------ Verknüpfung
     def verknuepfe(self, ordner: str | Path) -> None:
+        """Der Ordner, in dem freigegeben werden darf. Freigegeben ist danach nur, was für genau diesen Ordner schon freigegeben war."""
         pfad = Path(ordner).resolve()
         if not pfad.is_dir():
             raise I.OrdnerFehler("Der Ordner ist nicht vorhanden.")
@@ -133,23 +152,104 @@ class OrdnerRag:
                 return
             self._gewollt = False
             self._haelt_an()
-            if self.db.is_file() and self._verknuepft_mit() != str(pfad):  # derselbe Ordner nach einem Neustart behält seinen Index
+            gleich, self.frei, self.maske_an = self._lade(pfad)
+            if not gleich:
                 I.loesche(self.db)
-            c = I.oeffne(self.db, I.marke(self.einbetter))
-            try:
-                with c:
-                    c.execute("INSERT OR REPLACE INTO meta VALUES ('ordner', ?)", (str(pfad),))
-            finally:
-                c.close()
+            I.bereinige(self.db, self.frei)  # ein Index ohne Freigabe (ältere Fassung, anderer Ordner) bleibt nicht liegen
             self.ordner = pfad
+            self.stand_nr += 1
+            self._speichere()
 
-    def _verknuepft_mit(self) -> str:
-        c = I.oeffne(self.db, I.marke(self.einbetter))
+    def _lade(self, pfad: Path) -> tuple[bool, list[str], bool]:
+        """(gespeichert für diesen Ordner, Freigaben, Maske an). Fehlt die Datei oder ist sie nicht lesbar, ist nichts freigegeben."""
         try:
-            zeile = c.execute("SELECT wert FROM meta WHERE schluessel = 'ordner'").fetchone()
-            return zeile[0] if zeile else ""
-        finally:
-            c.close()
+            doc = json.loads(self._zustand.read_text(encoding="utf-8"))
+            ordner, frei, maske = doc["ordner"], doc["frei"], doc["maske"]
+            if not (isinstance(ordner, str) and isinstance(frei, list) and all(isinstance(r, str) for r in frei) and isinstance(maske, bool)):
+                raise ValueError("Aufbau")
+        except FileNotFoundError:
+            return False, [], False
+        except (OSError, ValueError, KeyError, TypeError):
+            return False, [], self.maske is not None  # unbekannt, ob die Maske an war: im Zweifel an
+        if ordner != str(pfad):
+            return False, [], maske
+        return True, sorted(set(frei)), maske
+
+    def _speichere(self) -> None:
+        self._zustand.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+        neu = self._zustand.with_name(self._zustand.name + ".neu")
+        neu.write_text(json.dumps({"ordner": str(self.ordner), "frei": self.frei, "maske": self.maske_an}, ensure_ascii=False), encoding="utf-8")
+        os.chmod(neu, 0o600)
+        os.replace(neu, self._zustand)
+
+    def freigaben(self) -> list[str]:
+        return list(self.frei)
+
+    def unterordner(self) -> list[str]:
+        """Was zur Freigabe angeboten wird: der ganze Ordner („.“) und die Unterordner bis zur zweiten Ebene. Nur für die Person, nie für das Modell."""
+        if self.ordner is None:
+            return []
+        aus = ["."]
+        for wurzel, unter, _ in os.walk(self.ordner):  # folgt keinen Verknüpfungen
+            rel = Path(wurzel).relative_to(self.ordner)
+            unter[:] = sorted(u for u in unter if not u.startswith(".") and not os.path.islink(os.path.join(wurzel, u)))
+            aus += [(rel / u).as_posix() for u in unter]
+            if len(rel.parts) + 1 >= ORDNER_TIEFE:
+                unter[:] = []
+            if len(aus) >= ORDNER_MAX:
+                break
+        return aus[:ORDNER_MAX]
+
+    def gib_frei(self, rel: str = ".") -> None:
+        """Gibt einen Arbeitsordner (Pfad im verknüpften Ordner, „.“ für alles) zum Lesen frei. Nur auf ausdrückliche Anweisung der Person aufrufen."""
+        with self._sperre:
+            if self.ordner is None:
+                raise I.OrdnerFehler("Es ist kein Ordner verknüpft.")
+            if I.freigabeordner(self.ordner, rel) is None:
+                raise I.OrdnerFehler("Diesen Ordner gibt es hier nicht.")
+            if rel in self.frei:
+                return
+            self._aendere(sorted({*self.frei, rel}), self.maske_an)
+
+    def widerrufe(self, rel: str | None = None) -> None:
+        """Nimmt eine Freigabe zurück (ohne Angabe alle) und das daraus Gelesene aus dem Index. Eine Antwort, die gerade läuft, wird verworfen."""
+        with self._sperre:
+            if self.ordner is None:
+                return
+            self._aendere([] if rel is None else [r for r in self.frei if r != rel], self.maske_an)
+
+    def setze_maske(self, an: bool) -> None:
+        """Zusatz-Maske ein- oder ausschalten. Der Index wird verworfen und neu gelesen: Beim Einschalten darf nichts Unmaskiertes übrig bleiben."""
+        with self._sperre:
+            if an:
+                if self.maske is None:
+                    raise I.OrdnerFehler("Die Zusatz-Maske ist auf diesem Rechner nicht eingerichtet.")
+                try:
+                    self.maske.pruefe()
+                except M.MaskenFehler as e:
+                    raise I.OrdnerFehler(str(e)) from None
+            if an == self.maske_an or self.ordner is None:
+                return
+            self._aendere(self.frei, an)
+
+    def _aendere(self, frei: list[str], maske_an: bool) -> None:
+        lief = self._gewollt or self.liest_ein()
+        self._gewollt = False
+        self._haelt_an()
+        if maske_an != self.maske_an:
+            I.bereinige(self.db, [])
+        self.frei, self.maske_an, self.fehler = frei, maske_an, ""
+        self.stand_nr += 1
+        self._speichere()
+        I.bereinige(self.db, frei)
+        if lief and frei:
+            self.indexiere_start()
+
+    def _marke(self) -> str:
+        return I.marke(self.einbetter, "ohne" if not self.maske_an else self.maske.kennung() if self.maske else "fehlt")
+
+    def _oeffne(self) -> sqlite3.Connection:
+        return I.oeffne(self.db, self._marke())
 
     def halte(self) -> None:
         """Ende des Programms: Arbeitsprozess beenden, der Index bleibt für den nächsten Start."""
@@ -158,18 +258,24 @@ class OrdnerRag:
             self._haelt_an()
 
     def trenne(self) -> None:
-        """Ordner abgewählt: Arbeitsprozess beenden und den Index löschen. Nach einem Neustart der Anwendung löscht auch `trenne` ohne vorheriges `verknuepfe`."""
+        """Ordner abgewählt: Arbeitsprozess beenden, Index und Freigaben löschen. Nach einem Neustart der Anwendung löscht auch `trenne` ohne vorheriges `verknuepfe`."""
         with self._sperre:
             self._gewollt = False
             self._haelt_an()
+            I.bereinige(self.db, [])
             I.loesche(self.db)
-            self.ordner = None
+            self._zustand.unlink(missing_ok=True)
+            self.ordner, self.frei, self.maske_an = None, [], False
+            self.stand_nr += 1
 
     # ------------------------------------------------------------ Einlesen
     def indexiere_start(self) -> None:
-        """Neue und geänderte Dateien im Hintergrund einlesen. Läuft gerade eine Antwort, beginnt das Einlesen danach."""
+        """Neue und geänderte Dateien der freigegebenen Ordner im Hintergrund einlesen. Läuft gerade eine Antwort, beginnt das Einlesen danach."""
         with self._sperre:
-            if self.ordner is None:
+            if self.ordner is None or not self.frei:
+                return
+            if self.maske_an and self.maske is None:
+                self._gewollt, self.fehler = False, MASKE_FEHLT
                 return
             self._gewollt, self.fehler = True, ""
             if not self._antworten:
@@ -181,7 +287,7 @@ class OrdnerRag:
         if not self._sperre.acquire(blocking=False):
             return False
         try:
-            if self.ordner is None or self._ende:
+            if self.ordner is None or self._ende or not self.frei or self.maske_an and self.maske is None:
                 return False
             self._beendet()
             if not (self.liest_ein() or self._gewollt or self._veraltet()):
@@ -192,8 +298,8 @@ class OrdnerRag:
             self._sperre.release()
 
     def _veraltet(self) -> bool:
-        da, _ = I.ordnerstand(self.ordner)
-        c = I.oeffne(self.db, I.marke(self.einbetter))
+        da, _ = I.ordnerstand(self.ordner, self.frei)
+        c = self._oeffne()
         try:
             bekannt = {n: (b, m) for n, b, m in c.execute("SELECT name, bytes, mtime FROM datei")}
             return bekannt != da or any(n not in da for n, in c.execute("SELECT name FROM versuch UNION SELECT name FROM gesehen"))  # auch der Name einer gelöschten Datei verschwindet
@@ -229,7 +335,7 @@ class OrdnerRag:
         p = subprocess.Popen([sys.executable, "-m", "vyvy_core.ordner_index"], stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=umgebung,
                              start_new_session=True)  # eigene Prozessgruppe: beim Abbruch gehen Texterkennung und Modell mit
         assert p.stdin is not None
-        p.stdin.write(I.auftrag(self.ordner, self.db, self.einbetter, self._halt).encode())
+        p.stdin.write(I.auftrag(self.ordner, self.db, self.einbetter, self._halt, self.frei, self.maske if self.maske_an else None).encode())
         p.stdin.close()
         self._arbeiter = p
 
@@ -243,7 +349,7 @@ class OrdnerRag:
             self._gewollt = False
         elif p.returncode != I.ANGEHALTEN and p.returncode >= 0:  # abgebrochen (negativ) wird später fortgesetzt, ein Fehler nicht
             self._gewollt = False
-            self.fehler = "Das Modell für die Ordnersuche steht nicht bereit." if p.returncode == I.OHNE_MODELL else "Das Einlesen ist fehlgeschlagen."
+            self.fehler = {I.OHNE_MODELL: "Das Modell für die Ordnersuche steht nicht bereit.", I.OHNE_MASKE: MASKE_FEHLT}.get(p.returncode, "Das Einlesen ist fehlgeschlagen.")
 
     def _haelt_an(self) -> None:
         """Arbeitsprozess nach der laufenden Datei beenden; nach Ablauf der Frist samt Kindprozessen abbrechen. Danach ist sein Speicher frei."""
@@ -292,13 +398,13 @@ class OrdnerRag:
     def search(self, who: Identity, query: str, *, k: int = 8, filters: dict | None = None) -> list[Passage]:
         if filters:
             raise ValueError("Die Ordnersuche kennt keine Filter.")
-        if not self.darf(who) or not query.strip():
+        if not self.darf(who) or not query.strip() or not self.frei:
             return []
         with self.antwortet():
             if not self.db.is_file():
                 return []
-            da, _ = I.ordnerstand(self.ordner)
-            c = I.oeffne(self.db, I.marke(self.einbetter))
+            da, _ = I.ordnerstand(self.ordner, self.frei)  # was nicht (mehr) freigegeben ist, wird nie gezeigt, auch wenn es noch im Index stünde
+            c = self._oeffne()
             try:
                 aktuell = {n for n, b, m in c.execute("SELECT name, bytes, mtime FROM datei") if da.get(n) == (b, m)}  # Gelöschtes und Geändertes wird nie gezeigt
                 ids, werte = [], []
@@ -324,14 +430,16 @@ class OrdnerRag:
         datei, inhalt, zeilen = c.execute("SELECT datei, inhalt, zeilen FROM abschnitt WHERE id = ?", (i,)).fetchone()
         if any(PS.dateiname_verraet(teil) for teil in datei.split("/")):  # der Name allein sagt schon etwas über eine Person: er geht nicht an das Modell
             datei = f"Datei {c.execute('SELECT rowid FROM datei WHERE name = ?', (datei,)).fetchone()[0]} (Name nicht gezeigt)"
+        elif self.maske_an:
+            datei = M.name_maskieren(datei)
         zeilen = [{"datei": datei, "ort": z["ort"], "text": z["text"]} for z in json.loads(zeilen)]
         return Passage(doc_id=datei, source_ref=f"{datei}, {_ort(zeilen[0])}", text=inhalt, score=punkte, tenant=self.mandant, allowed_roles=self.rollen, meta={"abschnitt": i, "zeilen": zeilen, "name": c.execute("SELECT datei FROM abschnitt WHERE id = ?", (i,)).fetchone()[0]})  # "name" bleibt im Programm: unter ihm stehen die Hinweise
 
     # ------------------------------------------------------------ Was nicht durchsucht wird
     def _hinweise(self) -> dict[str, tuple[tuple[int, int], int, int, list[str]]]:
-        if not self.db.is_file():
+        if not self.db.is_file() or not self.frei:
             return {}
-        c = I.oeffne(self.db, I.marke(self.einbetter))
+        c = self._oeffne()
         try:
             return {n: ((b, m), z, g, json.loads(h)) for n, b, m, z, g, h in c.execute("SELECT name, bytes, mtime, zeilen, gesperrt, hinweise FROM datei")}
         finally:
@@ -340,7 +448,9 @@ class OrdnerRag:
     def stand(self, who: Identity) -> Stand:
         if not self.darf(who):
             return Stand()
-        da, ausgelassen = I.ordnerstand(self.ordner)
+        if not self.frei:
+            return Stand(freigegeben=False)
+        da, ausgelassen = I.ordnerstand(self.ordner, self.frei)
         bekannt = self._hinweise()
         s = Stand(dateien=len(da) + len(ausgelassen), nicht=list(ausgelassen))
         for name, stand in da.items():
@@ -445,9 +555,15 @@ def antworte(ordner: OrdnerRag, modell, who: Identity, frage: str, heute: str, d
     melde = melde or (lambda m: None)
     if not ordner.darf(who):
         return MF.Ergebnis("keine", NICHT_VERKNUEPFT, [])
+    nr = ordner.stand_nr  # ändert sich die Freigabe unterwegs, geht nichts mehr an das Modell und keine Antwort an die Person
+    geaendert = MF.Ergebnis("keine", FREIGABE_GEAENDERT, [])
+    if not ordner.freigaben():
+        return MF.Ergebnis("keine", NICHTS_FREIGEGEBEN, [])
     with ordner.antwortet():
         melde({"art": "suchen"})
         passagen = passende(ordner.search(who, frage, k=STELLEN), frage, davor, heute, ordner.fenster)
+        if ordner.stand_nr != nr:
+            return geaendert
         if abbruch is not None and abbruch.is_set():
             raise Abgebrochen("abgebrochen")
         if passagen:
@@ -457,15 +573,19 @@ def antworte(ordner: OrdnerRag, modell, who: Identity, frage: str, heute: str, d
         teile = stufen(passagen, stufe1) if stufe1 else [passagen]
         beginn, zeichen, gelesen = time.monotonic(), 0, []
         for n, teil in enumerate(teile, 1):
+            if ordner.stand_nr != nr:
+                return geaendert
             u = Unterlagen(zeilen=_zeilen(teil))
             gelesen += [p.meta["name"] for p in teil]
-            u.hinweise = [stand.satz(), *[h for d in dict.fromkeys(gelesen) for h in bekannt[d][3] if "Texterkennung gelesen" in h]]
+            u.hinweise = [stand.satz(), *[h for d in dict.fromkeys(gelesen) if d in bekannt for h in bekannt[d][3] if "Texterkennung gelesen" in h]]
             if u.zeilen:
                 melde({"art": "lesen", "stufe": n, "stufen": len(teile)})
                 zeichen += sum(len(m["content"]) for m in MF.nachrichten(u.zeilen, frage, davor, heute))
             erg = MF.antworte(modell, u, frage, davor, heute, max(1.0, frist - (time.monotonic() - beginn)), abbruch, lambda g, t: melde({"art": "fortschritt", "gelesen": g, "gesamt": t}))
             if erg.status != "keine":
                 break
+        if ordner.stand_nr != nr:
+            return geaendert
         if zeichen:
             ordner.fenster = fenster(ordner.fenster, zeichen, time.monotonic() - beginn, erg.status)
     if erg.status in ("keine", "nichts_lesbar"):

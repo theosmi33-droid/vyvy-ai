@@ -1,0 +1,1706 @@
+[
+ {
+  "bauart": "rechnung",
+  "art": "rechnung",
+  "geschuetzt": false,
+  "zeilen": [
+   "Elektro Brandlhofer GmbH",
+   "Gewerbepark 14, 4861 Aurach am Hollerberg",
+   "Rechnung Nr. 2026-1187 vom 12.11.2026",
+   "An: Fam. Ortner, Lindenweg 3",
+   "Zählerkasten erneuert lt. Angebot",
+   "Arbeitszeit Monteur 7,5 Std à € 72,00 ..... 540,00",
+   "Arbeitszeit Lehrling 7,5 Std à € 38,00 ..... 285,00",
+   "Material (FI, LS, Verteiler) ............... 612,40",
+   "Fahrtpauschale .............................. 35,00",
+   "Netto 1.472,40 / USt 20% 294,48",
+   "Brutto 1.766,88",
+   "Zahlbar 14 Tage ohne Abzug. Lohnanteil für Handwerkerbonus: € 825,00"
+  ]
+ },
+ {
+  "bauart": "gesprächsnotiz",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Notiz Telefonat mit Hr. Wiesinger (Steuerbüro), Di 9:40",
+   "ging eigentlich um die UVA fürs 3. Quartal, Belege Tankkarte fehlen noch",
+   "er schickt die Liste bis Freitag",
+   "Dann noch: Kassabuch September stimmt um 40 Euro nicht, Petra schaut",
+   "Nebenbei: die Sandra kommt vor Jänner sicher nicht zurück, Bandscheibe, jetzt doch OP am 4.12.",
+   "Deswegen Aushilfe für die Ablage überlegen",
+   "Rückruf wg Leasing Transporter nächste Woche"
+  ]
+ },
+ {
+  "bauart": "stellenanzeige",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Wir suchen ab sofort: Bäcker:in / Konditor:in (80–100 %)",
+   "Backstube Fluebach AG, Dorfstrasse 22, 3999 Oberfluebach",
+   "Das bringst du mit: abgeschlossene Lehre, Freude am frühen Aufstehen",
+   "Das bieten wir: Monatslohn ab CHF 4'800 bei 100 %, 13. Monatslohn",
+   "5 Wochen Ferien, Znüni geht aufs Haus",
+   "Keine Nachtschicht am Sonntag",
+   "Bewerbung mit Lebenslauf an jobs@fluebach-beck.example",
+   "Fragen? Ruf einfach an, 033 000 14 14"
+  ]
+ },
+ {
+  "bauart": "protokoll",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Protokoll Teamsitzung Kanzlei, 03.11.2026",
+   "Anwesend: RAin Dr. Holm, RA Pieper, Fr. Acar, Fr. Lüdke",
+   "TOP 1 Fristenkalender",
+   "Umstellung auf neues System zum 1.1., Parallelbetrieb im Dezember",
+   "TOP 2 Urlaub zwischen den Jahren",
+   "Notbesetzung 27.–30.12., Pieper übernimmt",
+   "TOP 3 Sonstiges",
+   "Fr. Lüdke hat nach ihrer Fortbildung um Anhebung auf 3.350 brutto gebeten, wird im Januar entschieden.",
+   "Kaffemaschine: Entkalken!!",
+   "Nächster Termin 01.12., 8:15"
+  ]
+ },
+ {
+  "bauart": "lieferschein",
+  "art": "tabelle",
+  "geschuetzt": false,
+  "zeilen": [
+   "Getränke Oberlechner KG – Lieferschein 55-2094",
+   "Kunde: Gasthof Zur Gams",
+   "Pos | Artikel | Menge | Einheit",
+   "1 | Märzen 50l | 6 | Fass",
+   "2 | Radler 0,5 | 4 | Kiste",
+   "3 | Mineral prickelnd 1l | 10 | Kiste",
+   "4 | Apfelsaft naturtrüb | 3 | Kiste",
+   "5 | CO2 Flasche 10kg | 1 | Stk",
+   "Leergut retour: 5 Fass, 17 Kisten",
+   "Alkoholgehalt laut Etikett, Ware bei Übergabe geprüft",
+   "Übernommen: ______________"
+  ]
+ },
+ {
+  "bauart": "kassabuch",
+  "art": "tabelle",
+  "geschuetzt": true,
+  "zeilen": [
+   "Kassabuch Friseursalon Haarwerk – Oktober",
+   "Datum | Text | Ein | Aus",
+   "01.10. | Anfangsbestand | 250,00 |",
+   "02.10. | Tageslosung | 684,50 |",
+   "02.10. | Handtücher Wäscherei | | 38,00",
+   "05.10. | Tageslosung | 512,00 |",
+   "05.10. | Vorschuss Jessi auf Oktoberlohn | | 300,00",
+   "07.10. | Kaffee, Milch | | 21,35",
+   "09.10. | Tageslosung | 798,00 |",
+   "09.10. | Bankeinzahlung | | 1.500,00",
+   "12.10. | Blumen Schaufenster | | 24,00"
+  ]
+ },
+ {
+  "bauart": "mahnung",
+  "art": "brief",
+  "geschuetzt": false,
+  "zeilen": [
+   "Holzhandel Peitz & Söhne",
+   "Am Sägewerk 7, 57999 Niederhude",
+   "Tischlerei Vogt",
+   "2. Mahnung zur Rechnung 40871 vom 14.09.",
+   "Sehr geehrte Damen und Herren,",
+   "trotz unserer Erinnerung ist der Betrag von 2.318,60 € noch offen.",
+   "Bitte überweisen Sie bis zum 20.11. zuzüglich 5,00 € Mahngebühr.",
+   "Sollte sich Ihre Zahlung mit diesem Schreiben überschnitten haben, ist alles gut.",
+   "Andernfalls liefern wir künftig nur noch gegen Vorkasse.",
+   "Freundliche Grüße",
+   "i. A. Buchhaltung"
+  ]
+ },
+ {
+  "bauart": "mail",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Von: dispo@",
+   "An: chefin@",
+   "Betreff: Tour Mittwoch + was anderes",
+   "Moin Silke,",
+   "Tour Mittwoch steht, Hamburg fährt der Jupp mit dem 18-Tonner.",
+   "Die Palleten für Kiel sind erst ab 10 Uhr fertig, hab den Kunden informiert.",
+   "Und was anderes, bleibt unter uns: Der Ralf hat gestern wieder nach Bier gerochen, das war jetzt das dritte Mal. Ich finde da müssen wir schriftlich was machen.",
+   "Tankkarte Nr. 3 ist gesperrt, neue kommt.",
+   "Gruß Heiner"
+  ]
+ },
+ {
+  "bauart": "preisliste",
+  "art": "tabelle",
+  "geschuetzt": false,
+  "zeilen": [
+   "Kosmetikstudio Belvedere – Preise ab 1.1.2027",
+   "Behandlung | Dauer | Preis",
+   "Gesichtsreinigung klassisch | 60 min | 68 €",
+   "Wimpern färben | 20 min | 18 €",
+   "Augenbrauen zupfen + färben | 25 min | 22 €",
+   "Maniküre | 45 min | 36 €",
+   "Fußpflege (kosmetisch) | 50 min | 42 €",
+   "Rückenmassage | 30 min | 39 €",
+   "Bei Hauterkrankungen bitte vorab mit uns sprechen.",
+   "Termine nicht abgesagt = 50 % Ausfallhonorar"
+  ]
+ },
+ {
+  "bauart": "zeugnis",
+  "art": "brief",
+  "geschuetzt": true,
+  "zeilen": [
+   "Autohaus Steingruber GmbH · Bahnhofstr. 41 · 84999 Ampfing-Au",
+   "Arbeitszeugnis",
+   "Herr Florian Meisl, geboren am 17.05.1998, war vom 01.09.2022 bis 31.10.2026 als Kfz-Mechatroniker in unserer Werkstatt tätig.",
+   "Zu seinen Aufgaben gehörten Inspektionen, Fehlerdiagnose und Vorbereitung zur Hauptuntersuchung.",
+   "Herr Meisl erledigte die ihm übertragenen Arbeiten stets zu unserer vollen Zufriedenheit.",
+   "Sein Verhalten gegenüber Vorgesetzten, Kollegen und Kunden war einwandfrei.",
+   "Er verlässt uns auf eigenen Wunsch.",
+   "Wir danken ihm und wünschen alles Gute.",
+   "Ampfing-Au, 31.10.2026",
+   "Geschäftsleitung"
+  ]
+ },
+ {
+  "bauart": "merkblatt",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Krankmeldung – so läuft das bei uns (Stand 2026)",
+   "1. Bis spätestens 7:30 Uhr telefonisch im Büro melden, keine WhatsApp.",
+   "2. Voraussichtliche Dauer nennen, eine Diagnose braucht niemand zu sagen.",
+   "3. Ab dem vierten Kalendertag liegt eine ärztliche Bescheinigung vor (wird elektronisch abgerufen).",
+   "4. Kind krank: gleiche Regel, Nachweis ab Tag 1.",
+   "5. Arbeitsunfall immer ins Verbandbuch eintragen, auch Kleinigkeiten.",
+   "6. Wer im Urlaub krank wird, meldet sich ebenfalls am ersten Tag.",
+   "Fragen dazu an das Lohnbüro."
+  ]
+ },
+ {
+  "bauart": "lohnliste",
+  "art": "tabelle",
+  "geschuetzt": true,
+  "zeilen": [
+   "Stundenzettel Auswertung KW 44 – Gerüstbau",
+   "Name | Mo | Di | Mi | Do | Fr | Std | €/h",
+   "Kovač D. | 9 | 9 | 8,5 | 9 | 6 | 41,5 | 19,80",
+   "Petrović M. | 9 | 9 | 8,5 | 0 | 0 | 26,5 | 18,40",
+   "Haas T. | 8 | 9 | 8,5 | 9 | 6 | 40,5 | 22,10",
+   "Aydin S. | 9 | 9 | 8,5 | 9 | 6 | 41,5 | 17,90",
+   "Schmutzzulage diese Woche: Kovač, Haas",
+   "Abgabe ans Lohnbüro bis Montag 10 Uhr"
+  ]
+ },
+ {
+  "bauart": "angebot",
+  "art": "brief",
+  "geschuetzt": false,
+  "zeilen": [
+   "Malerbetrieb Kunterbunt e.U.",
+   "Frau Dipl.-Ing. Rosner, Kirchengasse 8/2, 8999 Stainfeld",
+   "Angebot 318/26",
+   "Sehr geehrte Frau Rosner,",
+   "für das Ausmalen Ihrer Wohnung (ca. 74 m²) bieten wir an:",
+   "Abdecken und Spachteln pauschal 280,-",
+   "Wände und Decken 2x Dispersion, 215 m² à 8,90",
+   "Türstöcke lackieren 5 Stk à 45,-",
+   "Arbeitslohn ist in den Einheitspreisen enthalten.",
+   "Gültig 6 Wochen, Termin ab Februar möglich.",
+   "Liebe Grüße, Ihr Malerteam"
+  ]
+ },
+ {
+  "bauart": "terminliste",
+  "art": "tabelle",
+  "geschuetzt": true,
+  "zeilen": [
+   "Physiopraxis Am Stadtpark – Di 17.11.",
+   "Zeit | Patient | VO | Raum",
+   "08:00 | Brunner, Elfriede | KG nach Knie-TEP li | 1",
+   "08:30 | Sommer, Jan | MT, HWS-Syndrom | 2",
+   "09:00 | frei | |",
+   "09:30 | Demir, Ayşe | Lymphdrainage nach Mamma-CA | 3",
+   "10:00 | Pichl, Rudolf | KG ZNS, Z.n. Apoplex | 1",
+   "10:30 | Teambesprechung | |",
+   "11:00 | Lang, Vroni | Fango + KG LWS | 2"
+  ]
+ },
+ {
+  "bauart": "vereinsprotokoll",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Schützenverein Eichenlaub Unterbrunn e.V.",
+   "Niederschrift Ausschusssitzung 6. November",
+   "Beginn 19:35, 9 von 11 Mitgliedern da",
+   "1. Die Heizung im Schützenheim wird im Frühjahr getauscht, drei Angebote liegen vor, Vergabe an die günstigste Firma.",
+   "2. Weihnachtsfeier am 12.12., Wirt macht Schweinsbraten oder Kasspatzn.",
+   "3. Der Pachtvertrag für den Parkplatz läuft aus, wir kündigen nicht, sondern verhandeln.",
+   "4. Jahresbeitrag bleibt 48 Euro.",
+   "5. Die Übungsleiterpauschale laut Satzung bleibt unverändert, Höhe siehe Finanzordnung.",
+   "Ende 21:10"
+  ]
+ },
+ {
+  "bauart": "kündigung",
+  "art": "brief",
+  "geschuetzt": true,
+  "zeilen": [
+   "Ottilie Fankhauser",
+   "Mühlegasse 5",
+   "6999 Hinterried",
+   "an die Fa. Sport Alpin Handels GmbH",
+   "Hinterried, 28.10.2026",
+   "Sehr geehrter Herr Gasser,",
+   "hiermit kündige ich mein Dienstverhältnis als Verkäuferin fristgerecht zum 31.12.2026.",
+   "Meinen Resturlaub von 8 Tagen möchte ich im Dezember verbrauchen.",
+   "Bitte stellen Sie mir ein Dienstzeugnis aus.",
+   "Danke für die drei Jahre.",
+   "Mit freundlichen Grüßen",
+   "Ottilie Fankhauser"
+  ]
+ },
+ {
+  "bauart": "bestellung",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "hallo zusammen,",
+   "bitte für die ordination nachbestellen (geht nächste woche aus):",
+   "- einmalhandschuhe nitril M u L, je 10 schachteln",
+   "- blutzuckerteststreifen 4 pkg",
+   "- tupfer unsteril, die großen",
+   "- hautdesinfekt 1l x 6",
+   "- papierauflagen 8 rollen",
+   "- druckerpatrone schwarz!! die letzte steckt schon drin",
+   "lieferung bite vormittags, nachmittag ist mittwochs zu",
+   "danke, lg vom empfang"
+  ]
+ },
+ {
+  "bauart": "unfallbericht",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Interne Meldung Arbeitsunfall",
+   "Ort: Küche Hotel Seeblick, Spülbereich",
+   "Datum/Zeit: 09.11.2026, ca. 21:15",
+   "Betroffen: Luca Ferretti, Commis",
+   "Hergang: auf nassem Boden ausgerutscht, mit der Hand in ein Glas gegriffen",
+   "Verletzung: Schnitt re Handfläche, im Spital mit 6 Stichen genäht",
+   "Zeugen: Küchenchef",
+   "Ausfall voraussichtlich 2 Wochen",
+   "Maßnahme: rutschfeste Matte bestellt"
+  ]
+ },
+ {
+  "bauart": "kostenplan",
+  "art": "tabelle",
+  "geschuetzt": false,
+  "zeilen": [
+   "Budget 2027 – Kindergarten Trägerverein Purzelbaum",
+   "Posten | 2026 Ist | 2027 Plan",
+   "Personalkosten gesamt | 412.300 | 431.000",
+   "Miete + BK | 48.200 | 49.700",
+   "Essen | 31.050 | 33.000",
+   "Material pädagogisch | 6.400 | 6.500",
+   "Instandhaltung | 9.800 | 14.000",
+   "Fortbildung | 3.200 | 3.500",
+   "Elternbeiträge (Einnahme) | 138.900 | 144.000",
+   "Förderung Gemeinde (Einnahme) | 351.000 | 362.500",
+   "Beschluss folgt in der GV im März"
+  ]
+ },
+ {
+  "bauart": "abmahnung",
+  "art": "brief",
+  "geschuetzt": true,
+  "zeilen": [
+   "Reinigungsservice Glanzpunkt OHG",
+   "Frau",
+   "Milena Stojanović",
+   "Hafenstraße 19",
+   "28999 Bremhusen",
+   "Abmahnung",
+   "Sehr geehrte Frau Stojanović,",
+   "am 02.11. und am 05.11. haben Sie das Objekt Ärztehaus erst um 19:10 bzw. 19:25 betreten. Arbeitsbeginn ist 18:00 Uhr.",
+   "Wir fordern Sie auf, die vereinbarten Zeiten künftig einzuhalten.",
+   "Im Wiederholungsfall müssen Sie mit der Kündigung Ihres Arbeitsverhältnisses rechnen.",
+   "Mit freundlichen Grüßen",
+   "Geschäftsführung"
+  ]
+ },
+ {
+  "bauart": "aktennotiz",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "AN Hausverwaltung, Objekt Gartenstr. 12",
+   "Begehung Keller nach Wasserschaden",
+   "Feuchtegehalt Wand Nordseite noch 8,1 %, Trocknungsgeräte bleiben 2 Wochen",
+   "Zeugnis der Trocknungsfirma liegt bei (Messprotokoll)",
+   "Versicherung informiert, Schadennr. VS-77-10293",
+   "Mieter Top 4 und 6 können Abteile ab 1.12. wieder nutzen",
+   "Gefährdungsbeurteilung für Elektrik: Sicherung Keller bleibt aus",
+   "Nächste Messung 24.11."
+  ]
+ },
+ {
+  "bauart": "gehaltsnachweis",
+  "art": "tabelle",
+  "geschuetzt": true,
+  "zeilen": [
+   "Entgeltabrechnung November 2026",
+   "Arbeitgeber: Druckhaus Lettner GmbH",
+   "Mitarbeiter: Kerstin Obermüller, Pers.-Nr. 0047",
+   "Bezeichnung | Betrag",
+   "Grundgehalt | 2.980,00",
+   "Überstunden 6 h | 128,40",
+   "VL Zuschuss | 26,59",
+   "Gesamtbrutto | 3.134,99",
+   "Lohnsteuer | 374,16",
+   "SV-Beiträge AN | 661,48",
+   "Auszahlung | 2.099,35"
+  ]
+ },
+ {
+  "bauart": "reklamation",
+  "art": "brief",
+  "geschuetzt": false,
+  "zeilen": [
+   "Blumen Ringelnatz",
+   "Lisa-Meitner-Weg 2, 39999 Wolkau",
+   "An den Großhandel Flora Nord",
+   "Betreff: Lieferung vom Donnerstag",
+   "Hallo,",
+   "die Ranunkeln waren leider zur Hälfte geknickt und zwei Eimer Eukalyptus hatten braune Spitzen.",
+   "Fotos hab ich angehängt.",
+   "Bitte um Gutschrift für 4 Bund Ranunkeln und 2 Bund Eukalyptus.",
+   "Die Tulpen waren dafür 1a.",
+   "Viele Grüße aus dem Laden"
+  ]
+ },
+ {
+  "bauart": "dienstplan",
+  "art": "tabelle",
+  "geschuetzt": true,
+  "zeilen": [
+   "Dienstplan Bäckerei Krume – KW 48",
+   "Wer | Mo | Di | Mi | Do | Fr | Sa",
+   "Moni | F | F | - | S | S | F",
+   "Kadir | S | S | F | F | - | F",
+   "Theres | KS | KS | KS | KS | KS | KS",
+   "Ben | - | F | S | S | F | S",
+   "F = 5:00–12:00, S = 11:30–18:30, KS = Krankenstand",
+   "Theres Chemo-Block, bitte nicht anrufen, sie meldet sich selber",
+   "Samstag Adventmarkt, alle die können bitte helfen"
+  ]
+ },
+ {
+  "bauart": "gebührenbescheid",
+  "art": "brief",
+  "geschuetzt": false,
+  "zeilen": [
+   "Gemeinde Lengfurt – Abgabenamt",
+   "An: Schreinerei Holzwurm, Industriestr. 3",
+   "Bescheid über Abfallgebühren 2027",
+   "Grundgebühr Gewerbetonne 240 l: 186,00 EUR",
+   "Leerungen (geschätzt 26): 143,00 EUR",
+   "Biotonne 120 l: 64,00 EUR",
+   "Fälligkeit in vier Raten: 15.02., 15.05., 15.08., 15.11.",
+   "Rechtsbehelfsbelehrung: Gegen diesen Bescheid kann innerhalb eines Monats Widerspruch erhoben werden."
+  ]
+ },
+ {
+  "bauart": "rechnung",
+  "art": "rechnung",
+  "geschuetzt": true,
+  "zeilen": [
+   "Praxis Dr. med. vet. & human – Gemeinschaftsordination Talblick",
+   "Dr. Annelie Kofler, Allgemeinmedizin, 6999 Obertal",
+   "Honorarnote 2026/0933",
+   "Herrn Gottfried Pircher, Sonnenhang 7",
+   "Leistungen:",
+   "12.10. Ordination, ausführliches Gespräch ........ 85,00",
+   "12.10. EKG ...................................... 42,00",
+   "19.10. Kontrolle Blutdruck, Neueinstellung ...... 48,00",
+   "Diagnose: art. Hypertonie",
+   "Gesamt EUR 175,00 (umsatzsteuerfrei)",
+   "Zur Einreichung bei Ihrer Versicherung geeignet."
+  ]
+ },
+ {
+  "bauart": "newsletter",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Liebe Kundschaft vom Eisenwaren Gmür!",
+   "Der Winter kommt, und wir sind parat.",
+   "- Streusalz im 25-kg-Sack, solange Vorrat",
+   "- Schneeschaufeln aus Alu, auch für Linkshänder",
+   "- Schlüsseldienst jetzt auch samstags bis 12 Uhr",
+   "- Messerschleifen jeden ersten Freitag",
+   "Ausserdem: Vom 24.12. bis 2.1. bleibt der Laden zu. Unser Team erholt sich.",
+   "Gsund bleiben und bis bald",
+   "Familie Gmür mit Belegschaft"
+  ]
+ },
+ {
+  "bauart": "mail",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Betreff: AW: Liefertermin Küche",
+   "Sehr geehrter Herr Baumgartner,",
+   "danke für die Nachfrage. Die Fronten wurden beim Lackierer leider verspätet fertig.",
+   "Neuer Montagetermin wäre Do 10.12. ab 7:30, Dauer ca. 1,5 Tage.",
+   "Bitte sorgen Sie dafür, dass Wasser und Strom anliegen und die Zufahrt frei ist.",
+   "Die Arbeitsplatte wird erst nach dem Aufmaß vor Ort bestellt.",
+   "Beste Grüße",
+   "Tischlerei Hofreiter"
+  ]
+ },
+ {
+  "bauart": "personalbogen",
+  "art": "tabelle",
+  "geschuetzt": true,
+  "zeilen": [
+   "Personalstammblatt (neu) – Weinhandlung Rebstock",
+   "Feld | Angabe",
+   "Name | Yannick Aebischer",
+   "Geburtsdatum | 03.08.2001",
+   "Adresse | Reblaubenweg 11, 8999 Oberwil am Bach",
+   "Mobil | 079 000 33 21",
+   "AHV-Nr. | 756.0000.1111.22",
+   "Konto | CH00 0000 0000 0000 0000 0",
+   "Zivilstand | ledig",
+   "Notfallkontakt | Mutter, 044 000 98 98",
+   "Eintritt | 01.12.2026",
+   "Pensum | 60 %"
+  ]
+ },
+ {
+  "bauart": "brief",
+  "art": "brief",
+  "geschuetzt": true,
+  "zeilen": [
+   "Rechtsanwälte Kremser & Vollmer",
+   "Per beA",
+   "An das Arbeitsgericht",
+   "In Sachen",
+   "Özdemir ./. Paketdienst Schnellfuchs GmbH",
+   "erheben wir namens und in Vollmacht des Klägers Klage und beantragen",
+   "festzustellen, dass das Arbeitsverhältnis durch die Kündigung vom 27.10.2026 nicht aufgelöst worden ist.",
+   "Begründung:",
+   "Der Kläger ist seit März 2019 als Zusteller beschäftigt. Die Kündigung ist sozial ungerechtfertigt.",
+   "Die Beklagte beschäftigt regelmäßig mehr als zehn Arbeitnehmer.",
+   "Vollmer, Rechtsanwalt"
+  ]
+ },
+ {
+  "bauart": "speisekarte",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Gasthaus Zum Alten Fährmann",
+   "Wochenkarte 16.–22. November",
+   "Kürbiscremesuppe mit Kernöl ......... 6,20",
+   "Martinigansl, Rotkraut, Knödel ...... 24,90",
+   "Kalbsrahmbeuschel ................... 15,50",
+   "Eierschwammerlgulasch (vegetarisch) .. 14,80",
+   "Topfenstrudel mit Vanillesauce ....... 7,40",
+   "Allergene bitte beim Service erfragen.",
+   "Mittagsmenü Di–Fr 11,90 inkl. Suppe"
+  ]
+ },
+ {
+  "bauart": "protokoll",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Besprechung Baustelle Schulzentrum, 10.11.",
+   "Teilnehmer: Bauleitung, Statik, HKLS, Elektro",
+   "- Estrich OG ist belegreif erst ab 48. KW",
+   "- Elektro meldet: Kabeltrasse kollidiert mit Lüftung in Gang C, Umplanung bis Fr",
+   "- Gerüst Südseite kann ab 20.11. abgebaut werden",
+   "- Nachtrag Brandschutztüren 14.800 netto, Freigabe Bauherr offen",
+   "- Arbeitssicherheit: Absturzsicherung im Treppenhaus fehlt, sofort herstellen",
+   "- Winterbaumaßnahmen: Heizgeräte bestellt",
+   "Nächster Termin 17.11. 8:00 Container"
+  ]
+ },
+ {
+  "bauart": "whatsapp",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "[Gruppe Service Stüberl]",
+   "Vroni 06:12: guten morgen, bin flach, fieber 39,2 und kotzen, kann ned kommen 🤒",
+   "Chef 06:20: oje. gute besserung. wer kann übernehmen",
+   "Marco 06:31: ich ab 11",
+   "Chef 06:32: passt. vroni brauch dann a krankmeldung",
+   "Vroni 07:05: ja hausarzt hat ab 8 offen",
+   "Marco 07:06: sind die semmeln bestellt?",
+   "Chef 07:10: ja 80 stk"
+  ]
+ },
+ {
+  "bauart": "inventur",
+  "art": "tabelle",
+  "geschuetzt": false,
+  "zeilen": [
+   "Inventur 31.10. – Fahrradladen Kettenblatt",
+   "Art.Nr | Bezeichnung | Bestand | EK | Wert",
+   "1001 | Schlauch 28\" SV | 84 | 2,10 | 176,40",
+   "1002 | Mantel 700x28 | 31 | 14,50 | 449,50",
+   "1003 | Bremsbelag Disc | 57 | 4,80 | 273,60",
+   "1004 | Kette 11-fach | 19 | 17,90 | 340,10",
+   "1005 | Lichtset StVZO | 12 | 21,00 | 252,00",
+   "1006 | Kindersitz | 3 | 48,00 | 144,00",
+   "1007 | E-Bike Akku 625 Wh (Vorführ) | 1 | 390,00 | 390,00",
+   "Summe | | | | 2.025,60",
+   "Gezählt: Werkstatt + Lager, Differenz bei Mänteln -2"
+  ]
+ },
+ {
+  "bauart": "übergabe",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Schichtübergabe Lager, Spät an Nacht",
+   "Tor 3 klemmt wieder, Techniker ist bestellt",
+   "2 Paletten Waschmittel beschädigt, stehen in der Sperrzone",
+   "Stapler 2 Batterie tauschen",
+   "Der Dimitri darf bis Ende Monat nix über 10 kg heben (Leistenbruch-OP), also bitte nicht an die Rampe einteilen",
+   "Inventur Gang F fertg",
+   "Schlüssel liegt im Büro, zweite Schublade"
+  ]
+ },
+ {
+  "bauart": "spendenquittung",
+  "art": "brief",
+  "geschuetzt": false,
+  "zeilen": [
+   "Tierheim Pfotenglück e.V.",
+   "Bestätigung über Geldzuwendung",
+   "Zuwendende: Bäckerei Ährengold GmbH, Marktplatz 1",
+   "Betrag: 500,00 Euro (fünfhundert)",
+   "Tag der Zuwendung: 04.11.2026",
+   "Es handelt sich nicht um den Verzicht auf Erstattung von Aufwendungen.",
+   "Die Zuwendung wird nur zur Förderung des Tierschutzes verwendet.",
+   "Vielen Dank! Unser Kater Moritz mit seiner Niereninsuffizienz bekommt davon Spezialfutter.",
+   "Kassier"
+  ]
+ },
+ {
+  "bauart": "notiz",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "TODO Büro bis Freitag",
+   "[x] Angebot Fam. Wimmer rausschicken",
+   "[ ] Winterreifen Liferwagen Termin",
+   "[ ] Feuerlöscher Prüfung (Plakette abgelaufen!)",
+   "[ ] neue Stempel",
+   "[ ] Lohnverrechnungssoftware: Update einspielen",
+   "[ ] Weihnachtskarten bestellen, 120 Stk",
+   "[ ] Domain verlängern",
+   "[ ] Drucker spinnt schon wieder"
+  ]
+ },
+ {
+  "bauart": "tabelle",
+  "art": "tabelle",
+  "geschuetzt": true,
+  "zeilen": [
+   "Prämien Weihnachten – nur GF",
+   "MA | Abt. | Prämie CHF | Bemerkung",
+   "R. Zurbriggen | Montage | 1'500 |",
+   "S. Imboden | Büro | 1'200 |",
+   "L. Kalbermatten | Montage | 800 | erst seit Juni",
+   "P. Summermatter | Lager | 500 | Verwarnung im Sept.",
+   "N. Furrer | Lehrling | 300 |",
+   "Total | | 4'300 |",
+   "Auszahlung mit Dezemberlohn"
+  ]
+ },
+ {
+  "bauart": "kostenvoranschlag",
+  "art": "rechnung",
+  "geschuetzt": false,
+  "zeilen": [
+   "Kfz Meisterwerkstatt Drehmoment",
+   "Kostenvoranschlag KV-2026-412",
+   "Fahrzeug: VW Crafter, XX-AB 1234",
+   "Fehlerdiagnose: Injektor Zyl. 3 defekt, AGR verkokt",
+   "Arbeitswerte 34 AW à 11,50 ...... 391,00",
+   "Injektor neu .................... 418,00",
+   "AGR-Ventil reinigen ............. 95,00",
+   "Dichtsatz, Kleinteile ........... 37,60",
+   "zzgl. 19 % MwSt",
+   "Gesamt brutto 1.120,50",
+   "Abweichung bis 15 % vorbehalten"
+  ]
+ },
+ {
+  "bauart": "jahresgespräch",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Mitarbeitergespräch 2026",
+   "Mitarbeiterin: Ines Kalcher (Buchhaltung)",
+   "Geführt von: Mag. Stadlober, 5.11.",
+   "Rückblick: Jahresabschluss pünktlich, Mahnwesen neu aufgesetzt, sehr verlässlich.",
+   "Luft nach oben: Delegieren, sagt selten nein.",
+   "Zusammenarbeit im Team: gut, Konflikt mit Versand ist ausgeräumt.",
+   "Ziele 2027: E-Rechnung einführen, Vertretung einschulen.",
+   "Entwicklung: Bilanzbuchhalterkurs ab Herbst, Firma zahlt 50 %.",
+   "Gesamteinschätzung: über Erwartung"
+  ]
+ },
+ {
+  "bauart": "aushang",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "ACHTUNG alle!",
+   "Kühlschrank wird Freitag 15 Uhr ausgeräumt. Was nicht beschriftet ist fliegt raus.",
+   "Wer hat meine blaue Thermoskanne??",
+   "Grippeimpfaktion am 24.11. im Besprechungsraum, freiwillig, Liste liegt beim Empfang nicht auf, einfach vorbeikommen.",
+   "Parkplätze vorne sind für Kunden.",
+   "Danke",
+   "die Verwaltung"
+  ]
+ },
+ {
+  "bauart": "arbeitsvertrag",
+  "art": "brief",
+  "geschuetzt": true,
+  "zeilen": [
+   "Dienstvertrag",
+   "abgeschlossen zwischen Konditorei Zuckerbäck KG (Dienstgeberin) und Frau Amra Hodžić",
+   "§1 Beginn: 1. Jänner 2027, erster Monat als Probemonat",
+   "§2 Verwendung: Verkauf und Café-Service",
+   "§3 Arbeitszeit: 30 Wochenstunden",
+   "§4 Entgelt: Einstufung laut Kollektivvertrag, monatlich EUR 1.690 brutto, 14 mal jährlich",
+   "§5 Urlaub nach Urlaubsgesetz",
+   "§6 Kündigung: gesetzliche Fristen",
+   "Unterschriften"
+  ]
+ },
+ {
+  "bauart": "rechnung",
+  "art": "rechnung",
+  "geschuetzt": false,
+  "zeilen": [
+   "Steuerberatung Lindqvist & Partner",
+   "Rechnung 2026/2211",
+   "Mandant: Malerbetrieb Buntschuh GmbH",
+   "Leistungszeitraum Oktober 2026",
+   "Lohnabrechnungen, 9 Arbeitnehmer à 18,00 ... 162,00",
+   "Finanzbuchführung nach Gegenstandswert ...... 240,00",
+   "USt-Voranmeldung ............................ 65,00",
+   "Auslagenpauschale ........................... 20,00",
+   "Netto 487,00 | 19 % USt 92,53 | Brutto 579,53",
+   "Bitte per Überweisung innerhalb 10 Tagen."
+  ]
+ },
+ {
+  "bauart": "reservierung",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Reservierungsbuch Pension Alpenrose – Anmerkungen",
+   "Zi 4, Fam. Lindner, 27.12.–2.1., Babybett",
+   "Zi 6, Hr. Brandstätter, 3 Nächte, kommt spät",
+   "Zi 7, Fr. Ebner, 5.–12.1., braucht Zimmer im Erdgeschoß, ist nach Schlaganfall halbseitig gelähmt, Tochter reist mit",
+   "Zi 9 gesperrt, Dusche undicht",
+   "Frühstück ab 7:30"
+  ]
+ },
+ {
+  "bauart": "rundschreiben",
+  "art": "brief",
+  "geschuetzt": false,
+  "zeilen": [
+   "Innung Sanitär-Heizung-Klima, Bezirk Nord",
+   "An alle Mitgliedsbetriebe",
+   "Tarifabschluss: Die Ecklohnsätze steigen ab 1. April um 2,8 %, ab 1. April des Folgejahres um weitere 2,1 %.",
+   "Ecklohn Geselle künftig 20,14 € je Stunde.",
+   "Ausbildungsvergütung 1. Lehrjahr: 980 €.",
+   "Bitte passen Sie Ihre Kalkulation an.",
+   "Die nächste Mitgliederversammlung findet am 14. Januar statt.",
+   "Mit kollegialem Gruß",
+   "Obermeister"
+  ]
+ },
+ {
+  "bauart": "notiz",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Zettel für Mama (Buchhaltung)",
+   "Hab dem Stefan 200 € extra bar gegeben für die zwei Sonntage, bitte beim nächsten Lohn berücksichtigen bzw. ordentlich abrechnen.",
+   "Die Rechnung vom Großmarkt liegt im Auto.",
+   "Morgen kommt der Rauchfangkehrer zwischen 8 und 10.",
+   "Bussi"
+  ]
+ },
+ {
+  "bauart": "frachtbrief",
+  "art": "tabelle",
+  "geschuetzt": false,
+  "zeilen": [
+   "CMR-Frachtbrief Nr. 0099812",
+   "Absender | Käserei Bergmilch, 6999 Au",
+   "Empfänger | Feinkost Sassella, IT-39099",
+   "Frachtführer | Trans-Alp Logistik GmbH",
+   "Kennzeichen | BZ-000AA / Auflieger BZ-111BB",
+   "Ladegut | 18 Paletten Hartkäse, gekühlt 4–8 °C",
+   "Gewicht brutto | 11.240 kg",
+   "Übernahme | 09.11. 05:30",
+   "Fahrer Unterschrift | (unleserlich)",
+   "Vorbehalte | Palette 7 Folie eingerissen"
+  ]
+ },
+ {
+  "bauart": "brief",
+  "art": "brief",
+  "geschuetzt": true,
+  "zeilen": [
+   "Lieber Herr Nussbaumer,",
+   "die ganze Belegschaft wünscht Ihnen gute Besserung!",
+   "Wir haben gehöt, dass die Operation am Herzen gut gegangen ist und Sie schon wieder über das Spitalessen schimpfen, das ist ein gutes Zeichen.",
+   "In der Werkstatt läuft alles, die Fräse tut ihren Dienst, der Auftrag vom Gemeindeamt ist fast fertig.",
+   "Lassen Sie sich Zeit mit der Reha.",
+   "Herzliche Grüße von allen aus der Schlosserei"
+  ]
+ },
+ {
+  "bauart": "lastenheft",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Anforderungen neue Kassensoftware – Buchhandlung Seitenweise",
+   "Muss:",
+   "1. Barcode-Scan und Bestellung beim Barsortiment",
+   "2. Gutscheine (Teil-Einlösung!)",
+   "3. Finanzamtkonforme Signatur",
+   "4. Benutzerrechte je Rolle: Aushilfe darf kein Storno über 50 €",
+   "5. Export an Steuerberatung monatlich",
+   "Kann:",
+   "- Kundenkartei mit Bestellwünschen",
+   "- Zeiterfassung fürs Personal",
+   "Budget: max. 4.000 € einmalig, Wartung unter 60 €/Monat"
+  ]
+ },
+ {
+  "bauart": "beschwerde",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Kundenrückmeldung, eingegangen über Kontaktformular",
+   "\"Ich war Samstag bei Ihnen. Die Verkäuferin an der Fleischtheke (Namensschild Gudrun) war sehr unfreundlich.\"",
+   "Antwort Filialleitung (intern): Mit Gudrun gesprochen. Sie ist seit der Trennung ziemlich durch den Wind und nimmt seit ein paar Wochen Antidepressiva, hat sie mir selbst gesagt. Ich will da jetzt keine große Sache draus machen.",
+   "Kundin bekommt 10-€-Gutschein.",
+   "Vorgang damit abgeschlossen."
+  ]
+ },
+ {
+  "bauart": "mietvertrag",
+  "art": "brief",
+  "geschuetzt": false,
+  "zeilen": [
+   "Kündigung des Mietvertrags Lagerhalle",
+   "Sehr geehrte Frau Schmid,",
+   "wir kündigen den Mietvertrag über die Halle Werkstrasse 4, 5999 Oberaarwil, fristgerecht per 31. März 2027.",
+   "Grund ist der Umzug in grössere Räumlichkeiten.",
+   "Die Übergabe schlagen wir für den 30. März um 10 Uhr vor.",
+   "Bitte bestätigen Sie uns den Erhalt und die Rückzahlung der Kaution von CHF 6'000.",
+   "Freundliche Grüsse",
+   "Zweirad Portmann AG"
+  ]
+ },
+ {
+  "bauart": "protokoll",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Protokoll der ordentlichen Generalversammlung",
+   "Obst- und Gartenbauverein Sankt Kilian",
+   "Ort: Gasthof Hirschen, Saal",
+   "Datum: Freitag, 13. November 2026",
+   "Beginn: 19:00 Uhr, Ende: 21:45 Uhr",
+   "Anwesend: 47 stimmberechtigte Mitglieder, 3 Gäste",
+   "Tagesordnung",
+   "1. Begrüßung",
+   "2. Totengedenken",
+   "3. Bericht der Obfrau",
+   "4. Bericht des Kassiers",
+   "5. Entlastung des Vorstands",
+   "6. Neuwahlen",
+   "7. Jahresprogramm 2027",
+   "8. Allfälliges",
+   "Zu 1",
+   "Die Obfrau begrüßt die Anwesenden, besonders die Vertreterin der Gemeinde.",
+   "Die Beschlussfähigkeit wird festgestellt.",
+   "Zu 2",
+   "Die Versammlung erhebt sich zum Gedenken an die verstorbenen Mitglieder.",
+   "Zu 3",
+   "Im vergangenen Jahr fanden zwei Schnittkurse, ein Veredelungsabend und der Pflanzentauschmarkt statt.",
+   "Die Obstpresse wurde an 14 Samstagen betrieben, gepresst wurden rund 11.000 Liter Saft.",
+   "Der Feuerbrand ist in der Gemeinde heuer nicht aufgetreten.",
+   "Ein alter Apfelbaum im Lehrgarten ist krank und muss gefällt werden.",
+   "Zu 4",
+   "Einnahmen: 14.380,20 Euro",
+   "Ausgaben: 11.902,75 Euro",
+   "Davon Reparatur der Presse: 2.140,00 Euro",
+   "Davon Löhne und Gehälter: keine, alle Tätigkeiten erfolgen ehrenamtlich",
+   "Stand Sparbuch: 9.811,40 Euro",
+   "Die Kassaprüfer bestätigen die ordnungsgemäße Führung.",
+   "Zu 5",
+   "Der Vorstand wird einstimmig entlastet.",
+   "Zu 6",
+   "Die bisherige Obfrau stellt sich wieder zur Wahl.",
+   "Als Kassier kandidiert erneut der bisherige Amtsinhaber.",
+   "Schriftführung: eine neue Kandidatin meldet sich aus der Versammlung.",
+   "Alle Vorschläge werden per Handzeichen angenommen.",
+   "Zu 7",
+   "März: Schnittkurs Beerensträucher",
+   "April: Veredeln für Anfänger",
+   "Mai: Pflanzentausch am Dorfplatz",
+   "Juli: Ausflug in die Gärtnerei",
+   "September: Pressbeginn",
+   "November: Generalversammlung",
+   "Zu 8",
+   "Wortmeldung zur Parkplatzsituation beim Presshaus.",
+   "Vorschlag, die Pressgebür von 25 auf 30 Cent je Liter anzuheben, wird angenommen.",
+   "Die Obfrau dankt und schließt die Sitzung.",
+   "Für das Protokoll: die Schriftführung"
+  ]
+ },
+ {
+  "bauart": "protokoll",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Protokoll Vorstandssitzung TSV Grün-Weiß Harlingen, 9.11.",
+   "Anwesend: Krüger (1. Vors.), Yildiz, Behrens, Frau Tamm",
+   "Gast: Platzbau Firma",
+   "TOP 1 Kunstrasen",
+   "Angebot 1 liegt bei 312.000 €, Förderantrag beim Landessportbund bis 31.3.",
+   "Behrens holt ein zweites Angebot ein.",
+   "TOP 2 Flutlicht",
+   "Umrüstung LED, Amortisation ca. 6 Jahre. Einstimmig dafür.",
+   "TOP 3 Hallenzeiten",
+   "Die Gemeinde kürzt uns Mittwoch eine Stunde. Yildiz spricht mit dem Bürgermeister.",
+   "TOP 4 Platzwart",
+   "Herr Ahlers bekommt ab Januar 556 € auf Minijobbasis statt bisher 450 €. Stunden bleiben gleich.",
+   "TOP 5 Vereinsheim",
+   "Zapfanlage wird gewartet. Neue Stühle vertagt.",
+   "TOP 6 Verschiedenes",
+   "Trikotsponsor gesucht.",
+   "Ende 21:30"
+  ]
+ },
+ {
+  "bauart": "telefonliste",
+  "art": "tabelle",
+  "geschuetzt": false,
+  "zeilen": [
+   "Wichtige Nummern – Aushang Teeküche",
+   "Stelle | Nummer",
+   "Notruf | 112",
+   "Vergiftungszentrale | 01 000 00 00",
+   "Hausmeister Gebäude | 0664 000 12 12",
+   "Aufzug Störung | 0800 000 444",
+   "IT-Dienstleister Hotline | 05999 0000-10",
+   "Betriebsarzt-Zentrum (Termine) | 05999 0000-55",
+   "Taxi | 05999 1718",
+   "Alarmanlage Zentrale | 0800 000 911"
+  ]
+ },
+ {
+  "bauart": "tankliste",
+  "art": "tabelle",
+  "geschuetzt": true,
+  "zeilen": [
+   "Fuhrpark Anmerkungen Nov – Spedition Rastlos",
+   "Fzg | Fahrer | km | Liter | Notiz",
+   "LKW 1 | Novak | 9.812 | 2.944 |",
+   "LKW 2 | Berger | 8.455 | 2.601 | Scheibe Steinschlag",
+   "LKW 3 | Szabó | 2.103 | 640 | ab 9.11. Führerschein weg, Attest Epilepsie, vorerst Lager",
+   "LKW 4 | Wolf | 10.270 | 3.102 |",
+   "LKW 5 | Aushilfe | 4.020 | 1.233 |",
+   "Summe | | 34.660 | 10.520 |"
+  ]
+ },
+ {
+  "bauart": "angebot",
+  "art": "rechnung",
+  "geschuetzt": false,
+  "zeilen": [
+   "Gartenbau Grünwerk – Angebot Winterdienst 2026/27",
+   "Objekt: Ärztezentrum Ringstraße, Parkplatz + Gehwege",
+   "Bereitschaftspauschale Nov–März: 640,00",
+   "Räumen je Einsatz: 85,00",
+   "Streuen Splitt je Einsatz: 55,00",
+   "Einsatz Sonn- und Feiertag: Zuschlag 50 %",
+   "Unsere Mitarbeiter werden mind. nach Kollektivvertrag entlohnt, Haftpflicht 5 Mio.",
+   "Kehren im Frühjahr: 290,00",
+   "Angebot freibleibend, Preise zzgl. USt"
+  ]
+ },
+ {
+  "bauart": "entschuldigung",
+  "art": "brief",
+  "geschuetzt": true,
+  "zeilen": [
+   "Liebe Frau Petersen,",
+   "leider kann mein Sohn Jannis am Donnerstag nicht zu seinem Schnuppertag in Ihre Schreinerei kommen. Er hat die Windpocken und muss zu Hause bleiben, sagt die Kinderärztin mindestens eine Woche.",
+   "Können wir den Tag auf Anfang Dezember verschieben? Er freut sich wirklich sehr darauf.",
+   "Viele Grüße",
+   "Katrin Oltmanns"
+  ]
+ },
+ {
+  "bauart": "leitfaden",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Onboarding-Leitfaden für neue Kolleginnen und Kollegen",
+   "Tag 1: Schlüssel, Spind, Arbeitskleidung, Sicherheitsunterweisung",
+   "Woche 1: Mitlaufen mit Pate oder Patin, Kassaschulung",
+   "Monat 1: erstes Feedbackgespräch",
+   "Vor Ende der Probezeit: Gespräch mit der Filialleitung",
+   "Gehalt kommt am letzten Bankarbeitstag",
+   "Urlaubsanträge bitte 4 Wochen im Voraus",
+   "Krank? Vor Schichtbeginn anrufen.",
+   "Rauchen nur im Hof."
+  ]
+ },
+ {
+  "bauart": "auswertung",
+  "art": "tabelle",
+  "geschuetzt": true,
+  "zeilen": [
+   "Fehlzeitenübersicht 1–10/2026 (vertraulich)",
+   "Name | Urlaub | Krank | unentsch.",
+   "Gruber H. | 19 | 4 | 0",
+   "Lechner P. | 22 | 31 | 0",
+   "Mayr J. | 15 | 2 | 3",
+   "Ortner V. | 25 | 0 | 0",
+   "Wagner K. | 18 | 9 | 1",
+   "Lechner: BEM-Gespräch anbieten",
+   "Mayr: Gespräch wg. unentschuldigt"
+  ]
+ },
+ {
+  "bauart": "brief",
+  "art": "brief",
+  "geschuetzt": false,
+  "zeilen": [
+   "Versicherungsagentur Sorglos",
+   "Ihre Betriebsunterbrechungsversicherung – Änderung ab 1.1.",
+   "Sehr geehrter Herr Kamml,",
+   "zum Jahreswechsel passen wir die Versicherungssumme an den Index an.",
+   "Neue Jahresprämie: 1.284,60 €.",
+   "Mitversichert bleibt der Ausfall durch Feuer, Leitungswasser und Sturm.",
+   "Den Zusatzbaustein „Ausfall der Betriebsinhaber durch Krankheit“ können Sie weiterhin ergänzen.",
+   "Rufen Sie mich an, wenn sich am Umsatz etwas geändert hat.",
+   "Herzliche Grüße",
+   "Ihre Beraterin"
+  ]
+ },
+ {
+  "bauart": "lieferschein",
+  "art": "rechnung",
+  "geschuetzt": true,
+  "zeilen": [
+   "Sanitätshaus Vital GmbH – Lieferschein/Rechnung LS-7781",
+   "Versorgte Person: Frau Hildegard Stamm, geb. 1948",
+   "Kostenträger: Ersatzkasse",
+   "1x Rollator, faltbar ............. 89,00",
+   "1x Toilettensitzerhöhung ......... 34,50",
+   "2x Kompressionsstrümpfe Kl. 2 .... 78,00",
+   "Verordnung vom 02.11. liegt vor",
+   "Eigenanteil Versicherte: 25,00",
+   "Anlieferung an Pflegedienst"
+  ]
+ },
+ {
+  "bauart": "chat",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "(Slack #büro)",
+   "Jule: hat wer den Schlüssel fürs Archiv?",
+   "Tom: hängt am Brett",
+   "Jule: nope",
+   "Tom: dann hat ihn der Postbote gefressen",
+   "Ana: ich hab ihn, sorry!! bring ihn nach dem Essen",
+   "Jule: danke. und bitte denkt an die Abrechnung der Kaffeekasse, es fehlen noch 3x",
+   "Tom: was kostet die Tasse jetzt",
+   "Jule: 40 cent, steht am Zettel",
+   "Ana: inflation 😅"
+  ]
+ },
+ {
+  "bauart": "gutachten",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Ärztliche Stellungnahme zur Arbeitsplatzgestaltung",
+   "Betreff: Frau Lea Brunnschweiler, Sachbearbeiterin",
+   "Bei der Patientin besteht eine chronische Migräne mit ausgeprägter Lichtempfindlichkeit.",
+   "Empfohlen werden:",
+   "– Arbeitsplatz ohne direktes Kunstlicht von oben",
+   "– Bildschirm mit Blendschutz",
+   "– Möglichkeit zur Heimarbeit an zwei Tagen",
+   "Die Einschränkung ist voraussichtlich dauerhaft.",
+   "Für Rückfragen steht die Praxis zur Verfügung."
+  ]
+ },
+ {
+  "bauart": "rechnung",
+  "art": "rechnung",
+  "geschuetzt": false,
+  "zeilen": [
+   "TIERARZTPRAXIS VIER PFOTEN",
+   "Rechnung an Herrn A. Sailer",
+   "Patient: Bello, Golden Retriever, 9 J.",
+   "Untersuchung .................... 32,50",
+   "Röntgen Hüfte 2 Ebenen .......... 96,00",
+   "Diagnose: Hüftdysplasie beginnend",
+   "Schmerzmittel Tabl. 30 Stk ...... 41,80",
+   "USt 19% ......................... 32,36",
+   "Gesamt .......................... 202,66",
+   "Bitte bar oder Karte an der Anmeldung"
+  ]
+ },
+ {
+  "bauart": "angebot",
+  "art": "brief",
+  "geschuetzt": true,
+  "zeilen": [
+   "Sehr geehrte Frau Wallner,",
+   "wir freuen uns, Ihnen die Stelle als Leiterin Einkauf anbieten zu können.",
+   "Wie besprochen: Jahresbrutto 68.000 Euro, dazu Firmenwagen auch zur privaten Nutzung und bis zu 10 % Bonus.",
+   "Beginn wäre der 1. April, sobald Ihre Kündigungsfrist beim jetzigen Arbeitgeber abgelaufen ist.",
+   "Geben Sie uns bitte bis 30. November Bescheid.",
+   "Mit besten Grüßen",
+   "Großhandel Pfanner AG"
+  ]
+ },
+ {
+  "bauart": "zeitplan",
+  "art": "tabelle",
+  "geschuetzt": false,
+  "zeilen": [
+   "Ablauf Hausmesse Küchenstudio Ofenfrisch, Sa 28.11.",
+   "Zeit | Programm | wer",
+   "09:00 | Aufbau Stehtische | Lager",
+   "10:00 | Eröffnung | Chefin",
+   "11:00 | Kochvorführung Dampfgarer | Gastkoch",
+   "13:00 | Verlosung 1 | Verkauf",
+   "14:30 | Kinderprogramm Kekse | Azubis",
+   "16:00 | Verlosung 2 | Chef",
+   "17:00 | Ende, Abbau | alle"
+  ]
+ },
+ {
+  "bauart": "memo",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "kurz zur Info für die Schichtleiter",
+   "ab Montag macht der Herr Pohl keine Frühschicht mehr. Hintergrund (bitte nicht weitertratschen): er hat Diabetes und wird gerade neu eingestellt, morgens ist das noch schwierig.",
+   "Traubenzucker liegt im Pausenraum im roten Kasten.",
+   "Falls ihm komisch wird: hinsetzen, was Süßes, im Zweifel 112.",
+   "Sonst alles wie gehabt.",
+   "MfG Werksleitung"
+  ]
+ },
+ {
+  "bauart": "ausschreibung",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Lehrstelle Kauffrau/Kaufmann EFZ ab August 2027",
+   "Treuhand Säntisblick AG, 9999 Hinterwil",
+   "Du erledigst Post, hilfst in der Buchhaltung mit und lernst, wie Lohnabrechnungen entstehen.",
+   "Lohn: 1. Lehrjahr CHF 800, 2. CHF 1'000, 3. CHF 1'500",
+   "Voraussetzung: Sek A oder B mit guten Noten",
+   "Schick uns Zeugnisse und ein kurzes Motivationsschreiben.",
+   "Schnupperlehre jederzeit möglich."
+  ]
+ },
+ {
+  "bauart": "agenda",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Jour fixe GF + Prokura, Mittwoch",
+   "1) Liquidität bis März",
+   "2) Leasing Stapler verlängern?",
+   "3) Fr. Dworak: Befristung läuft 31.12. aus – nicht verlängern (Leistung), Info an sie bis 30.11.",
+   "4) Messe Nürnberg Stand buchen",
+   "5) Preisliste 2027 +3,5 %"
+  ]
+ },
+ {
+  "bauart": "liste",
+  "art": "tabelle",
+  "geschuetzt": false,
+  "zeilen": [
+   "Geburtstagskuchen Bestellungen Dez – Café Morgenrot",
+   "Datum | Abholer | Torte | Aufschrift | bezahlt",
+   "02.12. | Fr. Huber | Sacher 24cm | Alles Gute Opa | ja",
+   "05.12. | Hr. Celik | Erdbeer (TK) 26cm | 30! | nein",
+   "09.12. | Fam. Moser | Schoko vegan | Lisa 7 | ja",
+   "14.12. | Büro Notar | Obstboden 2x | – | Rechnung",
+   "21.12. | Fr. Pointner | Maroni | ohne | nein"
+  ]
+ },
+ {
+  "bauart": "mail",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Betreff: Re: Re: Abrechnung Oktober",
+   "Hallo Frau Kuhn,",
+   "in meiner Abrechnung stehen nur 152 Stunden, ich habe aber 168 gearbeitet. Außerdem fehlt der Nachtzuschlag vom 17. und 18.",
+   "Ausgezahlt wurden 1.874,12, nach meiner Rechnung müssten es gut 200 Euro mehr sein.",
+   "Können Sie das bitte prüfen? Ich brauche das Geld für die Kaution.",
+   "Danke",
+   "Marek Wiśniewski"
+  ]
+ },
+ {
+  "bauart": "bedienungsanleitung",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Zeiterfassungsterminal – Kurzanleitung",
+   "1. Chip an das Feld halten, bis es piept",
+   "2. KOMMEN oder GEHEN wählen",
+   "3. Pause: Taste F1, Ende Pause: F2",
+   "4. Arztbesuch: Taste F3 (wird als Dienstverhinderung gebucht)",
+   "5. Dienstreise: F4",
+   "Vergessen zu stempeln? Korrekturzettel an die Vorgesetzten.",
+   "Chip verloren: sofort melden, Ersatz 10 €."
+  ]
+ },
+ {
+  "bauart": "übersicht",
+  "art": "tabelle",
+  "geschuetzt": true,
+  "zeilen": [
+   "Geburtstage & Privatadressen Belegschaft (für Weihnachtspost)",
+   "Name | geb. | Adresse privat | Handy",
+   "Anton Riegler | 12.02.1981 | Feldweg 8, 8999 Au | 0660 000 41 41",
+   "Bianca Sommer | 30.09.1995 | Schulgasse 3, 8999 Au | 0660 000 52 52",
+   "Cem Arslan | 04.06.1988 | Bahnstr. 17/4, 8998 Berg | 0660 000 63 63",
+   "Doris Haberl | 22.12.1969 | Am Anger 1, 8999 Au | 0660 000 74 74"
+  ]
+ },
+ {
+  "bauart": "gutschrift",
+  "art": "rechnung",
+  "geschuetzt": false,
+  "zeilen": [
+   "Büromarkt Papierflieger – Gutschrift GS-2210",
+   "zu Rechnung RE-88012",
+   "Retoure: 3x Aktenschrank Türscharnier defekt ... -27,00",
+   "Retoure: 1x Bürostuhl „Komfort“, Falschlieferung ... -189,00",
+   "MwSt 19 % ... -41,04",
+   "Gutschriftsbetrag ... -257,04",
+   "Wird mit nächster Rechnung verrechnet."
+  ]
+ },
+ {
+  "bauart": "aktennotiz",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "AV – Kanzlei intern – Mandat Scheidung Reiter",
+   "Telefonat mit Mandantin am 11.11.",
+   "Sie berichtet, ihr Ehemann sei seit Frühjahr wegen Alkoholabhängigkeit in Behandlung, zuletzt 8 Wochen stationär.",
+   "Für das Umgangsrecht will sie das vorbringen.",
+   "Unterlagen der Klinik hat sie nicht.",
+   "Wiedervorlage 2 Wochen."
+  ]
+ },
+ {
+  "bauart": "checkliste",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Inventur-Checkliste Apotheke",
+   "□ Kühlschranktemperatur protokolliert",
+   "□ Verfalldaten Sichtwahl geprüft",
+   "□ BtM-Bestand mit Buch abgeglichen",
+   "□ Retouren an Großhandel verpackt",
+   "□ Waagen geeicht (Plakette)",
+   "□ Notfalldepot vollständig",
+   "□ Kassen auf Null, Wechselgeld gezählt",
+   "Unterschrift verantw. Person: ________"
+  ]
+ },
+ {
+  "bauart": "protokoll",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Betriebsratssitzung Nr. 11/2026 – Niederschrift",
+   "Metallwerk Kaltenbrunn GmbH",
+   "Datum: 12.11.2026, 13:00–15:40",
+   "Anwesend: 7 von 7 Mitgliedern",
+   "Schriftführung: K. Reimann",
+   "Tagesordnung",
+   "1. Genehmigung der letzten Niederschrift",
+   "2. Kantine",
+   "3. Schichtmodell Halle 2",
+   "4. Personelle Einzelmaßnahmen",
+   "5. Arbeitssicherheit",
+   "6. Verschiedenes",
+   "TOP 1",
+   "Die Niederschrift 10/2026 wird ohne Änderung genehmigt.",
+   "TOP 2",
+   "Der Pächter will den Essenspreis um 40 Cent erhöhen.",
+   "Der Betriebsrat verlangt zuerst die Kalkulation.",
+   "Der Automat im Versand ist seit drei Wochen defekt.",
+   "Die Geschäftsleitung wird erneut erinnert.",
+   "TOP 3",
+   "Die Belegschaft der Halle 2 hat zwei Modelle zur Auswahl:",
+   "Modell A: Wechsel wöchentlich, Frühbeginn 5:30",
+   "Modell B: Wechsel alle zwei Wochen, Frühbeginn 6:00",
+   "Umfrage läuft bis 27.11.",
+   "Eine Betriebsvereinbarung wird vorbereitet.",
+   "TOP 4",
+   "a) Einstellung eines Zerspanungsmechanikers: Zustimmung",
+   "b) Versetzung Lager/Versand: Zustimmung",
+   "c) Die Geschäftsleitung hört den Betriebsrat zur beabsichtigten verhaltensbedingten Kündigung von Herrn D. Lorenz an.",
+   "Vorgeworfen wird wiederholtes Verlassen des Arbeitsplatzes ohne Abmelden.",
+   "Der Betriebsrat hat Bedenken, weil nur eine Abmahnung vorliegt, und widerspricht.",
+   "TOP 5",
+   "Die Absaugung an Schleifplatz 4 ist zu schwach.",
+   "Messung durch die Fachkraft für Arbeitssicherheit wird beantragt.",
+   "Neue Gehörschutzstöpsel liegen am Magazin.",
+   "Die Fluchtwegbeschilderung beim Nordtor ist verdeckt.",
+   "TOP 6",
+   "Weihnachtsfeier: 18.12., Organisation durch den Ausschuss.",
+   "Die Sprechstunde des Betriebsrats bleibt dienstags 12–13 Uhr.",
+   "Nächste Sitzung: 10.12.",
+   "Gez. Vorsitz und Schriftführung"
+  ]
+ },
+ {
+  "bauart": "tabelle",
+  "art": "tabelle",
+  "geschuetzt": false,
+  "zeilen": [
+   "Kollektivvertrag Handel – Auszug Gehaltstafel (Aushang)",
+   "Beschäftigungsgruppe | 1.–3. Jahr | 4.–6. Jahr | ab 7. Jahr",
+   "B | 2.200 | 2.310 | 2.420",
+   "C | 2.280 | 2.450 | 2.640",
+   "D | 2.610 | 2.850 | 3.120",
+   "E | 3.100 | 3.420 | 3.760",
+   "Werte in EUR brutto, Vollzeit, gültig ab 1. Jänner",
+   "Die Einstufung richtet sich nach Tätigkeit und Vordienstzeiten.",
+   "Der gesamte Vertragstext liegt im Büro auf."
+  ]
+ },
+ {
+  "bauart": "journal",
+  "art": "tabelle",
+  "geschuetzt": true,
+  "zeilen": [
+   "Buchungsjournal Auszug 11/2026 – Fliesen Obrist",
+   "Beleg | Konto | Text | Betrag",
+   "311 | 3400 | Wareneingang Fliesenkleber | 1.204,50",
+   "312 | 4530 | Diesel | 188,20",
+   "313 | 4120 | Gehalt 11 Obrist Marlene | 2.450,00",
+   "314 | 4930 | Büromaterial | 47,90",
+   "315 | 4210 | Miete Lager | 900,00",
+   "316 | 4120 | Lohn 11 Rexhepi Arben | 2.712,34",
+   "317 | 4670 | Reisekosten | 63,00"
+  ]
+ },
+ {
+  "bauart": "brief",
+  "art": "brief",
+  "geschuetzt": false,
+  "zeilen": [
+   "Energieversorger Stadtwerke Mühlental",
+   "Sehr geehrte Kundin, sehr geehrter Kunde,",
+   "ab 1. Februar ändern sich Ihre Preise für Gewerbestrom.",
+   "Arbeitspreis neu: 24,8 ct/kWh (bisher 27,1)",
+   "Grundpreis neu: 14,90 € monatlich",
+   "Sie haben ein Sonderkündigungsrecht zum Zeitpunkt des Wirksamwerdens.",
+   "Ihren Zählerstand können Sie online melden.",
+   "Freundliche Grüße",
+   "Ihr Kundenservice"
+  ]
+ },
+ {
+  "bauart": "mail",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Betreff: Frage wegen Dezember",
+   "Hi Babsi,",
+   "kannst du mir beim Planen helfen? Wir haben die Catering-Anfrage für 80 Leute am 16., ich rechen grad das Personal durch.",
+   "Die Nadine fällt wahrscheinlich aus, sie ist schwanger und hat vom Arzt Beschäftigungsverbot bekommen, offiziell sagt sie's erst nächste Woche.",
+   "Hast du wen von deinen Aushilfen?",
+   "Menü schick ich dir morgen.",
+   "LG Ute"
+  ]
+ },
+ {
+  "bauart": "werkvertrag",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Werkvertrag über Fensterreinigung",
+   "Zwischen der Optik Scharfblick GmbH (Auftraggeberin) und der Glasklar Gebäudedienste (Auftragnehmerin)",
+   "1. Gegenstand: Reinigung aller Schaufenster und Rahmen, außen und innen",
+   "2. Turnus: alle 3 Wochen, Montag vor Geschäftsöffnung",
+   "3. Vergütung: pauschal 68,00 € je Termin",
+   "4. Die Auftragnehmerin setzt eigenes Personal und Gerät ein.",
+   "5. Laufzeit 12 Monate, Kündigung 6 Wochen zum Monatsende",
+   "6. Haftung nach gesetzlichen Vorschriften"
+  ]
+ },
+ {
+  "bauart": "formular",
+  "art": "tabelle",
+  "geschuetzt": true,
+  "zeilen": [
+   "Antrag Urlaub / Zeitausgleich",
+   "Feld | Eintrag",
+   "Name | Sepp Gstrein",
+   "Abteilung | Zimmerei",
+   "von–bis | 14.12.–23.12.",
+   "Art | Sonderurlaub",
+   "Grund | Kur nach Burnout, Bewilligung Krankenkasse liegt bei",
+   "Vertretung | Toni",
+   "Genehmigt | ja, Chefin 6.11."
+  ]
+ },
+ {
+  "bauart": "pressetext",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Brauerei Hinterbichler feiert 140 Jahre",
+   "Seit vier Generationen braut die Familie in Unterried.",
+   "Heute arbeiten 23 Menschen im Betrieb, vom Sudhaus bis zum Ausschank.",
+   "Zum Jubiläum erscheint ein dunkles Festbier mit 5,6 % Alkoholgehalt.",
+   "Gefeiert wird am Samstag, 5. Juni, mit Blasmusik und Führungen.",
+   "Der Eintritt ist frei.",
+   "Rückfragen an die Geschäftsleitung."
+  ]
+ },
+ {
+  "bauart": "notiz",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Notizen Elterngespräch / Trägerbüro",
+   "Kita Löwenzahn, 4.11.",
+   "Thema war eigentlich Eingewöhnung Gruppe Igel.",
+   "Mutter von Paul berichtet, dass er ein Notfallmedikament gegen Krampfanfälle braucht, Attest bringt sie Montag.",
+   "Team muss eingewiesen werden.",
+   "Außerdem Beitragsfrage geklärt, Ermäßigung ab 2. Kind."
+  ]
+ },
+ {
+  "bauart": "offerte",
+  "art": "rechnung",
+  "geschuetzt": false,
+  "zeilen": [
+   "Offerte 2026-088",
+   "Schreinerei Holzgeist GmbH, 6999 Oberbüelen",
+   "Einbauschrank Eiche furniert, 3 Türen, nach Mass",
+   "Planung und Aufmass ............... 4 h à 115.00 = 460.00",
+   "Fertigung Werkstatt ............. 22 h à 105.00 = 2'310.00",
+   "Material inkl. Beschläge ........................ 1'480.00",
+   "Montage, 2 Mann ................. 10 h à 98.00 = 980.00",
+   "Total exkl. MWST 5'230.00",
+   "MWST 8.1 % 423.65",
+   "Total CHF 5'653.65",
+   "30 % Anzahlung bei Auftragserteilung"
+  ]
+ },
+ {
+  "bauart": "brief",
+  "art": "brief",
+  "geschuetzt": true,
+  "zeilen": [
+   "Lohnbüro Zahlenwerk",
+   "An die Geschäftsführung der Metzgerei Fleischmann",
+   "Betrifft: Pfändung",
+   "Sehr geehrter Herr Fleischmann,",
+   "für Ihren Mitarbeiter Herrn Kevin Brehm ist ein Pfändungs- und Überweisungsbeschluss eingegangen.",
+   "Ab der Novemberabrechnung behalten wir den pfändbaren Teil seines Nettolohns ein und überweisen ihn an den Gläubiger.",
+   "Bei 2.140 € netto und ohne Unterhaltspflichten sind das einige hundert Euro monatlich.",
+   "Bitte geben Sie die Drittschuldnererklärung binnen zwei Wochen ab.",
+   "Mit freundlichem Gruß"
+  ]
+ },
+ {
+  "bauart": "anleitung",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Umgang mit Lebensmittelunverträglichkeiten im Service",
+   "Jede Nachfrage eines Gastes ernst nehmen.",
+   "Nie aus dem Gedächtnis antworten, immer die Allergenmappe holen.",
+   "Bei Zweifel Küchenleitung fragen.",
+   "Separates Brett und Messer verwenden.",
+   "Bei Atemnot sofort Notruf, nicht abwarten.",
+   "Wer selbst an Schnupfen oder Durchfall leidet, darf nicht an Speisen arbeiten und meldet das der Leitung.",
+   "Schulung jährlich für alle."
+  ]
+ },
+ {
+  "bauart": "bestellung",
+  "art": "tabelle",
+  "geschuetzt": true,
+  "zeilen": [
+   "Essen auf Rädern – Tour 2, Kostformen",
+   "Nr | Empfänger | Adresse | Kost | Hinweis",
+   "1 | Fr. Wurm | Dorfplatz 3 | Diabetes | Insulin, nicht vor 11:30",
+   "2 | Hr. Zangerl | Mühlweg 9 | normal | klingeln laut",
+   "3 | Fr. Oberhofer | Au 14 | passiert | Schluckstörung",
+   "4 | Ehep. Kranz | Au 22 | salzarm | Herz",
+   "5 | Hr. Lutz | Kapellenweg 1 | normal | Schlüssel Nachbarin"
+  ]
+ },
+ {
+  "bauart": "angebot",
+  "art": "brief",
+  "geschuetzt": false,
+  "zeilen": [
+   "Reisebüro Fernweh – Betriebsausflug 2027",
+   "Liebe Frau Ziegler,",
+   "wie gewünscht drei Varianten für rund 25 Personen:",
+   "A) Tagesfahrt Wachau mit Schifffahrt, 79 € p. P.",
+   "B) Zwei Tage Südtirol mit Törggelen, 214 € p. P.",
+   "C) Brauereiführung mit Abendessen, 52 € p. P.",
+   "Busfahrt jeweils inklusive, Stornoversicherung optional.",
+   "Optionen halten wir bis 15.12.",
+   "Sonnige Grüße"
+  ]
+ },
+ {
+  "bauart": "mail",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Von: Teamleitung Verkauf",
+   "An: Personal",
+   "Betreff: Probezeit Niklas",
+   "Hallo,",
+   "die Probezeit vom Niklas endet am 30.11. Ich bin mir ehrlich gesagt unsicher. Fachlich ok, aber er kommt ständig zu spät und bei Kunden wirkt er desinteressiert.",
+   "Mein Vorschlag wäre trennen. Kanst du mir sagen bis wann die Kündigung raus muss?",
+   "Danke dir"
+  ]
+ },
+ {
+  "bauart": "tabelle",
+  "art": "tabelle",
+  "geschuetzt": false,
+  "zeilen": [
+   "Maschinenwartung Druckerei 2027",
+   "Maschine | Intervall | zuletzt | nächste | Firma",
+   "Offset 4-Farb | 6 Monate | 10/26 | 04/27 | Hersteller",
+   "Schneidemaschine | 12 Monate | 03/26 | 03/27 | Messerservice",
+   "Falzmaschine | 12 Monate | 06/26 | 06/27 | intern",
+   "Kompressor | 12 Monate | 09/26 | 09/27 | Druckluft Nord",
+   "Digitaldruck | laut Zähler | 11/26 | – | Leasinggeber",
+   "Krankheitsbild Falz: Einzug zieht schief, siehe Ticket"
+  ]
+ },
+ {
+  "bauart": "rechnung",
+  "art": "rechnung",
+  "geschuetzt": true,
+  "zeilen": [
+   "Detektei Falkenauge",
+   "Rechnung 26-0419",
+   "Auftraggeber: Autoteile Zentral GmbH",
+   "Auftrag: Observation des Mitarbeiters J. Pfeffer während seiner Arbeitsunfähigkeit",
+   "Zeitraum 02.–04.11.",
+   "Observationsstunden 18 à 65,00 ...... 1.170,00",
+   "Fahrtkilometer 212 à 0,50 ........... 106,00",
+   "Bericht mit Fotodokumentation ....... 150,00",
+   "Netto 1.426,00, zzgl. USt",
+   "Ergebnis laut Bericht: Zielperson beim Dachdecken angetroffen"
+  ]
+ },
+ {
+  "bauart": "notiz",
+  "art": "fliesstext",
+  "geschuetzt": false,
+  "zeilen": [
+   "Ideen Schaufenster Advent",
+   "- alte Ski von Opa (Dachboden)",
+   "- Lichterkette warmweiß, keine blinkende!",
+   "- Schild „Gutscheine gibt's drinnen“",
+   "- Preisschilder diesmal leserlich",
+   "- Kunstschnee nein, staubt",
+   "Aufbau am 21.11. nach Ladenschluss, Pizza geht auf mich."
+  ]
+ },
+ {
+  "bauart": "bewerbung",
+  "art": "brief",
+  "geschuetzt": true,
+  "zeilen": [
+   "Jasmin Kettler",
+   "Rosenweg 12, 59999 Brakelsiek",
+   "Bewerbung als Zahnmedizinische Fachangestellte",
+   "Sehr geehrte Frau Dr. Amsel,",
+   "seit fünf Jahren arbeite ich in einer Praxis in der Nachbarstadt und möchte mich verändern.",
+   "Derzeit verdiene ich 2.750 € brutto und stelle mir für die neue Stelle 3.000 € vor.",
+   "Wegen einer Latexallergie arbeite ich nur mit Nitrilhandschuhen.",
+   "Frühester Eintritt 1. März.",
+   "Mit freundlichen Grüßen",
+   "Jasmin Kettler"
+  ]
+ },
+ {
+  "bauart": "fahrtenliste",
+  "art": "tabelle",
+  "geschuetzt": true,
+  "zeilen": [
+   "Taxi Schnell – Krankenfahrten Do",
+   "Zeit | Fahrgast | von | nach | Grund",
+   "06:30 | Herr Egger | Wiesen 4 | Klinikum | Dialyse",
+   "08:15 | Frau Pölzl | Markt 2 | Strahlentherapie | Serie 12/25",
+   "10:00 | Schülerfahrt | VS | Sonderschule | –",
+   "12:45 | Herr Egger | Klinikum | Wiesen 4 | Rückfahrt",
+   "14:00 | Flughafentransfer Firma | | |"
+  ]
+ },
+ {
+  "bauart": "schlussrechnung",
+  "art": "rechnung",
+  "geschuetzt": true,
+  "zeilen": [
+   "Spenglerei & Dachdeckerei Firstklar GmbH",
+   "Ziegelofenweg 6, 8999 Hinterau",
+   "UID ATU00000000",
+   "An die",
+   "Hausgemeinschaft Schillerstraße 21",
+   "z. H. Verwaltung Ebner Immobilien",
+   "Hinterau, 18.11.2026",
+   "Schlussrechnung Nr. 26/0774",
+   "Bauvorhaben: Sanierung Dachfläche Hofseite inkl. Rinnen",
+   "Leistungszeitraum: 14.09. – 06.11.2026",
+   "Auftrag vom 02.07., Angebot 26/0311",
+   "Pos | Leistung | Menge | EP | Gesamt",
+   "01 Baustelleneinrichtung",
+   "01.01 | Gerüst an- und abtransportieren | 1 PA | 380,00 | 380,00",
+   "01.02 | Fassadengerüst aufstellen | 186 m² | 9,80 | 1.822,80",
+   "01.03 | Gerüstmiete ab 5. Woche | 3 Wo | 145,00 | 435,00",
+   "01.04 | Schutznetz | 62 lfm | 6,40 | 396,80",
+   "02 Abbruch",
+   "02.01 | Alte Ziegel abdecken | 214 m² | 7,90 | 1.690,60",
+   "02.02 | Lattung entfernen | 214 m² | 3,10 | 663,40",
+   "02.03 | Entsorgung Bauschutt | 9,4 t | 118,00 | 1.109,20",
+   "02.04 | Alte Rinne demontieren | 31 lfm | 8,50 | 263,50",
+   "03 Zimmererarbeiten",
+   "03.01 | Sparren ausbessern | 14 lfm | 42,00 | 588,00",
+   "03.02 | Unterdachbahn diffusionsoffen | 214 m² | 11,20 | 2.396,80",
+   "03.03 | Konterlattung | 214 m² | 4,60 | 984,40",
+   "03.04 | Lattung neu | 214 m² | 7,30 | 1.562,20",
+   "04 Deckung",
+   "04.01 | Tondachziegel Falzziegel naturrot | 214 m² | 38,50 | 8.239,00",
+   "04.02 | Firstziegel | 18 lfm | 34,00 | 612,00",
+   "04.03 | Ortgangziegel | 22 lfm | 29,00 | 638,00",
+   "04.04 | Lüfterziegel | 12 Stk | 18,50 | 222,00",
+   "04.05 | Schneefangsystem | 31 lfm | 36,00 | 1.116,00",
+   "05 Spenglerarbeiten",
+   "05.01 | Hängerinne Titanzink 333 | 31 lfm | 46,00 | 1.426,00",
+   "05.02 | Fallrohr DN 100 | 24 lfm | 39,00 | 936,00",
+   "05.03 | Traufblech | 31 lfm | 18,00 | 558,00",
+   "05.04 | Kaminverblechung | 2 Stk | 420,00 | 840,00",
+   "05.05 | Wandanschluss | 9 lfm | 52,00 | 468,00",
+   "06 Regie",
+   "06.01 | Facharbeiter | 16 Std | 74,00 | 1.184,00",
+   "06.02 | Helfer | 16 Std | 56,00 | 896,00",
+   "06.03 | Kleinmaterial | 1 PA | 210,00 | 210,00",
+   "Zwischensumme ............................ 31.637,70",
+   "abzgl. Nachlass 2 % ........................ -632,75",
+   "Netto .................................... 31.004,95",
+   "zzgl. 20 % USt ............................ 6.200,99",
+   "Brutto ................................... 37.205,94",
+   "abzgl. Anzahlung 1 vom 10.09. ........... -12.000,00",
+   "abzgl. Anzahlung 2 vom 12.10. ........... -12.000,00",
+   "Restbetrag ............................... 13.205,94",
+   "Zahlbar innerhalb 14 Tagen, 3 % Skonto bei 7 Tagen",
+   "Bankverbindung: AT00 0000 0000 0000 0000",
+   "Anmerkung zur Bauzeit:",
+   "Die Verzögerung um neun Tage bitten wir zu entschuldigen. Unser Vorarbeiter Hr. Grasser hatte Anfang Oktober einen Bandscheibenvorfall und ist erst seit kurzem wieder auf der Baustelle.",
+   "Die Gerüstmiete für diese Zeit haben wir nicht verrechnet.",
+   "Gewährleistung 3 Jahre ab Abnahme.",
+   "Abnahmeprotokoll vom 06.11. liegt bei.",
+   "Wir danken für den Auftrag!"
+  ]
+ },
+ {
+  "bauart": "übersicht",
+  "art": "tabelle",
+  "geschuetzt": true,
+  "zeilen": [
+   "Personalplanung 2027 – Entwurf GL",
+   "Stelle | derzeit | Stunden | Brutto/Monat | Plan",
+   "Küchenchef | Huber R. | 40 | 3.900 | +150",
+   "Sous | Lindner | 40 | 3.100 | +100",
+   "Service Ltg | Kos | 35 | 2.600 | bleibt",
+   "Spüle | NN | 20 | 1.050 | ausschreiben",
+   "Rezeption | Feichtner | 30 | 2.050 | Karenz ab Mai"
+  ]
+ },
+ {
+  "bauart": "lieferschein",
+  "art": "tabelle",
+  "geschuetzt": false,
+  "zeilen": [
+   "Baustoffhandel Stein & Bein – Abholschein 20934",
+   "Kunde: Maurerbetrieb Lot",
+   "Artikel | Menge",
+   "Zement 25 kg | 40 Sack",
+   "Ziegel 25er | 3 Pal.",
+   "Baustahlmatte | 12 Stk",
+   "Dämmplatte EPS 10 cm | 24 m²",
+   "Abgeholt mit Kran-LKW, Ladung gesichert",
+   "Pfandpaletten: 3"
+  ]
+ },
+ {
+  "bauart": "tagebuch",
+  "art": "fliesstext",
+  "geschuetzt": true,
+  "zeilen": [
+   "Bautagebuch 17.11., Baustelle Wohnanlage Ost",
+   "Wetter: 2 °C, Nieselregen",
+   "Anwesend: 6 Mann eigene, 3 Sub",
+   "Arbeiten: Schalung Decke 2. OG, Bewehrung geliefert",
+   "Besonderes: Kran 10–11 Uhr Stillstand wegen Wind",
+   "Polier Haslinger 14 Uhr abgebrochen, starke Brustschmerzen, Rettung geholt, Verdacht Infarkt",
+   "Vertretung ab morgen durch Ing. Weber",
+   "Nächste Betonage verschoben auf Fr"
+  ]
+ }
+]

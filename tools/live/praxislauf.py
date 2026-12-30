@@ -211,6 +211,7 @@ def _nachsehen(daten: Path, ordner: Path, einbetter, werte: list[dict]) -> None:
     who = Identity("u1", "live", frozenset({"buero"}))
     rag = R.OrdnerRag(daten / "ordner", einbetter, mandant="live", rollen=frozenset({"buero"}))
     rag.verknuepfe(ordner)
+    rag.gib_frei(".")
     rag.indexiere_start()
     rag.warte(1800)
     c = I.oeffne(rag.db, I.marke(einbetter))
@@ -273,6 +274,12 @@ def lauf(name: str, modell_datei: Path, out: Path, code_dir: Path = ROOT) -> Non
                     time.sleep(1)
             def sitzung() -> str:
                 return smoke.rufe(url, "/v1/sitzung", "POST", {})[1]["sitzung"]
+
+            s = sitzung()  # die erfundenen Unterlagen ausdrücklich freigeben; ein älterer Stand (`code_dir`) kennt den Weg nicht und antwortet 404
+            code = smoke.rufe(url, "/v1/ordner/freigabe", "POST", {"ordner": ".", "bestaetigt": True}, sitzung=s)[0]
+            if code not in (200, 404):
+                raise SystemExit(f"Der Ordner lässt sich nicht freigeben: HTTP {code}")
+            smoke.rufe(url, "/v1/sitzung", "DELETE", sitzung=s)
 
             def stand() -> dict:
                 s = sitzung()

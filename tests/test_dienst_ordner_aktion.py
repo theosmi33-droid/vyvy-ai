@@ -47,6 +47,7 @@ def verknuepft(tmp_path) -> R.OrdnerRag:
     einbetter = I.Einbetter(befehl=(sys.executable, str(skript), str(merker), str(tmp_path / "dauer")), modell=str(gguf), sha256=hashlib.sha256(b"ersatz").hexdigest())
     rag = R.OrdnerRag(tmp_path / "ablage", einbetter, mandant="live", rollen=frozenset({"buero"}), halt_frist_s=30)
     rag.verknuepfe(unterlagen)
+    rag.gib_frei(".")
     return rag
 
 
@@ -144,7 +145,7 @@ def test_der_dienst_gleicht_den_ordner_regelmaessig_ab(modell, tmp_path, monkeyp
         jetzt[0] += R.ABGLEICH_S
         dienst._wache_einmal()
         assert rag.warte(120), rag.fehler
-        assert rufe(url, "/v1/ordner", kopf=kopf)[1]["stand"].startswith("Alle 2 Dateien")
+        assert rufe(url, "/v1/ordner", kopf=kopf)[1]["stand"].startswith("Alle 2 Dateien der freigegebenen Ordner")
 
 
 def test_ein_aktionsvorschlag_nennt_fundstellen_und_fuehrt_nichts_aus(modell, tmp_path):

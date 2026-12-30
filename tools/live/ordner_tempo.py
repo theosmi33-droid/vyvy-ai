@@ -99,6 +99,7 @@ def _ordner(t: Path, einbetter, name: str):
     namen = OS.schreibe(t / name / "ordner", dokumente)
     rag = R.OrdnerRag(t / name / "index", einbetter, mandant="m1", rollen=frozenset({"buero"}))
     rag.verknuepfe(t / name / "ordner")
+    rag.gib_frei(".")
     rag.indexiere_start()
     if not rag.warte(1800):
         raise SystemExit(f"{name}: nicht alles eingelesen: {rag.fehler}")

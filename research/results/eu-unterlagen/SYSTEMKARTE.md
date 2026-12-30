@@ -40,11 +40,15 @@ Keiner dieser Zweige liegt auf `main`.
 
 ## Datenschutz-Sperrschicht
 
-Vor dem Modell und vor jedem Index entfernt der Leser Angaben zu einzelnen Personen (unter anderem Gehalt, Gesundheit, Abmahnung, Kündigung) sowie gesperrte Tabellenzeilen. Verrät schon der Kopf, der Betreff oder der Dateiname einen Personalvorgang, wird die ganze Datei gesperrt. Ein gesperrter Dateiname geht nicht ans Modell.
+**Standard: alles gesperrt.** Aus dem verknüpften Ordner wird nichts gelesen, bis die Person einen Arbeitsordner ausdrücklich freigibt und bestätigt, dass dort keine Personal-, Lohn- oder Gesundheitsunterlagen liegen. Die Freigabe lässt sich beenden; dann wird ihr Inhalt aus dem Index entfernt und überschrieben, und eine gerade laufende Antwort wird verworfen. (Zweig `lokal/datenschutz-c-plus-a`.)
 
-Die Sperre arbeitet mit Regeln und ist **nicht vollständig**.
+**In freigegebenen Ordnern wird gelesen, was sichtbar ist**, auch Tabellen und Angaben zu Personen. Dort gibt es keine zeilenweise Sperre. Nur eine ganze Datei, deren Kopf, Betreff oder Dateiname einen Personalvorgang verrät, bleibt als Sicherheitsnetz weg. Das Netz ist eine Regel und erkennt viele solche Unterlagen **nicht**. Welche Ordner freigegeben werden, entscheidet über den Schutz.
 
-Preis der Sperre an 200 bekannten Fragen: Bei 15 von 88 Textaufgaben fehlt eine nötige Zeile (vor der Verschärfung 6); an zwei Sätzen der Ordnersuche bei 1 von 100 und 2 von 60 Fragen (vorher 0). Sie ersetzt weder Zugriffsrechte noch die Entscheidung, welche Ordner verknüpft werden.
+**Hochgeladene Dateien** gelten als für dieses Gespräch freigegeben und werden vollständig gelesen; sie kommen nie in den Ordner-Index.
+
+**Zusatz-Maske (zuschaltbar, Standard aus):** ersetzt vor dem Index feste Muster (IBAN und Konto, Anschrift, Telefon, Geburtsdatum, Steuer- und Versicherungsnummern) durch Platzhalter. Sie ist **keine** Sperre für Lohn- oder Gesundheitsangaben, erkennt nicht jede Stelle und gilt nicht für hochgeladene Dateien. Scheitert sie an einer Datei, wird diese nicht eingelesen.
+
+Messwerte an erfundenen Unterlagen: Lauf `Freigabe-Nachweis` (Cloud).
 
 ## Menschliche Aufsicht und Transparenz
 

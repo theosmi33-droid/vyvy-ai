@@ -26,8 +26,14 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   DELETE /v1/sitzung          beendet die Sitzung und löscht ihren Slot
   POST /v1/ordner             nur mit --ordner: {"frage": "..."}; Fundstellen aus dem verknüpften Ordner (vyvy_core/ordner_rag.py), wörtliche Zeilen, nie Modelltext; Antwort {"status", "text", "sekunden"}
   POST /v1/ordner/auftrag     nur mit --ordner: dieselbe Frage als Auftrag (abfragen und abbrechen wie /v1/auftrag); unter "vorab" stehen "stellen" (ungeprüfte Vorschau aus der Suche) und "fortschritt" [gelesen, gesamt]
-  GET  /v1/ordner             nur mit --ordner: {"stand": "...", "liest_ein": bool, "fehler": "..."}
+  GET  /v1/ordner             nur mit --ordner: {"stand": "...", "liest_ein": bool, "fehler": "...", "freigaben": [...], "ordner": [...], "maske": {"an": bool, "verfuegbar": bool}}
+  POST /v1/ordner/freigabe    nur mit --ordner: {"ordner": "Rechnungen", "bestaetigt": true}; gibt einen Unterordner („.“: alles) zum Lesen frei. Ohne Freigabe wird NICHTS gelesen
+  POST /v1/ordner/widerruf    nur mit --ordner: {"ordner": "Rechnungen"} oder {} (alle); nimmt die Freigabe zurück und das Gelesene aus dem Index, eine laufende Ordnerfrage wird verworfen
+  POST /v1/ordner/maske       nur mit --ordner: {"an": bool}; die Zusatz-Maske für feste Muster (vyvy_core/maske.py, --maske-modell). Keine Sperre für Lohn- oder Gesundheitsangaben
   POST /v1/aktion             nur mit --aktionen: {"bitte": "...", "dateien": ["a.pdf"]}; ein Vorschlag nach vyvy_core/action_contract.py mit Fundstellen. Der Dienst führt NICHTS aus: Zeigen, Bestätigen und Ausführen gehören der einbindenden Anwendung
+
+Hochgeladene Dateien: Wer eine Datei selbst hochlädt, gibt genau diese Datei für genau dieses Gespräch frei. Sie wird gelesen, wie sie ist (auch Tabellen); die Zusatz-Maske gilt für sie nicht. Sie endet mit dem
+Gespräch und kommt nie in den Ordner-Index. Beim Vorschlag (/v1/aktion) bleibt eine Datei weg, deren Kopf, Betreff oder Name einen Personalvorgang verrät.
 
 Mandant und Sitzung kommen NIE aus den Worten oder Parametern der Person: der Mandant steht in der Einrichtung, die Sitzung vergibt der Dienst selbst (unratbar) und die Person nennt sie nur im Kopf.
 Mit VYVY_DIENST_TOKEN ist für /v1 ein Bearer-Token nötig; ohne Token startet der Dienst nur auf der Loopback-Adresse (oder mit ausdrücklichem --ohne-token, wenn davor ein angemeldeter Zugang steht,
@@ -62,6 +68,7 @@ from . import acceptance as acc
 from . import action_contract as AC
 from . import mikro_fundstelle as MF
 from . import mikro_lesen as ML
+from . import maske as MK
 from . import ordner_index as OI
 from . import ordner_rag as OR
 from . import bueroweg as BW
@@ -286,6 +293,7 @@ class _Auftrag:
         self.entwurf = ""  # was das Modell bisher geschrieben hat; die Person sieht es nur über vorschau.verdeckt
         self.stellen: list[dict] = []  # Ordnerfrage: ungeprüfte Vorschau aus der Suche
         self.fortschritt: list[int] | None = None  # Ordnerfrage: [gelesen, gesamt] der Eingabe des Modells
+        self.aus_ordner = False  # das Ergebnis stammt aus dem Ordner: Mit einem Widerruf wird es verworfen
 
 
 def _status_aus(m: dict) -> tuple[str, str] | None:
@@ -457,7 +465,7 @@ class Dienst:
             return False
 
         def modell(nachrichten: list[dict], grammatik: str) -> str:
-            with self.broker.lease(inhaber) as platz:
+            with self._ordner_ruht(), self.broker.lease(inhaber) as platz:
                 return self.broker.server.complete(nachrichten, slot=platz.slot, cache=platz.cache, grammar=grammatik, max_tokens=700, timeout=BELEGE_FRIST_S, abbruch=abbruch).text
 
         try:
@@ -774,9 +782,9 @@ class Dienst:
         frage = doc.get("frage")
         if not isinstance(frage, str) or not frage.strip() or len(frage) > MAX_FRAGE:
             return 400, {"fehler": f"Die Frage fehlt oder ist länger als {MAX_FRAGE} Zeichen."}
-        return self._starte(sitzung, self._arbeite_ordner, (frage,))
+        return self._starte(sitzung, self._arbeite_ordner, (frage,), aus_ordner=True)
 
-    def _starte(self, sitzung: str, arbeit, angaben: tuple) -> tuple[int, dict]:
+    def _starte(self, sitzung: str, arbeit, angaben: tuple, aus_ordner: bool = False) -> tuple[int, dict]:
         if not self.kenne(sitzung):
             return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
         with self._lock_a:
@@ -787,6 +795,7 @@ class Dienst:
         if warten > 0:
             return 429, {"fehler": "Zu viele Anfragen in kurzer Zeit. Bitte einen Moment warten.", "wiederholen_in_s": max(1, round(warten))}
         neu = _Auftrag(secrets.token_urlsafe(12), self._uhr())
+        neu.aus_ordner = aus_ordner
         with self._lock_a:
             if (alt := self._auftraege.get(sitzung)) is not None and alt.status in AKTIV:
                 return 409, {"fehler": "In diesem Gespräch läuft schon ein Auftrag. Bitte warten oder ihn abbrechen.", "auftrag": alt.kennung}
@@ -1062,7 +1071,59 @@ class Dienst:
         return 200, {"status": erg.status, "text": erg.text, "sekunden": round(time.monotonic() - t0, 2)}
 
     def ordner_stand(self) -> dict:
-        return {"stand": self.ordner.stand(self.who).satz(), "liest_ein": self.ordner.liest_ein(), "fehler": self.ordner.fehler}
+        return {"stand": self.ordner.stand(self.who).satz(), "liest_ein": self.ordner.liest_ein(), "fehler": self.ordner.fehler, "freigaben": self.ordner.freigaben(), "ordner": self.ordner.unterordner(),
+                "maske": {"an": self.ordner.maske_an, "verfuegbar": self.ordner.maske is not None}}
+
+    def _ordner_einstellung(self, sitzung: str) -> tuple[int, dict] | None:
+        if not self.kenne(sitzung):
+            return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
+        if (warten := self.begrenzer_buero.pruefe(sitzung)) > 0:
+            return 429, {"fehler": "Zu viele Anfragen in kurzer Zeit. Bitte einen Moment warten.", "wiederholen_in_s": max(1, round(warten))}
+        return None
+
+    def _verwirf_ordner_auftraege(self) -> None:
+        """Nach einem Widerruf oder einem Wechsel der Maske: Keine Ordnerfrage läuft weiter, und kein Ergebnis von davor wird noch ausgeliefert."""
+        with self._lock_a:
+            for a in self._auftraege.values():
+                if a.aus_ordner:
+                    a.abbruch.set()
+                    a.status, a.text, a.doc, a.stellen, a.fertig_um = "abgebrochen", "Die Freigabe wurde geändert.", None, [], self._uhr()
+
+    def ordner_freigabe(self, sitzung: str, doc: dict) -> tuple[int, dict]:
+        if (nein := self._ordner_einstellung(sitzung)) is not None:
+            return nein
+        rel = doc.get("ordner")
+        if not isinstance(rel, str) or doc.get("bestaetigt") is not True:
+            return 400, {"fehler": "Bitte einen Ordner wählen und bestätigen, dass darin keine Personal-, Lohn- oder Gesundheitsunterlagen liegen."}
+        try:
+            self.ordner.gib_frei(rel)
+        except OI.OrdnerFehler as e:
+            return 422, {"fehler": str(e)}
+        self.ordner.indexiere_start()
+        return 200, self.ordner_stand()
+
+    def ordner_widerruf(self, sitzung: str, doc: dict) -> tuple[int, dict]:
+        if (nein := self._ordner_einstellung(sitzung)) is not None:
+            return nein
+        rel = doc.get("ordner")
+        if rel is not None and not isinstance(rel, str):
+            return 400, {"fehler": "Bitte den Ordner nennen, dessen Freigabe enden soll."}
+        self.ordner.widerrufe(rel)
+        self._verwirf_ordner_auftraege()
+        return 200, self.ordner_stand()
+
+    def ordner_maske(self, sitzung: str, doc: dict) -> tuple[int, dict]:
+        if (nein := self._ordner_einstellung(sitzung)) is not None:
+            return nein
+        if not isinstance(doc.get("an"), bool):
+            return 400, {"fehler": "Bitte angeben, ob die Zusatz-Maske an sein soll."}
+        try:
+            self.ordner.setze_maske(doc["an"])
+        except OI.OrdnerFehler as e:
+            return 422, {"fehler": str(e)}
+        self._verwirf_ordner_auftraege()
+        self.ordner.indexiere_start()
+        return 200, self.ordner_stand()
 
     def aktion(self, sitzung: str, doc: dict) -> tuple[int, dict]:
         """Ein Vorschlag, nie eine Ausführung."""
@@ -1078,7 +1139,7 @@ class Dienst:
         aktionen = AC.vertrag()
         try:
             with self._ordner_ruht(), self._leser:
-                u = ML.lies(pfade) if pfade else ML.Unterlagen()
+                u = ML.lies(pfade, freigegeben=True) if pfade else ML.Unterlagen()  # selbst hochgeladen: für dieses Gespräch freigegeben
             with self._modell(sitzung) as modell:
                 dokument = AC.vorschlag(aktionen, modell, u, bitte, frist=min(self.frist_s, MF.FRIST_S), einbetter=self.ordner.einbetter if self.ordner is not None else None)
         except AC.Abgelehnt as e:
@@ -1241,7 +1302,8 @@ def handler(dienst: Dienst):
             if pfad == "/v1/buero":
                 code, antwort = dienst.buero(self.headers.get(SITZUNG_KOPF, ""), doc)
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
-            eigene = {**({"/v1/ordner": dienst.ordner_frage, "/v1/ordner/auftrag": dienst.ordner_auftrag} if dienst.ordner is not None else {}), **({"/v1/aktion": dienst.aktion} if dienst.aktionen else {})}
+            ordnerwege = {"/v1/ordner": dienst.ordner_frage, "/v1/ordner/auftrag": dienst.ordner_auftrag, "/v1/ordner/freigabe": dienst.ordner_freigabe, "/v1/ordner/widerruf": dienst.ordner_widerruf, "/v1/ordner/maske": dienst.ordner_maske}
+            eigene = {**(ordnerwege if dienst.ordner is not None else {}), **({"/v1/aktion": dienst.aktion} if dienst.aktionen else {})}
             if pfad in eigene:
                 code, antwort = eigene[pfad](self.headers.get(SITZUNG_KOPF, ""), doc)
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
@@ -1311,12 +1373,17 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--vorspann-stand", type=json.loads, default=None, help='wozu die Kopien gehören, als JSON: {"modell": SHA-256, "server": Stand, "kontext": je Slot, "kv": Typ}')
     ap.add_argument("--praxistest", type=Path, default=os.environ.get("VYVY_PRAXISTEST") or None, help="Ordner für den Praxistest mit erfundenen Unterlagen: hält Zeiten, Abbrüche und Urteile fest (vyvy_core/praxistest.py); ohne Angabe wird nichts festgehalten")
     ap.add_argument("--aktionen", action="store_true", default=os.environ.get("VYVY_AKTIONEN") == "1", help="POST /v1/aktion einschalten: Vorschläge mit Fundstelle, ohne Ausführung")
-    ap.add_argument("--ordner", type=Path, default=os.environ.get("VYVY_ORDNER") or None, help="ein Ordner, in dem die Person Fragen stellen kann (POST /v1/ordner); braucht --ordner-modell und --ordner-server")
+    ap.add_argument("--ordner", type=Path, default=os.environ.get("VYVY_ORDNER") or None, help="ein Ordner, in dem die Person Arbeitsordner freigeben und dann Fragen stellen kann (POST /v1/ordner); gelesen wird nur Freigegebenes. Braucht --ordner-modell und --ordner-server")
     ap.add_argument("--ordner-modell", type=Path, default=os.environ.get("VYVY_ORDNER_MODELL") or None, help="die GGUF-Datei des Embedding-Modells (Prüfsumme in core/ordner_einbetter.json)")
     ap.add_argument("--ordner-server", type=Path, default=os.environ.get("VYVY_ORDNER_SERVER") or None, help="das Programm llama-server für das Embedding-Modell")
+    ap.add_argument("--maske-modell", type=Path, default=os.environ.get("VYVY_MASKE_MODELL") or None, help="der mit tools/live/maske_bauen.py gebaute Modellordner der Zusatz-Maske für feste Muster; damit lässt sie sich in der Oberfläche einschalten")
+    ap.add_argument("--maske-python", default=os.environ.get("VYVY_MASKE_PYTHON") or "", help="die Python-Umgebung mit onnxruntime, tokenizers und numpy für die Zusatz-Maske (ohne Angabe die des Dienstes)")
     a = ap.parse_args(argv)
     if a.ordner and not (a.ordner_modell and a.ordner_server):
         print("--ordner braucht --ordner-modell und --ordner-server.", file=sys.stderr)
+        return 2
+    if a.maske_modell and not a.ordner:
+        print("--maske-modell braucht --ordner: Die Zusatz-Maske gilt für den freigegebenen Ordner.", file=sys.stderr)
         return 2
     token = os.environ.get("VYVY_DIENST_TOKEN", "")
     if a.host not in LOOPBACK and not token and not a.ohne_token:
@@ -1328,10 +1395,13 @@ def main(argv: list[str] | None = None) -> int:
     server = LlamaServer.for_pack(model_pack.load()[a.pack], a.server_url, timeout=300)
     ordner = None
     if a.ordner:
-        ordner = OR.OrdnerRag(a.daten / "ordner", OI.Einbetter.festgelegt([str(a.ordner_server)], a.ordner_modell), mandant=a.mandant, rollen=frozenset({"buero"}))
+        maske = MK.Maske(ordner=str(a.maske_modell.resolve()), python=os.path.abspath(a.maske_python) if a.maske_python else sys.executable) if a.maske_modell else None
+        ordner = OR.OrdnerRag(a.daten / "ordner", OI.Einbetter.festgelegt([str(a.ordner_server)], a.ordner_modell), mandant=a.mandant, rollen=frozenset({"buero"}), maske=maske)
         try:
+            if maske is not None:
+                maske.pruefe()
             ordner.verknuepfe(a.ordner)
-        except OI.OrdnerFehler as e:
+        except (OI.OrdnerFehler, MK.MaskenFehler) as e:
             print(str(e), file=sys.stderr)
             return 2
     dienst = Dienst(server, a.daten, ordner=ordner, aktionen=a.aktionen, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist, slot_ordner=a.slot_ordner,

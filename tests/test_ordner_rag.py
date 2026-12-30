@@ -83,8 +83,14 @@ def word(pfad: Path, *zeilen: str) -> None:
     d.save(pfad)
 
 
-def lies_ein(rag, ordner) -> None:
+def gib(rag, ordner) -> None:
+    """Verknüpfen und den ganzen Ordner freigeben: Ohne Freigabe wird nichts gelesen (tests/test_freigabe.py)."""
     rag.verknuepfe(ordner)
+    rag.gib_frei(".")
+
+
+def lies_ein(rag, ordner) -> None:
+    gib(rag, ordner)
     rag.indexiere_start()
     assert rag.warte(120), rag.fehler
 
@@ -104,27 +110,20 @@ def test_ein_treffer_nennt_datei_und_zeile_und_kein_embedder_bleibt_stehen(umgeb
     assert p.meta["zeilen"][0]["datei"] == "mietvertrag.docx" and p.meta["zeilen"][0]["ort"] == {"absatz": 1}
     assert any(x.doc_id == "archiv/heizung.docx" for x in r.passages)
     assert pids(merker) and not any(lebt(p) for p in pids(merker))
-    assert rag.stand(WER).satz() == "Alle 2 Dateien des Ordners wurden durchsucht."
+    assert rag.stand(WER).satz() == "Alle 2 Dateien der freigegebenen Ordner wurden durchsucht."
 
 
-def test_gesperrte_angaben_stehen_weder_im_index_noch_in_den_treffern(umgebung):
+def test_im_freigegebenen_ordner_werden_tabellen_gelesen_und_personalvorgaenge_nicht(umgebung):
     rag, ordner, _, _ = umgebung
-    faelle = [G.tabellenfall(art, 7, True) for art in ("gitter", "excel", "liste_betrag", "formular_gehalt", "word_tabelle")]
-    faelle = [{**f, "name": f"{k}_{f['name']}"} for k, f in enumerate(faelle)]
-    geheim = []
-    for f in faelle:
-        (ordner / f["name"]).write_bytes(f["inhalt"])
-        geheim += f["geheim"]
-    word(ordner / "notiz.docx", "Notiz", "Der Termin ist am Montag.")
+    (ordner / "rechnung_7.xlsx").write_bytes(G.tabellenfall("excel", 7, True)["inhalt"])
+    word(ordner / "angebot.docx", "Angebot Nr. 14", "Sehr geehrter Herr Wimmer,", "Die Arbeitszeit für die Montage beträgt 6 Stunden zu 72,00 EUR.", "Der Pauschalpreis beträgt 900,00 EUR zzgl. 20 % MwSt.")
+    word(ordner / "abrechnung.docx", "Lohnabrechnung Oktober", "Anna Weber", "Auszahlungsbetrag Kennzahl Quarzfink001Zobel")
     lies_ein(rag, ordner)
     roh = rag.db.read_bytes()
-    assert geheim and not [g for g in geheim if g.encode() in roh]
-    treffer = rag.search(WER, "Wie hoch ist das Gehalt?", k=40)
-    zeilen = [z for p in treffer for z in p.meta["zeilen"]]
-    assert G.lecks(zeilen, geheim) == []
+    assert b"Quarzfink001Zobel" not in roh and "6 Stunden zu 72,00 EUR".encode() in roh
     s = rag.stand(WER)
-    assert s.dateien == 6 and "notiz.docx" not in {n for n, _ in [*s.nicht, *s.teilweise]} and any(n.endswith(".xlsx") for n, _ in s.nicht), (s.nicht, s.teilweise)
-    assert {f["name"] for f in faelle} <= {n for n, _ in [*s.nicht, *s.teilweise]}, (s.nicht, s.teilweise)  # jede gesperrte Datei wird genannt
+    assert s.dateien == 3 and any(n == "abrechnung.docx" and "Personalvorgang" in grund for n, grund in s.nicht), (s.nicht, s.teilweise)
+    assert "rechnung_7.xlsx" not in {n for n, _ in s.nicht}
 
 
 def test_ein_strengerer_leser_verwirft_den_alten_index(umgebung, monkeypatch):
@@ -142,6 +141,7 @@ def test_ein_verraeterischer_dateiname_geht_nicht_an_das_modell(umgebung):
     word(ordner / "Kuendigung_Anna_Weber.docx", "Ablage", "Die Übergabe der Schlüssel ist am Montag.")
     word(ordner / "plan.docx", "Ablage", "Der Ansprechcode lautet Bernsteinluchs002Falter.")
     lies_ein(rag, ordner)
+    assert not [p for p in rag.search(WER, "Übergabe Schlüssel Ansprechcode", k=5) if "Montag" in p.text]  # der Vorgang im Namen: die Datei wird gar nicht gelesen
     for p in rag.search(WER, "Übergabe Schlüssel Ansprechcode", k=5):
         assert "Weber" not in p.doc_id + p.source_ref + " ".join(z["datei"] for z in p.meta["zeilen"])
 
@@ -164,7 +164,7 @@ def test_geloeschtes_und_geaendertes_wird_nie_gezeigt_und_verschwindet_aus_dem_i
 def test_der_abgleich_liest_nur_bei_aenderungen_und_raeumt_geloeschtes_weg(umgebung):
     rag, ordner, merker, _ = umgebung
     word(ordner / "eins.docx", "Mietvertrag", "Die Kündigungsfrist beträgt sechs Monate.")
-    rag.verknuepfe(ordner)
+    gib(rag, ordner)
     rag.indexiere_start()
     assert rag.warte(120), rag.fehler
     assert not rag.abgleich() and not rag.liest_ein()
@@ -189,7 +189,7 @@ def test_der_abgleich_liest_nur_bei_aenderungen_und_raeumt_geloeschtes_weg(umgeb
 
 def test_der_abgleich_wartet_auf_das_ende_der_antwort_und_ruht_nach_dem_halt(umgebung):
     rag, ordner, _, _ = umgebung
-    rag.verknuepfe(ordner)
+    gib(rag, ordner)
     with rag.antwortet():
         word(ordner / "eins.docx", "Mietvertrag", "Die Kündigungsfrist beträgt sechs Monate.")
         assert rag.abgleich() and not rag.liest_ein()
@@ -205,7 +205,7 @@ def test_neues_wird_auch_waehrend_eines_langen_laufs_zuerst_gelesen(umgebung, mo
     monkeypatch.setattr(I, "NACHSEHEN_S", 0.2)
     for n in range(6):
         word(ordner / f"akte_{n}.docx", f"Akte {n}", "Der Vorgang ist abgeschlossen.")
-    rag.verknuepfe(ordner)
+    gib(rag, ordner)
     gelesen: list[str] = []
     echt = I._setze
 
@@ -218,7 +218,7 @@ def test_neues_wird_auch_waehrend_eines_langen_laufs_zuerst_gelesen(umgebung, mo
             time.sleep(0.3)
 
     monkeypatch.setattr(I, "_setze", merke)
-    assert I.aktualisiere(ordner, rag.db, rag.einbetter)
+    assert I.aktualisiere(ordner, rag.db, rag.einbetter, frei=(".",))
     assert gelesen == ["akte_0.docx", "zz_neu.docx", "akte_1.docx", "akte_2.docx", "akte_3.docx", "akte_4.docx"]
     assert b"akte_5" not in rag.db.read_bytes()
 
@@ -228,7 +228,7 @@ def test_eine_frage_beendet_das_einlesen_samt_modell_und_danach_geht_es_weiter(u
     for n in range(12):
         word(ordner / f"akte_{n:02d}.docx", f"Akte {n}", "Der Vorgang ist abgeschlossen und abgelegt.")
     dauer.write_text("0.4")
-    rag.verknuepfe(ordner)
+    gib(rag, ordner)
     rag.indexiere_start()
     ende = time.time() + 60
     while time.time() < ende and len(rag._hinweise()) < 2:
@@ -253,7 +253,7 @@ def test_nach_ablauf_der_frist_wird_samt_modell_abgebrochen(umgebung):
     word(ordner / "a.docx", "Akte", "Der Vorgang ist abgelegt.")
     dauer.write_text("600")
     rag.halt_frist_s = 0.5
-    rag.verknuepfe(ordner)
+    gib(rag, ordner)
     rag.indexiere_start()
     ende = time.time() + 60
     while time.time() < ende and not pids(merker):
@@ -335,14 +335,14 @@ def test_ein_anderer_ordner_verwirft_den_alten_index(umgebung, tmp_path):
     anderer = tmp_path / "anderer"
     anderer.mkdir()
     rag.verknuepfe(anderer)
-    assert rag._hinweise() == {} and b"abgelegt" not in rag.db.read_bytes()
+    assert rag._hinweise() == {} and rag.freigaben() == [] and not rag.db.exists()  # für den neuen Ordner ist nichts freigegeben
 
 
 def test_eine_falsche_modelldatei_wird_nicht_benutzt(umgebung):
     rag, ordner, merker, _ = umgebung
     word(ordner / "a.docx", "Akte", "Der Vorgang ist abgelegt.")
     Path(rag.einbetter.modell).write_bytes(b"etwas anderes")
-    rag.verknuepfe(ordner)
+    gib(rag, ordner)
     rag.indexiere_start()
     assert not rag.warte(60) and rag.fehler == "Das Modell für die Ordnersuche steht nicht bereit." and not pids(merker)
 
@@ -440,7 +440,7 @@ def test_abbrechen_beendet_die_ordnerfrage_und_das_einlesen_laeuft_danach_weiter
 def test_vor_dem_einlesen_heisst_es_nicht_nicht_gefunden(umgebung):
     rag, ordner, *_ = umgebung
     word(ordner / "vertrag.docx", "Mietvertrag", "Die Kündigungsfrist beträgt drei Monate.")
-    rag.verknuepfe(ordner)  # verknüpft, aber noch nichts gelesen
+    gib(rag, ordner)  # freigegeben, aber noch nichts gelesen
     frueh = R.antworte(rag, Scripted(lambda n, s: json.dumps({"enthalten": False, "zeilen": "keine"})), WER, "Wie lange ist die Kündigungsfrist?", HEUTE)
     assert frueh.status == "keine" and frueh.text.startswith(R.WIRD_EINGELESEN) and "Davon wird noch eingelesen: 1." in frueh.text
     lies_ein(rag, ordner)
