@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 30.12.2026 – Auslieferung: Kern läuft auf Linux, macOS und Windows, Windows-Prüfpaket (Eigentümer)
+- **Entscheidung.** lxml wird ohne libiconv selbst gebaut, tesseract für Windows aus den Quellen (vcpkg, statisch); curl, ISC und zlib sind dafür zugelassen. Noch kein Installationsprogramm, keine Freigabe.
+- **Grund.** Auftrag: auf allen drei Plattformen grün, nichts unter LGPL oder GPL im Auslieferungspaket.
+- **Ergebnis** [Cloud, GitHub-Läufer]. Matrix 52766260942 (`306eaeb2`) grün, bestanden/übersprungen: Linux 6583/70, macOS 6577/76, Windows 6557/96. lxml-Eigenbau 52776518545: 6 Varianten ohne Fehler. Windows-Paket 52785767606 (`9195cf9b`): zwei Bauten verglichen, Texterkennung an einer selbst erzeugten Seite grün. Behoben unter Windows: Slot-Vergabe, Absturz der Spracherkennung, übrig gebliebene Modellserver. Offen: Leptonica, libpng, libtiff, IJG und die Microsoft-C-Laufzeit sind nicht ausdrücklich zugelassen; Python, Sprachmodell und llama-server fehlen im Paket.
+
 ## 30.12.2026 – Öffnen ohne Modell, Vorschläge nach den Worten der Bitte, Datumsfragen rechnet das Programm (Eigentümer)
 - **Entscheidung.** Eine reine Öffnen-Bitte entscheidet der Code, vor dem Leselimit und ohne Modell. Nennt die Bitte „erinnern“, „Frist“, „Aufgabe“ oder „Termin“, steht nur diese Aktion zur Wahl; Titel und Datum kommen aus belegten Stellen oder bleiben leer. Eindeutige Datumsfragen rechnet `schnellweg`; freie Textrechnungen bekommen nur einen Prüfhinweis, keine Prompt-Regeln dafür. Am Gegenlaufsatz wird nicht nachgebessert. `main`, Modell und Sperre unverändert.
 - **Grund.** Auftrag des Eigentümers nach dem Praxislauf: Öffnen, Vorschläge und Routing im Hauptfeld.
