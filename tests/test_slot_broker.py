@@ -220,3 +220,18 @@ def test_ein_server_fuer_mehrere_mandanten_darf_ohne_die_gemessenen_isolationsfl
     prof = json.loads((Path(__file__).resolve().parent.parent / "core" / "operating_profiles.json").read_text(encoding="utf-8"))
     for stufe in prof["cloud_stufen"].values():
         assert flags_missing(stufe["server_flags_isolation"]) == []  # the profile of the cloud stages names exactly the measured set
+
+
+def test_verdraengt_wird_der_am_laengsten_ungenutzte_slot_auch_wenn_die_uhr_stillsteht():
+    with SlotServer(3) as srv:
+        server = LlamaServer(srv.url)
+        broker = SlotBroker(server, wait_s=5.0, clock=lambda: 0.0)  # a coarse clock: every use has the same time stamp
+        for owner in ("t1", "t2", "t3"):
+            with broker.lease(owner_key(owner, "s1")):
+                pass
+        with broker.lease(owner_key("t1", "s1")):  # t1 was used last, t2 is now the oldest
+            pass
+        oldest = broker.slot_of(owner_key("t2", "s1"))
+        with broker.lease(owner_key("t4", "s1")) as got:
+            assert got.slot == oldest
+        assert broker.slot_of(owner_key("t1", "s1")) is not None and broker.slot_of(owner_key("t2", "s1")) is None
