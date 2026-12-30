@@ -1,0 +1,65 @@
+{
+ "hinweis": "Kandidaten der Vollklasse (Büro-Server im Firmen-LAN). cpu: passt in einen Läufer mit 16 GB; gpu: für zwei T4 (30 GB), noch nicht gelaufen. Messwert ist nicht Freigabe.",
+ "modelle": [
+  {
+   "id": "qwen3.6-35b-a3b",
+   "hersteller": "Qwen/Qwen3.6-35B-A3B",
+   "art": "MoE, 35B gesamt, 3B aktiv",
+   "lizenz": "Apache-2.0",
+   "cpu": {
+    "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+    "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
+    "datei": "Qwen3.6-35B-A3B-UD-IQ3_XXS.gguf",
+    "bytes": 13211155424,
+    "sha256": "9c964e657212fea1f24905dd7b0a89b82fd807d19fab0b41da14251b07b88fbe"
+   },
+   "gpu": {
+    "repo": "unsloth/Qwen3.6-35B-A3B-GGUF",
+    "revision": "a483e9e6cbd595906af30beda3187c2663a1118c",
+    "datei": "Qwen3.6-35B-A3B-UD-Q4_K_M.gguf",
+    "bytes": 22134528992,
+    "sha256": "ac0e2c1189e055faa36eff361580e79c5bd6f8e76bffb4ce547f167d53e31a61"
+   }
+  },
+  {
+   "id": "gemma-4-26b-a4b",
+   "hersteller": "google/gemma-4-26B-A4B-it",
+   "art": "MoE, 25,2B gesamt, 3,8B aktiv",
+   "lizenz": "Apache-2.0",
+   "cpu": {
+    "repo": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
+    "revision": "d1c082be9cf3c8a514acf63b8761f4b41935842e",
+    "datei": "gemma-4-26B_q4_0-it.gguf",
+    "bytes": 14439363584,
+    "sha256": "3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d"
+   },
+   "gpu": {
+    "repo": "google/gemma-4-26B-A4B-it-qat-q4_0-gguf",
+    "revision": "d1c082be9cf3c8a514acf63b8761f4b41935842e",
+    "datei": "gemma-4-26B_q4_0-it.gguf",
+    "bytes": 14439363584,
+    "sha256": "3eca3b8f6d7baf218a7dd6bba5fb59a56ee25fe2d567b6f5f589b4f697eca51d"
+   }
+  },
+  {
+   "id": "qwen3.8-27b",
+   "hersteller": "Qwen/Qwen3.8-27B",
+   "art": "dicht, 27B",
+   "lizenz": "Apache-2.0",
+   "cpu": {
+    "repo": "unsloth/Qwen3.8-27B-GGUF",
+    "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+    "datei": "Qwen3.8-27B-UD-Q3_K_XL.gguf",
+    "bytes": 13146393504,
+    "sha256": "7b20f0679da6f5c6ec7971e241630f44fe1e123e5c99bfea90c433268b355723"
+   },
+   "gpu": {
+    "repo": "unsloth/Qwen3.8-27B-GGUF",
+    "revision": "4af51b3542f775b0a8e4b310bfb3f17e01c306c9",
+    "datei": "Qwen3.8-27B-UD-Q4_K_M.gguf",
+    "bytes": 16564259744,
+    "sha256": "1bce504dfecd84153666928a41d8a66706f0158d3a317bc5196b72819d7dc529"
+   }
+  }
+ ]
+}

@@ -30,6 +30,9 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(ROOT / "tools" / "live")]
 SAETZE = ("entwicklung", "kontrolle", "gegen", "welle")
 PORT_DIENST = 8000
 FRIST_S = 600  # core/live_start.json
+WARTEN_S = 400  # so lange wird ein Auftrag abgefragt
+DIENST = ["-m", "vyvy_core.dienst"]  # tools/live/vollklasse.py setzt für große Modelle eine Hülle mit längeren Fristen davor
+OHNE_GRENZE = False  # nur tools/live/vollklasse.py auf einer GPU-Maschine ohne steuerbare cgroup: dann wird kein Speicher der Gruppe gemessen
 
 
 def satz(name: str) -> dict:
@@ -195,7 +198,7 @@ def _auftrag(url: str, sitzung: str, pfad: str, koerper: dict) -> dict:
         vorab = d.get("vorab") or {}
         if vorschau_s is None and vorab.get("stellen"):
             vorschau_s, stellen = round(time.monotonic() - t0, 2), vorab["stellen"]
-        if code != 200 or d.get("status") in ("fertig", "fehler", "abgebrochen") or time.monotonic() - t0 > 400:
+        if code != 200 or d.get("status") in ("fertig", "fehler", "abgebrochen") or time.monotonic() - t0 > WARTEN_S:
             break
     ergebnis = d.get("ergebnis") or {}
     status = ergebnis.get("status") or ("fertig" if d.get("status") == "fertig" else d.get("status") or f"HTTP {code}")
@@ -239,8 +242,8 @@ def lauf(name: str, modell_datei: Path, out: Path, code_dir: Path = ROOT) -> Non
 
     from vyvy_core import ordner_index as I
 
-    cg = S._cgroup()
-    grenze = (cg / "memory.max").read_text().strip() if (cg / "memory.max").exists() else "max"
+    cg = Path("/ohne-grenze") if OHNE_GRENZE else S._cgroup()
+    grenze = "0" if OHNE_GRENZE else (cg / "memory.max").read_text().strip() if (cg / "memory.max").exists() else "max"
     if grenze == "max":
         raise SystemExit("Ohne Speichergrenze wird nicht gemessen: in einer begrenzten cgroup starten (systemd-run --scope -p MemoryMax=…).")
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -261,7 +264,7 @@ def lauf(name: str, modell_datei: Path, out: Path, code_dir: Path = ROOT) -> Non
         slots.mkdir()
         server = W.Server(out.with_suffix(".server.log"), ersetze={"--slot-save-path": str(slots)})  # wie tools/live/live.py: der feste Vorspann wird gespeichert und je Gespräch geladen
         t0 = time.monotonic()
-        dienst = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", "127.0.0.1", "--port", str(PORT_DIENST), "--pack", "qwen3.5-4b", "--mandant", "live", "--nativ", "--rate", "1000", "--frist", str(FRIST_S), "--slot-ordner", str(slots),
+        dienst = subprocess.Popen([sys.executable, *DIENST, "--host", "127.0.0.1", "--port", str(PORT_DIENST), "--pack", "qwen3.5-4b", "--mandant", "live", "--nativ", "--rate", "1000", "--frist", str(FRIST_S), "--slot-ordner", str(slots),
                                    "--ordner", str(ordner), "--ordner-modell", str(modell_datei.resolve()), "--ordner-server", str(live.server_pfad()), "--aktionen"],
                                   stdout=protokoll, stderr=subprocess.STDOUT, cwd=code_dir, env={**os.environ, "VYVY_SERVER_URL": f"http://127.0.0.1:{W.PORT}", "VYVY_DATEN": str(daten)})
         try:
@@ -326,7 +329,7 @@ def lauf(name: str, modell_datei: Path, out: Path, code_dir: Path = ROOT) -> Non
                 print(json.dumps({"id": a["id"], "status": r["status"], "s": r["s"]}, ensure_ascii=False), flush=True)
             doc["lebt"] = server.p.poll() is None and dienst.poll() is None
         finally:
-            doc.update(spitze_mib=int((cg / "memory.peak").read_text()) // S.MIB if (cg / "memory.peak").exists() else None, oom_kill=S._zahlen(cg / "memory.events").get("oom_kill"))
+            doc.update(spitze_mib=int((cg / "memory.peak").read_text()) // S.MIB if (cg / "memory.peak").exists() else None, oom_kill=S._zahlen(cg / "memory.events").get("oom_kill") if (cg / "memory.events").exists() else None)
             speichere()
             dienst.terminate()
             dienst.wait(30)
