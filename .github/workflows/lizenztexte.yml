@@ -4,7 +4,7 @@ name: Lizenztexte
 on:
   push:
     branches: [lokal/auslieferung-eu]
-    paths: [".github/workflows/lizenztexte.yml", "tools/lizenztexte.py", "core/lieferumfang.json", "requirements.txt", "tools/texterkennung_bau.py", ".github/actions/texterkennung/**"]
+    paths: [".github/workflows/lizenztexte.yml", "tools/lizenztexte.py", "core/lieferumfang.json", "requirements.txt", "tools/pillow_pruefen.py", "tools/texterkennung_bau.py", ".github/actions/texterkennung/**"]
   workflow_dispatch:
 
 permissions:
@@ -65,6 +65,10 @@ jobs:
           cp versionen.txt lizenzen/
           if [ -d lizenzen-nachweis ]; then cp lizenzen-nachweis/* lizenzen/; fi
           exit $rc
+
+      - name: Pillow-Rad untersuchen (nichts unter GPL oder LGPL darin)
+        if: always()
+        run: python tools/pillow_pruefen.py --aus lizenzen/pillow-inhalt.json
 
       - name: Ergebnis
         if: always()
