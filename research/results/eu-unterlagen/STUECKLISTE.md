@@ -81,6 +81,8 @@ libxml2 2.15.4 und libxslt 1.1.45 statisch, ohne zlib, lxml 6.2.1 dagegen gebaut
 | Windows | gegen icu.dll | u. a. icu.dll, bcrypt.dll | nichts | 2248 bestanden, 48 rot wie mit dem amtlichen Rad | 52725255250 |
 | Windows | ohne iconv | u. a. bcrypt.dll | 18, siehe unten | 2248 bestanden, 48 rot wie mit dem amtlichen Rad | 52725255250 |
 
+Die roten Tests in der Tabelle traten mit dem amtlichen Rad genauso auf; die Ursachen sind behoben. Im Lauf 52776518545 ist in allen sechs Varianten kein Test rot (bestanden: Linux 2523, macOS 2523, Windows 2522).
+
 Ohne iconv und ICU entfallen (lesend): UTF-32, windows-1250, -1251, -1253, -1254, IBM437, IBM850, IBM037, macintosh, KOI8-R, Shift_JIS, EUC-JP, GB2312, GBK, GB18030, Big5, EUC-KR, außerdem Python-Zeichenketten mit Zeichen jenseits der BMP (etwa Emoji) als Eingabe. Erhalten bleiben UTF-8, UTF-16, US-ASCII, ISO-8859-1, -2, -5, -7, -9, -15 und windows-1252. In jeder Eigenbau-Variante entfällt außerdem das Lesen komprimierter XML-Dateien (zlib).
 
 ## Pillow: nichts unter GPL oder LGPL im Paket (30.12.2026, Cloud)
