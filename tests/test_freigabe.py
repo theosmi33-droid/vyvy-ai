@@ -390,3 +390,17 @@ def test_ohne_gebautes_modell_laesst_sich_die_maske_nicht_einschalten(tmp_path):
     with pytest.raises(I.OrdnerFehler, match="fehlt"):
         rag.setze_maske(True)
     assert not rag.maske_an
+
+
+def test_ein_weg_aus_der_freigabe_wird_auch_dann_nicht_gelesen_wenn_er_nicht_als_verknuepfung_gilt(tmp_path, monkeypatch):
+    aussen, ordner = tmp_path / "aussen", tmp_path / "ordner"
+    aussen.mkdir()
+    (ordner / "A").mkdir(parents=True)
+    word(aussen / "liste.docx", "Kennzahl Sperrkanarie von außerhalb")
+    (ordner / "A" / "weg").symlink_to(aussen, target_is_directory=True)  # wie eine Verzweigung von Windows: Die Suche läuft hinein
+    s = (aussen / "liste.docx").stat()
+    monkeypatch.setattr(I, "ordnerstand", lambda o, frei=(): ({"A/weg/liste.docx": (s.st_size, s.st_mtime_ns)}, []))
+    monkeypatch.setattr(Path, "is_symlink", lambda self: False)
+    for frei in ((".",), ("A",)):
+        assert I.aktualisiere(ordner.resolve(), tmp_path / "index.db", einbetter(tmp_path), frei=frei)
+        assert b"Sperrkanarie" not in (tmp_path / "index.db").read_bytes()

@@ -371,7 +371,9 @@ def aktualisiere(ordner: Path, db: Path, einbetter: Einbetter, halt=lambda: Fals
                     continue
                 name, stand = offen.pop(0)
                 pfad = ordner / name
-                if not pfad.is_file() or pfad.is_symlink() or not gedeckt(pfad.resolve().relative_to(ordner).as_posix() if pfad.resolve().is_relative_to(ordner) else "", frei):
+                echt, wurzel = pfad.resolve(), ordner.resolve()
+                # der wirkliche Ort zählt, nicht der Name: Eine Verzweigung von Windows gilt nicht als Verknüpfung und darf trotzdem nicht aus der Freigabe führen
+                if not pfad.is_file() or pfad.is_symlink() or not echt.is_relative_to(wurzel) or not gedeckt(echt.relative_to(wurzel).as_posix(), frei):
                     continue  # inzwischen gelöscht oder verschoben; das nächste Nachsehen räumt auf
                 v = c.execute("SELECT n FROM versuch WHERE name = ? AND bytes = ? AND mtime = ?", (name, *stand)).fetchone()
                 n = (v[0] if v else 0) + 1

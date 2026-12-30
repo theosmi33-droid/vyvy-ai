@@ -48,7 +48,7 @@ Keiner dieser Zweige liegt auf `main`.
 
 **Zusatz-Maske (zuschaltbar, Standard aus):** ersetzt vor dem Index feste Muster (IBAN und Konto, Anschrift, Telefon, Geburtsdatum, Steuer- und Versicherungsnummern) durch Platzhalter. Sie ist **keine** Sperre für Lohn- oder Gesundheitsangaben, erkennt nicht jede Stelle und gilt nicht für hochgeladene Dateien. Scheitert sie an einer Datei, wird diese nicht eingelesen.
 
-Messwerte an erfundenen Unterlagen: Lauf `Freigabe-Nachweis` (Cloud).
+Gemessen an erfundenen Unterlagen (Cloud, Lauf 52756736904, kein Nachweis durch den Auditor): In freigegebenen Ordnern kam auf 106 Rechnungen, je als DOCX und PDF, jedes Wort an (0 zurückgehaltene Rechnungen, obere 95-%-Grenze 2,8 % je Format). Mit Zusatz-Maske gehen dort 12 bis 17 % der Wörter verloren, vor allem durch die gewollten Ersetzungen von Anschriften, Telefon und Konto. Das Sicherheitsnetz hält nur einen kleinen Teil der heiklen Unterlagen zurück.
 
 ## Menschliche Aufsicht und Transparenz
 
