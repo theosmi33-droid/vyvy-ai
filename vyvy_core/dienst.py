@@ -664,6 +664,8 @@ class Dienst:
             if schreibpruefung.schweizer(frage, land):
                 text = schreibpruefung.ohne_scharfes_s(text, f"{frage} {auswahl} {' '.join(texte.values())}")
             hinweise = [*hinweise, *schreibpruefung.hinweise(text, frage, auswahl), *entwurfstreue.abgleich(frage, text), *bedeutung.hinweise(text, frage, auswahl, "\n".join(texte.values()))]
+        if ans.status in ("answered", "written", "partial") and not abgeschnitten and (formel := entwurf.formel_hinweis(text, (ans.trace.get("kern") or {}).get("rechenlog") or [])):
+            hinweise = [*hinweise, formel]
         return 200, {"text": text, "ungeprueft": verify.UNGEPRUEFT.findall(text), **fuer_pruefer, "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
 

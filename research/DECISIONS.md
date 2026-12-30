@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 31.12.2026 – Ungeprüfte Tage und selbst gewählte Formeln werden in der Antwort benannt (Eigentümer)
+- **Grund.** Datums- und Rechenwerkzeug bestätigen, was das Modell hineingibt: Ein geratener Tag und ein Ergebnis aus falscher Formel galten als belegt (nachgestellt ohne Modell; gleiches Verhalten auf `main`).
+- **Entscheidung.** Ein Tag, den nur das Modell genannt hat, steht in der Klammer „nicht geprüft“. Bei einer frei geschriebenen Formel hinter einer genannten Zahl steht die Rechnung als Hinweis dabei. Abgewiesen wird nicht: Das sperrte auch richtige Antworten. `kern.py` und `tools.py` unverändert.
+- **Ergebnis.** Auf `lokal/rechen-datum-hinweis`, nicht auf `main`. Gezielte Tests lokal: 2.058 bestanden, 27 übersprungen, 2 rot (eine Ursache behoben, der andere Test einzeln grün), danach die Dienst-Tests mit 109 bestanden. Wirkung mit einem echten Modell nicht gemessen.
+
 ## 28.12.2026 – Öffentliches Repository: Namensprüfung aus dem Test genommen (Eigentümer)
 - **Entscheidung.** Der öffentliche Test enthält keine Schreibweise fremder Namen mehr; die Prüfung liegt in der Prüfung vor dem Push. Neutrale Begriffe wie „Partneranwendung“ bleiben.
 - **Nicht geändert.** Die Git-Historie wird nicht umgeschrieben; Commit-Kennungen und der Prüfling `0a2a04ad` bleiben. Alte Zweige werden erst nach dem Audit getrennt aufgeräumt.
