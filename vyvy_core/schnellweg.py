@@ -131,10 +131,10 @@ def _abstand(doc: dict) -> str:
 
 # Feiertage nach Namen: Muster (klein geschrieben), Name und Lage – Abstand zum Ostersonntag, (Monat, Tag) oder je Land (None)
 FEIERTAGE = (
-    (r"gründonnerstag", "Gründonnerstag"), (r"karfreitag", "Karfreitag"), (r"ostersonntag|ostern", "Ostersonntag"), (r"ostermontag", "Ostermontag"), (r"christi himmelfahrt|auffahrt", "Christi Himmelfahrt"),
+    (r"gründonnerstag", "Gründonnerstag"), (r"karfreitag", "Karfreitag"), (r"ostersonntag|ostern", "Ostersonntag"), (r"ostermontag", "Ostermontag"), (r"christi himmelfahrt|auffahrt|uffahrt", "Christi Himmelfahrt"),
     (r"pfingstsonntag|pfingsten", "Pfingstsonntag"), (r"pfingstmontag", "Pfingstmontag"), (r"fronleichnam", "Fronleichnam"), (r"aschermittwoch", "Aschermittwoch"), (r"rosenmontag", "Rosenmontag"),
     (r"faschingsdienstag|fastnachtsdienstag|fasnachtsdienstag", "Faschingsdienstag"), (r"neujahr(?:stag)?", "Neujahr"), (r"berchtoldstag", "Berchtoldstag"), (r"heilige[nr]? drei könige|dreikönig(?:stag)?", "Heilige Drei Könige"),
-    (r"tag der arbeit", "Tag der Arbeit"), (r"mariä himmelfahrt", "Mariä Himmelfahrt"), (r"bundesfeier", "Bundesfeier"), (r"tag der deutschen einheit", "Tag der Deutschen Einheit"), (r"reformationstag", "Reformationstag"),
+    (r"tag der arbeit", "Tag der Arbeit"), (r"mariä himmelfahrt", "Mariä Himmelfahrt"), (r"bundesfeier(?:tag)?", "Bundesfeier"), (r"tag der (?:deutschen )?einheit", "Tag der Deutschen Einheit"), (r"reformationstag", "Reformationstag"),
     (r"allerheiligen", "Allerheiligen"), (r"allerseelen", "Allerseelen"), (r"mariä empfängnis", "Mariä Empfängnis"), (r"heiligabend|heiliger abend", "Heiligabend"), (r"(?:erste[rn]?|1\.) weihnachts(?:feier)?tag|christtag", "1. Weihnachtstag"),
     (r"(?:zweite[rn]?|2\.) weihnachts(?:feier)?tag|stefanitag|stephanstag|stefanstag", "2. Weihnachtstag"), (r"silvester", "Silvester"), (r"nationalfeiertag", "Nationalfeiertag"),
     (r"(?:eidg(?:enössische[rn]?|\.)?\s+)(?:dank-,?\s*)?(?:bu(?:ß|ss)-?\s+und\s+)?bettag", "Eidgenössischer Bettag"), (r"bu(?:ß|ss)-?\s+und\s+bettag", "Buß- und Bettag"), (r"josefitag|josefi|josefstag", "Josefitag"),

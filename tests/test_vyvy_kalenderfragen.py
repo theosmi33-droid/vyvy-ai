@@ -99,3 +99,32 @@ def test_im_dienst_antwortet_das_programm_ohne_modell(dienst_url, modell):  # no
     modell.skript[:] = []
     code, doc, _ = rufe(url, "/v1/antwort", "POST", {"frage": "Auf welches Datum fällt der Karfreitag 2027?"}, {"X-Vyvy-Sitzung": sitzung(url)})
     assert code == 200 and doc["weg_regel"] == "schnellweg" and "26.03.2027" in doc["text"], doc
+
+
+@pytest.mark.parametrize("frage,erwartet", [
+    ("Wann ist Christi Himmelfahrt 2027? Ich muss noch den Dienstplan fertig machen.", "06.05.2027"),
+    ("Du, wann is nächstes Johr der Karfreitag? Brauch des für die Werkstatt.", "26.03.2027"),
+    ("Ostermontag '28 – welches Datum ist das? Die Chefin will die Liste.", "17.04.2028"),
+    ("Die Probezeit geht vom 15.9.2027 bis 14.12.2027. Wie viele Arbeitstage hat sie da?", "Arbeitstage"),
+    ("Gips kam am 9. Juli 2027 drauf, Kontrolle ist am 20. August 2027. Wie viele Tage sind das?", ": 42 Tage"),
+])
+def test_angaben_fuer_fragen_mit_beiwerk(frage, erwartet):
+    assert erwartet in RF.kalenderangaben(frage, "", HEUTE), frage
+
+
+@pytest.mark.parametrize("frage", [
+    "Schreib eine Mail, dass wir am Karfreitag 2027 zu haben?",
+    "Übersetze ins Englische: Wann ist Karfreitag 2027?",
+    "Trag den Betriebsausflug am Tag nach Fronleichnam 2030 in den Kalender ein.",
+    "Wie viele Gäste kommen an Silvester, wenn wir 2027 oder 2028 feiern?",
+    "Der Zeitraum geht vom 01.03.2027 bis 05.03.2027.",
+])
+def test_keine_angaben_bei_auftraegen_und_unklarem(frage):
+    assert RF.kalenderangaben(frage, "", HEUTE) == "", frage
+
+
+def test_im_dienst_steht_der_gerechnete_tag_unter_der_antwort(dienst_url, modell):  # noqa: F811
+    _, url = dienst_url
+    modell.skript[:] = [{"content": json.dumps({"aktion": "antwort", "args": [], "art": "text", "text": "Das sollte vor dem Dienstplan geklärt sein."})}]
+    code, doc, _ = rufe(url, "/v1/antwort", "POST", {"frage": "Wann ist Christi Himmelfahrt 2027? Ich muss noch den Dienstplan fertig machen."}, {"X-Vyvy-Sitzung": sitzung(url)})
+    assert code == 200 and "Das Programm hat dazu gerechnet:" in doc["text"] and "06.05.2027" in doc["text"], doc

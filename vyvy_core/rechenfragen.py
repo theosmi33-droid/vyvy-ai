@@ -156,6 +156,42 @@ def _abstandsfrage(klein: str, land: str) -> dict | None:
     return doc
 
 
+_FRAGT = re.compile(r"\?|\b(?:wann|wänn|welche[rsnm]?|datum|wochentag|wie\s*vie?l\w*|arbeitstage)\b")
+_AUFTRAG_AM_TEXT = re.compile(r"\b(?:übersetz\w*|kürz\w*|korrigier\w*|überarbeit\w*|umformulier\w*|verbesser\w*|notiz|aushang|schreiben|newsletter|text)\b")
+_TAGEWORT = re.compile(r"\b(?:(?P<art>arbeits|werk)tage|(?:kalender)?tagen?)\b")
+
+
+def kalenderangaben(text: str, land: str, heute: dt.date) -> str:
+    """Zweite Stufe für Fragen mit Beiwerk: Was die Frage an Feiertagen oder einem Zeitraum nennt, rechnet das Programm, gibt es dem Modell mit und zeigt es. Leer bei Schreib- und Textaufträgen und wenn nichts eindeutig ist."""
+    klein = " ".join(text.lower().split())
+    if len(klein) > 400 or not _FRAGT.search(klein) or _SCHREIBEN.search(klein) or _AUFTRAG_AM_TEXT.search(klein):
+        return ""
+    if m := _LAND.search(klein):
+        land = {"deutschland": "DE", "österreich": "AT"}.get(m[1], "CH")
+    land = land if land in ("DE", "AT", "CH") else ""
+    tage, docs = TE._alle_tage(klein, "2000-01-01"), []
+    namen = list(dict.fromkeys(SW.FEIERTAGE[int(x.lastgroup[1:])][1] for x in _FEIERTAG.finditer(klein)))
+    jahre = {int(x["zahl"]) if x["zahl"] else heute.year + bool(x["naechstes"]) for x in _JAHR.finditer(klein)} | {2000 + int(x) for x in re.findall(r"['’](\d\d)\b", klein)}
+    if namen and not tage and len(namen) <= 3 and len(jahre) <= 1:
+        docs.append({"aktion": "feiertag", "namen": ", ".join(namen), "jahr": str(min(jahre)) if jahre else "", "ab": heute.isoformat(), "land": land or SW.HEIMAT.get(namen[0], "DE")})
+    woerter = list(_TAGEWORT.finditer(klein))
+    if len(tage) == 2 and tage[1][2] and woerter:
+        try:
+            a, b = (dt.date(int(j or tage[1][2]) + (2000 if len(j or tage[1][2]) == 2 else 0), mo, t) for t, mo, j, *_ in tage)
+        except ValueError:
+            return ""
+        art = next((x["art"] for x in woerter if x["art"]), None)
+        if a <= b and art:
+            docs.append({"aktion": "arbeitstage", "von": a.isoformat(), "bis": b.isoformat(), "art": "werktage" if art == "werk" and not _OHNE_SAMSTAG.search(klein) else "arbeitstage", "land": land or "DE"})
+        elif a <= b:
+            beide = _BIS_UND_MIT.search(klein) or re.search(r"\b(?:einschließlich|inklusive|inkl|beide\w*|mitgezählt|mitgerechnet)\b|erster und letzter", klein)
+            docs.append({"aktion": "abstand", "von": a.isoformat(), "bis": b.isoformat(), "mit_beiden": "ja" if beide and not re.search(r"\bnicht\b", klein) else ""})
+    try:
+        return "\n".join(SW.fuehre_aus(d) for d in docs)
+    except (ValueError, OverflowError):
+        return ""
+
+
 def reine_datumsfrage(text: str) -> bool:
     """Will die Person nur den Tag wissen? Dann antwortet das Programm allein."""
     return len(text) <= 200 and bool(_FRAGEFORM.search(text)) and not _SCHREIBEN.search(text)

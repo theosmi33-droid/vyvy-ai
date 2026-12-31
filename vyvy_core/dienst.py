@@ -552,7 +552,8 @@ class Dienst:
         if datum is not None and RF.reine_datumsfrage(frage):
             return self._schnell(sitzung, datum, frage, t0)
         rechnung = SW.fuehre_aus(datum).split("\n")[0] if datum is not None else ""
-        an_modell = f"{frage}\n\n(Vom Programm gerechnet: {rechnung})" if rechnung else frage  # in einer Schreibbitte bekommt das Modell den fertigen Tag
+        kalender = "" if rechnung or auswahl.strip() else RF.kalenderangaben(frage, land, heute())  # Feiertage und Zeiträume in einer Frage mit Beiwerk
+        an_modell = f"{frage}\n\n(Vom Programm gerechnet: {rechnung or kalender})" if rechnung or kalender else frage  # in einer Schreibbitte bekommt das Modell den fertigen Tag
         ordner = self.daten / "dateien" / sitzung
 
         vorhanden: list[str] = []  # die Dateien des Gesprächs, wenn der Zug beginnt
@@ -714,7 +715,9 @@ class Dienst:
             hinweise = [*hinweise, *schreibpruefung.hinweise(text, frage, auswahl), *entwurfstreue.abgleich(an_modell, text), *bedeutung.hinweise(text, frage, auswahl, "\n".join(texte.values()))]
         if rechnung and re.findall(r"\d{2}\.\d{2}\.\d{4}", rechnung)[-1] not in text:  # der Text nennt den Tag nicht oder einen anderen
             text = f"{text}\n\nDas Programm hat dazu gerechnet:\n- {rechnung}"
-        if not (rechnung or vorhanden or auswahl.strip() or aus_der_frage() or gerechnet) and ans.status in ("answered", "partial") and RF.freie_textrechnung(frage):
+        if kalender:  # immer gezeigt: Das Modell kann den mitgegebenen Wert verfehlen
+            text = f"{text}\n\nDas Programm hat dazu gerechnet:\n{kalender}"
+        if not (rechnung or kalender or vorhanden or auswahl.strip() or aus_der_frage() or gerechnet) and ans.status in ("answered", "partial") and RF.freie_textrechnung(frage):
             hinweise = [*hinweise, RF.NICHT_NACHGERECHNET]
         if ans.status in ("answered", "written", "partial") and not abgeschnitten and (formel := entwurf.formel_hinweis(text, (ans.trace.get("kern") or {}).get("rechenlog") or [])):
             if RF.NICHT_NACHGERECHNET in hinweise:  # gerechnet hat das Werkzeug: „die KI hat selbst gerechnet“ widerspräche dem nächsten Satz
