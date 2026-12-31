@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 31.12.2026 – Ungeprüfte Tage und selbst gewählte Formeln werden in der Antwort benannt (Eigentümer)
+- **Grund.** Datums- und Rechenwerkzeug bestätigen, was das Modell hineingibt: Ein geratener Tag und ein Ergebnis aus falscher Formel galten als belegt (nachgestellt ohne Modell; gleiches Verhalten auf `main`).
+- **Entscheidung.** Ein Tag, den nur das Modell genannt hat, steht in der Klammer „nicht geprüft“. Bei einer frei geschriebenen Formel hinter einer genannten Zahl steht die Rechnung als Hinweis dabei. Abgewiesen wird nicht: Das sperrte auch richtige Antworten. `kern.py` und `tools.py` unverändert.
+- **Ergebnis.** Auf `lokal/rechen-datum-hinweis`, nicht auf `main`. Gezielte Tests lokal: 2.058 bestanden, 27 übersprungen, 2 rot (eine Ursache behoben, der andere Test einzeln grün), danach die Dienst-Tests mit 109 bestanden. Öffentliche Tests für `5fede768` auf GitHub grün (Lauf 52861089871). Wirkung mit einem echten Modell nicht gemessen.
+
 ## 30.12.2026 – Lange Unterlagen über Auszüge, Fristenworte in den Rechner, ein auszurechnender Tag wird nie abgeschrieben (Eigentümer)
 - **Entscheidung.** Vorschläge zu langen Unterlagen entstehen aus den passenden Auszügen statt abgelehnt zu werden. Zahlungsziel, Skonto- und Kündigungsfrist gehen an den Rechner, mehr Wendungen öffnen ein Dokument ohne Modell, die Belegprüfung hat eine Frist und gibt den Modellplatz wieder frei, die selbst ergänzte Unterschrift entfällt. Ist ein Tag erst auszurechnen, bleibt das Datumsfeld leer; aus einem Auszug zählt für das Datum nur die Titelzeile.
 - **Grund.** Fünf gemessene Lücken aus dem Praxislauf. Die erste Fassung der Auszüge trug im Regressionssatz falsche Daten ein (Lauf 52714759335), darum die Sperre für das Datumsfeld.

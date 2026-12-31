@@ -36,6 +36,7 @@ FORM = ("Anrede mit", "Ein Brief", "Für die Datei", "Der Text lässt Angaben", 
 IN_WORTEN = "Betrag oder Tag in Worten"
 HOECHSTENS = 12  # mehr Klammern liest niemand mehr nach
 SCHLUSS = "Was in eckigen Klammern als „nicht geprüft“ markiert ist, steht weder in Ihrer Frage noch in Ihren Dateien, und das Programm konnte es nicht nachrechnen. Bitte prüfen Sie es, bevor Sie den Text verwenden."
+FORMEL_OFFEN = "Die Formel hat die KI gewählt; ob sie zur Frage passt, hat das Programm nicht geprüft."
 SCHLUSS_UMSTAND = "Was als „steht nicht im Auftrag“ markiert ist, hat die KI ergänzt. Bitte streichen Sie es, wenn es nicht stimmt."
 ANGEHALTEN = "Diesen Text zeige ich nicht: Ein Geldbetrag darin steht weder in Ihrer Frage noch in Ihren Dateien, und das Programm konnte ihn nicht nachrechnen. Nennen Sie mir den richtigen Betrag, dann mache ich weiter."
 
@@ -389,7 +390,45 @@ def merke(text: str, lauf) -> None:
     stellen, sperre = _pruefe(text, lauf)
     ohne_quelle = _pruefe(text, lauf, trotzdem=True)[0] if sperre else stellen
     in_worten = {str(w) for m in _IN_WORTEN.finditer(text) for w in Z.zahlen(_in_ziffern(m[0]))} if sperre else set()
-    zeiten["entwurf"] = {"text": text, "stellen": stellen, "sperre": sperre, "unbelegt": sorted(in_worten | {str(w) for a, b, geld in ohne_quelle if geld for w in Z.zahlen(text[a:b])})}
+    zeiten["entwurf"] = {"text": text, "stellen": stellen, "sperre": sperre, "unbelegt": sorted(in_worten | {str(w) for a, b, geld in ohne_quelle if geld for w in Z.zahlen(text[a:b])}),
+                         "heute": str(lauf.heute), "modell_tage": _tage_vom_modell(lauf)}
+
+
+def _tage_vom_modell(lauf) -> list[str]:
+    """Tage aus dem Datums- oder Zeitwerkzeug, die keine Quelle kennt: Das Modell hat sie selbst hineingegeben, und das Werkzeug bestätigt jeden."""
+    ergebnisse = [str(v) for k, v in (getattr(lauf, "cache", None) or {}).items() if k.startswith(("datum|", "zeit|"))]
+    if not ergebnisse:
+        return []
+    genannt = {d.isoformat() for e in ergebnisse for d, _, _ in termine.tage_im_text(e, str(lauf.heute))}
+    return sorted(genannt - _Quellen(lauf).tage)
+
+
+def markiere_modell_tage(text: str, kern: dict) -> str | None:
+    """Die Antwort mit jedem Tag, den nur das Modell genannt hat, in der Klammer „nicht geprüft“; None, wenn keiner darin steht."""
+    stand = (kern.get("zeiten") or {}).get("entwurf") or {}
+    tage = set(stand.get("modell_tage") or [])
+    if not tage:
+        return None
+    ohne_jahr = {t[5:] for t in tage}
+    schon = [(m.start(), m.end()) for m in V.UNGEPRUEFT.finditer(text)]
+    marken = [(von, bis, "nicht geprüft") for d, von, bis in termine.tage_im_text(text, stand["heute"])
+              if (d.isoformat() in tage if V._dates(text[von:bis]) or re.search(r"20\d\d", text[von:bis]) else d.isoformat()[5:] in ohne_jahr) and not any(a <= von < b for a, b in schon)]
+    return "\n\n".join([_mit_klammern(text, marken).strip(), SCHLUSS]) if marken else None
+
+
+def formel_hinweis(text: str, rechenlog: list) -> str | None:
+    """Die Rechnung hinter einer Zahl der Antwort, wenn das Modell den Ausdruck selbst geschrieben hat: Der Rechner rechnet jede Formel richtig, auch die falsche. Die festen Arten von „prozent“ sind nicht gemeint."""
+    genannt = {_cent(w) for w in Z.zahlen(text)}
+    frei = [(str(x[1][0]).lower(), str(x[1][-1]), str(x[2])) for x in rechenlog if len(x) > 2 and x[0] == "rechne" and re.search(r"[-+*/]", str(x[1][-1]))]
+    zeigen = {i for i, (_, _, zeile) in enumerate(frei) if (w := Z.parse(zeile.split("=")[-1].strip())) is not None and _cent(w) in genannt and zeile not in text}
+    for i in sorted(zeigen):
+        namen = set(re.findall(r"[A-Za-zÄÖÜäöüß_]\w*", frei[i][1].lower()))
+        zeigen |= {j for j, (name, _, _) in enumerate(frei[:i]) if name in namen}
+    if not zeigen:
+        return None
+    zeilen = [frei[i][2] if len(zeigen) > 1 else frei[i][2].split("=", 1)[1] for i in sorted(zeigen)]
+    zeilen = [re.sub(r"\s+", " ", z.replace("*", " × ").replace("+", " + ").replace("-", " − ")).strip() for z in zeilen]
+    return f"So gerechnet: {'; '.join(zeilen)}. {FORMEL_OFFEN}"
 
 
 def ist_brief(text: str, frage: str) -> bool:

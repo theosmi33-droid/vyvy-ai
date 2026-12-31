@@ -232,6 +232,8 @@ def _entwurf_statt_ablehnung(a: Answer, utterance: str) -> Answer:
     gezeigt = entwurf.zeige(a.text, kern, utterance, a.trace.get("rechtsquellen")) if a.status == "partial" and not (a.trace.get("abgeschnitten") or a.trace.get("zu_lang")) else None
     if gezeigt is None and a.status == "answered" and (brief := entwurf.markiere_brief(a.text, kern, utterance, bool(a.trace.get("dateien")))):
         gezeigt, a.status = (brief, "gezeigt"), "partial"
+    if gezeigt is None and a.status == "answered" and (markiert := entwurf.markiere_modell_tage(a.text, kern)):
+        gezeigt, a.status = (markiert, "gezeigt"), "partial"
     offen = (kern.get("zeiten") or {}).pop("entwurf", None) or {}
     a.trace["unbelegt"] = offen.get("unbelegt") or []
     if gezeigt is not None:
