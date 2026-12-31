@@ -1,0 +1,289 @@
+{
+ "betrieb": "Erfundene Büroeingaben zu Feiertagen und Zeiträumen; 31.12.2026 von einem Helfer ohne Blick auf den Code formuliert. Nach der ersten Messung nur noch Regressionssatz; kein Nachweis durch den Auditor.",
+ "dokumente": [
+  {
+   "pfad": "Buero/Notiz",
+   "format": "docx",
+   "zeilen": [
+    "Interne Notiz",
+    "Der Drucker im Flur hat neues Papier."
+   ]
+  }
+ ],
+ "fragen": [],
+ "bitten": [],
+ "aufgaben": [
+  {
+   "id": "p01",
+   "art": "feiertag",
+   "bitte": "Wann ist 2027 Fronleichnam? Wir wollen am Freitag danach die Praxis zumachen, weil eh die halbe Belegschaft den Brückentag nehmen will.",
+   "soll": [
+    "27.05.2027"
+   ]
+  },
+  {
+   "id": "p02",
+   "art": "feiertag",
+   "bitte": "auf welchen wochentag fällt der tag der deutschen einheit 2028 – muss den dienstplan fürs pflegeheim anpassen",
+   "soll": [
+    "Dienstag"
+   ]
+  },
+  {
+   "id": "p03",
+   "art": "feiertag",
+   "bitte": "Wänn isch Uffahrt 2027? Mir müend no de Vereinsusflug plane, bevor alli scho öppis vorhend.",
+   "soll": [
+    "06.05.2027"
+   ]
+  },
+  {
+   "id": "p04",
+   "art": "feiertag",
+   "bitte": "datum ostermontag 2029 deutschland",
+   "soll": [
+    "02.04.2029"
+   ]
+  },
+  {
+   "id": "p05",
+   "art": "feiertag",
+   "bitte": "Unser Kunde in Österreich fragt wegen der Lieferung: An welchem Wochentag ist 2027 der Nationalfeiertag? Wenn das ein Dienstag ist, liefern wir lieber erst am Mittwoch.",
+   "soll": [
+    "Dienstag"
+   ]
+  },
+  {
+   "id": "p06",
+   "art": "feiertag",
+   "bitte": "pfingstmontag 2030 wann?? brauch das für die hallenbelegung vom turnverein",
+   "soll": [
+    "10.06.2030"
+   ]
+  },
+  {
+   "id": "p07",
+   "art": "feiertag",
+   "bitte": "Sag mal, wann ist nächstes Jahr Karfreitag? Der Wirt vom Vereinsheim hat wegen der Vermietung angefragt und da geht ja keine Tanzveranstaltung.",
+   "soll": [
+    "26.03.2027"
+   ]
+  },
+  {
+   "id": "p08",
+   "art": "feiertag",
+   "bitte": "Welcher Wochentag ist der 1. Mai 2027? Wenn das ein Samstag ist, mault wieder die ganze Werkstatt.",
+   "soll": [
+    "Samstag"
+   ]
+  },
+  {
+   "id": "p09",
+   "art": "feiertag",
+   "bitte": "Mariä Empfängnis 2028, was is des für a Wochentag? Die Kollegin aus Salzburg is da nämlich ned erreichbar und wir ham a Abgabe.",
+   "soll": [
+    "Freitag"
+   ]
+  },
+  {
+   "id": "p10",
+   "art": "feiertag",
+   "bitte": "Auf welches Datum fällt in der Schweiz 2029 der Eidgenössische Dank-, Buss- und Bettag? Die Kirchgemeinde braucht das fürs Gemeindeblatt.",
+   "soll": [
+    "16.09.2029"
+   ]
+  },
+  {
+   "id": "p11",
+   "art": "feiertag",
+   "bitte": "buß und bettag 2027 datum?? lohnbüro, wir haben seit neuestem zwei leute in sachsen",
+   "soll": [
+    "17.11.2027"
+   ]
+  },
+  {
+   "id": "p12",
+   "art": "feiertag",
+   "bitte": "Heilige Drei Könige 2030 – was für ein Tag ist das? Wir müssen noch die Sternsinger einteilen und die Schule will vorher Bescheid.",
+   "soll": [
+    "Sonntag"
+   ]
+  },
+  {
+   "id": "p13",
+   "art": "feiertag",
+   "bitte": "wann ist christi himmelfahrt 2028, chefin will danach betriebsurlaub machen und ich soll die patienten rechtzeitig informieren",
+   "soll": [
+    "25.05.2028"
+   ]
+  },
+  {
+   "id": "p14",
+   "art": "feiertag",
+   "bitte": "Für den Jahreskalender der Gemeinde: Auf welchen Wochentag fällt Allerheiligen 2030?",
+   "soll": [
+    "Freitag"
+   ]
+  },
+  {
+   "id": "p15",
+   "art": "tage",
+   "bitte": "wie viele tage sinds vom 15.02.2027 bis 30.04.2027? so lang läuft die frist für die mängelbehebung und ich will nix verpennen",
+   "soll": [
+    "74"
+   ]
+  },
+  {
+   "id": "p16",
+   "art": "tage",
+   "bitte": "Die Schulung für die neue Praxissoftware war am 8. März 2027, umgestellt wird am 3. Mai 2027. Wie viele Tage liegen dazwischen? Ich fürchte, bis dahin haben alle wieder alles vergessen.",
+   "soll": [
+    "56"
+   ]
+  },
+  {
+   "id": "p17",
+   "art": "tage",
+   "bitte": "Tage 1.7.28 bis 31.12.28, beide mitzählen (Nebenkosten anteilig, Mieterwechsel)",
+   "soll": [
+    "184"
+   ]
+  },
+  {
+   "id": "p18",
+   "art": "tage",
+   "bitte": "Wie viele Tage sind's vom 1. Jänner 2027 bis zum Feuerwehrfest am 19. Juni 2027? Der Kommandant will a Countdown-Tafel aufstellen.",
+   "soll": [
+    "169"
+   ]
+  },
+  {
+   "id": "p19",
+   "art": "tage",
+   "bitte": "Unsere Kassierin war vom 12.04.2029 bis und mit 27.04.2029 krank, wie viele Kalendertage sind das? Brauche ich für die Taggeldversicherung.",
+   "soll": [
+    "16"
+   ]
+  },
+  {
+   "id": "p20",
+   "art": "tage",
+   "bitte": "anzahl tage 28.2.2028 - 1.4.2028, schaltjahr bitte nicht vergessen",
+   "soll": [
+    "33"
+   ]
+  },
+  {
+   "id": "p21",
+   "art": "tage",
+   "bitte": "Der Leasingvertrag läuft vom 1. September 2027 bis zum 15. März 2030. Wie viele Tage sind das, die Revision will's genau wissen.",
+   "soll": [
+    "926"
+   ]
+  },
+  {
+   "id": "p22",
+   "art": "tage",
+   "bitte": "Wieviel Däg sind's vom 6.1.2027 bis zum 10.2.2027? Mir vom Narrenverein müsset wisse, wie lang die Fasnet goht.",
+   "soll": [
+    "35"
+   ]
+  },
+  {
+   "id": "p23",
+   "art": "arbeitstage",
+   "bitte": "Arbeitstage 1.3.2027 bis 31.3.2027 in Österreich, brauch ich für die Stundenabrechnung von unserer Teilzeitkraft",
+   "soll": [
+    "22"
+   ]
+  },
+  {
+   "id": "p24",
+   "art": "arbeitstage",
+   "bitte": "Ich hab vom 24.05.2027 bis 04.06.2027 Urlaub eingetragen, erster und letzter Tag zählen mit. Wie viele Arbeitstage gehen mir da vom Konto weg?",
+   "soll": [
+    "10"
+   ]
+  },
+  {
+   "id": "p25",
+   "art": "arbeitstage",
+   "bitte": "arbeitstage 1.10.-31.10.2028 deutschland, wg fahrtkostenzuschuss",
+   "soll": [
+    "21"
+   ]
+  },
+  {
+   "id": "p26",
+   "art": "arbeitstage",
+   "bitte": "Unser Lehrling fängt am 1. September 2027 an und hat Probezeit bis 30. November 2027. Wie viele Arbeitstage sind das bei uns in der Schweiz (Kanton Luzern)?",
+   "soll": [
+    "65"
+   ]
+  },
+  {
+   "id": "p27",
+   "art": "arbeitstage",
+   "bitte": "Wie viele Arbeitstage liegen zwischen dem 20.12.2029 und dem 7.1.2030? Der Bauhof hat da nur Notbesetzung und ich muss die Bereitschaft planen.",
+   "soll": [
+    "10"
+   ]
+  },
+  {
+   "id": "p28",
+   "art": "arbeitstage",
+   "bitte": "vom 3.4.28 bis einschliesslich 21.4.28 – wie viele arbeitstag? ostern liegt dazwischen drum frag ich lieber",
+   "soll": [
+    "13"
+   ]
+  },
+  {
+   "id": "p29",
+   "art": "anderes",
+   "bitte": "Schreib bitte eine kurze Mail an alle Mieter, dass die Hausverwaltung am Freitag nach Christi Himmelfahrt 2027 geschlossen bleibt, weil wir den Brückentag nehmen. Notfallnummer soll rein.",
+   "soll": []
+  },
+  {
+   "id": "p30",
+   "art": "anderes",
+   "bitte": "aushang fürs wartezimmer: praxis vom 24.12.2027 bis 2.1.2028 zu, vertretung dr. huber, freundlich aber kurz",
+   "soll": []
+  },
+  {
+   "id": "p31",
+   "art": "anderes",
+   "bitte": "Kannst du mir 'Am Pfingstmontag hat unser Hofladen geöffnet' ins Französische übersetzen? Wir haben viel Kundschaft von drüben.",
+   "soll": []
+  },
+  {
+   "id": "p32",
+   "art": "anderes",
+   "bitte": "Schlag mir drei Termine für die Jahreshauptversammlung im März 2028 vor, aber nicht an einem Freitag, weil da Musikprobe ist, und nicht in den Ferien.",
+   "soll": []
+  },
+  {
+   "id": "p33",
+   "art": "anderes",
+   "bitte": "Müssen wir unserer Aushilfe den 3. Oktober 2029 bezahlen, wenn der auf einen Mittwoch fällt und sie mittwochs sonst immer da ist?",
+   "soll": []
+  },
+  {
+   "id": "p34",
+   "art": "anderes",
+   "bitte": "Formulier mir eine Info für die Gemeindezeitung: Wegen dem Nationalfeiertag 2027 wird der Restmüll erst am Tag danach abgeholt, Tonnen bitte bis 6 Uhr rausstellen.",
+   "soll": []
+  },
+  {
+   "id": "p35",
+   "art": "anderes",
+   "bitte": "Mach e Iiladig für d 1.-August-Feier 2027 vom Quartierverein, und schrib dezue, dass jede Hushalt en Salat oder en Chueche mitbringe söll.",
+   "soll": []
+  },
+  {
+   "id": "p36",
+   "art": "anderes",
+   "bitte": "Am Karfreitag 2030 will a Stammgast bei uns im Wirtshaus Geburtstag feiern, mit Musik. Dürfen wir des überhaupt, oder gibt's da Ärger mit dem Ordnungsamt?",
+   "soll": []
+  }
+ ]
+}

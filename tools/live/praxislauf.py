@@ -4,7 +4,7 @@
     python tools/live/praxislauf.py lauf --satz entwicklung --modell F.gguf --out aus/p.json   nur in einer begrenzten cgroup (.github/workflows/last-und-browser.yml, Umfang praxislauf)
 
 Sätze: tests/daten/praxis_<satz>.json. „entwicklung“ darf zum Feinjustieren gelesen werden, „kontrolle“ prüft danach einmal nach, „gegen“ und „welle“ prüfen nur Vorschläge und Hauptfeld, je einmal ohne Nachbessern; danach sind sie nur noch Regressionssätze („gegen“ seit dem Stand nach 64cdad2d).
-„massstab“: nur freie Büroaufgaben mit gerechnetem Soll; jede Antwort steht vollständig im Ergebnis und wird dort von Hand gegen das Soll gelesen.
+„massstab“: nur freie Büroaufgaben mit gerechnetem Soll; jede Antwort steht vollständig im Ergebnis und wird dort von Hand gegen das Soll gelesen. „kalender“: dasselbe für Feiertage und Zeiträume; der Ablauf misst daneben den Stand 5de67816 ohne die Kalenderstufen.
 Mit --code bedient derselbe Lauf den Dienst eines anderen Standes (Vorher-Werte am selben Satz).
 Eine Fundstellenfrage gilt als richtig, wenn alle nötigen Zeichenfolgen in den gezeigten Zeilen der richtigen Datei stehen; eine Frage ohne Antwort in den Unterlagen, wenn nichts gezeigt wird.
 Danach wird mit demselben Index ohne Modell nachgesehen, woran eine verfehlte Frage lag: Zeile nicht im Index (Lesen, Sperre), nicht unter den Stellen für das Modell (Suche) oder dort und nicht gewählt (Modell).
@@ -28,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(ROOT / "tools" / "live")]
 
-SAETZE = ("entwicklung", "kontrolle", "gegen", "welle", "massstab")
+SAETZE = ("entwicklung", "kontrolle", "gegen", "welle", "massstab", "kalender")
 PORT_DIENST = 8000
 FRIST_S = 600  # core/live_start.json
 
@@ -177,7 +177,7 @@ def tabelle(doc: dict) -> str:
         if werte:
             werte = sorted(werte)
             aus.append(f"Sekunden {name}: Median {statistics.median(werte):.1f}, p90 {werte[max(0, -(-len(werte) * 9 // 10) - 1)]:.1f}, längstens {werte[-1]:.1f} (n = {len(werte)}).")
-    if doc["satz"] == "massstab":
+    if doc["satz"] in ("massstab", "kalender"):
         aus.append(volltext(doc["aufgaben"]))
     return "\n".join(aus)
 
