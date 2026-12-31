@@ -5716,7 +5716,7 @@
   },
   {
    "file": "last-und-browser.yml",
-   "name": "Last und Browser (mehrere Sitzungen am echten 9B, Seite in Chromium, Reste nach dem Gespräch)",
+   "name": "Last und Browser (mehrere Sitzungen am echten Modell, Seite in Chromium, Reste nach dem Gespräch)",
    "purpose": "Eigentümer 22.12.2026, Strang 6: tools/live/lasttest.py lässt 1 bis 4 Sitzungen zugleich eine Dateifrage stellen, bricht ab, prüft die Reste und bedient die Seite in einem echten Browser.",
    "repo_map_state": "Messlauf",
    "triggers": {

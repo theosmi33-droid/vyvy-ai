@@ -38,7 +38,8 @@ def test_die_alte_historie_bleibt_unveraendert_siebzehn_punkte():
 
 
 def test_die_kriterien_sind_in_kraft_und_tragen_die_entscheide_des_eigentuemers():
-    assert CLOUD["status"] == "IN KRAFT" and "19.12.2026" in CLOUD["bestaetigt"]
+    assert CLOUD["status"] == "HISTORISCH" and "19.12.2026" in CLOUD["bestaetigt"]  # seit dem 31.12.2026 gelten die 37 Kriterien
+    assert (ROOT / CLOUD["ersetzt_durch"]).is_file()
     c08 = next(i for i in CLOUD["items"] if i["id"] == "C08")["requirement"]
     assert "15 Sekunden" in c08 and "30 Sekunden" in c08 and CLOUD["ziele"]["C08"].startswith("P95 höchstens 15 s")
     c15 = next(i for i in CLOUD["items"] if i["id"] == "C15")["requirement"]

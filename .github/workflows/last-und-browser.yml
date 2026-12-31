@@ -1,4 +1,4 @@
-name: Last und Browser (mehrere Sitzungen am echten 9B, Seite in Chromium, Reste nach dem Gespräch)
+name: Last und Browser (mehrere Sitzungen am echten Modell, Seite in Chromium, Reste nach dem Gespräch)
 
 # Eigentümer 22.12.2026, Strang 6. Werkzeug: tools/live/lasttest.py; Ziele und Definitionen stehen dort im Kopf. Der Live-Start des Produkts (tools/live/live.py) mit dem echten Modell, synthetische Scans, je Sitzung andere
 # Zahlen: eine fremde Nummer in einer Antwort wäre eine verletzte Trennung. Langsamkeit steht im Ergebnis und macht den Lauf nicht rot; falsche oder vermischte Antworten, HTTP-Fehler und Reste schon.

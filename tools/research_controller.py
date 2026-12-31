@@ -813,7 +813,7 @@ def product_lines() -> list[str]:
         counts: dict[str, int] = {}
         for it in rr["items"]:
             counts[it["status"]] = counts.get(it["status"], 0) + 1
-        out.append(f"- Release status (core/release_readiness_cloud_v1.json, as of {rr.get('stand', 'unknown')}): " + ", ".join(f"{n} {k}" for k, n in sorted(counts.items())) + "; no release without the owner")
+        out.append(f"- Release status (core/release_readiness_cloud_v1.json, as of {rr.get('stand', 'unknown')}): " + ", ".join(f"{n} {k}" for k, n in sorted(counts.items())) + (f"; HISTORICAL, the measure is {rr['ersetzt_durch']}" if rr.get("ersetzt_durch") else "") + "; no release without the owner")
     except (OSError, ValueError, KeyError) as e:
         out.append(f"- Release status: core/release_readiness_cloud_v1.json unreadable ({type(e).__name__})")
     return out
