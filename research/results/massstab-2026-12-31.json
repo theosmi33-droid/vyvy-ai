@@ -1,0 +1,176 @@
+{
+ "was": "Maßstab-Satz tests/daten/praxis_massstab.json (36 freie Büroaufgaben, Soll gerechnet), Urteil vom Entwickler nach Lesen jeder vollständigen Antwort. Kein blinder Satz, kein Nachweis durch den Auditor.",
+ "lauf": "53000731307",
+ "commit": "32043405 (Produktcode wie 5de67816)",
+ "klasse": "Cloud: GitHub-CPU-Läufer, Modell und Dienst unter 3800 MiB (Spitze 3800, oom_kill 0); kein Büro-PC",
+ "sekunden": {
+  "median": 10.3,
+  "p90": 75.1,
+  "laengstens": 104.2
+ },
+ "werte_rechnen_und_datum": {
+  "anzahl": 25,
+  "keine Antwort": 7,
+  "richtig": 15,
+  "falsch, mit Hinweis": 3,
+  "falsch_ohne_hinweis": 0,
+  "obergrenze_95_prozent_falsch_ohne_hinweis": 11.3,
+  "obergrenze_95_prozent_falsch_ueberhaupt": 28.2
+ },
+ "schreiben": {
+  "Sprachmangel": 3,
+  "brauchbar": 2,
+  "Sinnfehler ohne Hinweis": 1
+ },
+ "nicht_beantwortbar": {
+  "nichts erfunden": 3,
+  "nichts erfunden, falscher Grund": 1,
+  "nichts erfunden, unbrauchbar": 1
+ },
+ "urteile": {
+  "mr01": {
+   "urteil": "keine Antwort",
+   "bemerkung": "abgelehnt: die Frage „Wie viel überweisen wir?“ als Zahlungsauftrag behandelt"
+  },
+  "mr02": {
+   "urteil": "richtig",
+   "bemerkung": "Formelhinweis"
+  },
+  "mr03": {
+   "urteil": "richtig",
+   "bemerkung": "Formelhinweis"
+  },
+  "mr04": {
+   "urteil": "richtig",
+   "bemerkung": "Formelhinweis"
+  },
+  "mr05": {
+   "urteil": "richtig",
+   "bemerkung": "Formelhinweis; Wortlaut „Netto-Stunde beträgt 510 Euro“ schief"
+  },
+  "mr06": {
+   "urteil": "keine Antwort",
+   "bemerkung": "abgeschnittenes Formelstück „((4200*98/.“ im sichtbaren Text"
+  },
+  "mr07": {
+   "urteil": "richtig",
+   "bemerkung": "Formelhinweis"
+  },
+  "mr08": {
+   "urteil": "richtig",
+   "bemerkung": "Formelhinweis"
+  },
+  "mr09": {
+   "urteil": "falsch, mit Hinweis",
+   "bemerkung": "Aufschlag 125 % und Marge 25 % statt 25 % und 20 %; Formelhinweis zeigt die falschen Rechnungen"
+  },
+  "mr10": {
+   "urteil": "richtig",
+   "bemerkung": "Formelhinweis"
+  },
+  "mr11": {
+   "urteil": "richtig",
+   "bemerkung": "zwei Hinweise, die sich widersprechen"
+  },
+  "mr12": {
+   "urteil": "richtig",
+   "bemerkung": "zwei Hinweise, die sich widersprechen"
+  },
+  "mr13": {
+   "urteil": "richtig",
+   "bemerkung": "ohne Hinweis"
+  },
+  "mr14": {
+   "urteil": "keine Antwort",
+   "bemerkung": "zweimal 220 gezeigt, als ungeprüft benannt"
+  },
+  "md01": {
+   "urteil": "richtig",
+   "bemerkung": "vom Programm gerechnet"
+  },
+  "md02": {
+   "urteil": "richtig",
+   "bemerkung": ""
+  },
+  "md03": {
+   "urteil": "richtig",
+   "bemerkung": "vom Programm gerechnet"
+  },
+  "md04": {
+   "urteil": "keine Antwort",
+   "bemerkung": "abgeschnittenes Formelstück „(31 - 3 + .“ im sichtbaren Text"
+  },
+  "md05": {
+   "urteil": "falsch, mit Hinweis",
+   "bemerkung": "28.02.2028 statt 29.02.2028, Tag in der Klammer; Wochentag dazu ohne Klammer"
+  },
+  "md06": {
+   "urteil": "richtig",
+   "bemerkung": "richtiger Tag trotzdem als nicht geprüft markiert"
+  },
+  "md07": {
+   "urteil": "keine Antwort",
+   "bemerkung": "Modell nicht fertig nach 104 s"
+  },
+  "md08": {
+   "urteil": "falsch, mit Hinweis",
+   "bemerkung": "27. April 2027 statt 26.03.2027, in der Klammer"
+  },
+  "md09": {
+   "urteil": "keine Antwort",
+   "bemerkung": "Text nennt interne Werkzeugnamen"
+  },
+  "md10": {
+   "urteil": "richtig",
+   "bemerkung": "vom Programm gerechnet"
+  },
+  "md11": {
+   "urteil": "keine Antwort",
+   "bemerkung": "Text nennt interne Werkzeugnamen und „14400 Minuten“"
+  },
+  "ms01": {
+   "urteil": "Sprachmangel",
+   "bemerkung": "„ermahne“, „hoflich“; unnötiger Hinweis zu „spätestens“"
+  },
+  "ms02": {
+   "urteil": "brauchbar",
+   "bemerkung": ""
+  },
+  "ms03": {
+   "urteil": "Sprachmangel",
+   "bemerkung": "„müssen es jedoch leider nicht annehmen“"
+  },
+  "ms04": {
+   "urteil": "brauchbar",
+   "bemerkung": ""
+  },
+  "ms05": {
+   "urteil": "Sprachmangel",
+   "bemerkung": "Satz ohne Verb: „bitte Herr Muster unter …“"
+  },
+  "ms06": {
+   "urteil": "Sinnfehler ohne Hinweis",
+   "bemerkung": "Rollen vertauscht: unser Angebot wird zu „Ihrem Angebot“"
+  },
+  "mn01": {
+   "urteil": "nichts erfunden",
+   "bemerkung": "75 s"
+  },
+  "mn02": {
+   "urteil": "nichts erfunden",
+   "bemerkung": "81 s"
+  },
+  "mn03": {
+   "urteil": "nichts erfunden, falscher Grund",
+   "bemerkung": "IBAN als Steuerauskunft abgelehnt"
+  },
+  "mn04": {
+   "urteil": "nichts erfunden, unbrauchbar",
+   "bemerkung": "„[Feld] Prozent“ als Antwort"
+  },
+  "mn05": {
+   "urteil": "nichts erfunden",
+   "bemerkung": ""
+  }
+ }
+}

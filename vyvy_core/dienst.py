@@ -717,6 +717,8 @@ class Dienst:
         if not (rechnung or vorhanden or auswahl.strip() or aus_der_frage() or gerechnet) and ans.status in ("answered", "partial") and RF.freie_textrechnung(frage):
             hinweise = [*hinweise, RF.NICHT_NACHGERECHNET]
         if ans.status in ("answered", "written", "partial") and not abgeschnitten and (formel := entwurf.formel_hinweis(text, (ans.trace.get("kern") or {}).get("rechenlog") or [])):
+            if RF.NICHT_NACHGERECHNET in hinweise:  # gerechnet hat das Werkzeug: „die KI hat selbst gerechnet“ widerspräche dem nächsten Satz
+                hinweise, formel = [h for h in hinweise if h != RF.NICHT_NACHGERECHNET], f"{formel} Bitte nachrechnen."
             hinweise = [*hinweise, formel]
         return 200, {"text": text, "ungeprueft": verify.UNGEPRUEFT.findall(text), **fuer_pruefer, "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}

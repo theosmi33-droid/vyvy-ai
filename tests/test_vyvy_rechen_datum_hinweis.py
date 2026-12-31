@@ -9,6 +9,7 @@ from test_vyvy_dienst import dienst_url, modell, rufe, sitzung  # noqa: E402,F40
 
 from vyvy_core import entwurf  # noqa: E402
 from vyvy_core import kern as K  # noqa: E402
+from vyvy_core import rechenfragen as RF  # noqa: E402
 
 HEUTE = "2026-12-30"
 FRIST = "Unser Lagerraum ist mit drei Monaten Frist zum Quartalsende kündbar, wir wollen Ende September 2027 ausziehen. Bis wann kündigen?"
@@ -81,3 +82,13 @@ def test_im_dienst_kommen_klammer_und_rechnung_bei_der_person_an(dienst_url, mod
     assert any(h.startswith("So gerechnet: 4860 − 4860 × 3/100 × 3/100 = 4.855,63.") for h in doc["hinweise"]), doc
     doc = _frage(url, modell, "Welcher Tag passt für unsere Jahresfeier im Sommer?", {"aktion": "datum", "args": ["18.06.2027"]}, {"aktion": "antwort", "art": "rechnung", "text": "Passend ist der 18.06.2027."})
     assert "[nicht geprüft: 18.06.2027]" in doc["text"] and doc["ungeprueft"] == ["18.06.2027"] and doc["status"] == "partial", doc
+
+
+def test_im_dienst_widersprechen_sich_die_beiden_rechenhinweise_nicht(dienst_url, modell):  # noqa: F811
+    _, url = dienst_url
+    frage = "312 Kilometer zu je 0,50 Euro: Wie hoch ist das Kilometergeld?"
+    assert RF.freie_textrechnung(frage)
+    doc = _frage(url, modell, frage, {"aktion": "rechne", "args": ["zahl", "312*0.50"]}, {"aktion": "antwort", "art": "rechnung", "text": "Das Kilometergeld beträgt 156 Euro."})
+    assert RF.NICHT_NACHGERECHNET not in doc["hinweise"], doc
+    assert [h for h in doc["hinweise"] if h.startswith("So gerechnet: 312 × 0.50 = 156.") and h.endswith("Bitte nachrechnen.")], doc
+
