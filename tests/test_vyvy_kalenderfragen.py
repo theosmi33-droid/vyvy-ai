@@ -204,7 +204,7 @@ def test_im_dienst_ohne_gepruefte_antwort_steht_nur_das_programm(dienst_url, mod
     "Wie viele Tage sind es vom 03.02.2028 bis 19. April 2028? So lange steht noch das Gerüst.",
 ])
 def test_nur_umstaende_neben_der_kalenderfrage(frage):
-    assert RF.ohne_nebenfrage(frage) and RF.kalenderdoc(frage, "DE", HEUTE), frage
+    assert RF.ohne_nebenfrage(frage, "DE", HEUTE), frage
 
 
 @pytest.mark.parametrize("frage", [
@@ -218,9 +218,16 @@ def test_nur_umstaende_neben_der_kalenderfrage(frage):
     "Wann ist Fronleichnam 2028, ich brauche eine Liste für die Vertretung",
     "Wie viele Tage sind es laut Angebot vom 03.02.2028 bis 19.04.2028",
     "und wie viele Tage sind es bis Fronleichnam 2028",
+    # Gefragt ist etwas anderes als der genannte Tag: Das Musterantwort-Tor fand hier eine Sofortantwort am Thema vorbei (Lauf 53036916378)
+    "Wenn ich noch vor Silvester kündige, wann ist dann mein letzter Arbeitstag?",
+    "Wir schließen an Fronleichnam 2028, wann ist der erste Arbeitstag danach?",
+    # Was daneben steht, ändert die Rechnung
+    "Wie viele Arbeitstage sind es vom 06.12.2027 bis 17.12.2027? Ich bin in Teilzeit.",
+    "Ich komme nur dienstags. Wie viele Tage sind es vom 03.02.2028 bis 19.04.2028?",
+    "Unser Büro sitzt in Linz. Wann ist Fronleichnam 2028?",
 ])
 def test_nebenfragen_und_bitten_gehen_an_das_modell(frage):
-    assert not RF.ohne_nebenfrage(frage), frage
+    assert not RF.ohne_nebenfrage(frage, "DE", HEUTE), frage
 
 
 def test_im_dienst_antwortet_das_programm_bei_umstaenden_sofort(dienst_url, modell):  # noqa: F811

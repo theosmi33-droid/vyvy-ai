@@ -565,7 +565,7 @@ class Dienst:
             return self._schnell(sitzung, datum, frage, t0)
         rechnung = SW.fuehre_aus(datum).split("\n")[0] if datum is not None else ""
         kdoc = None if rechnung or auswahl.strip() else RF.kalenderdoc(frage, land, heute())  # Feiertage und Zeiträume in einer Frage mit Beiwerk
-        if kdoc is not None and RF.ohne_nebenfrage(frage) and not (QP.rechtlich(frage) or (q := QP.pruefe(frage, land)).fehlt or q.klar):  # nur Umstände daneben: kein Modell (Lauf 53026115458: 10 von 28 Texten verworfen, bis 236 s)
+        if kdoc is not None and RF.ohne_nebenfrage(frage, land, heute()) and not (QP.rechtlich(frage) or (q := QP.pruefe(frage, land)).fehlt or q.klar):  # nur Umstände daneben: kein Modell (Lauf 53026115458: 10 von 28 Texten verworfen, bis 236 s)
             return self._schnell(sitzung, kdoc, frage, t0)
         kalender = SW.fuehre_aus(kdoc) if kdoc else ""
         zusatz = f"\n\n(Vom Programm gerechnet: {rechnung or kalender})" if rechnung or kalender else ""  # in einer Schreibbitte bekommt das Modell den fertigen Tag
