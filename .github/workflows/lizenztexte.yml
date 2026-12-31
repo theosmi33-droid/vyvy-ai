@@ -4,7 +4,7 @@ name: Lizenztexte
 on:
   push:
     branches: [lokal/auslieferung-eu]
-    paths: [".github/workflows/lizenztexte.yml", "tools/lizenztexte.py", "core/lieferumfang.json", "requirements.txt", "tools/pillow_pruefen.py", "tools/texterkennung_bau.py", ".github/actions/texterkennung/**"]
+    paths: [".github/workflows/lizenztexte.yml", "tools/lizenztexte.py", "core/lieferumfang.json", "core/lizenzhinweise/**", "requirements.txt", "tools/pillow_pruefen.py", "tools/texterkennung_bau.py", ".github/actions/texterkennung/**"]
   workflow_dispatch:
 
 permissions:

@@ -4,7 +4,7 @@ name: Windows-Paket
 on:
   push:
     branches: [lokal/auslieferung-eu]
-    paths: [".github/workflows/paket-windows.yml", ".github/actions/texterkennung/**", "tools/paket_windows.py", "tools/texterkennung_bau.py", "tools/lxml_eigenbau.py", "core/paket_windows.lock", "core/lieferumfang.json", "requirements.txt"]
+    paths: [".github/workflows/paket-windows.yml", ".github/actions/texterkennung/**", "tools/paket_windows.py", "tools/lizenztexte.py", "tools/texterkennung_bau.py", "tools/lxml_eigenbau.py", "core/paket_windows.lock", "core/lieferumfang.json", "core/lizenzhinweise/**", "requirements.txt"]
   workflow_dispatch:
 
 permissions:
