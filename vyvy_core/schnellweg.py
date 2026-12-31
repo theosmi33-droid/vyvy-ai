@@ -15,6 +15,8 @@ import datetime as dt
 import re
 from decimal import Decimal
 
+from dateutil.easter import easter
+
 from . import dach_ids, feiertage
 from . import geschuetzt as G
 from . import tools as T
@@ -121,10 +123,63 @@ def _frist(doc: dict) -> str:
 
 def _abstand(doc: dict) -> str:
     a, b = sorted((_datum(doc, "von"), _datum(doc, "bis")))
-    n = (b - a).days
+    n = (b - a).days + (_text(doc, "mit_beiden") == "ja")
     wochen, rest = divmod(n, 7)
     lang = f" ({wochen} {_EINHEIT['wochen'][wochen != 1]}" + (f" und {rest} {_EINHEIT['tage'][rest != 1]}" if rest else "") + ")" if wochen else ""
-    return f"Vom {a:%d.%m.%Y} bis zum {b:%d.%m.%Y}: {n} {_EINHEIT['tage'][n != 1]}{lang}\nDer erste Tag zählt nicht mit."
+    return f"Vom {a:%d.%m.%Y} bis zum {b:%d.%m.%Y}: {n} {_EINHEIT['tage'][n != 1]}{lang}\n" + ("Beide Tage zählen mit." if _text(doc, "mit_beiden") == "ja" else "Der erste Tag zählt nicht mit.")
+
+
+# Feiertage nach Namen: Muster (klein geschrieben), Name und Lage – Abstand zum Ostersonntag, (Monat, Tag) oder je Land (None)
+FEIERTAGE = (
+    (r"gründonnerstag", "Gründonnerstag"), (r"karfreitag", "Karfreitag"), (r"ostersonntag|ostern", "Ostersonntag"), (r"ostermontag", "Ostermontag"), (r"christi himmelfahrt|auffahrt", "Christi Himmelfahrt"),
+    (r"pfingstsonntag|pfingsten", "Pfingstsonntag"), (r"pfingstmontag", "Pfingstmontag"), (r"fronleichnam", "Fronleichnam"), (r"aschermittwoch", "Aschermittwoch"), (r"rosenmontag", "Rosenmontag"),
+    (r"faschingsdienstag|fastnachtsdienstag|fasnachtsdienstag", "Faschingsdienstag"), (r"neujahr(?:stag)?", "Neujahr"), (r"berchtoldstag", "Berchtoldstag"), (r"heilige[nr]? drei könige|dreikönig(?:stag)?", "Heilige Drei Könige"),
+    (r"tag der arbeit", "Tag der Arbeit"), (r"mariä himmelfahrt", "Mariä Himmelfahrt"), (r"bundesfeier", "Bundesfeier"), (r"tag der deutschen einheit", "Tag der Deutschen Einheit"), (r"reformationstag", "Reformationstag"),
+    (r"allerheiligen", "Allerheiligen"), (r"mariä empfängnis", "Mariä Empfängnis"), (r"heiligabend|heiliger abend", "Heiligabend"), (r"(?:erste[rn]?|1\.) weihnachts(?:feier)?tag|christtag", "1. Weihnachtstag"),
+    (r"(?:zweite[rn]?|2\.) weihnachts(?:feier)?tag|stefanitag|stephanstag|stefanstag", "2. Weihnachtstag"), (r"silvester", "Silvester"), (r"nationalfeiertag", "Nationalfeiertag"),
+)
+_LAGE = {"Gründonnerstag": -3, "Karfreitag": -2, "Ostersonntag": 0, "Ostermontag": 1, "Christi Himmelfahrt": 39, "Pfingstsonntag": 49, "Pfingstmontag": 50, "Fronleichnam": 60, "Aschermittwoch": -46, "Rosenmontag": -48, "Faschingsdienstag": -47,
+         "Neujahr": (1, 1), "Berchtoldstag": (1, 2), "Heilige Drei Könige": (1, 6), "Tag der Arbeit": (5, 1), "Mariä Himmelfahrt": (8, 15), "Bundesfeier": (8, 1), "Tag der Deutschen Einheit": (10, 3), "Reformationstag": (10, 31),
+         "Allerheiligen": (11, 1), "Mariä Empfängnis": (12, 8), "Heiligabend": (12, 24), "1. Weihnachtstag": (12, 25), "2. Weihnachtstag": (12, 26), "Silvester": (12, 31)}
+_NATIONAL = {"DE": (10, 3), "AT": (10, 26), "CH": (8, 1)}
+_LANDNAME = {"DE": "Deutschland", "AT": "Österreich", "CH": "der Schweiz"}
+
+
+def feiertagsdatum(name: str, jahr: int, land: str) -> dt.date:
+    lage = _NATIONAL[land] if name == "Nationalfeiertag" else _LAGE[name]
+    return easter(jahr) + dt.timedelta(days=lage) if isinstance(lage, int) else dt.date(jahr, *lage)
+
+
+def _feiertag(doc: dict) -> str:
+    """Ohne Jahr gilt der nächste ab „ab“ (heute); das Jahr steht immer in der Antwort."""
+    land, ab, jahr = _wahl(doc, "land", ("DE", "AT", "CH"), "DE"), _datum(doc, "ab"), _text(doc, "jahr")
+    if jahr and not (jahr.isdigit() and 1900 <= int(jahr) <= 2100):
+        raise ValueError("Jahr: Bitte ein Jahr von 1900 bis 2100 eingeben.")
+    zeilen = []
+    for name in _text(doc, "namen").split(", "):
+        if name != "Nationalfeiertag" and name not in _LAGE:
+            raise ValueError("Diesen Feiertag kenne ich nicht.")
+        tag = feiertagsdatum(name, int(jahr) if jahr else ab.year, land)
+        if not jahr and tag < ab:
+            tag = feiertagsdatum(name, ab.year + 1, land)
+        frei = "landesweiter gesetzlicher Feiertag" if feiertage.feiertag(tag, land) else "kein landesweiter Feiertag"
+        zeilen.append(f"{name} {tag.year}: {_tag(tag)} – in {_LANDNAME[land]} {frei}.")
+    return "\n".join(zeilen) + "\nFeiertage einzelner Länder oder Kantone sind nicht geprüft."
+
+
+def _arbeitstage(doc: dict) -> str:
+    """Von und bis zählen mit; landesweite Feiertage an einem gezählten Wochentag werden abgezogen und genannt."""
+    a, b = sorted((_datum(doc, "von"), _datum(doc, "bis")))
+    art, land = _wahl(doc, "art", ("arbeitstage", "werktage"), "arbeitstage"), _wahl(doc, "land", ("DE", "AT", "CH"), "DE")
+    if (b - a).days > 3660:
+        raise ValueError("Zeitraum: Bitte höchstens zehn Jahre eingeben.")
+    tage = [d for d in (a + dt.timedelta(days=i) for i in range((b - a).days + 1)) if d.weekday() < (5 if art == "arbeitstage" else 6)]
+    frei = [(d, name) for d in tage if (name := feiertage.feiertag(d, land))]
+    n = len(tage) - len(frei)
+    wort = {"arbeitstage": ("Arbeitstag", "Arbeitstage", "Montag bis Freitag"), "werktage": ("Werktag", "Werktage", "Montag bis Samstag")}[art]
+    liste = ", ".join(f"{d:%d.%m.%Y} {name}" for d, name in frei[:12]) + (f" und {len(frei) - 12} weitere" if len(frei) > 12 else "")
+    return (f"Vom {a:%d.%m.%Y} bis zum {b:%d.%m.%Y}: {n} {wort[n != 1]} ({wort[2]})\nBeide Tage zählen mit. Abgezogene landesweite Feiertage in {_LANDNAME[land]}: {liste or 'keine'}."
+            "\nFeiertage einzelner Länder oder Kantone sind nicht abgezogen.")
 
 
 def _art_der_kennung(nummer: str) -> str:
@@ -210,7 +265,7 @@ def _skonto(doc: dict) -> str:
     return "\n".join(zeilen) + "\n\nText zum Kopieren: " + text
 
 
-AKTIONEN = {"steuer": _steuer, "prozent": _prozentrechnung, "frist": _frist, "abstand": _abstand, "kennung": _kennung, "skonto": _skonto, "zahlungserinnerung": _zahlungserinnerung, "rueckfrage": _rueckfrage}
+AKTIONEN = {"steuer": _steuer, "prozent": _prozentrechnung, "frist": _frist, "abstand": _abstand, "arbeitstage": _arbeitstage, "feiertag": _feiertag, "kennung": _kennung, "skonto": _skonto, "zahlungserinnerung": _zahlungserinnerung, "rueckfrage": _rueckfrage}
 
 
 def fuehre_aus(doc: dict) -> str:
@@ -242,5 +297,5 @@ def erkenne(text: str) -> dict | None:
 def als_frage(doc: dict) -> str:
     """Die Schnellaktion in Worten, für den Verlauf: die nächste Frage („Schreib das in eine Mail“) kennt sie dann."""
     felder = ", ".join(f"{k}: {v}" for k, v in doc.items() if k != "aktion" and v not in ("", None))
-    return {"steuer": "Umsatzsteuer rechnen", "prozent": "Prozent rechnen", "frist": "Frist berechnen", "abstand": "Tage zwischen zwei Daten", "kennung": "Nummer prüfen", "skonto": "Skonto rechnen",
+    return {"steuer": "Umsatzsteuer rechnen", "prozent": "Prozent rechnen", "frist": "Frist berechnen", "abstand": "Tage zwischen zwei Daten", "arbeitstage": "Arbeitstage zählen", "feiertag": "Datum eines Feiertags", "kennung": "Nummer prüfen", "skonto": "Skonto rechnen",
             "zahlungserinnerung": "Zahlungserinnerung schreiben", "rueckfrage": "Rückfrage zu einer Rechnung schreiben"}[doc["aktion"]] + f" ({felder})"

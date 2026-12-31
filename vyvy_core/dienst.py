@@ -546,7 +546,7 @@ class Dienst:
         if abbruch is None and (warten := self.begrenzer.pruefe(sitzung)) > 0:  # ein Auftrag wurde schon bei der Annahme gezählt
             return 429, {"fehler": "Zu viele Anfragen in kurzer Zeit. Bitte einen Moment warten.", "wiederholen_in_s": max(1, round(warten))}
         t0 = time.monotonic()
-        if not auswahl.strip() and (doc := SW.erkenne(frage)) is not None:  # die ganze Eingabe ist eine Aufgabe für das Programm: kein Slot, kein Modell
+        if not auswahl.strip() and (doc := SW.erkenne(frage) or RF.kalenderfrage(frage, land, heute())) is not None:  # die ganze Eingabe ist eine Aufgabe für das Programm: kein Slot, kein Modell
             return self._schnell(sitzung, doc, frage, t0)
         datum = None if auswahl.strip() else RF.datumsrechnung(frage, land)  # Tage zählt das Programm, nie das Modell
         if datum is not None and RF.reine_datumsfrage(frage):

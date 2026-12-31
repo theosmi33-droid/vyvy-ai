@@ -77,6 +77,80 @@ def datumsrechnung(text: str, land: str = "") -> dict | None:
     return doc
 
 
+# Feiertage und Tagesabstände: nur, wenn die Eingabe aus nichts anderem besteht. Jedes unbekannte Wort heißt: Das ist mehr als eine Kalenderfrage, sie geht an das Modell.
+_FEIERTAG = re.compile(r"\b(?:" + "|".join(f"(?P<f{i}>{muster})" for i, (muster, _) in enumerate(SW.FEIERTAGE)) + r")\b")
+_LAND = re.compile(r"\bin\s+(deutschland|österreich|der\s+schweiz)\b")
+_JAHR = re.compile(r"\b(?:(?P<zahl>(?:19|20)\d\d)|(?P<dieses>heuer|(?:dieses|diesem|diesen)\s+jahr(?:es)?)|(?P<naechstes>(?:nächste[smn]?|kommende[smn]?)\s+jahr(?:es)?))\b")
+_WORT = re.compile(r"[a-zäöüß0-9]+")
+_FUELL_FEIERTAG = frozenset("wann ist sind fällt fallen wird welches welcher welchen welchem datum tag wochentag auf an am der die das den dem des im in jahr von bitte sag sagen mir eigentlich genau denn nochmal noch mal haben wir hat kannst du nenn nenne".split())
+_FRAGT_NACH_DEM_TAG = frozenset("wann datum wochentag welches welcher welchem welchen".split())
+_FUELL_ABSTAND = frozenset("wie viele viel tage kalendertage arbeitstage werktage liegen sind es das zwischen dem den der die und von vom bis zum am einschließlich inklusive inkl mit beiden beide mitgezählt ohne feiertage anzahl berechne zähle zähl bitte sag mir ist zeitraum urlaub mein unser ich habe wir haben dauert".split())
+
+
+def kalenderfrage(text: str, land: str, heute: dt.date) -> dict | None:
+    """Die Schnellaktion „feiertag“, „abstand“ oder „arbeitstage“, wenn die ganze Eingabe genau danach fragt; sonst None."""
+    if len(text) > 160:
+        return None
+    klein = " ".join(text.lower().split())
+    if re.match(r"\W*(?:und|oder|aber)\b", klein):  # eine Nachfrage braucht den Zusammenhang
+        return None
+    if m := _LAND.search(klein):
+        land, klein = {"deutschland": "DE", "österreich": "AT"}.get(m[1], "CH"), klein[:m.start()] + " " + klein[m.end():]
+    land = land if land in ("DE", "AT", "CH") else "DE"
+    return _feiertagsfrage(klein, land, heute) or _abstandsfrage(klein, land)
+
+
+def _feiertagsfrage(klein: str, land: str, heute: dt.date) -> dict | None:
+    namen = [SW.FEIERTAGE[int(m.lastgroup[1:])][1] for m in _FEIERTAG.finditer(klein)]
+    if not namen:
+        return None
+    rest, jahre = _FEIERTAG.sub(" ", klein), []
+    for m in _JAHR.finditer(rest):
+        jahre.append(int(m["zahl"]) if m["zahl"] else heute.year + bool(m["naechstes"]))
+    woerter = set(_WORT.findall(_JAHR.sub(" ", rest)))
+    if len(jahre) > 1 or not woerter & _FRAGT_NACH_DEM_TAG or woerter - _FUELL_FEIERTAG - ({"und"} if len(namen) > 1 else set()):
+        return None
+    doc = {"aktion": "feiertag", "namen": ", ".join(dict.fromkeys(namen)), "jahr": str(jahre[0]) if jahre else "", "ab": heute.isoformat(), "land": land}
+    try:
+        SW.fuehre_aus(doc)
+    except (ValueError, OverflowError):
+        return None
+    return doc
+
+
+def _abstandsfrage(klein: str, land: str) -> dict | None:
+    tage = TE._alle_tage(klein, "2000-01-01")
+    if len(tage) != 2 or not tage[1][2]:
+        return None
+    rest = klein
+    for *_, von, bis in reversed(tage):
+        rest = rest[:von] + " " + rest[bis:]
+    woerter = set(_WORT.findall(rest))
+    art = woerter & {"tage", "kalendertage", "arbeitstage", "werktage"}
+    if len(art) != 1 or woerter - _FUELL_ABSTAND:
+        return None
+    try:
+        a, b = (dt.date(int(j or tage[1][2]) + (2000 if len(j or tage[1][2]) == 2 else 0), m, t) for t, m, j, *_ in tage)
+    except ValueError:
+        return None
+    if not tage[0][2] and a > b:  # ohne Jahr beim ersten Tag und über den Jahreswechsel: nicht geraten
+        return None
+    art = art.pop()
+    if art in ("arbeitstage", "werktage"):
+        if "mit" in woerter:
+            return None
+        doc = {"aktion": "arbeitstage", "von": a.isoformat(), "bis": b.isoformat(), "art": art, "land": land}
+    elif woerter & {"ohne", "feiertage"}:
+        return None
+    else:
+        doc = {"aktion": "abstand", "von": a.isoformat(), "bis": b.isoformat(), "mit_beiden": "ja" if woerter & {"einschließlich", "inklusive", "inkl", "beide", "beiden", "mitgezählt"} else ""}
+    try:
+        SW.fuehre_aus(doc)
+    except (ValueError, OverflowError):
+        return None
+    return doc
+
+
 def reine_datumsfrage(text: str) -> bool:
     """Will die Person nur den Tag wissen? Dann antwortet das Programm allein."""
     return len(text) <= 200 and bool(_FRAGEFORM.search(text)) and not _SCHREIBEN.search(text)

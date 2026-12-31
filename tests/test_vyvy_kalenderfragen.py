@@ -1,0 +1,86 @@
+"""Feiertage und Tagesabstände rechnet das Programm, wenn die Eingabe aus nichts anderem besteht; alles andere geht an das Modell. Ohne Modell."""
+import datetime as dt
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from test_vyvy_dienst import dienst_url, modell, rufe, sitzung  # noqa: E402,F401
+
+from vyvy_core import rechenfragen as RF  # noqa: E402
+from vyvy_core import schnellweg as SW  # noqa: E402
+
+HEUTE = dt.date(2026, 12, 31)
+OSTERSONNTAG = {2024: (3, 31), 2025: (4, 20), 2026: (4, 5), 2027: (3, 28), 2028: (4, 16), 2029: (4, 1), 2030: (4, 21)}  # aus dem Kalender, nicht gerechnet
+
+
+def _antwort(frage: str, land: str = "") -> str | None:
+    doc = RF.kalenderfrage(frage, land, HEUTE)
+    return None if doc is None else SW.fuehre_aus(doc)
+
+
+@pytest.mark.parametrize("jahr", OSTERSONNTAG)
+def test_bewegliche_feiertage_haengen_an_ostern(jahr):
+    ostern = dt.date(jahr, *OSTERSONNTAG[jahr])
+    for name, abstand in (("Karfreitag", -2), ("Ostermontag", 1), ("Christi Himmelfahrt", 39), ("Pfingstmontag", 50), ("Fronleichnam", 60)):
+        assert SW.feiertagsdatum(name, jahr, "DE") == ostern + dt.timedelta(days=abstand)
+
+
+@pytest.mark.parametrize("frage,erwartet", [
+    ("Wann ist Christi Himmelfahrt 2028?", "Donnerstag, 25.05.2028"),
+    ("Welcher Wochentag ist Heiligabend 2027?", "Freitag, 24.12.2027"),
+    ("Wann ist nächstes Jahr Fronleichnam?", "Donnerstag, 27.05.2027"),
+    ("Auf welchen Tag fällt Allerheiligen 2029", "Donnerstag, 01.11.2029"),
+    ("Wann ist Neujahr?", "Freitag, 01.01.2027"),  # ohne Jahr der nächste ab heute
+    ("Wann ist Silvester?", "Donnerstag, 31.12.2026"),  # heute zählt als der nächste
+])
+def test_datum_eines_feiertags(frage, erwartet):
+    assert erwartet in _antwort(frage), frage
+
+
+def test_das_land_bestimmt_ob_der_tag_frei_ist_und_welcher_der_nationalfeiertag_ist():
+    assert "in Deutschland kein landesweiter Feiertag" in _antwort("Wann ist Mariä Empfängnis 2027?")
+    assert "in Österreich landesweiter gesetzlicher Feiertag" in _antwort("Wann ist Mariä Empfängnis 2027?", "AT")
+    assert "26.10.2027" in _antwort("Welches Datum hat der Nationalfeiertag 2027 in Österreich?")
+    assert "01.08.2027" in _antwort("Wann ist der Nationalfeiertag 2027?", "CH")
+
+
+def test_mehrere_feiertage_in_einer_frage():
+    text = _antwort("Wann sind Karfreitag und Ostermontag 2029?")
+    assert "30.03.2029" in text and "02.04.2029" in text
+
+
+@pytest.mark.parametrize("frage,erwartet", [
+    ("Wie viele Tage sind es vom 2. Mai bis zum 19. Juni 2027?", ": 48 Tage"),
+    ("Wie viele Tage liegen zwischen dem 01.09.2027 und dem 10.09.2027, beide mitgezählt?", ": 10 Tage"),
+    ("Wie viele Kalendertage sind es von 28.12.2027 bis 03.01.2028", ": 6 Tage"),
+    ("Wie viele Arbeitstage sind es vom 03.05.2027 bis einschließlich 21.05.2027 in Österreich?", ": 13 Arbeitstage"),
+    ("Wie viele Werktage sind es vom 05.07.2027 bis 11.07.2027?", ": 6 Werktage"),
+])
+def test_abstaende(frage, erwartet):
+    assert erwartet in _antwort(frage).split("\n")[0], frage
+
+
+@pytest.mark.parametrize("frage", [
+    "Schreib eine Mail: wir haben am Karfreitag zu.",
+    "Und wann ist Pfingsten?",
+    "Wann ist Ostern 2027 und wann kommt die Lieferung?",
+    "Wann ist Weihnachten?",  # kein einzelner Tag
+    "Wann ist Fronleichnam 2027 in Bayern?",  # ein einzelnes Land: nicht geprüft
+    "Wann war Ostern 2020?",
+    "Wie viele Tage Urlaub habe ich noch?",
+    "Wie viele Tage sind es vom 30.02.2027 bis 01.04.2027?",
+    "Wie viele Tage sind es vom 20.12. bis 05.01.2027?",  # ohne Jahr über den Jahreswechsel
+    "Wie viele Arbeitstage braucht die Firma vom 01.03.2027 bis 05.03.2027?",
+])
+def test_alles_andere_geht_an_das_modell(frage):
+    assert RF.kalenderfrage(frage, "", HEUTE) is None
+
+
+def test_im_dienst_antwortet_das_programm_ohne_modell(dienst_url, modell):  # noqa: F811
+    _, url = dienst_url
+    modell.skript[:] = []
+    code, doc, _ = rufe(url, "/v1/antwort", "POST", {"frage": "Auf welches Datum fällt der Karfreitag 2027?"}, {"X-Vyvy-Sitzung": sitzung(url)})
+    assert code == 200 and doc["weg_regel"] == "schnellweg" and "26.03.2027" in doc["text"], doc
