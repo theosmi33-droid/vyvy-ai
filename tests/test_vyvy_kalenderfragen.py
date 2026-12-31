@@ -146,3 +146,52 @@ def test_die_programmzeile_loest_die_rechtssperre_nicht_aus():
             assert (mit.fehlt, mit.klar, mit.thema) == (ohne.fehlt, ohne.klar, ohne.thema), (land, frage, zeile)
             geprueft += 1
     assert geprueft > 100
+
+
+ZEITRAUM = "Wie viele Arbeitstage sind es vom 06.12.2027 bis 17.12.2027? Ich plane die Bereitschaft."
+FEIERTAG = "Wann ist Christi Himmelfahrt 2027? Ich muss noch den Dienstplan fertig machen."
+
+
+@pytest.mark.parametrize("frage,modelltext", [
+    (ZEITRAUM, "Das sind 8 Arbeitstage."),
+    (ZEITRAUM, "Es liegen 11 Kalendertage dazwischen, also 7 Werktage."),
+    (ZEITRAUM, "Gezählt wird ab dem 07.12.2027."),
+    (FEIERTAG, "Christi Himmelfahrt ist am 13. Mai 2027."),
+    (FEIERTAG, "Der Tag ist am 06.05.2026."),
+    (FEIERTAG, "Christi Himmelfahrt fällt 2027 auf einen Freitag."),
+])
+def test_eine_andere_angabe_wird_erkannt(frage, modelltext):
+    assert RF.widerspricht(modelltext, RF.kalenderangaben(frage, "", HEUTE), frage), modelltext
+
+
+@pytest.mark.parametrize("frage,modelltext", [
+    (ZEITRAUM, "Das sind 10 Arbeitstage, ohne Samstag und Sonntag, insgesamt 12 Kalendertage."),
+    (ZEITRAUM, "Vom 6. Dezember (Montag) bis zum 17.12. (Freitag) sind es 10 Arbeitstage."),
+    (FEIERTAG, "Christi Himmelfahrt ist am Donnerstag, dem 6. Mai 2027. Den Dienstplan sollten Sie danach richten."),
+    (FEIERTAG, "Das sollte vor dem Dienstplan geklärt sein."),
+])
+def test_passende_texte_bleiben(frage, modelltext):
+    assert not RF.widerspricht(modelltext, RF.kalenderangaben(frage, "", HEUTE), frage), modelltext
+
+
+def _im_dienst(dienst_url, modell, frage: str, modelltext: str) -> dict:  # noqa: F811
+    _, url = dienst_url
+    modell.skript[:] = [{"content": json.dumps({"aktion": "antwort", "args": [], "art": "text", "text": modelltext})}]
+    code, doc, _ = rufe(url, "/v1/antwort", "POST", {"frage": frage}, {"X-Vyvy-Sitzung": sitzung(url)})
+    assert code == 200, doc
+    return doc
+
+
+def test_im_dienst_entfaellt_der_text_mit_der_anderen_angabe(dienst_url, modell):  # noqa: F811
+    doc = _im_dienst(dienst_url, modell, FEIERTAG, "Christi Himmelfahrt fällt 2027 auf einen Freitag.")
+    assert "auf einen Freitag" not in doc["text"] and "06.05.2027" in doc["text"] and "andere Angabe" in doc["text"] and doc["status"] == "partial" and doc["hinweise"] == [], doc
+
+
+def test_im_dienst_bleibt_der_passende_text(dienst_url, modell):  # noqa: F811
+    doc = _im_dienst(dienst_url, modell, FEIERTAG, "Christi Himmelfahrt ist am 06.05.2027, der Dienstplan sollte das berücksichtigen.")
+    assert doc["text"].startswith("Christi Himmelfahrt ist am 06.05.2027") and "Das Programm hat dazu gerechnet:" in doc["text"] and doc["status"] == "answered", doc
+
+
+def test_im_dienst_ohne_gepruefte_antwort_steht_nur_das_programm(dienst_url, modell):  # noqa: F811
+    doc = _im_dienst(dienst_url, modell, ZEITRAUM, "Das sind 10 Arbeitstage, ganz sicher.")
+    assert doc["text"].startswith("Das Programm hat gerechnet:") and "10 Arbeitstage" in doc["text"] and doc["hinweise"] == [] and "Eine geprüfte Antwort der KI gibt es dazu nicht." in doc["text"], doc

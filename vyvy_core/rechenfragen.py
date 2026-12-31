@@ -192,6 +192,42 @@ def kalenderangaben(text: str, land: str, heute: dt.date) -> str:
         return ""
 
 
+_WOCHENTAG = re.compile(r"(?i)\b(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag)s?\b")
+_TAGEZAHL = re.compile(r"(?i)(?<![\d.,])(\d+)\s*(?:(?:kalender|arbeits|werk)-?)?tag(?:e|en|es)?\b")
+
+
+def _wochentage(text: str) -> set[str]:
+    return {"samstag" if w.lower() == "sonnabend" else w.lower() for w in _WOCHENTAG.findall(text)}
+
+
+def _tagesangaben(text: str) -> list[tuple[int, int, int]]:
+    """(Tag, Monat, Jahr oder 0) jeder Datumsangabe."""
+    return [(t, m, int(j) + (2000 if len(j) == 2 else 0) if j else 0) for t, m, j, *_ in TE._alle_tage(text.lower(), "")]
+
+
+def widerspricht(text: str, kalender: str, frage: str) -> bool:
+    """Nennt der Modelltext einen Tag, Wochentag oder eine Tageszahl, die weder das Programm gerechnet noch die Person genannt hat? Dann stünden zwei Angaben nebeneinander (Lauf 53011678055: „15 Arbeitstage“ über „10 Arbeitstage“)."""
+    erlaubt = _tagesangaben(kalender) + _tagesangaben(frage)
+    if any(not any((t, m) == (t2, m2) and (not j or not j2 or j == j2) for t2, m2, j2 in erlaubt) for t, m, j in _tagesangaben(text)):
+        return True
+    tage = _wochentage(kalender) | _wochentage(frage)
+    for t, m, j in erlaubt:
+        try:
+            tage |= {SW.TAGE[dt.date(j, m, t).weekday()].lower()} if j else set()
+        except ValueError:
+            continue
+    if _wochentage(text) - tage - ({"samstag", "sonntag"} if "Arbeitstage" in kalender else set()):
+        return True
+    zahlen = {int(z) for z in _TAGEZAHL.findall(kalender)}
+    if not zahlen:
+        return False  # das Programm hat nur einen Tag genannt, keine Anzahl
+    for zeile in kalender.split("\n"):
+        if zeile.startswith("Vom ") and len(ende := re.findall(r"(\d\d)\.(\d\d)\.(\d{4})", zeile)) == 2:
+            a, b = (dt.date(int(j), int(m), int(t)) for t, m, j in ende)
+            zahlen |= {(b - a).days, (b - a).days + 1}  # die Kalendertage desselben Zeitraums sind kein Widerspruch
+    return bool({int(z) for z in _TAGEZAHL.findall(text)} - zahlen - {int(z) for z in _TAGEZAHL.findall(frage)})
+
+
 def reine_datumsfrage(text: str) -> bool:
     """Will die Person nur den Tag wissen? Dann antwortet das Programm allein."""
     return len(text) <= 200 and bool(_FRAGEFORM.search(text)) and not _SCHREIBEN.search(text)

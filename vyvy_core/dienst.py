@@ -97,6 +97,8 @@ MAX_AUSWAHL = 20000
 LESEN_HOECHSTENS = 12000  # Zeichen aus Dateien je Frage, zwei volle Dateien (bueroweg.MAX_TEXT); mehr kostet auf der CPU Minuten
 UNVOLLSTAENDIG = "Diese Antwort ist unvollständig, weil sie zu lang geworden ist. Bitte verlangen Sie eine kürzere Fassung oder teilen Sie die Aufgabe in mehrere Teile auf."
 BEARBEITUNG_ZU_LANG = "Die bearbeitete Fassung ist zu lang geworden und wurde deshalb verworfen. Bitte lassen Sie den Text in kürzeren Abschnitten bearbeiten."
+KI_OHNE_ANTWORT = "Eine geprüfte Antwort der KI gibt es dazu nicht."
+KI_ANDERE_ANGABE = "Den Text der KI zeige ich nicht: Er nannte eine andere Angabe als das Programm."
 ZU_LANG = {  # was am meisten Platz braucht, bestimmt den Ausweg
     "text": "Ihr Text ist zu lang, das Sprachmodell kann ihn nicht auf einmal verarbeiten. Bitte kürzen Sie ihn oder schicken Sie ihn in mehreren Teilen.",
     "datei": "Was aus Ihren Dateien gelesen wurde, ist zu lang für das Sprachmodell. Bitte teilen Sie die Datei auf oder fragen Sie gezielter, zum Beispiel nach nur einer Datei.",
@@ -634,7 +636,7 @@ class Dienst:
             a.buero_sink = buero if vorhanden else None  # the tool exists only when the person put office files into the conversation
             a.dienst_chat.abbruch = abbruch
             pruefauftrag = belegurteil.urteil_verlangt(frage) and not schreibpruefung.ist_auftrag(frage)
-            if melde is not None and not QP.pruefe(frage, "", vorige[0] if vorige else "").quellen and not (pruefauftrag and (vorhanden or auswahl.strip())):  # zu einer Rechtsfrage gibt es keinen ungeprüften Entwurf, zu einer Prüffrage keinen mit einem Urteil
+            if melde is not None and not kalender and not QP.pruefe(frage, "", vorige[0] if vorige else "").quellen and not (pruefauftrag and (vorhanden or auswahl.strip())):  # zu einer Rechtsfrage gibt es keinen ungeprüften Entwurf, zu einer Prüffrage keinen mit einem Urteil
                 a.dienst_chat.mitlesen = lambda text: melde({"art": "entwurf", "text": belegurteil.ohne_urteil(belegurteil.ohne_etikett(text)) if vorhanden else belegurteil.ohne_etikett(text)})
             a.nativ_verlauf = self.nativ  # im Weg N bekommt das Modell seine früheren Schritte als eigene Funktionsaufrufe zurück (vyvy_core/nativ_verlauf.py)
             try:
@@ -679,6 +681,13 @@ class Dienst:
             antwort.text = belegurteil.ohne_etikett(antwort.text)
             if len(a.dienst_verlauf) > bisher and a.dienst_verlauf[-1].get("role") == "assistant":
                 a.dienst_verlauf[-1]["content"] = belegurteil.ohne_etikett(a.dienst_verlauf[-1]["content"])
+            if kalender and not vorhanden and not antwort.trace.get("abgeschnitten") and antwort.trace.get("ai_act") != "legal_source":  # neben dem Programm steht keine zweite Angabe
+                ungeprueft = (fehler is not None and fehler[0] == 502) or (fehler is None and antwort.status == "partial")
+                if ungeprueft or (fehler is None and antwort.status == "answered" and RF.widerspricht(antwort.text, kalender, frage)):
+                    antwort.text = f"Das Programm hat gerechnet:\n{kalender}\n\n{KI_OHNE_ANTWORT if ungeprueft else KI_ANDERE_ANGABE} Haben Sie noch etwas anderes gefragt, stellen Sie das bitte einzeln."
+                    antwort.status, fehler, antwort.trace["kalender_allein"] = "partial", None, True
+                    if len(a.dienst_verlauf) > bisher and a.dienst_verlauf[-1].get("role") == "assistant":
+                        a.dienst_verlauf[-1]["content"] = antwort.text  # sonst läse das Modell beim Nachfragen seine eigene falsche Angabe
             if fehler is not None:
                 del a.dienst_verlauf[bisher:]  # sonst läse das Modell beim nächsten Mal eine unbeantwortete Frage, die vielleicht gerade zu lang war
             elif antwort.trace.get("abgeschnitten") or len(a.dienst_verlauf[-1]["content"]) < len(antwort.text):
@@ -686,6 +695,8 @@ class Dienst:
             hinweise = [UNVOLLSTAENDIG] if antwort.trace.get("abgeschnitten") else [BEARBEITUNG_ZU_LANG] if antwort.status == "fallback" and a.dienst_chat.gekuerzt else []
             return antwort, fehler, [*hinweise, *BW.hinweise_der_frage(ordner)]
 
+        if kalender and melde is not None:  # der Wert steht da, während das Modell noch schreibt
+            melde({"art": "gerechnet", "zeilen": kalender.split("\n")})
         zeige_gerechnetes()
         self._warte_auf_karten(sitzung, abbruch, melde)
         vorher = set(BW.liste(ordner))
@@ -705,7 +716,8 @@ class Dienst:
         if fehler is not None:
             return fehler
         rq, abgeschnitten = ans.trace.get("rechtsquellen") or [], bool(ans.trace.get("abgeschnitten"))
-        text = ans.text if ans.trace.get("belegurteil") else self._mit_rechtsquellen(ans, rq, frage, auswahl, abgeschnitten, bool(vorhanden), land)
+        allein = bool(ans.trace.get("kalender_allein"))
+        text = ans.text if allein or ans.trace.get("belegurteil") else self._mit_rechtsquellen(ans, rq, frage, auswahl, abgeschnitten, bool(vorhanden), land)
         if vorhanden and texte and ans.status == "answered" and not ans.trace.get("belegurteil") and not abgeschnitten and not schreibpruefung.ist_auftrag(frage) and not auswahl.strip():  # die Stelle bestimmt das Programm, nicht das Modell
             echt = {v: k for k, v in GD.anzeigenamen(vorhanden).items()}
             text = fundstelle.anfuegen(text, frage, {echt.get(n, n): t for n, t in texte.items()})
@@ -715,11 +727,11 @@ class Dienst:
             hinweise = [*hinweise, *schreibpruefung.hinweise(text, frage, auswahl), *entwurfstreue.abgleich(an_modell, text), *bedeutung.hinweise(text, frage, auswahl, "\n".join(texte.values()))]
         if rechnung and re.findall(r"\d{2}\.\d{2}\.\d{4}", rechnung)[-1] not in text:  # der Text nennt den Tag nicht oder einen anderen
             text = f"{text}\n\nDas Programm hat dazu gerechnet:\n- {rechnung}"
-        if kalender:  # immer gezeigt: Das Modell kann den mitgegebenen Wert verfehlen
+        if kalender and not allein:  # immer gezeigt: Das Modell kann den mitgegebenen Wert verfehlen
             text = f"{text}\n\nDas Programm hat dazu gerechnet:\n{kalender}"
         if not (rechnung or kalender or vorhanden or auswahl.strip() or aus_der_frage() or gerechnet) and ans.status in ("answered", "partial") and RF.freie_textrechnung(frage):
             hinweise = [*hinweise, RF.NICHT_NACHGERECHNET]
-        if ans.status in ("answered", "written", "partial") and not abgeschnitten and (formel := entwurf.formel_hinweis(text, (ans.trace.get("kern") or {}).get("rechenlog") or [])):
+        if not allein and ans.status in ("answered", "written", "partial") and not abgeschnitten and (formel := entwurf.formel_hinweis(text, (ans.trace.get("kern") or {}).get("rechenlog") or [])):
             if RF.NICHT_NACHGERECHNET in hinweise:  # gerechnet hat das Werkzeug: „die KI hat selbst gerechnet“ widerspräche dem nächsten Satz
                 hinweise, formel = [h for h in hinweise if h != RF.NICHT_NACHGERECHNET], f"{formel} Bitte nachrechnen."
             hinweise = [*hinweise, formel]
