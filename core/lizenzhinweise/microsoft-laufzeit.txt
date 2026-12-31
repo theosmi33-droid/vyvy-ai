@@ -1,0 +1,8 @@
+Microsoft Visual C++ Runtime (Microsoft C/C++-Laufzeit)
+
+Die unten genannten Dateien sind Software der Microsoft Corporation. Sie stehen unter keiner freien Lizenz und nicht unter der Lizenz dieser Anwendung.
+Sie werden unverändert nach den Microsoft-Bedingungen für weitergabefähigen Code von Visual Studio mitgegeben (Distributable Code, REDIST-Liste):
+https://learn.microsoft.com/en-us/visualstudio/releases/2022/redistribution
+Copyright (c) Microsoft Corporation. All rights reserved.
+
+Mitgegebene Dateien mit SHA-256:

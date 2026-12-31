@@ -167,9 +167,12 @@
  "windows_tesseract": {
   "zweck": "Texterkennung für das Windows-Paket, aus den Quellen gebaut (vcpkg); bisher nur im Prüfpaket (tools/paket_windows.py).",
   "vcpkg_commit": "9eec002df1cd109f8f104cd966a763daf9751489",
-  "triplet": "x64-windows-static",
+  "triplet": "x64-windows-static-md",
   "sprachdaten": {"repo": "https://github.com/tesseract-ocr/tessdata_fast", "commit": "88169441a5a6de8aa40939d709b3db1ab4270774", "dateien": {"deu.traineddata": "97ed7b2b60f2771c07040660ef0f6daf596dc7bf", "LICENSE": "d645695673349e3947e8e5ae42332d0ac3164cd7"}},
-  "bestandteile": ["curl", "giflib", "leptonica", "libarchive", "libjpeg-turbo", "libpng", "libspng", "libwebp", "openjpeg", "tesseract", "tiff", "zlib"]
+  "bestandteile": ["curl", "giflib", "leptonica", "libarchive", "libjpeg-turbo", "libpng", "libspng", "libwebp", "openjpeg", "tesseract", "tiff", "zlib"],
+  "hinweise": {"libjpeg-turbo": "core/lizenzhinweise/ijg.txt"},
+  "microsoft_laufzeit": "core/lizenzhinweise/microsoft-laufzeit.txt",
+  "ausnahme": {"bestandteile": ["leptonica", "libpng", "tiff", "libjpeg-turbo", "Microsoft Visual C++ Runtime"], "begruendung": "Vom Eigentümer am 31.12.2026 ausschließlich für den Windows-Paketbau der Texterkennung freigegeben: vollständige Lizenzhinweise im Paket; die Microsoft-Laufzeit nur unverändert beim Paketbau, nie im Repository. Für neue Kern-Abhängigkeiten bleibt es bei Apache-2.0, MIT und BSD."}
  },
  "mitgebrachte_teile": [
   {

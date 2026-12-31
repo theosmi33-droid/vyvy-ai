@@ -138,6 +138,44 @@ def test_das_windows_paket_wird_je_bestandteil_gesammelt(tmp_path):
     assert [x for x in b["offen"] if "Windows" in x] == ["tesseract für Windows: Bestandteile weichen ab, zusätzlich ['zlib'], fehlt []"]
 
 
+def test_windows_pflichtangaben_ijg_und_microsoft_laufzeit(tmp_path):
+    echt = json.loads((L.ROOT / "core" / "lieferumfang.json").read_text(encoding="utf-8"))["windows_tesseract"]
+    inst = tmp_path / "installed"
+    (inst / "vcpkg" / "info").mkdir(parents=True)
+    (inst / "vcpkg" / "info" / f"libjpeg-turbo_1.0_{echt['triplet']}.list").write_text("", encoding="utf-8")
+    (inst / echt["triplet"] / "share" / "libjpeg-turbo").mkdir(parents=True)
+    (inst / echt["triplet"] / "share" / "libjpeg-turbo" / "copyright").write_text("BSD\n", encoding="utf-8")
+    paket = tmp_path / "paket"
+    for datei in ("texterkennung/vcruntime140.dll", "pakete/x.libs/msvcp140-a4c2229b.dll", "pakete/x.libs/anderes.dll"):
+        (paket / datei).parent.mkdir(parents=True, exist_ok=True)
+        (paket / datei).write_bytes(datei.encode())
+    vorgabe = {**echt, "bestandteile": ["libjpeg-turbo"]}
+    b = L.sammle(tmp_path / "aus", {"windows_tesseract": vorgabe}, suchpfad=[str(tmp_path)], vcpkg=inst, paket_ordner=paket)
+    assert not [x for x in b["offen"] if "Windows" in x or "Microsoft" in x]
+    alles = (tmp_path / "aus" / "LIZENZTEXTE.txt").read_text(encoding="utf-8")
+    assert "This software is based in part on the work of the Independent JPEG Group." in alles and "NO WARRANTY" in alles
+    assert "Microsoft Corporation" in alles and "texterkennung/vcruntime140.dll  " in alles and "msvcp140-a4c2229b.dll" in alles and "anderes.dll" not in alles
+    ohne = L.sammle(tmp_path / "aus2", {"windows_tesseract": {**vorgabe, "hinweise": {"libjpeg-turbo": "core/fehlt.txt"}}}, suchpfad=[str(tmp_path)], vcpkg=inst, paket_ordner=tmp_path / "leer")
+    assert len([x for x in ohne["offen"] if "Windows" in x or "Microsoft" in x]) == 2
+
+
+def test_die_microsoft_laufzeit_kommt_unveraendert_aus_vc_redist(tmp_path):
+    import paket_windows as P
+
+    redist = tmp_path / "Microsoft.VC143.CRT"
+    redist.mkdir()
+    for name in ("vcruntime140.dll", "msvcp140.dll", "concrt140.dll"):
+        (redist / name).write_bytes(name.encode())
+    (tmp_path / "bau").mkdir()
+    braucht = {"tesseract.exe": ["KERNEL32.dll", "MSVCP140.dll"], "msvcp140.dll": ["VCRUNTIME140.dll"], "vcruntime140.dll": []}
+    dabei = P.laufzeit_beilegen(tmp_path / "bau" / "tesseract.exe", [redist], lambda d: braucht[d.name])
+    assert dabei == ["msvcp140.dll", "vcruntime140.dll"]
+    assert sorted(p.name for p in (tmp_path / "bau").iterdir()) == dabei
+    for fehlt in (["VCOMP140.dll"], ["KERNEL32.dll"]):
+        with pytest.raises(SystemExit):
+            P.laufzeit_beilegen(tmp_path / "bau" / "tesseract.exe", [redist], lambda d: fehlt)
+
+
 def test_der_llvm_zusatz_ist_kein_fund_jede_andere_nennung_bleibt_einer():
     zusatz = ("In addition, if you combine or link compiled forms of this Software with software that is licensed under the GPLv2 (\"Combined Software\") and if a court\n"
               "determines a conflict, you may waive such Section(s), but only in their entirety and only with respect to the Combined Software.")

@@ -19,7 +19,7 @@ runs:
       id: stand
       shell: bash
       run: |
-        python -c 'import hashlib, json; v = json.load(open("core/lieferumfang.json", encoding="utf-8"))["windows_tesseract"]; print("kennung=" + v["vcpkg_commit"][:12] + "-" + hashlib.sha256(open("tools/texterkennung_bau.py", "rb").read()).hexdigest()[:12])' >> "$GITHUB_OUTPUT"
+        python -c 'import hashlib, json; v = json.load(open("core/lieferumfang.json", encoding="utf-8"))["windows_tesseract"]; print("kennung=" + v["vcpkg_commit"][:12] + "-" + v["triplet"] + "-" + hashlib.sha256(open("tools/texterkennung_bau.py", "rb").read()).hexdigest()[:12])' >> "$GITHUB_OUTPUT"
 
     - if: runner.os == 'Windows'
       id: bau

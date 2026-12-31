@@ -2,10 +2,10 @@
 """Sammelt die Lizenztexte aller mitgelieferten Bestandteile aus der tatsächlich installierten Umgebung (Kriterium 4.1). Was mitgeliefert wird, steht in core/lieferumfang.json.
 
     python tools/schriften_beschneiden.py                                   wie bei der Auslieferung zuerst: entfernt die ungenutzten Schriften
-    python tools/lizenztexte.py --ziel ORDNER [--llama-quelle ORDNER] [--system-doc /usr/share/doc] [--rust] [--vcpkg ORDNER/installed]
+    python tools/lizenztexte.py --ziel ORDNER [--llama-quelle ORDNER] [--system-doc /usr/share/doc] [--rust] [--vcpkg ORDNER/installed [--paket ORDNER]]
 
 --rust holt die Texte der in die Python-Pakete eingebauten Rust-Bausteine (lädt Quellen von PyPI, crates.io und rust-lang, jede Kiste gegen die Prüfsumme in Cargo.lock; nichts davon wird ausgeführt).
---vcpkg nimmt die Texte des mit vcpkg gebauten Windows-Pakets von tesseract.
+--vcpkg nimmt die Texte des mit vcpkg gebauten Windows-Pakets von tesseract; --paket nennt dazu jede Datei der Microsoft-Laufzeit im fertigen Paketordner.
 
 Ergebnis in ORDNER: texte/<Bestandteil>/…, LIZENZTEXTE.txt (alles hintereinander, für das Installationspaket) und verzeichnis.json (je Bestandteil Version, Lizenz, Dateien mit Prüfsumme,
 eingebundene Bibliotheken; dazu Funde abweichender Lizenzen und was fehlt). Rückgabe 1, wenn ein Text fehlt oder ein Copyleft-Fund in core/lieferumfang.json nicht erklärt ist. Keine Rechtsberatung.
@@ -27,6 +27,8 @@ from importlib import metadata
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# Dateien der Microsoft-C/C++-Laufzeit; in Python-Rädern auch mit angehängter Kennung
+LAUFZEIT = re.compile(r"(?i)^(vcruntime|msvcp|concrt|vccorlib|vcomp)\d+([_-][0-9a-z_]+)?\.dll$")
 TEXTNAME = re.compile(r"(?i)(licen[cs]e|copying|copyright|notice|authors|contributors)[^/]*$|(^|/)(licenses|LICENSES|BUILD_LICENSES)/")
 NUR_NAMEN = re.compile(r"(?i)^(authors|contributors)")
 KEIN_TEXT = (".py", ".pyc", ".pyi", ".so", ".pyd", ".dll", ".dylib")
@@ -199,7 +201,7 @@ def rust_bausteine(s: Sammlung, pakete: list[str], dists: dict, apache: bytes | 
     return offen
 
 
-def windows_paket(s: Sammlung, vorgabe: dict, installiert: Path) -> list[str]:
+def windows_paket(s: Sammlung, vorgabe: dict, installiert: Path, wurzel: Path) -> list[str]:
     """Die von vcpkg installierten Bestandteile des tesseract-Pakets, je mit der Datei share/<Name>/copyright."""
     triplet = vorgabe["triplet"]
     namen = sorted({p.name.split("_")[0] for p in (installiert / "vcpkg" / "info").glob(f"*_{triplet}.list")})
@@ -211,8 +213,26 @@ def windows_paket(s: Sammlung, vorgabe: dict, installiert: Path) -> list[str]:
         k = s.neu(f"tesseract für Windows: {name}", "Windows-Paket", angaben.get("licenseConcluded", "NOASSERTION"), angaben.get("versionInfo", ""))
         if (share / "copyright").is_file():
             s.nimm(k, share / "copyright", "copyright")
+    offen = []
+    for name, datei in vorgabe.get("hinweise", {}).items():  # Pflichtangaben, die die Lizenzdatei von vcpkg nicht enthält
+        k = next((k for k in s.komponenten if k["komponente"] == f"tesseract für Windows: {name}"), None)
+        if k and (wurzel / datei).is_file():
+            s.nimm(k, wurzel / datei, Path(datei).name)
+        else:
+            offen.append(f"tesseract für Windows: Hinweis {datei} zu {name} fehlt")
     if namen != sorted(vorgabe["bestandteile"]):
-        return [f"tesseract für Windows: Bestandteile weichen ab, zusätzlich {sorted(set(namen) - set(vorgabe['bestandteile']))}, fehlt {sorted(set(vorgabe['bestandteile']) - set(namen))}"]
+        offen.append(f"tesseract für Windows: Bestandteile weichen ab, zusätzlich {sorted(set(namen) - set(vorgabe['bestandteile']))}, fehlt {sorted(set(vorgabe['bestandteile']) - set(namen))}")
+    return offen
+
+
+def microsoft_laufzeit(s: Sammlung, hinweis: Path, paket_ordner: Path) -> list[str]:
+    """Jede Datei der Microsoft-Laufzeit im Paket (neben tesseract und in den Python-Rädern) mit Prüfsumme und Hinweis."""
+    funde = sorted(p for p in paket_ordner.rglob("*.dll") if LAUFZEIT.match(p.name))
+    if not funde or not hinweis.is_file():
+        return ["Microsoft Visual C++ Runtime: " + ("im Paket nicht gefunden" if not funde else "Hinweistext fehlt")]
+    k = s.neu("Microsoft Visual C++ Runtime", "Windows-Paket", "Microsoft-Redistributable (keine freie Lizenz)")
+    liste = "".join(f"{p.relative_to(paket_ordner).as_posix()}  {hashlib.sha256(p.read_bytes()).hexdigest()}\n" for p in funde)
+    nimm_bytes(s, k, hinweis.read_bytes() + liste.encode("utf-8"), hinweis.name)
     return []
 
 
@@ -237,7 +257,8 @@ def paket(s: Sammlung, name: str, lizenz: str, dist: metadata.Distribution | Non
 
 
 def sammle(ziel: Path, umfang: dict, suchpfad: list[str] | None = None, llama: Path | None = None, system_doc: Path | None = None, wurzel: Path = ROOT,
-           holer=None, vcpkg: Path | None = None, plattform: str = sys.platform) -> dict:
+           holer=None, vcpkg: Path | None = None, plattform: str = sys.platform,
+           paket_ordner: Path | None = None) -> dict:
     s = Sammlung(ziel)
     dists = {}
     for d in metadata.distributions(**({"path": suchpfad} if suchpfad else {})):
@@ -278,7 +299,10 @@ def sammle(ziel: Path, umfang: dict, suchpfad: list[str] | None = None, llama: P
             offen.append("Rust-Bausteine: ohne --rust nicht eingesammelt")
     if umfang.get("windows_tesseract"):
         if vcpkg:
-            offen += windows_paket(s, umfang["windows_tesseract"], vcpkg)
+            vorgabe = umfang["windows_tesseract"]
+            offen += windows_paket(s, vorgabe, vcpkg, wurzel)
+            if paket_ordner and vorgabe.get("microsoft_laufzeit"):
+                offen += microsoft_laufzeit(s, wurzel / vorgabe["microsoft_laufzeit"], paket_ordner)
         elif plattform == "win32":
             offen.append("tesseract für Windows: ohne --vcpkg nicht eingesammelt")
 
@@ -328,9 +352,10 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--system-doc", type=Path)
     p.add_argument("--rust", action="store_true")
     p.add_argument("--vcpkg", type=Path)
+    p.add_argument("--paket", type=Path)
     a = p.parse_args(argv)
     umfang = json.loads((ROOT / "core" / "lieferumfang.json").read_text(encoding="utf-8"))
-    b = sammle(a.ziel, umfang, llama=a.llama_quelle, system_doc=a.system_doc, holer=hole if a.rust else None, vcpkg=a.vcpkg)
+    b = sammle(a.ziel, umfang, llama=a.llama_quelle, system_doc=a.system_doc, holer=hole if a.rust else None, vcpkg=a.vcpkg, paket_ordner=a.paket)
     zusammen = {f"{f['komponente']}: {f['kennung']}": f["erklaerung"] or "NICHT ERKLÄRT" for f in b["copyleft_funde"]}
     print(f"{len(b['komponenten'])} Bestandteile, {sum(len(k['texte']) for k in b['komponenten'])} Dateien in {a.ziel}")
     print("Copyleft-Funde:", json.dumps(zusammen, ensure_ascii=False, indent=1))
