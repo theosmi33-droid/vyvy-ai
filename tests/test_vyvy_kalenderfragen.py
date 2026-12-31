@@ -10,6 +10,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from test_vyvy_dienst import dienst_url, modell, rufe, sitzung  # noqa: E402,F401
 
+from vyvy_core import quellenpflicht as QP  # noqa: E402
 from vyvy_core import rechenfragen as RF  # noqa: E402
 from vyvy_core import schnellweg as SW  # noqa: E402
 
@@ -43,7 +44,7 @@ def test_datum_eines_feiertags(frage, erwartet):
 
 def test_das_land_bestimmt_ob_der_tag_frei_ist_und_welcher_der_nationalfeiertag_ist():
     assert "in Deutschland kein landesweiter Feiertag" in _antwort("Wann ist Mariä Empfängnis 2027?")
-    assert "in Österreich landesweiter gesetzlicher Feiertag" in _antwort("Wann ist Mariä Empfängnis 2027?", "AT")
+    assert "in Österreich landesweiter Feiertag" in _antwort("Wann ist Mariä Empfängnis 2027?", "AT")
     assert "26.10.2027" in _antwort("Welches Datum hat der Nationalfeiertag 2027 in Österreich?")
     assert "01.08.2027" in _antwort("Wann ist der Nationalfeiertag 2027?", "CH")
 
@@ -128,3 +129,20 @@ def test_im_dienst_steht_der_gerechnete_tag_unter_der_antwort(dienst_url, modell
     modell.skript[:] = [{"content": json.dumps({"aktion": "antwort", "args": [], "art": "text", "text": "Das sollte vor dem Dienstplan geklärt sein."})}]
     code, doc, _ = rufe(url, "/v1/antwort", "POST", {"frage": "Wann ist Christi Himmelfahrt 2027? Ich muss noch den Dienstplan fertig machen."}, {"X-Vyvy-Sitzung": sitzung(url)})
     assert code == 200 and "Das Programm hat dazu gerechnet:" in doc["text"] and "06.05.2027" in doc["text"], doc
+
+
+def test_die_programmzeile_loest_die_rechtssperre_nicht_aus():
+    """Die Zeile für das Modell läuft durch dieselbe Quellenpflicht wie die Frage: Ein Rechtswort darin („gesetzlich“) lehnte Terminfragen ab (Lauf 53011678055)."""
+    beiwerk = "Wann ist {name} 2028? Wir wollen die Halle belegen und die Mitglieder informieren."
+    fragen = [beiwerk.format(name=name) for _, name in SW.FEIERTAGE]
+    fragen += ["Wie viele Arbeitstage sind es vom 01.12.2027 bis 07.01.2028? Ich plane die Bereitschaft.", "Wie viele Tage sind es vom 01.12.2027 bis 07.01.2028? Ich plane die Ausstellung."]
+    geprueft = 0
+    for land in ("DE", "AT", "CH"):
+        for frage in fragen:
+            zeile = RF.kalenderangaben(frage, land, HEUTE)
+            if not zeile:
+                continue
+            ohne, mit = QP.pruefe(frage, land), QP.pruefe(f"{frage}\n\n(Vom Programm gerechnet: {zeile})", land)
+            assert (mit.fehlt, mit.klar, mit.thema) == (ohne.fehlt, ohne.klar, ohne.thema), (land, frage, zeile)
+            geprueft += 1
+    assert geprueft > 100

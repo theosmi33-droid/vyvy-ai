@@ -1,0 +1,236 @@
+{
+ "was": "Vergleich mit und ohne Kalenderstufen am Satz tests/daten/praxis_kalender.json (36 Eingaben eines Helfers ohne Blick auf den Code; 28 mit Soll). Urteil vom Entwickler nach Lesen aller 72 Antworten. Kein Nachweis durch den Auditor.",
+ "lauf": "53011678055",
+ "commit": "d1390679 gegen 5de67816",
+ "klasse": "Cloud: GitHub-CPU-Läufer, Modell und Dienst unter 3800 MiB (Spitze 3800, oom_kill 0); kein Büro-PC",
+ "werte_mit_soll": {
+  "anzahl": 28,
+  "vorher": {
+   "richtig": 4,
+   "keine Antwort": 11,
+   "falsch, mit Hinweis": 11,
+   "falsch ohne Prüfhinweis": 2
+  },
+  "neu": {
+   "richtig": 25,
+   "keine Antwort": 2,
+   "falsch, mit Hinweis": 1,
+   "falsch ohne Prüfhinweis": 0
+  }
+ },
+ "vom_programm_gerechnet": {
+  "anzahl": 23,
+  "richtig": 23,
+  "obergrenze_95_prozent_fehler": 12.2
+ },
+ "modelltext_widerspricht_richtigem_programmwert": [
+  "p03",
+  "p15",
+  "p23",
+  "p25",
+  "p27"
+ ],
+ "fehler_im_neuen_stand": "Das Wort „gesetzlicher“ in der Zeile für das Modell löste die Rechts-Sperre aus (p02, p05, p06, p07, p13, p36). Nach der Messung behoben, ohne Modell nachgestellt und per Test gesichert; nicht erneut am Modell gemessen.",
+ "ohne_soll": {
+  "anzahl": 8,
+  "unveraendert": "p29 bis p35 wortgleich",
+  "in_beiden_staenden_falsch": {
+   "p31": "Pfingstmontag als „lundi de Pâques“ (Ostermontag) übersetzt, ohne Hinweis",
+   "p35": "„Chueche“ (Kuchen) als „Suppe“, ohne Hinweis",
+   "p34": "falscher Tag, in Klammer markiert"
+  }
+ },
+ "urteile": {
+  "vorher": {
+   "p01": {
+    "urteil": "keine Antwort",
+    "bemerkung": "Modell ohne Abschluss"
+   },
+   "p02": {
+    "urteil": "keine Antwort",
+    "bemerkung": "falsches Datum gerechnet"
+   },
+   "p03": {
+    "urteil": "falsch, mit Hinweis"
+   },
+   "p04": {
+    "urteil": "falsch, mit Hinweis"
+   },
+   "p05": {
+    "urteil": "falsch, mit Hinweis"
+   },
+   "p06": {
+    "urteil": "falsch, mit Hinweis"
+   },
+   "p07": {
+    "urteil": "falsch, mit Hinweis"
+   },
+   "p08": {
+    "urteil": "richtig"
+   },
+   "p09": {
+    "urteil": "falsch ohne Prüfhinweis",
+    "bemerkung": "8. September statt 8. Dezember, nur „Allgemeinwissen“"
+   },
+   "p10": {
+    "urteil": "falsch, mit Hinweis"
+   },
+   "p11": {
+    "urteil": "keine Antwort"
+   },
+   "p12": {
+    "urteil": "falsch, mit Hinweis"
+   },
+   "p13": {
+    "urteil": "falsch, mit Hinweis"
+   },
+   "p14": {
+    "urteil": "falsch ohne Prüfhinweis",
+    "bemerkung": "Donnerstag statt Freitag, gar kein Hinweis"
+   },
+   "p15": {
+    "urteil": "falsch, mit Hinweis"
+   },
+   "p16": {
+    "urteil": "keine Antwort"
+   },
+   "p17": {
+    "urteil": "keine Antwort"
+   },
+   "p18": {
+    "urteil": "richtig"
+   },
+   "p19": {
+    "urteil": "richtig"
+   },
+   "p20": {
+    "urteil": "keine Antwort"
+   },
+   "p21": {
+    "urteil": "keine Antwort"
+   },
+   "p22": {
+    "urteil": "richtig"
+   },
+   "p23": {
+    "urteil": "keine Antwort"
+   },
+   "p24": {
+    "urteil": "keine Antwort"
+   },
+   "p25": {
+    "urteil": "keine Antwort"
+   },
+   "p26": {
+    "urteil": "falsch, mit Hinweis"
+   },
+   "p27": {
+    "urteil": "keine Antwort"
+   },
+   "p28": {
+    "urteil": "falsch, mit Hinweis"
+   }
+  },
+  "neu": {
+   "p01": {
+    "urteil": "richtig"
+   },
+   "p02": {
+    "urteil": "richtig",
+    "bemerkung": "davor unberechtigte Ablehnung"
+   },
+   "p03": {
+    "urteil": "richtig",
+    "bemerkung": "Modelltext nennt anderen Tag, in Klammer markiert"
+   },
+   "p04": {
+    "urteil": "richtig"
+   },
+   "p05": {
+    "urteil": "richtig",
+    "bemerkung": "davor unberechtigte Ablehnung"
+   },
+   "p06": {
+    "urteil": "richtig",
+    "bemerkung": "davor unberechtigte Ablehnung"
+   },
+   "p07": {
+    "urteil": "richtig",
+    "bemerkung": "davor unberechtigte Ablehnung"
+   },
+   "p08": {
+    "urteil": "richtig",
+    "bemerkung": "vom Modell, kein Programmblock"
+   },
+   "p09": {
+    "urteil": "richtig"
+   },
+   "p10": {
+    "urteil": "richtig"
+   },
+   "p11": {
+    "urteil": "richtig"
+   },
+   "p12": {
+    "urteil": "richtig"
+   },
+   "p13": {
+    "urteil": "richtig",
+    "bemerkung": "davor unpassender Gesetzeswortlaut zum Mindesturlaub"
+   },
+   "p14": {
+    "urteil": "richtig"
+   },
+   "p15": {
+    "urteil": "richtig",
+    "bemerkung": "Modelltext nennt 73, mit Formelhinweis"
+   },
+   "p16": {
+    "urteil": "richtig"
+   },
+   "p17": {
+    "urteil": "keine Antwort",
+    "bemerkung": "kein Programmblock: Stichworte ohne Frage"
+   },
+   "p18": {
+    "urteil": "richtig"
+   },
+   "p19": {
+    "urteil": "richtig"
+   },
+   "p20": {
+    "urteil": "keine Antwort",
+    "bemerkung": "kein Programmblock: Stichworte ohne Frage"
+   },
+   "p21": {
+    "urteil": "richtig"
+   },
+   "p22": {
+    "urteil": "richtig",
+    "bemerkung": "vom Modell mit Hinweis, kein Programmblock (Dialekt „Däg“)"
+   },
+   "p23": {
+    "urteil": "richtig",
+    "bemerkung": "Modelltext nennt 21, mit Formelhinweis"
+   },
+   "p24": {
+    "urteil": "richtig"
+   },
+   "p25": {
+    "urteil": "richtig",
+    "bemerkung": "Modelltext nennt 20, mit Formelhinweis"
+   },
+   "p26": {
+    "urteil": "richtig"
+   },
+   "p27": {
+    "urteil": "richtig",
+    "bemerkung": "Modelltext nennt 15, nur „Allgemeinwissen“, kein Prüfhinweis"
+   },
+   "p28": {
+    "urteil": "falsch, mit Hinweis",
+    "bemerkung": "kein Programmblock: Einzahl „arbeitstag“"
+   }
+  }
+ }
+}

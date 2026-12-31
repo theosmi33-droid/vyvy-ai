@@ -169,7 +169,7 @@ def _feiertag(doc: dict) -> str:
         tag = feiertagsdatum(name, int(jahr) if jahr else ab.year, land)
         if not jahr and tag < ab:
             tag = feiertagsdatum(name, ab.year + 1, land)
-        frei = "landesweiter gesetzlicher Feiertag" if feiertage.feiertag(tag, land) else "kein landesweiter Feiertag"
+        frei = "landesweiter Feiertag" if feiertage.feiertag(tag, land) else "kein landesweiter Feiertag"
         zeilen.append(f"{name} {tag.year}: {_tag(tag)} – in {_LANDNAME[land]} {frei}.")
     return "\n".join(zeilen) + "\nFeiertage einzelner Länder oder Kantone sind nicht geprüft."
 
