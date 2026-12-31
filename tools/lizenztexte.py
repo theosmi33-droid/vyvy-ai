@@ -2,7 +2,7 @@
 """Sammelt die Lizenztexte aller mitgelieferten Bestandteile aus der tatsächlich installierten Umgebung (Kriterium 4.1). Was mitgeliefert wird, steht in core/lieferumfang.json.
 
     python tools/schriften_beschneiden.py                                   wie bei der Auslieferung zuerst: entfernt die ungenutzten Schriften
-    python tools/lizenztexte.py --ziel ORDNER [--llama-quelle ORDNER] [--system-doc /usr/share/doc] [--rust] [--vcpkg ORDNER/installed [--paket ORDNER]]
+    python tools/lizenztexte.py --ziel ORDNER [--llama-quelle ORDNER] [--system-doc /usr/share/doc] [--rust] [--vcpkg ORDNER/installed [--paket ORDNER]] [--python ORDNER] [--eigenbau ORDNER]
 
 --rust holt die Texte der in die Python-Pakete eingebauten Rust-Bausteine (lädt Quellen von PyPI, crates.io und rust-lang, jede Kiste gegen die Prüfsumme in Cargo.lock; nichts davon wird ausgeführt).
 --vcpkg nimmt die Texte des mit vcpkg gebauten Windows-Pakets von tesseract; --paket nennt dazu jede Datei der Microsoft-Laufzeit im fertigen Paketordner.
@@ -236,6 +236,27 @@ def microsoft_laufzeit(s: Sammlung, hinweis: Path, paket_ordner: Path) -> list[s
     return []
 
 
+def eigenbau(s: Sammlung, arbeit: Path, quellen: dict) -> list[str]:
+    """libxml2 und libxslt stecken im selbst gebauten lxml: ihre Copyright-Dateien und die Hinweise einzelner Quelldateien, die abweichen (dict.c, list.c)."""
+    offen = []
+    for name, dateien in (("libxml2", ("dict.c", "list.c")), ("libxslt", ())):
+        version = quellen[name][0]
+        ordner = arbeit / f"{name}-{version}"
+        k = s.neu(name, "Eigenbau in lxml", "MIT", version)
+        if not (ordner / "Copyright").is_file():
+            offen.append(f"{name}: Copyright-Datei fehlt in {ordner.name}")
+            continue
+        s.nimm(k, ordner / "Copyright", "Copyright")
+        for datei in dateien:
+            quelle = (ordner / datei).read_text(encoding="utf-8", errors="replace") if (ordner / datei).is_file() else ""
+            kopf = next((b for b in re.findall(r"/\*.*?\*/", quelle, re.S) if "Copyright" in b), "")
+            if kopf:
+                nimm_bytes(s, k, kopf.encode("utf-8"), f"Copyright-Hinweis aus {datei}")
+            else:
+                offen.append(f"{name}: kein Copyright-Hinweis in {datei} gefunden")
+    return offen
+
+
 def paket(s: Sammlung, name: str, lizenz: str, dist: metadata.Distribution | None) -> None:
     k = s.neu(name, "Python-Paket", lizenz, dist.version if dist else "nicht installiert")
     if dist is None:
@@ -258,7 +279,7 @@ def paket(s: Sammlung, name: str, lizenz: str, dist: metadata.Distribution | Non
 
 def sammle(ziel: Path, umfang: dict, suchpfad: list[str] | None = None, llama: Path | None = None, system_doc: Path | None = None, wurzel: Path = ROOT,
            holer=None, vcpkg: Path | None = None, plattform: str = sys.platform,
-           paket_ordner: Path | None = None) -> dict:
+           paket_ordner: Path | None = None, python: Path | None = None, eigen_quellen: Path | None = None) -> dict:
     s = Sammlung(ziel)
     dists = {}
     for d in metadata.distributions(**({"path": suchpfad} if suchpfad else {})):
@@ -291,6 +312,16 @@ def sammle(ziel: Path, umfang: dict, suchpfad: list[str] | None = None, llama: P
                 s.nimm(s.neu(ordner.name, "Systempaket", "siehe Text"), ordner / "copyright", "copyright")
 
     offen = []
+    if python:
+        angaben = umfang["python_windows"]
+        k = s.neu("Python (einbettbare Fassung)", "Laufzeit", angaben["lizenz"], angaben["version"])
+        if (python / "LICENSE.txt").is_file():
+            s.nimm(k, python / "LICENSE.txt", "LICENSE.txt")
+    if eigen_quellen:
+        sys.path.append(str(ROOT / "tools"))
+        from lxml_eigenbau import QUELLEN
+
+        offen += eigenbau(s, eigen_quellen, QUELLEN)
     if umfang.get("rust_bausteine"):
         if holer:
             volltext = (s.ziel / "texte" / apache[1]["datei"]).read_bytes() if apache else None
@@ -353,9 +384,11 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--rust", action="store_true")
     p.add_argument("--vcpkg", type=Path)
     p.add_argument("--paket", type=Path)
+    p.add_argument("--python", type=Path, help="Ordner der einbettbaren Python-Fassung im Windows-Paket")
+    p.add_argument("--eigenbau", type=Path, help="Arbeitsordner von tools/lxml_eigenbau.py (Quellen von libxml2 und libxslt)")
     a = p.parse_args(argv)
     umfang = json.loads((ROOT / "core" / "lieferumfang.json").read_text(encoding="utf-8"))
-    b = sammle(a.ziel, umfang, llama=a.llama_quelle, system_doc=a.system_doc, holer=hole if a.rust else None, vcpkg=a.vcpkg, paket_ordner=a.paket)
+    b = sammle(a.ziel, umfang, llama=a.llama_quelle, system_doc=a.system_doc, holer=hole if a.rust else None, vcpkg=a.vcpkg, paket_ordner=a.paket, python=a.python, eigen_quellen=a.eigenbau)
     zusammen = {f"{f['komponente']}: {f['kennung']}": f["erklaerung"] or "NICHT ERKLÄRT" for f in b["copyleft_funde"]}
     print(f"{len(b['komponenten'])} Bestandteile, {sum(len(k['texte']) for k in b['komponenten'])} Dateien in {a.ziel}")
     print("Copyleft-Funde:", json.dumps(zusammen, ensure_ascii=False, indent=1))

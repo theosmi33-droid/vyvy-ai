@@ -43,10 +43,13 @@ def test_only_the_named_modules_may_open_a_network_connection():
         assert network.search(verdeckt), verdeckt
     assert not network.search("from urllib import parse") and not network.search("import json, re")
     found = sorted(p.stem for p in (ROOT / "vyvy_core").glob("*.py") if network.search(p.read_text(encoding="utf-8")))
-    assert found == ["llm", "ordner_index", "supervisor", "timed_llm", "windows_start"], found  # ordner_index asks the embedding model server it starts itself (loopback only, never through a proxy, checked below); the supervisor asks the local model server for its health (loopback only, tested in test_runtime_failsafe); the web search talks to an exchangeable adapter and opens no connection itself; windows_start (Windows-Beta, 18.12.2026) imports socket only to find a free loopback port and to BLOCK every connection to another address (offline guard, tested in test_windows_start)
+    assert found == ["llm", "ordner_index", "paketstart", "supervisor", "timed_llm", "windows_start"], found  # ordner_index asks the embedding model server it starts itself (loopback only, never through a proxy, checked below); the supervisor asks the local model server for its health (loopback only, tested in test_runtime_failsafe); the web search talks to an exchangeable adapter and opens no connection itself; windows_start (Windows-Beta, 18.12.2026) imports socket only to find a free loopback port and to BLOCK every connection to another address (offline guard, tested in test_windows_start)
     assert "127.0.0.1" in (ROOT / "vyvy_core" / "llm.py").read_text(encoding="utf-8")  # the model server is the local one
     ordner = (ROOT / "vyvy_core" / "ordner_index.py").read_text(encoding="utf-8")
     assert set(re.findall(r"https?://([^/:\"'{}]+)", ordner)) == {"127.0.0.1"} and "urllib.request.ProxyHandler({})" in ordner and "urlopen(" not in ordner  # one fixed address, no proxy from the environment
+    start = (ROOT / "vyvy_core" / "paketstart.py").read_text(encoding="utf-8")  # Windows-Paket (Eigentümer 31.12.2026): einmaliger Bezug des festgelegten Sprachmodells, sonst nur dieser Rechner
+    assert set(re.findall(r"https?://([^/:\"'{}]+)", start)) == {"127.0.0.1", "huggingface.co"} and "urllib.request.ProxyHandler({})" in start and "urlopen(" not in start.replace("oeffne=urllib.request.urlopen", "")
+    assert start.count("huggingface.co") == 1 and "Jetzt herunterladen? [j/N]" in start and "pruefsumme(teil)" in start  # ein fester Ort, nur nach Zustimmung, mit Prüfsumme
     assert "Offlinebetrieb: Verbindung zu" in (ROOT / "vyvy_core" / "windows_start.py").read_text(encoding="utf-8")  # the one added module blocks other addresses, it does not open them
 
 

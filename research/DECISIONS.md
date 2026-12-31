@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 31.12.2026 – Startbares Windows-Testpaket (Eigentümer)
+- **Entscheidung.** Das Paket bringt Python, `llama-server`, Texterkennung und Anwendung mit; das Sprachmodell lädt „Vyvy starten.cmd“ beim ersten Start nach Rückfrage an der festgelegten Stelle und prüft Größe und SHA-256. Keine Gewichte in Git, Artefakt oder Release.
+- **Umsetzung.** Python 3.14.11 (einbettbare Fassung; die neueste 3.13 mit Sicherheitskorrekturen hat keine Windows-Dateien), `llama-server` aus dem festgelegten Stand mit Fassungen je Prozessor, neue Sperrliste, Windows-Tests zusätzlich unter 3.14. Die Ordnersuche fehlt: ihr Modell wird selbst umgewandelt.
+- **Offen.** Programmdateien werden erst nach Freigabe als Artefakt abgelegt (Schalter `paket_hochladen`, Vorgabe aus). Die Ausnahme für die Microsoft-Laufzeit galt nur der Texterkennung; für Python und `llama-server` braucht die Weitergabe dieselbe Zustimmung.
+
 ## 31.12.2026 – Ein vereinter Stand, 37 Freigabekriterien bestätigt, Kalenderfragen mit Umständen ohne Modell (Eigentümer)
 - **Entscheidung.** Kalender-, Datenschutz- und Auslieferungszweig liegen auf `lokal/vyvy-gesamt-v1`; `main` bleibt bis zur Abnahme unberührt, an den Auditor geht erst der grüne, eingefrorene Stand nach eigenem Go. Maßstab sind die 37 Kriterien (1.1 und 2.4 neu gefasst: nicht freigegeben heißt kein Zugriff, freigegeben heißt vollständig gelesen), C01–C17 sind historisch. Die Ordnerfreigabe ersetzt die Zeilensperre. Die Vollklasse ruht, bis der 8-GB-Kern abgenommen und installierbar ist; eigener Code bleibt bis zur juristischen Prüfung AGPL-3.0-only.
 - **Geändert.** Die Rechts-Sperre liest nur die Worte der Person, nicht die angehängte Programmzeile. Steht neben einer Kalenderfrage nur ein Umstand, antwortet das Programm ohne Modell; jede zweite Frage oder Bitte geht an das Modell. Die neue Freigabe-Datei ist auch unter Windows geschützt. Pfadgrenze für Helfer in `.claude/settings.json` mit `tools/pfadgrenze.py`.

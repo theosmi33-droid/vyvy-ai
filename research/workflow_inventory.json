@@ -5807,7 +5807,7 @@
   {
    "file": "paket-windows.yml",
    "name": "Windows-Paket",
-   "purpose": "Baut zweimal unabhängig ein Prüfpaket für Windows (tools/paket_windows.py), liest darin mit dem eigenen tesseract eine gescannte Seite und vergleicht beide Bauten. Kein Installationsprogramm, keine Freigabe.",
+   "purpose": "Baut zweimal unabhängig das startbare Windows-Testpaket (tools/paket_windows.py), liest darin eine gescannte Seite, startet es in Lauf a mit dem echten Sprachmodell und vergleicht beide Bauten. Kein Installationsprogramm, keine Freigabe.",
    "repo_map_state": "Messlauf",
    "triggers": {
     "workflow_dispatch": true,
@@ -5825,7 +5825,8 @@
    },
    "artifacts": {
     "produced": [
-     "paket-windows-${{ matrix.lauf }}"
+     "paket-windows-${{ matrix.lauf }}",
+     "vyvy-testpaket-windows"
     ],
     "consumed": [
      "paket-windows-*"
@@ -5867,7 +5868,7 @@
    },
    "artifacts": {
     "produced": [
-     "tests-${{ matrix.os }}-${{ matrix.teil }}"
+     "tests-${{ matrix.os }}-${{ matrix.teil }}-py${{ matrix.python }}"
     ],
     "consumed": []
    },

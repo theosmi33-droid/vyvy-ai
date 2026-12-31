@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Erster Bau eines Windows-Pakets zum Prüfen: Anwendung, Python-Pakete, Texterkennung und Lizenztexte aus festgelegten Ständen, mit Prüfsumme je Datei. Kein Installationsprogramm, keine Freigabe.
+"""Startbares Windows-Testpaket: Anwendung, Python (einbettbare Fassung), Python-Pakete, llama-server, Texterkennung und Lizenztexte aus festgelegten Ständen, mit Prüfsumme je Datei. Kein Installationsprogramm, keine Freigabe.
 
-    python tools/paket_windows.py bauen --aus PAKET --tesseract ORDNER --lxml RAD-ORDNER [--llama-quelle ORDNER]
-    python tools/paket_windows.py pruefen --paket PAKET          läuft mit `python -S`: nur die Bibliotheken des Pakets und die des Interpreters
+    python tools/paket_windows.py bauen --aus PAKET --tesseract ORDNER --lxml BAU-ORDNER --llama-quelle ORDNER --llama-bau ORDNER
+    python tools/paket_windows.py pruefen --paket PAKET          läuft mit dem Python des Pakets
     python tools/paket_windows.py vergleich A/MANIFEST.json B/MANIFEST.json
 
-Python selbst (einbettbare Fassung), Sprachmodell und llama-server gehören noch nicht zum Paket. Läuft im Arbeitsablauf paket-windows.yml.
+Das Sprachmodell gehört nicht zum Paket: „Vyvy starten.cmd“ lädt es beim ersten Start mit Prüfsumme (vyvy_core/paketstart.py). Läuft im Arbeitsablauf paket-windows.yml.
 """
 
 from __future__ import annotations
 
 import argparse
 import hashlib
+import io
 import json
 import os
 import re
@@ -19,6 +20,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
+import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,7 +29,7 @@ sys.path.append(str(ROOT / "tools"))
 from lizenztexte import LAUFZEIT  # noqa: E402
 SPERRLISTE = ROOT / "core" / "paket_windows.lock"
 ANWENDUNG = ("vyvy_core", "core", "vsae", "LICENSE", "NOTICE", "requirements.txt")
-PLATTFORM = ["--only-binary=:all:", "--platform", "win_amd64", "--python-version", "3.12", "--implementation", "cp"]
+PLATTFORM = ["--only-binary=:all:", "--platform", "win_amd64", "--python-version", "3.14", "--implementation", "cp"]
 NICHT_IM_PAKET = ("llama-cpp-python", "huggingface_hub")
 
 
@@ -102,7 +105,66 @@ def raeder_holen(ziel: Path) -> None:
     SPERRLISTE.write_text("# Pakete des Windows-Pakets mit Prüfsumme; lxml fehlt, es wird selbst gebaut (tools/lxml_eigenbau.py)\n" + "\n".join(zeilen) + "\n", encoding="utf-8")
 
 
-def bauen(aus: Path, tesseract: Path, lxml: Path, llama: Path | None) -> None:
+def python_beilegen(ordner: Path, angaben: dict, holer=None) -> None:
+    """Die amtliche einbettbare Fassung mit fester Prüfsumme. Die ._pth-Datei bestimmt allein, wo sie sucht: keine Pakete und keine Umgebungsvariablen des Rechners."""
+    daten = (holer or (lambda url: urllib.request.urlopen(url, timeout=300).read()))(angaben["url"])
+    if hashlib.sha256(daten).hexdigest() != angaben["sha256"]:
+        raise SystemExit(f"Python: Prüfsumme {hashlib.sha256(daten).hexdigest()} statt {angaben['sha256']}")
+    ordner.mkdir(parents=True)
+    with zipfile.ZipFile(io.BytesIO(daten)) as archiv:
+        archiv.extractall(ordner)
+    kurz = "python" + "".join(angaben["version"].split(".")[:2])
+    (ordner / f"{kurz}._pth").write_bytes(f"{kurz}.zip\r\n.\r\n..\\pakete\r\n..\\anwendung\r\n".encode("ascii"))
+
+
+def laufzeit_ergaenzen(dateien: list[Path], ziel: Path, ordner: list[Path], abhaengig) -> list[str]:
+    """Fehlt einem Programm oder einer Bibliothek eine Datei der Microsoft-Laufzeit, kommt sie unverändert aus VC\\Redist in `ziel` (neben das Programm, das startet).
+    Umbenannte Kopien, die ein Python-Paket selbst mitbringt, bleiben, wo sie sind."""
+    vorrat = {p.name.lower(): p for o in ordner for p in o.glob("*.dll")}
+    mitgebracht = {p.name.lower() for d in dateien for p in d.parent.parent.rglob("*.dll") if re.search(r"-[0-9a-f]{8,}\.dll$", p.name, re.I)}
+    offen, dabei = list(dateien), []
+    while offen:
+        datei = offen.pop()
+        for name in abhaengig(datei):
+            klein = name.lower()
+            if not LAUFZEIT.match(klein) or klein in mitgebracht or (datei.parent / name).is_file() or (ziel / name).is_file():
+                continue
+            if klein not in vorrat:
+                raise SystemExit(f"{datei.name} braucht {name}; die Datei liegt nicht in VC\\Redist")
+            neu = ziel / vorrat[klein].name
+            shutil.copyfile(vorrat[klein], neu)
+            if summe(neu) != summe(vorrat[klein]):
+                raise SystemExit(f"{name} ist nicht unverändert angekommen")
+            dabei.append(neu.name)
+            offen.append(neu)
+    return sorted(dabei)
+
+
+STARTEN = """@echo off
+chcp 65001 >nul
+"%~dp0python\\python.exe" -X utf8 -m vyvy_core.paketstart %*
+if errorlevel 1 pause
+"""
+LIESMICH = """Vyvy – Testpaket für Windows (64 Bit, ab Windows 10 Version 1903, 8 GB Arbeitsspeicher)
+
+1. Den ganzen Ordner auf die Festplatte entpacken.
+2. „Vyvy starten.cmd“ doppelt anklicken.
+3. Beim ersten Start fragt Vyvy, ob das Sprachmodell geladen werden darf (rund 2,7 GB). Die Datei wird mit einer Prüfsumme kontrolliert.
+4. Die Seite öffnet sich im Browser. Das schwarze Fenster offen lassen; schließen beendet Vyvy.
+
+Außer dem Abruf des Sprachmodells geht nichts ins Netz. Modell, Sitzungen und Protokolle liegen unter %LOCALAPPDATA%\\Vyvy.
+
+Noch nicht enthalten: die Ordnersuche und ein Installationsprogramm.
+Dies ist eine Testfassung, keine Freigabe. Die Lizenztexte stehen im Ordner „lizenzen“.
+"""
+
+
+def startdateien(aus: Path) -> None:
+    (aus / "Vyvy starten.cmd").write_bytes(STARTEN.replace("\n", "\r\n").encode("ascii"))
+    (aus / "LIESMICH.txt").write_bytes(b"\xef\xbb\xbf" + LIESMICH.replace("\n", "\r\n").encode("utf-8"))
+
+
+def bauen(aus: Path, tesseract: Path, lxml: Path, llama: Path, llama_bau: Path) -> None:
     if aus.exists():
         shutil.rmtree(aus)
     aus.mkdir(parents=True)
@@ -110,9 +172,9 @@ def bauen(aus: Path, tesseract: Path, lxml: Path, llama: Path | None) -> None:
         raeder = Path(zwischen) / "raeder"
         raeder.mkdir()
         raeder_holen(raeder)
-        eigen = sorted(lxml.glob("lxml-*.whl"))
+        eigen = sorted((lxml / "rad").glob("lxml-*.whl"))
         if len(eigen) != 1:
-            raise SystemExit(f"Genau ein selbst gebautes lxml-Rad erwartet in {lxml}, gefunden {len(eigen)}")
+            raise SystemExit(f"Genau ein selbst gebautes lxml-Rad erwartet in {lxml / 'rad'}, gefunden {len(eigen)}")
         for rad in raeder.glob("lxml-*.whl"):
             rad.unlink()
         shutil.copy2(eigen[0], raeder / eigen[0].name)
@@ -139,9 +201,23 @@ def bauen(aus: Path, tesseract: Path, lxml: Path, llama: Path | None) -> None:
     ordner = redist_ordner(Path(visual_studio("-property", "installationPath")))
     dabei = laufzeit_beilegen(erkennung / "tesseract.exe", ordner, lambda datei: abhaengigkeiten(datei, dumpbin))
     print("Microsoft-Laufzeit neben tesseract.exe:", ", ".join(dabei), "aus", ordner[0].parents[1].name, flush=True)
+    umfang = json.loads((ROOT / "core" / "lieferumfang.json").read_text(encoding="utf-8"))
+    python_beilegen(aus / "python", umfang["python_windows"])
+    server = aus / "llama"
+    server.mkdir()
+    for datei in [llama_bau / "llama-server.exe", *sorted(llama_bau.glob("*.dll"))]:
+        shutil.copy2(datei, server / datei.name)
+    if not list(server.glob("ggml-cpu-*.dll")):
+        raise SystemExit("llama.cpp: die Fassungen für verschiedene Prozessoren (ggml-cpu-*.dll) fehlen im Bau")
+    abhaengig = lambda datei: abhaengigkeiten(datei, dumpbin)  # noqa: E731
+    for ziel, dateien_ in ((server, [p for p in server.iterdir() if p.suffix.lower() in (".exe", ".dll")]),
+                           (aus / "python", [p for o in (aus / "python", pakete) for p in o.rglob("*") if p.suffix.lower() in (".exe", ".dll", ".pyd")])):
+        print(f"Microsoft-Laufzeit ergänzt in {ziel.name}:", ", ".join(laufzeit_ergaenzen(dateien_, ziel, ordner, abhaengig)) or "nichts", flush=True)
+    startdateien(aus)
     umgebung = {**os.environ, "PYTHONPATH": str(pakete), "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"}
-    befehl = [sys.executable, "-S", str(ROOT / "tools" / "lizenztexte.py"), "--ziel", str(aus / "lizenzen"), "--rust", "--vcpkg", str(tesseract / "installed"), "--paket", str(aus)]
-    subprocess.run([*befehl, *(["--llama-quelle", str(llama)] if llama else [])], check=True, env=umgebung)
+    befehl = [sys.executable, "-S", str(ROOT / "tools" / "lizenztexte.py"), "--ziel", str(aus / "lizenzen"), "--rust", "--vcpkg", str(tesseract / "installed"), "--paket", str(aus),
+              "--llama-quelle", str(llama), "--python", str(aus / "python"), "--eigenbau", str(lxml)]
+    subprocess.run(befehl, check=True, env=umgebung)
     shutil.copy2(SPERRLISTE, aus / "sperrliste.lock")
     manifest = {p.relative_to(aus).as_posix(): {"bytes": p.stat().st_size, "sha256": summe(p)} for p in sorted(aus.rglob("*")) if p.is_file()}
     (aus / "MANIFEST.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
@@ -158,11 +234,13 @@ def pruefen(paket: Path) -> None:
     falsch = [n for n, x in manifest.items() if not (paket / n).is_file() or summe(paket / n) != x["sha256"]]
     if falsch:
         raise SystemExit(f"Dateien passen nicht zum Manifest: {falsch[:5]}")
-    umgebung = {k: v for k, v in os.environ.items() if k.upper() in ("SYSTEMROOT", "TEMP", "TMP", "HOME", "USERPROFILE", "COMSPEC")}
+    umgebung = {k: v for k, v in os.environ.items() if k.upper() in ("SYSTEMROOT", "TEMP", "TMP", "HOME", "USERPROFILE", "COMSPEC", "LOCALAPPDATA")}
     system = [os.path.join(os.environ.get("SYSTEMROOT", r"C:\Windows"), "System32")] if sys.platform == "win32" else ["/usr/bin", "/bin"]
     umgebung.update(PATH=os.pathsep.join([str(paket / "texterkennung"), *system]), TESSDATA_PREFIX=str(paket / "texterkennung" / "tessdata"),
                     PYTHONPATH=os.pathsep.join([str(paket / "pakete"), str(paket / "anwendung")]), PYTHONDONTWRITEBYTECODE="1")
-    subprocess.run([sys.executable, "-S", str(Path(__file__).resolve()), "rauch", "--paket", str(paket)], check=True, env=umgebung, cwd=paket)
+    eigen = paket / "python" / "python.exe"  # unter Windows prüft das Python des Pakets; anderswo der Interpreter ohne seine Pakete
+    python = [str(eigen), "-X", "utf8", "-B"] if sys.platform == "win32" else [sys.executable, "-S"]
+    subprocess.run([*python, str(Path(__file__).resolve()), "rauch", "--paket", str(paket)], check=True, env=umgebung, cwd=paket)
 
 
 def rauch(paket: Path) -> None:
@@ -171,7 +249,14 @@ def rauch(paket: Path) -> None:
 
     import pytesseract
     from vyvy_core import buerodatei
-    from vyvy_core import dienst  # noqa: F401 - der Dienst muss sich laden lassen
+    from vyvy_core import dienst, paketstart  # noqa: F401 - Dienst und Start müssen sich laden lassen
+
+    for datei in (Path(etree.__file__), Path(dienst.__file__)):
+        if paket not in datei.resolve().parents:
+            raise SystemExit(f"Nicht aus dem Paket geladen: {datei}")
+    print("Sprachmodell laut Paket:", paketstart.modellangaben()["datei"])
+    if sys.platform == "win32":
+        subprocess.run([str(paket / "llama" / "llama-server.exe"), "--version"], check=True)
 
     programm = Path(shutil.which("tesseract") or "")
     if paket not in programm.resolve().parents:
@@ -210,7 +295,8 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--aus", type=Path, required=True)
     b.add_argument("--tesseract", type=Path, required=True)
     b.add_argument("--lxml", type=Path, required=True)
-    b.add_argument("--llama-quelle", type=Path)
+    b.add_argument("--llama-quelle", type=Path, required=True)
+    b.add_argument("--llama-bau", type=Path, required=True)
     for name in ("pruefen", "rauch"):
         u.add_parser(name).add_argument("--paket", type=Path, required=True)
     v = u.add_parser("vergleich")
@@ -218,7 +304,7 @@ def main(argv: list[str] | None = None) -> None:
     v.add_argument("b", type=Path)
     a = p.parse_args(argv)
     if a.was == "bauen":
-        bauen(a.aus.resolve(), a.tesseract.resolve(), a.lxml.resolve(), a.llama_quelle.resolve() if a.llama_quelle else None)
+        bauen(a.aus.resolve(), a.tesseract.resolve(), a.lxml.resolve(), a.llama_quelle.resolve(), a.llama_bau.resolve())
     elif a.was == "pruefen":
         pruefen(a.paket)
     elif a.was == "rauch":

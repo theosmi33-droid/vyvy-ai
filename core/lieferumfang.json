@@ -127,6 +127,13 @@
   "commit": "8387d233a5c1024f236c53ce6d9dea8087deb535",
   "lizenz": "MIT"
  },
+ "python_windows": {
+  "zweck": "Python-Laufzeit des Windows-Pakets (amtliche einbettbare Fassung, unverändert bis auf die ._pth-Datei mit den Suchpfaden). 3.14, weil die neueste 3.13 mit Sicherheitskorrekturen ohne Windows-Dateien erschienen ist (31.12.2026).",
+  "version": "3.14.11",
+  "url": "https://www.python.org/ftp/python/3.14.11/python-3.14.11-embed-amd64.zip",
+  "sha256": "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964",
+  "lizenz": "PSF-2.0"
+ },
  "modelle": [
   {
    "rolle": "Zeilenauswahl",
@@ -217,8 +224,8 @@
   },
   {
    "teil": "Windows-Paket von tesseract und Python",
-   "befund": "Ein Prüfpaket (tools/paket_windows.py) enthält Anwendung, Python-Pakete, tesseract mit den Sprachdaten deu und die Lizenztexte; darin ist die Texterkennung an einer selbst erzeugten Seite geprüft, nicht an echten Scans (Lauf 52753870971). Python selbst, Sprachmodell und llama-server gehören noch nicht dazu, ein Installationsprogramm gibt es nicht. In tesseract.exe ist die Microsoft-C-Laufzeit fest eingebunden (Microsoft-Lizenz).",
-   "weg": "Python (einbettbare Fassung) Bibliothek für Bibliothek prüfen und aufnehmen, dann das Installationsprogramm bauen."
+   "befund": "Ein Testpaket (tools/paket_windows.py) enthält Anwendung, Python (einbettbare Fassung), Python-Pakete, llama-server, tesseract mit den Sprachdaten deu und die Lizenztexte; das Sprachmodell lädt es beim ersten Start und kontrolliert die Prüfsumme. Die Ordnersuche fehlt (ihr Modell wird selbst umgewandelt), ein Installationsprogramm gibt es nicht. Neben den Programmen liegen Dateien der Microsoft-C-Laufzeit (Microsoft-Lizenz).",
+   "weg": "Weitergabe der Programmdateien nur mit Freigabe des Eigentümers; danach Test auf echtem 8-GB-Windows und Installationsprogramm."
   },
   {
    "teil": "Container-Abbild",
@@ -236,6 +243,7 @@
   {"kiste": "vex-sdk", "grund": "Nur für das Zielsystem vexos (library/std/Cargo.toml), wird für Linux, macOS und Windows nicht gebaut; das Paket von crates.io bringt keinen Lizenztext mit."}
  ],
  "lizenzfunde_erklaert": [
+  {"komponente": "Python (einbettbare Fassung)", "kennung": "GPL", "datei": "*LICENSE.txt", "erklaerung": "Die PSF-Lizenz nennt die GPL nur, um die Vereinbarkeit zu beschreiben; Python steht nicht unter der GPL."},
   {"komponente": "Rust-Bausteine in cryptography", "kennung": "GPL", "datei": "*/self_cell-*_LICENSE-GPLv2", "erklaerung": "self_cell steht wahlweise unter Apache-2.0 oder GPL-2.0; gewählt ist Apache-2.0."},
   {"komponente": "Rust-Bausteine in cryptography", "kennung": "LGPL", "datei": "*/self_cell-*_LICENSE-GPLv2", "erklaerung": "Der mitgelieferte GPL-2.0-Text der nicht gewählten Wahlmöglichkeit erwähnt die LGPL; gewählt ist Apache-2.0."},
   {"komponente": "Rust-Standardbibliothek *", "kennung": "MPL", "datei": "Stückliste: fortanix-sgx-abi *", "erklaerung": "Nur für das Ziel x86_64-fortanix-unknown-sgx; nicht in den Dateien für Linux, macOS und Windows."},
