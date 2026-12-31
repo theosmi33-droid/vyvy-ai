@@ -122,12 +122,13 @@ def laufzeit_ergaenzen(dateien: list[Path], ziel: Path, ordner: list[Path], abha
     Umbenannte Kopien, die ein Python-Paket selbst mitbringt, bleiben, wo sie sind."""
     vorrat = {p.name.lower(): p for o in ordner for p in o.glob("*.dll")}
     mitgebracht = {p.name.lower() for d in dateien for p in d.parent.parent.rglob("*.dll") if re.search(r"-[0-9a-f]{8,}\.dll$", p.name, re.I)}
+    da = lambda o: {p.name.lower() for p in o.glob("*") if p.is_file()}  # noqa: E731 - Windows unterscheidet Groß und Klein nicht, die Prüfung auch anderswo nicht
     offen, dabei = list(dateien), []
     while offen:
         datei = offen.pop()
         for name in abhaengig(datei):
             klein = name.lower()
-            if not LAUFZEIT.match(klein) or klein in mitgebracht or (datei.parent / name).is_file() or (ziel / name).is_file():
+            if not LAUFZEIT.match(klein) or klein in mitgebracht or klein in da(datei.parent) or klein in da(ziel):
                 continue
             if klein not in vorrat:
                 raise SystemExit(f"{datei.name} braucht {name}; die Datei liegt nicht in VC\\Redist")
