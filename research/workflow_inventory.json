@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 107,
+ "count": 108,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -5759,6 +5759,49 @@
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "Nachweis für Mehrplatzbetrieb, Abbruch und Zero-Retention am echten Modell; neu 22.12.2026",
+   "way_back": "-"
+  },
+  {
+   "file": "freigabe-nachweis.yml",
+   "name": "Freigabe-Nachweis (Sperre, Textverlust, Zusatz-Maske)",
+   "purpose": "Freigegebene Ordner: Test, dass Gesperrtes nirgends ankommt, und Messung von Textverlust, Sicherheitsnetz und Zusatz-Maske an erfundenen Unterlagen, ohne Sprachmodell.",
+   "repo_map_state": "Messlauf",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": true,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "tools": [
+     "tools/live/freigabe_messung.py"
+    ],
+    "docs": [
+     "docs/REPO_MAP.md",
+     "research/workflow_inventory.json"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "freigabe-nachweis"
+    ],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [
+    "huggingface"
+   ],
+   "github": {
+    "last_run": null,
+    "active_now": 0
+   },
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "Nachweis zur Freigabe von Arbeitsordnern; neu 30.12.2026, läuft nur auf dem eigenen Zweig",
    "way_back": "-"
   }
  ]

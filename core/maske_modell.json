@@ -1,0 +1,26 @@
+{
+ "zweck": "Modell der Zusatz-Maske für feste Muster (vyvy_core/maske.py). Selbst aus dem Original auf 8 Bit umgewandelt (tools/live/maske_bauen.py); die Gewichte liegen nie in Git, Cache oder Artefakt.",
+ "modell": {
+  "repo": "urchade/gliner_multi_pii-v1",
+  "revision": "1fcf13e85f4eef5394e1fcd406cf2ca9ea82351d",
+  "lizenz": "Apache-2.0",
+  "dateien": {
+   "pytorch_model.bin": "3003753fba99e40645cf088c7367a2c6211fc174897dc64f1f9c147c29d18d2d",
+   "gliner_config.json": null
+  }
+ },
+ "grundmodell": {
+  "repo": "microsoft/mdeberta-v3-base",
+  "revision": "a0484667b22365f84929a935b5e50a51f71f159d",
+  "lizenz": "MIT",
+  "dateien": {
+   "spm.model": "13c8d666d62a7bc4ac8f040aab68e942c861f93303156cc28f5c7e885d86d6e3",
+   "tokenizer_config.json": null,
+   "config.json": null
+  }
+ },
+ "bits": 8,
+ "bau": ["torch==2.8.0", "gliner==0.2.31", "transformers==4.57.1", "onnx==1.19.1", "onnx-ir==1.2.0", "onnxruntime==1.32.0", "sentencepiece==0.2.3", "protobuf"],
+ "laufzeit": ["numpy==2.6.0", "onnxruntime==1.32.0"],
+ "laufzeit_ohne_abhaengigkeiten": ["tokenizers==0.22.2"]
+}

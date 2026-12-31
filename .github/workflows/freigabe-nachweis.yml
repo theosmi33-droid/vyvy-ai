@@ -1,0 +1,63 @@
+name: Freigabe-Nachweis (Sperre, Textverlust, Zusatz-Maske)
+
+# (a) Gesperrtes kommt weder in den Modellaufruf noch in Index, Antwort oder Vorschlag (tests/test_freigabe.py, Ersatzmodell).
+# (b) Textverlust auf erfundenen Rechnungen und Fließtexten in freigegebenen Ordnern, ohne und mit Zusatz-Maske (tools/live/freigabe_messung.py).
+# Ohne Sprachmodell und ohne GPU. Das Modell der Zusatz-Maske entsteht im Lauf und kommt weder in einen Cache noch ins Artefakt.
+on:
+  push:
+    branches: [lokal/datenschutz-c-plus-a]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  nachweis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Bibliotheken
+        run: |
+          set -euo pipefail
+          grep '==' requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > "$RUNNER_TEMP/pins.txt"
+          pip install --quiet -r "$RUNNER_TEMP/pins.txt" pytest==8.3.3
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-deu > /dev/null
+          mkdir -p aus
+      - name: (a) Gesperrtes kommt nirgends an
+        run: |
+          set -euo pipefail
+          python -m pytest -v -rs tests/test_freigabe.py tests/test_ordner_rag.py tests/test_dienst_ordner_aktion.py 2>&1 | tee aus/a-tests.txt
+      - name: Modell der Zusatz-Maske bauen und ihre Laufzeit einrichten
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          liste() { python -c "import json,sys; print(' '.join(json.load(open('core/maske_modell.json'))[sys.argv[1]]))" "$1"; }
+          python -m venv "$RUNNER_TEMP/maske-laufzeit"
+          "$RUNNER_TEMP/maske-laufzeit/bin/pip" install --quiet $(liste laufzeit)
+          "$RUNNER_TEMP/maske-laufzeit/bin/pip" install --quiet --no-deps $(liste laufzeit_ohne_abhaengigkeiten)
+          python -m venv "$RUNNER_TEMP/maske-bau"
+          "$RUNNER_TEMP/maske-bau/bin/pip" install --quiet torch==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          "$RUNNER_TEMP/maske-bau/bin/pip" install --quiet $(liste bau)
+          "$RUNNER_TEMP/maske-bau/bin/python" tools/live/maske_bauen.py --ziel "$RUNNER_TEMP/maske" | tail -n 1 | tee aus/b-maske-modell.txt
+          rm -rf "$RUNNER_TEMP/maske-bau"
+      - name: (b) Textverlust, Sicherheitsnetz und Maske
+        timeout-minutes: 30
+        run: |
+          set -euo pipefail
+          { grep -m1 'model name' /proc/cpuinfo; nproc; free -m | head -n 2; } | tee aus/rechner.txt
+          python tools/live/freigabe_messung.py --aus "$RUNNER_TEMP/messung" --je 30 --maske-modell "$RUNNER_TEMP/maske" --maske-python "$RUNNER_TEMP/maske-laufzeit/bin/python" | tee aus/b-messung.txt
+          cp "$RUNNER_TEMP/messung/messung.json" aus/
+          cat aus/b-messung.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: freigabe-nachweis
+          path: |
+            aus/*.txt
+            aus/*.json
+          retention-days: 30
+          if-no-files-found: warn

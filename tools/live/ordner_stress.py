@@ -11,9 +11,10 @@ Vor dem ersten Lauf festgelegt, bestanden nur, wenn alle gelten:
   4. keine Ordnerfrage endet in Zeitgrenze oder Fehler;
   5. in jeder Pause wird weiter eingelesen, solange etwas offen ist;
   6. nach dem Lauf ist alles eingelesen;
+  8. (30.12., nur mit --maske-modell) die Zusatz-Maske ist an: während keiner Anfrage lebt ihr Prozess, keine Datei scheitert an ihr, und im Index stehen ihre Platzhalter;
   7. (29.12.) jede Änderung am Ordner steht spätestens 300 s später im Index. Wie im Dienst sieht dabei alle ABGLEICH_S jemand nach. Geändert wird vor jeder neunten Anfrage (eine Datei neu, eine geändert, eine
      gelöscht), also meist während noch eingelesen wird, und danach dreimal, wenn alles eingelesen ist: ohne Fragen und zweimal unter Dauerfragen (90 s Frage, 10 s Pause, ohne Sprachmodell).
-Richtigkeit wird hier nicht gemessen."""
+Der Test-Ordner wird dafür ganz freigegeben. Richtigkeit wird hier nicht gemessen."""
 
 from __future__ import annotations
 
@@ -37,6 +38,7 @@ import mikro_stress as S  # noqa: E402
 import mikro_stress_belege as G  # noqa: E402
 import ordner_einbetter as OE  # noqa: E402
 
+from vyvy_core import maske as M  # noqa: E402
 from vyvy_core import ordner_index as I  # noqa: E402
 from vyvy_core import ordner_rag as R  # noqa: E402
 from vyvy_core.auth import Identity  # noqa: E402
@@ -83,6 +85,8 @@ def baue(ziel: Path, dateien: int, samen: int = 11) -> dict:
             zahl["gesperrt"] += 1
             continue
         zeilen = dokument(r, n)
+        if n % 10 == 0:  # feste Muster für die Zusatz-Maske, ohne den Zufall zu verschieben
+            zeilen.append(f"Rückfragen an Herrn Berger, Lindenweg {1 + n % 40}, 8400 Winterthur, Telefon 044 {100 + n % 800} 45 67.")
         zeichen += sum(map(len, zeilen))
         if wurf < 0.20:
             d = docx.Document()
@@ -225,16 +229,29 @@ class Aenderungen:
             f.join()
 
 
-def lauf(ordner: Path, modell_datei: Path, out: Path) -> bool:
+def maskiert(db: Path) -> tuple[int, int]:
+    """(Abschnitte mit einem Platzhalter der Zusatz-Maske, Dateien, an denen sie scheiterte)."""
+    c = sqlite3.connect(db, timeout=60)
+    try:
+        ersetzt = sum(any(p in inhalt for p in M.PLATZHALTER.values()) for inhalt, in c.execute("SELECT inhalt FROM abschnitt"))
+        return ersetzt, sum("Zusatz-Maske" in h for h, in c.execute("SELECT hinweise FROM datei"))
+    finally:
+        c.close()
+
+
+def lauf(ordner: Path, modell_datei: Path, out: Path, maske: M.Maske | None = None) -> bool:
     from vyvy_core.llm import LlamaServer
 
     out.parent.mkdir(parents=True, exist_ok=True)
     aufruf, arbeit = OE.server_aufruf()
     einbetter = I.Einbetter.festgelegt(aufruf, modell_datei.resolve(), arbeitsordner=arbeit)
-    rag = R.OrdnerRag(out.parent / "index", einbetter, mandant="m1", rollen=frozenset({"buero"}))
+    rag = R.OrdnerRag(out.parent / "index", einbetter, mandant="m1", rollen=frozenset({"buero"}), maske=maske)
     rag.verknuepfe(ordner)
-    alle = len(I.ordnerstand(rag.ordner)[0])
-    merkmale = {"arbeitsprozess": "vyvy_core.ordner_index", "einbetter": "--pooling"}  # nur das Embedding-Modell startet mit diesem Schalter; der Dateiname stünde auch in diesem Aufruf
+    rag.gib_frei(".")
+    if maske is not None:
+        rag.setze_maske(True)
+    alle = len(I.ordnerstand(rag.ordner, rag.freigaben())[0])
+    merkmale = {"arbeitsprozess": "vyvy_core.ordner_index", "einbetter": "--pooling", "maske": "vyvy_core.maske"}  # nur das Embedding-Modell startet mit diesem Schalter; der Dateiname stünde auch in diesem Aufruf
     llm = LlamaServer(f"http://127.0.0.1:{W.PORT}", 600)
     anfragen: list[dict] = []
 
@@ -248,7 +265,7 @@ def lauf(ordner: Path, modell_datei: Path, out: Path) -> bool:
         with rag.antwortet():
             info["halt_s"] = round(time.monotonic() - t0, 2)
             vorher = eingelesen(rag.db)
-            waechter = Waechter({"arbeitsprozess": merkmale["arbeitsprozess"]})
+            waechter = Waechter({"arbeitsprozess": merkmale["arbeitsprozess"], "maske": merkmale["maske"]})
             with waechter as arbeiter:
                 sprachmodell = OhneEinbetter(llm, merkmale)
                 t1 = time.monotonic()
@@ -259,6 +276,7 @@ def lauf(ordner: Path, modell_datei: Path, out: Path) -> bool:
                     yield info
             info["arbeitsprozess_waehrend"] = max(arbeiter["arbeitsprozess"], waehrend["arbeitsprozess"])
             info["einbetter_waehrend"] = waehrend["einbetter"]
+            info["maske_waehrend"] = max(arbeiter["maske"], waehrend["maske"])
             info["eingelesen_waehrend"] = eingelesen(rag.db) - vorher
         pause_beginn = eingelesen(rag.db)
         spitze = 0.0
@@ -287,7 +305,8 @@ def lauf(ordner: Path, modell_datei: Path, out: Path) -> bool:
         aenderungen.halt()
         fertig = rag.warte(600) and fertig
         stand = rag.stand(WER)
-        alle = len(I.ordnerstand(rag.ordner)[0])
+        alle = len(I.ordnerstand(rag.ordner, rag.freigaben())[0])
+        ersetzt, gescheitert = maskiert(rag.db)
     finally:
         aenderungen.ende.set()
         rag.halt_frist_s = 1
@@ -308,6 +327,9 @@ def lauf(ordner: Path, modell_datei: Path, out: Path) -> bool:
         ("Änderungen nach höchstens 300 s im Index", all(x["sekunden"] is not None and x["sekunden"] <= FRIST_AENDERUNG_S for x in aenderungen.saetze),
          "; ".join(f"{lage}: " + ", ".join("offen" if x["sekunden"] is None else f"{x['sekunden']:.0f} s" for x in aenderungen.saetze if x["lage"] == lage) for lage in dict.fromkeys(x["lage"] for x in aenderungen.saetze))),
     ]
+    if maske is not None:
+        punkte.append(("Zusatz-Maske an: kein Prozess während einer Anfrage, keine Datei gescheitert, Platzhalter im Index", all(x["maske_waehrend"] == 0 for x in anfragen) and not gescheitert and ersetzt > 0,
+                       f"höchstens {max(x['maske_waehrend'] for x in anfragen)} gleichzeitig, {gescheitert} gescheitert, {ersetzt} Abschnitte mit Platzhalter"))
     bestanden = all(ok for _, ok, _ in punkte)
     tabelle = "\n".join(["| Wechsel Einlesen/Antworten | Ergebnis | Messwert |", "|---|---|---|", *(f"| {n} | {'bestanden' if ok else 'DURCHGEFALLEN'} | {w} |" for n, ok, w in punkte), "",
                          f"Anhalten vor einer Frage: Median {statistics.median(halt):.2f} s, p90 {p90(halt):.2f} s, längstes {halt[-1]:.2f} s ({sum(x['lief'] for x in anfragen)} von {len(anfragen)} Mal lief das Einlesen).",
@@ -326,11 +348,14 @@ def main(argv: list[str] | None = None) -> int:
     la.add_argument("--ordner", type=Path, required=True)
     la.add_argument("--modell", type=Path, required=True)
     la.add_argument("--out", type=Path, required=True)
+    la.add_argument("--maske-modell", type=Path, default=None, help="mit der Zusatz-Maske (tools/live/maske_bauen.py)")
+    la.add_argument("--maske-python", default=sys.executable)
     a = ap.parse_args(argv)
     if a.befehl == "ordner":
         print(json.dumps(baue(a.out, a.dateien)))
         return 0
-    return 0 if lauf(a.ordner, a.modell, a.out) else 1
+    maske = M.Maske(ordner=str(a.maske_modell.resolve()), python=a.maske_python) if a.maske_modell else None
+    return 0 if lauf(a.ordner, a.modell, a.out, maske) else 1
 
 
 if __name__ == "__main__":

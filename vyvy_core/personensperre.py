@@ -16,6 +16,8 @@ from __future__ import annotations
 import re
 import unicodedata
 
+from . import tabellensperre
+
 _VORNAMEN = frozenset(
     """aaron achim adam adelheid adrian agnes ahmed albert alberto aleksandar alex alexander alexandra alexandru alfred ali alice alina aline alois amelie amir ana anastasia andre andrea andreas andrej angela angelika anita anja anke anna annalena anne annette annika anton antonia antonio arne arno arthur astrid axel aylin ayse
 barbara bastian beate beatrice beatrix beatriz ben benedikt benjamin bernadette bernd bernhard bettina bianca birgit birgitta björn bogdan boris brigitte britta bruno burak burkhard
@@ -426,17 +428,57 @@ def _namen(rein: list[str]) -> set[str]:
     return aus
 
 
-def akte(roh: list[str], sichtbar: list[str], dateiname: str = "") -> set[int]:
-    """Nummern der sonst sichtbaren Zeilen einer Datei, die wegen dessen nicht gezeigt werden, was anderswo in ihr steht. `roh`: alle gelesenen Zeilen, auch die gesperrten."""
+def _datei(roh: list[str], dateiname: str) -> tuple[list[str], str, set[str], bool, list[str]]:
+    """(Zeilen ohne Vorsätze, Dateiname als Satz, Namen, „eine Person kommt vor“, Überschriften samt Dateiname) einer Datei."""
     rein = [_VORSATZ.sub("", _norm(t)).strip() for t in roh]
     name = re.sub(r"[_\-.]+", " ", _norm(dateiname.rsplit(".", 1)[0]))
     namen = _namen(rein)
     person = bool(namen) or bool(zeilen(roh)) or bool(name and _satz_mit_person(name))
     koepfe = [r for r, t in zip(rein, roh) if _titel(r) and t.startswith(("Kopfzeile:", "Fußzeile:"))] + [r for r in rein[:8] if _titel(r)] + [name]
+    return rein, name, namen, person, koepfe
+
+
+def _ganze_datei(rein: list[str], person: bool, koepfe: list[str], personalbrief: re.Pattern) -> bool:
+    """Ist die ganze Datei ein Vorgang über eine Person?"""
     ganz = any(_VORGANG_ALLEIN.match(k) for k in koepfe) or person and any(_VORGANG.search(k) for k in koepfe) or person and any(_VORGANG_MIT_PERSON.search(k) and not _NUR_FELD.match(k) for k in koepfe)
     ganz = ganz or any(_BETREFF_PERSON.match(k) and _satz_mit_person(k) for k in rein[:12] + koepfe)
-    ganz = ganz or any(_ANREDEZEILE.match(r) for r in rein) and any(_PERSONALBRIEF.search(r) for r in rein)
-    if ganz:
+    return bool(ganz or any(_ANREDEZEILE.match(r) for r in rein) and any(personalbrief.search(r) for r in rein))
+
+
+# ---------------------------------------------------------------- Sicherheitsnetz in freigegebenen Ordnern
+# In einem freigegebenen Ordner gilt keine zeilenweise Sperre; nur eine ganze Datei, deren Kopf, Betreff oder Dateiname einen Personalvorgang verrät, wird nicht gelesen. Rechnungen und Angebote trifft das nicht.
+_VORGANG_ALLEIN_WEITERE = re.compile(r"(?i)^(?:\S*(?:vertraulich|persönlich)\S*\s+)?(?:gehaltszettel|verdienstabrechnung|verdienstbescheinigung|gehaltsnachweis|lohnkonto|lohnliste|gehaltsliste)")
+_BELEGNUMMER = re.compile(r"(?i)^(?:rechnungs|angebots|auftrags|lieferschein|bestell)-?\s?(?:nummer|nr\.?)")
+# wie _PERSONALBRIEF, aber „Arbeitszeit“ nur als eigene Arbeitszeit: auf Rechnungen und Angeboten steht das Wort für die Leistung
+_PERSONALBRIEF_FREI = re.compile(r"(?i)bruttogehalt|monatsgehalt|ihr(?:\s+neues)? gehalt|arbeitsverhältnis|ihre[rn]?\s+(?:\w+\s+)?arbeitszeit|wochenarbeitszeit|probezeit|unentschuldigt|teilzeit(?:stelle|beschäftigung|arbeit)|in teilzeit")
+
+
+def _kaufmaennisch(rein: list[str], name: str) -> bool:
+    """Weist sich die Datei als Rechnung, Angebot oder anderer Beleg aus: im Dateinamen, in einer Überschrift oder durch Umsatzsteuer oder Rechnungsbetrag?"""
+    if tabellensperre._BELEG.search(name):
+        return True
+    if any(_titel(t) and (tabellensperre._BELEG.match(t) or _BELEGNUMMER.match(t)) for t in rein[:15]):
+        return True
+    return any(tabellensperre._SUMMENWORT.search(t) and tabellensperre._BETRAEGE.search(t) for t in rein)
+
+
+def vorgang(roh: list[str], dateiname: str = "") -> bool:
+    """Für freigegebene Ordner: Wird die ganze Datei wegen Kopf, Betreff oder Dateiname (oder als Schreiben über eine Anstellung) nicht gelesen? Eine Erkennung, kein Beweis."""
+    rein, name, _, person, koepfe = _datei(roh, dateiname)
+    # Unter einer Beleg-Überschrift ist „Lohnabrechnungen, 9 Arbeitnehmer …“ eine Position (Rechnung der Steuerberatung), keine Dokumentart; eine Zeile mit Betrag ist nie eine.
+    beleg = next((i for i, t in enumerate(rein[:15]) if _titel(t) and (tabellensperre._BELEG.match(t) or _BELEGNUMMER.match(t))), len(rein))
+    positionen = set(rein[beleg + 1:])
+    if any((_VORGANG_ALLEIN.match(k) or _VORGANG_ALLEIN_WEITERE.match(k)) and k not in positionen and not tabellensperre._BETRAEGE.search(k) for k in koepfe):
+        return True
+    if _kaufmaennisch(rein, name):
+        return False
+    return _ganze_datei(rein, person, koepfe, _PERSONALBRIEF_FREI)
+
+
+def akte(roh: list[str], sichtbar: list[str], dateiname: str = "") -> set[int]:
+    """Nummern der sonst sichtbaren Zeilen einer Datei, die wegen dessen nicht gezeigt werden, was anderswo in ihr steht. `roh`: alle gelesenen Zeilen, auch die gesperrten."""
+    rein, _, namen, person, koepfe = _datei(roh, dateiname)
+    if _ganze_datei(rein, person, koepfe, _PERSONALBRIEF):
         return set(range(len(sichtbar)))
     genannt = re.compile(rf"(?<!\w)(?:{'|'.join(map(re.escape, sorted(namen)))})s?(?!\w)") if namen else None
     aus = set()

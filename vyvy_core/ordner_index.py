@@ -1,8 +1,10 @@
 """Der Index eines verknüpften Ordners (Volltext in Wortstücken und Vektoren in einer SQLite-Datei) und der Arbeitsprozess, der ihn füllt. Die Suche darauf: vyvy_core/ordner_rag.py.
 
-    python -m vyvy_core.ordner_index      Auftrag als JSON auf der Standardeingabe; endet mit 0 (fertig), 3 (angehalten) oder 4 (Modell steht nicht bereit)
+    python -m vyvy_core.ordner_index      Auftrag als JSON auf der Standardeingabe; endet mit 0 (fertig), 3 (angehalten), 4 (Modell steht nicht bereit) oder 5 (Zusatz-Maske lässt sich nicht starten)
 
-Gelesen wird nur über vyvy_core/mikro_lesen.py: Gesperrte Tabellen- und Personenzeilen kommen nie in den Index. Das Einlesen läuft in einem eigenen Prozess, damit sein Speicher samt Texterkennung und
+Gesperrt ist alles, was nicht ausdrücklich freigegeben wurde: Gesehen und gelesen werden nur die freigegebenen Unterordner (`frei`, Pfade im verknüpften Ordner, „.“ für den ganzen Ordner); ohne Angabe nichts.
+Gelesen wird nur über vyvy_core/mikro_lesen.py, freigegeben (alle sichtbaren Zeilen; ganze Personalvorgänge bleiben weg). Ist die Zusatz-Maske an (vyvy_core/maske.py), läuft jede Zeile vor dem Index durch sie,
+und eine Datei, an der sie scheitert, wird nicht eingelesen. Das Einlesen läuft in einem eigenen Prozess, damit sein Speicher samt Texterkennung und
 Embedding-Modell vollständig frei wird, sobald er endet. Gelöschtes wird in der Datei überschrieben, nicht nur freigegeben."""
 
 from __future__ import annotations
@@ -22,15 +24,19 @@ import time
 import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
-VERSION = 1  # Aufbau der Abschnitte; eine andere Zahl baut den Index neu
+from . import maske as M
+
+VERSION = 2  # Aufbau der Abschnitte; eine andere Zahl baut den Index neu
 ABSCHNITT_MAX = 1_200
 KOPF_MAX = 200
 VERSUCHE_MAX = 3  # so oft darf eine Datei den Arbeitsprozess mitreißen, dann gilt sie als nicht durchsucht
 NACHSEHEN_S = 60  # so oft sieht auch ein langer Lauf neu in den Ordner
 ANGEHALTEN = 3  # Endekennungen des Arbeitsprozesses
 OHNE_MODELL = 4
+OHNE_MASKE = 5
+MASKE_VERSUCHE = 2  # so oft wird eine Datei durch die Zusatz-Maske geschickt, bevor sie als nicht eingelesen gilt
 KONFIGURATION = Path(__file__).resolve().parents[1] / "core" / "ordner_einbetter.json"
 _DIREKT = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # nie über einen Proxy: Die Texte bleiben auf diesem Rechner
 
@@ -157,11 +163,38 @@ def namenswoerter(datei: str) -> str:
 
 
 # ---------------------------------------------------------------- Ordner und Index
-def ordnerstand(ordner: Path) -> tuple[dict[str, tuple[int, int]], list[tuple[str, str]]]:
-    """Die Dateien des Ordners mit Größe und Änderungszeit, und was nicht gelesen wird. Versteckte Dateien und Sperrdateien von Office zählen nicht mit."""
+def freigabeordner(ordner: Path, rel: str) -> Path | None:
+    """Der Ordner hinter einer Freigabe, wenn `rel` (noch) ein echter Ordner in `ordner` ist: nichts Verstecktes, kein „..“, keine Verknüpfung auf dem Weg."""
+    if not isinstance(rel, str):
+        return None
+    teile = () if rel == "." else PurePosixPath(rel).parts
+    if rel != "." and (not teile or rel != "/".join(teile) or "\\" in rel or "\0" in rel or any(x.startswith(".") or os.name == "nt" and ":" in x for x in teile)):
+        return None
+    pfad = ordner
+    for x in teile:
+        pfad = pfad / x
+        if pfad.is_symlink() or not pfad.is_dir():
+            return None
+    return pfad if pfad.resolve().is_relative_to(ordner) and pfad.is_dir() else None
+
+
+def gedeckt(name: str, frei) -> bool:
+    """Liegt die Datei in einem freigegebenen Ordner?"""
+    return "." in frei or any(name.startswith(r + "/") for r in frei)
+
+
+def ordnerstand(ordner: Path, frei=()) -> tuple[dict[str, tuple[int, int]], list[tuple[str, str]]]:
+    """Die Dateien der freigegebenen Ordner mit Größe und Änderungszeit, und was dort nicht gelesen wird. Außerhalb davon wird nicht einmal nachgesehen. Versteckte Dateien und Sperrdateien von Office zählen nicht mit."""
     dateien: dict[str, tuple[int, int]] = {}
-    ausgelassen: list[tuple[str, str]] = []
-    for wurzel, unter, namen in os.walk(ordner):  # folgt keinen Verknüpfungen
+    ausgelassen: dict[str, str] = {}
+    for rel in sorted(set(frei)):
+        if (start := freigabeordner(ordner, rel)) is not None:
+            _durchsuche(ordner, start, dateien, ausgelassen)
+    return dateien, sorted(ausgelassen.items())
+
+
+def _durchsuche(ordner: Path, start: Path, dateien: dict[str, tuple[int, int]], ausgelassen: dict[str, str]) -> None:
+    for wurzel, unter, namen in os.walk(start):  # folgt keinen Verknüpfungen
         unter[:] = sorted(u for u in unter if not u.startswith("."))
         for n in sorted([*namen, *(u for u in unter if os.path.islink(os.path.join(wurzel, u)))]):
             if n.startswith((".", "~$")):
@@ -169,15 +202,14 @@ def ordnerstand(ordner: Path) -> tuple[dict[str, tuple[int, int]], list[tuple[st
             pfad = Path(wurzel) / n
             name = pfad.relative_to(ordner).as_posix()
             if pfad.is_symlink():
-                ausgelassen.append((name, "Verknüpfung, wird nicht verfolgt"))
+                ausgelassen[name] = "Verknüpfung, wird nicht verfolgt"
                 continue
             try:
                 s = pfad.stat()
             except OSError:
-                ausgelassen.append((name, "nicht lesbar"))
+                ausgelassen[name] = "nicht lesbar"
                 continue
             dateien[name] = (s.st_size, s.st_mtime_ns)
-    return dateien, ausgelassen
 
 
 def oeffne(db: Path, marke: str) -> sqlite3.Connection:
@@ -214,13 +246,40 @@ def _leser() -> str:
     return h.hexdigest()[:16]
 
 
-def marke(einbetter: Einbetter) -> str:
-    return f"{VERSION}:{einbetter.sha256}:{_leser()}"
+def marke(einbetter: Einbetter, maske: str = "ohne") -> str:
+    """`maske`: Kennung der Zusatz-Maske. Wird sie ein- oder ausgeschaltet oder ändert sie sich, gilt der alte Index nicht mehr."""
+    return f"{VERSION}:{einbetter.sha256}:{_leser()}:{maske}"
 
 
 def loesche(db: Path) -> None:
     for pfad in (db, db.with_name(db.name + "-journal"), db.with_name(db.name + ".halt")):
         pfad.unlink(missing_ok=True)
+
+
+def bereinige(db: Path, frei) -> None:
+    """Nimmt alles aus dem Index, was in keinem freigegebenen Ordner liegt, und überschreibt es in der Datei. Ist nichts mehr freigegeben, wird die Datei danach gelöscht.
+    Eine Datei, die sich nicht bereinigen lässt, wird ganz gelöscht."""
+    if not db.is_file():
+        return
+    try:
+        with contextlib.closing(sqlite3.connect(db, timeout=60)) as c:
+            c.execute("PRAGMA secure_delete = ON")
+            namen = {n for n, in c.execute("SELECT name FROM datei UNION SELECT name FROM versuch UNION SELECT name FROM gesehen UNION SELECT datei FROM abschnitt")}
+            weg = [n for n in namen if not gedeckt(n, frei)]
+            with c:
+                for name in weg:
+                    _entferne(c, name)
+                    c.execute("DELETE FROM versuch WHERE name = ?", (name,))
+                    c.execute("DELETE FROM gesehen WHERE name = ?", (name,))
+            if weg:
+                c.execute("INSERT INTO t(t) VALUES ('optimize')")
+                c.commit()
+                c.execute("VACUUM")
+    except sqlite3.Error:
+        loesche(db)
+        return
+    if not frei:
+        loesche(db)
 
 
 def _entferne(c: sqlite3.Connection, name: str) -> None:
@@ -252,9 +311,9 @@ def _vektor(ein, text: str) -> list[float] | None:
     return None
 
 
-def _sichte(c: sqlite3.Connection, ordner: Path) -> list[tuple[str, tuple[int, int]]]:
+def _sichte(c: sqlite3.Connection, ordner: Path, frei) -> list[tuple[str, tuple[int, int]]]:
     """Gelöschtes aus dem Index nehmen und liefern, was zu lesen ist: zuerst, was zuletzt dazugekommen oder geändert worden ist. So wartet eine neue Datei nicht auf das Ende eines langen ersten Laufs."""
-    dateien, _ = ordnerstand(ordner)
+    dateien, _ = ordnerstand(ordner, frei)
     alt = {n: (b, m) for n, b, m in c.execute("SELECT name, bytes, mtime FROM datei")}
     gesehen = {n: ((b, m), t) for n, b, m, t in c.execute("SELECT name, bytes, mtime, seit FROM gesehen")}
     jetzt, seit = time.time(), {}
@@ -275,27 +334,49 @@ def _sichte(c: sqlite3.Connection, ordner: Path) -> list[tuple[str, tuple[int, i
     return [(n, dateien[n]) for n in sorted((n for n in dateien if alt.get(n) != dateien[n]), key=lambda n: (-seit[n], n))]
 
 
-def aktualisiere(ordner: Path, db: Path, einbetter: Einbetter, halt=lambda: False) -> bool:
-    """Liest neue und geänderte Dateien und entfernt gelöschte. `halt` wird vor jeder Datei gefragt; False heißt angehalten, True fertig."""
+def _maskiere(arbeiter: "M.Arbeiter", zeilen: list[dict]) -> list[dict] | None:
+    """Die Zeilen (samt den Namen der Excel-Blätter) durch die Zusatz-Maske. None: Sie ist an dieser Datei gescheitert, die Datei wird nicht eingelesen."""
+    blaetter = list(dict.fromkeys(z["ort"]["blatt"] for z in zeilen if "blatt" in z["ort"]))
+    texte = [*blaetter, *(z["text"] for z in zeilen)]
+    for _ in range(MASKE_VERSUCHE):
+        try:
+            aus = arbeiter.maskiere(texte)
+        except M.MaskenStartFehler:
+            raise
+        except M.MaskenFehler:
+            continue
+        neu = dict(zip(blaetter, aus))
+        return [{"ort": {**z["ort"], "blatt": neu[z["ort"]["blatt"]]} if "blatt" in z["ort"] else z["ort"], "text": text} for z, text in zip(zeilen, aus[len(blaetter):])]
+    return None
+
+
+def aktualisiere(ordner: Path, db: Path, einbetter: Einbetter, halt=lambda: False, frei=(), maske: M.Maske | None = None) -> bool:
+    """Liest neue und geänderte Dateien der freigegebenen Ordner und entfernt gelöschte. `halt` wird vor jeder Datei gefragt; False heißt angehalten, True fertig. Ohne `frei` wird nichts gelesen."""
     from . import mikro_lesen as L
 
-    c = oeffne(db, marke(einbetter))
+    c = oeffne(db, marke(einbetter, maske.kennung() if maske else "ohne"))
+    arbeiter = M.Arbeiter(maske) if maske else None
     try:
-        offen, gesichtet = _sichte(c, ordner), time.monotonic()
+        offen, gesichtet = _sichte(c, ordner, frei), time.monotonic()
         if not offen:
             return True
         if halt():
             return False
+        if arbeiter is not None:
+            arbeiter.beginne()  # lädt neben dem Embedding-Modell: In kurzen Pausen zählt die Anlaufzeit
         with einbetter.server() as ein:
             while offen:
                 if halt():
                     return False
                 if time.monotonic() - gesichtet >= NACHSEHEN_S:
-                    offen, gesichtet = _sichte(c, ordner), time.monotonic()
+                    offen, gesichtet = _sichte(c, ordner, frei), time.monotonic()
                     continue
                 name, stand = offen.pop(0)
-                if not (ordner / name).is_file():
-                    continue  # inzwischen gelöscht; das nächste Nachsehen räumt auf
+                pfad = ordner / name
+                echt, wurzel = pfad.resolve(), ordner.resolve()
+                # der wirkliche Ort zählt, nicht der Name: Eine Verzweigung von Windows gilt nicht als Verknüpfung und darf trotzdem nicht aus der Freigabe führen
+                if not pfad.is_file() or pfad.is_symlink() or not echt.is_relative_to(wurzel) or not gedeckt(echt.relative_to(wurzel).as_posix(), frei):
+                    continue  # inzwischen gelöscht oder verschoben; das nächste Nachsehen räumt auf
                 v = c.execute("SELECT n FROM versuch WHERE name = ? AND bytes = ? AND mtime = ?", (name, *stand)).fetchone()
                 n = (v[0] if v else 0) + 1
                 if n > VERSUCHE_MAX:
@@ -303,9 +384,12 @@ def aktualisiere(ordner: Path, db: Path, einbetter: Einbetter, halt=lambda: Fals
                     continue
                 with c:
                     c.execute("INSERT OR REPLACE INTO versuch VALUES (?, ?, ?, ?)", (name, *stand, n))
-                u = L.lies([ordner / name])
+                u = L.lies([pfad], freigegeben=True)
                 zeilen = [{"ort": z["ort"], "text": z["text"]} for z in u.zeilen]
                 teile, hinweise = [], u.hinweise
+                if arbeiter is not None and (zeilen := _maskiere(arbeiter, zeilen)) is None:
+                    _setze(c, name, stand, 0, 0, [f"{name}: Die Zusatz-Maske ist an dieser Datei gescheitert; sie wurde nicht eingelesen."], [])
+                    continue
                 for a in abschnitte(zeilen):
                     vektor = _vektor(ein, (a["kopf"] + "\n" if a["kopf"] else "") + a["inhalt"])
                     if vektor is None:
@@ -315,12 +399,14 @@ def aktualisiere(ordner: Path, db: Path, einbetter: Einbetter, halt=lambda: Fals
                 _setze(c, name, stand, len(zeilen), u.gesperrt, hinweise, teile)
         return True
     finally:
+        if arbeiter is not None:
+            arbeiter.ende()  # sein Speicher ist vor jeder Antwort frei
         c.close()
 
 
 # ---------------------------------------------------------------- Arbeitsprozess
-def auftrag(ordner: Path, db: Path, einbetter: Einbetter, halt: Path) -> str:
-    return json.dumps({"ordner": str(ordner), "db": str(db), "halt": str(halt), "einbetter": asdict(einbetter), "eltern": os.getpid()})
+def auftrag(ordner: Path, db: Path, einbetter: Einbetter, halt: Path, frei=(), maske: M.Maske | None = None) -> str:
+    return json.dumps({"ordner": str(ordner), "db": str(db), "halt": str(halt), "einbetter": asdict(einbetter), "eltern": os.getpid(), "frei": list(frei), "maske": asdict(maske) if maske else None})
 
 
 def main() -> int:
@@ -330,8 +416,11 @@ def main() -> int:
     halt, eltern = Path(a["halt"]), a["eltern"]
     with contextlib.suppress(AttributeError, OSError):
         os.nice(10)  # die Arbeit am Rechner geht vor
+    maske = M.Maske(**a["maske"]) if a.get("maske") else None
     try:
-        fertig = aktualisiere(Path(a["ordner"]), Path(a["db"]), einbetter, lambda: halt.exists() or os.getppid() != eltern)
+        fertig = aktualisiere(Path(a["ordner"]), Path(a["db"]), einbetter, lambda: halt.exists() or os.getppid() != eltern, a.get("frei") or (), maske)
+    except M.MaskenStartFehler:
+        return OHNE_MASKE
     except OrdnerFehler:
         return OHNE_MODELL
     return 0 if fertig else ANGEHALTEN

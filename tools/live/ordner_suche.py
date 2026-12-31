@@ -98,10 +98,11 @@ def main(argv: list[str] | None = None) -> int:
             namen = schreibe(Path(t) / name / "ordner", dokumente)
             rag = R.OrdnerRag(Path(t) / name / "index", einbetter, mandant="m1", rollen=frozenset({"buero"}))
             rag.verknuepfe(Path(t) / name / "ordner")
+            rag.gib_frei(".")
             for groesse in ABSCHNITTE:
                 I.ABSCHNITT_MAX = groesse
                 I.loesche(rag.db)
-                if not I.aktualisiere(rag.ordner, rag.db, einbetter):  # in diesem Prozess, damit die Größe gilt
+                if not I.aktualisiere(rag.ordner, rag.db, einbetter, frei=rag.freigaben()):  # in diesem Prozess, damit die Größe gilt
                     raise SystemExit(f"{name}: nicht alles eingelesen")
                 alle[f"{name}, Abschnitte bis {groesse}"] = messe(rag, fragen, namen)
                 print(f"{name}: {len(fragen)} Fragen mit Abschnitten bis {groesse} gemessen", flush=True)

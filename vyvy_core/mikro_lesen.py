@@ -1,4 +1,8 @@
-"""Der Leseweg des 8-GB-Fundstellen-Pfads: jede Datei vollständig oder mit Hinweis, Tabellen nie außer Positionen und Summen eines Belegs (vyvy_core/tabellensperre.py). Kein Modellaufruf.
+"""Der Leseweg des 8-GB-Fundstellen-Pfads: jede Datei vollständig oder mit Hinweis. Kein Modellaufruf.
+
+Zwei Arten zu lesen. Ohne Angabe (`lies(pfade)`) ist streng gelesen: Tabellen nie außer Positionen und Summen eines Belegs (vyvy_core/tabellensperre.py), Angaben zu einzelnen Personen zeilenweise gesperrt.
+Freigegeben (`lies(pfade, freigegeben=True)`) sind nur Dateien, die die Person ausdrücklich freigegeben hat (Arbeitsordner, hochgeladene Datei): Alle sichtbaren Zeilen werden gelesen, auch Tabellen; nur eine
+ganze Datei, deren Kopf, Betreff oder Dateiname einen Personalvorgang verrät, bleibt weg (vyvy_core/personensperre.vorgang). Verborgenes und Sätze an ein KI-Programm kommen in beiden Arten nicht weiter.
 
 Nichts wird still gekürzt: Was nicht gelesen oder nicht gezeigt wird, steht als Satz in `hinweise`. Eine Datei, die sich nicht lesen lässt, kostet nur diese Datei.
 Nicht in die Hülle eingebaut (research/DECISIONS.md)."""
@@ -24,6 +28,7 @@ MIN_SICHERHEIT = 55  # mittlere Sicherheit der Texterkennung
 MAX_UNSICHER = 0.25  # Anteil der Wörter unter 60
 MAX_UNGELESEN = 0.20  # Anteil der dunklen Punkte außerhalb erkannter Wörter
 ARTEN = (".pdf", ".docx", ".xlsx", ".xml")
+MAX_MAPPE = 3_000  # Zeilen einer Excel-Datei, die gelesen werden
 
 
 @dataclass
@@ -33,6 +38,7 @@ class Unterlagen:
     gesperrt: int = 0  # Zeilen aus Tabellen oder Listen, die nicht gezeigt werden
     namen: dict[str, str] = field(default_factory=dict)  # neutrale Bezeichnung → Dateiname; für die einbindende Anwendung, nie für das Modell
     roh: list[str] = field(default_factory=list)  # alle gelesenen Zeilen der laufenden Datei, auch gesperrte: nur für die Sperre, nie für das Modell
+    frei: bool = False  # freigegeben gelesen: keine zeilenweise Sperre
 
 
 def _nimm(u: Unterlagen, datei: str, ort: dict, text: str) -> None:
@@ -237,6 +243,10 @@ def _seite(u: Unterlagen, datei: str, nr: int, woerter: list[TS.Wort], linien: l
     zeilen = TS.reihen(woerter)
     texte = [" ".join(w.text for w in r) for r in zeilen]
     u.roh += texte
+    if u.frei:
+        for i, t in enumerate(texte):
+            _nimm(u, datei, {"seite": nr, "zeile": i + 1}, t)
+        return
     unlesbar = {i for i, r in enumerate(zeilen) if any(w in duenn for w in r)} | (_zeilen_mit_resten(rest, zeilen) if rest is not None else set())  # dort kann eine Spalte fehlen
     weg = TS.nach_lage(zeilen, linien, luecke, TS.nach_text(texte) | unlesbar)
     if weg and TS.kaufbeleg(texte, datei) and not any(PS.heikel(t) for t in texte) and not any(PS.namenszeile(texte[i]) for i in weg):
@@ -307,16 +317,21 @@ def _docx(u: Unterlagen, pfad: Path, name: str) -> None:
     for titel, teile in (("Kopfzeile", d["kopfzeilen"]), ("Fußzeile", d["fusszeilen"]), ("Fußnote", d["fussnoten"])):
         zeilen += [f"{titel}: {z}" for t in teile for z in t.split("\n") if z.strip()]
     u.roh += zeilen + [" ".join(map(str, reihe)) for t in d["tabellen"] for reihe in t]
-    weg = TS.nach_text(zeilen)
-    personen = PS.zeilen(zeilen) - weg
+    weg = set() if u.frei else TS.nach_text(zeilen)
+    personen = set() if u.frei else PS.zeilen(zeilen) - weg
     for i, t in enumerate(zeilen):
         if i not in weg and i not in personen:
             _nimm(u, name, {"absatz": i + 1}, t)
     _persoenlich(u, name, "", len(personen))
+    if u.frei:
+        for nr, reihe in enumerate((r for tabelle in d["tabellen"] for r in tabelle), 1):
+            zellen = [" ".join(c.split()) for c in reihe]
+            zellen = [c for i, c in enumerate(zellen) if c and (not i or c != zellen[i - 1])]  # verbundene Zellen nennt Word mehrfach
+            _nimm(u, name, {"tabellenzeile": nr}, " | ".join(zellen))
     with zipfile.ZipFile(pfad) as z:
         if any(x.startswith("word/media/") for x in z.namelist()):
             u.hinweise.append(f"{name}: enthält Bilder; was darin steht (etwa eine abfotografierte Tabelle), wurde nicht gelesen.")
-    if d["tabellen"] or weg:
+    if not u.frei and (d["tabellen"] or weg):
         u.gesperrt += len(weg) + sum(len(t) for t in d["tabellen"])
         _gesperrt(u, name, "")
     if d["kommentare"]:
@@ -331,11 +346,11 @@ def _xml(u: Unterlagen, pfad: Path, name: str) -> None:
     xml = pfad.read_bytes()
     inv = E.parse(xml)
     kopf = BW._kopf_rechnung(inv, "E-Rechnung")[0].split("\n")
-    positionen = _positionen(inv, xml)
+    positionen = _positionen(inv, xml, u.frei)
     zeilen = kopf + positionen
     geprueft = [PS.ohne_firmen(t, (inv.seller, inv.buyer)) for t in zeilen]  # „Kanzlei Dr. Wimmer“ ist als Rechnungspartei ein Betrieb, keine Aussage über eine Person
     u.roh += geprueft
-    personen = PS.zeilen(geprueft[:len(kopf)])  # die Positionen hat `_positionen` einzeln geprüft; „Bezeichnung: Menge …“ untereinander ist keine Namensliste
+    personen = set() if u.frei else PS.zeilen(geprueft[:len(kopf)])  # die Positionen hat `_positionen` einzeln geprüft; „Bezeichnung: Menge …“ untereinander ist keine Namensliste
     for i, t in enumerate(zeilen):
         if i not in personen:
             _nimm(u, name, {"zeile": i + 1}, t)
@@ -344,25 +359,59 @@ def _xml(u: Unterlagen, pfad: Path, name: str) -> None:
         u.hinweise.append(f"{name}: Die Einzelpositionen der Rechnung werden auf diesem Rechner nicht gezeigt. Bitte dort in der Datei nachsehen.")
 
 
-def _positionen(inv: E.Invoice, xml: bytes) -> list[str]:
-    """Die Einzelpositionen, eine je Zeile. Keine, wenn das Format sie hier nicht hergibt oder eine Partei oder Position auf Gesundheit, Personal oder eine Person weist (dann gilt das für alle)."""
-    if inv.syntax != "CII" or any(PS.heilberuf(p) for p in (inv.seller, inv.buyer) if p):
+def _positionen(inv: E.Invoice, xml: bytes, frei: bool = False) -> list[str]:
+    """Die Einzelpositionen, eine je Zeile. Keine, wenn das Format sie hier nicht hergibt; streng gelesen auch keine, wenn eine Partei oder Position auf Gesundheit, Personal oder eine Person weist (dann gilt das für alle)."""
+    if inv.syntax != "CII" or not frei and any(PS.heilberuf(p) for p in (inv.seller, inv.buyer) if p):
         return []
     try:
         r = B.lies_rechnung(xml)
     except Exception:  # noqa: BLE001  fehlende Angaben in einer Position
         return []
     zeilen = BW._rechnung(r).split("\n")[1:-1]
-    if any(PS.heikel(z) or PS.nennt_jemanden(z) or PS.sagt_etwas_ueber_jemanden(z) for z in zeilen):
+    if not frei and any(PS.heikel(z) or PS.nennt_jemanden(z) or PS.sagt_etwas_ueber_jemanden(z) for z in zeilen):
         return []
     if abweichung := BW.kopf_gegen_positionen(inv, r):
         zeilen.append(abweichung)
     return zeilen
 
 
-def lies(pfade: list[Path]) -> Unterlagen:
-    """Alle Dateien einer Frage. Wirft nie wegen einer Datei: Leer, beschädigt, geschützt oder unbekannt ergibt einen Hinweis."""
-    u = Unterlagen()
+def _xlsx(u: Unterlagen, pfad: Path, name: str) -> None:
+    """Freigegeben gelesen: je sichtbare Zeile eines sichtbaren Blatts die sichtbaren Zellen mit ihrem Ergebnis, wie Excel sie zeigt."""
+    from openpyxl import load_workbook
+    from openpyxl.utils.cell import column_index_from_string, coordinate_to_tuple
+
+    mappe = B.lies_xlsx(pfad)
+    werte = B.ergebnisse_xlsx(pfad)
+    wb = load_workbook(str(pfad))
+    zahl, voll = 0, False
+    for blatt, zellen in mappe.items():
+        ws = wb[blatt]
+        if ws.sheet_state != "visible" or mappe.verborgen.get(blatt) == B.BLATT_WEG:
+            continue
+        zu_zeilen = {r for r, d in ws.row_dimensions.items() if d.hidden}
+        zu_spalten = {c for k, d in ws.column_dimensions.items() if d.hidden for c in range(d.min or column_index_from_string(k), (d.max or d.min or column_index_from_string(k)) + 1)}
+        reihen: dict[int, list[tuple[int, str]]] = {}
+        for adresse, roh in zellen.items():
+            zeile, spalte = coordinate_to_tuple(adresse)
+            wert, fmt = werte.get((blatt, adresse), (roh, ""))
+            u.roh.append(BW._zellentext(wert, fmt))
+            if zeile not in zu_zeilen and spalte not in zu_spalten:
+                reihen.setdefault(zeile, []).append((spalte, BW._zellentext(wert, fmt)))
+        for zeile in sorted(reihen):
+            if zahl >= MAX_MAPPE:
+                voll = True
+                break
+            zahl += 1
+            _nimm(u, name, {"blatt": blatt, "zeile": zeile}, " | ".join(t for _, t in sorted(reihen[zeile])))
+    if mappe.verborgen:
+        u.hinweise.append(f"{name}: Ausgeblendete Blätter, Zeilen oder Spalten wurden nicht gelesen.")
+    if voll:
+        u.hinweise.append(f"{name}: Nur die ersten {MAX_MAPPE} Zeilen wurden gelesen, der Rest wurde nicht durchsucht.")
+
+
+def lies(pfade: list[Path], freigegeben: bool = False) -> Unterlagen:
+    """Alle Dateien einer Frage. Wirft nie wegen einer Datei: Leer, beschädigt, geschützt oder unbekannt ergibt einen Hinweis. `freigegeben` nur für Dateien, die die Person ausdrücklich freigegeben hat."""
+    u = Unterlagen(frei=freigegeben)
     for k, pfad in enumerate(map(Path, pfade), 1):
         name, art = pfad.name, pfad.suffix.lower()
         if PS.dateiname_verraet(name):  # „Kuendigung Okafor“ sagt schon etwas über eine Person
@@ -379,6 +428,9 @@ def lies(pfade: list[Path]) -> Unterlagen:
                 continue
             if art == ".pdf":
                 _pdf(u, pfad, name)
+            elif art == ".xlsx" and u.frei:
+                BW._pruefe_datei(pfad, "xlsx")
+                _xlsx(u, pfad, name)
             elif art == ".xlsx":
                 BW._pruefe_datei(pfad, "xlsx")
                 B.lies_xlsx(pfad)  # eine beschädigte Mappe wird als solche gemeldet, nicht als „Tabelle“
@@ -393,8 +445,12 @@ def lies(pfade: list[Path]) -> Unterlagen:
             del u.zeilen[vorher[0]:]
             u.hinweise.append(f"{name}: Die Datei ist beschädigt oder geschützt und lässt sich nicht lesen.")
         neu = u.zeilen[vorher[0]:]
-        fort = PS.akte(u.roh, [z["text"] for z in neu], pfad.name)
-        if fort:  # was erst im Zusammenhang der ganzen Datei zu einer Person gehört
+        if u.frei:
+            if neu and PS.vorgang(u.roh, pfad.name):
+                u.gesperrt += len(neu)
+                del u.zeilen[vorher[0]:]
+                u.hinweise.append(f"{name}: Nach Kopf, Betreff oder Dateiname ein Personalvorgang. Die Datei wird nicht gelesen.")
+        elif fort := PS.akte(u.roh, [z["text"] for z in neu], pfad.name):  # was erst im Zusammenhang der ganzen Datei zu einer Person gehört
             u.zeilen[vorher[0]:] = [z for i, z in enumerate(neu) if i not in fort]
             _persoenlich(u, name, "", len(fort))
         u.roh = []
