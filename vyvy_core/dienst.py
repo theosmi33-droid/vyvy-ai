@@ -564,8 +564,12 @@ class Dienst:
         if datum is not None and RF.reine_datumsfrage(frage):
             return self._schnell(sitzung, datum, frage, t0)
         rechnung = SW.fuehre_aus(datum).split("\n")[0] if datum is not None else ""
-        kalender = "" if rechnung or auswahl.strip() else RF.kalenderangaben(frage, land, heute())  # Feiertage und Zeiträume in einer Frage mit Beiwerk
-        an_modell = f"{frage}\n\n(Vom Programm gerechnet: {rechnung or kalender})" if rechnung or kalender else frage  # in einer Schreibbitte bekommt das Modell den fertigen Tag
+        kdoc = None if rechnung or auswahl.strip() else RF.kalenderdoc(frage, land, heute())  # Feiertage und Zeiträume in einer Frage mit Beiwerk
+        if kdoc is not None and RF.ohne_nebenfrage(frage) and not (QP.rechtlich(frage) or (q := QP.pruefe(frage, land)).fehlt or q.klar):  # nur Umstände daneben: kein Modell (Lauf 53026115458: 10 von 28 Texten verworfen, bis 236 s)
+            return self._schnell(sitzung, kdoc, frage, t0)
+        kalender = SW.fuehre_aus(kdoc) if kdoc else ""
+        zusatz = f"\n\n(Vom Programm gerechnet: {rechnung or kalender})" if rechnung or kalender else ""  # in einer Schreibbitte bekommt das Modell den fertigen Tag
+        an_modell = frage + zusatz
         ordner = self.daten / "dateien" / sitzung
 
         vorhanden: list[str] = []  # die Dateien des Gesprächs, wenn der Zug beginnt
@@ -646,8 +650,10 @@ class Dienst:
             a.buero_sink = buero if vorhanden else None  # the tool exists only when the person put office files into the conversation
             a.dienst_chat.abbruch = abbruch
             pruefauftrag = belegurteil.urteil_verlangt(frage) and not schreibpruefung.ist_auftrag(frage)
-            if melde is not None and not kalender and not QP.pruefe(frage, "", vorige[0] if vorige else "").quellen and not (pruefauftrag and (vorhanden or auswahl.strip())):  # zu einer Rechtsfrage gibt es keinen ungeprüften Entwurf, zu einer Prüffrage keinen mit einem Urteil
+            if melde is not None and not kalender and not QP.pruefe(frage, "", a._worte_der_person(vorige[0]) if vorige else "").quellen and not (pruefauftrag and (vorhanden or auswahl.strip())):  # zu einer Rechtsfrage gibt es keinen ungeprüften Entwurf, zu einer Prüffrage keinen mit einem Urteil
                 a.dienst_chat.mitlesen = lambda text: melde({"art": "entwurf", "text": belegurteil.ohne_urteil(belegurteil.ohne_etikett(text)) if vorhanden else belegurteil.ohne_etikett(text)})
+            if zusatz:
+                a.programmzeilen = (*a.programmzeilen, zusatz)[-6:]  # die Quellenpflicht liest nur die Worte der Person
             a.nativ_verlauf = self.nativ  # im Weg N bekommt das Modell seine früheren Schritte als eigene Funktionsaufrufe zurück (vyvy_core/nativ_verlauf.py)
             try:
                 antwort = dialog.antworte(a, self.who, an_modell, self.katalog, web=False, verlauf=a.dienst_verlauf, frist=self.frist_s, auswahl=auswahl, nativ=self.nativ, abbruch=abbruch, melde=melde, start=startkontext.Startkontext(rechtsraum=land).als_erinnerung() if land else None)

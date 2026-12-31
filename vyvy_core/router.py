@@ -341,6 +341,13 @@ class Assistant:
         self.executor = executor or (lambda who, action: {"status": "done", "action": action["action"]})
         self.probe = probe or (lambda who, action: None)
 
+    programmzeilen: tuple[str, ...] = ()  # was das Programm selbst an eine Frage gehängt hat (gerechnete Werte): Die Quellenpflicht liest nur die Worte der Person
+
+    def _worte_der_person(self, text: str) -> str:
+        for zeile in self.programmzeilen:  # nur genau die selbst angehängten Zeilen: Nachgetipptes zählt weiter als Frage
+            text = text.replace(zeile, "")
+        return text
+
     user_turns = property(lambda self: self.state.turns, lambda self, v: setattr(self.state, "turns", v))  # the person's own earlier words of this conversation (for the purpose check of a follow-up)
     history = property(lambda self: self.state.history, lambda self, v: setattr(self.state, "history", v))  # earlier turns: tool and route of each answered request
     focus_person = property(lambda self: self.state.focus_person, lambda self, v: setattr(self.state, "focus_person", v))  # another person the conversation reached for (declined): "und bei ihm?" is about that person
@@ -490,7 +497,7 @@ class Assistant:
             ans = Answer("refused", scope.reply, trace={"ai_act": scope.category, "basis": scope.basis, "tier": scope.tier, "via": scope.via, **({"health_kind": scope.kind} if scope.kind else {})})
             return self._finish(who, ans, event="purpose_declined")
         self._rechtsquellen = []
-        qp = QP.pruefe(utterance, suche_modul.rechtsraum(utterance) or self.country or "", "\n".join(self.user_turns[-3:-1]), self.mit_unterlagen)  # law, tax and deadlines only from a dated source of the checked stock (core/rechtsthemen.json, core/rechtsbestand.json)
+        qp = QP.pruefe(person := self._worte_der_person(utterance), suche_modul.rechtsraum(person) or self.country or "", self._worte_der_person("\n".join(self.user_turns[-3:-1])), self.mit_unterlagen)  # law, tax and deadlines only from a dated source of the checked stock (core/rechtsthemen.json, core/rechtsbestand.json)
         if qp.fehlt:
             return self._finish(who, Answer("refused", QP.ablehnung(qp), trace={"ai_act": "legal_source", "basis": "Quellenpflicht für Rechts-, Steuer- und Fristenauskünfte", "tier": "controlled", "via": "request", "thema": qp.thema}), event="purpose_declined")
         if qp.klar:  # the checked wording answers, never the model (owner, 24.12.2026)
@@ -1081,7 +1088,7 @@ class Assistant:
         verbunden = not isinstance(quelle, FixtureData) or any(isinstance(getattr(quelle, x, None), (list, dict)) and getattr(quelle, x) for x in ("events", "task_rows", "times", "mails", "projects")) or any(catalog.get(x) for x in ("mails", "docs", "sheets"))  # documents count through the catalog of THIS request, never the stored files of other conversations (kontrast k23/k24, 18.12.2026: after uploads in earlier conversations every knowledge question was offered the data tool)
         if ai_act.classify_request(utterance, self.user_turns[-3:], self.country).blocked:  # the purpose guard comes first on EVERY call of the core, central or not, with or without a data source
             return None  # (b1bba13b had moved it under "a data source is connected": without one, a credit check of a private person reached the core – found by the lab test, fixed here)
-        qp = QP.pruefe(utterance, suche_modul.rechtsraum(utterance) or self.country or "", "\n".join(self.user_turns[-2:]), self.mit_unterlagen)  # the turn itself is not in user_turns yet (dialog.antworte adds it afterwards)
+        qp = QP.pruefe(person := self._worte_der_person(utterance), suche_modul.rechtsraum(person) or self.country or "", self._worte_der_person("\n".join(self.user_turns[-2:])), self.mit_unterlagen)  # the turn itself is not in user_turns yet (dialog.antworte adds it afterwards)
         if qp.fehlt or qp.klar:
             return None  # law, tax and deadlines without a dated source of the checked stock: the core does not answer; `ask` gives the honest refusal (Quellenpflicht)
         if zentral and verbunden:  # data of the person only through the established, guarded path (a tool); offered only when a source is connected (suite 49875969276: with nothing connected the model asked it for "Wer schrieb Faust?")

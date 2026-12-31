@@ -163,9 +163,15 @@ _TAGEWORT = re.compile(r"\b(?:(?P<art>arbeits|werk)tage|(?:kalender)?tagen?)\b")
 
 def kalenderangaben(text: str, land: str, heute: dt.date) -> str:
     """Zweite Stufe für Fragen mit Beiwerk: Was die Frage an Feiertagen oder einem Zeitraum nennt, rechnet das Programm, gibt es dem Modell mit und zeigt es. Leer bei Schreib- und Textaufträgen und wenn nichts eindeutig ist."""
+    doc = kalenderdoc(text, land, heute)
+    return SW.fuehre_aus(doc) if doc else ""
+
+
+def kalenderdoc(text: str, land: str, heute: dt.date) -> dict | None:
+    """Die Rechnung zu `kalenderangaben` (höchstens eine: ein Feiertag oder ein Zeitraum), oder None."""
     klein = " ".join(text.lower().split())
     if len(klein) > 400 or not _FRAGT.search(klein) or _SCHREIBEN.search(klein) or _AUFTRAG_AM_TEXT.search(klein):
-        return ""
+        return None
     if m := _LAND.search(klein):
         land = {"deutschland": "DE", "österreich": "AT"}.get(m[1], "CH")
     land = land if land in ("DE", "AT", "CH") else ""
@@ -179,17 +185,42 @@ def kalenderangaben(text: str, land: str, heute: dt.date) -> str:
         try:
             a, b = (dt.date(int(j or tage[1][2]) + (2000 if len(j or tage[1][2]) == 2 else 0), mo, t) for t, mo, j, *_ in tage)
         except ValueError:
-            return ""
+            return None
         art = next((x["art"] for x in woerter if x["art"]), None)
         if a <= b and art:
             docs.append({"aktion": "arbeitstage", "von": a.isoformat(), "bis": b.isoformat(), "art": "werktage" if art == "werk" and not _OHNE_SAMSTAG.search(klein) else "arbeitstage", "land": land or "DE"})
         elif a <= b:
             beide = _BIS_UND_MIT.search(klein) or re.search(r"\b(?:einschließlich|inklusive|inkl|beide\w*|mitgezählt|mitgerechnet)\b|erster und letzter", klein)
             docs.append({"aktion": "abstand", "von": a.isoformat(), "bis": b.isoformat(), "mit_beiden": "ja" if beide and not re.search(r"\bnicht\b", klein) else ""})
+    if not docs:
+        return None
     try:
-        return "\n".join(SW.fuehre_aus(d) for d in docs)
+        SW.fuehre_aus(docs[0])
     except (ValueError, OverflowError):
-        return ""
+        return None
+    return docs[0]
+
+
+# Eigentümer 31.12.2026: Eine reine Kalenderfrage mit Umständen („… wir wollen danach zumachen“) beantwortet das Programm allein. Die Regeln sind bewusst eng: Im Zweifel geht die Frage an das Modell.
+_WERT_VERLANGT = re.compile(r"\b(?:wann|wänn|welche[rsnm]?\s+(?:tag|datum|wochentag)\w*|datum|wochentag|wie\s*vie?le?\s+(?:(?:kalender|arbeits|werk)-?)?tage?|arbeitstage|werktage|kalendertage)\b")
+_FRAGEWORT = re.compile(r"\b(?:wann|wänn|wie|wieviel\w*|was|warum|wieso|weshalb|wozu|ob|welche\w*|wo|woher|wohin|wer|wen|wem|wessen)\b")
+_JA_NEIN_FRAGE = re.compile(r"(?:^|[,;:.?!]\s*|\b(?:und|oder|aber|sowie)\s+)(?:darf|dürfen|darfst|muss|müssen|musst|soll|sollen|sollte|sollten|kann|können|kannst|könnt|könnte|gilt|gelten|zählt|zählen|hat|habe|habt|haben|ist|sind|war|wird|werden|gibt|fällt|fallen|bekommt|bekommen|bekomme|kriegt|kriegen|kriege|braucht|brauchen)\b")
+_BITTE_DAZU = re.compile(r"\b(?:bitte|sag\w*|gib|gebt|nenn\w*|hilf\w*|helf\w*|erklär\w*|empfiehl\w*|empfehl\w*|schlag\w*|tipps?|vorschl\w+|ideen?|erstell\w*|rechne|berechne|zeig\w*|schick\w*|such\w*|check\w*|prüf\w*|notier\w*|kannst|könntest|würdest|außerdem|zusätzlich|auch noch|und dann|(?:mach|plan|trag|leg|setz|stell)e?\s+(?:mir|uns|das|den|die|es|ein\w*)|"
+                         r"(?:brauch\w*|will|wollen|möchte\w*|hätte\w*)\b[^.?!]*\b(?:liste|tabelle|vorlage|formular|übersicht|checkliste|plan|einladung|plakat|schild))\b")
+_AUS_UNTERLAGEN = re.compile(r"\b(?:laut|vertrag\w*|rechnung|angebot|datei|dokument|bescheid|unterlagen|anhang|angehängt)\b")
+
+
+_SATZENDE = re.compile(r"(?:(?<=[a-zäöüß)][.!])|(?<=\d{4}[.!]))\s+")  # „19. Juni“ ist kein Satzende
+
+
+def ohne_nebenfrage(text: str) -> bool:
+    """Steht neben der Kalenderfrage nur, warum jemand fragt? Keine zweite Frage, keine Bitte, kein Bezug auf Unterlagen oder auf das Gespräch davor."""
+    klein = re.sub(r"\?+", "?", " ".join(text.lower().split()))
+    if re.match(r"\W*(?:und|oder|aber)\b", klein) or klein.count("?") > 1 or len(_FRAGEWORT.findall(klein)) > 1:
+        return False
+    if "?" in klein and not _WERT_VERLANGT.search(_SATZENDE.split(klein.split("?")[0])[-1]):
+        return False  # das Fragezeichen gehört zu etwas anderem als dem Tag oder der Anzahl
+    return bool(_WERT_VERLANGT.search(klein)) and not (_JA_NEIN_FRAGE.search(klein) or _BITTE_DAZU.search(klein) or _SCHREIBEN.search(klein) or _AUFTRAG_AM_TEXT.search(klein) or _AUS_UNTERLAGEN.search(klein))
 
 
 _WOCHENTAG = re.compile(r"(?i)\b(montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonnabend|sonntag)s?\b")
