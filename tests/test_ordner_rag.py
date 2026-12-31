@@ -1,5 +1,6 @@
 """Die Ordnersuche hinter vyvy_core/rag.py mit echtem Arbeitsprozess und echten Kindprozessen; an der Stelle von llama-server steht ein kleines Skript."""
 
+import contextlib
 import json
 import os
 import re
@@ -320,6 +321,33 @@ def test_mit_eigenem_index_der_anwendung_wird_nichts_angelegt_und_abwaehlen_loes
     assert len(neu._hinweise()) == 1
     rag.trenne()
     assert not rag.db.exists() and rag.search(WER, "Vorgang") == []
+
+
+def test_wer_waehrend_einer_frage_widerruft_findet_den_index_nicht_offen(umgebung, monkeypatch):
+    # Windows löscht keine offene Datei. Das Einbetten der Frage dauert Sekunden: Dabei ist der Index zu, ein Widerruf löscht ihn, die Suche zeigt nichts.
+    rag, ordner, _, _ = umgebung
+    word(ordner / "a.docx", "Akte", "Der Vorgang ist abgelegt.")
+    lies_ein(rag, ordner)
+    geoeffnet, oeffne = [], rag._oeffne
+    monkeypatch.setattr(rag, "_oeffne", lambda: geoeffnet.append(oeffne()) or geoeffnet[-1])
+    echt = I.Einbetter.server
+
+    @contextlib.contextmanager
+    def server(self):
+        with echt(self) as ein:
+
+            def widerrufend(text):
+                for c in geoeffnet:
+                    with pytest.raises(sqlite3.ProgrammingError):
+                        c.execute("SELECT 1")
+                rag.widerrufe()
+                assert not rag.db.exists()
+                return ein(text)
+
+            yield widerrufend
+
+    monkeypatch.setattr(I.Einbetter, "server", server)
+    assert rag.search(WER, "Vorgang") == [] and geoeffnet and not rag.db.exists()
 
 
 def test_ein_anderer_ordner_verwirft_den_alten_index(umgebung, tmp_path):

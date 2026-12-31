@@ -136,6 +136,8 @@ class OrdnerRag:
         self.fehler = ""
         self._bindung: win_job.Job | None = None
         self._sperre = threading.RLock()
+        # Windows löscht keine offene Datei: Wer den Index liest, hält diese Sperre nur so lange, wie er offen ist; wer ihn bereinigt oder löscht, ebenso.
+        self._index = threading.Lock()
         self._antworten = 0
         self._gewollt = False
         self._ende = False
@@ -156,9 +158,10 @@ class OrdnerRag:
             self._gewollt = False
             self._haelt_an()
             gleich, self.frei, self.maske_an = self._lade(pfad)
-            if not gleich:
-                I.loesche(self.db)
-            I.bereinige(self.db, self.frei)  # ein Index ohne Freigabe (ältere Fassung, anderer Ordner) bleibt nicht liegen
+            with self._index:
+                if not gleich:
+                    I.loesche(self.db)
+                I.bereinige(self.db, self.frei)  # ein Index ohne Freigabe (ältere Fassung, anderer Ordner) bleibt nicht liegen
             self.ordner = pfad
             self.stand_nr += 1
             self._speichere()
@@ -240,11 +243,13 @@ class OrdnerRag:
         self._gewollt = False
         self._haelt_an()
         if maske_an != self.maske_an:
-            I.bereinige(self.db, [])
+            with self._index:
+                I.bereinige(self.db, [])
         self.frei, self.maske_an, self.fehler = frei, maske_an, ""
         self.stand_nr += 1
         self._speichere()
-        I.bereinige(self.db, frei)
+        with self._index:
+            I.bereinige(self.db, frei)
         if lief and frei:
             self.indexiere_start()
 
@@ -265,11 +270,12 @@ class OrdnerRag:
         with self._sperre:
             self._gewollt = False
             self._haelt_an()
-            I.bereinige(self.db, [])
-            I.loesche(self.db)
+            self.stand_nr += 1
+            with self._index:
+                I.bereinige(self.db, [])
+                I.loesche(self.db)
             self._zustand.unlink(missing_ok=True)
             self.ordner, self.frei, self.maske_an = None, [], False
-            self.stand_nr += 1
 
     # ------------------------------------------------------------ Einlesen
     def indexiere_start(self) -> None:
@@ -302,12 +308,9 @@ class OrdnerRag:
 
     def _veraltet(self) -> bool:
         da, _ = I.ordnerstand(self.ordner, self.frei)
-        c = self._oeffne()
-        try:
+        with self._index, contextlib.closing(self._oeffne()) as c:
             bekannt = {n: (b, m) for n, b, m in c.execute("SELECT name, bytes, mtime FROM datei")}
             return bekannt != da or any(n not in da for n, in c.execute("SELECT name FROM versuch UNION SELECT name FROM gesehen"))  # auch der Name einer gelöschten Datei verschwindet
-        finally:
-            c.close()
 
     def liest_ein(self) -> bool:
         p = self._arbeiter
@@ -415,30 +418,33 @@ class OrdnerRag:
         if not self.darf(who) or not query.strip() or not self.frei:
             return []
         with self.antwortet():
-            if not self.db.is_file():
-                return []
-            da, _ = I.ordnerstand(self.ordner, self.frei)  # was nicht (mehr) freigegeben ist, wird nie gezeigt, auch wenn es noch im Index stünde
-            c = self._oeffne()
-            try:
-                aktuell = {n for n, b, m in c.execute("SELECT name, bytes, mtime FROM datei") if da.get(n) == (b, m)}  # Gelöschtes und Geändertes wird nie gezeigt
-                ids, werte = [], []
-                for i, datei, blob in c.execute("SELECT id, datei, v FROM abschnitt ORDER BY id"):
-                    if datei in aktuell:
-                        v = array.array("f")
-                        v.frombytes(blob)
-                        ids.append(i)
-                        werte.append(v)
-                if not ids:
+            nr = self.stand_nr
+            with self._index:
+                if not self.db.is_file():
                     return []
-                with self.einbetter.server() as ein:
-                    q = array.array("f", ein(query))
-                naehe = [_punkt(q, v) for v in werte]
-                vektor = [ids[j] for j in sorted(range(len(ids)), key=lambda j: (-naehe[j], ids[j]))]
-                anfrage, gueltig = _volltext(query), set(ids)
-                volltext = [i for (i,) in c.execute("SELECT rowid FROM t WHERE t MATCH ? ORDER BY bm25(t), rowid", (anfrage,)) if i in gueltig] if anfrage else []
-                return [self._passage(c, i, punkte) for i, punkte in _mische(volltext, vektor)[:k]]
-            finally:
-                c.close()
+                da, _ = I.ordnerstand(self.ordner, self.frei)  # was nicht (mehr) freigegeben ist, wird nie gezeigt, auch wenn es noch im Index stünde
+                ids, werte = [], []
+                with contextlib.closing(self._oeffne()) as c:
+                    aktuell = {n for n, b, m in c.execute("SELECT name, bytes, mtime FROM datei") if da.get(n) == (b, m)}  # Gelöschtes und Geändertes wird nie gezeigt
+                    for i, datei, blob in c.execute("SELECT id, datei, v FROM abschnitt ORDER BY id"):
+                        if datei in aktuell:
+                            v = array.array("f")
+                            v.frombytes(blob)
+                            ids.append(i)
+                            werte.append(v)
+            if not ids:
+                return []
+            with self.einbetter.server() as ein:
+                q = array.array("f", ein(query))
+            naehe = [_punkt(q, v) for v in werte]
+            vektor = [ids[j] for j in sorted(range(len(ids)), key=lambda j: (-naehe[j], ids[j]))]
+            anfrage, gueltig = _volltext(query), set(ids)
+            with self._index:
+                if self.stand_nr != nr or not self.db.is_file():  # Freigabe während des Einbettens geändert: nichts davon zeigen
+                    return []
+                with contextlib.closing(self._oeffne()) as c:
+                    volltext = [i for (i,) in c.execute("SELECT rowid FROM t WHERE t MATCH ? ORDER BY bm25(t), rowid", (anfrage,)) if i in gueltig] if anfrage else []
+                    return [self._passage(c, i, punkte) for i, punkte in _mische(volltext, vektor)[:k]]
 
     def _passage(self, c: sqlite3.Connection, i: int, punkte: float) -> Passage:
         datei, inhalt, zeilen = c.execute("SELECT datei, inhalt, zeilen FROM abschnitt WHERE id = ?", (i,)).fetchone()
@@ -451,13 +457,11 @@ class OrdnerRag:
 
     # ------------------------------------------------------------ Was nicht durchsucht wird
     def _hinweise(self) -> dict[str, tuple[tuple[int, int], int, int, list[str]]]:
-        if not self.db.is_file() or not self.frei:
-            return {}
-        c = self._oeffne()
-        try:
-            return {n: ((b, m), z, g, json.loads(h)) for n, b, m, z, g, h in c.execute("SELECT name, bytes, mtime, zeilen, gesperrt, hinweise FROM datei")}
-        finally:
-            c.close()
+        with self._index:
+            if not self.db.is_file() or not self.frei:
+                return {}
+            with contextlib.closing(self._oeffne()) as c:
+                return {n: ((b, m), z, g, json.loads(h)) for n, b, m, z, g, h in c.execute("SELECT name, bytes, mtime, zeilen, gesperrt, hinweise FROM datei")}
 
     def stand(self, who: Identity) -> Stand:
         if not self.darf(who):
