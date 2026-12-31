@@ -186,7 +186,7 @@ class Mitschrift:
 
             def _weiter(self):
                 n = int(self.headers.get("Content-Length", "0"))
-                inhalt, beginn, modellaufruf = self.rfile.read(n) if n else None, time.monotonic(), self.path.endswith("/chat/completions")
+                inhalt, beginn, modellaufruf = self.rfile.read(n) if n else None, time.perf_counter(), self.path.endswith("/chat/completions")
                 conn = http.client.HTTPConnection("127.0.0.1", ziel or PORT_SERVER, timeout=1800)
                 antwort: list = [502, b"{}"]  # so lange der Modellserver noch nicht horcht
                 fertig = threading.Event()
@@ -236,7 +236,7 @@ class Mitschrift:
             self.aufrufe.append(zeiten)
 
     def leeren(self) -> None:
-        self.seit = time.monotonic()
+        self.seit = time.perf_counter()  # fein genug auch unter Windows (dort zählt monotonic in Schritten von 15 ms)
         self.aufrufe.clear()
 
     def ende(self) -> None:
@@ -471,7 +471,7 @@ def begrenzung(proc: Path = PROC, wurzel: Path = CGROUP) -> dict:
                     werte.append(int(teile[0]) / (int(teile[1]) if datei == "cpu.max" else 1024**3))
         g = None if g == wurzel else g.parent
     ram, swap, cpu = (round(min(w), 2) if w else None for w in enge.values())
-    return {"gruppe": None if eigene is None else "/" + str(eigene.relative_to(wurzel)).strip("."), "ram_gb": ram, "swap_gb": swap, "cpu_zeit": cpu}
+    return {"gruppe": None if eigene is None else "/" + eigene.relative_to(wurzel).as_posix().strip("."), "ram_gb": ram, "swap_gb": swap, "cpu_zeit": cpu}
 
 
 def nutzbare_vcpu() -> list[int]:
@@ -600,6 +600,8 @@ def produktstart(threads: int, ram: float, ohne_repack: bool) -> Iterator[None]:
 # ---- Hardware-Matrix: Kaltstart ----
 def im_cache(pfad: Path) -> float | None:
     """Anteil der Datei, der im Seitencache liegt (mincore); None: nicht messbar."""
+    if sys.platform == "win32":
+        return None
     try:
         n = pfad.stat().st_size
         fd = os.open(pfad, os.O_RDONLY)
@@ -640,7 +642,8 @@ def _fadvise(pfad: Path) -> None:
 def cache_leeren(pfad: Path) -> dict:
     """Leert den Seitencache des ganzen Rechners, ersatzweise nur den der Modelldatei, und misst nach. „kalt“ nur, wenn der Rest nachgewiesen höchstens KALT_ANTEIL ist."""
     vorher = nachher = im_cache(pfad)
-    os.sync()  # nur geschriebene Seiten lassen sich verwerfen
+    if hasattr(os, "sync"):
+        os.sync()  # nur geschriebene Seiten lassen sich verwerfen
     for name, leeren in (("drop_caches", _drop_caches), ("posix_fadvise", _fadvise)):
         leeren(pfad)
         nachher = im_cache(pfad)

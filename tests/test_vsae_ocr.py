@@ -82,21 +82,26 @@ def test_a_failing_page_stays_an_image_block_with_its_reason(tmp_path):
 
 
 def script(tmp_path, name, body):
-    p = tmp_path / name
-    p.write_text("#!/bin/sh\n" + body)
+    """Ein ausführbarer Ersatz für das Programm `name`, mit `body` als Python-Code; unter Windows über eine .cmd-Datei, die Skripte mit Kopfzeile nicht ausführt."""
+    p = tmp_path / (name + ".py" if sys.platform == "win32" else name)
+    p.write_text(f"#!{sys.executable}\nimport shutil, sys\n{body}", encoding="utf-8")
     p.chmod(p.stat().st_mode | stat.S_IEXEC)
-    return str(p)
+    if sys.platform != "win32":
+        return str(p)
+    start = tmp_path / (name + ".cmd")
+    start.write_text(f'@"{sys.executable}" "{p}" %*\n', encoding="utf-8")
+    return str(start)
 
 
 def test_the_command_line_adapters_run_the_programs_and_report_their_failures(tmp_path):
     png = tmp_path / "blank.png"
     png.write_bytes(ocr.make_png(10, 20))
-    pdftoppm = script(tmp_path, "pdftoppm", f'for last; do :; done\nout="$last"\ncp "{png}" "$out.png"\n')
+    pdftoppm = script(tmp_path, "pdftoppm", f'shutil.copy({str(png)!r}, sys.argv[-1] + ".png")\n')
     image = ocr.PdftoppmRasterizer(binary=pdftoppm).page_image(tmp_path / "x.pdf", 1, tmp_path)
     assert ocr.png_size(image) == (10, 20)
-    tess = script(tmp_path, "tesseract", f"cat <<'EOF'\n{SAMPLE}EOF\n")
+    tess = script(tmp_path, "tesseract", f"sys.stdout.buffer.write({SAMPLE.encode()!r})\n")
     assert "RE-2026-0117" in ocr.TesseractCli(binary=tess).recognize(image)
-    bad = script(tmp_path, "bad", "echo 'no data for deu' >&2\nexit 1\n")
+    bad = script(tmp_path, "bad", "sys.exit('no data for deu')\n")
     with pytest.raises(RuntimeError, match="no data for deu"):
         ocr.TesseractCli(binary=bad).recognize(image)
     with pytest.raises(RuntimeError, match="failed"):

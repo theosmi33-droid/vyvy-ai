@@ -1,7 +1,7 @@
 {
  "schema": 1,
  "github_read": true,
- "count": 108,
+ "count": 112,
  "archived": [
   {
    "file": "litert-bytes.yml",
@@ -5802,6 +5802,168 @@
    "required_status_check": false,
    "recommendation": "keep",
    "reason": "Nachweis zur Freigabe von Arbeitsordnern; neu 30.12.2026, läuft nur auf dem eigenen Zweig",
+   "way_back": "-"
+  },
+  {
+   "file": "paket-windows.yml",
+   "name": "Windows-Paket",
+   "purpose": "Baut zweimal unabhängig ein Prüfpaket für Windows (tools/paket_windows.py), liest darin mit dem eigenen tesseract eine gescannte Seite und vergleicht beide Bauten. Kein Installationsprogramm, keine Freigabe.",
+   "repo_map_state": "Messlauf",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": true,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "paket-windows-${{ matrix.lauf }}"
+    ],
+    "consumed": [
+     "paket-windows-*"
+    ]
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [],
+   "github": {
+    "state": "active",
+    "total_runs": 0,
+    "last_run": null,
+    "last_conclusion": null,
+    "active_now": 0
+   },
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "Nachweis für die Installierbarkeit unter Windows (Kriterium 4.2)",
+   "way_back": "-"
+  },
+  {
+   "file": "tests-plattformen.yml",
+   "name": "Tests auf allen Plattformen",
+   "purpose": "Die ganze Testsuite unter Linux, macOS und Windows, in denselben Teilen wie tests.yml (tools/testteile.py). Rot heißt: auf mindestens einem System läuft der Kern nicht wie auf Linux.",
+   "repo_map_state": "Messlauf",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": true,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "tests-${{ matrix.os }}-${{ matrix.teil }}"
+    ],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [],
+   "github": {
+    "state": "active",
+    "total_runs": 0,
+    "last_run": null,
+    "last_conclusion": null,
+    "active_now": 0
+   },
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "Nachweis, dass der Kern auf allen Zielsystemen läuft",
+   "way_back": "-"
+  },
+  {
+   "file": "lxml-eigenbau.yml",
+   "name": "lxml Eigenbau",
+   "purpose": "Lässt sich lxml ohne mitgeliefertes LGPL-libiconv bauen (Kriterium 4.1)? Je Plattform: libxml2 und libxslt statisch bauen, lxml dagegen, Abhängigkeiten und Symbole prüfen, die Tests zum Lesen von Word, Excel und PDF erst mit dem amtlichen Rad und dann mit dem ",
+   "repo_map_state": "Messlauf",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": true,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "lxml-${{ matrix.os }}-${{ matrix.variante }}"
+    ],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [],
+   "github": {
+    "state": "active",
+    "total_runs": 0,
+    "last_run": null,
+    "last_conclusion": null,
+    "active_now": 0
+   },
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "Nachweis für die offene Lizenzlage der Auslieferung (Kriterium 4.1)",
+   "way_back": "-"
+  },
+  {
+   "file": "lizenztexte.yml",
+   "name": "Lizenztexte",
+   "purpose": "Sammelt je Plattform die Lizenztexte aller mitgelieferten Bestandteile aus den frisch installierten Paketen (tools/lizenztexte.py, Kriterium 4.1). Rot heißt: ein Text fehlt oder ein Fund ist nicht erklärt.",
+   "repo_map_state": "Messlauf",
+   "triggers": {
+    "workflow_dispatch": true,
+    "schedule": [],
+    "push_or_pull_request": true,
+    "workflow_call": false,
+    "workflow_run": []
+   },
+   "called_by": [],
+   "used_by_queue": [],
+   "references": {
+    "docs": [
+     "docs/REPO_MAP.md"
+    ]
+   },
+   "artifacts": {
+    "produced": [
+     "lizenztexte-${{ matrix.os }}"
+    ],
+    "consumed": []
+   },
+   "secrets": [],
+   "experiments": [],
+   "external": [],
+   "github": {
+    "state": "active",
+    "total_runs": 0,
+    "last_run": null,
+    "last_conclusion": null,
+    "active_now": 0
+   },
+   "required_status_check": false,
+   "recommendation": "keep",
+   "reason": "Nachweis für die offene Lizenzlage der Auslieferung (Kriterium 4.1)",
    "way_back": "-"
   }
  ]

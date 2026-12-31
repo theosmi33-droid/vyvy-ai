@@ -24,6 +24,10 @@ import entry  # noqa: E402
 import live  # noqa: E402
 import weiterleiter  # noqa: E402
 
+from tests.ersatzprogramm import ersatzprogramm, lueckendatei  # noqa: E402
+
+SYSTEM = {k: os.environ[k] for k in ("SYSTEMROOT",) if k in os.environ}  # ohne sie öffnet Windows keine Verbindung
+
 DIENST = ROOT / "tools" / "service"
 DOCKERFILE = (ROOT / "tools" / "service" / "Dockerfile").read_text(encoding="utf-8")
 FLUSS = (ROOT / ".github" / "workflows" / "service-check.yml").read_text(encoding="utf-8")
@@ -98,7 +102,7 @@ def test_der_einstieg_beendet_beim_scheitern_des_starts_beide_und_gibt_den_code_
 
 def _lauf_mit_haken(tmp_path, code: str) -> tuple[list[str], subprocess.CompletedProcess]:
     protokoll = tmp_path / "netz.log"
-    env = {"PYTHONPATH": str(ROOT / "tools" / "service" / "netz"), "VYVY_NETZPROTOKOLL": str(protokoll), "PATH": "/usr/bin:/bin"}
+    env = {"PYTHONPATH": str(ROOT / "tools" / "service" / "netz"), "VYVY_NETZPROTOKOLL": str(protokoll), "PATH": "/usr/bin:/bin", **SYSTEM}
     p = subprocess.run([sys.executable, "-c", code], env=env, capture_output=True, text=True, timeout=60)
     return (protokoll.read_text().splitlines() if protokoll.exists() else []), p
 
@@ -110,11 +114,12 @@ srv = socket.socket(); srv.bind(("127.0.0.1", 0)); srv.listen(1); port = srv.get
 threading.Thread(target=lambda: srv.accept(), daemon=True).start()
 socket.create_connection(("127.0.0.1", port), timeout=2).close()
 socket.getaddrinfo("localhost", port)
-u = socket.socket(socket.AF_UNIX)
-try:
-    u.connect("/nicht/da")
-except OSError:
-    pass
+if hasattr(socket, "AF_UNIX"):  # Windows hat in Python keine
+    u = socket.socket(socket.AF_UNIX)
+    try:
+        u.connect("/nicht/da")
+    except OSError:
+        pass
 for ziel in (("192.0.2.1", 9), ("2001:db8::1", 9)):
     try:
         socket.create_connection(ziel, timeout=0.2)
@@ -136,7 +141,7 @@ def test_der_pruefhaken_schweigt_bei_reinem_loopback_verkehr_und_ohne_schalter(t
     ruhig = "import socket\ns = socket.socket(); s.bind(('127.0.0.1', 0)); s.close()\nsocket.getaddrinfo('127.0.0.1', 80)\n"
     zeilen, p = _lauf_mit_haken(tmp_path, ruhig)
     assert p.returncode == 0 and zeilen == []
-    ohne = subprocess.run([sys.executable, "-c", "import socket; print('ok')"], env={"PYTHONPATH": str(ROOT / "tools" / "service" / "netz"), "PATH": "/usr/bin:/bin"}, capture_output=True, text=True, timeout=60)
+    ohne = subprocess.run([sys.executable, "-c", "import socket; print('ok')"], env={"PYTHONPATH": str(ROOT / "tools" / "service" / "netz"), "PATH": "/usr/bin:/bin", **SYSTEM}, capture_output=True, text=True, timeout=60)
     assert ohne.stdout.strip() == "ok" and not (tmp_path / "netz.log").exists()
 
 
@@ -375,8 +380,7 @@ def _einstieg(monkeypatch, tmp_path, rechner: float = 15.6, grenze: float | None
 
 
 def _lege_modell(ordner: Path, cfg: dict) -> None:
-    with (ordner / cfg["datei"]).open("wb") as f:
-        f.truncate(cfg["bytes"])  # eine Lückendatei: die richtige Größe ohne Inhalt
+    lueckendatei(ordner / cfg["datei"], cfg["bytes"])  # die richtige Größe ohne Inhalt
 
 
 @pytest.mark.parametrize("rechner, grenze, wunsch, datei", [
@@ -509,7 +513,7 @@ def test_einrichten_laedt_das_passende_modell_gepinnt_und_mit_pruefsumme(monkeyp
     assert entry.main(["einrichten"]) == 4 and (tmp_path / GROSS["datei"]).exists() and "noch einmal" in capsys.readouterr().err, "ein abgebrochenes Laden setzt der nächste Aufruf fort"
     monkeypatch.setattr(entry.subprocess, "run", lade(inhalt))
     assert entry.main(["einrichten"]) == 0 and "docker compose up -d" in capsys.readouterr().out
-    w = " ".join(aufrufe[-1])
+    w = " ".join(aufrufe[-1]).replace("\\", "/")
     assert "tools/hf_fetch_pinned.py" in w and "--verify-sha" in w and f"--revision {GROSS['revision']}" in w and f"--pattern {GROSS['datei']}" in w and f"--repo {GROSS['repo']}" in w
     n = len(aufrufe)
     assert entry.main(["einrichten"]) == 0 and len(aufrufe) == n, "ein zweiter Aufruf lädt nichts"
@@ -517,8 +521,7 @@ def test_einrichten_laedt_das_passende_modell_gepinnt_und_mit_pruefsumme(monkeyp
 
 # ---------------------------------------------------------------- Ersatz für den Modellserver: Start, Absturz, Rückfall
 
-ERSATZ = """#!{python}
-import json, os, signal, sys, http.server
+ERSATZ = """import json, os, signal, sys, http.server
 from pathlib import Path
 hier = Path(__file__).resolve().parent
 grafik = os.environ.get("LLAMA_ARG_DEVICE") != "none" and (hier / "libggml-vulkan.so").exists()
@@ -554,8 +557,7 @@ def _freier_port() -> int:
 def ersatz(monkeypatch, tmp_path):
     """Der echte Einstieg und der echte Live-Start mit einem Ersatzprogramm statt des Modellservers und des Dienstes."""
     _einstieg(monkeypatch, tmp_path, VYVY_SERVER_BIN=str(tmp_path / "llama-server"))
-    (tmp_path / "llama-server").write_text(ERSATZ.replace("{python}", sys.executable), encoding="utf-8")
-    (tmp_path / "llama-server").chmod(0o755)
+    ersatzprogramm(tmp_path / "llama-server", ERSATZ)
     (tmp_path / "geraete.txt").write_text(INTEL)
     (tmp_path / "abfrage.code").write_text("0")
     monkeypatch.setattr(entry, "vorpruefung", lambda: "")
@@ -598,7 +600,7 @@ def _wenn_es_laeuft(ordner: Path, starts: int, dann) -> None:
 
 
 def _beende() -> None:
-    os.kill(os.getpid(), signal.SIGTERM)
+    signal.raise_signal(signal.SIGTERM)  # an diesen Prozess; os.kill beendete ihn unter Windows ohne Behandlung
 
 
 def test_ein_absturz_mit_grafik_faellt_genau_einmal_auf_die_cpu_zurueck_und_steht_in_einer_zeile(ersatz, capsys):
@@ -656,7 +658,7 @@ def test_ohne_die_grafikbibliothek_fragt_der_einstieg_nicht_nach_geraeten(ersatz
 
 def test_stirbt_der_modellserver_im_betrieb_endet_der_container_und_das_ende_dauert_keine_minute(ersatz):
     """Ein beendeter Kindprozess bleibt bis zum Abholen in der Prozesstabelle stehen und galt als lebend: der Container lief ohne Modellserver weiter, und „docker stop“ brauchte im Lauf 51018185176 genau 60 s."""
-    _wenn_es_laeuft(ersatz, 1, lambda: os.kill(int((live.HOME / "modell.pid").read_text()), signal.SIGKILL))
+    _wenn_es_laeuft(ersatz, 1, lambda: os.kill(int((live.HOME / "modell.pid").read_text()), getattr(signal, "SIGKILL", signal.SIGTERM)))  # Windows: beides beendet sofort
     t0 = time.monotonic()
     assert entry.main([]) == 1 and time.monotonic() - t0 < 25
 
@@ -770,7 +772,7 @@ def test_der_weiterleiter_schliesst_ohne_ziel_die_verbindung_und_lebt_weiter(zie
 
 def test_der_weiterleiter_als_programm_protokolliert_nichts_und_endet_auf_sigterm(ziel):
     port = _freier_port()
-    p = subprocess.Popen([sys.executable, str(DIENST / "weiterleiter.py"), f"127.0.0.1:{port}", f"127.0.0.1:{ziel[1]}"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+    p = subprocess.Popen([sys.executable, str(DIENST / "weiterleiter.py"), f"127.0.0.1:{port}", f"127.0.0.1:{ziel[1]}"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0))
     try:
         for _ in range(100):
             try:
@@ -783,7 +785,7 @@ def test_der_weiterleiter_als_programm_protokolliert_nichts_und_endet_auf_sigter
         abbruch.sendall(b"weg")
         abbruch.close()  # ein Browser, der mitten in der Anfrage verschwindet
         time.sleep(0.3)
-        p.send_signal(signal.SIGTERM)
+        p.send_signal(getattr(signal, "CTRL_BREAK_EVENT", signal.SIGTERM))  # Windows: Strg+Untbr an die eigene Prozessgruppe
         assert p.wait(10) == 0 and p.stdout.read() == b""
     finally:
         p.kill()

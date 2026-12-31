@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from vyvy_core import hardware, os_guard, product, windows_start as ws
+from tests.ersatzprogramm import ersatzprogramm
 
 ROOT = Path(__file__).resolve().parent.parent
 STUB = ROOT / "tests" / "fixtures" / "fake_llama_server.py"
@@ -110,8 +111,7 @@ def test_der_start_laeuft_unter_dem_produktstartweg_bis_zum_gespraech_und_beende
     modell = tmp_path / "q40-ple-q3.gguf"
     modell.write_bytes(inhalt)
     server = tmp_path / "llama-server"
-    server.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{STUB}" "$@"\n')
-    server.chmod(0o755)
+    ersatzprogramm(server, f"import runpy\nrunpy.run_path({str(STUB)!r}, run_name='__main__')\n")
     host = hardware.Host(9 * 10**9, "Intel i5-8500", 6, 6, ("avx2", "fma"), None, None, "Windows 11")
     zeilen: list[str] = []
     eingaben = iter(["", ])
@@ -137,8 +137,7 @@ def _stub_umgebung(tmp_path, monkeypatch, chat):
     modell = tmp_path / "q40-ple-q3.gguf"
     modell.write_bytes(inhalt)
     server = tmp_path / "llama-server"
-    server.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{STUB}" "$@"\n')
-    server.chmod(0o755)
+    ersatzprogramm(server, f"import runpy\nrunpy.run_path({str(STUB)!r}, run_name='__main__')\n")
     monkeypatch.setenv("FAKE_CHAT", chat)
     host = hardware.Host(9 * 10**9, "Intel i5-8500", 6, 6, ("avx2", "fma"), None, None, "Windows 11")
     return p, server, modell, {"host": host, "probe_fn": lambda: os_guard.Probe("Linux", problems=["kein Schutz"])}

@@ -11,6 +11,7 @@ openpyxl = pytest.importorskip("openpyxl")
 
 from vyvy_core import dateien as D  # noqa: E402
 from vyvy_core import kern as K  # noqa: E402
+from tests.ersatzprogramm import nur_eigene_person  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 HEUTE = "2026-12-16"
@@ -166,7 +167,7 @@ def test_a_file_asked_for_in_the_lab_reaches_the_person_as_a_download_and_nothin
     r = lab.ask("A", "Schreibe mir eine Absage für den Termin am Montag um 10 Uhr als Word-Datei.")
     assert [d["name"] for d in r["dateien"]] == ["Absage.docx"], r
     p = lab.datei_pfad(sid, "Absage.docx")
-    assert p is not None and p.is_file() and oct(p.parent.parent.stat().st_mode & 0o777) == "0o700"
+    assert p is not None and p.is_file() and nur_eigene_person(p.parent.parent)
     assert docx.Document(str(p)).paragraphs[0].text == "Guten Tag,"
     for boese in ("../Absage.docx", "..", "/etc/passwd", "sub/Absage.docx", "", "nicht-da.docx"):
         assert lab.datei_pfad(sid, boese) is None, boese

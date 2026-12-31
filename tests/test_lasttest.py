@@ -204,5 +204,5 @@ def test_das_modellpaket_kommt_vom_laufenden_server_auch_mit_dem_profilnamen_des
     assert L._paket() == "qwen3.5-4b"
     (tmp_path / "modell.pid").write_text("4711")
     echt = Path.read_text
-    monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: "llama-server\0-m\0/modelle/Qwen3.5-9B-Q6_K.gguf\0" if str(self) == "/proc/4711/cmdline" else echt(self, *a, **k))
+    monkeypatch.setattr(Path, "read_text", lambda self, *a, **k: "llama-server\0-m\0/modelle/Qwen3.5-9B-Q6_K.gguf\0" if self.as_posix() == "/proc/4711/cmdline" else echt(self, *a, **k))
     assert L._paket() == "qwen3.5-9b"

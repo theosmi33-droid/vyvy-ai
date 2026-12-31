@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.ersatzprogramm import lesesperre
 from tests.test_vyvy_bueroweg import docx_bytes, pdf_bytes, rechnung_doc, xlsx_bytes
 from vyvy_core import buerodatei as B
 from vyvy_core import bueroweg as BW
@@ -157,15 +158,15 @@ def test_ein_zip_das_entpackt_zu_gross_wird_wird_vor_dem_oeffnen_abgelehnt(tmp_p
         lauf({"aktion": "docx_lesen", "datei": "bombe.docx"}, tmp_path)
 
 
-@pytest.mark.skipif(os.geteuid() == 0, reason="als Root ist jede Datei lesbar")
+@pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="als Root ist jede Datei lesbar")
 def test_eine_nicht_lesbare_datei_ist_nicht_da_fuer_den_auftrag(tmp_path):
     (tmp_path / "gesperrt.docx").write_bytes(docx_bytes())
-    os.chmod(tmp_path / "gesperrt.docx", 0)
+    lesesperre(tmp_path / "gesperrt.docx", True)
     try:
         with pytest.raises(LookupError):
             lauf({"aktion": "docx_lesen", "datei": "gesperrt.docx"}, tmp_path)
     finally:
-        os.chmod(tmp_path / "gesperrt.docx", 0o600)
+        lesesperre(tmp_path / "gesperrt.docx", False)
 
 
 def test_ein_ziel_in_einem_nicht_beschreibbaren_ordner_ist_ein_satz(tmp_path):

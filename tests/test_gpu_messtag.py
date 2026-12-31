@@ -5,7 +5,6 @@ Nachweisstand: Attrappe. Nicht geprüft werden CUDA, die echte GPU, der Download
 
 import hashlib
 import json
-import stat
 import sys
 from pathlib import Path
 
@@ -14,6 +13,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import gpu_messtag as gm  # noqa: E402
+from tests.ersatzprogramm import bash, ersatzprogramm  # noqa: E402
 
 PLAN = json.loads((ROOT / "research" / "gpu_messtag_plan.json").read_text(encoding="utf-8"))
 
@@ -31,8 +31,7 @@ def umgebung(tmp_path, monkeypatch):
     planpfad = tmp_path / "plan.json"
     planpfad.write_text(json.dumps(plan), encoding="utf-8")
     shim = tmp_path / "llama-server"
-    shim.write_text(f'#!/bin/sh\nexec {sys.executable} {ROOT / "tests" / "fixtures" / "slot_server_cli.py"} "$@"\n', encoding="utf-8")
-    shim.chmod(shim.stat().st_mode | stat.S_IEXEC)
+    ersatzprogramm(shim, f"import runpy\nrunpy.run_path({str(ROOT / 'tests' / 'fixtures' / 'slot_server_cli.py')!r}, run_name='__main__')\n")
     ordner = {"modelle": tmp_path / "modelle", "ergebnis": tmp_path / "ergebnis"}
     import hf_fetch_pinned
 
@@ -131,7 +130,7 @@ def test_abbild_skript_und_plan_nennen_denselben_serverstand_und_dieselben_befeh
     assert "data/sealed" in sealed and ".git" in sealed.splitlines()
     import subprocess
 
-    assert subprocess.run(["bash", "-n", str(ROOT / "tools" / "gpu" / "messtag.sh")]).returncode == 0
+    assert subprocess.run([bash(), "-n", (ROOT / "tools" / "gpu" / "messtag.sh").as_posix()]).returncode == 0
     parser_befehle = {"plan", "pruefen", "schluessel", "wahl-schluessel", "laden", "lauf", "waehle", "dauerlauf", "zusammenfassung"}
     benutzt = {w for w in ("plan", "pruefen", "schluessel", "wahl-schluessel", "laden alle", "lauf", "waehle", "dauerlauf", "zusammenfassung") if f"werkzeug {w}" in skript or f'"$IMAGE" {w}' in skript}
     assert {"pruefen", "schluessel", "wahl-schluessel", "lauf", "waehle", "dauerlauf", "zusammenfassung"} <= benutzt and {w.split()[0] for w in benutzt} <= parser_befehle

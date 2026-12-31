@@ -13,6 +13,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import pytest
 
+from tests.ersatzprogramm import nur_eigene_person, schreibschutz
 from tests.test_vyvy_dienst import rufe, sitzung
 from vyvy_core import dienst as D
 from vyvy_core import kern as K
@@ -341,7 +342,7 @@ def test_rechte_des_ordners_und_der_dateien(aufbau, platte):
     platte.mkdir(mode=0o755)
     aufbau(vorrechnen=True, platte=platte)
     warte(lambda: len(kopien(platte)) == 2)
-    assert stat.S_IMODE(platte.stat().st_mode) == 0o700 and {stat.S_IMODE(p.stat().st_mode) for p in platte.iterdir()} == {0o600}
+    assert nur_eigene_person(platte) and all(nur_eigene_person(p) for p in platte.iterdir())
 
 
 def abbild(ordner):
@@ -509,17 +510,17 @@ def test_volle_platte_der_dienst_laeuft_ohne_kopie_weiter(aufbau, platte, monkey
     assert list(platte.iterdir()) == [] and len(list(ordner.glob("*.bin"))) == 1 and s.fragen()[-1][3] is True and len(gerechnet(s)) == 1, "nichts für morgen, kein zweiter Versuch"
 
 
-@pytest.mark.skipif(os.geteuid() == 0, reason="root darf überall schreiben")
+@pytest.mark.skipif(hasattr(os, "geteuid") and os.geteuid() == 0, reason="root darf überall schreiben")
 def test_schreibgeschuetzter_ordner_der_dienst_laeuft_ohne_kopie_weiter(aufbau, platte, capsys):
     platte.mkdir(mode=0o700)
-    platte.chmod(0o500)
+    schreibschutz(platte, True)
     try:
         s, _, url, ordner = aufbau(vorrechnen=True, platte=platte)
         warte(lambda: "nicht beschreibbar" in capsys.readouterr().err)
         frage(url, sitzung(url), "Was ist die Hauptstadt von Australien?")
         assert s.fragen()[-1][3] is True and list(platte.iterdir()) == []
     finally:
-        platte.chmod(0o700)
+        schreibschutz(platte, False)
 
 
 def test_der_slot_ordner_und_unvollstaendige_angaben_werden_abgelehnt(aufbau, platte, tmp_path, capsys):

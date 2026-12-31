@@ -1,5 +1,4 @@
 import json
-import stat
 import sys
 from pathlib import Path
 
@@ -7,6 +6,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
+from tests.ersatzprogramm import ersatzprogramm  # noqa: E402
 from vsae.audio import asr, wer  # noqa: E402
 
 
@@ -47,22 +47,16 @@ def test_real_time_factor():
         wer.real_time_factor(1, 0)
 
 
-FAKE = """#!/bin/sh
-# stand-in for whisper-cli: finds -of and writes the JSON whisper.cpp writes with -oj
-while [ $# -gt 0 ]; do case "$1" in -of) out="$2"; shift 2;; *) shift;; esac; done
-cat > "$out.json" <<'EOF'
-{"result": {"language": "de"}, "transcription": [
- {"offsets": {"from": 0, "to": 2400}, "text": " Guten Tag, hier ist Frau Müller."},
- {"offsets": {"from": 2400, "to": 5100}, "text": " Bitte rufen Sie mich zurück."},
- {"offsets": {"from": 5100, "to": 5200}, "text": "  "}]}
-EOF
+FAKE = """# stand-in for whisper-cli: finds -of and writes the JSON whisper.cpp writes with -oj
+import json, sys
+segments = [(0, 2400, " Guten Tag, hier ist Frau Müller."), (2400, 5100, " Bitte rufen Sie mich zurück."), (5100, 5200, "  ")]
+with open(sys.argv[sys.argv.index("-of") + 1] + ".json", "w", encoding="utf-8") as out:
+    json.dump({"result": {"language": "de"}, "transcription": [{"offsets": {"from": a, "to": b}, "text": t} for a, b, t in segments]}, out)
 """
 
 
 def make_fake(tmp_path, body=FAKE):
-    binary = tmp_path / "whisper-cli"
-    binary.write_text(body)
-    binary.chmod(binary.stat().st_mode | stat.S_IEXEC)
+    binary = ersatzprogramm(tmp_path / "whisper-cli", body)
     model = tmp_path / "model.bin"
     model.write_bytes(b"x")
     return asr.WhisperCppCli(binary, model, timeout=20)
@@ -82,7 +76,7 @@ def test_a_transcript_becomes_a_document_with_time_ranges_as_sources(tmp_path):
 
 
 def test_failures_and_missing_files_are_errors_with_a_reason(tmp_path):
-    failing = make_fake(tmp_path, "#!/bin/sh\necho 'model is corrupt' >&2\nexit 3\n")
+    failing = make_fake(tmp_path, "import sys\nsys.stderr.write('model is corrupt')\nsys.exit(3)\n")
     with pytest.raises(RuntimeError, match="exit 3.*corrupt"):
         failing.transcribe(tmp_path / "a.wav")
     with pytest.raises(FileNotFoundError):

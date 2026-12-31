@@ -12,7 +12,10 @@ from __future__ import annotations
 
 import argparse
 import json
-import resource
+try:
+    import resource  # nur POSIX; die Messung selbst gibt es unter Windows nicht
+except ImportError:
+    resource = None
 import time
 from pathlib import Path
 

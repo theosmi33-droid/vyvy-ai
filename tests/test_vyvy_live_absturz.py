@@ -2,17 +2,16 @@
 Start und ein fremder Modellserver (VYVY_EXTERN) bleiben, wie sie waren. Nachweisstand: echte Prozesse und Sockets, statt des Modellservers und des Dienstes ein kleines Ersatzprogramm."""
 
 import os
-import signal
 import subprocess
 import sys
 import time
 
 import pytest
 
+from tests.ersatzprogramm import ersatzprogramm
 from tests.test_vyvy_container import _freier_port, live
 
-ERSATZ = """#!{python}
-import http.server, os, socketserver, sys, time
+ERSATZ = """import http.server, os, socketserver, sys, time
 if "--help" in sys.argv or "--version" in sys.argv:
     raise SystemExit(0)
 plan = os.environ["ERSATZ_PLAN"].split(":")
@@ -38,9 +37,7 @@ def rechner(tmp_path, monkeypatch):
     """Der echte Start; `plaene` sagt, ob das Ersatzprogramm nach einigen Sekunden stirbt oder gesund ist."""
     for k in ("VYVY_PROFIL", "VYVY_EXTERN", "VYVY_START_FRIST_S", "VYVY_VORSPANN_ORDNER", "VYVY_KERN", "VYVY_REPACK", "CODESPACE_NAME"):
         monkeypatch.delenv(k, raising=False)
-    programm = tmp_path / "llama-server"
-    programm.write_text(ERSATZ.replace("{python}", sys.executable), encoding="utf-8")
-    programm.chmod(0o755)
+    programm = ersatzprogramm(tmp_path / "llama-server", ERSATZ)
     monkeypatch.setenv("VYVY_SERVER_BIN", str(programm))
     monkeypatch.setenv("VYVY_MODELL_ORDNER", str(tmp_path))
     (tmp_path / live.CFG["modell"]["datei"]).write_bytes(b"")
@@ -96,7 +93,8 @@ def test_beendet_sich_der_modellserver_beim_laden_endet_der_start_sofort_mit_urs
 def test_der_modellserver_aus_einem_frueheren_start_wird_an_seiner_pid_erkannt(rechner, monkeypatch, capsys):
     monkeypatch.setenv("VYVY_START_FRIST_S", "30")
     rechner.home.mkdir()
-    pid = subprocess.run(["/bin/sh", "-c", "sleep 2 > /dev/null 2>&1 & echo $!"], capture_output=True, text=True, check=True).stdout.strip()  # gehört nicht zu diesem Prozess
+    start = "import subprocess, sys; print(subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(2)'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).pid)"
+    pid = subprocess.run([sys.executable, "-c", start], capture_output=True, text=True, check=True).stdout.strip()  # gehört nicht zu diesem Prozess
     (rechner.home / "modell.pid").write_text(pid)
     rc, dauer = starte()
     assert rc == live.BEENDET and dauer < 2 + 5 and not (rechner.home / "modell.pid").exists() and rechner.kinder == []
@@ -135,7 +133,7 @@ def test_bei_einem_fremden_modellserver_zaehlt_nur_seine_adresse(rechner, monkey
         (rechner.home / "modell.pid").write_text(str(2**22 + 1))  # Rest eines eigenen Servers, den es nicht mehr gibt
         assert starte()[0] == 0 and (rechner.home / "modell.pid").exists() and len(rechner.kinder) == 1
     finally:
-        fremd.send_signal(signal.SIGKILL)
+        fremd.kill()
         fremd.wait()
 
 

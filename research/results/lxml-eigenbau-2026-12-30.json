@@ -1,0 +1,707 @@
+{
+ "stand": "30.12.2026",
+ "klasse": "Cloud (GitHub-Läufer, Python 3.12); keine Messung auf einem Büro-PC, keine Freigabe",
+ "werkzeug": "tools/lxml_eigenbau.py, .github/workflows/lxml-eigenbau.yml",
+ "quellen": "lxml 6.2.1, libxml2 2.15.4, libxslt 1.1.45 mit fester SHA-256; ohne zlib und lzma",
+ "ergebnisse": [
+  {
+   "plattform": "macos",
+   "variante": "ohne-iconv",
+   "lauf": 52722968180,
+   "commit": "5ad564d3",
+   "amtliches_rad": {
+    "libxml2": "2.14.6",
+    "libxslt": "1.1.43",
+    "merkmale": [
+     "catalog",
+     "html",
+     "iconv",
+     "regexp",
+     "schematron",
+     "xmlschema",
+     "xpath",
+     "zlib"
+    ],
+    "abhaengigkeiten": [
+     "/usr/lib/libSystem.B.dylib"
+    ],
+    "iconv_symbole": [
+     "__libiconv_version",
+     "_iconv_canonicalize",
+     "_libiconv",
+     "_libiconv_close",
+     "_libiconv_open",
+     "_libiconv_open_into",
+     "_libiconvctl",
+     "_libiconvlist",
+     "_xmlIconvConvert",
+     "_xmlIconvFree"
+    ],
+    "gnu_libiconv_symbole": [
+     "_libiconv",
+     "_libiconv_close",
+     "_libiconv_open",
+     "_libiconv_open_into",
+     "_libiconvctl",
+     "_libiconvlist"
+    ],
+    "nicht_lesbar": [
+     "IBM437",
+     "IBM037"
+    ],
+    "nicht_schreibbar": [
+     "IBM437",
+     "IBM037"
+    ]
+   },
+   "eigenbau": {
+    "libxml2": "2.15.4",
+    "libxslt": "1.1.45",
+    "merkmale": [
+     "catalog",
+     "html",
+     "regexp",
+     "schematron",
+     "xmlschema",
+     "xpath"
+    ],
+    "abhaengigkeiten": [
+     "/usr/lib/libSystem.B.dylib"
+    ],
+    "iconv_symbole": [],
+    "gnu_libiconv_symbole": [],
+    "nicht_lesbar": [
+     "UTF-32",
+     "windows-1250",
+     "windows-1251",
+     "windows-1253",
+     "windows-1254",
+     "IBM437",
+     "IBM850",
+     "macintosh",
+     "KOI8-R",
+     "Shift_JIS",
+     "EUC-JP",
+     "GB2312",
+     "GBK",
+     "GB18030",
+     "Big5",
+     "EUC-KR",
+     "IBM037",
+     "Python-Text jenseits BMP"
+    ],
+    "nicht_schreibbar": [
+     "UTF-32",
+     "windows-1250",
+     "windows-1251",
+     "windows-1253",
+     "windows-1254",
+     "IBM437",
+     "IBM850",
+     "macintosh",
+     "KOI8-R",
+     "Shift_JIS",
+     "EUC-JP",
+     "GB2312",
+     "GBK",
+     "GB18030",
+     "Big5",
+     "EUC-KR",
+     "IBM037"
+    ],
+    "befunde": []
+   },
+   "tests": {
+    "amtliches_rad": {
+     "passed": 2492,
+     "failure": 1,
+     "error": 0,
+     "skipped": 75
+    },
+    "eigenbau": {
+     "passed": 2492,
+     "failure": 1,
+     "error": 0,
+     "skipped": 75
+    },
+    "neu_rot": [],
+    "rot_mit_beiden": 1
+   }
+  },
+  {
+   "plattform": "macos",
+   "variante": "system-iconv",
+   "lauf": 52725255250,
+   "commit": "33541e13",
+   "amtliches_rad": {
+    "libxml2": "2.14.6",
+    "libxslt": "1.1.43",
+    "merkmale": [
+     "catalog",
+     "html",
+     "iconv",
+     "regexp",
+     "schematron",
+     "xmlschema",
+     "xpath",
+     "zlib"
+    ],
+    "abhaengigkeiten": [
+     "/usr/lib/libSystem.B.dylib"
+    ],
+    "iconv_symbole": [
+     "__libiconv_version",
+     "_iconv_canonicalize",
+     "_libiconv",
+     "_libiconv_close",
+     "_libiconv_open",
+     "_libiconv_open_into",
+     "_libiconvctl",
+     "_libiconvlist",
+     "_xmlIconvConvert",
+     "_xmlIconvFree"
+    ],
+    "gnu_libiconv_symbole": [
+     "_libiconv",
+     "_libiconv_close",
+     "_libiconv_open",
+     "_libiconv_open_into",
+     "_libiconvctl",
+     "_libiconvlist"
+    ],
+    "nicht_lesbar": [
+     "IBM437",
+     "IBM037"
+    ],
+    "nicht_schreibbar": [
+     "IBM437",
+     "IBM037"
+    ]
+   },
+   "eigenbau": {
+    "libxml2": "2.15.4",
+    "libxslt": "1.1.45",
+    "merkmale": [
+     "catalog",
+     "html",
+     "iconv",
+     "regexp",
+     "schematron",
+     "xmlschema",
+     "xpath"
+    ],
+    "abhaengigkeiten": [
+     "/usr/lib/libSystem.B.dylib",
+     "/usr/lib/libiconv.2.dylib"
+    ],
+    "iconv_symbole": [
+     "_iconv",
+     "_iconv_close",
+     "_iconv_open",
+     "_xmlIconvConvert",
+     "_xmlIconvFree"
+    ],
+    "gnu_libiconv_symbole": [],
+    "nicht_lesbar": [],
+    "nicht_schreibbar": [],
+    "befunde": []
+   },
+   "tests": {
+    "amtliches_rad": {
+     "passed": 2492,
+     "failure": 1,
+     "error": 0,
+     "skipped": 75
+    },
+    "eigenbau": {
+     "passed": 2492,
+     "failure": 1,
+     "error": 0,
+     "skipped": 75
+    },
+    "neu_rot": [],
+    "rot_mit_beiden": 1
+   }
+  },
+  {
+   "plattform": "ubuntu",
+   "variante": "ohne-iconv",
+   "lauf": 52725255250,
+   "commit": "33541e13",
+   "amtliches_rad": {
+    "libxml2": "2.14.6",
+    "libxslt": "1.1.43",
+    "merkmale": [
+     "catalog",
+     "html",
+     "iconv",
+     "regexp",
+     "schematron",
+     "xmlschema",
+     "xpath",
+     "zlib"
+    ],
+    "abhaengigkeiten": [
+     "libc.so.6",
+     "libm.so.6",
+     "libpthread.so.0",
+     "librt.so.1"
+    ],
+    "iconv_symbole": [
+     "_libiconv_version",
+     "iconv_canonicalize",
+     "libiconv",
+     "libiconv_close",
+     "libiconv_open",
+     "libiconv_open_into",
+     "libiconvctl",
+     "libiconvlist"
+    ],
+    "gnu_libiconv_symbole": [
+     "_libiconv_version",
+     "libiconv",
+     "libiconv_close",
+     "libiconv_open",
+     "libiconv_open_into",
+     "libiconvctl",
+     "libiconvlist"
+    ],
+    "nicht_lesbar": [
+     "IBM437",
+     "IBM037"
+    ],
+    "nicht_schreibbar": [
+     "IBM437",
+     "IBM037"
+    ]
+   },
+   "eigenbau": {
+    "libxml2": "2.15.4",
+    "libxslt": "1.1.45",
+    "merkmale": [
+     "catalog",
+     "html",
+     "regexp",
+     "schematron",
+     "xmlschema",
+     "xpath"
+    ],
+    "abhaengigkeiten": [
+     "libc.so.6",
+     "libm.so.6"
+    ],
+    "iconv_symbole": [],
+    "gnu_libiconv_symbole": [],
+    "nicht_lesbar": [
+     "UTF-32",
+     "windows-1250",
+     "windows-1251",
+     "windows-1253",
+     "windows-1254",
+     "IBM437",
+     "IBM850",
+     "macintosh",
+     "KOI8-R",
+     "Shift_JIS",
+     "EUC-JP",
+     "GB2312",
+     "GBK",
+     "GB18030",
+     "Big5",
+     "EUC-KR",
+     "IBM037",
+     "Python-Text jenseits BMP"
+    ],
+    "nicht_schreibbar": [
+     "UTF-32",
+     "windows-1250",
+     "windows-1251",
+     "windows-1253",
+     "windows-1254",
+     "IBM437",
+     "IBM850",
+     "macintosh",
+     "KOI8-R",
+     "Shift_JIS",
+     "EUC-JP",
+     "GB2312",
+     "GBK",
+     "GB18030",
+     "Big5",
+     "EUC-KR",
+     "IBM037"
+    ],
+    "befunde": []
+   },
+   "tests": {
+    "amtliches_rad": {
+     "passed": 2522,
+     "failure": 0,
+     "error": 0,
+     "skipped": 46
+    },
+    "eigenbau": {
+     "passed": 2522,
+     "failure": 0,
+     "error": 0,
+     "skipped": 46
+    },
+    "neu_rot": [],
+    "rot_mit_beiden": 0
+   }
+  },
+  {
+   "plattform": "ubuntu",
+   "variante": "system-iconv",
+   "lauf": 52725255250,
+   "commit": "33541e13",
+   "amtliches_rad": {
+    "libxml2": "2.14.6",
+    "libxslt": "1.1.43",
+    "merkmale": [
+     "catalog",
+     "html",
+     "iconv",
+     "regexp",
+     "schematron",
+     "xmlschema",
+     "xpath",
+     "zlib"
+    ],
+    "abhaengigkeiten": [
+     "libc.so.6",
+     "libm.so.6",
+     "libpthread.so.0",
+     "librt.so.1"
+    ],
+    "iconv_symbole": [
+     "_libiconv_version",
+     "iconv_canonicalize",
+     "libiconv",
+     "libiconv_close",
+     "libiconv_open",
+     "libiconv_open_into",
+     "libiconvctl",
+     "libiconvlist"
+    ],
+    "gnu_libiconv_symbole": [
+     "_libiconv_version",
+     "libiconv",
+     "libiconv_close",
+     "libiconv_open",
+     "libiconv_open_into",
+     "libiconvctl",
+     "libiconvlist"
+    ],
+    "nicht_lesbar": [
+     "IBM437",
+     "IBM037"
+    ],
+    "nicht_schreibbar": [
+     "IBM437",
+     "IBM037"
+    ]
+   },
+   "eigenbau": {
+    "libxml2": "2.15.4",
+    "libxslt": "1.1.45",
+    "merkmale": [
+     "catalog",
+     "html",
+     "iconv",
+     "regexp",
+     "schematron",
+     "xmlschema",
+     "xpath"
+    ],
+    "abhaengigkeiten": [
+     "libc.so.6",
+     "libm.so.6"
+    ],
+    "iconv_symbole": [
+     "iconv@GLIBC_2.2.5",
+     "iconv_close@GLIBC_2.2.5",
+     "iconv_open@GLIBC_2.2.5",
+     "xmlIconvConvert",
+     "xmlIconvFree"
+    ],
+    "gnu_libiconv_symbole": [],
+    "nicht_lesbar": [],
+    "nicht_schreibbar": [],
+    "befunde": []
+   },
+   "tests": {
+    "amtliches_rad": {
+     "passed": 2522,
+     "failure": 0,
+     "error": 0,
+     "skipped": 46
+    },
+    "eigenbau": {
+     "passed": 2522,
+     "failure": 0,
+     "error": 0,
+     "skipped": 46
+    },
+    "neu_rot": [],
+    "rot_mit_beiden": 0
+   }
+  },
+  {
+   "plattform": "windows",
+   "variante": "ohne-iconv",
+   "lauf": 52725255250,
+   "commit": "33541e13",
+   "amtliches_rad": {
+    "libxml2": "2.11.9",
+    "libxslt": "1.1.45",
+    "merkmale": [
+     "catalog",
+     "ftp",
+     "html",
+     "http",
+     "iconv",
+     "regexp",
+     "schematron",
+     "xmlschema",
+     "xpath",
+     "zlib"
+    ],
+    "abhaengigkeiten": [
+     "ADVAPI32.dll",
+     "KERNEL32.dll",
+     "VCRUNTIME140.dll",
+     "WS2_32.dll",
+     "api-ms-win-crt-convert-l1-1-0.dll",
+     "api-ms-win-crt-environment-l1-1-0.dll",
+     "api-ms-win-crt-filesystem-l1-1-0.dll",
+     "api-ms-win-crt-heap-l1-1-0.dll",
+     "api-ms-win-crt-locale-l1-1-0.dll",
+     "api-ms-win-crt-math-l1-1-0.dll",
+     "api-ms-win-crt-runtime-l1-1-0.dll",
+     "api-ms-win-crt-stdio-l1-1-0.dll",
+     "api-ms-win-crt-string-l1-1-0.dll",
+     "api-ms-win-crt-time-l1-1-0.dll",
+     "api-ms-win-crt-utility-l1-1-0.dll",
+     "python312.dll"
+    ],
+    "iconv_symbole": [],
+    "gnu_libiconv_symbole": [],
+    "nicht_lesbar": [
+     "IBM037"
+    ],
+    "nicht_schreibbar": [
+     "IBM037"
+    ]
+   },
+   "eigenbau": {
+    "libxml2": "2.15.4",
+    "libxslt": "1.1.45",
+    "merkmale": [
+     "catalog",
+     "html",
+     "regexp",
+     "schematron",
+     "xmlschema",
+     "xpath"
+    ],
+    "abhaengigkeiten": [
+     "KERNEL32.dll",
+     "VCRUNTIME140.dll",
+     "api-ms-win-crt-convert-l1-1-0.dll",
+     "api-ms-win-crt-environment-l1-1-0.dll",
+     "api-ms-win-crt-filesystem-l1-1-0.dll",
+     "api-ms-win-crt-heap-l1-1-0.dll",
+     "api-ms-win-crt-math-l1-1-0.dll",
+     "api-ms-win-crt-runtime-l1-1-0.dll",
+     "api-ms-win-crt-stdio-l1-1-0.dll",
+     "api-ms-win-crt-string-l1-1-0.dll",
+     "api-ms-win-crt-time-l1-1-0.dll",
+     "api-ms-win-crt-utility-l1-1-0.dll",
+     "bcrypt.dll",
+     "python312.dll"
+    ],
+    "iconv_symbole": [],
+    "gnu_libiconv_symbole": [],
+    "nicht_lesbar": [
+     "UTF-32",
+     "windows-1250",
+     "windows-1251",
+     "windows-1253",
+     "windows-1254",
+     "IBM437",
+     "IBM850",
+     "macintosh",
+     "KOI8-R",
+     "Shift_JIS",
+     "EUC-JP",
+     "GB2312",
+     "GBK",
+     "GB18030",
+     "Big5",
+     "EUC-KR",
+     "IBM037",
+     "Python-Text jenseits BMP"
+    ],
+    "nicht_schreibbar": [
+     "UTF-32",
+     "windows-1250",
+     "windows-1251",
+     "windows-1253",
+     "windows-1254",
+     "IBM437",
+     "IBM850",
+     "macintosh",
+     "KOI8-R",
+     "Shift_JIS",
+     "EUC-JP",
+     "GB2312",
+     "GBK",
+     "GB18030",
+     "Big5",
+     "EUC-KR",
+     "IBM037"
+    ],
+    "befunde": [],
+    "bibliotheken_laut_binder": [
+     "bcrypt",
+     "kernel32",
+     "libexslts",
+     "libxml2s",
+     "libxslts",
+     "msvcrt",
+     "python312",
+     "ucrt",
+     "vcruntime"
+    ]
+   },
+   "tests": {
+    "amtliches_rad": {
+     "passed": 2248,
+     "failure": 38,
+     "error": 10,
+     "skipped": 60
+    },
+    "eigenbau": {
+     "passed": 2248,
+     "failure": 38,
+     "error": 10,
+     "skipped": 60
+    },
+    "neu_rot": [],
+    "rot_mit_beiden": 48
+   }
+  },
+  {
+   "plattform": "windows",
+   "variante": "system-icu",
+   "lauf": 52725255250,
+   "commit": "33541e13",
+   "amtliches_rad": {
+    "libxml2": "2.11.9",
+    "libxslt": "1.1.45",
+    "merkmale": [
+     "catalog",
+     "ftp",
+     "html",
+     "http",
+     "iconv",
+     "regexp",
+     "schematron",
+     "xmlschema",
+     "xpath",
+     "zlib"
+    ],
+    "abhaengigkeiten": [
+     "ADVAPI32.dll",
+     "KERNEL32.dll",
+     "VCRUNTIME140.dll",
+     "WS2_32.dll",
+     "api-ms-win-crt-convert-l1-1-0.dll",
+     "api-ms-win-crt-environment-l1-1-0.dll",
+     "api-ms-win-crt-filesystem-l1-1-0.dll",
+     "api-ms-win-crt-heap-l1-1-0.dll",
+     "api-ms-win-crt-locale-l1-1-0.dll",
+     "api-ms-win-crt-math-l1-1-0.dll",
+     "api-ms-win-crt-runtime-l1-1-0.dll",
+     "api-ms-win-crt-stdio-l1-1-0.dll",
+     "api-ms-win-crt-string-l1-1-0.dll",
+     "api-ms-win-crt-time-l1-1-0.dll",
+     "api-ms-win-crt-utility-l1-1-0.dll",
+     "python312.dll"
+    ],
+    "iconv_symbole": [],
+    "gnu_libiconv_symbole": [],
+    "nicht_lesbar": [
+     "IBM037"
+    ],
+    "nicht_schreibbar": [
+     "IBM037"
+    ]
+   },
+   "eigenbau": {
+    "libxml2": "2.15.4",
+    "libxslt": "1.1.45",
+    "merkmale": [
+     "catalog",
+     "html",
+     "icu",
+     "regexp",
+     "schematron",
+     "xmlschema",
+     "xpath"
+    ],
+    "abhaengigkeiten": [
+     "KERNEL32.dll",
+     "VCRUNTIME140.dll",
+     "api-ms-win-crt-convert-l1-1-0.dll",
+     "api-ms-win-crt-environment-l1-1-0.dll",
+     "api-ms-win-crt-filesystem-l1-1-0.dll",
+     "api-ms-win-crt-heap-l1-1-0.dll",
+     "api-ms-win-crt-math-l1-1-0.dll",
+     "api-ms-win-crt-runtime-l1-1-0.dll",
+     "api-ms-win-crt-stdio-l1-1-0.dll",
+     "api-ms-win-crt-string-l1-1-0.dll",
+     "api-ms-win-crt-time-l1-1-0.dll",
+     "api-ms-win-crt-utility-l1-1-0.dll",
+     "bcrypt.dll",
+     "icu.dll",
+     "python312.dll"
+    ],
+    "iconv_symbole": [],
+    "gnu_libiconv_symbole": [],
+    "nicht_lesbar": [],
+    "nicht_schreibbar": [],
+    "befunde": [],
+    "bibliotheken_laut_binder": [
+     "bcrypt",
+     "icu",
+     "kernel32",
+     "libexslts",
+     "libxml2s",
+     "libxslts",
+     "msvcrt",
+     "python312",
+     "ucrt",
+     "vcruntime"
+    ]
+   },
+   "tests": {
+    "amtliches_rad": {
+     "passed": 2248,
+     "failure": 38,
+     "error": 10,
+     "skipped": 60
+    },
+    "eigenbau": {
+     "passed": 2248,
+     "failure": 38,
+     "error": 10,
+     "skipped": 60
+    },
+    "neu_rot": [],
+    "rot_mit_beiden": 48
+   }
+  }
+ ]
+}

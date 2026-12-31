@@ -1,0 +1,93 @@
+name: lxml Eigenbau
+
+# Lässt sich lxml ohne mitgeliefertes LGPL-libiconv bauen (Kriterium 4.1)? Je Plattform: libxml2 und libxslt statisch bauen, lxml dagegen, Abhängigkeiten und Symbole prüfen,
+# die Tests zum Lesen von Word, Excel und PDF erst mit dem amtlichen Rad und dann mit dem Eigenbau laufen lassen. Ein grüner Lauf ist keine Freigabe.
+on:
+  push:
+    branches: [lokal/auslieferung-eu]
+    paths: [".github/workflows/lxml-eigenbau.yml", "tools/lxml_eigenbau.py"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bauen:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        variante: [ohne-iconv, system-iconv, system-icu]
+        exclude:
+          - os: windows-latest
+            variante: system-iconv
+          - os: ubuntu-latest
+            variante: system-icu
+          - os: macos-latest
+            variante: system-icu
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 120
+    env:
+      PYTHONUTF8: "1"
+      VARIANTE: ${{ matrix.variante }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: ./.github/actions/texterkennung
+
+      - name: Laufzeitpakete und amtliches lxml
+        run: |
+          set -euo pipefail
+          grep -vE '^(llama-cpp-python|huggingface_hub)==' requirements.txt > pins.txt
+          python -m pip install -q -r pins.txt pytest==8.3.3 pytest-timeout==2.4.0 numpy hypothesis==6.170.32
+          # macOS-Läufer lösen Rechnernamen sehr langsam auf; jeder Start eines Test-Servers fragt danach (http.server). Gilt für beide Testläufe gleich und berührt lxml nicht.
+          if [ "$RUNNER_OS" = macOS ]; then echo 'import socket; socket.getfqdn = lambda name="": name or "localhost"' > "$(python -c 'import sysconfig; print(sysconfig.get_path("purelib"))')/sitecustomize.py"; fi
+          python tools/lxml_eigenbau.py pruefen --aus aus/amtlich.json
+          grep -lE 'docx|openpyxl|pypdf|buerodatei|bueroweg|faktenkarte|einvoice|drafthorse|lxml' tests/test_*.py > aus/testdateien.txt
+          wc -l < aus/testdateien.txt
+
+      - name: Tests mit dem amtlichen Rad (Vergleichsbasis)
+        run: |
+          python -m pytest -q -p no:cacheprovider -o pythonpath=tools --timeout=180 --continue-on-collection-errors --durations=15 --junitxml=aus/tests-amtlich.xml $(tr -d '\r' < aus/testdateien.txt) > aus/tests-amtlich.log 2>&1 || true
+          tail -c 100000 aus/tests-amtlich.log > aus/ende && mv aus/ende aus/tests-amtlich.log && tail -30 aus/tests-amtlich.log | cut -c1-300
+          test -s aus/tests-amtlich.xml
+
+      - name: libxml2, libxslt und lxml bauen
+        run: |
+          set -o pipefail
+          python tools/lxml_eigenbau.py bauen --variante "$VARIANTE" --arbeit arbeit --aus aus 2>&1 | tee aus/bau.log
+
+      - name: Eigenbau installieren und untersuchen
+        run: |
+          set -euo pipefail
+          python -m pip install -q --force-reinstall --no-deps aus/rad/lxml-*.whl
+          grep -E '\.a$|\.a\(|libxml2|libiconv' aus/bau-lxml.log | grep -vE '^\s*(gcc|clang|cc)\b' | sort -u | head -60 || true
+          python tools/lxml_eigenbau.py pruefen --variante "$VARIANTE" --arbeit arbeit --aus aus/eigenbau.json
+
+      - name: Tests mit dem Eigenbau
+        if: always() && hashFiles('aus/eigenbau.json') != ''
+        run: |
+          set -euo pipefail
+          python -m pytest -q -p no:cacheprovider -o pythonpath=tools --timeout=180 --continue-on-collection-errors --durations=15 --junitxml=aus/tests-eigenbau.xml $(tr -d '\r' < aus/testdateien.txt) > aus/tests-eigenbau.log 2>&1 || true
+          tail -c 100000 aus/tests-eigenbau.log > aus/ende && mv aus/ende aus/tests-eigenbau.log && tail -30 aus/tests-eigenbau.log | cut -c1-300
+          python tools/lxml_eigenbau.py vergleich aus/tests-amtlich.xml aus/tests-eigenbau.xml --aus aus/vergleich.json
+
+      - name: Testberichte verkleinern
+        if: always()
+        run: if ls aus/tests-*.xml >/dev/null 2>&1; then gzip -9 aus/tests-*.xml; fi
+
+      - name: Belege
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lxml-${{ matrix.os }}-${{ matrix.variante }}
+          path: aus/
+          if-no-files-found: ignore
+          retention-days: 30

@@ -27,6 +27,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path, PurePosixPath
 
 from . import maske as M
+from .betriebssystem import nur_ich, privater_ordner
 
 VERSION = 2  # Aufbau der Abschnitte; eine andere Zahl baut den Index neu
 ABSCHNITT_MAX = 1_200
@@ -214,7 +215,8 @@ def _durchsuche(ordner: Path, start: Path, dateien: dict[str, tuple[int, int]], 
 
 def oeffne(db: Path, marke: str) -> sqlite3.Connection:
     """Öffnet oder legt den Index an. Passt der gespeicherte Stand (Aufbau, Modell) nicht, wird er verworfen."""
-    db.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    privater_ordner(db.parent)
+    neu = not db.exists()
     c = sqlite3.connect(db, timeout=60)
     c.execute("PRAGMA secure_delete = ON")
     c.execute("CREATE TABLE IF NOT EXISTS meta(schluessel TEXT PRIMARY KEY, wert TEXT)")
@@ -234,7 +236,8 @@ def oeffne(db: Path, marke: str) -> sqlite3.Connection:
         c.execute("INSERT INTO t(t, rank) VALUES ('secure-delete', 1)")
     c.execute("INSERT OR IGNORE INTO meta VALUES ('marke', ?)", (marke,))
     c.commit()
-    os.chmod(db, 0o600)
+    if neu or os.name != "nt":
+        nur_ich(db)
     return c
 
 

@@ -16,6 +16,11 @@ import subprocess
 import sys
 import time
 import urllib.request
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from vyvy_core.betriebssystem import privater_ordner  # noqa: E402
 
 
 def healthy(port: int, seconds: int) -> bool:
@@ -94,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     a = p.parse_args(opts)
     for i, arg in enumerate(server_args[:-1]):  # the runtime refuses to start when the directory of --slot-save-path does not exist ("not a directory"): created private here (the product's installer does the same)
         if arg == "--slot-save-path":
-            os.makedirs(server_args[i + 1], mode=0o700, exist_ok=True)
+            privater_ordner(server_args[i + 1])
     if a.telemetry_out and "--metrics" not in server_args:
         server_args = [*server_args, "--metrics"]
     import shlex

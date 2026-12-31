@@ -53,6 +53,7 @@ import os
 import re
 import secrets
 import signal
+import socketserver
 import sqlite3
 import sys
 import threading
@@ -90,6 +91,7 @@ from .cloud_sessions import SessionRegistry
 from .data import NichtVerbundeneDaten
 from .llm import Abgebrochen, Completion, EingabeZuLang, LlamaServer
 from .praxistest import Protokoll
+from .betriebssystem import auf_stopp_warten
 from .router import Answer, Assistant
 from .slot_broker import Overloaded, SlotBroker, SlotChat, flags_missing, owner_key
 
@@ -1363,9 +1365,17 @@ def handler(dienst: Dienst):
     return H
 
 
+class _Server(ThreadingHTTPServer):
+    daemon_threads = True
+
+    def server_bind(self) -> None:
+        # http.server fragt hier den vollen Rechnernamen ab (socket.getfqdn); auf manchen Rechnern dauert das eine halbe Minute, gebraucht wird der Name nicht
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[0], self.server_address[1]
+
+
 def baue(dienst: Dienst, host: str, port: int) -> ThreadingHTTPServer:
-    httpd = ThreadingHTTPServer((host, port), handler(dienst))
-    httpd.daemon_threads = True
+    httpd = _Server((host, port), handler(dienst))
     return httpd
 
 
@@ -1432,6 +1442,7 @@ def main(argv: list[str] | None = None) -> int:
 
     signal.signal(signal.SIGTERM, ende)
     signal.signal(signal.SIGINT, ende)
+    auf_stopp_warten(f"dienst-{a.port}", ende)  # Windows: der Weg, auf dem tools/live das Aufräumen erbittet
     print(f"Vyvy-Dienst auf http://{a.host}:{httpd.server_address[1]}  (Modellserver {server.url}, {dienst.broker.status()['slots']} Slots)", file=sys.stderr, flush=True)
     try:
         httpd.serve_forever()

@@ -264,6 +264,15 @@ class Ergebnis(BaseModel):
 
 
 # ---------------------------------------------------------------- Dateien einer Sitzung
+def _lesbar(pfad: Path) -> bool:
+    """Lässt sich die Datei öffnen? os.access sieht unter Windows die Rechteliste nicht."""
+    try:
+        with pfad.open("rb"):
+            return True
+    except OSError:
+        return False
+
+
 def _pfad(ordner: Path, name: str, vorhanden: bool) -> Path:
     if not DATEINAME.fullmatch(name):
         raise ValueError("Der Dateiname ist nicht zulässig")
@@ -542,7 +551,7 @@ def _kopf_rechnung(inv: E.Invoice, herkunft: str) -> tuple[str, list[G.Wert]]:
 def _pruefe_datei(pfad: Path, art: str) -> None:
     """Die Datei ist, was ihre Endung sagt, und nicht gefährlich groß: ein Zip (Word, Excel) muss sich öffnen lassen und darf entpackt nicht über MAX_ENTPACKT wachsen, ein PDF darf nicht
     verschlüsselt sein und nicht über MAX_SEITEN Seiten haben."""
-    if not pfad.is_file() or not os.access(pfad, os.R_OK):
+    if not pfad.is_file() or not _lesbar(pfad):
         raise LookupError(f"Die Datei „{pfad.name}“ gibt es in diesem Gespräch nicht")
     if art in ("docx", "xlsx"):
         try:

@@ -16,6 +16,7 @@ sockets, tools/mandanten_parallel.py against the real server (workflow mandanten
 
 from __future__ import annotations
 
+import itertools
 import threading
 import time
 from contextlib import contextmanager
@@ -66,7 +67,8 @@ class SlotBroker:
         self._owner: dict[int, str | None] = {i: None for i in ids}
         self._busy: set[int] = set()
         self._held: set[str] = set()  # owners whose question is still being worked on: their slot is idle between two model calls, but not to be taken
-        self._used: dict[int, float] = {i: 0.0 for i in ids}
+        self._used: dict[int, int] = {i: 0 for i in ids}  # order of the last use (a counter, not the clock: under Windows several requests fall into one clock tick, and the slot just used would look as old as the others)
+        self._order = itertools.count(1)
         self._dirty: set[int] = set(ids)  # content unknown until the first successful erase
         self.vorspann = None  # vyvy_core/vorspann.py: the program's own instructions, computed once and loaded into a slot before its first request; None: every session reads them itself
         self.erased: list[int] = []  # every erase that was sent, in order (observable by tests and the health check)
@@ -124,7 +126,7 @@ class SlotBroker:
         finally:
             with self._cv:
                 self._busy.discard(got.slot)
-                self._used[got.slot] = self._clock()
+                self._used[got.slot] = next(self._order)
                 self._cv.notify_all()
 
     @contextmanager

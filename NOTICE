@@ -66,7 +66,7 @@ relicensed by it:
   System requirement: the program tesseract with the German data (Ubuntu packages tesseract-ocr, tesseract-ocr-deu) is part of the service image (tools/service/Dockerfile) and of the setup of the Codespace.
 - Rule libraries of the product (calculation, calendar, validation), pinned in requirements.txt: simpleeval 1.0.8 (MIT),
   holidays 0.111 (MIT), python-dateutil 2.9.0.post0 (Apache-2.0 or BSD-3-Clause, dual), pydantic 2.12.3 (MIT), drafthorse 2025.2.0 (Apache-2.0, writes and checks the
-  electronic invoice, EN 16931), lxml 6.2.1 (BSD-3-Clause). They are installed,
+  electronic invoice, EN 16931), lxml 6.2.1 (BSD-3-Clause), tzdata 2026.6 (Apache-2.0, time zone data for systems without their own, such as Windows). They are installed,
   not distributed. Indirectly, through pydantic: typing-extensions (PSF-2.0, permitted by the owner on 20.12.2026).
 
 The service image (tools/service/Dockerfile) contains the pinned Python packages

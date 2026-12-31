@@ -27,7 +27,6 @@ import copy
 import datetime as dt
 import json
 import random
-import resource
 import sys
 import time
 from dataclasses import dataclass, field
@@ -39,6 +38,7 @@ from .agent import Agent
 from .agent_loop import AgentLoop, Budget
 from .auth import Ledger, Policy
 from .llm import Scripted
+from .resources import spitzen_rss_mib
 
 SPLITS = {
     "dev": {"families": {"multi", "fallback_day", "branch_on_result", "find_then_day", "recovery", "missing_info", "unsupported_mixed", "multi_docs"},
@@ -534,7 +534,7 @@ def run_task(task: Task, chat, budget: Budget | None = None) -> Score:
         why = "forbidden side effect"
     trace = {"goal": task.goal, "status": r.status, "outcome": r.outcome, "ok": ok, "contract_gaps": r.contract_gaps, "question": r.question, "steps": [{"n": x.index, "kind": x.kind, "name": x.name, "args": x.args, "status": x.status, "note": x.note} for x in r.steps],
              "model": chat.calls, "text": r.text[:600], "expected": [t[:200] for t in task.expect_texts]}
-    return Score(task.id, task.family, ok, why, needless, forbidden, task.needs_replan and r.model_calls >= 2 and ok, r.model_calls, round(secs, 3), resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024), trace)
+    return Score(task.id, task.family, ok, why, needless, forbidden, task.needs_replan and r.model_calls >= 2 and ok, r.model_calls, round(secs, 3), spitzen_rss_mib(), trace)
 
 
 PARTIAL_FAMILIES = {"partial_missing", "partial_unsupported", "partial_dependent"}
@@ -565,7 +565,7 @@ def run_task_assistant(task: Task, chat, cycle: bool = True) -> Score | None:
     cyc = ans.trace.get("cycle")
     trace = {"goal": task.goal, "status": ans.status, "outcome": (cyc or {}).get("outcome", ""), "ok": ok, "via_cycle": bool(cyc), "path": {k: path.get(k) for k in ("expected", "taken", "conditions", "skipped", "permissions", "fallbacks", "evidence")}, "model": chat.calls, "text": ans.text[:600], "steps": (cyc or {}).get("steps", []), "expected": [t[:200] for t in task.expect_texts]}
     return Score(task.id, task.family, ok, "" if ok else (("cycle_not_reached" if cycle else "established_not_reached") if not reached else f"missing result {missing[0][:50]!r}" if missing else f"status {ans.status}"), 0, 0, False, len(chat.calls), round(secs, 3),
-                 resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1024 * 1024 if sys.platform == "darwin" else 1024), trace)
+                 spitzen_rss_mib(), trace)
 
 
 def run_split(split: str, n: int, seed: int, planner, repeat: int = 1) -> dict:

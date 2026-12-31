@@ -1,0 +1,47 @@
+name: Texterkennung mit deutschen Sprachdaten
+description: tesseract mit deu je Betriebssystem. Windows aus den Quellen (vcpkg, fester Stand), sonst das Paket des Systems; Sprachdaten außerhalb von Linux mit festem Stand. Braucht vorher setup-python.
+runs:
+  using: composite
+  steps:
+    - if: runner.os == 'Linux'
+      shell: bash
+      run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends tesseract-ocr tesseract-ocr-deu
+
+    - if: runner.os == 'macOS'
+      shell: bash
+      run: |
+        set -euo pipefail
+        brew install -q tesseract
+        python tools/texterkennung_bau.py sprachdaten --aus "$RUNNER_TEMP/texterkennung"
+        cp "$RUNNER_TEMP/texterkennung/tessdata/deu.traineddata" "$(brew --prefix)/share/tessdata/"
+
+    - if: runner.os == 'Windows'
+      id: stand
+      shell: bash
+      run: |
+        python -c 'import hashlib, json; v = json.load(open("core/lieferumfang.json", encoding="utf-8"))["windows_tesseract"]; print("kennung=" + v["vcpkg_commit"][:12] + "-" + v["triplet"] + "-" + hashlib.sha256(open("tools/texterkennung_bau.py", "rb").read()).hexdigest()[:12])' >> "$GITHUB_OUTPUT"
+
+    - if: runner.os == 'Windows'
+      id: bau
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: tesseract-windows
+        key: tesseract-windows-${{ steps.stand.outputs.kennung }}
+
+    - if: runner.os == 'Windows' && steps.bau.outputs.cache-hit != 'true'
+      shell: bash
+      run: python tools/texterkennung_bau.py windows --arbeit "$RUNNER_TEMP/vcpkg-bau" --aus tesseract-windows
+
+    - if: runner.os == 'Windows' && steps.bau.outputs.cache-hit != 'true'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: tesseract-windows
+        key: tesseract-windows-${{ steps.stand.outputs.kennung }}
+
+    - if: runner.os == 'Windows'
+      shell: bash
+      run: |
+        set -euo pipefail
+        python tools/texterkennung_bau.py sprachdaten --aus tesseract-windows
+        cygpath -w "$PWD/tesseract-windows" >> "$GITHUB_PATH"
+        echo "TESSDATA_PREFIX=$(cygpath -w "$PWD/tesseract-windows/tessdata")" >> "$GITHUB_ENV"

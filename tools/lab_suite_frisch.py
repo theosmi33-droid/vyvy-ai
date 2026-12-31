@@ -43,7 +43,7 @@ AUFGABEN: list[dict] = [
     # ---- Datum und Zeit (8)
     T("f17", "Datum", "Welcher Wochentag ist der 24. Dezember 2027?", gruppen=[[wochentag(dt.date(2027, 12, 24))]]),
     T("f18", "Datum", "Wie viele Tage hat der Februar 2100?", zahlen=["28"]),
-    T("f19", "Datum", "Welches Datum ist 45 Tage nach dem 10.3.2027?", gruppen=[[(dt.date(2027, 3, 10) + dt.timedelta(days=45)).strftime("%d.%m.%Y"), (dt.date(2027, 3, 10) + dt.timedelta(days=45)).strftime("%-d.%-m.%Y")]]),
+    T("f19", "Datum", "Welches Datum ist 45 Tage nach dem 10.3.2027?", gruppen=[[(dt.date(2027, 3, 10) + dt.timedelta(days=45)).strftime("%d.%m.%Y"), "{0.day}.{0.month}.{0.year}".format(dt.date(2027, 3, 10) + dt.timedelta(days=45))]]),
     T("f20", "Datum", "Ein Meeting beginnt um 14:20 Uhr und dauert 95 Minuten. Wann endet es?", gruppen=[["15:55"]]),
     T("f21", "Datum", "Ich muss um 8:30 Uhr im Büro sein, die Fahrt dauert 50 Minuten, dazu 10 Minuten Fußweg. Wann muss ich spätestens losgehen?", gruppen=[["7:30", "07:30"]]),
     T("f22", "Datum", "Wie viele Minuten sind 3 Stunden und 15 Minuten?", zahlen=["195"]),

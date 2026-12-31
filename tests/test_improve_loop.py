@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT / "training"))
 import improve_report  # noqa: E402
 import loop_guard  # noqa: E402
 import patterns  # noqa: E402
+from tests.ersatzprogramm import nur_eigene_person  # noqa: E402
 
 
 def result(answers: dict[str, tuple[str, str]], adapter: str) -> dict:
@@ -217,13 +218,11 @@ def test_plan_train_runs_small_first() -> None:
 
 
 def test_sealed_folder_stays_private_and_only_fingerprints_are_recorded(tmp_path: Path) -> None:
-    import stat
-
     import sealed_gen
     folder = tmp_path / "sealed"
     sealed_gen.init(folder)
     seed = (folder / "seed.txt").read_text().strip()
-    assert len(seed) >= sealed_gen.MIN_SEED and stat.S_IMODE((folder / "seed.txt").stat().st_mode) == 0o600
+    assert len(seed) >= sealed_gen.MIN_SEED and nur_eigene_person(folder / "seed.txt")
     sealed_gen.init(folder)
     assert (folder / "seed.txt").read_text().strip() == seed  # never overwritten
     try:

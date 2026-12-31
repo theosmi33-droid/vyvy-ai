@@ -224,7 +224,7 @@ def test_ueberlange_unterlagen_werden_ganz_abgelehnt_und_nie_gekuerzt(tmp_path):
     assert MF.antworte(modell, u, "Was steht darin?", [], HEUTE).status == "nichts_lesbar"
 
 
-@pytest.mark.parametrize("name,inhalt", [
+@pytest.mark.parametrize("name,inhalt", ids=lambda wert: wert if isinstance(wert, str) else "inhalt", argvalues=[
     ("leer.pdf", b""), ("leer.docx", b""), ("muell.pdf", random.Random(1).randbytes(4000)), ("muell.docx", random.Random(2).randbytes(4000)), ("muell.xlsx", random.Random(3).randbytes(4000)),
     ("muell.xml", b"<a><b></a>"), ("angriff.xml", b'<?xml version="1.0"?><!DOCTYPE a [<!ENTITY x "xx">]><a>&x;</a>'), ("alt.docx", bytes.fromhex("d0cf11e0a1b11ae1") + bytes(600)),
     ("halb.pdf", _pdf([["Ein Satz."]])[:300]), ("bild.png", b"\x89PNG\r\n"), ("gross.pdf", b"%PDF-1.7\n" + bytes(L.BW.MAX_BYTES)), ("nurtext.pdf", b"%PDF-1.7\nkein Inhalt"),

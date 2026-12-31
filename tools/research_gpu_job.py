@@ -306,7 +306,7 @@ def artifact_record(directory: Path, log_lines: int = 40) -> dict:
 
     files, log_tail = [], None
     for f in sorted(p for p in directory.rglob("*") if p.is_file()):
-        rel = str(f.relative_to(directory))
+        rel = f.relative_to(directory).as_posix()
         if f.suffix == ".log":
             if log_tail is None and "lane2" not in f.parts:
                 log_tail = f.read_text(encoding="utf-8", errors="replace").splitlines()[-log_lines:]

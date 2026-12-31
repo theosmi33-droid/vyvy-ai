@@ -7,6 +7,7 @@ import time
 from test_vyvy_container import lies_yaml
 from test_vyvy_dienst import modell, rufe, sitzung, starte  # noqa: F401
 
+from tests.ersatzprogramm import nur_eigene_person
 from vyvy_core import praxistest as P
 
 FRAGE = "Schreib bitte eine kurze Einladung zum Sommerfest."
@@ -63,7 +64,7 @@ def test_mit_schalter_stehen_nur_zahlen_da_bis_jemand_urteilt(modell, tmp_path):
         assert rufe(url, "/v1/urteil", "POST", {"auftrag": k, "urteil": "gut", "antwort": "x"}, {"X-Vyvy-Sitzung": s})[0] == 400
         text = P.bericht(P.lies(datei))
         assert "Hätte ich so nicht verschickt: 1" in text and "Datum fehlt" in text and FRAGE in text and "von der Person abgebrochen: 1" in text
-        assert oct(datei.stat().st_mode & 0o777) == "0o600"
+        assert nur_eigene_person(datei)
     finally:
         httpd.shutdown()
         httpd.server_close()

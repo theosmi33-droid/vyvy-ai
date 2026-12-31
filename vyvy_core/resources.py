@@ -9,6 +9,7 @@ and therefore cannot be admitted: it is not guessed.
 
 from __future__ import annotations
 
+import sys
 import threading
 import time
 from contextlib import contextmanager
@@ -86,3 +87,62 @@ def context_headroom(prompt_tokens: int, max_new_tokens: int, context: int, marg
     shift is off in the pinned runtime, so the server would stop the answer at the end of the window: the engine recognises that as `finish_reason == length` and does not show a half text)."""
     need = prompt_tokens + max_new_tokens + margin
     return {"need": need, "context": context, "fits": need <= context, "over_by": max(need - context, 0)}
+
+
+def arbeitsspeicher_bytes() -> int:
+    """Windows: der eingebaute Arbeitsspeicher (Linux und macOS fragen ihre eigenen Stellen, tools/live/live.py ram_gb)."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Stand(ctypes.Structure):
+        _fields_ = [("dwLength", wintypes.DWORD), ("dwMemoryLoad", wintypes.DWORD), *[(n, ctypes.c_ulonglong) for n in (
+            "ullTotalPhys", "ullAvailPhys", "ullTotalPageFile", "ullAvailPageFile", "ullTotalVirtual", "ullAvailVirtual", "ullAvailExtendedVirtual")]]
+
+    stand = Stand(dwLength=ctypes.sizeof(Stand))
+    if not ctypes.WinDLL("kernel32", use_last_error=True).GlobalMemoryStatusEx(ctypes.byref(stand)):
+        raise OSError("GlobalMemoryStatusEx ist gescheitert")
+    return stand.ullTotalPhys
+
+
+def _windows_speicher(pid: int | None = None) -> tuple[float, float] | None:
+    """Windows: (Arbeitssatz, Höchstwert) in MiB, für den eigenen Prozess oder den mit der Nummer `pid`; None, wenn er sich nicht befragen lässt."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Zaehler(ctypes.Structure):
+        _fields_ = [("cb", wintypes.DWORD), ("PageFaultCount", wintypes.DWORD), *[(n, ctypes.c_size_t) for n in (
+            "PeakWorkingSetSize", "WorkingSetSize", "QuotaPeakPagedPoolUsage", "QuotaPagedPoolUsage", "QuotaPeakNonPagedPoolUsage", "QuotaNonPagedPoolUsage", "PagefileUsage", "PeakPagefileUsage")]]
+
+    kern32, psapi = ctypes.WinDLL("kernel32", use_last_error=True), ctypes.WinDLL("psapi", use_last_error=True)
+    kern32.GetCurrentProcess.restype = kern32.OpenProcess.restype = wintypes.HANDLE
+    kern32.CloseHandle.argtypes = [wintypes.HANDLE]
+    psapi.GetProcessMemoryInfo.argtypes = [wintypes.HANDLE, ctypes.POINTER(Zaehler), wintypes.DWORD]
+    griff = kern32.GetCurrentProcess() if pid is None else kern32.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+    if not griff:
+        return None
+    stand = Zaehler(cb=ctypes.sizeof(Zaehler))
+    try:
+        if not psapi.GetProcessMemoryInfo(griff, ctypes.byref(stand), stand.cb):
+            return None
+        return stand.WorkingSetSize / 1048576, stand.PeakWorkingSetSize / 1048576
+    finally:
+        if pid is not None:
+            kern32.CloseHandle(griff)
+
+
+def arbeitssatz_mib(pid: int) -> float | None:
+    """Windows: der Arbeitsspeicher, den der Prozess gerade belegt."""
+    werte = _windows_speicher(pid)
+    return None if werte is None else werte[0]
+
+
+def spitzen_rss_mib() -> float:
+    """Höchstwert des Arbeitsspeichers dieses Prozesses in MiB; unter Windows der größte Arbeitssatz, sonst ru_maxrss."""
+    if sys.platform == "win32":
+        werte = _windows_speicher()
+        if werte is None:
+            raise OSError("Der Arbeitsspeicher dieses Prozesses lässt sich nicht lesen")
+        return werte[1]
+    import resource
+
+    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / (1048576 if sys.platform == "darwin" else 1024)

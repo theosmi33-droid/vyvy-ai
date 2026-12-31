@@ -1,0 +1,79 @@
+name: Windows-Paket
+
+# Baut zweimal unabhängig ein Prüfpaket für Windows (tools/paket_windows.py), liest darin mit dem eigenen tesseract eine gescannte Seite und vergleicht beide Bauten Datei für Datei. Kein Installationsprogramm, keine Freigabe.
+on:
+  push:
+    branches: [lokal/auslieferung-eu]
+    paths: [".github/workflows/paket-windows.yml", ".github/actions/texterkennung/**", "tools/paket_windows.py", "tools/lizenztexte.py", "tools/texterkennung_bau.py", "tools/lxml_eigenbau.py", "core/paket_windows.lock", "core/lieferumfang.json", "core/lizenzhinweise/**", "requirements.txt"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bauen:
+    strategy:
+      fail-fast: false
+      matrix:
+        lauf: [a, b]
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      PYTHONUTF8: "1"
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - uses: ./.github/actions/texterkennung
+
+      - name: lxml ohne libiconv selbst bauen
+        run: python tools/lxml_eigenbau.py bauen --variante system-icu --arbeit "$RUNNER_TEMP/lxml" --aus lxml-bau
+
+      - name: Quelle von llama.cpp für die Lizenztexte
+        run: |
+          set -euo pipefail
+          commit=$(python -c 'import json; print(json.load(open("core/lieferumfang.json", encoding="utf-8"))["laufzeit"]["commit"])')
+          git init -q llama && git -C llama fetch -q --depth 1 https://github.com/ggml-org/llama.cpp "$commit" && git -C llama checkout -q FETCH_HEAD
+
+      - name: Paket bauen
+        run: python tools/paket_windows.py bauen --aus paket --tesseract tesseract-windows --lxml lxml-bau/rad --llama-quelle llama
+
+      - name: Paket prüfen (nur Bibliotheken aus dem Paket, Scan lesen)
+        run: |
+          set -o pipefail
+          python tools/paket_windows.py pruefen --paket paket 2>&1 | tee rauchtest.txt
+
+      - name: Ergebnis
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: paket-windows-${{ matrix.lauf }}
+          path: |
+            paket/MANIFEST.json
+            paket/lizenzen/
+            paket/sperrliste.lock
+            core/paket_windows.lock
+            rauchtest.txt
+          if-no-files-found: ignore
+          retention-days: 30
+
+  vergleich:
+    needs: bauen
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: paket-windows-*
+          path: bauten
+
+      - name: Beide Bauten vergleichen
+        run: python3 tools/paket_windows.py vergleich bauten/paket-windows-a/paket/MANIFEST.json bauten/paket-windows-b/paket/MANIFEST.json | tee -a "$GITHUB_STEP_SUMMARY"

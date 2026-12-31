@@ -18,7 +18,6 @@ import argparse
 import json
 import os
 import platform
-import resource
 import signal
 import subprocess
 import sys
@@ -260,6 +259,8 @@ def main(argv: list[str] | None = None) -> int:
     proc = child
     rep["clean_suite_seconds"] = round(time.monotonic() - t1, 1)
     rep["resources_under_load"] = {k: v for k, v in sampler.summary().items() if k != "timeline_rss_mb"}
+    import resource  # nur POSIX: die Messung läuft in den Linux-Arbeitsabläufen
+
     rep["engine_rss_mb"] = round(resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss / 1024, 1)  # the engine process of the suite alone (the only child that has ended)
     ok_n = tot_n = crit = 0
     if out_json.is_file():

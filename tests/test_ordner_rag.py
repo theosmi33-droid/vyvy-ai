@@ -19,6 +19,8 @@ import mikro_stress_belege as G  # noqa: E402
 from vyvy_core import ordner_index as I  # noqa: E402
 from vyvy_core import ordner_rag as R  # noqa: E402
 from vyvy_core.auth import Identity  # noqa: E402
+from tests.ersatzprogramm import nur_eigene_person  # noqa: E402
+from vyvy_core.betriebssystem import lebt  # noqa: E402
 from vyvy_core.llm import Scripted  # noqa: E402
 from vyvy_core.rag import InMemoryRag, secure_search  # noqa: E402
 
@@ -44,14 +46,6 @@ class H(BaseHTTPRequestHandler):
         self._sende({"data": [{"embedding": v}]})
 ThreadingHTTPServer(("127.0.0.1", int(a[a.index("--port") + 1])), H).serve_forever()
 '''
-
-
-def lebt(pid: int) -> bool:
-    try:
-        os.kill(pid, 0)
-    except OSError:
-        return False
-    return True
 
 
 @pytest.fixture
@@ -320,7 +314,7 @@ def test_mit_eigenem_index_der_anwendung_wird_nichts_angelegt_und_abwaehlen_loes
     assert R.waehle_adapter(None, rag) is rag and not rag.db.parent.exists()
     word(ordner / "a.docx", "Akte", "Der Vorgang ist abgelegt.")
     lies_ein(rag, ordner)
-    assert rag.db.is_file() and oct(rag.db.stat().st_mode)[-3:] == "600"
+    assert rag.db.is_file() and nur_eigene_person(rag.db)
     neu = R.OrdnerRag(rag.db.parent, rag.einbetter, mandant="m1")  # Neustart: derselbe Ordner behält den Index
     neu.verknuepfe(ordner)
     assert len(neu._hinweise()) == 1

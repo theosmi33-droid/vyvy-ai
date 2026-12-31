@@ -12,6 +12,7 @@
   "PSF-2.0"
  ],
  "erlaubt_begruendung": "Die ersten vier nennt der Eigentümer; MIT-0 und MIT-CMU sind gleich freizügig; PSF-2.0 hat der Eigentümer am 20.12.2026 zugelassen.",
+ "zugelassen_windows_tesseract": {"lizenzen": ["curl", "ISC", "zlib"], "begruendung": "Freizügige Lizenzen, vom Eigentümer am 30.12.2026 für den Windows-Bau von tesseract zugelassen; gelten nicht für Pakete, Modelle oder die Laufzeit."},
  "pakete": {
   "annotated-types": {
    "lizenz": "MIT",
@@ -112,6 +113,9 @@
   "typing-inspection": {
    "lizenz": "MIT",
    "ueber": "pydantic"
+  },
+  "tzdata": {
+   "lizenz": "Apache-2.0"
   }
  },
  "nicht_ausgeliefert": {
@@ -151,41 +155,60 @@
   {
    "name": "tesseract",
    "lizenz": "Apache-2.0",
-   "version": "nicht festgelegt"
+   "version": "Windows-Prüfpaket: 5.5.3; sonst nicht festgelegt"
   },
   {
    "name": "tesseract-ocr-deu (Sprachdaten)",
    "lizenz": "Apache-2.0",
-   "version": "nicht festgelegt"
+   "version": "Windows-Prüfpaket: tessdata_fast 88169441a5a6; sonst nicht festgelegt"
   }
  ],
+ "rust_bausteine": ["cryptography", "pydantic-core"],
+ "windows_tesseract": {
+  "zweck": "Texterkennung für das Windows-Paket, aus den Quellen gebaut (vcpkg); bisher nur im Prüfpaket (tools/paket_windows.py).",
+  "vcpkg_commit": "9eec002df1cd109f8f104cd966a763daf9751489",
+  "triplet": "x64-windows-static-md",
+  "sprachdaten": {"repo": "https://github.com/tesseract-ocr/tessdata_fast", "commit": "88169441a5a6de8aa40939d709b3db1ab4270774", "dateien": {"deu.traineddata": "97ed7b2b60f2771c07040660ef0f6daf596dc7bf", "LICENSE": "d645695673349e3947e8e5ae42332d0ac3164cd7"}},
+  "bestandteile": ["curl", "giflib", "leptonica", "libarchive", "libjpeg-turbo", "libpng", "libspng", "libwebp", "openjpeg", "tesseract", "tiff", "zlib"],
+  "hinweise": {"libjpeg-turbo": "core/lizenzhinweise/ijg.txt"},
+  "microsoft_laufzeit": "core/lizenzhinweise/microsoft-laufzeit.txt",
+  "ausnahme": {"bestandteile": ["leptonica", "libpng", "tiff", "libjpeg-turbo", "Microsoft Visual C++ Runtime"], "begruendung": "Vom Eigentümer am 31.12.2026 ausschließlich für den Windows-Paketbau der Texterkennung freigegeben: vollständige Lizenzhinweise im Paket; die Microsoft-Laufzeit nur unverändert beim Paketbau, nie im Repository. Für neue Kern-Abhängigkeiten bleibt es bei Apache-2.0, MIT und BSD."}
+ },
  "mitgebrachte_teile": [
   {
    "in": "pypdfium2",
    "teil": "PDFium und eingebundene Bibliotheken, darunter FreeType",
+   "text": "freetype*",
    "lizenz": "BSD-artig; FreeType unter der FreeType Project License mit Namensnennung (Eigentümer 21.12.2026)"
   },
   {
    "in": "reportlab",
    "teil": "Schrift Bitstream Vera, wird in erzeugte PDF eingebettet",
+   "text": "bitstream-vera-license.txt",
    "lizenz": "Bitstream-Vera-Lizenz"
   },
   {
    "in": "cryptography",
    "teil": "OpenSSL",
+   "text": "LICENSE.APACHE",
    "lizenz": "Apache-2.0"
   }
  ],
  "offen": [
   {
    "teil": "lxml",
-   "befund": "Die Lizenzdatei des Pakets nennt iconv (LGPL 2.1) als Bestandteil der fertigen Pakete. Im fertigen macOS-Paket ist GNU libiconv fest eingebunden (nachgeprüft 29.12.2026); Windows- und Linux-Paket nicht selbst nachgeprüft. Die Standardbibliothek oder defusedxml ersetzen es nicht: python-docx und drafthorse verlangen lxml.",
-   "weg": "lxml für das Installationspaket selbst bauen, libxml2 ohne iconv; oder das fertige Paket prüfen und belegen, dass iconv fehlt."
+   "befund": "Die amtlichen fertigen Pakete bringen GNU libiconv (LGPL 2.1) mit: unter Linux und macOS an den Symbolen nachgewiesen, unter Windows mit libiconv 1.19 gebaut (30.12.2026). Der Eigenbau ohne libiconv ist für alle drei Plattformen gelungen (tools/lxml_eigenbau.py, research/results/lxml-eigenbau-2026-12-30.json); es steckt im Windows-Prüfpaket, ein Installationspaket gibt es noch nicht.",
+   "weg": "Im Installationspaket das selbst gebaute Rad verwenden: Linux und macOS gegen die iconv-Funktion des Betriebssystems, Windows gegen die icu.dll des Betriebssystems (ab Windows 10 Version 1903); so fällt keine geprüfte Zeichenkodierung weg. Die Lizenzdatei des Quellpakets nennt iconv weiterhin."
   },
   {
    "teil": "reportlab, Schrift DarkGarden",
    "befund": "GPL-2.0 mit Schrift-Ausnahme, im Paket enthalten, vom Produkt nicht genutzt.",
    "weg": "tools/schriften_beschneiden.py entfernt nach dem Installieren alle mitgelieferten Schriften außer Bitstream Vera, auch die ungeprüften Type-1-Schriften; der Container-Bau ruft es auf. Jeder weitere Installationsweg ruft dasselbe Werkzeug auf."
+  },
+  {
+   "teil": "Rust-Bausteine in cryptography und pydantic-core",
+   "befund": "Die Texte werden je Baustein aus den Quellen gesammelt; sie enthalten auch Bausteine, die nur zum Bauen oder auf anderen Plattformen gebraucht werden. Zwei Bausteine der Rust-Standardbibliothek für fremde Zielsysteme (fortanix-sgx-abi, vex-sdk) bringen keinen Lizenztext mit; sie stecken nicht in den Dateien für Linux, macOS und Windows.",
+   "weg": "Für das Installationspaket LIZENZTEXTE.txt aus demselben Lauf mitliefern; bei neuen Paketfassungen neu sammeln."
   },
   {
    "teil": "indirekte Pakete",
@@ -194,8 +217,8 @@
   },
   {
    "teil": "Windows-Paket von tesseract und Python",
-   "befund": "Noch nicht zusammengestellt. Verbreitete Windows-Pakete von tesseract bringen weitere Bibliotheken mit, deren Lizenzen zu prüfen sind.",
-   "weg": "Beim Bau des Installationspakets Bibliothek für Bibliothek prüfen."
+   "befund": "Ein Prüfpaket (tools/paket_windows.py) enthält Anwendung, Python-Pakete, tesseract mit den Sprachdaten deu und die Lizenztexte; darin ist die Texterkennung an einer selbst erzeugten Seite geprüft, nicht an echten Scans (Lauf 52753870971). Python selbst, Sprachmodell und llama-server gehören noch nicht dazu, ein Installationsprogramm gibt es nicht. In tesseract.exe ist die Microsoft-C-Laufzeit fest eingebunden (Microsoft-Lizenz).",
+   "weg": "Python (einbettbare Fassung) Bibliothek für Bibliothek prüfen und aufnehmen, dann das Installationsprogramm bauen."
   },
   {
    "teil": "Container-Abbild",
@@ -207,5 +230,22 @@
    "befund": "Das Repository steht unter AGPL-3.0-only. Eine geschlossene Auslieferung braucht die gesonderte kommerzielle Lizenz des Rechteinhabers.",
    "weg": "Eigentümerentscheid."
   }
+ ],
+ "rust_ohne_text": [
+  {"kiste": "fortanix-sgx-abi", "grund": "Nur für das Ziel x86_64-fortanix-unknown-sgx (library/std/Cargo.toml), wird für Linux, macOS und Windows nicht gebaut; das Paket von crates.io bringt keinen Lizenztext mit."},
+  {"kiste": "vex-sdk", "grund": "Nur für das Zielsystem vexos (library/std/Cargo.toml), wird für Linux, macOS und Windows nicht gebaut; das Paket von crates.io bringt keinen Lizenztext mit."}
+ ],
+ "lizenzfunde_erklaert": [
+  {"komponente": "Rust-Bausteine in cryptography", "kennung": "GPL", "datei": "*/self_cell-*_LICENSE-GPLv2", "erklaerung": "self_cell steht wahlweise unter Apache-2.0 oder GPL-2.0; gewählt ist Apache-2.0."},
+  {"komponente": "Rust-Bausteine in cryptography", "kennung": "LGPL", "datei": "*/self_cell-*_LICENSE-GPLv2", "erklaerung": "Der mitgelieferte GPL-2.0-Text der nicht gewählten Wahlmöglichkeit erwähnt die LGPL; gewählt ist Apache-2.0."},
+  {"komponente": "Rust-Standardbibliothek *", "kennung": "MPL", "datei": "Stückliste: fortanix-sgx-abi *", "erklaerung": "Nur für das Ziel x86_64-fortanix-unknown-sgx; nicht in den Dateien für Linux, macOS und Windows."},
+  {"komponente": "lxml", "kennung": "LGPL", "erklaerung": "LICENSES.txt nennt iconv (LGPL 2.1) als Bestandteil der amtlichen fertigen Pakete. Für die Auslieferung wird lxml ohne libiconv selbst gebaut (tools/lxml_eigenbau.py); der Lizenztext des Quellpakets bleibt gleich."},
+  {"komponente": "lxml", "kennung": "GPL", "erklaerung": "LICENSES.txt nennt das Testskript test.py des Quellbaums (GPL). Es ist nicht Teil des installierten Pakets."},
+  {"komponente": "pillow", "kennung": "GPL", "erklaerung": "FreeType steht unter der FTL oder der GPL nach Wahl, genutzt wird die FTL. Der Abschnitt zu XZ Utils zählt GPL-Texte für Skripte auf, die nicht in liblzma stecken."},
+  {"komponente": "pillow", "kennung": "LGPL", "erklaerung": "Der Abschnitt zu XZ Utils nennt LGPL nur für getopt_long in den Befehlszeilenwerkzeugen; liblzma selbst ist gemeinfrei."},
+  {"komponente": "pypdfium2", "kennung": "GPL", "erklaerung": "Der ICU-Text nennt autoconf-Hilfsskripte des Quellbaums (GPL mit Ausnahme), die nicht in der Bibliothek stecken. Die LLVM-Ausnahme im Text zu llvm-libc erwähnt die GPLv2 nur zur Verträglichkeit."},
+  {"komponente": "pypdfium2", "kennung": "CC-BY", "erklaerung": "CC-BY-4.0 gilt laut Paketbeschreibung für Dokumentation und Beispiele von pypdfium2, nicht für die ausgelieferte Bibliothek."},
+  {"komponente": "et-xmlfile", "kennung": "GPL", "erklaerung": "Der Text der PSF-Lizenz erklärt deren Verträglichkeit mit der GPL; kein GPL-Bestandteil."},
+  {"komponente": "typing-extensions", "kennung": "GPL", "erklaerung": "Der Text der PSF-Lizenz erklärt deren Verträglichkeit mit der GPL; kein GPL-Bestandteil."}
  ]
 }

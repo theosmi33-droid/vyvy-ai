@@ -62,10 +62,11 @@ def test_garbage_with_an_mp3_looking_head_and_a_silent_tone_are_refused(tmp_path
 
 
 def test_isolated_child_has_a_wall_clock_limit_and_a_clean_environment(tmp_path):
-    out = ap.run_isolated(["/usr/bin/env"], ap.Limits(wall_seconds=10), str(tmp_path)).stdout.decode()
-    assert "HOME" not in out and "LC_ALL=C" in out
+    probe = "import os; print('HOME' in os.environ, 'USERPROFILE' in os.environ, os.environ.get('LC_ALL'))"
+    out = ap.run_isolated([sys.executable, "-c", probe], ap.Limits(wall_seconds=30), str(tmp_path)).stdout.decode()
+    assert out.split() == ["False", "False", "C"]
     with pytest.raises(subprocess.TimeoutExpired):
-        ap.run_isolated(["/bin/sleep", "5"], ap.Limits(wall_seconds=1), str(tmp_path))
+        ap.run_isolated([sys.executable, "-c", "import time; time.sleep(30)"], ap.Limits(wall_seconds=1), str(tmp_path))
 
 
 def test_transcribe_refuses_unchecked_input_before_starting_any_process():

@@ -25,7 +25,10 @@ import argparse
 import faulthandler
 import json
 import os
-import resource
+try:
+    import resource  # nur POSIX; die Messung selbst gibt es unter Windows nicht
+except ImportError:
+    resource = None
 import subprocess
 import sys
 import threading

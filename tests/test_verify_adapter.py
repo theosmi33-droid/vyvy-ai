@@ -82,7 +82,8 @@ def test_offline_needs_bundles(tmp_path: Path) -> None:
     bundles.mkdir()
     a, m, _ = files(tmp_path)
     for path in (a, m):
-        (bundles / f"sha256:{va.sha256(path)}.jsonl").write_text("{}")
+        # `gh attestation download` names the file with a hyphen on Windows, where a colon is not allowed
+        (bundles / f"sha256{'-' if sys.platform == 'win32' else ':'}{va.sha256(path)}.jsonl").write_text("{}")
     seen = []
     r = run(tmp_path, offline=True, bundle_dir=bundles, attest=lambda p, rep, b: (seen.append(b) or True, ""))
     assert r["ok"] and all(seen)
