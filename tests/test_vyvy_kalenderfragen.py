@@ -1,5 +1,6 @@
 """Feiertage und Tagesabstände rechnet das Programm, wenn die Eingabe aus nichts anderem besteht; alles andere geht an das Modell. Ohne Modell."""
 import datetime as dt
+import json
 import sys
 from pathlib import Path
 
@@ -74,9 +75,23 @@ def test_abstaende(frage, erwartet):
     "Wie viele Tage sind es vom 30.02.2027 bis 01.04.2027?",
     "Wie viele Tage sind es vom 20.12. bis 05.01.2027?",  # ohne Jahr über den Jahreswechsel
     "Wie viele Arbeitstage braucht die Firma vom 01.03.2027 bis 05.03.2027?",
+    "Wie viele Tage sind es vom 01.03.2027 bis 05.03.2027 ohne den ersten Tag?",
+    "Vom 01.03.2027 bis 05.03.2027, wie viele Tage, erster und letzter zählen nicht mit?",
 ])
 def test_alles_andere_geht_an_das_modell(frage):
     assert RF.kalenderfrage(frage, "", HEUTE) is None
+
+
+def test_die_fremd_formulierten_eingaben_bleiben_richtig_zugeordnet():
+    """Regression: kein Beleg mehr, seit die Erkennung nach der ersten Messung ergänzt wurde."""
+    for f in json.loads((Path(__file__).parent / "daten" / "kalenderfragen_fremd.json").read_text(encoding="utf-8"))["fragen"]:
+        if f["art"] == "anderes":
+            assert RF.kalenderfrage(f["text"], "", HEUTE) is None, f["id"]
+
+
+@pytest.mark.parametrize("jahr,buss,bettag", [(2027, (11, 17), (9, 19)), (2028, (11, 22), (9, 17)), (2029, (11, 21), (9, 16))])
+def test_bettage(jahr, buss, bettag):
+    assert SW.feiertagsdatum("Buß- und Bettag", jahr, "DE") == dt.date(jahr, *buss) and SW.feiertagsdatum("Eidgenössischer Bettag", jahr, "CH") == dt.date(jahr, *bettag)
 
 
 def test_im_dienst_antwortet_das_programm_ohne_modell(dienst_url, modell):  # noqa: F811

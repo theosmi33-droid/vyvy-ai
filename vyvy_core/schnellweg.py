@@ -135,17 +135,24 @@ FEIERTAGE = (
     (r"pfingstsonntag|pfingsten", "Pfingstsonntag"), (r"pfingstmontag", "Pfingstmontag"), (r"fronleichnam", "Fronleichnam"), (r"aschermittwoch", "Aschermittwoch"), (r"rosenmontag", "Rosenmontag"),
     (r"faschingsdienstag|fastnachtsdienstag|fasnachtsdienstag", "Faschingsdienstag"), (r"neujahr(?:stag)?", "Neujahr"), (r"berchtoldstag", "Berchtoldstag"), (r"heilige[nr]? drei könige|dreikönig(?:stag)?", "Heilige Drei Könige"),
     (r"tag der arbeit", "Tag der Arbeit"), (r"mariä himmelfahrt", "Mariä Himmelfahrt"), (r"bundesfeier", "Bundesfeier"), (r"tag der deutschen einheit", "Tag der Deutschen Einheit"), (r"reformationstag", "Reformationstag"),
-    (r"allerheiligen", "Allerheiligen"), (r"mariä empfängnis", "Mariä Empfängnis"), (r"heiligabend|heiliger abend", "Heiligabend"), (r"(?:erste[rn]?|1\.) weihnachts(?:feier)?tag|christtag", "1. Weihnachtstag"),
+    (r"allerheiligen", "Allerheiligen"), (r"allerseelen", "Allerseelen"), (r"mariä empfängnis", "Mariä Empfängnis"), (r"heiligabend|heiliger abend", "Heiligabend"), (r"(?:erste[rn]?|1\.) weihnachts(?:feier)?tag|christtag", "1. Weihnachtstag"),
     (r"(?:zweite[rn]?|2\.) weihnachts(?:feier)?tag|stefanitag|stephanstag|stefanstag", "2. Weihnachtstag"), (r"silvester", "Silvester"), (r"nationalfeiertag", "Nationalfeiertag"),
+    (r"(?:eidg(?:enössische[rn]?|\.)?\s+)(?:dank-,?\s*)?(?:bu(?:ß|ss)-?\s+und\s+)?bettag", "Eidgenössischer Bettag"), (r"bu(?:ß|ss)-?\s+und\s+bettag", "Buß- und Bettag"), (r"josefitag|josefi|josefstag", "Josefitag"),
+    (r"florianitag|floriani", "Florianitag"), (r"rupertitag|ruperti", "Rupertitag"), (r"leopolditag|leopoldi", "Leopolditag"), (r"martinstag|martini", "Martinstag"), (r"nikolaustag|nikolaus", "Nikolaustag"),
 )
 _LAGE = {"Gründonnerstag": -3, "Karfreitag": -2, "Ostersonntag": 0, "Ostermontag": 1, "Christi Himmelfahrt": 39, "Pfingstsonntag": 49, "Pfingstmontag": 50, "Fronleichnam": 60, "Aschermittwoch": -46, "Rosenmontag": -48, "Faschingsdienstag": -47,
          "Neujahr": (1, 1), "Berchtoldstag": (1, 2), "Heilige Drei Könige": (1, 6), "Tag der Arbeit": (5, 1), "Mariä Himmelfahrt": (8, 15), "Bundesfeier": (8, 1), "Tag der Deutschen Einheit": (10, 3), "Reformationstag": (10, 31),
-         "Allerheiligen": (11, 1), "Mariä Empfängnis": (12, 8), "Heiligabend": (12, 24), "1. Weihnachtstag": (12, 25), "2. Weihnachtstag": (12, 26), "Silvester": (12, 31)}
+         "Allerheiligen": (11, 1), "Allerseelen": (11, 2), "Josefitag": (3, 19), "Florianitag": (5, 4), "Rupertitag": (9, 24), "Martinstag": (11, 11), "Leopolditag": (11, 15), "Nikolaustag": (12, 6), "Mariä Empfängnis": (12, 8), "Heiligabend": (12, 24), "1. Weihnachtstag": (12, 25), "2. Weihnachtstag": (12, 26), "Silvester": (12, 31)}
 _NATIONAL = {"DE": (10, 3), "AT": (10, 26), "CH": (8, 1)}
+HEIMAT = {"Eidgenössischer Bettag": "CH", "Berchtoldstag": "CH", "Bundesfeier": "CH", "Josefitag": "AT", "Florianitag": "AT", "Rupertitag": "AT", "Leopolditag": "AT"}  # ohne genanntes Land: wo der Tag zu Hause ist, sonst DE
 _LANDNAME = {"DE": "Deutschland", "AT": "Österreich", "CH": "der Schweiz"}
 
 
 def feiertagsdatum(name: str, jahr: int, land: str) -> dt.date:
+    if name == "Buß- und Bettag":  # der Mittwoch vor dem 23. November
+        return dt.date(jahr, 11, 22) - dt.timedelta(days=(dt.date(jahr, 11, 22).weekday() - 2) % 7)
+    if name == "Eidgenössischer Bettag":  # der dritte Sonntag im September
+        return dt.date(jahr, 9, 15) + dt.timedelta(days=(6 - dt.date(jahr, 9, 15).weekday()) % 7)
     lage = _NATIONAL[land] if name == "Nationalfeiertag" else _LAGE[name]
     return easter(jahr) + dt.timedelta(days=lage) if isinstance(lage, int) else dt.date(jahr, *lage)
 
@@ -157,7 +164,7 @@ def _feiertag(doc: dict) -> str:
         raise ValueError("Jahr: Bitte ein Jahr von 1900 bis 2100 eingeben.")
     zeilen = []
     for name in _text(doc, "namen").split(", "):
-        if name != "Nationalfeiertag" and name not in _LAGE:
+        if name not in {n for _, n in FEIERTAGE}:
             raise ValueError("Diesen Feiertag kenne ich nicht.")
         tag = feiertagsdatum(name, int(jahr) if jahr else ab.year, land)
         if not jahr and tag < ab:

@@ -79,12 +79,16 @@ def datumsrechnung(text: str, land: str = "") -> dict | None:
 
 # Feiertage und Tagesabstände: nur, wenn die Eingabe aus nichts anderem besteht. Jedes unbekannte Wort heißt: Das ist mehr als eine Kalenderfrage, sie geht an das Modell.
 _FEIERTAG = re.compile(r"\b(?:" + "|".join(f"(?P<f{i}>{muster})" for i, (muster, _) in enumerate(SW.FEIERTAGE)) + r")\b")
-_LAND = re.compile(r"\bin\s+(deutschland|österreich|der\s+schweiz)\b")
+_LAND = re.compile(r"\b(?:bei\s+uns\s+)?(?:in\s+)?(?:der\s+)?(deutschland|österreich|schweiz)\b")
 _JAHR = re.compile(r"\b(?:(?P<zahl>(?:19|20)\d\d)|(?P<dieses>heuer|(?:dieses|diesem|diesen)\s+jahr(?:es)?)|(?P<naechstes>(?:nächste[smn]?|kommende[smn]?)\s+jahr(?:es)?))\b")
 _WORT = re.compile(r"[a-zäöüß0-9]+")
-_FUELL_FEIERTAG = frozenset("wann ist sind fällt fallen wird welches welcher welchen welchem datum tag wochentag auf an am der die das den dem des im in jahr von bitte sag sagen mir eigentlich genau denn nochmal noch mal haben wir hat kannst du nenn nenne".split())
-_FRAGT_NACH_DEM_TAG = frozenset("wann datum wochentag welches welcher welchem welchen".split())
-_FUELL_ABSTAND = frozenset("wie viele viel tage kalendertage arbeitstage werktage liegen sind es das zwischen dem den der die und von vom bis zum am einschließlich inklusive inkl mit beiden beide mitgezählt ohne feiertage anzahl berechne zähle zähl bitte sag mir ist zeitraum urlaub mein unser ich habe wir haben dauert".split())
+_HOEFLICH = "bitte sag sagen sagt mir mal du sie kannst können könnten kann denn eigentlich genau nochmal noch also hallo grüezi servus danke is"  # trägt nichts zur Frage bei
+_WOCHENTAGE = "montag dienstag mittwoch donnerstag freitag samstag sonntag"
+_FUELL_FEIERTAG = frozenset(f"{_HOEFLICH} {_WOCHENTAGE} wann ist sind fällt fallen wird welches welcher welchen welchem datum tag wochentag woche auf an am der die das den dem des ein im in jahr von haben wir hat nenn nenne".split())
+_FRAGT_NACH_DEM_TAG = frozenset(f"{_WOCHENTAGE} wann datum wochentag welches welcher welchem welchen".split())
+_FUELL_ABSTAND = frozenset(f"{_HOEFLICH} wie viele viel wieviel wieviele lang ca tage tagen kalendertage arbeitstage werktage liegen sind es das zwischen dazwischen dem den der die und von vom bis zum am einschließlich inklusive inkl mit beiden beide beider mitgezählt mitgerechnet erster letzter zählen zähle zähl ohne feiertage anzahl berechne berechnen rechne rechnen aus ist hat zeitraum urlaub mein unser ich habe hab wir haben dauert in".split())
+_OHNE_SAMSTAG = re.compile(r"\bohne\s+(?:die\s+)?(?:samstage?n?|wochenenden?)\b")
+_BIS_UND_MIT = re.compile(r"\bbis\s+und\s+mit\b")  # Schweizerisch für „einschließlich“
 
 
 def kalenderfrage(text: str, land: str, heute: dt.date) -> dict | None:
@@ -96,8 +100,8 @@ def kalenderfrage(text: str, land: str, heute: dt.date) -> dict | None:
         return None
     if m := _LAND.search(klein):
         land, klein = {"deutschland": "DE", "österreich": "AT"}.get(m[1], "CH"), klein[:m.start()] + " " + klein[m.end():]
-    land = land if land in ("DE", "AT", "CH") else "DE"
-    return _feiertagsfrage(klein, land, heute) or _abstandsfrage(klein, land)
+    land = land if land in ("DE", "AT", "CH") else ""
+    return _feiertagsfrage(klein, land, heute) or _abstandsfrage(klein, land or "DE")
 
 
 def _feiertagsfrage(klein: str, land: str, heute: dt.date) -> dict | None:
@@ -110,7 +114,7 @@ def _feiertagsfrage(klein: str, land: str, heute: dt.date) -> dict | None:
     woerter = set(_WORT.findall(_JAHR.sub(" ", rest)))
     if len(jahre) > 1 or not woerter & _FRAGT_NACH_DEM_TAG or woerter - _FUELL_FEIERTAG - ({"und"} if len(namen) > 1 else set()):
         return None
-    doc = {"aktion": "feiertag", "namen": ", ".join(dict.fromkeys(namen)), "jahr": str(jahre[0]) if jahre else "", "ab": heute.isoformat(), "land": land}
+    doc = {"aktion": "feiertag", "namen": ", ".join(dict.fromkeys(namen)), "jahr": str(jahre[0]) if jahre else "", "ab": heute.isoformat(), "land": land or SW.HEIMAT.get(namen[0], "DE")}
     try:
         SW.fuehre_aus(doc)
     except (ValueError, OverflowError):
@@ -125,8 +129,10 @@ def _abstandsfrage(klein: str, land: str) -> dict | None:
     rest = klein
     for *_, von, bis in reversed(tage):
         rest = rest[:von] + " " + rest[bis:]
+    rest, ohne_samstag = _OHNE_SAMSTAG.subn(" ", rest)
+    rest, mit_ende = _BIS_UND_MIT.subn(" bis einschließlich ", rest)
     woerter = set(_WORT.findall(rest))
-    art = woerter & {"tage", "kalendertage", "arbeitstage", "werktage"}
+    art = woerter & {"arbeitstage", "werktage"} or woerter & {"tage", "tagen", "kalendertage"}  # „wie viele Arbeitstage … in Tagen“ meint Arbeitstage
     if len(art) != 1 or woerter - _FUELL_ABSTAND:
         return None
     try:
@@ -137,13 +143,12 @@ def _abstandsfrage(klein: str, land: str) -> dict | None:
         return None
     art = art.pop()
     if art in ("arbeitstage", "werktage"):
-        if "mit" in woerter:
-            return None
+        art = "arbeitstage" if ohne_samstag else art
         doc = {"aktion": "arbeitstage", "von": a.isoformat(), "bis": b.isoformat(), "art": art, "land": land}
-    elif woerter & {"ohne", "feiertage"}:
+    elif woerter & {"ohne", "feiertage"} or ohne_samstag:
         return None
     else:
-        doc = {"aktion": "abstand", "von": a.isoformat(), "bis": b.isoformat(), "mit_beiden": "ja" if woerter & {"einschließlich", "inklusive", "inkl", "beide", "beiden", "mitgezählt"} else ""}
+        doc = {"aktion": "abstand", "von": a.isoformat(), "bis": b.isoformat(), "mit_beiden": "ja" if mit_ende or woerter & {"einschließlich", "inklusive", "inkl", "beide", "beiden", "beider", "mitgezählt", "mitgerechnet"} or {"erster", "letzter"} <= woerter else ""}
     try:
         SW.fuehre_aus(doc)
     except (ValueError, OverflowError):
