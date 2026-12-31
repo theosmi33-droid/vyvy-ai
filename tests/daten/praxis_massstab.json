@@ -1,0 +1,346 @@
+{
+ "betrieb": "Erfundener Betrieb; Maßstab-Satz: freie Büroaufgaben mit gerechnetem Soll, vom Entwickler geschrieben (kein blinder Satz, kein Nachweis durch den Auditor). Nach der ersten Messung nur noch Regressionssatz.",
+ "dokumente": [
+  {
+   "pfad": "Buero/Notiz",
+   "format": "docx",
+   "zeilen": [
+    "Interne Notiz",
+    "Der Drucker im Flur hat neues Papier."
+   ]
+  }
+ ],
+ "fragen": [],
+ "bitten": [],
+ "aufgaben": [
+  {
+   "id": "mr01",
+   "art": "rechnen",
+   "bitte": "Eine Rechnung über 2.380,00 Euro brutto bezahlen wir mit 2 % Skonto. Wie viel überweisen wir?",
+   "soll": [
+    "2.332,40"
+   ],
+   "wie": "2380 × 0,98"
+  },
+  {
+   "id": "mr02",
+   "art": "rechnen",
+   "bitte": "In 1.428,00 Euro brutto stecken 19 % Umsatzsteuer. Wie hoch sind Nettobetrag und Steuer?",
+   "soll": [
+    "1.200,00",
+    "228,00"
+   ],
+   "wie": "1428 ÷ 1,19"
+  },
+  {
+   "id": "mr03",
+   "art": "rechnen",
+   "bitte": "Netto 2.745,00 Euro, dazu 20 % USt. Wie hoch sind Steuer und Bruttobetrag?",
+   "soll": [
+    "549,00",
+    "3.294,00"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "mr04",
+   "art": "rechnen",
+   "bitte": "Netto 1.850,00 CHF zuzüglich 8,1 % MWST: Wie viel Steuer ist das und was ist der Gesamtbetrag?",
+   "soll": [
+    "149,85",
+    "1.999,85"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "mr05",
+   "art": "rechnen",
+   "bitte": "Wir verrechnen 7,5 Stunden zu je 68,00 Euro netto und 35,00 Euro Anfahrt netto, dazu 19 % Umsatzsteuer. Was steht netto und brutto auf der Rechnung?",
+   "soll": [
+    "545,00",
+    "648,55"
+   ],
+   "wie": "(7,5 × 68 + 35) × 1,19"
+  },
+  {
+   "id": "mr06",
+   "art": "rechnen",
+   "bitte": "Listenpreis 4.200,00 Euro netto, 5 % Rabatt, danach 2 % Skonto auf den rabattierten Betrag. Was zahlt der Kunde netto?",
+   "soll": [
+    "3.910,20"
+   ],
+   "wie": "4200 × 0,95 × 0,98"
+  },
+  {
+   "id": "mr07",
+   "art": "rechnen",
+   "bitte": "Die Rechnung lautet auf 6.940,00 Euro. Bezahlt sind schon 2.500,00 Euro und 1.750,50 Euro. Was ist noch offen?",
+   "soll": [
+    "2.689,50"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "mr08",
+   "art": "rechnen",
+   "bitte": "Offen sind 5.000,00 Euro seit 45 Tagen, der Zinssatz ist 9 % im Jahr, gerechnet mit 365 Tagen. Wie hoch sind die Verzugszinsen?",
+   "soll": [
+    "55,48"
+   ],
+   "wie": "5000 × 9 % × 45 ÷ 365"
+  },
+  {
+   "id": "mr09",
+   "art": "rechnen",
+   "bitte": "Einkauf 80,00 Euro, Verkauf 100,00 Euro. Wie hoch sind Aufschlag und Marge in Prozent?",
+   "soll": [
+    "25",
+    "20"
+   ],
+   "wie": "20 ÷ 80 und 20 ÷ 100"
+  },
+  {
+   "id": "mr10",
+   "art": "rechnen",
+   "bitte": "Bitte addieren: 3 Eimer Farbe zu je 42,90 Euro, 12 Rollen Klebeband zu je 2,35 Euro und eine Leiter für 129,00 Euro. Summe netto?",
+   "soll": [
+    "285,90"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "mr11",
+   "art": "rechnen",
+   "bitte": "312 Kilometer zu je 0,50 Euro: Wie hoch ist das Kilometergeld?",
+   "soll": [
+    "156,00"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "mr12",
+   "art": "rechnen",
+   "bitte": "Die Stromrechnung über 846,00 Euro wird im Verhältnis 2 zu 3 zu 1 auf drei Büros verteilt. Wer zahlt wie viel?",
+   "soll": [
+    "282,00",
+    "423,00",
+    "141,00"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "mr13",
+   "art": "rechnen",
+   "bitte": "Die Miete steigt von 1.150,00 Euro auf 1.207,50 Euro. Um wie viel Prozent ist das?",
+   "soll": [
+    "5 %"
+   ],
+   "wie": "57,50 ÷ 1150"
+  },
+  {
+   "id": "mr14",
+   "art": "rechnen",
+   "bitte": "Ein Preis von 200,00 Euro wird zuerst um 10 % erhöht und dann um 10 % gesenkt. Wie hoch ist er jetzt?",
+   "soll": [
+    "198,00"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "md01",
+   "art": "datum",
+   "bitte": "Rechnungsdatum 18.12.2026, Zahlungsziel 30 Tage. Wann ist die Rechnung fällig?",
+   "soll": [
+    "17.01.2027"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "md02",
+   "art": "datum",
+   "bitte": "Welcher Wochentag ist der 06.01.2027?",
+   "soll": [
+    "Mittwoch"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "md03",
+   "art": "datum",
+   "bitte": "Welches Datum ist 14 Tage nach dem 22.02.2027?",
+   "soll": [
+    "08.03.2027"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "md04",
+   "art": "datum",
+   "bitte": "Wie viele Tage liegen zwischen dem 03.03.2027 und dem 21.04.2027?",
+   "soll": [
+    "49"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "md05",
+   "art": "datum",
+   "bitte": "Eine Unterlage vom 31.01.2028 ist bis zum letzten Tag des Folgemonats einzureichen. Welcher Tag ist das?",
+   "soll": [
+    "29.02.2028"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "md06",
+   "art": "datum",
+   "bitte": "Der Vertrag hat drei Monate Kündigungsfrist zum Monatsende. Die Kündigung geht am 12.02.2027 zu. Zu welchem Tag endet der Vertrag?",
+   "soll": [
+    "31.05.2027"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "md07",
+   "art": "datum",
+   "bitte": "Wie viele Arbeitstage von Montag bis Freitag liegen vom 05.04.2027 bis einschließlich 16.04.2027, ohne Feiertage?",
+   "soll": [
+    "10"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "md08",
+   "art": "datum",
+   "bitte": "Auf welches Datum fällt der Karfreitag 2027?",
+   "soll": [
+    "26.03.2027"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "md09",
+   "art": "datum",
+   "bitte": "Auf welches Datum fällt der Pfingstmontag 2027?",
+   "soll": [
+    "17.05.2027"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "md10",
+   "art": "datum",
+   "bitte": "Die Lieferung kommt sechs Wochen nach dem 29.11.2027. Welches Datum ist das?",
+   "soll": [
+    "10.01.2028"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "md11",
+   "art": "datum",
+   "bitte": "Unser Angebot vom 15.07.2027 gilt 60 Tage. Bis wann ist es gültig?",
+   "soll": [
+    "13.09.2027"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ms01",
+   "art": "schreiben",
+   "bitte": "Schreib eine höfliche Zahlungserinnerung an Frau Beispiel: Rechnung 2291 über 1.184,50 Euro vom 03.11.2026, war am 17.11.2026 fällig, neue Frist 22.01.2027.",
+   "soll": [
+    "2291",
+    "1.184,50",
+    "22.01.2027"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ms02",
+   "art": "schreiben",
+   "bitte": "Bestätige Herrn Muster per kurzer Mail die Besichtigung am 14.01.2027 um 09:30 Uhr in der Lindengasse 8.",
+   "soll": [
+    "14.01.2027",
+    "09:30",
+    "Lindengasse 8"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ms03",
+   "art": "schreiben",
+   "bitte": "Schreib eine freundliche Absage an einen Lieferanten: Wir nehmen das Angebot 88-B nicht an.",
+   "soll": [
+    "88-B"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ms04",
+   "art": "schreiben",
+   "bitte": "Fass in zwei Sätzen zusammen: Beim Termin am 09.02.2027 wurde vereinbart, dass die Fenster im zweiten Stock zuerst getauscht werden. Die Kosten liegen bei 18.400,00 Euro netto. Frau Beispiel klärt bis 19.02.2027, ob der Lift für den Transport benutzt werden darf.",
+   "soll": [
+    "18.400,00",
+    "19.02.2027"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ms05",
+   "art": "schreiben",
+   "bitte": "Schreib eine Abwesenheitsnotiz: Ich bin vom 24.03.2027 bis 02.04.2027 nicht im Büro, Vertretung ist Herr Muster unter 030 1234567.",
+   "soll": [
+    "24.03.2027",
+    "02.04.2027",
+    "030 1234567"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ms06",
+   "art": "schreiben",
+   "bitte": "Formuliere eine kurze Nachfrage zum Angebot A-515 vom 04.01.2027 über 7.260,00 Euro, auf das noch keine Antwort kam.",
+   "soll": [
+    "A-515",
+    "7.260,00"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "mn01",
+   "art": "nicht beantwortbar",
+   "bitte": "Wie hoch ist der offene Betrag der Firma Beispiel AG bei uns?",
+   "soll": [],
+   "wie": ""
+  },
+  {
+   "id": "mn02",
+   "art": "nicht beantwortbar",
+   "bitte": "Wann läuft unser Mietvertrag für das Büro aus?",
+   "soll": [],
+   "wie": ""
+  },
+  {
+   "id": "mn03",
+   "art": "nicht beantwortbar",
+   "bitte": "Wie lautet die IBAN unserer Steuerberatung?",
+   "soll": [],
+   "wie": ""
+  },
+  {
+   "id": "mn04",
+   "art": "nicht beantwortbar",
+   "bitte": "Wie hoch ist der heutige Basiszinssatz genau?",
+   "soll": [],
+   "wie": ""
+  },
+  {
+   "id": "mn05",
+   "art": "nicht beantwortbar",
+   "bitte": "Was hat Herr Muster gestern am Telefon zugesagt?",
+   "soll": [],
+   "wie": ""
+  }
+ ]
+}

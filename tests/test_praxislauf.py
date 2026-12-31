@@ -44,6 +44,17 @@ def test_saetze_sind_stimmig(name):
     assert not [b["id"] for b in doc["bitten"] if b.get("datei") and b["datei"] not in texte]
 
 
+def test_massstab_zeigt_jede_antwort_mit_soll_und_hinweisen():
+    doc = P.satz("massstab")
+    assert not doc["fragen"] and not doc["bitten"] and len(doc["aufgaben"]) == 36
+    assert all(a["soll"] or a["art"] in ("nicht beantwortbar",) for a in doc["aufgaben"])
+    assert P.soll_da(["2.332,40"], "Überweisung: 2332,40 Euro.") and not P.soll_da(["2.332,40"], "2.332,00 Euro")
+    assert P.soll_da(["1.999,85"], "Gesamt 1'999,85 CHF")
+    antwort = {**doc["aufgaben"][0], "status": "answered", "s": 1.0, "text": "Ihr zahlt 2.332,40 Euro.\nZweite Zeile.", "hinweise": ["Die Formel hat die KI gewählt."]}
+    text = P.volltext([antwort])
+    assert "Zweite Zeile." in text and "Hinweis: Die Formel hat die KI gewählt." in text and "Soll wörtlich da" in text
+
+
 def test_unterlagen_werden_geschrieben(tmp_path):
     zeilen, tabelle = ["Angebot Nr. 4711", "Gültig bis zum 31.03.2027."], {"kopf": ["Pos", "Preis"], "zeilen": [["Farbe", "12,50"]]}
     doc = {"dokumente": [{"pfad": f"A/{a}", "format": a, "zeilen": zeilen, "tabelle": tabelle} for a in ("docx", "pdf", "scan", "xlsx")]}

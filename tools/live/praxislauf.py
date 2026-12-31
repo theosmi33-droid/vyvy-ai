@@ -4,6 +4,7 @@
     python tools/live/praxislauf.py lauf --satz entwicklung --modell F.gguf --out aus/p.json   nur in einer begrenzten cgroup (.github/workflows/last-und-browser.yml, Umfang praxislauf)
 
 Sätze: tests/daten/praxis_<satz>.json. „entwicklung“ darf zum Feinjustieren gelesen werden, „kontrolle“ prüft danach einmal nach, „gegen“ und „welle“ prüfen nur Vorschläge und Hauptfeld, je einmal ohne Nachbessern; danach sind sie nur noch Regressionssätze („gegen“ seit dem Stand nach 64cdad2d).
+„massstab“: nur freie Büroaufgaben mit gerechnetem Soll; jede Antwort steht vollständig im Ergebnis und wird dort von Hand gegen das Soll gelesen.
 Mit --code bedient derselbe Lauf den Dienst eines anderen Standes (Vorher-Werte am selben Satz).
 Eine Fundstellenfrage gilt als richtig, wenn alle nötigen Zeichenfolgen in den gezeigten Zeilen der richtigen Datei stehen; eine Frage ohne Antwort in den Unterlagen, wenn nichts gezeigt wird.
 Danach wird mit demselben Index ohne Modell nachgesehen, woran eine verfehlte Frage lag: Zeile nicht im Index (Lesen, Sperre), nicht unter den Stellen für das Modell (Suche) oder dort und nicht gewählt (Modell).
@@ -27,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(ROOT / "tools" / "live")]
 
-SAETZE = ("entwicklung", "kontrolle", "gegen", "welle")
+SAETZE = ("entwicklung", "kontrolle", "gegen", "welle", "massstab")
 PORT_DIENST = 8000
 FRIST_S = 600  # core/live_start.json
 
@@ -176,6 +177,26 @@ def tabelle(doc: dict) -> str:
         if werte:
             werte = sorted(werte)
             aus.append(f"Sekunden {name}: Median {statistics.median(werte):.1f}, p90 {werte[max(0, -(-len(werte) * 9 // 10) - 1)]:.1f}, längstens {werte[-1]:.1f} (n = {len(werte)}).")
+    if doc["satz"] == "massstab":
+        aus.append(volltext(doc["aufgaben"]))
+    return "\n".join(aus)
+
+
+def soll_da(soll: list[str], text: str) -> bool:
+    """Nur ein Anhalt: ob jede Soll-Angabe wörtlich vorkommt (Tausenderpunkte gelten nicht). Das Urteil fällt beim Lesen der ganzen Antwort."""
+    def glatt(s: str) -> str:
+        return re.sub(r"(?<=\d)[.'’](?=\d{3}(?!\d))", "", " ".join(s.split()))
+
+    return all(glatt(x) in glatt(text) for x in soll)
+
+
+def volltext(aufgaben: list[dict]) -> str:
+    """Jede Aufgabe mit Soll, vollständiger Antwort und allen Hinweisen."""
+    aus = []
+    for a in aufgaben:
+        anhalt = ("Soll wörtlich da" if soll_da(a["soll"], a["text"]) else "Soll nicht wörtlich da") if a["soll"] else "kein Wert erwartet"
+        hinweise = "\n".join(f"Hinweis: {h}" for h in a["hinweise"]) or "Hinweis: keiner"
+        aus.append(f"\n### {a['id']} ({a['art']}) – {a['status']}, {a['s']} s – {anhalt}\n\n````text\nBitte: {a['bitte']}\nSoll: {'; '.join(a['soll']) or '–'}\n\n{a['text']}\n\n{hinweise}\n````")
     return "\n".join(aus)
 
 
