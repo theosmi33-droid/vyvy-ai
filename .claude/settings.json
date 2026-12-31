@@ -1,0 +1,33 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(**/praxistest-unterlagen/**)",
+      "Edit(**/praxistest-unterlagen/**)",
+      "Read(**/*versiegelt*)",
+      "Edit(**/*versiegelt*)",
+      "Read(**/*versiegelt*/**)",
+      "Edit(**/*versiegelt*/**)",
+      "Read(**/acceptance/sealed/**)",
+      "Edit(**/acceptance/sealed/**)",
+      "Read(**/probe8/**)",
+      "Edit(**/probe8/**)",
+      "Read(**/alltagsprobe6.json)",
+      "Edit(**/alltagsprobe6.json)",
+      "Read(**/pii_*blind.json)",
+      "Edit(**/pii_*blind.json)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Read|Edit|Write|NotebookEdit|Grep|Glob",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I \"$CLAUDE_PROJECT_DIR/tools/pfadgrenze.py\""
+          }
+        ]
+      }
+    ]
+  }
+}
