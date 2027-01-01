@@ -75,6 +75,7 @@
   fieldset[hidden] { display: none; }
   fieldset label { font-weight: 400; }
   fieldset label.breit { flex: 1 1 100%; }
+  fieldset p.breit { flex: 1 1 100%; margin: 0; }
   fieldset textarea { min-height: 10rem; }
   .wahl { color: var(--leise); }
   fieldset input, fieldset select, #aktion { font: inherit; padding: .4rem .6rem; border: 1px solid var(--linie); border-radius: 4px; background: var(--flaeche); color: var(--text); max-width: 100%; }
@@ -88,6 +89,7 @@
   #verlauf p.neben { font-size: .85rem; color: var(--leise); }
   #verlauf mark { background: #fbe9e7; color: var(--fehler); font-weight: 600; }
   #verlauf p.beachten { border-left: 4px solid var(--fehler); padding-left: .75rem; }
+  #verlauf p.entwurfsbanner { margin: 0 0 .75rem; padding: .5rem .75rem; border: 1px solid var(--marke); border-radius: 4px; font-size: .9rem; white-space: normal; }
   .rahmen { overflow-x: auto; margin: .75rem 0 0; }
   table.abgleich { border-collapse: collapse; width: 100%; white-space: normal; overflow-wrap: break-word; }
   table.abgleich th, table.abgleich td { padding: .4rem .75rem .4rem .5rem; border-bottom: 1px solid var(--linie); text-align: left; vertical-align: top; font-weight: 400; min-width: 6.5rem; }
@@ -237,6 +239,10 @@
         <optgroup label="Schreiben">
           <option value="zahlungserinnerung">Zahlungserinnerung</option>
           <option value="rueckfrage">Rückfrage zu einer Rechnung</option>
+          <option value="kundenantwort">Antwort an Kunden</option>
+          <option value="termin">Termin abstimmen</option>
+          <option value="reklamation">Reklamation</option>
+          <option value="protokoll">Kurzprotokoll</option>
         </optgroup>
       </select>
       <fieldset data-aktion="steuer">
@@ -271,6 +277,43 @@
         <label>Rechnungsdatum <span class="wahl">(optional)</span><br><input name="datum" type="date"></label>
         <label>Land<br><select name="land" required><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
         <label class="breit">Was ist aufgefallen? Ein Punkt je Zeile, höchstens zehn<br><textarea name="punkte" maxlength="3200" required></textarea></label>
+      </fieldset>
+      <fieldset data-aktion="kundenantwort" hidden disabled>
+        <p class="hinweis breit">Alle Felder sind freiwillig. Was leer bleibt, steht als Platzhalter im Text.</p>
+        <label>Empfänger<br><input name="name" maxlength="600" placeholder="Frau Weber"></label>
+        <label>Worum ging es?<br><input name="anliegen" maxlength="600"></label>
+        <label>Nachricht vom<br><input name="datum" type="date"></label>
+        <label>Land<br><select name="land"><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
+        <label class="breit">Ihre Antwort<br><textarea name="antwort" maxlength="600"></textarea></label>
+      </fieldset>
+      <fieldset data-aktion="termin" hidden disabled>
+        <p class="hinweis breit">Alle Felder sind freiwillig. Was leer bleibt, steht als Platzhalter im Text.</p>
+        <label>Empfänger<br><input name="name" maxlength="600"></label>
+        <label>Anlass<br><input name="anliegen" maxlength="600"></label>
+        <label>Tag<br><input name="datum" type="date"></label>
+        <label>Uhrzeit<br><input name="uhrzeit" type="time"></label>
+        <label>Ort<br><input name="ort" maxlength="600"></label>
+        <label>Rückmeldung bis<br><input name="bis" type="date"></label>
+        <label>Land<br><select name="land"><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
+      </fieldset>
+      <fieldset data-aktion="reklamation" hidden disabled>
+        <p class="hinweis breit">Alle Felder sind freiwillig. Was leer bleibt, steht als Platzhalter im Text.</p>
+        <label>Empfänger<br><input name="name" maxlength="600"></label>
+        <label>Bestellung oder Rechnung<br><input name="nummer" maxlength="600"></label>
+        <label>vom<br><input name="datum" type="date"></label>
+        <label>Frist bis<br><input name="bis" type="date"></label>
+        <label>Land<br><select name="land"><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
+        <label class="breit">Was ist nicht in Ordnung?<br><textarea name="anliegen" maxlength="600"></textarea></label>
+        <label class="breit">Was soll geschehen?<br><textarea name="antwort" maxlength="600"></textarea></label>
+      </fieldset>
+      <fieldset data-aktion="protokoll" hidden disabled>
+        <p class="hinweis breit">Alle Felder sind freiwillig. Was leer bleibt, steht als Platzhalter im Text.</p>
+        <label>Anlass<br><input name="anliegen" maxlength="600"></label>
+        <label>Datum<br><input name="datum" type="date"></label>
+        <label>Teilnehmer<br><input name="name" maxlength="600"></label>
+        <label class="breit">Besprochen, ein Punkt je Zeile<br><textarea name="punkte" maxlength="600"></textarea></label>
+        <label class="breit">Beschlossen<br><textarea name="beschluss" maxlength="600"></textarea></label>
+        <label class="breit">Offen: wer macht was bis wann?<br><textarea name="aufgabe" maxlength="600"></textarea></label>
       </fieldset>
       <fieldset data-aktion="frist" hidden disabled>
         <label>Anzahl<br><input name="anzahl" type="number" min="1" max="3660" required></label>
@@ -700,6 +743,7 @@ async function verarbeiten(kennung, art) {  // art: "" Frage, "ordner" oder "dat
       for (const h of e.hinweise || []) { const p = document.createElement("p"); p.className = "beachten"; p.textContent = "Hinweis: " + h; li.lastChild.before(p); }
       for (const f of e.dateien || []) { const a = document.createElement("a"); a.className = "datei"; a.href = "#"; a.textContent = f.name; li.appendChild(document.createElement("br")); li.appendChild(a); datei(f.name, a); }
       hervorheben(li, e.text);
+      if (e.entwurf) entwurfsbanner(li);
       kopierknopf(li, ohneZeichen(e.text).replace(/\*\*([^*\n]+)\*\*/g, "$1"));
       if (PRAXISTEST) urteilen(li, kennung, gesendet.frage || "", gesendet.auswahl || "", e.text);
       for (const [id, text] of Object.entries(gesendet)) { const feld = document.getElementById(id); if (feld.value === text) feld.value = ""; }  // was inzwischen getippt wurde, bleibt
@@ -708,6 +752,11 @@ async function verarbeiten(kennung, art) {  // art: "" Frage, "ordner" oder "dat
     }
   } catch (e) { raeumeVorab(); if (mein === epoche) eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); }
   if (mein === epoche) { sessionStorage.removeItem("vyvy_auftrag"); sessionStorage.removeItem("vyvy_auftrag_suche"); status.textContent = ""; laeuft(false); }
+}
+function entwurfsbanner(li) {  // Kriterium 1.6: der Entwurf ist als solcher gekennzeichnet, über dem Text; kopiert wird nur der Text
+  const p = document.createElement("p"), s = document.createElement("strong");
+  p.className = "entwurfsbanner"; s.textContent = "Unverbindlicher Entwurf."; p.append(s, " Bitte vor dem Verwenden prüfen. Vyvy versendet nichts.");
+  li.prepend(p);
 }
 const AUSWAHL_HOECHSTENS = 20000, zulang = document.getElementById("zulang");
 function pruefeLaenge() {  // nie still abschneiden: am Ende eines Textes steht oft das Wichtige
@@ -909,7 +958,7 @@ document.getElementById("vorschlagform").addEventListener("submit", async (ev) =
     await verarbeiten(d.auftrag, "vorschlag");
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal versuchen."); status.textContent = ""; laeuft(false); }
 });
-const aktion = document.getElementById("aktion"), felder = Array.from(document.querySelectorAll("#schnellformular fieldset")), SCHREIBEN = ["zahlungserinnerung", "rueckfrage"];
+const aktion = document.getElementById("aktion"), felder = Array.from(document.querySelectorAll("#schnellformular fieldset")), SCHREIBEN = ["zahlungserinnerung", "rueckfrage", "kundenantwort", "termin", "reklamation", "protokoll"];
 aktion.addEventListener("change", () => {
   for (const f of felder) f.hidden = f.disabled = f.dataset.aktion !== aktion.value;
   document.getElementById("schnellknopf").textContent = SCHREIBEN.includes(aktion.value) ? "Text erstellen" : "Berechnen";
@@ -928,9 +977,11 @@ document.getElementById("schnellformular").addEventListener("submit", async (ev)
     if (r.status === 404) { await neueSitzung(); r = await los(); }
     const d = await r.json().catch(() => ({}));
     if (!r.ok) throw satz(d.fehler || "Der Dienst hat nicht geantwortet.");
-    eintrag("frage", aktion.selectedOptions[0].textContent + ": " + worte.join(", "));
+    eintrag("frage", aktion.selectedOptions[0].textContent + (worte.length ? ": " + worte.join(", ") : ""));
     const brief = SCHREIBEN.includes(doc.aktion);
-    kopierknopf(eintrag("antwort", d.text, brief ? "Vom Programm geschrieben, ohne KI. [Name] und [Ihr Name] bitte noch ersetzen." : "Vom Programm gerechnet, ohne KI"), d.text.split("Text zum Kopieren: ").pop());
+    const li = eintrag("antwort", d.text, brief ? "Vom Programm geschrieben, ohne KI. Stellen in eckigen Klammern bitte noch ausfüllen." : "Vom Programm gerechnet, ohne KI");
+    if (d.entwurf) entwurfsbanner(li);
+    kopierknopf(li, d.text.split("Text zum Kopieren: ").pop());
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal versuchen."); }
 });
 document.getElementById("neu").addEventListener("click", async () => {

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import calendar
 import datetime as dt
+import functools
 import re
 from decimal import Decimal
 
@@ -20,6 +21,7 @@ from dateutil.easter import easter
 from . import dach_ids, feiertage
 from . import geschuetzt as G
 from . import tools as T
+from . import vorlagen
 from .buerodatei import cent
 
 TAGE = ("Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag")
@@ -272,7 +274,8 @@ def _skonto(doc: dict) -> str:
     return "\n".join(zeilen) + "\n\nText zum Kopieren: " + text
 
 
-AKTIONEN = {"steuer": _steuer, "prozent": _prozentrechnung, "frist": _frist, "abstand": _abstand, "arbeitstage": _arbeitstage, "feiertag": _feiertag, "kennung": _kennung, "skonto": _skonto, "zahlungserinnerung": _zahlungserinnerung, "rueckfrage": _rueckfrage}
+AKTIONEN = {"steuer": _steuer, "prozent": _prozentrechnung, "frist": _frist, "abstand": _abstand, "arbeitstage": _arbeitstage, "feiertag": _feiertag, "kennung": _kennung, "skonto": _skonto, "zahlungserinnerung": _zahlungserinnerung, "rueckfrage": _rueckfrage,
+            **{art: functools.partial(vorlagen.fuelle, art) for art in ("kundenantwort", "termin", "reklamation", "protokoll")}}  # feste Schreiben mit Platzhaltern (vyvy_core/vorlagen.py)
 
 
 def fuehre_aus(doc: dict) -> str:
@@ -305,4 +308,5 @@ def als_frage(doc: dict) -> str:
     """Die Schnellaktion in Worten, für den Verlauf: die nächste Frage („Schreib das in eine Mail“) kennt sie dann."""
     felder = ", ".join(f"{k}: {v}" for k, v in doc.items() if k != "aktion" and v not in ("", None))
     return {"steuer": "Umsatzsteuer rechnen", "prozent": "Prozent rechnen", "frist": "Frist berechnen", "abstand": "Tage zwischen zwei Daten", "arbeitstage": "Arbeitstage zählen", "feiertag": "Datum eines Feiertags", "kennung": "Nummer prüfen", "skonto": "Skonto rechnen",
-            "zahlungserinnerung": "Zahlungserinnerung schreiben", "rueckfrage": "Rückfrage zu einer Rechnung schreiben"}[doc["aktion"]] + f" ({felder})"
+            "zahlungserinnerung": "Zahlungserinnerung schreiben", "rueckfrage": "Rückfrage zu einer Rechnung schreiben",
+            **{art: f"{vorlagen.NAMEN[art]} schreiben" for art in ("kundenantwort", "termin", "reklamation", "protokoll")}}[doc["aktion"]] + f" ({felder})"

@@ -82,6 +82,7 @@ from . import bueroweg as BW
 from . import quellenpflicht as QP
 from . import kern as K
 from . import schnellweg as SW
+from . import vorlagen
 from . import rechenfragen as RF
 from . import antwortpruefung, bedeutung, belegabgleich, beleghinweis, buerodatei, dateien, dialog, faktenkarte, model_pack, vorschau, vorspann
 from . import entwurf
@@ -110,6 +111,7 @@ SPEICHER_MAX = 120 * 1024 * 1024  # all office files of all conversations togeth
 SPEICHER_VOLL = "Der Speicher des Dienstes für Dateien ist voll. Bitte später noch einmal versuchen oder ein Gespräch beenden."
 MAX_AUSWAHL = 20000
 NICHT_FREI = "Zu hochgeladenen Dateien schreibt die KI nichts frei. Vyvy zeigt dazu nur wörtliche Stellen, die Faktenkarte, den Belegvergleich und Rechnungen des Programms. Zum Schreiben oder Umformulieren bitte „Neues Gespräch“ wählen."
+SCHREIBAKTIONEN = ("zahlungserinnerung", "rueckfrage", *(a for a in vorlagen.NAMEN if a != "zahlungserinnerung"))
 NUR_STELLEN = "Wörtliche Stellen statt einer Antwort: Zu hochgeladenen Dateien schreibt die KI nichts frei."
 DATEI_FREI = "Beschreiben Sie danach in Ihrer Frage, was mit der Datei geschehen soll. Das Ergebnis steht als neue Datei hier; das Original bleibt unverändert."
 DATEI_WOERTLICH = "Fragen Sie danach nach dem, was Sie suchen. Vyvy zeigt die Stellen wörtlich; die KI schreibt zu Ihren Dateien nichts frei."
@@ -773,7 +775,12 @@ class Dienst:
             if RF.NICHT_NACHGERECHNET in hinweise:  # gerechnet hat das Werkzeug: „die KI hat selbst gerechnet“ widerspräche dem nächsten Satz
                 hinweise, formel = [h for h in hinweise if h != RF.NICHT_NACHGERECHNET], f"{formel} Bitte nachrechnen."
             hinweise = [*hinweise, formel]
-        return 200, {"text": text, "ungeprueft": verify.UNGEPRUEFT.findall(text), **fuer_pruefer, "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
+        ist_entwurf = False
+        if self.dateien_woertlich and not vorhanden and not allein:  # 8-GB-Profil, Kriterium 1.6: jeder Entwurf ohne Datei ist als solcher gekennzeichnet
+            text, ist_entwurf = self._entwurf_ohne_datei(text, ans.status, frage, auswahl, land)
+            if ist_entwurf:
+                hinweise = [*hinweise, *schreibpruefung.rechtshinweis(text)]
+        return 200, {"entwurf": ist_entwurf, "text": text, "ungeprueft": verify.UNGEPRUEFT.findall(text), **fuer_pruefer, "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
 
     # ---- Nur wörtlich ----
@@ -795,6 +802,15 @@ class Dienst:
             return code, doc
         dazu = [f"Das Programm hat dazu gerechnet: {gerechnet}"] if gerechnet else []
         return 200, {**basis, **doc, "hinweise": [*doc["hinweise"], *dazu, NUR_STELLEN]}
+
+    @staticmethod
+    def _entwurf_ohne_datei(text: str, status: str, frage: str, auswahl: str, land: str) -> tuple[str, bool]:
+        """Der Text und ob er ein Entwurf ist. Durfte die KI die verlangte Nachricht nicht liefern, steht darunter die feste Vorlage mit Platzhaltern."""
+        auftrag, brief = schreibpruefung.ist_auftrag(frage), bool(entwurfstreue.ist_nachricht(text))
+        if auftrag and not auswahl.strip() and not brief and status in ("refused", "partial") and (art := vorlagen.erkenne(frage)):
+            vorlage = vorlagen.fuelle(art, {"name": vorlagen.empfaenger(frage), "land": "CH" if schreibpruefung.schweizer(frage, land) else ""})
+            return f"{text}\n\nStattdessen eine Vorlage des Programms. Bitte füllen Sie die Stellen in eckigen Klammern aus:\n\n{vorlage}", True
+        return text, brief or (status in ("answered", "written") and (auftrag or bool(auswahl.strip())))
 
     @staticmethod
     def _mit_rechtsquellen(ans: Answer, rq: list[dict], frage: str, auswahl: str, abgeschnitten: bool, mit_dateien: bool, land: str = "") -> str:
@@ -840,7 +856,7 @@ class Dienst:
             return 422, {"fehler": str(e)}
         with self._lock_k:  # nachgetragen wird erst mit der nächsten Frage: eine laufende hält das Schloss der Sitzung
             self._nachtrag[sitzung] = [*self._nachtrag.get(sitzung, []), {"role": "user", "content": (frage or SW.als_frage(doc))[:800]}, {"role": "assistant", "content": text[:800], **({"abgeschnitten": True} if len(text) > 800 else {})}][-8:]
-        return 200, {"text": text, "status": "answered", "abgeschnitten": False, "hinweise": [], "quellen": [], "rechtsquellen": [], "modus": "aus", "weg_regel": "schnellweg", "sekunden": round(time.monotonic() - t0, 2), "dateien": []}
+        return 200, {"text": text, "status": "answered", "abgeschnitten": False, "hinweise": [], "quellen": [], "rechtsquellen": [], "modus": "aus", "weg_regel": "schnellweg", "entwurf": doc.get("aktion") in SCHREIBAKTIONEN, "sekunden": round(time.monotonic() - t0, 2), "dateien": []}
 
     # ---- Aufträge ----
     def auftrag_starten(self, sitzung: str, frage: str, auswahl: str = "", land: str = "") -> tuple[int, dict]:

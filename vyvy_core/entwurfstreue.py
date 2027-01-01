@@ -19,6 +19,11 @@ _NACHRICHT = re.compile(r"^\W{0,3}(?:sehr\s+geehrte|liebe[rs]?\b|hallo|hi\b|gute
 _ANTWORTEN = re.compile(r"(?i)\bantwort\w*|\bschreib\w*\b[^.?!\n]{0,20}\bzurück\b")
 
 
+def ist_nachricht(text: str) -> bool:
+    """Sieht der Text aus wie etwas, das man verschickt (Anrede oder Gruß)?"""
+    return bool(_NACHRICHT.search(text))
+
+
 def vorgabe(anfrage: str) -> str:
     """Was die Person selbst verlangt. Eine eingegangene Nachricht, auf die sie antwortet, ist nicht ihre Vorgabe; ein mitgegebener Stoff (Stichpunkte, Positionen) schon."""
     worte, auswahl = S._teile(anfrage)
