@@ -7,5 +7,6 @@
  "outtype": "q8_0",
  "datei": "granite-embedding-97m-multilingual-r2-Q8_0.gguf",
  "bytes": 115060416,
- "sha256": "e4c84fa641e9f56ff3949441215ad5606af4248adc888024ed3fd46a39f56598"
+ "sha256": "e4c84fa641e9f56ff3949441215ad5606af4248adc888024ed3fd46a39f56598",
+ "original": {"datei": "model.safetensors", "bytes": 194889568, "sha256": "f3ea88b230492811046145513710e76b4cc8c2ad49e8708da0e7247e548903be"}
 }

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Startbares Windows-Testpaket: Anwendung, Python (einbettbare Fassung), Python-Pakete, llama-server, Texterkennung und Lizenztexte aus festgelegten Ständen, mit Prüfsumme je Datei. Kein Installationsprogramm, keine Freigabe.
 
-    python tools/paket_windows.py bauen --aus PAKET --tesseract ORDNER --lxml BAU-ORDNER --llama-quelle ORDNER --llama-bau ORDNER
+    python tools/paket_windows.py bauen --aus PAKET --tesseract ORDNER --lxml BAU-ORDNER --llama-quelle ORDNER --llama-bau ORDNER --rezept DATEI
     python tools/paket_windows.py pruefen --paket PAKET          läuft mit dem Python des Pakets
     python tools/paket_windows.py vergleich A/MANIFEST.json B/MANIFEST.json
 
@@ -163,7 +163,10 @@ Außer dem Abruf des Sprachmodells geht nichts ins Netz. Modell, Sitzungen und P
 Messen (nur zum Testen): Vyvy schließen, Browser und Virenschutz laufen lassen, „Vyvy messen.cmd“ doppelt anklicken. 40 Fragen an erfundene Unterlagen,
 Bericht unter %LOCALAPPDATA%\\Vyvy\\messung. Eigene Dateien werden nicht gelesen.
 
-Noch nicht enthalten: die Ordnersuche und ein Installationsprogramm.
+Ordnersuche (freiwillig): Beim ersten Start fragt Vyvy nach einem Ordner. Gelesen wird darin nur, was Sie auf der Seite freigeben. Dafür wird einmal IBMs Modell geladen
+(rund 195 MB, mit Prüfsumme) und auf diesem Rechner zusammengesetzt. Anderer Ordner: %LOCALAPPDATA%\\Vyvy\\ordner.txt löschen und neu starten.
+
+Noch nicht enthalten: ein Installationsprogramm.
 Dies ist eine Testfassung, keine Freigabe. Die Lizenztexte stehen im Ordner „lizenzen“.
 """
 
@@ -174,7 +177,7 @@ def startdateien(aus: Path) -> None:
     (aus / "LIESMICH.txt").write_bytes(b"\xef\xbb\xbf" + LIESMICH.replace("\n", "\r\n").encode("utf-8"))
 
 
-def bauen(aus: Path, tesseract: Path, lxml: Path, llama: Path, llama_bau: Path) -> None:
+def bauen(aus: Path, tesseract: Path, lxml: Path, llama: Path, llama_bau: Path, rezept: Path) -> None:
     if aus.exists():
         shutil.rmtree(aus)
     aus.mkdir(parents=True)
@@ -204,6 +207,7 @@ def bauen(aus: Path, tesseract: Path, lxml: Path, llama: Path, llama_bau: Path) 
     for name in filter(None, dateien):
         (aus / "anwendung" / name).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / name, aus / "anwendung" / name)
+    shutil.copy2(rezept, aus / "anwendung" / "core" / "ordner_einbetter.rezept")  # Kopf und Herkunft je Gewicht, keine Gewichte (tools/live/ordner_einbetter.py rezept)
     erkennung = aus / "texterkennung"
     shutil.copytree(tesseract / "tessdata", erkennung / "tessdata")
     shutil.copy2(tesseract / "tesseract.exe", erkennung / "tesseract.exe")
@@ -259,12 +263,16 @@ def rauch(paket: Path) -> None:
 
     import pytesseract
     from vyvy_core import buerodatei
-    from vyvy_core import dienst, paketmessung, paketstart  # noqa: F401 - Dienst, Start und Messung müssen sich laden lassen
+    from vyvy_core import dienst, einbetter_bau, paketmessung, paketstart  # noqa: F401 - Dienst, Start und Messung müssen sich laden lassen
 
     for datei in (Path(etree.__file__), Path(dienst.__file__)):
         if paket not in datei.resolve().parents:
             raise SystemExit(f"Nicht aus dem Paket geladen: {datei}")
     print("Sprachmodell laut Paket:", paketstart.modellangaben()["datei"])
+    plan, _ = einbetter_bau.lies_rezept(paketstart.rezeptdatei().read_bytes())
+    if plan["sha256"] != paketstart.einbetter_angaben()["sha256"]:
+        raise SystemExit("Das Rezept der Ordnersuche gehört nicht zur festgelegten Datei.")
+    print("Rezept der Ordnersuche:", len(plan["gewichte"]), "Gewichte")
     if sys.platform == "win32":
         subprocess.run([str(paket / "llama" / "llama-server.exe"), "--version"], check=True)
 
@@ -307,6 +315,7 @@ def main(argv: list[str] | None = None) -> None:
     b.add_argument("--lxml", type=Path, required=True)
     b.add_argument("--llama-quelle", type=Path, required=True)
     b.add_argument("--llama-bau", type=Path, required=True)
+    b.add_argument("--rezept", type=Path, required=True)
     for name in ("pruefen", "rauch"):
         u.add_parser(name).add_argument("--paket", type=Path, required=True)
     v = u.add_parser("vergleich")
@@ -314,7 +323,7 @@ def main(argv: list[str] | None = None) -> None:
     v.add_argument("b", type=Path)
     a = p.parse_args(argv)
     if a.was == "bauen":
-        bauen(a.aus.resolve(), a.tesseract.resolve(), a.lxml.resolve(), a.llama_quelle.resolve(), a.llama_bau.resolve())
+        bauen(a.aus.resolve(), a.tesseract.resolve(), a.lxml.resolve(), a.llama_quelle.resolve(), a.llama_bau.resolve(), a.rezept.resolve())
     elif a.was == "pruefen":
         pruefen(a.paket)
     elif a.was == "rauch":

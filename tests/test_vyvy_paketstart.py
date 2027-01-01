@@ -234,3 +234,107 @@ def test_die_startdateien_bringen_die_messung_mit(tmp_path):
     PW.startdateien(tmp_path)
     cmd = (tmp_path / "Vyvy messen.cmd").read_bytes()
     assert b"-m vyvy_core.paketstart --messen" in cmd and cmd.count(b"\r\n") == cmd.count(b"\n")
+
+
+# ---------------------------------------------------------------- Ordnersuche im Paket
+def _original(pfad: Path, gewichte: dict[str, tuple[str, bytes]]) -> None:
+    kopf, daten = {}, b""
+    for name, (art, roh) in gewichte.items():
+        kopf[name] = {"dtype": art, "shape": [len(roh) // (2 if art == "BF16" else 4)], "data_offsets": [len(daten), len(daten) + len(roh)]}
+        daten += roh
+    k = json.dumps(kopf).encode()
+    pfad.write_bytes(len(k).to_bytes(8, "little") + k + daten)
+
+
+def _rezept(tmp_path: Path) -> tuple[Path, Path, bytes]:
+    """Ein kleines Original, das erwartete Ergebnis und das Rezept dazu: ein Gewicht quantisiert, eines von BF16 nach F32."""
+    import array
+    import struct
+
+    from vyvy_core import einbetter_bau as EB
+
+    gross = array.array("f", [(-1) ** k * k / 64 for k in range(64)])
+    halb = b"".join(struct.pack("<f", w)[2:] for w in (1.0, -2.5, 0.15625, 0.0))  # BF16: die oberen zwei Bytes
+    _original(tmp_path / "model.safetensors", {"a.weight": ("F32", gross.tobytes()), "b.weight": ("BF16", halb)})
+    q, f = EB.q8_0(gross), array.array("f", [1.0, -2.5, 0.15625, 0.0]).tobytes()
+    kopf = b"KOPF" * 8
+    stelle_q, stelle_f = len(kopf), 128
+    ziel = kopf + q + bytes(stelle_f - stelle_q - len(q)) + f + bytes(16)
+    plan = {"datei": "m.gguf", "bytes": len(ziel), "sha256": hashlib.sha256(ziel).hexdigest(),
+            "gewichte": [{"name": "a.weight", "rechnung": "q8_0", "stelle": stelle_q, "bytes": len(q)}, {"name": "b.weight", "rechnung": "f32", "stelle": stelle_f, "bytes": len(f)}]}
+    (tmp_path / "r.rezept").write_bytes(EB.packe_rezept(plan, kopf))
+    return tmp_path / "r.rezept", tmp_path / "model.safetensors", ziel
+
+
+def test_die_rechnung_q8_0_rundet_wie_llama_cpp_von_null_weg():
+    import array
+    import struct
+
+    from vyvy_core import einbetter_bau as EB
+
+    werte = array.array("f", [127.0, 0.5, -0.5, 2.5, -2.5, 1.4999, -1.4999] + [0.0] * 25)  # Maßstab 1: die Werte selbst werden gerundet
+    aus = EB.q8_0(werte)
+    assert aus[:2] == struct.pack("<e", 1.0) and list(struct.unpack("<32b", aus[2:]))[:7] == [127, 1, -1, 3, -3, 1, -1]
+    assert EB.q8_0(array.array("f", [0.0] * 32)) == bytes(34)
+    with pytest.raises(EB.BauFehler):
+        EB.q8_0(array.array("f", [1.0] * 31))
+
+
+def test_aus_original_und_rezept_entsteht_nur_die_gepruefte_datei(tmp_path):
+    from vyvy_core import einbetter_bau as EB
+
+    rezept, original, ziel = _rezept(tmp_path)
+    EB.baue(rezept, original, tmp_path / "m.gguf", hashlib.sha256(ziel).hexdigest(), sage=lambda s: None)
+    assert (tmp_path / "m.gguf").read_bytes() == ziel
+    (tmp_path / "m.gguf").unlink()
+    daten = bytearray(original.read_bytes())
+    daten[-1] ^= 1  # ein einziges Bit im Original
+    original.write_bytes(bytes(daten))
+    with pytest.raises(EB.BauFehler, match="Prüfsumme"):
+        EB.baue(rezept, original, tmp_path / "m.gguf", hashlib.sha256(ziel).hexdigest(), sage=lambda s: None)
+    assert not list(tmp_path.glob("m.gguf*"))
+    with pytest.raises(EB.BauFehler, match="passen nicht zusammen"):
+        EB.baue(rezept, original, tmp_path / "m.gguf", "0" * 64, sage=lambda s: None)
+
+
+def test_die_ordnersuche_wird_nur_mit_zustimmung_eingerichtet(tmp_path, monkeypatch):
+    rezept, original, ziel = _rezept(tmp_path)
+    quelle = original.read_bytes()
+    k = {"datei": "m.gguf", "bytes": len(ziel), "sha256": hashlib.sha256(ziel).hexdigest(), "repo": "o/r", "revision": "abc", "lizenz": "Apache-2.0",
+         "original": {"datei": "model.safetensors", "bytes": len(quelle), "sha256": hashlib.sha256(quelle).hexdigest()}}
+    monkeypatch.setattr(PS, "einbetter_angaben", lambda: k)
+    monkeypatch.setattr(PS, "rezeptdatei", lambda: rezept)
+    geholt = []
+
+    def hole(url, teil, groesse, sage):
+        geholt.append(url)
+        teil.write_bytes(quelle)
+
+    ablage = tmp_path / "modell"
+    assert PS.einbetter_bereitstellen(ablage, lies=lambda f: "n", sage=lambda s: None, hole=hole) is None and not geholt
+    assert PS.einbetter_bereitstellen(ablage, ja=True, sage=lambda s: None, hole=hole) == ablage / "m.gguf"
+    assert (ablage / "m.gguf").read_bytes() == ziel and not (ablage / "original").exists()
+    assert geholt == ["https://huggingface.co/o/r/resolve/abc/model.safetensors"]
+    assert PS.einbetter_bereitstellen(ablage, sage=lambda s: None, hole=None) == ablage / "m.gguf"  # beim nächsten Start ohne Abruf
+
+
+def test_der_suchordner_wird_einmal_erfragt_und_nie_ueber_den_eigenen_daten_gewaehlt(tmp_path):
+    basis, ordner = tmp_path / "vyvy", tmp_path / "unterlagen"
+    ordner.mkdir()
+    fragen = []
+
+    def lies(frage):
+        fragen.append(frage)
+        return f'"{ordner}"'
+
+    assert PS.suchordner(basis, None, False, lies=lies, sage=lambda s: None) == ordner.resolve()
+    assert PS.suchordner(basis, None, False, lies=None, sage=lambda s: None) == ordner.resolve() and len(fragen) == 1
+    assert PS.suchordner(basis, tmp_path, False, sage=lambda s: None) is None  # enthält die Daten von Vyvy
+    assert PS.suchordner(tmp_path / "neu", None, True, sage=lambda s: None) is None and not (tmp_path / "neu").exists()  # --ja fragt nicht und merkt nichts
+    assert PS.suchordner(tmp_path / "ohne", None, False, lies=lambda f: "", sage=lambda s: None) is None and (tmp_path / "ohne" / "ordner.txt").read_text(encoding="utf-8") == ""
+
+
+def test_das_original_der_ordnersuche_ist_festgelegt():
+    k = PS.einbetter_angaben()
+    assert k["original"]["datei"] == "model.safetensors" and len(k["original"]["sha256"]) == 64 and k["original"]["bytes"] > k["bytes"]
+    assert "rezept" not in (ROOT / "core" / "ordner_einbetter.json").read_text(encoding="utf-8") and not PS.rezeptdatei().exists()  # es entsteht beim Paketbau

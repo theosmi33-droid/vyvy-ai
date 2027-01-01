@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 01.01.2027 – Ordnersuche im Windows-Paket: Rezept statt Modelldatei (Auftrag: Stufe 2 im Paket messbar machen)
+- **Entscheidung.** Das Paket bringt ein Rezept ohne Gewichte mit (Kopf der geprüften GGUF, Herkunft jedes Gewichts). Der PC lädt nach Rückfrage IBMs Original (195 MB, feste Revision und Prüfsumme), setzt die Datei in reinem Python zusammen und nimmt sie nur mit der festgelegten SHA-256. Kein PyTorch, kein NumPy, kein Modell in Git oder Artefakt.
+- **Grund.** IBM veröffentlicht keine GGUF, keine fremde Fassung hat unsere Prüfsumme, der Umwandler von llama.cpp braucht PyTorch, und die Windows-Räder von NumPy bringen eine Laufzeit mit nicht zugelassener Lizenz mit.
+- **Ergebnis.** Noch nicht unter Windows gelaufen; nur gezielte Tests mit künstlichen Gewichten.
+
 ## 01.01.2027 – Testbau für den 8-GB-PC freigegeben, verdecktes Netz für Personalvorgänge entfernt (Eigentümer)
 - **Entscheidung.** Die Ausnahme für die Microsoft-Laufzeit gilt für das ganze Windows-Paket (unverändert, mit Lizenzhinweis, nie im Repository). Nach grünen Läufen darf das Paket ohne Modell einmal als Artefakt `test-build-nicht-freigegeben` höchstens 3 Tage bereitliegen und wird auf Meldung sofort gelöscht. In freigegebenen Ordnern und hochgeladenen Dateien fällt die Ausnahme für ganze Personalvorgänge weg.
 - **Grund.** Grenze ist die Freigabe; ein Netz dahinter verwischte die Regel und war kein verlässlicher Schutz. Beim Freigeben steht der Hinweis, keine Personal-, Lohn- oder Gesundheitsordner zu wählen; Maske A bleibt eine Zusatzmaske ohne Schutzgarantie.

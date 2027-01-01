@@ -5807,7 +5807,7 @@
   {
    "file": "paket-windows.yml",
    "name": "Windows-Paket",
-   "purpose": "Baut zweimal unabhängig das startbare Windows-Testpaket (tools/paket_windows.py), liest darin eine gescannte Seite, startet es in Lauf a mit dem echten Sprachmodell und vergleicht beide Bauten. Kein Installationsprogramm, keine Freigabe.",
+   "purpose": "Baut zweimal unabhängig das startbare Windows-Testpaket (tools/paket_windows.py), liest darin eine gescannte Seite, startet es in Lauf a mit dem echten Sprachmodell und vergleicht beide Bauten. Davor entsteht das Rezept der Ordnersuche aus IBMs Original (ohne Gewichte). Kein Installationsprogramm, keine Freigabe.",
    "repo_map_state": "Messlauf",
    "triggers": {
     "workflow_dispatch": true,
@@ -5826,10 +5826,12 @@
    "artifacts": {
     "produced": [
      "paket-windows-${{ matrix.lauf }}",
+     "rezept-ordnersuche",
      "test-build-nicht-freigegeben"
     ],
     "consumed": [
-     "paket-windows-*"
+     "paket-windows-*",
+     "rezept-ordnersuche"
     ]
    },
    "secrets": [],

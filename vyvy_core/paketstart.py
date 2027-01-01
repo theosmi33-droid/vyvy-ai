@@ -3,8 +3,8 @@
     python -m vyvy_core.paketstart [--daten ORDNER] [--ordner ORDNER] [--ja] [--ohne-browser] [--selbsttest | --messen]
 
 Das Paket bringt Python, den Modellserver, die Texterkennung und die Anwendung mit, aber keine Gewichte. Das Sprachmodell lädt dieses Programm beim ersten Start nach Rückfrage von der festgelegten Stelle
-(core/lieferumfang.json: Repository, Revision, Größe, SHA-256). Weicht die Datei ab, startet nichts. Dieser Abruf ist die einzige Verbindung nach außen (über den Proxy des Rechners, falls einer eingestellt ist); er sendet keine Inhalte. Modellserver und Dienst hören nur auf diesem Rechner.
-Die Ordnersuche braucht zusätzlich die Datei aus core/ordner_einbetter.json; fehlt sie, startet Vyvy ohne Ordnersuche und sagt das.
+(core/lieferumfang.json: Repository, Revision, Größe, SHA-256). Weicht die Datei ab, startet nichts. Diese Abrufe sind die einzige Verbindung nach außen (über den Proxy des Rechners, falls einer eingestellt ist); sie senden keine Inhalte. Modellserver und Dienst hören nur auf diesem Rechner.
+Die Ordnersuche ist freiwillig: Wer beim ersten Start einen Ordner nennt, erlaubt zusätzlich den Abruf von IBMs Original (core/ordner_einbetter.json). Daraus setzt vyvy_core/einbetter_bau.py die geprüfte Datei zusammen; ohne sie startet Vyvy ohne Ordnersuche und sagt das.
 Eine Testfassung, kein Installationsprogramm, keine Freigabe."""
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ import urllib.request
 import webbrowser
 from pathlib import Path
 
-from . import win_job
+from . import einbetter_bau, win_job
 
 ANWENDUNG = Path(__file__).resolve().parents[1]
 PAKET = ANWENDUNG.parent
@@ -113,6 +113,69 @@ def modell_bereitstellen(ordner: Path, m: dict, ja: bool = False, lies=input, sa
     return ziel
 
 
+def einbetter_angaben() -> dict:
+    return json.loads((ANWENDUNG / "core" / "ordner_einbetter.json").read_text(encoding="utf-8"))
+
+
+def rezeptdatei() -> Path:
+    return ANWENDUNG / "core" / "ordner_einbetter.rezept"  # entsteht beim Paketbau, nie im Repository
+
+
+def suchordner(basis: Path, angegeben: Path | None, ja: bool, lies=input, sage=print) -> Path | None:
+    """Der eine Ordner, in dem Arbeitsordner freigegeben werden können. Beim ersten Start gefragt, die Antwort (auch „keiner“) bleibt gemerkt."""
+    merk = basis / "ordner.txt"
+    if angegeben is not None:
+        wahl = str(angegeben)
+    elif merk.is_file():
+        wahl = merk.read_text(encoding="utf-8").strip()
+    elif ja:
+        return None
+    else:
+        wahl = lies("In welchem Ordner soll Vyvy suchen können? Gelesen wird nur, was Sie danach auf der Seite freigeben.\nKeinen Ordner mit Personal-, Lohn- oder Gesundheitsunterlagen wählen.\nPfad eingeben (leer = ohne Ordnersuche): ").strip().strip('"')
+    pfad = Path(wahl).expanduser().resolve() if wahl else None
+    if pfad is not None and (not pfad.is_dir() or basis.is_relative_to(pfad)):
+        sage(f"Ohne Ordnersuche: {pfad} ist kein Ordner oder enthält die Daten von Vyvy selbst.")
+        return None
+    basis.mkdir(parents=True, exist_ok=True)
+    merk.write_text(str(pfad or ""), encoding="utf-8")
+    return pfad
+
+
+def einbetter_bereitstellen(ordner: Path, ja: bool = False, lies=input, sage=print, hole=laden, baue=einbetter_bau.baue) -> Path | None:
+    """Die geprüfte Datei für die Ordnersuche, oder None: dann startet Vyvy ohne sie."""
+    k = einbetter_angaben()
+    ziel = ordner / k["datei"]
+    if stimmt(ziel, k):
+        return ziel
+    if ziel.exists() or not rezeptdatei().is_file():
+        sage(f"Ohne Ordnersuche: {ziel} passt nicht zur Prüfsumme." if ziel.exists() else "Ohne Ordnersuche: Dieses Paket bringt das Rezept dafür nicht mit.")
+        return None
+    o = {**k["original"], "repo": k["repo"], "revision": k["revision"]}
+    sage(f"Für die Ordnersuche fehlt ihr Modell: IBMs Original, {o['bytes'] / 1e6:.0f} MB, Lizenz {k['lizenz']}.\nQuelle: {adresse(o)}\nDaraus setzt dieser Rechner die geprüfte Datei zusammen; das dauert einen Moment.")
+    if not ja and lies("Jetzt herunterladen? [j/N] ").strip().lower() not in ("j", "ja"):
+        sage("Ohne Ordnersuche.")
+        return None
+    quelle = ordner / "original" / o["datei"]
+    quelle.parent.mkdir(parents=True, exist_ok=True)
+    if not stimmt(quelle, o):
+        teil = quelle.with_name(quelle.name + ".teil")
+        hole(adresse(o), teil, o["bytes"], sage)
+        if teil.stat().st_size != o["bytes"] or pruefsumme(teil) != o["sha256"]:
+            teil.unlink()
+            sage("Ohne Ordnersuche: Die geladene Datei hat nicht die festgelegte Prüfsumme und wurde gelöscht.")
+            return None
+        os.replace(teil, quelle)
+    try:
+        baue(rezeptdatei(), quelle, ziel, k["sha256"], sage)
+    except einbetter_bau.BauFehler as e:
+        sage(f"Ohne Ordnersuche: {e}")
+        return None
+    for rest in (quelle, quelle.with_name(quelle.name + ".geprueft")):
+        rest.unlink(missing_ok=True)
+    quelle.parent.rmdir()
+    return ziel if stimmt(ziel, k) else None
+
+
 def server_befehl(server: Path, modell: Path, port: int, slots: Path, faeden: int) -> list[str]:
     """Die Einstellungen, mit denen gemessen wird (tools/live/mikro_fundstelle.Server)."""
     return [str(server), "-m", str(modell), "-c", str(KONTEXT), "-np", "1", "-t", str(faeden), "-b", "128", "-ub", "128", "--jinja", "--reasoning", "off",
@@ -159,8 +222,9 @@ def umgebung(server_url: str, daten: Path) -> dict[str, str]:
     return u
 
 
-def rufe(url: str, pfad: str, doc: dict, kopf: dict | None = None, sekunden: float = FRIST_S) -> dict:
-    anfrage = urllib.request.Request(url + pfad, data=json.dumps(doc).encode(), headers={"Content-Type": "application/json", **(kopf or {})}, method="POST")
+def rufe(url: str, pfad: str, doc: dict | None, kopf: dict | None = None, sekunden: float = FRIST_S) -> dict:
+    """POST mit `doc`, ohne `doc` GET."""
+    anfrage = urllib.request.Request(url + pfad, data=None if doc is None else json.dumps(doc).encode(), headers={"Content-Type": "application/json", **(kopf or {})})
     with _DIREKT.open(anfrage, timeout=sekunden) as r:
         return json.loads(r.read())
 
@@ -177,6 +241,24 @@ def selbsttest(url: str, sage=print) -> None:
     sage("Selbsttest bestanden.")
 
 
+PROBE_SATZ = "Die Kündigungsfrist für die Lagerhalle beträgt sieben Monate zum Quartalsende."
+
+
+def selbsttest_ordner(url: str, sage=print, frist_s: float = 300.0) -> None:
+    """Die Ordnersuche durch das laufende Paket, nur an dem eigenen Probeordner: freigeben, einlesen lassen, fragen."""
+    kopf = {"X-Vyvy-Sitzung": rufe(url, "/v1/sitzung", {})["sitzung"]}
+    t0 = time.monotonic()
+    rufe(url, "/v1/ordner/freigabe", {"ordner": ".", "bestaetigt": True}, kopf)
+    while (stand := rufe(url, "/v1/ordner", None, kopf)) and (stand["liest_ein"] or "durchsucht." not in stand["stand"]):
+        if stand["fehler"] or time.monotonic() - t0 > frist_s:
+            raise Abbruch(f"Selbsttest nicht bestanden: Der Probeordner wurde nicht eingelesen. {stand['fehler'] or stand['stand']}")
+        time.sleep(1)
+    a = rufe(url, "/v1/ordner", {"frage": "Welche Kündigungsfrist gilt für die Lagerhalle?"}, kopf)
+    sage(f"Selbsttest Ordnersuche ({time.monotonic() - t0:.1f} s): {a.get('status')}: {a.get('text', '')[:200]}")
+    if "sieben Monate" not in a.get("text", ""):
+        raise Abbruch("Selbsttest nicht bestanden: Die Zeile aus dem Probeordner fehlt in der Antwort.")
+
+
 def starte(a: argparse.Namespace, sage=print) -> int:
     server = PAKET / "llama" / f"llama-server{ENDUNG}"
     if not server.is_file():
@@ -186,13 +268,22 @@ def starte(a: argparse.Namespace, sage=print) -> int:
     daten, slots, protokolle = basis / "daten", basis / "slots", basis / "protokolle"
     for o in (daten, slots, protokolle):
         o.mkdir(parents=True, exist_ok=True)
-    einbetter = None
-    if a.ordner:
-        k = json.loads((ANWENDUNG / "core" / "ordner_einbetter.json").read_text(encoding="utf-8"))
-        einbetter = basis / "modell" / k["datei"]
-        if not stimmt(einbetter, k):
-            sage(f"Ohne Ordnersuche: {einbetter} fehlt oder passt nicht zur Prüfsumme.")
-            einbetter = None
+    ordner, einbetter = None, None
+    probe = a.selbsttest and rezeptdatei().is_file()
+    if probe:  # nur eigener Probeordner und eigene Daten: Die Freigaben der Person bleiben, wie sie sind
+        from .paketmessung import _docx
+
+        daten, ordner = basis / "selbsttest-daten", basis / "selbsttest-ordner"
+        daten.mkdir(parents=True, exist_ok=True)
+        ordner.mkdir(parents=True, exist_ok=True)
+        _docx(ordner / "mietvertrag.docx", ["Mietvertrag Lagerhalle", PROBE_SATZ])
+    elif not a.messen:
+        ordner = suchordner(basis, a.ordner, a.ja, sage=sage)
+    if ordner:
+        einbetter = einbetter_bereitstellen(basis / "modell", a.ja, sage=sage)
+        if einbetter is None and probe:
+            raise Abbruch("Selbsttest nicht bestanden: Die Ordnersuche lässt sich nicht einrichten.")
+        ordner = ordner if einbetter else None
     port_modell, port_dienst = freier_port(8080), freier_port(8000)
     url_modell, url = f"http://127.0.0.1:{port_modell}", f"http://127.0.0.1:{port_dienst}"
     u = umgebung(url_modell, daten)
@@ -200,7 +291,7 @@ def starte(a: argparse.Namespace, sage=print) -> int:
     bindungen = []  # Windows: Die Job-Objekte beenden die Kinder mit, auch wenn das Fenster geschlossen wird
     try:
         for befehl, name, adresse_ in ((server_befehl(server, modell, port_modell, slots, os.cpu_count() or 2), "Der Modellserver", url_modell),
-                                       (dienst_befehl(port_dienst, daten, slots, a.ordner, einbetter, server), "Der Dienst", url)):
+                                       (dienst_befehl(port_dienst, daten, slots, ordner, einbetter, server), "Der Dienst", url)):
             protokoll = protokolle / ("modellserver.log" if adresse_ == url_modell else "dienst.log")
             sage(f"{name} startet …")
             with protokoll.open("wb") as f:
@@ -212,6 +303,8 @@ def starte(a: argparse.Namespace, sage=print) -> int:
         sage(f"Vyvy läuft: {url}\nDieses Fenster offen lassen. Beenden mit Strg+C.")
         if a.selbsttest:
             selbsttest(url, sage)
+            if probe:
+                selbsttest_ordner(url, sage)
             return 0
         if a.messen:  # eigener Prozess mit der Umgebung des Dienstes (Texterkennung im Suchpfad); sein Speicher zählt mit
             return subprocess.run([sys.executable, "-m", "vyvy_core.paketmessung", "--server", url_modell, "--aus", str(basis / "messung"), "--wurzel", str(os.getpid())], env=u, cwd=ANWENDUNG).returncode

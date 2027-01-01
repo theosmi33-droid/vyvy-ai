@@ -2,6 +2,7 @@
 
     python tools/live/ordner_einbetter.py bauen --out DIR        Original in der festgelegten Revision laden, mit dem festgelegten llama.cpp-Stand umwandeln, Größe und SHA-256 melden
     python tools/live/ordner_einbetter.py pruefen --modell F     Vektoren der GGUF (llama-server) gegen die des Originals
+    python tools/live/ordner_einbetter.py rezept --modell F --aus R   Rezept für das Windows-Paket: Kopf der GGUF und Herkunft jedes Gewichts, keine Gewichte (vyvy_core/einbetter_bau.py)
 
 Weicht eine eingetragene Größe oder Prüfsumme ab, endet `bauen` mit 1."""
 
@@ -10,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 import shutil
 import subprocess
@@ -75,6 +77,48 @@ def bauen(ziel: Path) -> int:
     return 0
 
 
+def rezept(modell: Path, aus: Path) -> int:
+    """Jedes Gewicht der gebauten Datei im Original wiederfinden: Nur was Bit für Bit aus ihm folgt, kommt ins Rezept; danach wird die Datei daraus neu gebaut und verglichen."""
+    sys.path.insert(0, str(modell.resolve().parent / "llama.cpp" / "gguf-py"))  # derselbe Stand, der die Datei geschrieben hat
+    import gguf
+
+    from vyvy_core import einbetter_bau as EB
+
+    k = konfiguration()
+    quelle = modell.resolve().parent / k["repo"].split("/")[1] / k["original"]["datei"]
+    if (quelle.stat().st_size, _summe(quelle)) != (k["original"]["bytes"], k["original"]["sha256"]):
+        raise SystemExit("Das Original ist nicht die festgelegte Datei.")
+    ganz = modell.read_bytes()
+    gelesen = gguf.GGUFReader(str(modell))
+    original = EB.Original(quelle)
+    nach_zahl: dict[int, list[str]] = {}
+    for name, e in original.kopf.items():
+        nach_zahl.setdefault(math.prod(e["shape"]), []).append(name)
+    gewichte, offen = [], []
+    for t in sorted(gelesen.tensors, key=lambda t: t.data_offset):
+        art = t.tensor_type.name
+        daten = ganz[t.data_offset:t.data_offset + int(t.n_bytes)]
+        for name in nach_zahl.get(int(t.n_elements), []):
+            roh, von = original.lies(name)
+            rechnung = "gleich" if art == von else {"F32": "f32", "Q8_0": "q8_0"}.get(art)
+            if rechnung and EB.rechne(roh, von, rechnung) == daten:
+                gewichte.append({"name": name, "rechnung": rechnung, "stelle": int(t.data_offset), "bytes": len(daten)})
+                break
+        else:
+            offen.append(f"{t.name} ({art}, {int(t.n_elements)} Werte)")
+    original.close()
+    if offen:
+        raise SystemExit("Ohne passendes Gewicht im Original: " + ", ".join(offen[:10]) + f" ({len(offen)} von {len(gelesen.tensors)})")
+    plan = {"datei": k["datei"], "bytes": len(ganz), "sha256": _summe(modell), "gewichte": gewichte}
+    aus.parent.mkdir(parents=True, exist_ok=True)
+    aus.write_bytes(EB.packe_rezept(plan, ganz[:gewichte[0]["stelle"]]))
+    probe = modell.with_name(modell.name + ".probe")
+    EB.baue(aus, quelle, probe, plan["sha256"], sage=lambda s: None)
+    probe.unlink()
+    print("REZEPT " + json.dumps({"bytes": aus.stat().st_size, "gewichte": len(gewichte), "kopf_bytes": gewichte[0]["stelle"], "sha256": plan["sha256"]}), flush=True)
+    return 0
+
+
 def server_aufruf() -> tuple[list[str], str | None]:
     """Der Modellserver des Live-Starts (festes Release mit Prüfsumme), mit dem AVX2-Rechenkern wie auf kleinen Büro-PCs."""
     import live
@@ -108,9 +152,14 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="befehl", required=True)
     sub.add_parser("bauen").add_argument("--out", type=Path, required=True)
     sub.add_parser("pruefen").add_argument("--modell", type=Path, required=True)
+    r = sub.add_parser("rezept")
+    r.add_argument("--modell", type=Path, required=True)
+    r.add_argument("--aus", type=Path, required=True)
     a = ap.parse_args(argv)
     if os.environ.get("GITHUB_ACTIONS") != "true":
         raise SystemExit("Modelle werden nur in einem Prüflauf auf GitHub gebaut und geprüft, nicht auf eigenen Geräten.")
+    if a.befehl == "rezept":
+        return rezept(a.modell, a.aus)
     return bauen(a.out) if a.befehl == "bauen" else pruefen(a.modell)
 
 

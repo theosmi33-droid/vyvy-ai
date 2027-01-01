@@ -5,7 +5,7 @@ name: Windows-Paket
 on:
   push:
     branches: [lokal/auslieferung-eu]
-    paths: [".github/workflows/paket-windows.yml", ".github/actions/texterkennung/**", "tools/paket_windows.py", "tools/lizenztexte.py", "tools/texterkennung_bau.py", "tools/lxml_eigenbau.py", "vyvy_core/paketstart.py", "vyvy_core/paketmessung.py", "core/paket_windows.lock", "core/lieferumfang.json", "core/lizenzhinweise/**", "requirements.txt"]
+    paths: [".github/workflows/paket-windows.yml", ".github/actions/texterkennung/**", "tools/paket_windows.py", "tools/lizenztexte.py", "tools/texterkennung_bau.py", "tools/lxml_eigenbau.py", "vyvy_core/paketstart.py", "vyvy_core/paketmessung.py", "vyvy_core/einbetter_bau.py", "core/ordner_einbetter.json", "tools/live/ordner_einbetter.py", "core/paket_windows.lock", "core/lieferumfang.json", "core/lizenzhinweise/**", "requirements.txt"]
   workflow_dispatch:
     inputs:
       paket_hochladen:
@@ -17,7 +17,32 @@ permissions:
   contents: read
 
 jobs:
+  # Rezept der Ordnersuche: IBMs Original wird mit dem festgelegten llama.cpp-Stand umgewandelt und gegen die festgelegte Prüfsumme geprüft; ins Artefakt gehen nur Kopf und Herkunft je Gewicht, nie Gewichte
+  rezept:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Aus dem Original bauen und das Rezept daraus ziehen
+        run: |
+          set -euo pipefail
+          python tools/live/ordner_einbetter.py bauen --out "$RUNNER_TEMP/einbetter"
+          python tools/live/ordner_einbetter.py rezept --modell "$RUNNER_TEMP"/einbetter/*.gguf --aus rezept/ordner_einbetter.rezept
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rezept-ordnersuche
+          path: rezept/ordner_einbetter.rezept
+          if-no-files-found: error
+          retention-days: 3
+
   bauen:
+    needs: rezept
     strategy:
       fail-fast: false
       matrix:
@@ -37,6 +62,11 @@ jobs:
           python-version: "3.14"
 
       - uses: ./.github/actions/texterkennung
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rezept-ordnersuche
+          path: rezept
 
       - name: lxml ohne libiconv selbst bauen
         run: python tools/lxml_eigenbau.py bauen --variante system-icu --arbeit lxml-bau --aus lxml-bau
@@ -59,7 +89,7 @@ jobs:
           cmake --build llama-bau --config Release --target llama-server --parallel
 
       - name: Paket bauen
-        run: python tools/paket_windows.py bauen --aus paket --tesseract tesseract-windows --lxml lxml-bau --llama-quelle llama --llama-bau llama-bau/bin/Release
+        run: python tools/paket_windows.py bauen --aus paket --tesseract tesseract-windows --lxml lxml-bau --llama-quelle llama --llama-bau llama-bau/bin/Release --rezept rezept/ordner_einbetter.rezept
 
       - name: Paket prüfen (nur Bibliotheken aus dem Paket, Scan lesen)
         run: |
@@ -110,6 +140,7 @@ jobs:
           path: |
             paket/
             !paket/**/__pycache__/**
+          include-hidden-files: true
           if-no-files-found: error
           retention-days: 3
 
