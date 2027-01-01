@@ -10,7 +10,7 @@ from .entwurf import SCHLUSS
 
 _SCHREIBEN = re.compile(r"(?im)^\W{0,3}(?:betreff\s*:|sehr\s+geehrte|liebe[rsn]?\s|hallo\b|guten\s+(?:tag|morgen|abend)|grüezi|servus)|\b(?:grü(?:ß|ss)en?|gru(?:ß|ss)|mfg)\b")
 # Bitten um einen Text, die kein Schreibverb tragen
-_WILL_TEXT = re.compile(r"(?i)^\W*(?:bitte\s+)?(?:reklamier|mahne?\b|verschieb|bestätig|antworte|sag)|\b(?:nachricht|e-?mail)\s+bitte\b")
+_WILL_TEXT = re.compile(r"(?i)^\W*(?:bitte\s+)?(?:reklamier|mahne?\b|verschieb|bestätig|antworte|sag|mache?\b[^.?!\n]{0,20}protokoll)|\b(?:nachricht|e-?mail)\s+bitte\b")
 _WISSEN = re.compile(r"\n*_?Allgemeinwissen, ohne Quellenprüfung\._?")
 
 _PLATZ = (
@@ -31,8 +31,8 @@ _SATZENDE = re.compile(r"(?<=[.!?])(?<!Abs\.)(?<!Art\.)(?<!Nr\.)(?<!bzw\.)(?<!in
 GESTRICHEN = "Das Programm hat Sätze mit Vorschriften gestrichen, die Sie nicht vorgegeben haben: {}."
 _ZINSREGEL = re.compile(r"(?i)\b(?:basis|verzugs)zins\w*")
 # Nur in Antworten, die kein Schreiben sind: In einem Brief spricht die Person selbst („ich habe Ihnen die Rechnung gesendet“)
-_AUSGEFUEHRT = re.compile(r"(?i)\b(?:ich\s+habe|wurden?)\b[^.!?\n]{0,200}?\b(?:gesendet|versendet|verschickt|abgeschickt|weitergeleitet|eingereicht|registriert|reserviert|eingetragen|gebucht|storniert|überwiesen)\b")
-_NACHGESEHEN = re.compile(r"(?i)\bin\s+(?:Ihren|meinen|den)\s+Unterlagen\b")
+_AUSGEFUEHRT = re.compile(r"(?i)\b(?:ich\s+habe|wurden?)\b(?:[^.!?\n]|\.(?=\d)){0,200}?\b(?:gesendet|versendet|verschickt|abgeschickt|weitergeleitet|eingereicht|registriert|reserviert|eingetragen|gebucht|storniert|überwiesen|erfasst|gespeichert|angelegt|vermerkt|übermittelt|weitergegeben|aufgegeben)\b")
+_NACHGESEHEN = re.compile(r"(?i)\bin\s+(?:Ihren|meinen|den)\s+Unterlagen\b|\bdas\s+Werkzeug\s+hat\b")
 
 
 def ist_schreiben(text: str) -> bool:

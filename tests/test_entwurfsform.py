@@ -58,6 +58,7 @@ def test_herkunftszeile_steht_nicht_im_schreiben():
 
 def test_bitten_ohne_schreibverb_und_vorlage_zur_antwort():
     assert E.will_text("Reklamiere bei unserem Lieferanten: es fehlen 8 Pakete.")
+    assert E.will_text("Mach ein Protokoll zum Telefonat mit Herrn Beck.")
     assert E.will_text("Verschiebe den Termin mit Familie Roth auf Donnerstag. Kurze Nachricht bitte.")
     assert not E.will_text("Wie viel Skonto sind 2 Prozent von 300 Euro?")
     assert vorlagen.erkenne("Antworte Frau Novak auf ihre Frage nach den Öffnungszeiten.") == "kundenantwort"
@@ -95,6 +96,8 @@ def test_eine_artikelnummer_ist_keine_vorschrift():
 @pytest.mark.parametrize("text", [
     "Die Reklamation wurde unter der Referenznummer 5520-01 registriert. Die Reklamation wurde erfolgreich eingereicht.",
     "Ich habe Ihre Anfrage an den Großhändler gesendet.",
+    "Ich habe Ihre Bestellung für 15 Sack Estrich mit Lieferung am 18.01.2027 in unserem System erfasst.",
+    "Das Werkzeug hat bestätigt, dass keine Daten zu einer Unterweisung vorliegen.",
     "Es steht in Ihren Unterlagen keine offene Rechnung vom November für Herrn Fuchs.",
     "Sehr geehrter Herr Schulz,\n\nBitte verbinden Sie Ihren Kalender mit VYVY.\n\nMit freundlichen Grüßen",
 ])
