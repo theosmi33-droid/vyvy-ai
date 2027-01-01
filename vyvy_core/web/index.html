@@ -688,7 +688,7 @@ function fundstellenZeigen(e) {  // Wörtliches aus den Dateien als Auszug, nie 
     for (const h of e.hinweise) ul.appendChild(element("li", "", h));
     li.appendChild(ul);
   }
-  li.appendChild(element("span", "meta", "Wörtlich aus Ihren Dateien, keine Antwort der KI · " + Math.max(1, Math.round(e.sekunden)) + " s"));
+  li.appendChild(element("span", "meta", (e.stellen.length ? "Wörtlich aus Ihren Dateien, keine Antwort der KI · " : "Keine Antwort der KI · ") + Math.max(1, Math.round(e.sekunden)) + " s"));
   if (e.stellen.length) kopierknopf(li, e.text);
   li.classList.add("geprueft");
   li.scrollIntoView({ block: "nearest" });

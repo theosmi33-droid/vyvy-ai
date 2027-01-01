@@ -353,6 +353,17 @@ def browser(url: str, bilder: Path, innen: Innen) -> int:
         r["abgelehnt"] = [z.inner_text()[:160] for z in abgelehnt.all()]
         r["dateien_im_gespraech"] = seite.locator("#dateiliste li").count()
         del fehler[fehler_vorher:]  # die beiden abgelehnten Aufrufe (HTTP 422) meldet Chrome in der Konsole, das ist hier gewollt
+        # Textstellen im Scan (Freigabekriterium 1.10): Auszug mit Wortlaut, Ort und Lesehinweis, nie als Antwort
+        fremde_wahl = seite.locator("#dateiwahl input:checked")
+        while fremde_wahl.count():
+            fremde_wahl.first.uncheck()
+        seite.locator("#dateiwahl label", has_text=b["name"]).locator("input").check()
+        seite.fill("#dateifrage", "Wie hoch ist der Gesamtbetrag?")
+        seite.click("#dateisuchen")
+        auszug = seite.locator("#verlauf > li.fundstellen")
+        expect(auszug).to_have_count(1, timeout=900_000)
+        r["textstellen"] = textstellen_urteil(auszug.locator("h3").all_inner_texts(), auszug.locator("blockquote").all_inner_texts(), auszug.locator("ul.beachten").all_inner_texts(), auszug.locator("span.meta").inner_text(), b["brutto"])
+        bild("2-textstellen")
         # Abgleich: Angebot gegen E-Rechnung
         oeffne("#abgleich")
         for name in ("angebot-12.pdf", "erechnung-7.xml"):
@@ -410,14 +421,21 @@ def browser(url: str, bilder: Path, innen: Innen) -> int:
     print(json.dumps({"art": "browser", **r}, ensure_ascii=False))
     schlecht = browser_maengel(r)
     print("### Browser (Chrome)" + (", Container ohne Netz nach außen" if innen.compose else "") + "\n\n" + "\n".join(f"- {k}: {ziel(k, r[k])}" for k in ziele()) + f"\n- Abgleich {r['abgleich_s']} s, {r['abgleich']}; Schnellaktionen {', '.join(f'{k} {v}' for k, v in r['schnell'].items())}"
-          f"\n- Abgelehnt: {' | '.join(r['abgelehnt'])}\n- Antwort {r['antwort']}, Konsolenfehler {len(fehler)}, Aufrufe fremder Adressen {len(set(fremd))}, Reste {json.dumps(r['reste'], ensure_ascii=False)}")
+          f"\n- Abgelehnt: {' | '.join(r['abgelehnt'])}\n- Textstellen {r['textstellen']}\n- Antwort {r['antwort']},Konsolenfehler {len(fehler)}, Aufrufe fremder Adressen {len(set(fremd))}, Reste {json.dumps(r['reste'], ensure_ascii=False)}")
     for m in schlecht:
         print("MANGEL:", m)
     return 1 if schlecht else 0
 
 
+def textstellen_urteil(ueberschriften: list[str], zeilen: list[str], hinweise: list[str], fuss: str, betrag: str) -> str:
+    """„richtig“ oder was an der Darstellung fehlt."""
+    fehlt = [name for name, da in (("Überschrift", ueberschriften == ["Gefundene Textstellen (Auszug)"]), ("Zeile mit dem Betrag", any(betrag in z for z in zeilen)),
+                                   ("Lesehinweis", any("Texterkennung" in h for h in hinweise)), ("„keine Antwort der KI“", "keine Antwort der KI" in fuss)) if not da]
+    return "fehlt: " + ", ".join(fehlt) if fehlt else "richtig"
+
+
 def browser_maengel(r: dict) -> list[str]:
-    soll = {"antwort": "richtig", "abgleich": "richtig", "scan_hinweis": True, "sternchen": False, "konsolenfehler": [], "fremde_adressen": [], "dateien_nach_neuem_gespraech": 0, "alter_text_nach_neuem_gespraech": 0, "dateien_im_gespraech": 5}
+    soll = {"textstellen": "richtig", "antwort": "richtig", "abgleich": "richtig","scan_hinweis": True, "sternchen": False, "konsolenfehler": [], "fremde_adressen": [], "dateien_nach_neuem_gespraech": 0, "alter_text_nach_neuem_gespraech": 0, "dateien_im_gespraech": 5}
     aus = [f"{k}: {r.get(k)!r}, erwartet {v!r}" for k, v in soll.items() if r.get(k) != v]
     aus += [f"Schnellaktion {k}: {v}" for k, v in r["schnell"].items() if v != "richtig"]
     aus += [f"Seite auf 375 Punkten Breite: {r['breite_mobil']} Punkte breit"] if r["breite_mobil"] > 375 else []

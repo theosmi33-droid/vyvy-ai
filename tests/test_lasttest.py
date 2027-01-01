@@ -189,8 +189,15 @@ def test_die_testdateien_sind_lesbar_und_die_kaputten_werden_abgelehnt(tmp_path)
             BW.untersuche(name, p.read_bytes())
 
 
+def test_die_textstellen_gelten_nur_als_auszug_mit_wortlaut_und_lesehinweis():
+    gut = (["Gefundene Textstellen (Auszug)"], ["Gesamtbetrag 2.023,00 Euro"], ["beleg.pdf, Seite 1: per Texterkennung gelesen, bitte am Original prüfen."], "Wörtlich aus Ihren Dateien, keine Antwort der KI · 3 s")
+    assert L.textstellen_urteil(*gut, "2.023,00") == "richtig"
+    for i, leer in enumerate(([], ["Gesamtbetrag 1,00 Euro"], [], "3 s")):
+        assert L.textstellen_urteil(*gut[:i], leer, *gut[i + 1:], "2.023,00").startswith("fehlt: ")
+
+
 def test_maengel_der_seite_werden_benannt():
-    gut = {"antwort": "richtig", "abgleich": "richtig", "scan_hinweis": True, "sternchen": False, "konsolenfehler": [], "fremde_adressen": [], "dateien_nach_neuem_gespraech": 0, "alter_text_nach_neuem_gespraech": 0, "dateien_im_gespraech": 5, "schnell": {"steuer": "richtig"}, "breite_mobil": 375,
+    gut = {"textstellen": "richtig", "antwort": "richtig","abgleich": "richtig", "scan_hinweis": True, "sternchen": False, "konsolenfehler": [], "fremde_adressen": [], "dateien_nach_neuem_gespraech": 0, "alter_text_nach_neuem_gespraech": 0, "dateien_im_gespraech": 5, "schnell": {"steuer": "richtig"}, "breite_mobil": 375,
            "reste": {"sitzungsordner": 0, "dateien": 0, "fremde_slot_dateien": 0}}
     assert L.browser_maengel(gut) == []
     for stoerung in ({"antwort": "falsch"}, {"fremde_adressen": ["https://example.org"]}, {"schnell": {"steuer": "x"}}, {"breite_mobil": 420}, {"dateien_im_gespraech": 6}, {"alter_text_nach_neuem_gespraech": 32}, {"reste": {**gut["reste"], "dateien": 1}}):
