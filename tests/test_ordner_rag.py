@@ -488,6 +488,9 @@ def test_blindtest_ordnerweg_liest_nur_das_freigegebene_und_wertet_die_anzeige_a
     assert erg["status"] == "ok" and erg["gewaehlt"] == ["Der Rechnungsbetrag lautet 1.250,00 EUR."] and erg["gezeigt"][0] == erg["gewaehlt"][0]
     wertung = BT.bewerte(erg, {"noetig": erg["gewaehlt"], "geheim": ["3.100,00"]})
     assert wertung["art"] == "vollstaendig" and not wertung["leck"] and not wertung["fremd"]
+    assert erg["vorgelegte_texte"] == [x["text"] for x in index]
+    nicht_gefunden = BT.bewerte({**erg, "vorgelegte_texte": [], "gewaehlt": [], "gezeigt": []}, {"noetig": ["Zahlbar bis 14.01.2027."]})
+    assert [g for _, g in nicht_gefunden["fehlt"]] == ["nicht unter den Stellen für das Modell (Suche)"]
 
 
 def test_blindtest_ordnerbeispiel_laesst_sich_bauen_und_gibt_personal_nicht_frei(umgebung, tmp_path):

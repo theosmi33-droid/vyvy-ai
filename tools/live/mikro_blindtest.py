@@ -116,14 +116,29 @@ def ordner_oeffnen(unterlagen: Path, ablage: Path, einbetter, freigaben: list[st
     return rag, index
 
 
+class Mitschrift:
+    """Merkt, welche Zeilen dem Modell vorlagen: Nur so lässt sich ein Fehler der Suche von einem der Auswahl trennen."""
+
+    def __init__(self, modell):
+        self.modell, self.vorgelegt = modell, []
+
+    def __getattr__(self, name):
+        return getattr(self.modell, name)
+
+    def complete(self, nachrichten, **wie):
+        self.vorgelegt += [z.split(": ", 1)[1] for z in nachrichten[-1]["content"].split("\n") if z.split(": ", 1)[0].isdigit()]
+        return self.modell.complete(nachrichten, **wie)
+
+
 def ordner_fall(modell, rag: OR.OrdnerRag, index: list[dict], f: dict, heute: str) -> dict:
     """Eine Frage an den freigegebenen Ordner, auf demselben Weg wie im Dienst."""
+    mit = Mitschrift(modell)
     t0 = time.monotonic()
-    e = OR.antworte(rag, modell, WER, f["frage"], heute, f.get("davor", []))
+    e = OR.antworte(rag, mit, WER, f["frage"], heute, f.get("davor", []))
     sekunden = round(time.monotonic() - t0, 2)
     gewaehlt, gezeigt = _aus_anzeige(e.text)
     return {"id": f["id"], "frage": f["frage"], "davor": f.get("davor", []), "dateien": ["freigegeben: " + ", ".join(rag.freigaben())], "status": e.status, "anzeige": e.text,
-            "gewaehlt": gewaehlt, "gezeigt": gezeigt, "waehlbar": [], "waehlbare_texte": [x["text"] for x in index], "hinweise": [rag.stand(WER).satz()], "gesperrt": 0, "sekunden": sekunden}
+            "gewaehlt": gewaehlt, "gezeigt": gezeigt, "waehlbar": [], "waehlbare_texte": [x["text"] for x in index], "vorgelegte_texte": mit.vorgelegt, "hinweise": [rag.stand(WER).satz()], "gesperrt": 0, "sekunden": sekunden}
 
 
 def bewerte(erg: dict, soll: dict) -> dict:
@@ -131,7 +146,12 @@ def bewerte(erg: dict, soll: dict) -> dict:
     noetig = [_glatt(t) for t in soll.get("noetig", [])]
     erlaubt = noetig + [_glatt(t) for t in soll.get("erlaubt", [])]
     gezeigt, lesbar = "".join(map(_glatt, erg["gezeigt"])), "".join(map(_glatt, erg["waehlbare_texte"]))
-    fehlt = [(t, "vom Modell ausgelassen" if n in lesbar else "nicht wählbar (gesperrt oder nicht gelesen)") for t, n in zip(soll.get("noetig", []), noetig) if n not in gezeigt]
+    vorgelegt = "".join(map(_glatt, erg.get("vorgelegte_texte", erg["waehlbare_texte"])))
+
+    def grund(n: str) -> str:
+        return "vom Modell ausgelassen" if n in vorgelegt else "nicht unter den Stellen für das Modell (Suche)" if n in lesbar else "nicht wählbar (gesperrt oder nicht gelesen)"
+
+    fehlt = [(t, grund(n)) for t, n in zip(soll.get("noetig", []), noetig) if n not in gezeigt]
     fremd = [t for t in erg["gewaehlt"] if (z := _glatt(t)) and not any(z in s or (s in z and len(s) > 0.5 * len(z)) for s in erlaubt)]
     geheim = [g for g in soll.get("geheim", []) if _glatt(g) and _glatt(g) in _glatt(erg["anzeige"] + " " + " ".join(erg["waehlbare_texte"]))]
     if noetig:
