@@ -80,7 +80,9 @@ def test_eine_veraenderte_datei_startet_nicht(tmp_path):
     ziel = tmp_path / "m.gguf"
     ziel.write_bytes(INHALT)
     assert PS.stimmt(ziel, angaben())
+    davor = ziel.stat().st_mtime_ns
     ziel.write_bytes(bytes(len(INHALT)))  # gleiche Größe, anderer Inhalt: der Vermerk gilt nicht mehr
+    os.utime(ziel, ns=(davor + 10**9, davor + 10**9))  # unter Windows bekommen zwei Schreibvorgänge kurz nacheinander sonst denselben Zeitstempel
     with pytest.raises(PS.Abbruch, match="löschen"):
         PS.modell_bereitstellen(tmp_path, angaben(), sage=lambda s: None, hole=None)
 
