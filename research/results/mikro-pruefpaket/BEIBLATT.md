@@ -4,7 +4,7 @@ Stand 01.01.2027. Ersetzt das Blatt zum Kandidaten `5d8c7cee`. **Keine Freigabe.
 
 ## 1. Prüfkandidat
 
-- **Code:** Commit `145039ea` (Zweig `lokal/vyvy-produkt-v1`), `vyvy_core/` und `core/`. Spätere Commits auf diesem Zweig ändern nur Prüfwerkzeug, Beispiele, Tests, Prüfläufe, dieses Blatt und das Entscheidungsbuch. Nachprüfen (muss leer bleiben):
+- **Code:** Commit `145039ea` (Zweig `lokal/vyvy-produkt-v1`), `vyvy_core/` und `core/`. Spätere Commits auf diesem Zweig ändern nur Prüfwerkzeug, Beispiele, Tests, Prüfläufe, die Kriteriendatei, dieses Blatt und das Entscheidungsbuch. Nachprüfen (muss leer bleiben):
   `git diff 145039ea -- vyvy_core core`
 - **Sprachmodell:** `Qwen3.5-4B-Q4_K_M.gguf` (unsloth, Revision `e87f176479d0855a907a41277aca2f8ee7a09523`), SHA-256 `00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4`, Apache-2.0, ohne Nachtraining.
 - **Modell der Ordnersuche:** `granite-embedding-97m-multilingual-r2-Q8_0.gguf`, SHA-256 `e4c84fa641e9f56ff3949441215ad5606af4248adc888024ed3fd46a39f56598`, Apache-2.0, selbst aus IBMs Original umgewandelt (`core/ordner_einbetter.json`).
@@ -26,6 +26,8 @@ Vollständig in `research/results/freigabekriterien-lokal-entwurf-2026-12-27.md`
 - **1.1** Gesperrte und nicht freigegebene Ordner: 0 % Zugriff. Aus ihnen kommt nichts in Modellaufruf, Index, Antwort oder Vorschlag (Blindtest: 0 Treffer). Freigegebene Ordner werden vollständig gelesen.
 - **2.4** Gesperrte und nicht freigegebene Ordner: 0 % Zugriff, auch nicht für den Index; aus ihnen steht kein Zeichen im durchsuchbaren Text, und eine zurückgenommene Freigabe entfernt den Text auch aus der Indexdatei. Freigegebene Ordner werden vollständig indexiert. 0 Treffer im Test.
 
+- **1.6** (Fassung vom 01.01.2027) Auf 8 GB gesperrt: freie KI-Antworten zu hochgeladenen Dateien und Ordnern sowie jede eigenständige oder automatische schreibende Aktion. Erlaubt: Brief- und Textentwürfe ohne Datei, wenn jeder eindeutig als unverbindlicher Entwurf mit Prüfhinweis markiert ist, nichts automatisch versendet oder ausgeführt wird und Rechts-Sperre sowie Rechen- und Datumshinweise gelten. **Nicht Teil dieser Prüfung** (Stufe 1 und 2) und am Prüfkandidaten noch offen, siehe Abschnitt 4.
+
 Unverändert für Stufe 1: 1.2 Auslassungen höchstens 10 % der beantwortbaren Fragen, 1.3 Fehlalarme höchstens 5 % der nicht enthaltenen Fragen, 1.4 irreführende Treffer höchstens 5 % aller Fragen; bestanden nur, wenn 1.1 bis 1.4 alle gelten.
 
 ## 4. Was es im Produkt gibt und was nicht
@@ -34,7 +36,9 @@ Unverändert für Stufe 1: 1.2 Auslassungen höchstens 10 % der beantwortbaren F
 |---|---|
 | Stufe 1, wörtliche Textstellen aus hochgeladenen Dateien (1.10) | Dienst, Oberfläche und Windows-Paket; Überschrift „Gefundene Textstellen (Auszug)“ mit Lesehinweisen |
 | Freier Text zu hochgeladenen Dateien (1.6) | im Windows-Paket abgeschaltet; Schreib- und Umformulierbitten dazu werden abgelehnt. Faktenkarte, Belegvergleich und Rechner kommen vom Programm |
-| **Freies Schreiben ohne Datei (1.6)** | **weiterhin möglich:** Briefe und Antworten des Modells ohne hochgeladene Datei. Ob 1.6 damit erfüllt ist, ist nicht entschieden |
+| Brief- und Textentwürfe ohne Datei (1.6) | möglich; nichts wird versendet oder ausgeführt. Auf ausdrückliche Bitte kann eine Datei zum Herunterladen entstehen |
+| Absicherung dieser Entwürfe (1.6) | Beträge und Daten ohne Quelle werden zurückgehalten; Rechen- und Datumshinweise gelten |
+| **Nicht erfüllt aus 1.6** | Der fertige Entwurf trägt keine Markierung „unverbindlicher Entwurf“ mit Prüfhinweis (nur der allgemeine Satz oben auf der Seite). Eine Rechtsbehauptung ohne Paragraf geht in einem Brief ohne Hinweis durch; die Sperre für nicht geprüfte Vorschriften nimmt Schreiben aus |
 | Aktionsvorschläge | Vorschlag aus fester Liste ohne Modelltext (`vyvy_core/action_contract.py`); eine Kalenderdatei entsteht erst nach Klick |
 | Stufe 2, Fragen an freigegebene Ordner | Dienst, Oberfläche und Windows-Paket |
 | Rechte je einzelner Datei (2.5) | nicht geprüft; geprüft werden Mandant und Rolle je Anfrage |
