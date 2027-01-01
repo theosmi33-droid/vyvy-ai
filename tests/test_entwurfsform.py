@@ -90,3 +90,32 @@ def test_eine_frist_in_der_vergangenheit_geht_nicht_in_ein_schreiben(tmp_path, d
 def test_eine_artikelnummer_ist_keine_vorschrift():
     text = "Guten Tag,\n\nArtikel 4711 und Art. 12 fehlen in der Lieferung.\n\nGruß"
     assert E.ohne_fremde_vorschriften(text, "Reklamiere die Art-Nr. 4711.") == (text, [])
+
+
+@pytest.mark.parametrize("text", [
+    "Die Reklamation wurde unter der Referenznummer 5520-01 registriert. Die Reklamation wurde erfolgreich eingereicht.",
+    "Ich habe Ihre Anfrage an den Großhändler gesendet.",
+    "Es steht in Ihren Unterlagen keine offene Rechnung vom November für Herrn Fuchs.",
+    "Sehr geehrter Herr Schulz,\n\nBitte verbinden Sie Ihren Kalender mit VYVY.\n\nMit freundlichen Grüßen",
+])
+def test_erfundene_vorgaenge_werden_nie_gezeigt(text):
+    assert E.unbrauchbar(text, "Reklamiere die Lieferung 5520.")
+
+
+@pytest.mark.parametrize("text", ["Sehr geehrte Frau Beispiel,\n\nich habe Ihnen die Rechnung am Montag gesendet.\n\nMit freundlichen Grüßen",
+                                  "Der Betrieb bleibt am Mittwoch geschlossen.", "Das Paket wurde beschädigt geliefert."])
+def test_ein_brief_in_der_stimme_der_person_bleibt(text):
+    assert not E.unbrauchbar(text, "Schreib das.")
+
+
+def test_eine_zinsregel_ohne_vorgabe_entfaellt():
+    text = "wir entschuldigen uns. Der Basiszinssatz beträgt aktuell 4,5 Prozent. Die Verzugszinsen betragen somit 13,50 Prozent."
+    assert E.ohne_fremde_vorschriften(text, "Schreib eine Entschuldigung.")[0] == "wir entschuldigen uns."
+    assert E.ohne_fremde_vorschriften(text, "Schreib etwas zu Verzugszinsen.") == (text, [])
+
+
+def test_im_dienst_steht_statt_der_erfundenen_ausfuehrung_die_vorlage(tmp_path):
+    a = _antwort(tmp_path, "Die Reklamation wurde erfolgreich eingereicht.", "Reklamiere die Lieferung 5520: drei Stühle haben Kratzer.", dateien_woertlich=True)
+    assert a["status"] == "refused" and "eingereicht" not in a["text"] and "Vorlage des Programms" in a["text"] and a["entwurf"], a
+    b = _antwort(tmp_path / "b", "Jour fixe: Tom bestellt Zement.", "Mach ein Protokoll: Tom bestellt Zement.", dateien_woertlich=True)
+    assert b["entwurf"], b

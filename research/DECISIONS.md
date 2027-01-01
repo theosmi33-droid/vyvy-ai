@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 01.01.2027 – Entwürfe am echten Modell: nicht verlässlich; Programm hält das Eindeutige zurück (`lokal/vyvy-entwurf-v1`)
+- **Entscheidung.** Ohne Datei werden nie gezeigt: gemeldete Ausführungen („erfolgreich eingereicht“), Berufung auf nicht vorhandene Unterlagen, Rede über das Programm im Brief. Sätze mit nicht vorgegebenen Paragrafen oder Zinsregeln entfallen, eine Frist in der Vergangenheit geht nicht ins Schreiben, jeder Text ohne Datei, der keine Frage beantwortet, ist als Entwurf gekennzeichnet (`vyvy_core/entwurfsform.py`).
+- **Grund.** 32 Schreibbitten (Lauf 53188307137) und danach 24 vorher nicht gelesene (Lauf 53191906716), Qwen3.5-4B, GitHub-Läufer mit 3.800 MiB Grenze: erfundene Paragrafen, erfundene Begründungen und Vorgänge, zweimal eine behauptete Ausführung.
+- **Ergebnis** [Cloud, selbst erzeugte Sätze]. Nicht bestanden. Die Filter treffen in den gespeicherten 56 Antworten genau die sechs betroffenen und die eine Zinsregel; an neuen Bitten sind sie nicht gemessen. Erfundene Begründungen und Tatsachen ohne Paragraf (etwa ein „vereinbarter“ Termin) erkennt das Programm nicht. Längste Antwort 190 s. Ob freie Entwürfe im 8-GB-Profil bleiben, entscheidet der Eigentümer.
+
 ## 01.01.2027 – Entwürfe ohne Datei verlässlicher (Auftrag des Eigentümers, Zweig `lokal/vyvy-entwurf-v1`)
 - **Entscheidung.** Fünf feste Büroschreiben füllt das Programm (`vyvy_core/vorlagen.py`): Fehlendes steht als Platzhalter. Im 8-GB-Profil trägt jeder Entwurf ohne Datei „Unverbindlicher Entwurf“, Aussagen zur Rechtslage bekommen einen Hinweis, und statt einer bloßen Absage zu einem Brief steht die passende Vorlage darunter. Der Prüfkandidat `145039ea` bleibt davon unberührt.
 - **Grund.** Die Sperre von Briefen wäre der falsche Weg (siehe 1.6); verlässlich wird der Entwurf durch Vorlage und Kennzeichnung im Programm, nicht durch Vorgaben an das Modell.

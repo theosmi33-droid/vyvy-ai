@@ -777,13 +777,15 @@ class Dienst:
             if RF.NICHT_NACHGERECHNET in hinweise:  # gerechnet hat das Werkzeug: „die KI hat selbst gerechnet“ widerspräche dem nächsten Satz
                 hinweise, formel = [h for h in hinweise if h != RF.NICHT_NACHGERECHNET], f"{formel} Bitte nachrechnen."
             hinweise = [*hinweise, formel]
-        ist_entwurf = False
+        ist_entwurf, status = False, ans.status
         if self.dateien_woertlich and not vorhanden and not allein:  # 8-GB-Profil, Kriterium 1.6: jeder Entwurf ohne Datei ist als solcher gekennzeichnet
-            text, ist_entwurf = self._entwurf_ohne_datei(text, ans.status, frage, auswahl, land)
+            if status in ("answered", "written", "partial") and (grund := entwurfsform.unbrauchbar(text, f"{frage}\n{auswahl}")):
+                text, status, hinweise = f"Diesen Text zeige ich nicht: {grund}", "refused", []
+            text, ist_entwurf = self._entwurf_ohne_datei(text, status, frage, auswahl, land)
             if ist_entwurf:
                 text, gestrichen = entwurfsform.ohne_fremde_vorschriften(entwurfsform.platzhalter(entwurfsform.ohne_wissenszeile(text)), f"{frage}\n{auswahl}")
                 hinweise = [*hinweise, *schreibpruefung.rechtshinweis(text), *([entwurfsform.GESTRICHEN.format(", ".join(gestrichen))] if gestrichen else [])]
-        return 200, {"entwurf": ist_entwurf, "text": text, "ungeprueft": verify.UNGEPRUEFT.findall(text), **fuer_pruefer, "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
+        return 200, {"entwurf": ist_entwurf, "text": text, "ungeprueft": verify.UNGEPRUEFT.findall(text), **fuer_pruefer, "status": status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
 
     # ---- Nur wörtlich ----
@@ -813,7 +815,8 @@ class Dienst:
         if auftrag and not auswahl.strip() and not brief and status in ("refused", "partial") and (art := vorlagen.erkenne(frage)):
             vorlage = vorlagen.fuelle(art, {"name": vorlagen.empfaenger(frage), "land": "CH" if schreibpruefung.schweizer(frage, land) else ""})
             return f"{text}\n\nStattdessen eine Vorlage des Programms. Bitte füllen Sie die Stellen in eckigen Klammern aus:\n\n{vorlage}", True
-        return text, brief or (status in ("answered", "written") and (auftrag or bool(auswahl.strip())))
+        # lieber einmal zu oft gekennzeichnet: Alles, was die KI ohne Datei schreibt und was keine Frage ist, gilt als Entwurf („Mach ein Protokoll“, Lauf 53191906716)
+        return text, brief or (status in ("answered", "written") and (auftrag or bool(auswahl.strip()) or not frage.rstrip().endswith("?")))
 
     @staticmethod
     def _mit_rechtsquellen(ans: Answer, rq: list[dict], frage: str, auswahl: str, abgeschnitten: bool, mit_dateien: bool, land: str = "") -> str:
