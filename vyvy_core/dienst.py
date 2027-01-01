@@ -34,6 +34,7 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   POST /v1/ordner/widerruf    nur mit --ordner: {"ordner": "Rechnungen"} oder {} (alle); nimmt die Freigabe zurück und das Gelesene aus dem Index, eine laufende Ordnerfrage wird verworfen
   POST /v1/ordner/maske       nur mit --ordner: {"an": bool}; die Zusatz-Maske für feste Muster (vyvy_core/maske.py, --maske-modell). Keine Sperre für Lohn- oder Gesundheitsangaben
   POST /v1/aktion             nur mit --aktionen: {"bitte": "...", "dateien": ["a.pdf"]}; ein Vorschlag nach vyvy_core/action_contract.py mit Fundstellen. Der Dienst führt NICHTS aus: Zeigen, Bestätigen und Ausführen gehören der einbindenden Anwendung
+  POST /v1/aktion/auftrag     nur mit --aktionen: derselbe Vorschlag als Auftrag (abfragen und abbrechen wie /v1/auftrag); Abbrechen schließt die Verbindung zum Modellserver
 
 Hochgeladene Dateien: Wer eine Datei selbst hochlädt, gibt genau diese Datei für genau dieses Gespräch frei. Sie wird gelesen, wie sie ist (auch Tabellen); die Zusatz-Maske gilt für sie nicht. Sie endet mit dem
 Gespräch und kommt nie in den Ordner-Index.
@@ -1286,31 +1287,55 @@ class Dienst:
 
     def aktion(self, sitzung: str, doc: dict) -> tuple[int, dict]:
         """Ein Vorschlag, nie eine Ausführung."""
-        bitte, namen = doc.get("bitte"), doc.get("dateien", [])
-        if (nein := self._annehmen(sitzung, bitte)) is not None:
+        if (nein := self._annehmen(sitzung, doc.get("bitte"))) is not None:
             return nein
+        nein, pfade = self._vorschlagsdateien(sitzung, doc)
+        return nein if nein is not None else self._schlage_vor(sitzung, doc["bitte"], pfade)
+
+    def aktion_auftrag(self, sitzung: str, doc: dict) -> tuple[int, dict]:
+        """Derselbe Vorschlag als Auftrag: Abbrechen hält den Modellserver wirklich an, der Platz ist sofort wieder frei."""
+        bitte = doc.get("bitte")
+        if not isinstance(bitte, str) or not bitte.strip() or len(bitte) > MAX_FRAGE:
+            return 400, {"fehler": f"Die Frage fehlt oder ist länger als {MAX_FRAGE} Zeichen."}
+        if not self.kenne(sitzung):
+            return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
+        nein, pfade = self._vorschlagsdateien(sitzung, doc)
+        return nein if nein is not None else self._starte(sitzung, self._arbeite_aktion, (bitte, pfade))
+
+    def _arbeite_aktion(self, sitzung: str, a: _Auftrag, bitte: str, pfade: list[Path]) -> None:
+        sage = self._melde_suche(a, "Ich bereite einen Vorschlag vor")
+        sage({"art": "denken"})
+        self._beende(a, *self._schlage_vor(sitzung, bitte, pfade, a.abbruch, sage))
+
+    def _vorschlagsdateien(self, sitzung: str, doc: dict) -> tuple[tuple[int, dict] | None, list[Path]]:
+        namen = doc.get("dateien", [])
         if not isinstance(namen, list) or len(namen) > 5 or not all(isinstance(n, str) and DATEINAME.fullmatch(n) for n in namen):
-            return 400, {"fehler": "Bitte höchstens fünf Dateien dieses Gesprächs auswählen."}
+            return (400, {"fehler": "Bitte höchstens fünf Dateien dieses Gesprächs auswählen."}), []
         pfade = [self.datei(sitzung, n) for n in namen]
         if None in pfade:
-            return 404, {"fehler": "Eine der Dateien gibt es in diesem Gespräch nicht (mehr)."}
+            return (404, {"fehler": "Eine der Dateien gibt es in diesem Gespräch nicht (mehr)."}), []
+        return None, pfade
+
+    def _schlage_vor(self, sitzung: str, bitte: str, pfade: list[Path], abbruch: threading.Event | None = None, melde=None) -> tuple[int, dict]:
         t0 = time.monotonic()
         aktionen = AC.vertrag()
         try:
             with self._ordner_ruht(), self._leser:
                 u = ML.lies(pfade, freigegeben=True) if pfade else ML.Unterlagen()  # selbst hochgeladen: für dieses Gespräch freigegeben
-            with self._modell(sitzung) as modell:
-                dokument = AC.vorschlag(aktionen, modell, u, bitte, frist=min(self.frist_s, MF.FRIST_S), einbetter=self.ordner.einbetter if self.ordner is not None else None)
+            with self._modell(sitzung, abbruch, melde) as modell:
+                if abbruch is not None and abbruch.is_set():  # während des Lesens abgebrochen: das Modell fängt gar nicht erst an
+                    return 500, {"fehler": "Abgebrochen."}
+                dokument = AC.vorschlag(aktionen, modell, u, bitte, frist=min(self.frist_s, MF.FRIST_S), einbetter=self.ordner.einbetter if self.ordner is not None else None, abbruch=abbruch)
         except AC.Abgelehnt as e:
-            return 200, {"status": "abgelehnt", "grund": str(e), "sekunden": round(time.monotonic() - t0, 2)}
+            return 200, {"art": "vorschlag", "status": "abgelehnt", "grund": str(e), "sekunden": round(time.monotonic() - t0, 2)}
         except Overloaded:
             return 503, BELEGT
         except (OSError, TimeoutError):
             return 503, {"fehler": "Das Sprachmodell antwortet gerade nicht. Es wurde nichts ausgeführt."}
-        except Exception:  # noqa: BLE001
+        except Exception:  # noqa: BLE001 - auch „abgebrochen“ landet hier, den Status setzt dann der Auftrag
             return 500, {"fehler": "Beim Vorschlag ist ein Fehler aufgetreten. Es wurde nichts ausgeführt."}
         ergebnis = {"status": "keine"} if dokument is None else {"status": "vorschlag", "dokument": dokument, "offen": AC.offen(aktionen, dokument), "bezeichnung": aktionen[dokument["aktion"]].bezeichnung}
-        return 200, {**ergebnis, "namen": u.namen, "hinweise": u.hinweise, "sekunden": round(time.monotonic() - t0, 2)}
+        return 200, {"art": "vorschlag", **ergebnis, "namen": u.namen, "hinweise": u.hinweise, "sekunden": round(time.monotonic() - t0, 2)}
 
     def gesundheit(self) -> tuple[int, dict]:
         modell = bool(self.server.slot_ids())  # der Dienst öffnet selbst keine Verbindung: der Modellserver wird über den Client des Modells (llm.py, nur Loopback) gefragt
@@ -1465,7 +1490,7 @@ def handler(dienst: Dienst):
                 code, antwort = dienst.fundstellen_auftrag(self.headers.get(SITZUNG_KOPF, ""), doc)
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
             ordnerwege = {"/v1/ordner": dienst.ordner_frage, "/v1/ordner/auftrag": dienst.ordner_auftrag, "/v1/ordner/freigabe": dienst.ordner_freigabe, "/v1/ordner/widerruf": dienst.ordner_widerruf, "/v1/ordner/verknuepfen": dienst.ordner_verknuepfen, "/v1/ordner/waehlen": dienst.ordner_waehlen, "/v1/ordner/maske": dienst.ordner_maske}
-            eigene = {**(ordnerwege if dienst.ordner is not None else {}), **({"/v1/aktion": dienst.aktion} if dienst.aktionen else {})}
+            eigene = {**(ordnerwege if dienst.ordner is not None else {}), **({"/v1/aktion": dienst.aktion, "/v1/aktion/auftrag": dienst.aktion_auftrag} if dienst.aktionen else {})}
             if pfad in eigene:
                 code, antwort = eigene[pfad](self.headers.get(SITZUNG_KOPF, ""), doc)
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)

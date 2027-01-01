@@ -318,3 +318,28 @@ def test_ohne_eigene_datei_antwortet_die_ki_wie_bisher(modell, tmp_path):
     with laeuft(modell, tmp_path, dateien_woertlich=True) as (_, url, kopf):
         code, a, _ = rufe(url, "/v1/antwort", "POST", {"frage": "Wie heißt die Hauptstadt von Frankreich?"}, kopf)
         assert code == 200 and "Das ist die Antwort" in a["text"] and "art" not in a, a
+
+
+def test_ein_abgebrochener_vorschlag_haelt_den_modellserver_wirklich_an(modell, tmp_path):
+    modell.lang_s = 20
+    with laeuft(modell, tmp_path, aktionen=True) as (_, url, kopf):
+        code, start, _ = rufe(url, "/v1/aktion/auftrag", "POST", {"bitte": "LANG: Suche das Angebot von Lindner"}, kopf)
+        assert code == 202, start
+        ende = time.monotonic() + 10
+        while not modell.anfragen and time.monotonic() < ende:
+            time.sleep(0.05)
+        assert modell.anfragen  # das Modell rechnet
+        assert rufe(url, f"/v1/auftrag/{start['auftrag']}", "DELETE", kopf=kopf)[1] == {"status": "abgebrochen"}
+        ende = time.monotonic() + 10
+        while not modell.getrennt and time.monotonic() < ende:
+            time.sleep(0.05)
+        assert modell.getrennt == 1
+        modell.skript = [{"content": json.dumps({"aktion": "records.find", "felder": {"query": [2, 3]}})}]
+        t0 = time.monotonic()
+        code, start, _ = rufe(url, "/v1/aktion/auftrag", "POST", {"bitte": "Suche Angebot Lindner"}, kopf)
+        assert code == 202, start
+        d = _bis(url, kopf, start["auftrag"], lambda d: d["status"] in ("fertig", "fehler"))
+        assert d["status"] == "fertig" and d["ergebnis"]["art"] == "vorschlag" and d["ergebnis"]["status"] == "vorschlag", d
+        assert time.monotonic() - t0 < 10  # der Platz war sofort wieder frei
+        assert rufe(url, "/v1/aktion/auftrag", "POST", {"bitte": ""}, kopf)[0] == 400
+        assert rufe(url, "/v1/aktion/auftrag", "POST", {"bitte": "Öffne", "dateien": ["fehlt.pdf"]}, kopf)[0] == 404

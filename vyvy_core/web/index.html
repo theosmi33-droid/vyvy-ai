@@ -608,13 +608,13 @@ function zeigeVorab(v) {  // was schon da ist, während das Modell noch arbeitet
   }
 }
 function element(art, klasse, text) { const e = document.createElement(art); if (klasse) e.className = klasse; if (text) e.textContent = text; return e; }
-let suchart = "";  // "ordner" oder "dateien", solange eine Suche läuft
+let suchart = "";  // was gerade läuft: "" Frage, "ordner" oder "dateien" eine Suche, "vorschlag"
 function suchblock() {  // Vorschau, Fortschritt und Abbrechen dort, wo gleich das geprüfte Ergebnis steht
   if (vorab.suche) return vorab.suche;
   const li = vorab.suche = eintrag("suche", ""), balken = element("progress"), knopf = element("button", "zweit", "Abbrechen"), stellen = element("div");
   balken.setAttribute("aria-label", "Fortschritt beim Lesen"); knopf.type = "button"; stellen.setAttribute("aria-hidden", "true");  // vorgelesen wird erst das geprüfte Ergebnis
   knopf.addEventListener("click", () => abbrechen.click());
-  li.append(element("strong", "", suchart === "dateien" ? "Suche in den Dateien" : "Suche im Ordner"), balken, knopf, stellen);
+  li.append(element("strong", "", suchart === "ordner" ? "Suche im Ordner" : "Suche in den Dateien"), balken, knopf, stellen);
   li.scrollIntoView({ block: "nearest" });
   return li;
 }
@@ -626,7 +626,7 @@ function zeigeSuche(v, text) {
   if (!v.stellen || platz.childElementCount) return;
   const liste = element("ul");
   for (const s of v.stellen) { const z = element("li", "", s.text); z.prepend(element("strong", "", s.stelle)); liste.appendChild(z); }
-  platz.append(element("p", "neben", (suchart === "dateien" ? "Vorschau nach Stichwörtern" : "Vorschau aus der Suche") + ", noch nicht geprüft. Die Zeilen können an der Frage vorbeigehen."), liste);
+  platz.append(element("p", "neben", (suchart === "ordner" ? "Vorschau aus der Suche" : "Vorschau nach Stichwörtern") + ", noch nicht geprüft. Die Zeilen können an der Frage vorbeigehen."), liste);
   li.scrollIntoView({ block: "nearest" });
 }
 function fundstellenZeigen(e) {  // Wörtliches aus den Dateien als Auszug, nie als Antwort
@@ -682,16 +682,16 @@ async function verarbeiten(kennung, art) {  // art: "" Frage, "ordner" oder "dat
   suchart = art === undefined ? sessionStorage.getItem("vyvy_auftrag_suche") || "" : art;
   sessionStorage.setItem("vyvy_auftrag_suche", suchart);
   laeuft(true);
-  if (suchart) zeigeSuche({}, suchart === "dateien" ? "Ich suche in den Dateien" : "Ich suche im Ordner");
+  if (suchart === "ordner" || suchart === "dateien") zeigeSuche({}, suchart === "dateien" ? "Ich suche in den Dateien" : "Ich suche im Ordner");
   abbrechen.onclick = async () => { abbrechen.disabled = true; status.textContent = "Ich breche ab …"; await fetch("/v1/auftrag/" + encodeURIComponent(kennung), { method: "DELETE", headers: kopf() }).catch(() => {}); };
   try {
     const d = await abfragenBis(kennung, mein);
     raeumeVorab();
     if (d === null) return;
-    if (d.status === "abgebrochen") { eintrag("hinweis", "Der Auftrag wurde abgebrochen. Ihre Dateien und Ihre Frage sind noch da."); }
+    if (d.status === "abgebrochen") { eintrag("hinweis", suchart === "vorschlag" ? "Abgebrochen. Es wurde nichts angelegt." : "Der Auftrag wurde abgebrochen. Ihre Dateien und Ihre Frage sind noch da."); }
     else if (d.status === "fehler") { eintrag("fehler", d.fehler || "Der Dienst hat nicht geantwortet."); await dateiliste().catch(() => {}); }  // vor dem Fehler kann schon eine Datei entstanden sein
-    else if (d.ergebnis.art === "fundstellen") {
-      fundstellenZeigen(d.ergebnis);
+    else if (d.ergebnis.art === "fundstellen" || d.ergebnis.art === "vorschlag") {
+      if (d.ergebnis.art === "fundstellen") fundstellenZeigen(d.ergebnis); else vorschlagZeigen(d.ergebnis);
       for (const [id, text] of Object.entries(gesendet)) { const feld = document.getElementById(id); if (feld.value === text) feld.value = ""; }
       gesendet = {};
     }
@@ -893,31 +893,21 @@ function vorschlagZeigen(d) {
   form.appendChild(zeile); li.appendChild(form);
   li.scrollIntoView({ block: "nearest" });
 }
-let vorschlagAbbruch = null;
 document.getElementById("vorschlagform").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const feld = document.getElementById("bitte"), bitte = feld.value.trim(), dateien = gewaehlteDateien();
   if (!bitte || rechnet) return;
   if (dateien.length > 5) { status.textContent = "Bitte höchstens fünf Dateien ankreuzen."; return; }
-  const mein = ++epoche, abbruch = vorschlagAbbruch = new AbortController(), t0 = Date.now();
   laeuft(true); status.textContent = "Ich bereite einen Vorschlag vor …";
-  const uhr = setInterval(() => { dauer.textContent = Math.round((Date.now() - t0) / 1000) + " s"; }, 1000);
-  abbrechen.onclick = () => abbruch.abort();
+  gesendet = { bitte: feld.value };
   eintrag("frage", "Vorschlag: " + bitte);
   try {
-    const r = await fetch("/v1/aktion", { method: "POST", headers: kopf(), body: JSON.stringify({ bitte, dateien }), signal: abbruch.signal });
-    const d = await r.json().catch(() => null);
-    if (mein !== epoche) return;
+    const r = await fetch("/v1/aktion/auftrag", { method: "POST", headers: kopf(), body: JSON.stringify({ bitte, dateien }) });
     if (r.status === 404) { abgelaufen(); throw satz(ABGELAUFEN + "Ihre Dateien sind gelöscht. Bitte laden Sie sie noch einmal hoch."); }
+    const d = await r.json().catch(() => null);
     if (d === null || !r.ok) throw satz((d && d.fehler) || "Der Dienst hat nicht geantwortet.");
-    vorschlagZeigen(d);
-    feld.value = "";
-  } catch (e) {
-    if (mein === epoche) eintrag(abbruch.signal.aborted ? "hinweis" : "fehler", abbruch.signal.aborted ? "Abgebrochen. Es wurde nichts angelegt." : (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal versuchen.");
-  } finally {
-    clearInterval(uhr);
-    if (mein === epoche) { status.textContent = ""; laeuft(false); }
-  }
+    await verarbeiten(d.auftrag, "vorschlag");
+  } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal versuchen."); status.textContent = ""; laeuft(false); }
 });
 const aktion = document.getElementById("aktion"), felder = Array.from(document.querySelectorAll("#schnellformular fieldset")), SCHREIBEN = ["zahlungserinnerung", "rueckfrage"];
 aktion.addEventListener("change", () => {

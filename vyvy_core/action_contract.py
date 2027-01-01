@@ -23,6 +23,7 @@ from __future__ import annotations
 import datetime as dt
 import json
 import re
+import threading
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping
@@ -628,8 +629,8 @@ def pruefe(aktionen: dict[str, Aktion], dokument: dict, u: Unterlagen | None = N
             raise Abgelehnt("„<“ und „>“ gelten nur für Nummer, Datum und Betrag")
 
 
-def vorschlag(aktionen: dict[str, Aktion], modell, u: Unterlagen, bitte: str, frist: float = MF.FRIST_S, einbetter=None) -> dict | None:
-    """Ein Aufruf des Modells. None, wenn keine Aktion passt; `Abgelehnt`, wenn die Antwort nicht in den Vertrag passt oder die Unterlagen nicht in das Fenster.
+def vorschlag(aktionen: dict[str, Aktion], modell, u: Unterlagen, bitte: str, frist: float = MF.FRIST_S, einbetter=None, abbruch: threading.Event | None = None) -> dict | None:
+    """Ein Aufruf des Modells; `abbruch` schließt die Verbindung, der Modellserver hört dann auf zu rechnen. None, wenn keine Aktion passt; `Abgelehnt`, wenn die Antwort nicht in den Vertrag passt oder die Unterlagen nicht in das Fenster.
     Sind die Unterlagen zu lang, sieht das Modell je Datei den Anfang und die Abschnitte, die zur Bitte passen (vyvy_core/ordner_rag.auszug); die Person erfährt das im Hinweis."""
     if "document.open" in aktionen and nur_oeffnen(bitte):
         return oeffnen(aktionen, u, bitte)
@@ -645,7 +646,7 @@ def vorschlag(aktionen: dict[str, Aktion], modell, u: Unterlagen, bitte: str, fr
     zu_lang = "die Unterlagen sind zu lang für diesen Rechner"
     if gekuerzt and sum(len(m["content"]) for m in texte) > MF.MAX_ZEICHEN:
         raise Abgelehnt(zu_lang)
-    grenzen = {"timeout": frist} if getattr(modell, "liest_mit", False) else {}
+    grenzen = {"timeout": frist, "abbruch": abbruch or threading.Event()} if getattr(modell, "liest_mit", False) else {}
     form = schema(aktionen, len(u.zeilen), len(woerter(bitte)))
     if befohlen:  # die Bitte nennt die Aktion: Das Modell kann nur noch ihre Felder füllen, nicht in die Suche ausweichen
         form = schema({befohlen: aktionen[befohlen]}, len(u.zeilen), len(woerter(bitte)))["anyOf"][1]
