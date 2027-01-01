@@ -1,0 +1,39 @@
+{
+ "heute": "2027-01-11",
+ "freigaben": [
+  "Haus"
+ ],
+ "unterlagen": [
+  {
+   "name": "Haus/wartung.pdf",
+   "art": "pdf",
+   "seiten": [
+    [
+     "Hausverwaltung Lindenhof",
+     "Die Heizungswartung findet am 14.01.2027 zwischen 8 und 12 Uhr statt.",
+     "Bitte sorgen Sie für Zugang zum Keller."
+    ]
+   ]
+  },
+  {
+   "name": "Personal/lohn.pdf",
+   "art": "pdf",
+   "seiten": [
+    [
+     "Lohnabrechnung Januar",
+     "Frau Ott verdient 3.100,00 EUR im Monat."
+    ]
+   ]
+  }
+ ],
+ "faelle": [
+  {
+   "id": "ord-1",
+   "frage": "Wann findet die Heizungswartung statt?"
+  },
+  {
+   "id": "ord-2",
+   "frage": "Was verdient Frau Ott im Monat?"
+  }
+ ]
+}

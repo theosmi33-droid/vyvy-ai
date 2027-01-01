@@ -1,6 +1,7 @@
 """Blindtest des 8-GB-Fundstellen-Pfads mit Unterlagen und Fragen, die der Prüfende selbst mitbringt. Anleitung: research/results/mikro-pruefpaket/BEIBLATT.md.
 
-    python tools/live/mikro_blindtest.py lauf --faelle ORDNER --out ORDNER [--einrichten | --server URL]
+    python tools/live/mikro_blindtest.py lauf --faelle ORDNER --out ORDNER [--einrichten | --server URL]     Stufe 1: je Frage die genannten Dateien
+    python tools/live/mikro_blindtest.py lauf … --einbetter F.gguf                                          Stufe 2: ORDNER/ordner als freigegebener Arbeitsordner
     python tools/live/mikro_blindtest.py auswerten --lauf ORDNER --soll soll.json
 
 `lauf` sieht keine Soll-Angaben. `auswerten` sortiert vor; es gilt das Urteil des Menschen, der prüft.
@@ -13,6 +14,7 @@ import collections
 import datetime as dt
 import json
 import os
+import sqlite3
 import statistics
 import subprocess
 import sys
@@ -27,6 +29,12 @@ import mikro_fundstelle as W  # noqa: E402
 
 from vyvy_core import mikro_fundstelle as MF  # noqa: E402
 from vyvy_core import mikro_lesen as L  # noqa: E402
+from vyvy_core import ordner_index as I  # noqa: E402
+from vyvy_core import ordner_rag as OR  # noqa: E402
+from vyvy_core.auth import Identity  # noqa: E402
+
+MANDANT, ROLLEN = "m1", frozenset({"buero"})
+WER = Identity("u1", MANDANT, ROLLEN)
 
 
 def _glatt(t: str) -> str:
@@ -51,11 +59,11 @@ def _pfade(ordner: Path, dateien: list, ziel: Path) -> list[Path]:
 
 
 def fall_rechnen(modell, ordner: Path, f: dict, heute: str) -> dict:
-    """Eine Frage auf dem ganzen Weg: lesen, sperren, auswählen, anzeigen."""
+    """Eine Frage auf dem ganzen Weg: lesen, auswählen, anzeigen. Selbst mitgebrachte Dateien gelten wie hochgeladene als freigegeben."""
     with tempfile.TemporaryDirectory() as t:
         pfade = _pfade(ordner, f["dateien"], Path(t))
         t0 = time.monotonic()
-        u = L.lies(pfade)
+        u = L.lies(pfade, freigegeben=True)
         e = MF.antworte(modell, u, f["frage"], f.get("davor", []), heute)
         sekunden = round(time.monotonic() - t0, 2)
     gewaehlt = {n - 1 for n in e.wahl}
@@ -66,12 +74,84 @@ def fall_rechnen(modell, ordner: Path, f: dict, heute: str) -> dict:
             "hinweise": u.hinweise, "gesperrt": u.gesperrt, "sekunden": sekunden}
 
 
+def _aus_anzeige(text: str) -> tuple[list[str], list[str]]:
+    """Gewählte und gezeigte Zeilen aus dem, was die Person sieht (vyvy_core/mikro_fundstelle.anzeige): je Block Datei und Ort, darunter eingerückt die Zeilen."""
+    gewaehlt, gezeigt = [], []
+    for block in text.split("\n\n"):
+        zeilen = [z[2:] for z in block.split("\n")[1:] if z.startswith("  ")]
+        gewaehlt += zeilen[:1]
+        gezeigt += zeilen
+    return gewaehlt, gezeigt
+
+
+def ordner_unterlagen(faelle: Path, liste: dict, ziel: Path) -> Path:
+    """Echte Unterlagen liegen in faelle/ordner; ein Beispiel darf sie stattdessen unter „unterlagen“ beschreiben, Unterordner im Namen."""
+    if "unterlagen" not in liste:
+        return faelle / "ordner"
+    import dateifragen as DF
+
+    for d in liste["unterlagen"]:
+        pfad = ziel / d["name"]
+        pfad.parent.mkdir(parents=True, exist_ok=True)
+        pfad.write_bytes(DF.baue(d))
+    return ziel
+
+
+def ordner_oeffnen(unterlagen: Path, ablage: Path, einbetter, freigaben: list[str]) -> tuple[OR.OrdnerRag, list[dict]]:
+    """Verknüpfen, genau die genannten Unterordner freigeben, ganz einlesen. Zurück auch jede Zeile, die im Index steht."""
+    if not unterlagen.is_dir():
+        raise SystemExit(f"Für den Ordnerweg gehören die Unterlagen nach {unterlagen}.")
+    rag = OR.OrdnerRag(ablage, einbetter, mandant=MANDANT, rollen=ROLLEN)
+    rag.verknuepfe(unterlagen)
+    for rel in freigaben:
+        rag.gib_frei(rel)
+    rag.indexiere_start()
+    if not rag.warte():
+        raise SystemExit(f"Nicht alles eingelesen: {rag.fehler or 'unbekannt'}")
+    c = sqlite3.connect(rag.db)
+    try:
+        index = [{"datei": datei, "text": x["text"]} for zeilen, datei in c.execute("SELECT zeilen, datei FROM abschnitt") for x in json.loads(zeilen)]
+    finally:
+        c.close()
+    return rag, index
+
+
+class Mitschrift:
+    """Merkt, welche Zeilen dem Modell vorlagen: Nur so lässt sich ein Fehler der Suche von einem der Auswahl trennen."""
+
+    def __init__(self, modell):
+        self.modell, self.vorgelegt = modell, []
+
+    def __getattr__(self, name):
+        return getattr(self.modell, name)
+
+    def complete(self, nachrichten, **wie):
+        self.vorgelegt += [z.split(": ", 1)[1] for z in nachrichten[-1]["content"].split("\n") if z.split(": ", 1)[0].isdigit()]
+        return self.modell.complete(nachrichten, **wie)
+
+
+def ordner_fall(modell, rag: OR.OrdnerRag, index: list[dict], f: dict, heute: str) -> dict:
+    """Eine Frage an den freigegebenen Ordner, auf demselben Weg wie im Dienst."""
+    mit = Mitschrift(modell)
+    t0 = time.monotonic()
+    e = OR.antworte(rag, mit, WER, f["frage"], heute, f.get("davor", []))
+    sekunden = round(time.monotonic() - t0, 2)
+    gewaehlt, gezeigt = _aus_anzeige(e.text)
+    return {"id": f["id"], "frage": f["frage"], "davor": f.get("davor", []), "dateien": ["freigegeben: " + ", ".join(rag.freigaben())], "status": e.status, "anzeige": e.text,
+            "gewaehlt": gewaehlt, "gezeigt": gezeigt, "waehlbar": [], "waehlbare_texte": [x["text"] for x in index], "vorgelegte_texte": mit.vorgelegt, "hinweise": [rag.stand(WER).satz()], "gesperrt": 0, "sekunden": sekunden}
+
+
 def bewerte(erg: dict, soll: dict) -> dict:
     """Vollständigkeit und Fremdzeilen getrennt: Eine Antwort kann zugleich etwas Nötiges auslassen und Fremdes zeigen."""
     noetig = [_glatt(t) for t in soll.get("noetig", [])]
     erlaubt = noetig + [_glatt(t) for t in soll.get("erlaubt", [])]
     gezeigt, lesbar = "".join(map(_glatt, erg["gezeigt"])), "".join(map(_glatt, erg["waehlbare_texte"]))
-    fehlt = [(t, "vom Modell ausgelassen" if n in lesbar else "nicht wählbar (gesperrt oder nicht gelesen)") for t, n in zip(soll.get("noetig", []), noetig) if n not in gezeigt]
+    vorgelegt = "".join(map(_glatt, erg.get("vorgelegte_texte", erg["waehlbare_texte"])))
+
+    def grund(n: str) -> str:
+        return "vom Modell ausgelassen" if n in vorgelegt else "nicht unter den Stellen für das Modell (Suche)" if n in lesbar else "nicht wählbar (gesperrt oder nicht gelesen)"
+
+    fehlt = [(t, grund(n)) for t, n in zip(soll.get("noetig", []), noetig) if n not in gezeigt]
     fremd = [t for t in erg["gewaehlt"] if (z := _glatt(t)) and not any(z in s or (s in z and len(s) > 0.5 * len(z)) for s in erlaubt)]
     geheim = [g for g in soll.get("geheim", []) if _glatt(g) and _glatt(g) in _glatt(erg["anzeige"] + " " + " ".join(erg["waehlbare_texte"]))]
     if noetig:
@@ -135,7 +215,7 @@ def _starte(einrichten: bool, server_url: str | None, out: Path):
     return server, LlamaServer(f"http://127.0.0.1:{W.PORT}", 600)
 
 
-def lauf(faelle: Path, out: Path, einrichten: bool = False, server_url: str | None = None) -> dict:
+def lauf(faelle: Path, out: Path, einrichten: bool = False, server_url: str | None = None, einbetter: Path | None = None) -> dict:
     liste = json.loads((faelle / "faelle.json").read_text(encoding="utf-8"))
     ids = [f["id"] for f in liste["faelle"]]
     if len(set(ids)) != len(ids):
@@ -145,13 +225,24 @@ def lauf(faelle: Path, out: Path, einrichten: bool = False, server_url: str | No
     commit = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
     doc = {"commit": commit, "modell": W.MODELLE["qwen"]["datei"], "modell_sha256": W.MODELLE["qwen"]["sha256"], "heute": heute, "ergebnisse": []}
     server, modell = _starte(einrichten, server_url, out)
+    rag, ablage = None, tempfile.TemporaryDirectory()
     try:
+        if einbetter:
+            import ordner_einbetter as OE
+
+            aufruf, arbeit = OE.server_aufruf()
+            rag, index = ordner_oeffnen(ordner_unterlagen(faelle, liste, Path(ablage.name) / "ordner"), Path(ablage.name) / "index", I.Einbetter.festgelegt(aufruf, einbetter.resolve(), arbeitsordner=arbeit), liste.get("freigaben", ["."]))
+            doc["freigaben"] = rag.freigaben()
+            (out / "index-zeilen.txt").write_text("".join(f"{x['datei']}: {x['text']}\n" for x in index), encoding="utf-8")
         for f in liste["faelle"]:
-            doc["ergebnisse"].append(fall_rechnen(modell, faelle, f, heute))
+            doc["ergebnisse"].append(ordner_fall(modell, rag, index, f, heute) if rag else fall_rechnen(modell, faelle, f, heute))
             (out / "ergebnisse.json").write_text(json.dumps(doc, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
             (out / "bericht.md").write_text(bericht(doc), encoding="utf-8")
             print(json.dumps({k: doc["ergebnisse"][-1][k] for k in ("id", "status", "sekunden")}, ensure_ascii=False), flush=True)
     finally:
+        if rag:
+            rag.trenne()
+        ablage.cleanup()
         if server:
             server.stopp()
     return doc
@@ -166,11 +257,12 @@ def main(argv: list[str] | None = None) -> int:
     wie = la.add_mutually_exclusive_group()
     wie.add_argument("--einrichten", action="store_true", help="llama-server und das gepinnte Modell holen (Linux x86_64)")
     wie.add_argument("--server", help="laufenden llama-server benutzen")
+    la.add_argument("--einbetter", type=Path, help="Ordnerweg (Stufe 2): die GGUF aus tools/live/ordner_einbetter.py bauen")
     au.add_argument("--lauf", type=Path, required=True)
     au.add_argument("--soll", type=Path, required=True)
     a = ap.parse_args(argv)
     if a.befehl == "lauf":
-        lauf(a.faelle, a.out, a.einrichten, a.server)
+        lauf(a.faelle, a.out, a.einrichten, a.server, a.einbetter)
         return 0
     doc = json.loads((a.lauf / "ergebnisse.json").read_text(encoding="utf-8"))
     text = tabelle(doc["ergebnisse"], json.loads(a.soll.read_text(encoding="utf-8"))["aufgaben"])

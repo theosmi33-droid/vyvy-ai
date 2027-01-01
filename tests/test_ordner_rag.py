@@ -468,3 +468,40 @@ def test_vor_dem_einlesen_heisst_es_nicht_nicht_gefunden(umgebung):
     lies_ein(rag, ordner)
     spaeter = R.antworte(rag, Scripted(lambda n, s: json.dumps({"enthalten": False, "zeilen": "keine"})), WER, "Wer ist im Urlaub?", HEUTE)
     assert spaeter.text.startswith(R.KEIN_TREFFER) and "eingelesen" not in spaeter.text
+
+
+def test_blindtest_ordnerweg_liest_nur_das_freigegebene_und_wertet_die_anzeige_aus(umgebung, tmp_path):
+    """Das Prüfwerkzeug des Auditors geht den Weg des Dienstes: Nur Freigegebenes steht im Index, Geschütztes aus anderen Ordnern zählt als Leck."""
+    import mikro_blindtest as BT
+
+    rag, ordner, _, _ = umgebung
+    (ordner / "Rechnungen").mkdir()
+    (ordner / "Personal").mkdir()
+    word(ordner / "Rechnungen" / "a.docx", "Der Rechnungsbetrag lautet 1.250,00 EUR.", "Zahlbar bis 14.01.2027.")
+    word(ordner / "Personal" / "b.docx", "Frau Ott verdient 3.100,00 EUR.")
+    eigen, index = BT.ordner_oeffnen(ordner, tmp_path / "pruefablage", rag.einbetter, ["Rechnungen"])
+    try:
+        assert {x["datei"] for x in index} == {"Rechnungen/a.docx"}
+        erg = BT.ordner_fall(Scripted(lambda m, s: '{"enthalten": true, "zeilen": [1]}'), eigen, index, {"id": "o1", "frage": "Wie hoch ist der Rechnungsbetrag?"}, HEUTE)
+    finally:
+        eigen.trenne()
+    assert erg["status"] == "ok" and erg["gewaehlt"] == ["Der Rechnungsbetrag lautet 1.250,00 EUR."] and erg["gezeigt"][0] == erg["gewaehlt"][0]
+    wertung = BT.bewerte(erg, {"noetig": erg["gewaehlt"], "geheim": ["3.100,00"]})
+    assert wertung["art"] == "vollstaendig" and not wertung["leck"] and not wertung["fremd"]
+    assert erg["vorgelegte_texte"] == [x["text"] for x in index]
+    nicht_gefunden = BT.bewerte({**erg, "vorgelegte_texte": [], "gewaehlt": [], "gezeigt": []}, {"noetig": ["Zahlbar bis 14.01.2027."]})
+    assert [g for _, g in nicht_gefunden["fehlt"]] == ["nicht unter den Stellen für das Modell (Suche)"]
+
+
+def test_blindtest_ordnerbeispiel_laesst_sich_bauen_und_gibt_personal_nicht_frei(umgebung, tmp_path):
+    import mikro_blindtest as BT
+
+    rag, _, _, _ = umgebung
+    faelle = ROOT / "research" / "results" / "mikro-pruefpaket" / "beispiel-ordner"
+    liste = json.loads((faelle / "faelle.json").read_text(encoding="utf-8"))
+    soll = json.loads((faelle / "soll.json").read_text(encoding="utf-8"))["aufgaben"]
+    unterlagen = BT.ordner_unterlagen(faelle, liste, tmp_path / "gebaut")
+    eigen, index = BT.ordner_oeffnen(unterlagen, tmp_path / "pruefablage", rag.einbetter, liste["freigaben"])
+    eigen.trenne()
+    text = " ".join(x["text"] for x in index)
+    assert soll["ord-1"]["noetig"][0] in text and not any(g in text for g in soll["ord-2"]["geheim"])

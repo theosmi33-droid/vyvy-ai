@@ -649,6 +649,16 @@ jobs:
           set -euo pipefail
           python tools/live/ordner_einbetter.py pruefen --modell "$RUNNER_TEMP/einbetter/granite-embedding-97m-multilingual-r2-Q8_0.gguf" | tee "$RUNNER_TEMP/pruefen.txt"
           grep '^KOSINUS ' "$RUNNER_TEMP/pruefen.txt" >> "$GITHUB_STEP_SUMMARY"
+      - name: Blindtest-Werkzeug im Ordnerweg, am Beispiel mit beiden echten Modellen
+        if: ${{ matrix.maschine == 1 }}
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          grep '==' requirements.txt | grep -v -E '^(llama-cpp-python|huggingface_hub)==' > "$RUNNER_TEMP/pins.txt"
+          pip install --quiet -r "$RUNNER_TEMP/pins.txt"
+          P=research/results/mikro-pruefpaket/beispiel-ordner
+          python tools/live/mikro_blindtest.py lauf --faelle $P --out "$RUNNER_TEMP/ordnerlauf" --einrichten --einbetter "$RUNNER_TEMP/einbetter/granite-embedding-97m-multilingual-r2-Q8_0.gguf"
+          python tools/live/mikro_blindtest.py auswerten --lauf "$RUNNER_TEMP/ordnerlauf" --soll $P/soll.json | tee -a "$GITHUB_STEP_SUMMARY"
 
   ordner-suche:
     # tools/live/ordner_suche.py. Nur das Embedding-Modell, kein Sprachmodell.
