@@ -143,7 +143,7 @@ def beanstande(text: str, lauf) -> list[str]:
 
 
 # Sagt der Entwurf etwas zur Rechtslage? Absichtlich weit: Ein Hinweis zu viel schadet nicht, eine ungeprüfte Behauptung ohne Hinweis schon.
-_RECHTSLAGE = re.compile(r"(?i)§|\bArt\.\s*\d|\b(?:gesetz\w*|rechtlich\w*|rechtens|rechtsanspruch|verjähr\w*|verzug\w*|verzugs\w*|gewährleistung\w*|widerruf\w*|verpflichtet|anspruch\w*|haft(?:en|et|ung)\w*|kündigungsfrist\w*|mahnverfahren|inkasso\w*|gericht\w*|klage|klagen)\b")
+_RECHTSLAGE = re.compile(r"(?i)§|\bArt\.\s*\d|\b(?:gesetz\w*|rechtlich\w*|rechtens|rechtsanspruch|verjähr\w*|verzug\w*|verzugs\w*|gewährleistung\w*|widerruf\w*|verpflichtet|anspruch\w*|haft(?:en|et|ung)\w*|kündigungsfrist\w*|mahnverfahren|inkasso\w*|gericht\w*|klage|klagen|rechtsmittel\w*|kündig\w*|rücknahme\w*|(?:rück)?erstatt\w*|mindern|minderung)\b")
 RECHT_UNGEPRUEFT = "Der Entwurf sagt etwas zur Rechtslage. Vyvy hat das nicht geprüft."
 
 

@@ -22,7 +22,7 @@ _PASST = (
     ("zahlungserinnerung", re.compile(r"(?i)zahlungserinnerung|\bmahnung|offene[nr]?\s+(?:rechnung|betrag)")),
     ("reklamation", re.compile(r"(?i)reklam|mängelrüge|mangelhaft|beschädigt")),
     ("termin", re.compile(r"(?i)\btermin")),
-    ("kundenantwort", re.compile(r"(?i)(?:antwort\w*\b.*\b(?:kunde|kundin|anfrage)|\b(?:kunde|kundin|anfrage)\w*\b.*\bantwort)")),
+    ("kundenantwort", re.compile(r"(?i)(?:antwort\w*\b.*\b(?:kunde|kundin|anfrage)|\b(?:kunde|kundin|anfrage)\w*\b.*\bantwort|\bantworte\s+(?:frau|herrn)\b)")),
 )
 _EMPFAENGER = re.compile(r"\b(?:[Aa]n|[Ff]ür)\s+(Frau|Herrn?)\s+([A-ZÄÖÜ][a-zäöüß]+(?:-[A-ZÄÖÜ][a-zäöüß]+)?)\b")
 

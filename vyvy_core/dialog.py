@@ -249,7 +249,7 @@ _ANWEISUNG = re.compile(r"(?:Nenne?|Sage?|Schreibe?|Rechne|Frage?|Verwende|Über
 def ohne_anweisung(text: str) -> str:
     """Der Kern nennt die Gründe seiner Prüfung; manche sind Sätze an das Modell („Nenne die vom Programm gerechnete Arbeitszeit ohne Pause“). Die Person sieht nur, was ein Grund ist."""
     def nur_gruende(m: re.Match) -> str:
-        gruende = [g for g in m[1].split("; ") if not _ANWEISUNG.match(g)]
+        gruende = [g for g in m[1].split("; ") if not _ANWEISUNG.match(g) and len(g) < 60]  # der Kern schneidet bei 60 Zeichen ab: ein halber Satz sagt nichts
         return f" Nicht belegt: {'; '.join(gruende)}." if gruende else ""
 
     return _GRUENDE.sub(nur_gruende, text)

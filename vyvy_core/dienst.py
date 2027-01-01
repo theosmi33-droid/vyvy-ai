@@ -85,7 +85,7 @@ from . import schnellweg as SW
 from . import vorlagen
 from . import rechenfragen as RF
 from . import antwortpruefung, bedeutung, belegabgleich, beleghinweis, buerodatei, dateien, dialog, faktenkarte, model_pack, vorschau, vorspann
-from . import entwurf
+from . import entwurf, entwurfsform
 from . import angaben, belegurteil, entwurfstreue, fundstelle, schreibpruefung
 from . import startkontext
 from . import verify
@@ -586,6 +586,8 @@ class Dienst:
         if datum is not None and RF.reine_datumsfrage(frage):
             return self._schnell(sitzung, datum, frage, t0)
         rechnung = SW.fuehre_aus(datum).split("\n")[0] if datum is not None else ""
+        if rechnung and (schreibpruefung.ist_auftrag(frage) or entwurfsform.will_text(frage)) and dt.datetime.strptime(re.findall(r"\d{2}\.\d{2}\.\d{4}", rechnung)[-1], "%d.%m.%Y").date() < heute():
+            rechnung = ""  # „innert 10 Tagen“ neben einem alten Rechnungsdatum meint ab heute: ein Tag in der Vergangenheit geht nie in ein Schreiben
         kdoc = None if rechnung or auswahl.strip() else RF.kalenderdoc(frage, land, heute())  # Feiertage und Zeiträume in einer Frage mit Beiwerk
         if kdoc is not None and RF.ohne_nebenfrage(frage, land, heute()) and not (QP.rechtlich(frage) or (q := QP.pruefe(frage, land)).fehlt or q.klar):  # nur Umstände daneben: kein Modell (Lauf 53026115458: 10 von 28 Texten verworfen, bis 236 s)
             return self._schnell(sitzung, kdoc, frage, t0)
@@ -761,7 +763,7 @@ class Dienst:
         if vorhanden and texte and ans.status == "answered" and not ans.trace.get("belegurteil") and not abgeschnitten and not schreibpruefung.ist_auftrag(frage) and not auswahl.strip():  # die Stelle bestimmt das Programm, nicht das Modell
             echt = {v: k for k, v in GD.anzeigenamen(vorhanden).items()}
             text = fundstelle.anfuegen(text, frage, {echt.get(n, n): t for n, t in texte.items()})
-        if ans.status in ("answered", "written", "partial") and schreibpruefung.ist_auftrag(frage):
+        if ans.status in ("answered", "written", "partial") and schreibpruefung.ist_auftrag(frage) and text not in (entwurf.ANGEHALTEN, entwurf.ZU_VIELE):
             if schreibpruefung.schweizer(frage, land):
                 text = schreibpruefung.ohne_scharfes_s(text, f"{frage} {auswahl} {' '.join(texte.values())}")
             hinweise = [*hinweise, *schreibpruefung.hinweise(text, frage, auswahl), *entwurfstreue.abgleich(an_modell, text), *bedeutung.hinweise(text, frage, auswahl, "\n".join(texte.values()))]
@@ -779,7 +781,8 @@ class Dienst:
         if self.dateien_woertlich and not vorhanden and not allein:  # 8-GB-Profil, Kriterium 1.6: jeder Entwurf ohne Datei ist als solcher gekennzeichnet
             text, ist_entwurf = self._entwurf_ohne_datei(text, ans.status, frage, auswahl, land)
             if ist_entwurf:
-                hinweise = [*hinweise, *schreibpruefung.rechtshinweis(text)]
+                text, gestrichen = entwurfsform.ohne_fremde_vorschriften(entwurfsform.platzhalter(entwurfsform.ohne_wissenszeile(text)), f"{frage}\n{auswahl}")
+                hinweise = [*hinweise, *schreibpruefung.rechtshinweis(text), *([entwurfsform.GESTRICHEN.format(", ".join(gestrichen))] if gestrichen else [])]
         return 200, {"entwurf": ist_entwurf, "text": text, "ungeprueft": verify.UNGEPRUEFT.findall(text), **fuer_pruefer, "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
 
@@ -806,7 +809,7 @@ class Dienst:
     @staticmethod
     def _entwurf_ohne_datei(text: str, status: str, frage: str, auswahl: str, land: str) -> tuple[str, bool]:
         """Der Text und ob er ein Entwurf ist. Durfte die KI die verlangte Nachricht nicht liefern, steht darunter die feste Vorlage mit Platzhaltern."""
-        auftrag, brief = schreibpruefung.ist_auftrag(frage), bool(entwurfstreue.ist_nachricht(text))
+        auftrag, brief = schreibpruefung.ist_auftrag(frage) or entwurfsform.will_text(frage), entwurfstreue.ist_nachricht(text) or entwurfsform.ist_schreiben(text)
         if auftrag and not auswahl.strip() and not brief and status in ("refused", "partial") and (art := vorlagen.erkenne(frage)):
             vorlage = vorlagen.fuelle(art, {"name": vorlagen.empfaenger(frage), "land": "CH" if schreibpruefung.schweizer(frage, land) else ""})
             return f"{text}\n\nStattdessen eine Vorlage des Programms. Bitte füllen Sie die Stellen in eckigen Klammern aus:\n\n{vorlage}", True
