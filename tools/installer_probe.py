@@ -1,5 +1,5 @@
 """Prüft „Vyvy-Setup.exe“ auf einem Windows, das weggeworfen werden darf (sie installiert und löscht unter dem angemeldeten Benutzer): installieren, aktualisieren, Start aus dem Installationsordner,
-Verweigerung bei laufendem Programm, deinstallieren mit und ohne Daten. Nie auf einem Rechner mit echten Vyvy-Daten ausführen.
+Verweigerung bei laufendem Programm, deinstallieren mit und ohne Daten; mit --netznachweis zusätzlich tools/netznachweis_windows.py aus dem Installationsordner. Nie auf einem Rechner mit echten Vyvy-Daten ausführen.
 
     python tools/installer_probe.py --setup Vyvy-Setup.exe --daten <Datenordner mit geladenen Modellen> --auf-diesem-wegwerfrechner"""
 from __future__ import annotations
@@ -48,6 +48,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--setup", type=Path, required=True)
     ap.add_argument("--daten", type=Path, required=True, help="Datenordner mit geladenen Modellen für den Selbsttest")
     ap.add_argument("--auf-diesem-wegwerfrechner", action="store_true", required=True)
+    ap.add_argument("--netznachweis", type=Path, help="Ergebnisordner: aus dem installierten Stand jede Verbindung nach außen zählen (braucht Administratorrechte)")
     a = ap.parse_args(argv)
     o, setup = orte(), str(a.setup.resolve())
     pruefe(not o["wurzel"].exists() and eintrag() is None, "vorher ist nichts installiert")
@@ -60,6 +61,9 @@ def main(argv: list[str] | None = None) -> int:
     pruefe(e and e["DisplayName"] == "Vyvy" and e["InstallLocation"] == str(o["app"]) and e["EstimatedSize"] > 1000, "Eintrag unter „Installierte Apps“")
 
     pruefe(lauf([str(python), "-B", "-X", "utf8", "-m", "vyvy_core.paketstart", "--ja", "--selbsttest", "--daten", str(a.daten)], 900) == 0, "Selbsttest aus dem Installationsordner")
+    if a.netznachweis:
+        nachweis = str(Path(__file__).with_name("netznachweis_windows.py"))
+        pruefe(lauf([str(python), "-B", "-X", "utf8", nachweis, "--paket", str(o["app"]), "--modelle", str(a.daten / "modell"), "--aus", str(a.netznachweis)], 900) == 0, "aus dem installierten Stand keine Verbindung nach außen")
 
     (o["app"] / "alt-rest.txt").write_text("vom Stand davor", encoding="utf-8")
     pruefe(lauf([setup, "/S"]) == 0 and python.is_file() and not (o["app"] / "alt-rest.txt").exists(), "Update ersetzt den Programmordner ganz")

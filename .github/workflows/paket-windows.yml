@@ -143,8 +143,11 @@ jobs:
         run: |
           python tools\installer_windows.py --paket paket --aus "$env:RUNNER_TEMP\Vyvy-Setup.exe" 2>&1 | Tee-Object installer.txt
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          python tools\installer_probe.py --setup "$env:RUNNER_TEMP\Vyvy-Setup.exe" --daten "$env:RUNNER_TEMP\vyvy-daten" --auf-diesem-wegwerfrechner 2>&1 | Tee-Object -Append installer.txt
-          exit $LASTEXITCODE
+          python tools\installer_probe.py --setup "$env:RUNNER_TEMP\Vyvy-Setup.exe" --daten "$env:RUNNER_TEMP\vyvy-daten" --auf-diesem-wegwerfrechner --netznachweis "$env:RUNNER_TEMP\netznachweis-installiert" 2>&1 | Tee-Object -Append installer.txt
+          $rc = $LASTEXITCODE
+          $bericht = "$env:RUNNER_TEMP\netznachweis-installiert\netznachweis.txt"
+          if (Test-Path $bericht) { Copy-Item $bericht netznachweis-installiert.txt }
+          exit $rc
 
       - name: Ergebnis
         if: always()
@@ -161,6 +164,7 @@ jobs:
             messung.txt
             netznachweis.txt
             netznachweis.json
+            netznachweis-installiert.txt
             installer.txt
           if-no-files-found: ignore
           retention-days: 30
