@@ -209,3 +209,83 @@ def test_die_tempomessung_ordnet_die_gewaehlten_nummern_den_zeilen_der_anfrage_z
     assert T.zeilen_der_anfrage(MF.nachrichten(zeilen, "Was?", [], "2026-12-28")) == [{"datei": "a.docx", "text": "Kopf: erste"}, {"datei": "b.docx", "text": "zweite"}]
     werte = [{"weg": "ein Durchgang", "eigen": e, "status": s, "da": e, "genannt": e and s == "ok", "gesamt_s": float(n), "vorschau_s": 0.5, "stufen": 1} for n, (e, s) in enumerate([(True, "ok"), (False, "ok"), (False, "keine")], 1)]
     assert "| ein Durchgang | alle | 3 | 1 | 1 | 1 | 1 | 0 | 2.0 | 3.0 | 3.0 | 3 |" in T.tabelle(werte)
+
+
+def test_die_ordnerfrage_nennt_jede_stelle_einzeln_und_der_stand_die_undurchsuchten_dateien(modell, tmp_path):
+    rag = verknuepft(tmp_path)
+    (tmp_path / "unterlagen" / "notiz.txt").write_text("wird nicht gelesen", encoding="utf-8")
+    modell.skript = [{"content": json.dumps({"enthalten": True, "zeilen": [2]})}]
+    with laeuft(modell, tmp_path, ordner=rag) as (_, url, kopf):
+        assert rag.warte(120), rag.fehler
+        _, stand, _ = rufe(url, "/v1/ordner", kopf=kopf)
+        assert stand["nicht_zahl"] == 1 and stand["nicht"][0]["datei"] == "notiz.txt" and stand["nicht"][0]["grund"], stand
+        _, a, _ = rufe(url, "/v1/ordner", "POST", {"frage": "Welche Kündigungsfrist gilt?"}, kopf)
+        assert a["titel"] == "Gefundene Textstellen (Auszug)" and a["stellen"][0]["datei"] == "mietvertrag.docx" and "sechs Monate" in a["stellen"][0]["zeilen"][0], a
+        assert a["text"].startswith(a["titel"]) and isinstance(a["hinweise"], list) and a["hinweise"]
+
+
+def _lade_hoch(url, kopf, pfad: Path) -> str:
+    import urllib.request
+
+    anfrage = urllib.request.Request(url + "/v1/hochladen", data=pfad.read_bytes(), headers={**kopf, "X-Vyvy-Dateiname": pfad.name, "Content-Type": "application/octet-stream"}, method="POST")
+    with urllib.request.urlopen(anfrage, timeout=30) as r:
+        return json.loads(r.read())["name"]
+
+
+def test_stellen_aus_hochgeladenen_dateien_sind_woertlich_und_ohne_modelltext(modell, tmp_path):
+    word(tmp_path / "angebot.docx", "Angebot 17", "Die Lieferung erfolgt bis zum 03.02.2027.")
+    modell.skript = [{"content": json.dumps({"enthalten": True, "zeilen": [2]})}]
+    with laeuft(modell, tmp_path) as (_, url, kopf):
+        name = _lade_hoch(url, kopf, tmp_path / "angebot.docx")
+        code, start, _ = rufe(url, "/v1/fundstellen/auftrag", "POST", {"frage": "Bis wann erfolgt die Lieferung?", "dateien": [name]}, kopf)
+        assert code == 202, start
+        d = _bis(url, kopf, start["auftrag"], lambda d: d["status"] in ("fertig", "fehler"))
+        assert d["status"] == "fertig", d
+        e = d["ergebnis"]
+        assert e["art"] == "fundstellen" and e["status"] == "ok" and e["titel"] == "Gefundene Textstellen (Auszug)"
+        assert e["stellen"] == [{"datei": name, "ort": e["stellen"][0]["ort"], "zeilen": ["Die Lieferung erfolgt bis zum 03.02.2027."]}]
+        assert rufe(url, "/v1/fundstellen/auftrag", "POST", {"frage": "Wie?", "dateien": []}, kopf)[0] == 400
+        assert rufe(url, "/v1/fundstellen/auftrag", "POST", {"frage": "Wie?", "dateien": ["fehlt.docx"]}, kopf)[0] == 404
+        assert rufe(url, "/v1/fundstellen/auftrag", "POST", {"frage": "Wie?", "dateien": ["../x.docx"]}, kopf)[0] == 400
+        assert rufe(url, "/v1/fundstellen/auftrag", "POST", {"frage": "Wie?", "dateien": [name]}, {"X-Vyvy-Sitzung": "fremd"})[0] == 404
+
+
+def test_ein_ordner_wird_auf_der_seite_verknuepft_und_dadurch_nichts_gelesen(modell, tmp_path):
+    rag = verknuepft(tmp_path)
+    anderer, merken = tmp_path / "anderer", tmp_path / "ordner.txt"
+    anderer.mkdir()
+    word(anderer / "Rechnungen" / "r.docx", "Rechnung 7")
+    with laeuft(modell, tmp_path, ordner=rag, ordner_merken=merken) as (_, url, kopf):
+        assert rag.warte(120), rag.fehler
+        sende = lambda doc: rufe(url, "/v1/ordner/verknuepfen", "POST", doc, kopf)  # noqa: E731
+        assert sende({"pfad": str(anderer)})[0] == 400  # ohne Bestätigung nichts
+        assert sende({"pfad": "Rechnungen", "bestaetigt": True})[0] == 422
+        assert sende({"pfad": str(Path(anderer.anchor)), "bestaetigt": True})[0] == 422
+        assert sende({"pfad": str(tmp_path / "fehlt"), "bestaetigt": True})[0] == 422
+        assert sende({"pfad": str(tmp_path), "bestaetigt": True})[0] == 422  # der Index läge darin
+        code, stand, _ = sende({"pfad": f'"{anderer}"', "bestaetigt": True})
+        assert code == 200 and stand["verknuepft"] == str(anderer.resolve()) and stand["freigaben"] == [] and "Rechnungen" in stand["ordner"], stand
+        assert merken.read_text(encoding="utf-8") == str(anderer.resolve())
+        assert rufe(url, "/v1/ordner/verknuepfen", "POST", {"pfad": str(anderer), "bestaetigt": True}, {"X-Vyvy-Sitzung": "fremd"})[0] == 404
+
+
+def test_der_ordnerdialog_nennt_nur_den_pfad(modell, tmp_path, monkeypatch):
+    from vyvy_core import ordnerwahl
+
+    rag = verknuepft(tmp_path)
+    with laeuft(modell, tmp_path, ordner=rag) as (_, url, kopf):
+        monkeypatch.setattr(ordnerwahl, "befehl", lambda *a: None)
+        assert rufe(url, "/v1/ordner/waehlen", "POST", {}, kopf)[0] == 404
+        monkeypatch.setattr(ordnerwahl, "befehl", lambda *a: [sys.executable, "-c", "print('C:/B\\u00fcro', end='')"])
+        monkeypatch.setenv("PYTHONIOENCODING", "utf-8")
+        code, a, _ = rufe(url, "/v1/ordner/waehlen", "POST", {}, kopf)
+        assert (code, a) == (200, {"pfad": "C:/Büro"})
+        assert rag.ordner == (tmp_path / "unterlagen").resolve()  # der Dialog allein verknüpft nichts
+
+
+def test_der_dialogbefehl_nimmt_windows_powershell_mit_vollem_pfad():
+    from vyvy_core import ordnerwahl
+
+    assert ordnerwahl.befehl("linux") is None and ordnerwahl.befehl("darwin") is None
+    aufruf = ordnerwahl.befehl("win32")
+    assert aufruf[0].endswith("powershell.exe") and "System32" in aufruf[0] and "-STA" in aufruf

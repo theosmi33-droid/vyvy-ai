@@ -4,7 +4,7 @@
 
 Das Paket bringt Python, den Modellserver, die Texterkennung und die Anwendung mit, aber keine Gewichte. Das Sprachmodell lädt dieses Programm beim ersten Start nach Rückfrage von der festgelegten Stelle
 (core/lieferumfang.json: Repository, Revision, Größe, SHA-256). Weicht die Datei ab, startet nichts. Diese Abrufe sind die einzige Verbindung nach außen (über den Proxy des Rechners, falls einer eingestellt ist); sie senden keine Inhalte. Modellserver und Dienst hören nur auf diesem Rechner.
-Die Ordnersuche ist freiwillig: Wer beim ersten Start einen Ordner nennt, erlaubt zusätzlich den Abruf von IBMs Original (core/ordner_einbetter.json). Daraus setzt vyvy_core/einbetter_bau.py die geprüfte Datei zusammen; ohne sie startet Vyvy ohne Ordnersuche und sagt das.
+Die Ordnersuche ist freiwillig: Wer beim ersten Start zustimmt, erlaubt zusätzlich den Abruf von IBMs Original (core/ordner_einbetter.json); den Ordner verknüpft man auf der Seite. Daraus setzt vyvy_core/einbetter_bau.py die geprüfte Datei zusammen; ohne sie startet Vyvy ohne Ordnersuche und sagt das.
 Eine Testfassung, kein Installationsprogramm, keine Freigabe."""
 from __future__ import annotations
 
@@ -121,23 +121,18 @@ def rezeptdatei() -> Path:
     return ANWENDUNG / "core" / "ordner_einbetter.rezept"  # entsteht beim Paketbau, nie im Repository
 
 
-def suchordner(basis: Path, angegeben: Path | None, ja: bool, lies=input, sage=print) -> Path | None:
-    """Der eine Ordner, in dem Arbeitsordner freigegeben werden können. Beim ersten Start gefragt, die Antwort (auch „keiner“) bleibt gemerkt."""
+def suchordner(basis: Path, angegeben: Path | None, sage=print) -> Path | None:
+    """Der eine Ordner, in dem Arbeitsordner freigegeben werden können: der angegebene oder der zuletzt auf der Seite verknüpfte. Gefragt wird auf der Seite, nicht im Fenster."""
     merk = basis / "ordner.txt"
-    if angegeben is not None:
-        wahl = str(angegeben)
-    elif merk.is_file():
-        wahl = merk.read_text(encoding="utf-8").strip()
-    elif ja:
+    wahl = str(angegeben) if angegeben is not None else merk.read_text(encoding="utf-8").strip() if merk.is_file() else ""
+    if not wahl:
         return None
-    else:
-        wahl = lies("In welchem Ordner soll Vyvy suchen können? Gelesen wird nur, was Sie danach auf der Seite freigeben.\nKeinen Ordner mit Personal-, Lohn- oder Gesundheitsunterlagen wählen.\nPfad eingeben (leer = ohne Ordnersuche): ").strip().strip('"')
-    pfad = Path(wahl).expanduser().resolve() if wahl else None
-    if pfad is not None and (not pfad.is_dir() or basis.is_relative_to(pfad)):
-        sage(f"Ohne Ordnersuche: {pfad} ist kein Ordner oder enthält die Daten von Vyvy selbst.")
+    pfad = Path(wahl).expanduser().resolve()
+    if not pfad.is_dir() or basis.is_relative_to(pfad):
+        sage(f"Kein Ordner verknüpft: {pfad} ist kein Ordner oder enthält die Daten von Vyvy selbst.")
         return None
     basis.mkdir(parents=True, exist_ok=True)
-    merk.write_text(str(pfad or ""), encoding="utf-8")
+    merk.write_text(str(pfad), encoding="utf-8")
     return pfad
 
 
@@ -184,11 +179,15 @@ def server_befehl(server: Path, modell: Path, port: int, slots: Path, faeden: in
             "--host", "127.0.0.1", "--port", str(port), "--cache-ram", "0", "--no-repack", "--slot-save-path", str(slots)]
 
 
-def dienst_befehl(port: int, daten: Path, slots: Path, ordner: Path | None = None, einbetter: Path | None = None, server: Path | None = None) -> list[str]:
+def dienst_befehl(port: int, daten: Path, slots: Path, ordner: Path | None = None, einbetter: Path | None = None, server: Path | None = None, merken: Path | None = None) -> list[str]:
     befehl = [sys.executable, "-m", "vyvy_core.dienst", "--host", "127.0.0.1", "--port", str(port), "--pack", "qwen3.5-4b", "--mandant", "live", "--nativ",
               "--frist", str(FRIST_S), "--daten", str(daten), "--slot-ordner", str(slots), "--aktionen"]
-    if ordner and einbetter:
-        befehl += ["--ordner", str(ordner), "--ordner-modell", str(einbetter), "--ordner-server", str(server)]
+    if einbetter:
+        befehl += ["--ordner-modell", str(einbetter), "--ordner-server", str(server)]
+        if ordner:
+            befehl += ["--ordner", str(ordner)]
+        if merken:
+            befehl += ["--ordner-merken", str(merken)]
     return befehl
 
 
@@ -293,8 +292,9 @@ def starte(a: argparse.Namespace, sage=print) -> int:
         daten.mkdir(parents=True, exist_ok=True)
         ordner.mkdir(parents=True, exist_ok=True)
     elif not a.messen:
-        ordner = suchordner(basis, a.ordner, a.ja, sage=sage)
-    if ordner:
+        ordner = suchordner(basis, a.ordner, sage=sage)
+    merken = None if a.messen or a.selbsttest else basis / "ordner.txt"
+    if ordner or (merken and rezeptdatei().is_file()):
         einbetter = einbetter_bereitstellen(basis / "modell", a.ja, sage=sage)
         if einbetter is None and probe:
             raise Abbruch("Selbsttest nicht bestanden: Die Ordnersuche lässt sich nicht einrichten.")
@@ -306,7 +306,7 @@ def starte(a: argparse.Namespace, sage=print) -> int:
     bindungen = []  # Windows: Die Job-Objekte beenden die Kinder mit, auch wenn das Fenster geschlossen wird
     try:
         for befehl, name, adresse_ in ((server_befehl(server, modell, port_modell, slots, os.cpu_count() or 2), "Der Modellserver", url_modell),
-                                       (dienst_befehl(port_dienst, daten, slots, ordner, einbetter, server), "Der Dienst", url)):
+                                       (dienst_befehl(port_dienst, daten, slots, ordner, einbetter, server, merken), "Der Dienst", url)):
             protokoll = protokolle / ("modellserver.log" if adresse_ == url_modell else "dienst.log")
             sage(f"{name} startet …")
             with protokoll.open("wb") as f:

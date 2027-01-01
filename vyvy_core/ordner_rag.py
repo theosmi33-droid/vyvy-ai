@@ -608,5 +608,8 @@ def antworte(ordner: OrdnerRag, modell, who: Identity, frage: str, heute: str, d
             ordner.fenster = fenster(ordner.fenster, zeichen, time.perf_counter() - beginn, erg.status)
     if erg.status in ("keine", "nichts_lesbar"):
         kopf = WIRD_EINGELESEN if stand.wartet() and not gelesen and not ordner.fehler else KEIN_TREFFER  # wo noch nichts gelesen ist, wurde auch nichts „nicht gefunden“
-        return MF.Ergebnis("keine", "\n\n".join([kopf, "Zu beachten:\n" + "\n".join(f"- {h}" for h in u.hinweise)]), [])
+        return MF.Ergebnis("keine", "\n\n".join([kopf, "Zu beachten:\n" + "\n".join(f"- {h}" for h in u.hinweise)]), [], hinweise=tuple(u.hinweise))
+    if not ordner.maske_an:  # ein Dateiname, der dem Modell verborgen blieb, steht der Person in den Stellen ihrer eigenen Dateien
+        echt = {p.doc_id: p.meta["name"] for p in passagen}
+        erg = erg._replace(stellen=tuple({**s, "datei": echt.get(s["datei"], s["datei"])} for s in erg.stellen))
     return erg

@@ -112,6 +112,23 @@
     table.abgleich td { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: .75rem; }
     table.abgleich td::before { content: attr(data-spalte); color: var(--leise); font-weight: 400; overflow-wrap: anywhere; }
   }
+  #verlauf li.fundstellen { white-space: normal; }
+  #verlauf li.fundstellen h3, #verlauf li.vorschlag h3 { font-size: 1rem; margin: 0 0 .5rem; }
+  #verlauf li.fundstellen .stelle { margin: .75rem 0 0; border-left: 4px solid var(--marke); padding-left: .75rem; }
+  #verlauf li.fundstellen ul.beachten li, #verlauf li.vorschlag ul.beachten li { border: 0; border-radius: 0; background: none; padding: 0; white-space: pre-wrap; }
+  .stelle .woher { display: block; font-size: .85rem; color: var(--leise); }
+  .stelle blockquote { margin: 0; white-space: pre-wrap; }
+  #verlauf li.fundstellen ul.beachten, #verlauf li.vorschlag ul.beachten { margin: .75rem 0 0; padding-left: 1.25rem; color: var(--leise); font-size: .9rem; }
+  #verlauf li.vorschlag { white-space: normal; }
+  .vorschlag label { font-weight: 600; margin-top: .75rem; }
+  .vorschlag input { width: 100%; font: inherit; padding: .4rem .6rem; border: 1px solid var(--linie); border-radius: 4px; background: var(--flaeche); color: var(--text); }
+  .vorschlag .zitat { display: block; font-size: .85rem; color: var(--leise); }
+  #dateisuche, #vorschlagform { margin-top: 1rem; }
+  #ordnerwechsel { margin: .5rem 0 1rem; }
+  #dateisuche[hidden], #vorschlagform[hidden], #nichtliste[hidden], #ordnerteil[hidden] { display: none; }
+  #dateiwahl { display: flex; flex-direction: column; gap: .25rem; margin-bottom: .5rem; }
+  #dateisuche input[type=text], #vorschlagform input[type=text], #ordnerwahlform input[type=text] { flex: 1 1 16rem; font: inherit; padding: .5rem .75rem; border: 1px solid var(--linie); border-radius: 4px; background: var(--flaeche); color: var(--text); }
+  #nichtliste ul { margin: .25rem 0; padding-left: 1.25rem; overflow-wrap: anywhere; }
   footer { max-width: 52rem; margin: 0 auto; padding: 1rem; border-top: 1px solid var(--linie); color: var(--leise); font-size: .85rem; }
   footer a { color: var(--marke); }
 </style>
@@ -146,8 +163,31 @@
       <span id="status" role="status"></span><span id="dauer"></span>
     </div>
   </form>
+  <form id="dateisuche" hidden aria-labelledby="dateisuchetitel">
+    <label for="dateifrage" id="dateisuchetitel">Textstellen in hochgeladenen Dateien finden</label>
+    <div id="dateiwahl" role="group" aria-label="Dateien für die Suche, höchstens fünf"></div>
+    <div class="zeile"><input type="text" id="dateifrage" required maxlength="4000" autocomplete="off"><button type="submit" id="dateisuchen">Stellen finden</button></div>
+    <p class="hinweis">Gezeigt werden Zeilen im Wortlaut der Datei, keine Antwort der KI.</p>
+  </form>
+  <form id="vorschlagform" hidden aria-labelledby="vorschlagtitel">
+    <label for="bitte" id="vorschlagtitel">Aufgabe oder Termin vorschlagen lassen</label>
+    <div class="zeile"><input type="text" id="bitte" required maxlength="4000" autocomplete="off" placeholder="Zum Beispiel: Erinnere mich an die Zahlungsfrist"><button type="submit" class="zweit" id="vorschlagen">Vorschlagen</button></div>
+    <p class="hinweis">Vyvy führt nichts aus. Erst wenn Sie den Vorschlag übernehmen, entsteht eine Kalenderdatei auf diesem Rechner.</p>
+  </form>
   <section id="freigabe" hidden aria-labelledby="freigabetitel">
     <h2 id="freigabetitel">Arbeitsordner</h2>
+    <p id="verknuepft"></p>
+    <details id="ordnerwechsel" open>
+    <summary>Ordner verknüpfen</summary>
+    <form id="ordnerwahlform">
+      <label for="ordnerpfad">Pfad des Ordners</label>
+      <div class="zeile"><input type="text" id="ordnerpfad" required maxlength="1000" autocomplete="off" aria-describedby="pfadhinweis"><button type="button" class="zweit" id="ordnerdialog" hidden>Ordner auswählen …</button></div>
+      <p class="hinweis" id="pfadhinweis">Vollständiger Pfad, zum Beispiel aus der Adresszeile des Explorers. Verknüpfen liest noch nichts.</p>
+      <label class="haken"><input type="checkbox" id="pfadbestaetigt" required> Der Ordner enthält keine Personal-, Lohn- oder Gesundheitsunterlagen, und ich darf diese Daten verarbeiten.</label>
+      <div class="zeile"><button type="submit" class="zweit">Verknüpfen</button></div>
+    </form>
+    </details>
+    <div id="ordnerteil">
     <p id="freigabehinweis">Vyvy liest nur, was Sie freigeben – das aber vollständig, auch Namen, Löhne und Gesundheitsangaben. Geben Sie keine Personal-, Lohn- oder Gesundheitsordner frei.</p>
     <ul id="freigabeliste" aria-label="Freigegebene Ordner"></ul>
     <form id="freigabeformular">
@@ -160,6 +200,8 @@
       <p class="hinweis" id="maskenhinweis">Keine automatische Sperre für Lohn- oder Gesundheitsangaben. Gilt nicht für hochgeladene Dateien.</p>
     </div>
     <p class="hinweis" id="ordnerstand" role="status"></p>
+    <details id="nichtliste" hidden><summary></summary><ul></ul></details>
+    </div>
   </section>
   <form id="ordnerformular" hidden>
     <label for="ordnerfrage">In freigegebenen Ordnern suchen</label>
@@ -396,11 +438,25 @@ async function dateiliste() {
   const ul = document.getElementById("dateiliste"), dateien = (await r.json()).dateien;
   ul.replaceChildren();
   abgleichliste(dateien.map((f) => f.name));
+  suchliste(dateien.map((f) => f.name));
   for (const f of dateien) {
     const li = document.createElement("li"), a = document.createElement("a");
     a.className = "datei"; a.href = "#"; a.textContent = f.name; datei(f.name, a);
     li.appendChild(a); ul.appendChild(li);
   }
+}
+function gewaehlteDateien() { return Array.from(document.querySelectorAll("#dateiwahl input:checked"), (x) => x.value); }
+function suchliste(namen) {  // die zuletzt hochgeladenen fünf sind angekreuzt
+  const ziel = document.getElementById("dateiwahl"), vorher = new Map(Array.from(ziel.querySelectorAll("input"), (x) => [x.value, x.checked]));
+  const moeglich = namen.filter((n) => /\.(pdf|xml|docx|xlsx)$/i.test(n));
+  document.getElementById("dateisuche").hidden = !moeglich.length;
+  document.getElementById("vorschlagform").hidden = !moeglich.length;
+  ziel.replaceChildren(...moeglich.map((n, i) => {
+    const label = element("label", "haken"), wahl = document.createElement("input");
+    wahl.type = "checkbox"; wahl.value = n; wahl.checked = vorher.has(n) ? vorher.get(n) : i >= moeglich.length - 5;
+    label.append(wahl, element("span", "", n));
+    return label;
+  }));
 }
 const ZEICHEN = { "gleich": "=", "abweichend": "≠", "nur in einer Datei gefunden": "–", "nicht eindeutig": "?" };
 function abgleichliste(namen) {
@@ -475,11 +531,11 @@ document.getElementById("abgleichformular").addEventListener("submit", async (ev
   }
 });
 let rechnet = false, laedt = 0;
-function sperre() { senden.disabled = rechnet || laedt > 0; document.getElementById("ordnersuchen").disabled = rechnet; }
+function sperre() { senden.disabled = rechnet || laedt > 0; for (const id of ["ordnersuchen", "dateisuchen", "vorschlagen"]) document.getElementById(id).disabled = rechnet || laedt > 0; }
 function abgelaufen() {  // nach 30 Minuten ohne Eingabe endet das Gespräch auf dem Dienst; nichts davon geht still in ein neues über
   sitzung = ""; sessionStorage.removeItem("vyvy_sitzung");
   const liste = document.getElementById("dateiliste"), hatte = liste.children.length > 0;
-  liste.replaceChildren(); abgleichliste([]);
+  liste.replaceChildren(); abgleichliste([]); suchliste([]);
   return hatte;
 }
 const ABGELAUFEN = "Das Gespräch war lange unbenutzt und ist beendet, ";
@@ -552,12 +608,13 @@ function zeigeVorab(v) {  // was schon da ist, während das Modell noch arbeitet
   }
 }
 function element(art, klasse, text) { const e = document.createElement(art); if (klasse) e.className = klasse; if (text) e.textContent = text; return e; }
+let suchart = "";  // "ordner" oder "dateien", solange eine Suche läuft
 function suchblock() {  // Vorschau, Fortschritt und Abbrechen dort, wo gleich das geprüfte Ergebnis steht
   if (vorab.suche) return vorab.suche;
   const li = vorab.suche = eintrag("suche", ""), balken = element("progress"), knopf = element("button", "zweit", "Abbrechen"), stellen = element("div");
   balken.setAttribute("aria-label", "Fortschritt beim Lesen"); knopf.type = "button"; stellen.setAttribute("aria-hidden", "true");  // vorgelesen wird erst das geprüfte Ergebnis
   knopf.addEventListener("click", () => abbrechen.click());
-  li.append(element("strong", "", "Suche im Ordner"), balken, knopf, stellen);
+  li.append(element("strong", "", suchart === "dateien" ? "Suche in den Dateien" : "Suche im Ordner"), balken, knopf, stellen);
   li.scrollIntoView({ block: "nearest" });
   return li;
 }
@@ -569,8 +626,30 @@ function zeigeSuche(v, text) {
   if (!v.stellen || platz.childElementCount) return;
   const liste = element("ul");
   for (const s of v.stellen) { const z = element("li", "", s.text); z.prepend(element("strong", "", s.stelle)); liste.appendChild(z); }
-  platz.append(element("p", "neben", "Vorschau aus der Suche, noch nicht geprüft. Die Zeilen können an der Frage vorbeigehen."), liste);
+  platz.append(element("p", "neben", (suchart === "dateien" ? "Vorschau nach Stichwörtern" : "Vorschau aus der Suche") + ", noch nicht geprüft. Die Zeilen können an der Frage vorbeigehen."), liste);
   li.scrollIntoView({ block: "nearest" });
+}
+function fundstellenZeigen(e) {  // Wörtliches aus den Dateien als Auszug, nie als Antwort
+  const li = eintrag("antwort fundstellen", "");
+  if (e.stellen.length) {
+    li.appendChild(element("h3", "", e.titel));
+    for (const s of e.stellen) {
+      const block = element("div", "stelle");
+      block.append(element("span", "woher", s.datei + ", " + s.ort), element("blockquote", "", s.zeilen.join("\n")));
+      li.appendChild(block);
+    }
+  } else li.appendChild(element("p", "", e.text.split("\n\n")[0]));
+  if (e.hinweise.length) {
+    const ul = element("ul", "beachten");
+    ul.setAttribute("aria-label", "Zu beachten");
+    for (const h of e.hinweise) ul.appendChild(element("li", "", h));
+    li.appendChild(ul);
+  }
+  li.appendChild(element("span", "meta", "Wörtlich aus Ihren Dateien, keine Antwort der KI · " + Math.max(1, Math.round(e.sekunden)) + " s"));
+  if (e.stellen.length) kopierknopf(li, e.text);
+  li.classList.add("geprueft");
+  li.scrollIntoView({ block: "nearest" });
+  if (navigator.vibrate) navigator.vibrate(20);  // sichtbar (und am Telefon spürbar): jetzt steht das geprüfte Ergebnis da
 }
 function raeumeVorab() {
   for (const teil of ["gerechnet", "entwurf", "suche"]) { if (vorab[teil]) vorab[teil].remove(); vorab[teil] = null; }
@@ -597,12 +676,13 @@ async function abfragenBis(kennung, mein) {
     if (d.status === "fertig" || d.status === "fehler" || d.status === "abgebrochen") return d;
   }
 }
-async function verarbeiten(kennung, ordner) {
+async function verarbeiten(kennung, art) {  // art: "" Frage, "ordner" oder "dateien" eine Suche
   const mein = ++epoche;
   sessionStorage.setItem("vyvy_auftrag", kennung);
-  if (ordner) sessionStorage.setItem("vyvy_auftrag_ordner", "ja"); else ordner = sessionStorage.getItem("vyvy_auftrag_ordner") === "ja";
+  suchart = art === undefined ? sessionStorage.getItem("vyvy_auftrag_suche") || "" : art;
+  sessionStorage.setItem("vyvy_auftrag_suche", suchart);
   laeuft(true);
-  if (ordner) zeigeSuche({}, "Ich suche im Ordner");
+  if (suchart) zeigeSuche({}, suchart === "dateien" ? "Ich suche in den Dateien" : "Ich suche im Ordner");
   abbrechen.onclick = async () => { abbrechen.disabled = true; status.textContent = "Ich breche ab …"; await fetch("/v1/auftrag/" + encodeURIComponent(kennung), { method: "DELETE", headers: kopf() }).catch(() => {}); };
   try {
     const d = await abfragenBis(kennung, mein);
@@ -610,20 +690,24 @@ async function verarbeiten(kennung, ordner) {
     if (d === null) return;
     if (d.status === "abgebrochen") { eintrag("hinweis", "Der Auftrag wurde abgebrochen. Ihre Dateien und Ihre Frage sind noch da."); }
     else if (d.status === "fehler") { eintrag("fehler", d.fehler || "Der Dienst hat nicht geantwortet."); await dateiliste().catch(() => {}); }  // vor dem Fehler kann schon eine Datei entstanden sein
+    else if (d.ergebnis.art === "fundstellen") {
+      fundstellenZeigen(d.ergebnis);
+      for (const [id, text] of Object.entries(gesendet)) { const feld = document.getElementById(id); if (feld.value === text) feld.value = ""; }
+      gesendet = {};
+    }
     else {
       const e = d.ergebnis, li = eintrag("antwort", e.text, e.weg_regel === "schnellweg" ? "Vom Programm gerechnet, ohne KI" : Math.max(1, Math.round(e.sekunden)) + " s");
       for (const h of e.hinweise || []) { const p = document.createElement("p"); p.className = "beachten"; p.textContent = "Hinweis: " + h; li.lastChild.before(p); }
       for (const f of e.dateien || []) { const a = document.createElement("a"); a.className = "datei"; a.href = "#"; a.textContent = f.name; li.appendChild(document.createElement("br")); li.appendChild(a); datei(f.name, a); }
       hervorheben(li, e.text);
       kopierknopf(li, ohneZeichen(e.text).replace(/\*\*([^*\n]+)\*\*/g, "$1"));
-      if (ordner) { li.classList.add("geprueft"); li.scrollIntoView({ block: "nearest" }); if (navigator.vibrate) navigator.vibrate(20); }  // sichtbar (und am Telefon spürbar): jetzt steht das geprüfte Ergebnis da
-      if (PRAXISTEST && !ordner) urteilen(li, kennung, gesendet.frage || "", gesendet.auswahl || "", e.text);
+      if (PRAXISTEST) urteilen(li, kennung, gesendet.frage || "", gesendet.auswahl || "", e.text);
       for (const [id, text] of Object.entries(gesendet)) { const feld = document.getElementById(id); if (feld.value === text) feld.value = ""; }  // was inzwischen getippt wurde, bleibt
       gesendet = {};
       await dateiliste();
     }
   } catch (e) { raeumeVorab(); if (mein === epoche) eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); }
-  if (mein === epoche) { sessionStorage.removeItem("vyvy_auftrag"); sessionStorage.removeItem("vyvy_auftrag_ordner"); status.textContent = ""; laeuft(false); }
+  if (mein === epoche) { sessionStorage.removeItem("vyvy_auftrag"); sessionStorage.removeItem("vyvy_auftrag_suche"); status.textContent = ""; laeuft(false); }
 }
 const AUSWAHL_HOECHSTENS = 20000, zulang = document.getElementById("zulang");
 function pruefeLaenge() {  // nie still abschneiden: am Ende eines Textes steht oft das Wichtige
@@ -649,12 +733,12 @@ async function frageSenden(ev) {
 }
 document.getElementById("formular").addEventListener("submit", frageSenden);
 const ORDNER = document.body.dataset.ordner === "ja";
-document.getElementById("ordnerformular").hidden = !ORDNER;
-if (ORDNER) document.getElementById("datenlage").textContent = "Ein Ordner ist verknüpft. Gelesen wird nur, was Sie unten freigeben; alles bleibt auf diesem Rechner.";
+document.getElementById("ordnerformular").hidden = true;
+if (ORDNER) document.getElementById("datenlage").textContent = "Aus einem Ordner wird nur gelesen, was Sie unten freigeben; alles bleibt auf diesem Rechner.";
 const freigabe = document.getElementById("freigabe"), ordnerwahl = document.getElementById("freigabeordner"), maske = document.getElementById("maske"), ordnerstand = document.getElementById("ordnerstand");
 freigabe.hidden = !ORDNER;
 const ordnername = (rel) => rel === "." ? "Ganzer Ordner" : rel;
-let ordnerUhr = 0;
+let ordnerUhr = 0, verknuepftZuletzt = null;
 function zeigeFreigaben(d) {
   const liste = document.getElementById("freigabeliste");
   liste.replaceChildren(...d.freigaben.map((rel) => {
@@ -671,6 +755,17 @@ function zeigeFreigaben(d) {
   document.getElementById("maskenbereich").hidden = !d.maske.verfuegbar && !d.maske.an;
   maske.checked = d.maske.an;
   ordnerstand.textContent = [d.fehler, d.stand, d.liest_ein ? "Wird eingelesen …" : ""].filter(Boolean).join(" ");
+  document.getElementById("verknuepft").textContent = d.verknuepft ? "Verknüpft: " + d.verknuepft : "Noch ist kein Ordner verknüpft.";
+  document.getElementById("ordnerteil").hidden = !d.verknuepft;
+  if (d.verknuepft !== verknuepftZuletzt) { verknuepftZuletzt = d.verknuepft; document.getElementById("ordnerwechsel").open = !d.verknuepft; }  // verknüpft steht das Formular eingeklappt
+  document.getElementById("ordnerformular").hidden = !d.verknuepft;
+  document.getElementById("ordnerdialog").hidden = !d.dialog;
+  const ohneName = (x) => x.grund.startsWith(x.datei.split("/").pop() + ": ") ? x.grund.slice(x.datei.split("/").pop().length + 2) : x.grund;  // der Name steht schon davor
+  const nicht = document.getElementById("nichtliste"), zeilen = [...d.nicht.map((x) => x.datei + " – " + ohneName(x)), ...d.teilweise.map((x) => x.datei + " – nur teilweise: " + ohneName(x))];
+  const zahl = d.nicht_zahl + d.teilweise_zahl, rest = zahl - zeilen.length;
+  nicht.hidden = !zeilen.length;
+  nicht.querySelector("summary").textContent = "Nicht oder nur teilweise durchsucht: " + (zahl === 1 ? "1 Datei" : zahl + " Dateien");
+  nicht.querySelector("ul").replaceChildren(...zeilen.map((z) => element("li", "", z)), ...(rest > 0 ? [element("li", "", "und " + rest + " weitere")] : []));
   clearTimeout(ordnerUhr);
   if (d.liest_ein) ordnerUhr = setTimeout(ordnerLaden, 3000);
 }
@@ -696,6 +791,21 @@ document.getElementById("freigabeformular").addEventListener("submit", async (ev
   const haken = document.getElementById("freigabebestaetigt");
   if (await ordnerSenden("freigabe", { ordner: ordnerwahl.value, bestaetigt: haken.checked })) haken.checked = false;  // jede Freigabe wird einzeln bestätigt
 });
+document.getElementById("ordnerwahlform").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const pfad = document.getElementById("ordnerpfad"), haken = document.getElementById("pfadbestaetigt");
+  if (await ordnerSenden("verknuepfen", { pfad: pfad.value.trim(), bestaetigt: haken.checked })) ev.target.reset();
+});
+document.getElementById("ordnerdialog").addEventListener("click", async (ev) => {
+  const knopf = ev.currentTarget;
+  knopf.disabled = true; ordnerstand.textContent = "Der Ordnerdialog ist offen. Er kann hinter dem Browserfenster liegen.";
+  try {
+    const d = await ordnerAnfrage("/waehlen", {});
+    if (d.pfad) document.getElementById("ordnerpfad").value = d.pfad;
+    ordnerstand.textContent = "";
+  } catch (e) { ordnerstand.textContent = (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden."; }
+  finally { knopf.disabled = false; }
+});
 maske.addEventListener("change", () => ordnerSenden("maske", { an: maske.checked }));
 document.getElementById("token").addEventListener("change", () => { if (ORDNER) ordnerLaden(); });
 if (ORDNER) ordnerLaden();
@@ -713,8 +823,101 @@ document.getElementById("ordnerformular").addEventListener("submit", async (ev) 
     if (r.status === 404) { await neueSitzung(); r = await los(); }
     const d = await r.json().catch(() => null);
     if (d === null || !r.ok) throw satz((d && d.fehler) || "Der Dienst hat nicht geantwortet.");
-    await verarbeiten(d.auftrag, true);
+    await verarbeiten(d.auftrag, "ordner");
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); status.textContent = ""; laeuft(false); }
+});
+document.getElementById("dateisuche").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const feld = document.getElementById("dateifrage"), frage = feld.value.trim(), dateien = gewaehlteDateien();
+  if (!frage || rechnet) return;
+  if (!dateien.length || dateien.length > 5) { status.textContent = "Bitte eine bis fünf Dateien ankreuzen."; return; }
+  laeuft(true); status.textContent = "Ich suche in den Dateien";
+  gesendet = { dateifrage: feld.value };
+  eintrag("frage", "In " + dateien.join(", ") + ": " + frage);
+  const los = () => fetch("/v1/fundstellen/auftrag", { method: "POST", headers: kopf(), body: JSON.stringify({ frage, dateien }) });
+  try {
+    const r = await los();
+    if (r.status === 404) { abgelaufen(); throw satz(ABGELAUFEN + "Ihre Dateien sind gelöscht. Bitte laden Sie sie noch einmal hoch."); }
+    const d = await r.json().catch(() => null);
+    if (d === null || !r.ok) throw satz((d && d.fehler) || "Der Dienst hat nicht geantwortet.");
+    await verarbeiten(d.auftrag, "dateien");
+  } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); status.textContent = ""; laeuft(false); }
+});
+const FELDNAMEN = { title: "Titel", due: "Fällig am", date: "Datum", start: "Beginn", end: "Ende", person: "Zuständig", project: "Projekt", room: "Raum", attendees: "Teilnehmende", document: "Datei", query: "Suchbegriff", field: "Feld", op: "Vergleich", value: "Wert" };
+const PFLICHT = { "task.create": ["title"], "appointment.create": ["title", "date", "start"] };
+const TERMINARTEN = { title: "text", due: "date", date: "date", start: "time", end: "time" };
+function kalenderdatei(aktionsname, werte) {  // genau die gezeigten Werte, mehr nicht
+  const text = (t) => t.replace(/[\\;,]/g, (z) => "\\" + z).replace(/\r?\n/g, "\\n"), tag = (d) => d.replaceAll("-", ""), zeit = (d, z) => tag(d) + "T" + z.replace(":", "") + "00";
+  const zeilen = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Vyvy AI//Vorschlag//DE", "BEGIN:VEVENT", "UID:" + crypto.randomUUID() + "@vyvy.local", "DTSTAMP:" + new Date().toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z", "SUMMARY:" + text(werte.title)];
+  if (aktionsname === "appointment.create") zeilen.push("DTSTART:" + zeit(werte.date, werte.start), ...(werte.end ? ["DTEND:" + zeit(werte.date, werte.end)] : []), ...(werte.room ? ["LOCATION:" + text(werte.room)] : []));
+  else if (werte.due) zeilen.push("DTSTART;VALUE=DATE:" + tag(werte.due));
+  else zeilen[3] = "BEGIN:VTODO";
+  const notiz = ["person", "project", "attendees"].filter((n) => werte[n]).map((n) => FELDNAMEN[n] + ": " + werte[n]).join("\n");
+  if (notiz) zeilen.push("DESCRIPTION:" + text(notiz));
+  zeilen.push(zeilen[3] === "BEGIN:VTODO" ? "END:VTODO" : "END:VEVENT", "END:VCALENDAR");
+  return zeilen.join("\r\n") + "\r\n";
+}
+function speichere(name, inhalt, typ) {
+  const url = URL.createObjectURL(new Blob([inhalt], { type: typ })), a = document.createElement("a");
+  a.href = url; a.download = name; a.click(); URL.revokeObjectURL(url);
+}
+function vorschlagZeigen(d) {
+  if (d.status !== "vorschlag") { eintrag("hinweis", d.status === "abgelehnt" ? "Daraus ließ sich kein sicherer Vorschlag bilden. Es wurde nichts angelegt." : "Dafür gibt es keinen Vorschlag. Es wurde nichts angelegt."); return; }
+  const li = eintrag("antwort vorschlag", ""), art = d.dokument.aktion, felder = d.dokument.felder, form = document.createElement("form");
+  li.appendChild(element("h3", "", "Vorschlag: " + d.bezeichnung));
+  const kalender = art === "task.create" || art === "appointment.create";
+  const namen = [...Object.keys(felder), ...d.offen.filter((n) => kalender && (PFLICHT[art].includes(n) || n === "due"))];
+  const eingaben = {};
+  for (const name of namen) {
+    const f = felder[name], label = element("label", "", FELDNAMEN[name] || name), feld = document.createElement("input");
+    feld.type = kalender ? TERMINARTEN[name] || "text" : "text"; feld.value = f ? f.wert : ""; feld.required = kalender && PFLICHT[art].includes(name); feld.readOnly = !kalender;
+    eingaben[name] = feld;
+    label.appendChild(feld);
+    label.appendChild(element("span", "zitat", f ? (f.datei === "Bitte" ? "Aus Ihrer Bitte: „" : f.datei + ", " + f.ort + ": „") + f.zitat + "“" : "Nicht gefunden. Bitte selbst eintragen."));
+    form.appendChild(label);
+  }
+  if (d.hinweise && d.hinweise.length) { const ul = element("ul", "beachten"); for (const h of d.hinweise) ul.appendChild(element("li", "", h)); form.appendChild(ul); }
+  const zeile = element("div", "zeile"), ja = element("button", "", "Genau so übernehmen"), nein = element("button", "zweit", "Verwerfen"), meldung = element("span");
+  ja.type = "submit"; nein.type = "button"; meldung.setAttribute("role", "status");
+  const fertig = (text) => { for (const e of form.querySelectorAll("input, button")) e.disabled = true; meldung.textContent = text; };
+  nein.addEventListener("click", () => fertig("Verworfen. Es wurde nichts angelegt."));
+  form.addEventListener("submit", (ev) => {  // höchstens einmal, nur nach diesem Klick
+    ev.preventDefault();
+    const werte = Object.fromEntries(Object.entries(eingaben).map(([n, e]) => [n, e.value.trim()]));
+    speichere("vyvy-" + (art === "appointment.create" ? "termin" : "aufgabe") + ".ics", kalenderdatei(art, werte), "text/calendar");
+    fertig("Kalenderdatei gespeichert. Öffnen Sie sie, um den Eintrag in Ihren Kalender zu übernehmen.");
+  });
+  if (kalender) zeile.append(ja, nein, meldung);
+  else if (art === "document.open") { const name = d.namen[felder.document.wert] || felder.document.wert, a = element("a", "datei", "Datei öffnen: " + name); a.href = "#"; datei(name, a); zeile.append(a); }
+  else zeile.append(element("span", "", "Dafür ist in dieser Fassung keine Anwendung angebunden. Es wurde nichts ausgeführt."));
+  form.appendChild(zeile); li.appendChild(form);
+  li.scrollIntoView({ block: "nearest" });
+}
+let vorschlagAbbruch = null;
+document.getElementById("vorschlagform").addEventListener("submit", async (ev) => {
+  ev.preventDefault();
+  const feld = document.getElementById("bitte"), bitte = feld.value.trim(), dateien = gewaehlteDateien();
+  if (!bitte || rechnet) return;
+  if (dateien.length > 5) { status.textContent = "Bitte höchstens fünf Dateien ankreuzen."; return; }
+  const mein = ++epoche, abbruch = vorschlagAbbruch = new AbortController(), t0 = Date.now();
+  laeuft(true); status.textContent = "Ich bereite einen Vorschlag vor …";
+  const uhr = setInterval(() => { dauer.textContent = Math.round((Date.now() - t0) / 1000) + " s"; }, 1000);
+  abbrechen.onclick = () => abbruch.abort();
+  eintrag("frage", "Vorschlag: " + bitte);
+  try {
+    const r = await fetch("/v1/aktion", { method: "POST", headers: kopf(), body: JSON.stringify({ bitte, dateien }), signal: abbruch.signal });
+    const d = await r.json().catch(() => null);
+    if (mein !== epoche) return;
+    if (r.status === 404) { abgelaufen(); throw satz(ABGELAUFEN + "Ihre Dateien sind gelöscht. Bitte laden Sie sie noch einmal hoch."); }
+    if (d === null || !r.ok) throw satz((d && d.fehler) || "Der Dienst hat nicht geantwortet.");
+    vorschlagZeigen(d);
+    feld.value = "";
+  } catch (e) {
+    if (mein === epoche) eintrag(abbruch.signal.aborted ? "hinweis" : "fehler", abbruch.signal.aborted ? "Abgebrochen. Es wurde nichts angelegt." : (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal versuchen.");
+  } finally {
+    clearInterval(uhr);
+    if (mein === epoche) { status.textContent = ""; laeuft(false); }
+  }
 });
 const aktion = document.getElementById("aktion"), felder = Array.from(document.querySelectorAll("#schnellformular fieldset")), SCHREIBEN = ["zahlungserinnerung", "rueckfrage"];
 aktion.addEventListener("change", () => {
@@ -741,9 +944,9 @@ document.getElementById("schnellformular").addEventListener("submit", async (ev)
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal versuchen."); }
 });
 document.getElementById("neu").addEventListener("click", async () => {
-  epoche += 1; laeuft(false); raeumeVorab(); sessionStorage.removeItem("vyvy_auftrag"); sessionStorage.removeItem("vyvy_auftrag_ordner"); document.getElementById("ordnerformular").reset(); zulang.hidden = true;
+  epoche += 1; laeuft(false); raeumeVorab(); sessionStorage.removeItem("vyvy_auftrag"); sessionStorage.removeItem("vyvy_auftrag_suche"); document.getElementById("ordnerformular").reset(); zulang.hidden = true;
   if (sitzung) { await fetch("/v1/sitzung", { method: "DELETE", headers: kopf() }).catch(() => {}); }
-  sitzung = ""; sessionStorage.removeItem("vyvy_sitzung"); verlauf.replaceChildren(); document.getElementById("dateiliste").replaceChildren(); abgleichliste([]); document.getElementById("formular").reset(); document.getElementById("schnellformular").reset(); aktion.dispatchEvent(new Event("change")); status.textContent = "Neues Gespräch.";
+  sitzung = ""; sessionStorage.removeItem("vyvy_sitzung"); verlauf.replaceChildren(); document.getElementById("dateiliste").replaceChildren(); abgleichliste([]); suchliste([]); document.getElementById("dateisuche").reset(); document.getElementById("vorschlagform").reset(); document.getElementById("ordnerwahlform").reset(); document.getElementById("formular").reset(); document.getElementById("schnellformular").reset(); aktion.dispatchEvent(new Event("change")); status.textContent = "Neues Gespräch.";
   document.getElementById("freigabeformular").reset(); if (ORDNER) ordnerLaden();
 });
 dateiliste().catch(() => {});  // nach dem Neuladen sind die Dateien des Gesprächs noch da

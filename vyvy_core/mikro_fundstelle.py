@@ -108,18 +108,25 @@ def _folgezeilen(z: list[dict], i: int, gewaehlt: set[int]) -> list[str]:
 UEBERSCHRIFT = "Gefundene Textstellen (Auszug)"  # Vorgabe des Eigentümers: ein Auszug, keine Antwort
 
 
+def stellen(z: list[dict], wahl: list[int]) -> list[dict]:
+    """Die gewählten Stellen einzeln, für eine Oberfläche: Datei, Ort und die wörtlichen Zeilen."""
+    gewaehlt = {n - 1 for n in wahl}
+    return [{"datei": z[i]["datei"], "ort": _ort(z[i]), "zeilen": [z[i]["text"], *_folgezeilen(z, i, gewaehlt)]} for i in (n - 1 for n in wahl)]
+
+
 def anzeige(z: list[dict], wahl: list[int]) -> str:
     """Nur Wörtliches aus den Dateien: je Zeile Datei und Ort."""
     if not wahl:
         return KEINE
-    gewaehlt = {n - 1 for n in wahl}
-    return UEBERSCHRIFT + "\n\n" + "\n\n".join("\n".join([f"{z[i]['datei']}, {_ort(z[i])}:", f"  {z[i]['text']}", *(f"  {t}" for t in _folgezeilen(z, i, gewaehlt))]) for i in (n - 1 for n in wahl))
+    return UEBERSCHRIFT + "\n\n" + "\n\n".join("\n".join([f"{s['datei']}, {s['ort']}:", *(f"  {t}" for t in s["zeilen"])]) for s in stellen(z, wahl))
 
 
 class Ergebnis(NamedTuple):
     status: str  # ok · keine · nichts_lesbar · zu_lang · zeit · modellfehler · ungueltig
     text: str  # was die Person sieht, mit den Hinweisen zu den Dateien
     wahl: list[int]
+    stellen: tuple[dict, ...] = ()  # dasselbe in Teilen, für die Oberfläche
+    hinweise: tuple[str, ...] = ()
 
 
 _MELDUNG = {
@@ -135,7 +142,7 @@ def antworte(modell, u: Unterlagen, frage: str, davor: list[str], heute: str, fr
     """Der ganze Weg nach dem Lesen. Wirft nur `Abgebrochen`, wenn die Person abbricht; jeder Ausfall wird ein Satz. Modelltext erreicht die Person nie."""
     def ende(status: str, text: str = "", wahl: list[int] | None = None) -> Ergebnis:
         kopf = text or _MELDUNG[status]
-        return Ergebnis(status, "\n\n".join([kopf, *(["Zu beachten:\n" + "\n".join(f"- {h}" for h in u.hinweise)] if u.hinweise else [])]), wahl or [])
+        return Ergebnis(status, "\n\n".join([kopf, *(["Zu beachten:\n" + "\n".join(f"- {h}" for h in u.hinweise)] if u.hinweise else [])]), wahl or [], tuple(stellen(u.zeilen, wahl or [])), tuple(u.hinweise))
 
     if not u.zeilen:
         return ende("nichts_lesbar")

@@ -98,6 +98,8 @@ def test_das_startprogramm_nimmt_das_festgelegte_modell_und_die_gemessenen_einst
     dienst = PS.dienst_befehl(8000, Path("d"), Path("s"))
     assert dienst[1:3] == ["-m", "vyvy_core.dienst"] and "127.0.0.1" in dienst and "--ordner" not in dienst
     assert "--ordner-server" in PS.dienst_befehl(8000, Path("d"), Path("s"), Path("o"), Path("e.gguf"), Path("llama-server"))
+    ohne = PS.dienst_befehl(8000, Path("d"), Path("s"), None, Path("e.gguf"), Path("llama-server"), Path("ordner.txt"))
+    assert "--ordner-modell" in ohne and "--ordner-merken" in ohne and "--ordner" not in ohne  # verknüpft wird auf der Seite
 
 
 def test_der_selbsttest_verlangt_beide_antworten(monkeypatch):
@@ -318,20 +320,16 @@ def test_die_ordnersuche_wird_nur_mit_zustimmung_eingerichtet(tmp_path, monkeypa
     assert PS.einbetter_bereitstellen(ablage, sage=lambda s: None, hole=None) == ablage / "m.gguf"  # beim nächsten Start ohne Abruf
 
 
-def test_der_suchordner_wird_einmal_erfragt_und_nie_ueber_den_eigenen_daten_gewaehlt(tmp_path):
+def test_der_suchordner_kommt_von_der_seite_und_nie_ueber_den_eigenen_daten(tmp_path):
     basis, ordner = tmp_path / "vyvy", tmp_path / "unterlagen"
     ordner.mkdir()
-    fragen = []
+    assert PS.suchordner(basis, None, sage=lambda s: None) is None and not basis.exists()  # ohne Wahl wird nichts gefragt und nichts gemerkt
+    assert PS.suchordner(basis, ordner, sage=lambda s: None) == ordner.resolve()
+    assert PS.suchordner(basis, None, sage=lambda s: None) == ordner.resolve()
+    assert PS.suchordner(basis, tmp_path, sage=lambda s: None) is None  # enthält die Daten von Vyvy
+    ordner.rmdir()
+    assert PS.suchordner(basis, None, sage=lambda s: None) is None
 
-    def lies(frage):
-        fragen.append(frage)
-        return f'"{ordner}"'
-
-    assert PS.suchordner(basis, None, False, lies=lies, sage=lambda s: None) == ordner.resolve()
-    assert PS.suchordner(basis, None, False, lies=None, sage=lambda s: None) == ordner.resolve() and len(fragen) == 1
-    assert PS.suchordner(basis, tmp_path, False, sage=lambda s: None) is None  # enthält die Daten von Vyvy
-    assert PS.suchordner(tmp_path / "neu", None, True, sage=lambda s: None) is None and not (tmp_path / "neu").exists()  # --ja fragt nicht und merkt nichts
-    assert PS.suchordner(tmp_path / "ohne", None, False, lies=lambda f: "", sage=lambda s: None) is None and (tmp_path / "ohne" / "ordner.txt").read_text(encoding="utf-8") == ""
 
 
 def test_das_original_der_ordnersuche_ist_festgelegt():

@@ -24,9 +24,12 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   POST /v1/abgleich           {"dateien": ["a.pdf", "b.xml"]}: zwei bis fünf Dateien der Sitzung Angabe für Angabe nebeneinander (vyvy_core/belegabgleich.py), ohne Modell; Antwort {"dateien", "zeilen", "zusammenfassung", "hinweise", "kurztext"}
   POST /v1/urteil             nur im Praxistest (--praxistest): {"auftrag", "urteil": verschickt|geaendert|nicht, "frage", "auswahl", "antwort", "grund"} wird auf diesem Rechner festgehalten (vyvy_core/praxistest.py)
   DELETE /v1/sitzung          beendet die Sitzung und löscht ihren Slot
+  POST /v1/fundstellen/auftrag {"frage": "...", "dateien": ["a.pdf"]}: wörtliche Stellen aus Dateien des Gesprächs, als Auftrag wie /v1/ordner/auftrag; Ergebnis {"art": "fundstellen", "status", "titel", "stellen", "hinweise", "text", "sekunden"}
   POST /v1/ordner             nur mit --ordner: {"frage": "..."}; Fundstellen aus dem verknüpften Ordner (vyvy_core/ordner_rag.py), wörtliche Zeilen, nie Modelltext; Antwort {"status", "text", "sekunden"}
   POST /v1/ordner/auftrag     nur mit --ordner: dieselbe Frage als Auftrag (abfragen und abbrechen wie /v1/auftrag); unter "vorab" stehen "stellen" (ungeprüfte Vorschau aus der Suche) und "fortschritt" [gelesen, gesamt]
   GET  /v1/ordner             nur mit --ordner: {"stand": "...", "liest_ein": bool, "fehler": "...", "freigaben": [...], "ordner": [...], "maske": {"an": bool, "verfuegbar": bool}}
+  POST /v1/ordner/verknuepfen nur mit --ordner-modell: {"pfad": "C:\\Büro", "bestaetigt": true}; der Ordner, in dem freigegeben werden darf. Gelesen wird dadurch nichts
+  POST /v1/ordner/waehlen     öffnet unter Windows den Ordnerdialog dieses Rechners und nennt nur den Pfad {"pfad"}; nie bei einem Dienst mit Zugangsschlüssel
   POST /v1/ordner/freigabe    nur mit --ordner: {"ordner": "Rechnungen", "bestaetigt": true}; gibt einen Unterordner („.“: alles) zum Lesen frei. Ohne Freigabe wird NICHTS gelesen
   POST /v1/ordner/widerruf    nur mit --ordner: {"ordner": "Rechnungen"} oder {} (alle); nimmt die Freigabe zurück und das Gelesene aus dem Index, eine laufende Ordnerfrage wird verworfen
   POST /v1/ordner/maske       nur mit --ordner: {"an": bool}; die Zusatz-Maske für feste Muster (vyvy_core/maske.py, --maske-modell). Keine Sperre für Lohn- oder Gesundheitsangaben
@@ -72,6 +75,7 @@ from . import mikro_lesen as ML
 from . import maske as MK
 from . import ordner_index as OI
 from . import ordner_rag as OR
+from . import ordnerwahl
 from . import bueroweg as BW
 from . import quellenpflicht as QP
 from . import kern as K
@@ -103,6 +107,8 @@ MAX_FRAGE = 4000
 SPEICHER_MAX = 120 * 1024 * 1024  # all office files of all conversations together: the volatile memory of the container (/run/vyvy, 256 MB in service-check.yml) also holds logs and data
 SPEICHER_VOLL = "Der Speicher des Dienstes für Dateien ist voll. Bitte später noch einmal versuchen oder ein Gespräch beenden."
 MAX_AUSWAHL = 20000
+NICHT_GEZEIGT = 50  # so viele nicht durchsuchte Dateien nennt der Ordnerstand beim Namen, die Zahl nennt alle
+VORSCHAU = 5  # Zeilen der ungeprüften Vorschau aus Dateien des Gesprächs
 LESEN_HOECHSTENS = 12000  # Zeichen aus Dateien je Frage, zwei volle Dateien (bueroweg.MAX_TEXT); mehr kostet auf der CPU Minuten
 UNVOLLSTAENDIG = "Diese Antwort ist unvollständig, weil sie zu lang geworden ist. Bitte verlangen Sie eine kürzere Fassung oder teilen Sie die Aufgabe in mehrere Teile auf."
 BEARBEITUNG_ZU_LANG = "Die bearbeitete Fassung ist zu lang geworden und wurde deshalb verworfen. Bitte lassen Sie den Text in kürzeren Abschnitten bearbeiten."
@@ -300,6 +306,10 @@ class _Auftrag:
         self.aus_ordner = False  # das Ergebnis stammt aus dem Ordner: Mit einem Widerruf wird es verworfen
 
 
+def _fundstellen(erg: MF.Ergebnis, t0: float) -> dict:
+    return {"art": "fundstellen", "status": erg.status, "text": erg.text, "titel": MF.UEBERSCHRIFT, "stellen": list(erg.stellen), "hinweise": list(erg.hinweise), "sekunden": round(time.monotonic() - t0, 2)}
+
+
 def _status_aus(m: dict) -> tuple[str, str] | None:
     """Der Schritt, den der Kern meldet, als Status des Auftrags in den Worten der Person."""
     art, text = m.get("art"), str(m.get("text") or "")
@@ -323,7 +333,7 @@ def _status_aus(m: dict) -> tuple[str, str] | None:
 class Dienst:
     def __init__(self, server: LlamaServer, daten: Path, *, mandant: str = "live", max_sitzungen: int = 50, warten_s: float = 8.0, frist_s: float = 120.0, rate_je_minute: float = 20.0,
                  stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False, verwaist_s: float = 45.0,
-                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0, dateihilfe: str = "lesen", praxistest: Path | None = None, erster_entwurf: bool = False, ordner: OR.OrdnerRag | None = None, aktionen: bool = False) -> None:
+                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0, dateihilfe: str = "lesen", praxistest: Path | None = None, erster_entwurf: bool = False, ordner: OR.OrdnerRag | None = None, aktionen: bool = False, ordner_merken: Path | None = None) -> None:
         if dateihilfe not in GD.STUFEN:
             raise ValueError(f"Dateihilfe: {', '.join(GD.STUFEN)}")
         self.dateihilfe = dateihilfe
@@ -362,6 +372,7 @@ class Dienst:
         self._modell_seit, self._modell_n, self._vor_abbruch = 0.0, 0, threading.Event()  # wie viele Fragen gerade das Modell brauchen und wann die letzte endete
         self._vorrechner: threading.Thread | None = None
         self.ordner, self.aktionen, self._abgeglichen = ordner, aktionen, uhr()  # vor dem Vorrechner: der sieht nach, ob noch eingelesen wird
+        self.ordner_merken, self._dialog = ordner_merken, threading.Lock()
         if ordner is not None:
             ordner.indexiere_start()
         if slot_ordner is not None:  # der Ordner, in den der Modellserver Slot-Zustände schreibt (--slot-save-path): nur damit lässt sich der Vorspann aufheben
@@ -871,22 +882,7 @@ class Dienst:
             a.fertig_um, a.entwurf, a.gerechnet, a.stellen, a.fortschritt = self._uhr(), "", [], [], None
 
     def _arbeite_ordner(self, sitzung: str, a: _Auftrag, frage: str) -> None:
-        def melde(m: dict) -> None:
-            with self._lock_a:
-                if a.status not in AKTIV or a.abbruch.is_set():
-                    return
-                art = m.get("art")
-                if art == "warten":
-                    a.status, a.text = "wartet", m["text"]
-                elif art in ("denken", "suchen"):
-                    a.status, a.text = "denkt", "Ich suche im Ordner"
-                elif art == "vorschau":
-                    a.stellen = m["stellen"]
-                elif art == "lesen":
-                    a.status, a.text, a.fortschritt = "liest_dateien", "Das Modell liest die besten Stellen" if m["stufe"] == 1 else "Dort stand es nicht. Das Modell liest die weiteren Stellen", None
-                elif art == "fortschritt":
-                    a.fortschritt = [m["gelesen"], m["gesamt"]]
-
+        melde = self._melde_suche(a, "Ich suche im Ordner")
         melde({"art": "suchen"})
         self._beende(a, *self._frage_den_ordner(sitzung, frage, a.abbruch, melde))
 
@@ -1095,11 +1091,71 @@ class Dienst:
             return 503, {"fehler": str(e)}
         except Exception:  # noqa: BLE001 - nie ein Fehlertext mit Inhalten im Protokoll; auch „abgebrochen“ landet hier, den Status setzt dann der Auftrag
             return 500, {"fehler": "Bei der Suche im Ordner ist ein Fehler aufgetreten. Bitte noch einmal versuchen."}
-        return 200, {"status": erg.status, "text": erg.text, "sekunden": round(time.monotonic() - t0, 2)}
+        return 200, _fundstellen(erg, t0)
 
     def ordner_stand(self) -> dict:
-        return {"stand": self.ordner.stand(self.who).satz(), "liest_ein": self.ordner.liest_ein(), "fehler": self.ordner.fehler, "freigaben": self.ordner.freigaben(), "ordner": self.ordner.unterordner(),
+        s = self.ordner.stand(self.who)
+        liste = lambda paare: [{"datei": d, "grund": g} for d, g in paare[:NICHT_GEZEIGT]]  # noqa: E731
+        return {"stand": s.satz(), "liest_ein": self.ordner.liest_ein(), "fehler": self.ordner.fehler, "freigaben": self.ordner.freigaben(), "ordner": self.ordner.unterordner(),
+                "nicht": liste(s.nicht), "nicht_zahl": len(s.nicht), "teilweise": liste(s.teilweise), "teilweise_zahl": len(s.teilweise),
+                "verknuepft": str(self.ordner.ordner or ""), "dialog": not self.token and ordnerwahl.befehl() is not None,
                 "maske": {"an": self.ordner.maske_an, "verfuegbar": self.ordner.maske is not None}}
+
+    def fundstellen_auftrag(self, sitzung: str, doc: dict) -> tuple[int, dict]:
+        """Wörtliche Stellen aus Dateien des Gesprächs: dieselbe Auswahl wie im Ordner, nie Modelltext."""
+        frage, namen = doc.get("frage"), doc.get("dateien")
+        if not isinstance(frage, str) or not frage.strip() or len(frage) > MAX_FRAGE:
+            return 400, {"fehler": f"Die Frage fehlt oder ist länger als {MAX_FRAGE} Zeichen."}
+        if not isinstance(namen, list) or not 0 < len(namen) <= 5 or not all(isinstance(n, str) and DATEINAME.fullmatch(n) for n in namen):
+            return 400, {"fehler": "Bitte eine bis fünf Dateien dieses Gesprächs auswählen."}
+        if not self.kenne(sitzung):
+            return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
+        pfade = [self.datei(sitzung, n) for n in namen]
+        if None in pfade:
+            return 404, {"fehler": "Eine der Dateien gibt es in diesem Gespräch nicht (mehr)."}
+        return self._starte(sitzung, self._arbeite_fundstellen, (frage, pfade))
+
+    def _arbeite_fundstellen(self, sitzung: str, a: _Auftrag, frage: str, pfade: list[Path]) -> None:
+        melde = self._melde_suche(a, "Ich suche in den Dateien")
+        t0 = time.monotonic()
+        try:
+            melde({"art": "lesen_dateien"})
+            with self._ordner_ruht(), self._leser:
+                u = ML.lies(pfade, freigegeben=True)  # selbst hochgeladen: für dieses Gespräch freigegeben
+            if vorab := MF.stichwort(u.zeilen, frage, []):
+                melde({"art": "vorschau", "stellen": [{"stelle": f"{s['datei']}, {s['ort']}", "text": " ".join(s["zeilen"])} for s in MF.stellen(u.zeilen, vorab[:VORSCHAU])]})
+            with self._modell(sitzung, a.abbruch, melde) as modell:
+                melde({"art": "lesen", "stufe": 1})
+                erg = MF.antworte(modell, u, frage, [], heute().isoformat(), frist=min(self.frist_s, MF.FRIST_S), abbruch=a.abbruch, fortschritt=lambda g, t: melde({"art": "fortschritt", "gelesen": g, "gesamt": t}))
+            code, doc = 200, _fundstellen(erg, t0)
+            doc["stellen"] = [{**s, "datei": u.namen.get(s["datei"], s["datei"])} for s in doc["stellen"]]  # ihre eigenen Dateinamen, auch wenn das Modell sie nicht sah
+        except Overloaded:
+            code, doc = 503, BELEGT
+        except Exception:  # noqa: BLE001 - nie ein Fehlertext mit Inhalten im Protokoll; auch „abgebrochen“ landet hier, den Status setzt dann der Auftrag
+            code, doc = 500, {"fehler": "Bei der Suche in den Dateien ist ein Fehler aufgetreten. Bitte noch einmal versuchen."}
+        self._beende(a, code, doc)
+
+    def _melde_suche(self, a: _Auftrag, sucht: str):
+        """Der Fortgang einer Suche im Auftrag, in den Worten der Person."""
+        def melde(m: dict) -> None:
+            with self._lock_a:
+                if a.status not in AKTIV or a.abbruch.is_set():
+                    return
+                art = m.get("art")
+                if art == "warten":
+                    a.status, a.text = "wartet", m["text"]
+                elif art in ("denken", "suchen"):
+                    a.status, a.text = "denkt", sucht
+                elif art == "lesen_dateien":
+                    a.status, a.text = "liest_dateien", "Ich lese die Dateien"
+                elif art == "vorschau":
+                    a.stellen = m["stellen"]
+                elif art == "lesen":
+                    a.status, a.text, a.fortschritt = "liest_dateien", "Das Modell liest die besten Stellen" if m["stufe"] == 1 else "Dort stand es nicht. Das Modell liest die weiteren Stellen", None
+                elif art == "fortschritt":
+                    a.fortschritt = [m["gelesen"], m["gesamt"]]
+
+        return melde
 
     def _ordner_einstellung(self, sitzung: str) -> tuple[int, dict] | None:
         if not self.kenne(sitzung):
@@ -1115,6 +1171,47 @@ class Dienst:
                 if a.aus_ordner:
                     a.abbruch.set()
                     a.status, a.text, a.doc, a.stellen, a.fertig_um = "abgebrochen", "Die Freigabe wurde geändert.", None, [], self._uhr()
+
+    def ordner_verknuepfen(self, sitzung: str, doc: dict) -> tuple[int, dict]:
+        """Der Ordner, in dem freigegeben werden darf. Gelesen wird dadurch noch nichts."""
+        if (nein := self._ordner_einstellung(sitzung)) is not None:
+            return nein
+        pfad = doc.get("pfad")
+        if not isinstance(pfad, str) or not pfad.strip() or len(pfad) > 1000 or "\0" in pfad or doc.get("bestaetigt") is not True:
+            return 400, {"fehler": "Bitte einen Ordner angeben und bestätigen, dass er keine Personal-, Lohn- oder Gesundheitsunterlagen enthält."}
+        ziel = Path(pfad.strip().strip('"')).expanduser()
+        if not ziel.is_absolute():
+            return 422, {"fehler": "Bitte den vollständigen Pfad angeben, zum Beispiel C:\\Büro\\Rechnungen."}
+        try:
+            ziel = ziel.resolve()
+            if ziel.parent == ziel:
+                return 422, {"fehler": "Ein ganzes Laufwerk lässt sich nicht verknüpfen. Bitte einen Ordner darauf wählen."}
+            self.ordner.verknuepfe(ziel)
+        except OI.OrdnerFehler as e:
+            return 422, {"fehler": str(e)}
+        except OSError:
+            return 422, {"fehler": "Auf diesen Ordner kann nicht zugegriffen werden."}
+        self._verwirf_ordner_auftraege()
+        if self.ordner_merken is not None:
+            self.ordner_merken.write_text(str(ziel), encoding="utf-8")
+        self.ordner.indexiere_start()
+        return 200, self.ordner_stand()
+
+    def ordner_waehlen(self, sitzung: str, doc: dict) -> tuple[int, dict]:
+        """Öffnet den Ordnerdialog des Rechners und gibt nur den Pfad zurück."""
+        if (nein := self._ordner_einstellung(sitzung)) is not None:
+            return nein
+        aufruf = None if self.token else ordnerwahl.befehl()
+        if aufruf is None:
+            return 404, {"fehler": "Hier gibt es keinen Ordnerdialog. Bitte den Pfad eintragen."}
+        if not self._dialog.acquire(blocking=False):
+            return 409, {"fehler": "Der Ordnerdialog ist schon offen. Er kann hinter dem Browserfenster liegen."}
+        try:
+            return 200, {"pfad": ordnerwahl.waehle(aufruf)}
+        except (OSError, subprocess.SubprocessError):
+            return 503, {"fehler": "Der Ordnerdialog ließ sich nicht öffnen. Bitte den Pfad eintragen."}
+        finally:
+            self._dialog.release()
 
     def ordner_freigabe(self, sitzung: str, doc: dict) -> tuple[int, dict]:
         if (nein := self._ordner_einstellung(sitzung)) is not None:
@@ -1178,7 +1275,7 @@ class Dienst:
         except Exception:  # noqa: BLE001
             return 500, {"fehler": "Beim Vorschlag ist ein Fehler aufgetreten. Es wurde nichts ausgeführt."}
         ergebnis = {"status": "keine"} if dokument is None else {"status": "vorschlag", "dokument": dokument, "offen": AC.offen(aktionen, dokument), "bezeichnung": aktionen[dokument["aktion"]].bezeichnung}
-        return 200, {**ergebnis, "hinweise": u.hinweise, "sekunden": round(time.monotonic() - t0, 2)}
+        return 200, {**ergebnis, "namen": u.namen, "hinweise": u.hinweise, "sekunden": round(time.monotonic() - t0, 2)}
 
     def gesundheit(self) -> tuple[int, dict]:
         modell = bool(self.server.slot_ids())  # der Dienst öffnet selbst keine Verbindung: der Modellserver wird über den Client des Modells (llm.py, nur Loopback) gefragt
@@ -1329,7 +1426,10 @@ def handler(dienst: Dienst):
             if pfad == "/v1/buero":
                 code, antwort = dienst.buero(self.headers.get(SITZUNG_KOPF, ""), doc)
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
-            ordnerwege = {"/v1/ordner": dienst.ordner_frage, "/v1/ordner/auftrag": dienst.ordner_auftrag, "/v1/ordner/freigabe": dienst.ordner_freigabe, "/v1/ordner/widerruf": dienst.ordner_widerruf, "/v1/ordner/maske": dienst.ordner_maske}
+            if pfad == "/v1/fundstellen/auftrag":
+                code, antwort = dienst.fundstellen_auftrag(self.headers.get(SITZUNG_KOPF, ""), doc)
+                return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
+            ordnerwege = {"/v1/ordner": dienst.ordner_frage, "/v1/ordner/auftrag": dienst.ordner_auftrag, "/v1/ordner/freigabe": dienst.ordner_freigabe, "/v1/ordner/widerruf": dienst.ordner_widerruf, "/v1/ordner/verknuepfen": dienst.ordner_verknuepfen, "/v1/ordner/waehlen": dienst.ordner_waehlen, "/v1/ordner/maske": dienst.ordner_maske}
             eigene = {**(ordnerwege if dienst.ordner is not None else {}), **({"/v1/aktion": dienst.aktion} if dienst.aktionen else {})}
             if pfad in eigene:
                 code, antwort = eigene[pfad](self.headers.get(SITZUNG_KOPF, ""), doc)
@@ -1409,13 +1509,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--praxistest", type=Path, default=os.environ.get("VYVY_PRAXISTEST") or None, help="Ordner für den Praxistest mit erfundenen Unterlagen: hält Zeiten, Abbrüche und Urteile fest (vyvy_core/praxistest.py); ohne Angabe wird nichts festgehalten")
     ap.add_argument("--aktionen", action="store_true", default=os.environ.get("VYVY_AKTIONEN") == "1", help="POST /v1/aktion einschalten: Vorschläge mit Fundstelle, ohne Ausführung")
     ap.add_argument("--ordner", type=Path, default=os.environ.get("VYVY_ORDNER") or None, help="ein Ordner, in dem die Person Arbeitsordner freigeben und dann Fragen stellen kann (POST /v1/ordner); gelesen wird nur Freigegebenes. Braucht --ordner-modell und --ordner-server")
+    ap.add_argument("--ordner-merken", type=Path, default=None, help="Datei, in der ein auf der Seite verknüpfter Ordner für den nächsten Start steht")
     ap.add_argument("--ordner-modell", type=Path, default=os.environ.get("VYVY_ORDNER_MODELL") or None, help="die GGUF-Datei des Embedding-Modells (Prüfsumme in core/ordner_einbetter.json)")
     ap.add_argument("--ordner-server", type=Path, default=os.environ.get("VYVY_ORDNER_SERVER") or None, help="das Programm llama-server für das Embedding-Modell")
     ap.add_argument("--maske-modell", type=Path, default=os.environ.get("VYVY_MASKE_MODELL") or None, help="der mit tools/live/maske_bauen.py gebaute Modellordner der Zusatz-Maske für feste Muster; damit lässt sie sich in der Oberfläche einschalten")
     ap.add_argument("--maske-python", default=os.environ.get("VYVY_MASKE_PYTHON") or "", help="die Python-Umgebung mit onnxruntime, tokenizers und numpy für die Zusatz-Maske (ohne Angabe die des Dienstes)")
     a = ap.parse_args(argv)
-    if a.ordner and not (a.ordner_modell and a.ordner_server):
-        print("--ordner braucht --ordner-modell und --ordner-server.", file=sys.stderr)
+    if (a.ordner or a.ordner_modell or a.ordner_server) and not (a.ordner_modell and a.ordner_server):
+        print("Die Ordnersuche braucht --ordner-modell und --ordner-server.", file=sys.stderr)
         return 2
     if a.maske_modell and not a.ordner:
         print("--maske-modell braucht --ordner: Die Zusatz-Maske gilt für den freigegebenen Ordner.", file=sys.stderr)
@@ -1429,17 +1530,18 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     server = LlamaServer.for_pack(model_pack.load()[a.pack], a.server_url, timeout=300)
     ordner = None
-    if a.ordner:
+    if a.ordner_modell:
         maske = MK.Maske(ordner=str(a.maske_modell.resolve()), python=os.path.abspath(a.maske_python) if a.maske_python else sys.executable) if a.maske_modell else None
         ordner = OR.OrdnerRag(a.daten / "ordner", OI.Einbetter.festgelegt([str(a.ordner_server)], a.ordner_modell), mandant=a.mandant, rollen=frozenset({"buero"}), maske=maske)
         try:
             if maske is not None:
                 maske.pruefe()
-            ordner.verknuepfe(a.ordner)
+            if a.ordner:
+                ordner.verknuepfe(a.ordner)
         except (OI.OrdnerFehler, MK.MaskenFehler) as e:
             print(str(e), file=sys.stderr)
             return 2
-    dienst = Dienst(server, a.daten, ordner=ordner, aktionen=a.aktionen, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist, slot_ordner=a.slot_ordner,
+    dienst = Dienst(server, a.daten, ordner=ordner, aktionen=a.aktionen, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist, slot_ordner=a.slot_ordner, ordner_merken=a.ordner_merken,
                     vorspann_ordner=a.vorspann_ordner, vorspann_stand=a.vorspann_stand, warten_auftrag_s=a.warten_auftrag, dateihilfe=a.dateihilfe, praxistest=a.praxistest)
     httpd = baue(dienst, a.host, a.port)
 
