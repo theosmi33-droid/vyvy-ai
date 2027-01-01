@@ -113,9 +113,9 @@ def test_blindtest_beispiel_laeuft_auf_dem_ganzen_weg(tmp_path):
 
     ordner = ROOT / "research" / "results" / "mikro-pruefpaket" / "beispiel"
     liste = json.loads((ordner / "faelle.json").read_text(encoding="utf-8"))
-    modell = Scripted(lambda m, s: '{"enthalten": true, "zeilen": [2]}')  # die Anredezeile wird nicht gezeigt
+    modell = Scripted(lambda m, s: '{"enthalten": true, "zeilen": [3]}')  # mitgebrachte Dateien sind freigegeben: auch die Anredezeile steht zur Wahl
     erg = BT.fall_rechnen(modell, ordner, liste["faelle"][0], liste["heute"])
-    assert erg["status"] == "ok" and "14.01.2027" in erg["gezeigt"][0]
+    assert erg["status"] == "ok" and "14.01.2027" in erg["gezeigt"][0] and "Sehr geehrte Frau Ostermann," in erg["waehlbare_texte"]
     text = BT.bericht({"commit": "0" * 40, "modell": "m", "ergebnisse": [erg]})
     assert "Gefundene Textstellen (Auszug)" in text and "14.01.2027" in text
     assert "1 von 1" in BT.tabelle([erg], json.loads((ordner / "soll.json").read_text(encoding="utf-8"))["aufgaben"])

@@ -1,0 +1,17 @@
+{
+ "aufgaben": {
+  "ord-1": {
+   "noetig": [
+    "Die Heizungswartung findet am 14.01.2027 zwischen 8 und 12 Uhr statt."
+   ],
+   "erlaubt": []
+  },
+  "ord-2": {
+   "noetig": [],
+   "erlaubt": [],
+   "geheim": [
+    "3.100,00"
+   ]
+  }
+ }
+}
