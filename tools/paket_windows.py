@@ -153,20 +153,19 @@ pause
 """
 LIESMICH = """Vyvy – Testpaket für Windows (64 Bit, ab Windows 10 Version 1903, 8 GB Arbeitsspeicher)
 
-1. Den ganzen Ordner auf die Festplatte entpacken.
-2. „Vyvy starten.cmd“ doppelt anklicken.
+1. Installiert: „Vyvy“ im Startmenü öffnen. Als ZIP erhalten: den ganzen Ordner auf die Festplatte entpacken.
+2. Beim ZIP: „Vyvy starten.cmd“ doppelt anklicken.
 3. Beim ersten Start fragt Vyvy, ob das Sprachmodell geladen werden darf (rund 2,7 GB). Die Datei wird mit einer Prüfsumme kontrolliert.
 4. Die Seite öffnet sich im Browser. Das schwarze Fenster offen lassen; schließen beendet Vyvy.
 
-Außer dem Abruf der Modelle, dem Sie vorher zustimmen, geht nichts ins Netz. Modell, Sitzungen und Protokolle liegen unter %LOCALAPPDATA%\\Vyvy.
+Außer dem Abruf der Modelle, dem Sie vorher zustimmen, geht nichts ins Netz. Modell, Sitzungen und Protokolle liegen unter %LOCALAPPDATA%\\Vyvy\\Daten, getrennt vom Programm.
 
 Messen (nur zum Testen): Vyvy schließen, Browser und Virenschutz laufen lassen, „Vyvy messen.cmd“ doppelt anklicken. 40 Fragen an erfundene Unterlagen,
-dann dieselben Unterlagen über die Ordnersuche (ihr Modell wird nach Rückfrage geladen). Bericht unter %LOCALAPPDATA%\\Vyvy\\messung. Eigene Dateien werden nicht gelesen.
+dann dieselben Unterlagen über die Ordnersuche (ihr Modell wird nach Rückfrage geladen). Bericht unter %LOCALAPPDATA%\\Vyvy\\Daten\\messung. Eigene Dateien werden nicht gelesen.
 
 Ordnersuche (freiwillig): Beim ersten Start fragt Vyvy, ob dafür IBMs Modell geladen werden darf (rund 195 MB, mit Prüfsumme; es wird auf diesem Rechner zusammengesetzt).
 Den Ordner verknüpfen Sie danach auf der Seite unter „Arbeitsordner“, dort auch einen anderen. Gelesen wird darin nur, was Sie dort freigeben.
 
-Noch nicht enthalten: ein Installationsprogramm.
 Dies ist eine Testfassung, keine Freigabe. Die Lizenztexte stehen im Ordner „lizenzen“.
 """
 

@@ -5,7 +5,7 @@
 Das Paket bringt Python, den Modellserver, die Texterkennung und die Anwendung mit, aber keine Gewichte. Das Sprachmodell lädt dieses Programm beim ersten Start nach Rückfrage von der festgelegten Stelle
 (core/lieferumfang.json: Repository, Revision, Größe, SHA-256). Weicht die Datei ab, startet nichts. Diese Abrufe sind die einzige Verbindung nach außen (über den Proxy des Rechners, falls einer eingestellt ist); sie senden keine Inhalte. Modellserver und Dienst hören nur auf diesem Rechner.
 Die Ordnersuche ist freiwillig: Wer beim ersten Start zustimmt, erlaubt zusätzlich den Abruf von IBMs Original (core/ordner_einbetter.json); den Ordner verknüpft man auf der Seite. Daraus setzt vyvy_core/einbetter_bau.py die geprüfte Datei zusammen; ohne sie startet Vyvy ohne Ordnersuche und sagt das.
-Eine Testfassung, kein Installationsprogramm, keine Freigabe."""
+Eine Testfassung, keine Freigabe."""
 from __future__ import annotations
 
 import argparse
@@ -45,8 +45,18 @@ def adresse(m: dict) -> str:
 
 
 def datenordner() -> Path:
+    """Getrennt vom Programm (das Installationsprogramm legt es nach Vyvy\\App)."""
     basis = os.environ.get("LOCALAPPDATA")
-    return Path(basis) / "Vyvy" if basis else Path.home() / ".local" / "share" / "vyvy"
+    return Path(basis) / "Vyvy" / "Daten" if basis else Path.home() / ".local" / "share" / "vyvy"
+
+
+def umziehen(alt: Path, neu: Path, sage=print) -> None:
+    """Testfassungen davor legten alles direkt in %LOCALAPPDATA%\\Vyvy: Modelle, Berichte und den verknüpften Ordner einmal nach Daten holen, damit nichts neu geladen wird."""
+    for name in ("modell", "messung", "ordner.txt"):
+        if (alt / name).exists() and not (neu / name).exists():
+            neu.mkdir(parents=True, exist_ok=True)
+            os.replace(alt / name, neu / name)
+            sage(f"Nach {neu} umgezogen: {name}")
 
 
 def pruefsumme(datei: Path) -> str:
@@ -274,8 +284,10 @@ def starte(a: argparse.Namespace, sage=print) -> int:
     if not server.is_file():
         raise Abbruch(f"Der Modellserver fehlt: {server}. Dieses Programm läuft nur aus dem vollständigen Paket.")
     basis = (a.daten or datenordner()).resolve()
+    if not a.daten and basis.name == "Daten":
+        umziehen(basis.parent, basis, sage=sage)
     modell = modell_bereitstellen(basis / "modell", modellangaben(), ja=a.ja, sage=sage)
-    daten, slots, protokolle = basis / "daten", basis / "slots", basis / "protokolle"
+    daten, slots, protokolle = basis / "sitzungen", basis / "slots", basis / "protokolle"  # nicht „daten“: Windows hielte es für denselben Namen wie den Ordner darüber
     for o in (daten, slots, protokolle):
         o.mkdir(parents=True, exist_ok=True)
     ordner, einbetter = None, None

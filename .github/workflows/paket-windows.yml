@@ -1,11 +1,11 @@
 name: Windows-Paket
 
 # Baut zweimal unabhängig das startbare Windows-Testpaket (tools/paket_windows.py), liest darin mit dem eigenen tesseract eine gescannte Seite, startet es in Lauf a mit dem echten Sprachmodell und vergleicht beide Bauten
-# Datei für Datei. Kein Installationsprogramm, keine Freigabe. Programmdateien werden nur auf ausdrückliche Wahl als Artefakt abgelegt; Gewichte nie.
+# Datei für Datei. Das Installationsprogramm wird hier gebaut und geprüft, aber nicht abgelegt. Keine Freigabe. Programmdateien werden nur auf ausdrückliche Wahl als Artefakt abgelegt; Gewichte nie.
 on:
   push:
     branches: [lokal/auslieferung-eu]
-    paths: [".github/workflows/paket-windows.yml", ".github/actions/texterkennung/**", "tools/paket_windows.py", "tools/lizenztexte.py", "tools/texterkennung_bau.py", "tools/netznachweis_windows.py", "tools/ordnerdialog_probe.py", "vyvy_core/ordnerwahl.py", "tools/lxml_eigenbau.py", "vyvy_core/paketstart.py", "vyvy_core/paketmessung.py", "vyvy_core/einbetter_bau.py", "core/ordner_einbetter.json", "tools/live/ordner_einbetter.py", "core/paket_windows.lock", "core/lieferumfang.json", "core/lizenzhinweise/**", "requirements.txt"]
+    paths: [".github/workflows/paket-windows.yml", ".github/actions/texterkennung/**", "tools/paket_windows.py", "tools/lizenztexte.py", "tools/texterkennung_bau.py", "tools/netznachweis_windows.py", "tools/ordnerdialog_probe.py", "tools/installer/**", "tools/installer_windows.py", "tools/installer_probe.py", "vyvy_core/ordnerwahl.py", "tools/lxml_eigenbau.py", "vyvy_core/paketstart.py", "vyvy_core/paketmessung.py", "vyvy_core/einbetter_bau.py", "core/ordner_einbetter.json", "tools/live/ordner_einbetter.py", "core/paket_windows.lock", "core/lieferumfang.json", "core/lizenzhinweise/**", "requirements.txt"]
   workflow_dispatch:
     inputs:
       paket_hochladen:
@@ -135,6 +135,17 @@ jobs:
           if ($rc) { Get-Content "$env:RUNNER_TEMP\netznachweis\daten\protokolle\*.log" -Tail 60 -ErrorAction SilentlyContinue }
           exit $rc
 
+      # Baut Vyvy-Setup.exe (eigene Quelle, Compiler von Windows) und prüft Installation, Update, Start, Deinstallation auf diesem Wegwerfrechner. Das Setup wird kein Artefakt.
+      - name: Installationspaket bauen und prüfen
+        if: matrix.lauf == 'a'
+        shell: pwsh
+        timeout-minutes: 25
+        run: |
+          python tools\installer_windows.py --paket paket --aus "$env:RUNNER_TEMP\Vyvy-Setup.exe" 2>&1 | Tee-Object installer.txt
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python tools\installer_probe.py --setup "$env:RUNNER_TEMP\Vyvy-Setup.exe" --daten "$env:RUNNER_TEMP\vyvy-daten" --auf-diesem-wegwerfrechner 2>&1 | Tee-Object -Append installer.txt
+          exit $LASTEXITCODE
+
       - name: Ergebnis
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -150,6 +161,7 @@ jobs:
             messung.txt
             netznachweis.txt
             netznachweis.json
+            installer.txt
           if-no-files-found: ignore
           retention-days: 30
 
