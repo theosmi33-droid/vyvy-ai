@@ -264,8 +264,9 @@ def betreibe(url: str, ordner: Path, unterlagen: Path, schritte: list[dict], sag
         text = (stand.get("ergebnis") or {}).get("text", "")
         return stand["status"] == "fertig" and erwartet in text, f"{stand['status']}: {text[:150] or stand.get('fehler', '')}"
 
-    def freie_frage():
-        a = PS.rufe(url, "/v1/antwort", {"frage": "Wie heißt die Hauptstadt von Frankreich? Antworte in einem Satz."}, kopf)
+    def freie_frage():  # eigenes Gespräch: Mit Dateien im Gespräch schreibt die KI nichts frei
+        neu = {"X-Vyvy-Sitzung": PS.rufe(url, "/v1/sitzung", {})["sitzung"]}
+        a = PS.rufe(url, "/v1/antwort", {"frage": "Wie heißt die Hauptstadt von Frankreich? Antworte in einem Satz."}, neu)
         return "Paris" in a["text"], f"{a['status']}: {a['text'][:100]}"
 
     def vorschlag():

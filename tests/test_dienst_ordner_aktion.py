@@ -289,3 +289,32 @@ def test_der_dialogbefehl_nimmt_windows_powershell_mit_vollem_pfad():
     assert ordnerwahl.befehl("linux") is None and ordnerwahl.befehl("darwin") is None
     aufruf = ordnerwahl.befehl("win32")
     assert aufruf[0].endswith("powershell.exe") and "System32" in aufruf[0] and "-STA" in aufruf
+
+
+def test_mit_eigenen_dateien_schreibt_die_ki_auf_kleinen_rechnern_nichts_frei(modell, tmp_path):
+    word(tmp_path / "angebot.docx", "Angebot 17", "Die Lieferung erfolgt bis zum 03.02.2027.")
+    wahl = {"content": json.dumps({"enthalten": True, "zeilen": [2]})}
+    with laeuft(modell, tmp_path, dateien_woertlich=True) as (_, url, kopf):
+        assert "die KI schreibt zu Ihren Dateien nichts frei" in rufe(url, "/")[1].decode()
+        _lade_hoch(url, kopf, tmp_path / "angebot.docx")
+        modell.skript = [wahl]
+        code, a, _ = rufe(url, "/v1/antwort", "POST", {"frage": "Bis wann erfolgt die Lieferung?"}, kopf)
+        assert code == 200 and a["art"] == "fundstellen" and a["weg_regel"] == "woertlich", a
+        assert a["stellen"][0]["zeilen"] == ["Die Lieferung erfolgt bis zum 03.02.2027."] and "Das ist die Antwort" not in a["text"]
+        assert len(modell.bodies) == 1  # nur die Zeilenwahl, keine freie Antwort und keine Prüfung im Hintergrund
+        code, a, _ = rufe(url, "/v1/antwort", "POST", {"frage": "Schreibe eine E-Mail an den Lieferanten."}, kopf)
+        assert code == 200 and a["status"] == "refused" and "nichts frei" in a["text"], a
+        code, a, _ = rufe(url, "/v1/antwort", "POST", {"frage": "Kürze das.", "auswahl": "Ein langer Satz."}, kopf)
+        assert code == 200 and a["status"] == "refused", a
+        assert len(modell.bodies) == 1
+        modell.skript = [wahl]
+        code, start, _ = rufe(url, "/v1/auftrag", "POST", {"frage": "Bis wann erfolgt die Lieferung?"}, kopf)
+        assert code == 202, start
+        d = _bis(url, kopf, start["auftrag"], lambda d: d["status"] in ("fertig", "fehler"))
+        assert d["status"] == "fertig" and d["ergebnis"]["art"] == "fundstellen", d
+
+
+def test_ohne_eigene_datei_antwortet_die_ki_wie_bisher(modell, tmp_path):
+    with laeuft(modell, tmp_path, dateien_woertlich=True) as (_, url, kopf):
+        code, a, _ = rufe(url, "/v1/antwort", "POST", {"frage": "Wie heißt die Hauptstadt von Frankreich?"}, kopf)
+        assert code == 200 and "Das ist die Antwort" in a["text"] and "art" not in a, a

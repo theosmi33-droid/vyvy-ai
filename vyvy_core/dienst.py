@@ -107,6 +107,10 @@ MAX_FRAGE = 4000
 SPEICHER_MAX = 120 * 1024 * 1024  # all office files of all conversations together: the volatile memory of the container (/run/vyvy, 256 MB in service-check.yml) also holds logs and data
 SPEICHER_VOLL = "Der Speicher des Dienstes für Dateien ist voll. Bitte später noch einmal versuchen oder ein Gespräch beenden."
 MAX_AUSWAHL = 20000
+NICHT_FREI = "Zu hochgeladenen Dateien schreibt die KI nichts frei. Vyvy zeigt dazu nur wörtliche Stellen, die Faktenkarte, den Belegvergleich und Rechnungen des Programms. Zum Schreiben oder Umformulieren bitte „Neues Gespräch“ wählen."
+NUR_STELLEN = "Wörtliche Stellen statt einer Antwort: Zu hochgeladenen Dateien schreibt die KI nichts frei."
+DATEI_FREI = "Beschreiben Sie danach in Ihrer Frage, was mit der Datei geschehen soll. Das Ergebnis steht als neue Datei hier; das Original bleibt unverändert."
+DATEI_WOERTLICH = "Fragen Sie danach nach dem, was Sie suchen. Vyvy zeigt die Stellen wörtlich; die KI schreibt zu Ihren Dateien nichts frei."
 NICHT_GEZEIGT = 50  # so viele nicht durchsuchte Dateien nennt der Ordnerstand beim Namen, die Zahl nennt alle
 VORSCHAU = 5  # Zeilen der ungeprüften Vorschau aus Dateien des Gesprächs
 LESEN_HOECHSTENS = 12000  # Zeichen aus Dateien je Frage, zwei volle Dateien (bueroweg.MAX_TEXT); mehr kostet auf der CPU Minuten
@@ -333,10 +337,12 @@ def _status_aus(m: dict) -> tuple[str, str] | None:
 class Dienst:
     def __init__(self, server: LlamaServer, daten: Path, *, mandant: str = "live", max_sitzungen: int = 50, warten_s: float = 8.0, frist_s: float = 120.0, rate_je_minute: float = 20.0,
                  stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False, verwaist_s: float = 45.0,
-                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0, dateihilfe: str = "lesen", praxistest: Path | None = None, erster_entwurf: bool = False, ordner: OR.OrdnerRag | None = None, aktionen: bool = False, ordner_merken: Path | None = None) -> None:
+                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0, dateihilfe: str = "lesen", praxistest: Path | None = None, erster_entwurf: bool = False, ordner: OR.OrdnerRag | None = None, aktionen: bool = False, ordner_merken: Path | None = None, dateien_woertlich: bool = False) -> None:
         if dateihilfe not in GD.STUFEN:
             raise ValueError(f"Dateihilfe: {', '.join(GD.STUFEN)}")
         self.dateihilfe = dateihilfe
+        self.dateien_woertlich = dateien_woertlich  # kleines Modell auf 8 GB: zu hochgeladenen Dateien nie freier Text, nur wörtliche Stellen
+        self._eigene: dict[str, set[str]] = {}  # Sitzung -> selbst hochgeladene Dateien; von Vyvy erzeugte zählen nicht
         self.erster_entwurf = erster_entwurf  # bei diesem Modell wird ein Schreiben nicht zum Umschreiben zurückgegeben (vyvy_core/entwurfstreue.py)
         self.praxistest = Protokoll(praxistest) if praxistest else None  # nur im Test mit erfundenen Unterlagen; sonst wird nichts festgehalten
         self.lesemenge = max(4500, min(LESEN_HOECHSTENS, 3 * ((server.slot_kontext() if server is not None else 0) - 2400)))  # Zeichen aus Dateien je Frage: rund drei je Token, 2.400 Token für Anweisungen, Gespräch und Antwort
@@ -536,6 +542,7 @@ class Dienst:
                 del self._karten[k]
             self._nachtrag.pop(sitzung, None)
             self._beweise.pop(sitzung, None)
+            self._eigene.pop(sitzung, None)
             if self._beweis_offen.pop(sitzung, None) is not None:
                 self._vor_abbruch.set()  # die Prüfung eines beendeten Gesprächs hört sofort auf
         if ordner.is_dir():
@@ -563,7 +570,7 @@ class Dienst:
     def antworten(self, sitzung: str, frage: str, auswahl: str = "", land: str = "") -> tuple[int, dict]:
         return self._antworte(sitzung, frage, auswahl, land=land)
 
-    def _antworte(self, sitzung: str, frage: str, auswahl: str = "", abbruch: threading.Event | None = None, melde=None, land: str = "") -> tuple[int, dict]:
+    def _antworte(self, sitzung: str, frage: str, auswahl: str = "", abbruch: threading.Event | None = None, melde=None, land: str = "", auftrag: _Auftrag | None = None) -> tuple[int, dict]:
         if not self.kenne(sitzung):
             return 404, {"fehler": "Diese Sitzung ist abgelaufen oder unbekannt. Bitte eine neue beginnen."}
         if abbruch is None and (warten := self.begrenzer.pruefe(sitzung)) > 0:  # ein Auftrag wurde schon bei der Annahme gezählt
@@ -579,6 +586,8 @@ class Dienst:
         if kdoc is not None and RF.ohne_nebenfrage(frage, land, heute()) and not (QP.rechtlich(frage) or (q := QP.pruefe(frage, land)).fehlt or q.klar):  # nur Umstände daneben: kein Modell (Lauf 53026115458: 10 von 28 Texten verworfen, bis 236 s)
             return self._schnell(sitzung, kdoc, frage, t0)
         kalender = SW.fuehre_aus(kdoc) if kdoc else ""
+        if pfade := self._nur_woertlich(sitzung):
+            return self._antworte_woertlich(sitzung, frage, auswahl, pfade, rechnung or kalender, abbruch, auftrag, t0)
         zusatz = f"\n\n(Vom Programm gerechnet: {rechnung or kalender})" if rechnung or kalender else ""  # in einer Schreibbitte bekommt das Modell den fertigen Tag
         an_modell = frage + zusatz
         ordner = self.daten / "dateien" / sitzung
@@ -765,6 +774,26 @@ class Dienst:
         return 200, {"text": text, "ungeprueft": verify.UNGEPRUEFT.findall(text), **fuer_pruefer, "status": ans.status, "abgeschnitten": abgeschnitten, "hinweise": hinweise, "quellen": ans.sources, "rechtsquellen": rq, "modus": ans.trace.get("modus"), "weg_regel": ans.trace.get("weg_regel"), "sekunden": round(time.monotonic() - t0, 2),
                      "dateien": [{"name": n} for n in dict.fromkeys([f["name"] for f in (ans.trace.get("dateien") or [])] + sorted(set(BW.liste(ordner)) - vorher))]}
 
+    # ---- Nur wörtlich ----
+    def _nur_woertlich(self, sitzung: str) -> list[Path]:
+        """Die selbst hochgeladenen Dateien, wenn zu ihnen nie frei geantwortet wird; sonst leer."""
+        if not self.dateien_woertlich:
+            return []
+        with self._lock_k:
+            namen = sorted(self._eigene.get(sitzung, ()))
+        return [p for n in namen if (p := self.datei(sitzung, n)) is not None]
+
+    def _antworte_woertlich(self, sitzung: str, frage: str, auswahl: str, pfade: list[Path], gerechnet: str, abbruch: threading.Event | None, auftrag: _Auftrag | None, t0: float) -> tuple[int, dict]:
+        """Statt einer Antwort der KI die Stellen aus den Dateien. Schreib- und Umformulierbitten werden abgelehnt, nicht halb erfüllt."""
+        basis = {"status": "refused", "abgeschnitten": False, "hinweise": [], "quellen": [], "rechtsquellen": [], "modus": "aus", "weg_regel": "woertlich", "ungeprueft": [], "dateien": []}
+        if auswahl.strip() or schreibpruefung.ist_auftrag(frage):
+            return 200, {**basis, "text": NICHT_FREI, "sekunden": round(time.monotonic() - t0, 2)}
+        code, doc = self._suche_in_dateien(sitzung, frage, pfade, abbruch, self._melde_suche(auftrag, "Ich suche in den Dateien") if auftrag is not None else None)
+        if code != 200:
+            return code, doc
+        dazu = [f"Das Programm hat dazu gerechnet: {gerechnet}"] if gerechnet else []
+        return 200, {**basis, **doc, "hinweise": [*doc["hinweise"], *dazu, NUR_STELLEN]}
+
     @staticmethod
     def _mit_rechtsquellen(ans: Answer, rq: list[dict], frage: str, auswahl: str, abgeschnitten: bool, mit_dateien: bool, land: str = "") -> str:
         """Eine klare Rechtsfrage hat der Router schon mit dem Wortlaut beantwortet. Beruft sich das Modell sonst auf eine Vorschrift, die niemand geprüft hat, gilt die Ablehnung. Die Quellen stehen unter der Antwort. Sie fehlen nur, wo sie nichts zu suchen haben: unter einem Schreiben an andere und unter der
@@ -863,7 +892,7 @@ class Dienst:
             if a.status in AKTIV and not a.abbruch.is_set():
                 a.status, a.text = "denkt", "Ich erfasse Ihre Anfrage"
         try:
-            code, doc = self._antworte(sitzung, frage, auswahl, abbruch=a.abbruch, melde=melde, land=land)
+            code, doc = self._antworte(sitzung, frage, auswahl, abbruch=a.abbruch, melde=melde, land=land, auftrag=a)
         except Exception:  # noqa: BLE001 - nie ein Absturz des Fadens ohne Meldung an die Person
             code, doc = 500, {"fehler": "Beim Bearbeiten ist ein Fehler aufgetreten. Bitte die Frage noch einmal senden."}
         self._beende(a, code, doc)
@@ -970,6 +999,8 @@ class Dienst:
             return 422, {"fehler": str(e)}
         except OSError:  # the volatile memory of the service is full: one sentence, no path
             return 507, {"fehler": SPEICHER_VOLL}
+        with self._lock_k:
+            self._eigene.setdefault(sitzung, set()).add(gespeichert)
         karte = self._karte_beginnen(sitzung, gespeichert)
         if not self.kenne(sitzung):  # das Gespräch endete, während die Datei geprüft wurde: Datei und Karte kämen sonst nach dem Aufräumen und blieben liegen
             self.schliessen(sitzung)
@@ -1002,7 +1033,8 @@ class Dienst:
         with self._lock_k:
             if (sitzung, name) in self._karten:  # das Gespräch kann inzwischen beendet sein: dann entsteht keine Karte mehr
                 self._karten[(sitzung, name)] = doc
-                self._beweis_offen[sitzung], self._beweis_seit[sitzung] = BW.liste(pfad.parent), self._uhr()
+                if not self.dateien_woertlich:  # die Prüfung dient nur freien Antworten; ohne sie bliebe nur Rechenzeit des Modells übrig
+                    self._beweis_offen[sitzung], self._beweis_seit[sitzung] = BW.liste(pfad.parent), self._uhr()
 
     def karte(self, sitzung: str, name: str) -> dict | None:
         with self._lock_k:
@@ -1116,24 +1148,27 @@ class Dienst:
         return self._starte(sitzung, self._arbeite_fundstellen, (frage, pfade))
 
     def _arbeite_fundstellen(self, sitzung: str, a: _Auftrag, frage: str, pfade: list[Path]) -> None:
-        melde = self._melde_suche(a, "Ich suche in den Dateien")
+        self._beende(a, *self._suche_in_dateien(sitzung, frage, pfade, a.abbruch, self._melde_suche(a, "Ich suche in den Dateien")))
+
+    def _suche_in_dateien(self, sitzung: str, frage: str, pfade: list[Path], abbruch: threading.Event | None = None, melde=None) -> tuple[int, dict]:
+        sage = melde or (lambda m: None)
         t0 = time.monotonic()
         try:
-            melde({"art": "lesen_dateien"})
+            sage({"art": "lesen_dateien"})
             with self._ordner_ruht(), self._leser:
                 u = ML.lies(pfade, freigegeben=True)  # selbst hochgeladen: für dieses Gespräch freigegeben
             if vorab := MF.stichwort(u.zeilen, frage, []):
-                melde({"art": "vorschau", "stellen": [{"stelle": f"{s['datei']}, {s['ort']}", "text": " ".join(s["zeilen"])} for s in MF.stellen(u.zeilen, vorab[:VORSCHAU])]})
-            with self._modell(sitzung, a.abbruch, melde) as modell:
-                melde({"art": "lesen", "stufe": 1})
-                erg = MF.antworte(modell, u, frage, [], heute().isoformat(), frist=min(self.frist_s, MF.FRIST_S), abbruch=a.abbruch, fortschritt=lambda g, t: melde({"art": "fortschritt", "gelesen": g, "gesamt": t}))
-            code, doc = 200, _fundstellen(erg, t0)
+                sage({"art": "vorschau", "stellen": [{"stelle": f"{s['datei']}, {s['ort']}", "text": " ".join(s["zeilen"])} for s in MF.stellen(u.zeilen, vorab[:VORSCHAU])]})
+            with self._modell(sitzung, abbruch, melde) as modell:
+                sage({"art": "lesen", "stufe": 1})
+                erg = MF.antworte(modell, u, frage, [], heute().isoformat(), frist=min(self.frist_s, MF.FRIST_S), abbruch=abbruch, fortschritt=lambda g, t: sage({"art": "fortschritt", "gelesen": g, "gesamt": t}))
+            doc = _fundstellen(erg, t0)
             doc["stellen"] = [{**s, "datei": u.namen.get(s["datei"], s["datei"])} for s in doc["stellen"]]  # ihre eigenen Dateinamen, auch wenn das Modell sie nicht sah
+            return 200, doc
         except Overloaded:
-            code, doc = 503, BELEGT
+            return 503, BELEGT
         except Exception:  # noqa: BLE001 - nie ein Fehlertext mit Inhalten im Protokoll; auch „abgebrochen“ landet hier, den Status setzt dann der Auftrag
-            code, doc = 500, {"fehler": "Bei der Suche in den Dateien ist ein Fehler aufgetreten. Bitte noch einmal versuchen."}
-        self._beende(a, code, doc)
+            return 500, {"fehler": "Bei der Suche in den Dateien ist ein Fehler aufgetreten. Bitte noch einmal versuchen."}
 
     def _melde_suche(self, a: _Auftrag, sucht: str):
         """Der Fortgang einer Suche im Auftrag, in den Worten der Person."""
@@ -1284,7 +1319,7 @@ class Dienst:
 
 
 def handler(dienst: Dienst):
-    seite = SEITE.read_text(encoding="utf-8").replace("{{QUELLE}}", html.escape(quelle_url())).replace("{{PRAXISTEST}}", "ja" if dienst.praxistest else "nein").replace("{{ORDNER}}", "ja" if dienst.ordner is not None else "nein").encode()  # fehlt die Seite oder die Lizenz, startet der Dienst nicht
+    seite = SEITE.read_text(encoding="utf-8").replace("{{QUELLE}}", html.escape(quelle_url())).replace("{{PRAXISTEST}}", "ja" if dienst.praxistest else "nein").replace("{{ORDNER}}", "ja" if dienst.ordner is not None else "nein").replace("{{DATEIHINWEIS}}", DATEI_WOERTLICH if dienst.dateien_woertlich else DATEI_FREI).encode()  # fehlt die Seite oder die Lizenz, startet der Dienst nicht
     lizenz = LIZENZ.read_bytes()
 
     namen = eigene_namen()
@@ -1509,6 +1544,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--praxistest", type=Path, default=os.environ.get("VYVY_PRAXISTEST") or None, help="Ordner für den Praxistest mit erfundenen Unterlagen: hält Zeiten, Abbrüche und Urteile fest (vyvy_core/praxistest.py); ohne Angabe wird nichts festgehalten")
     ap.add_argument("--aktionen", action="store_true", default=os.environ.get("VYVY_AKTIONEN") == "1", help="POST /v1/aktion einschalten: Vorschläge mit Fundstelle, ohne Ausführung")
     ap.add_argument("--ordner", type=Path, default=os.environ.get("VYVY_ORDNER") or None, help="ein Ordner, in dem die Person Arbeitsordner freigeben und dann Fragen stellen kann (POST /v1/ordner); gelesen wird nur Freigegebenes. Braucht --ordner-modell und --ordner-server")
+    ap.add_argument("--dateien-woertlich", action="store_true", default=os.environ.get("VYVY_DATEIEN_WOERTLICH") == "1", help="zu selbst hochgeladenen Dateien nie freien Text der KI zeigen, nur wörtliche Stellen (für kleine Modelle auf 8 GB)")
     ap.add_argument("--ordner-merken", type=Path, default=None, help="Datei, in der ein auf der Seite verknüpfter Ordner für den nächsten Start steht")
     ap.add_argument("--ordner-modell", type=Path, default=os.environ.get("VYVY_ORDNER_MODELL") or None, help="die GGUF-Datei des Embedding-Modells (Prüfsumme in core/ordner_einbetter.json)")
     ap.add_argument("--ordner-server", type=Path, default=os.environ.get("VYVY_ORDNER_SERVER") or None, help="das Programm llama-server für das Embedding-Modell")
@@ -1541,7 +1577,7 @@ def main(argv: list[str] | None = None) -> int:
         except (OI.OrdnerFehler, MK.MaskenFehler) as e:
             print(str(e), file=sys.stderr)
             return 2
-    dienst = Dienst(server, a.daten, ordner=ordner, aktionen=a.aktionen, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist, slot_ordner=a.slot_ordner, ordner_merken=a.ordner_merken,
+    dienst = Dienst(server, a.daten, ordner=ordner, aktionen=a.aktionen, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist, slot_ordner=a.slot_ordner, ordner_merken=a.ordner_merken, dateien_woertlich=a.dateien_woertlich,
                     vorspann_ordner=a.vorspann_ordner, vorspann_stand=a.vorspann_stand, warten_auftrag_s=a.warten_auftrag, dateihilfe=a.dateihilfe, praxistest=a.praxistest)
     httpd = baue(dienst, a.host, a.port)
 

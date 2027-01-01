@@ -181,7 +181,7 @@ def server_befehl(server: Path, modell: Path, port: int, slots: Path, faeden: in
 
 def dienst_befehl(port: int, daten: Path, slots: Path, ordner: Path | None = None, einbetter: Path | None = None, server: Path | None = None, merken: Path | None = None) -> list[str]:
     befehl = [sys.executable, "-m", "vyvy_core.dienst", "--host", "127.0.0.1", "--port", str(port), "--pack", "qwen3.5-4b", "--mandant", "live", "--nativ",
-              "--frist", str(FRIST_S), "--daten", str(daten), "--slot-ordner", str(slots), "--aktionen"]
+              "--frist", str(FRIST_S), "--daten", str(daten), "--slot-ordner", str(slots), "--aktionen", "--dateien-woertlich"]
     if einbetter:
         befehl += ["--ordner-modell", str(einbetter), "--ordner-server", str(server)]
         if ordner:
