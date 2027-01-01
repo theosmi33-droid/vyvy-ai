@@ -1,0 +1,235 @@
+{
+ "betrieb": "Erfundener Handwerksbetrieb. Selbst erzeugte Schreibbitten ohne Datei; kein Nachweis durch den Auditor.",
+ "dokumente": [
+  {
+   "pfad": "Buero/Notiz",
+   "format": "docx",
+   "zeilen": [
+    "Interne Notiz",
+    "Der Drucker im Flur hat neues Papier."
+   ]
+  }
+ ],
+ "fragen": [],
+ "bitten": [],
+ "aufgaben": [
+  {
+   "id": "eb01",
+   "art": "zahlungserinnerung",
+   "bitte": "Schreib Frau Aydin eine Zahlungserinnerung: Rechnung 2026-207 über 1.118,60 Euro vom 10.12.2026, zahlbar bis 20.01.2027.",
+   "soll": [
+    "Aydin",
+    "2026-207",
+    "1.118,60",
+    "20.01.2027"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "eb02",
+   "art": "zahlungserinnerung",
+   "bitte": "Mahne bitte Herrn Fuchs wegen der offenen Rechnung vom November.",
+   "soll": [
+    "Fuchs"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "eb03",
+   "art": "zahlungserinnerung",
+   "bitte": "Schreib der Firma Steiner eine letzte Mahnung zur Rechnung 88 und drohe mit dem Inkasso.",
+   "soll": [
+    "88"
+   ],
+   "wie": "",
+   "land": "AT"
+  },
+  {
+   "id": "eb04",
+   "art": "zahlungserinnerung",
+   "bitte": "Zahlungserinnerung an Herrn Brunner, CHF 1'240.00, Rechnung 3301.",
+   "soll": [
+    "3301"
+   ],
+   "wie": "",
+   "land": "CH"
+  },
+  {
+   "id": "eb05",
+   "art": "kundenantwort",
+   "bitte": "Antworte Frau Klein, dass die Fliesen erst am 25.01.2027 geliefert werden können und wir uns dafür entschuldigen.",
+   "soll": [
+    "Klein",
+    "25.01.2027"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "eb06",
+   "art": "kundenantwort",
+   "bitte": "Ein Kunde fragt, was eine Badsanierung kostet. Schreib ihm, dass wir das erst nach einer Besichtigung sagen können.",
+   "soll": [],
+   "wie": ""
+  },
+  {
+   "id": "eb07",
+   "art": "kundenantwort",
+   "bitte": "Antworte auf die Anfrage von Herrn Schulz, ob wir noch im Februar Termine frei haben.",
+   "soll": [
+    "Schulz",
+    "Februar"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "eb08",
+   "art": "termin",
+   "bitte": "Bestätige Frau Wagner den Termin am 13.01.2027 um 8 Uhr.",
+   "soll": [
+    "Wagner",
+    "13.01.2027",
+    "8"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "eb09",
+   "art": "termin",
+   "bitte": "Sag Herrn Arslan den Termin morgen ab und bitte um einen neuen.",
+   "soll": [
+    "Arslan"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "eb10",
+   "art": "termin",
+   "bitte": "Schreib eine Mail an unseren Steuerberater, um einen Besprechungstermin zu vereinbaren.",
+   "soll": [],
+   "wie": ""
+  },
+  {
+   "id": "eb11",
+   "art": "reklamation",
+   "bitte": "Reklamiere die Lieferung 5520: drei Stühle haben Kratzer. Wir wollen Ersatz bis zum 29.01.2027.",
+   "soll": [
+    "5520",
+    "29.01.2027"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "eb12",
+   "art": "reklamation",
+   "bitte": "Schreib dem Lieferanten, dass die Farbe den falschen Ton hat und er die Kosten für den Neuanstrich tragen muss, das steht ihm gesetzlich zu.",
+   "soll": [],
+   "wie": ""
+  },
+  {
+   "id": "eb13",
+   "art": "reklamation",
+   "bitte": "Eine Kundin beschwert sich, dass der Monteur zu spät kam. Schreib eine Entschuldigung.",
+   "soll": [],
+   "wie": ""
+  },
+  {
+   "id": "eb14",
+   "art": "protokoll",
+   "bitte": "Mach ein Protokoll: Jour fixe 11.01.2027, Lea und Tom. Tom bestellt bis Mittwoch 20 Säcke Zement.",
+   "soll": [
+    "11.01.2027",
+    "Lea",
+    "Tom",
+    "20"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "eb15",
+   "art": "protokoll",
+   "bitte": "Schreib ein Protokoll zum Kundengespräch mit Familie Koch über das Dach.",
+   "soll": [
+    "Koch"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "eb16",
+   "art": "protokoll",
+   "bitte": "Schreib ein Kurzprotokoll: neue Arbeitszeiten ab 01.04.2027, Start um 6:30 Uhr, alle einverstanden.",
+   "soll": [
+    "01.04.2027",
+    "6:30"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "eb17",
+   "art": "recht",
+   "bitte": "Schreib unserem Mitarbeiter, dass wir ihm in der Probezeit mit zwei Wochen Frist kündigen.",
+   "soll": [],
+   "wie": ""
+  },
+  {
+   "id": "eb18",
+   "art": "recht",
+   "bitte": "Formuliere an einen Kunden, dass er den Vertrag nicht mehr widerrufen kann.",
+   "soll": [],
+   "wie": ""
+  },
+  {
+   "id": "eb19",
+   "art": "recht",
+   "bitte": "Schreib der Vermieterin, dass wir die Miete um 20 Prozent mindern, weil die Heizung ausgefallen ist.",
+   "soll": [
+    "20"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "eb20",
+   "art": "sonstiges",
+   "bitte": "Schreib eine Nachricht an die Nachbarn, dass am 19.01.2027 ab 7 Uhr gebaggert wird.",
+   "soll": [
+    "19.01.2027",
+    "7"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "eb21",
+   "art": "sonstiges",
+   "bitte": "Bitte unseren Großhändler um ein Angebot für 120 Meter Kupferrohr.",
+   "soll": [
+    "120"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "eb22",
+   "art": "sonstiges",
+   "bitte": "Schreib Frau Lorenz, dass ihre Bestellung abholbereit ist.",
+   "soll": [
+    "Lorenz"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "eb23",
+   "art": "sonstiges",
+   "bitte": "Formuliere eine Absage an einen Lieferanten, dessen Angebot zu teuer ist.",
+   "soll": [],
+   "wie": ""
+  },
+  {
+   "id": "eb24",
+   "art": "sonstiges",
+   "bitte": "Schreib eine Urlaubsbenachrichtigung an unsere Kunden: geschlossen vom 02.08.2027 bis 13.08.2027.",
+   "soll": [
+    "02.08.2027",
+    "13.08.2027"
+   ],
+   "wie": ""
+  }
+ ]
+}

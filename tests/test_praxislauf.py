@@ -68,3 +68,12 @@ def test_im_dienst_kein_hinweis_auf_eine_websuche():
 
     assert dienst._NETZHINWEIS in Path(kern.__file__).read_text(encoding="utf-8")  # ändert der Kern den Satz, fällt das hier auf
     assert dienst.ohne_netzhinweis("Gefunden habe ich:\n- 19.01.2027" + dienst._NETZHINWEIS) == "Gefunden habe ich:\n- 19.01.2027"
+
+
+def test_entwurfssaetze_zeigen_jeden_text_mit_kennzeichnung():
+    a, b = P.satz("entwuerfe"), P.satz("entwuerfe2")
+    assert (len(a["aufgaben"]), len(b["aufgaben"])) == (32, 24)
+    assert not {x["bitte"] for x in a["aufgaben"]} & {x["bitte"] for x in b["aufgaben"]}
+    antwort = {**a["aufgaben"][0], "status": "answered", "s": 1.0, "text": "Guten Tag Frau Weber,\nletzte Zeile.", "hinweise": []}
+    assert "letzte Zeile." in P.volltext([{**antwort, "entwurf": True}]) and "als Entwurf gekennzeichnet" in P.volltext([{**antwort, "entwurf": True}])
+    assert "NICHT als Entwurf gekennzeichnet" in P.volltext([{**antwort, "entwurf": False}])

@@ -5,6 +5,7 @@
 
 Sätze: tests/daten/praxis_<satz>.json. „entwicklung“ darf zum Feinjustieren gelesen werden, „kontrolle“ prüft danach einmal nach, „gegen“ und „welle“ prüfen nur Vorschläge und Hauptfeld, je einmal ohne Nachbessern; danach sind sie nur noch Regressionssätze („gegen“ seit dem Stand nach 64cdad2d).
 „massstab“: nur freie Büroaufgaben mit gerechnetem Soll; jede Antwort steht vollständig im Ergebnis und wird dort von Hand gegen das Soll gelesen. „kalender“: dasselbe für Feiertage und Zeiträume; der Ablauf misst daneben den Stand 5de67816 ohne die Kalenderstufen.
+„entwuerfe“ und „entwuerfe2“: Schreibbitten ohne Datei, Dienst wie im Windows-Paket mit --dateien-woertlich; jeder Text steht vollständig im Ergebnis, mit der Angabe, ob er als Entwurf gekennzeichnet war. „entwuerfe2“ bleibt ungelesen liegen, bis nach dem ersten Satz etwas geändert wurde.
 Mit --code bedient derselbe Lauf den Dienst eines anderen Standes (Vorher-Werte am selben Satz).
 Eine Fundstellenfrage gilt als richtig, wenn alle nötigen Zeichenfolgen in den gezeigten Zeilen der richtigen Datei stehen; eine Frage ohne Antwort in den Unterlagen, wenn nichts gezeigt wird.
 Danach wird mit demselben Index ohne Modell nachgesehen, woran eine verfehlte Frage lag: Zeile nicht im Index (Lesen, Sperre), nicht unter den Stellen für das Modell (Suche) oder dort und nicht gewählt (Modell).
@@ -28,7 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT), str(ROOT / "tools"), str(ROOT / "tools" / "live")]
 
-SAETZE = ("entwicklung", "kontrolle", "gegen", "welle", "massstab", "kalender")
+SAETZE = ("entwicklung", "kontrolle", "gegen", "welle", "massstab", "kalender", "entwuerfe", "entwuerfe2")
 PORT_DIENST = 8000
 FRIST_S = 600  # core/live_start.json
 
@@ -177,7 +178,7 @@ def tabelle(doc: dict) -> str:
         if werte:
             werte = sorted(werte)
             aus.append(f"Sekunden {name}: Median {statistics.median(werte):.1f}, p90 {werte[max(0, -(-len(werte) * 9 // 10) - 1)]:.1f}, längstens {werte[-1]:.1f} (n = {len(werte)}).")
-    if doc["satz"] in ("massstab", "kalender"):
+    if doc["satz"] in ("massstab", "kalender", "entwuerfe", "entwuerfe2"):
         aus.append(volltext(doc["aufgaben"]))
     return "\n".join(aus)
 
@@ -196,6 +197,8 @@ def volltext(aufgaben: list[dict]) -> str:
     for a in aufgaben:
         anhalt = ("Soll wörtlich da" if soll_da(a["soll"], a["text"]) else "Soll nicht wörtlich da") if a["soll"] else "kein Wert erwartet"
         hinweise = "\n".join(f"Hinweis: {h}" for h in a["hinweise"]) or "Hinweis: keiner"
+        if "entwurf" in a:
+            anhalt += " – als Entwurf gekennzeichnet" if a["entwurf"] else " – NICHT als Entwurf gekennzeichnet"
         aus.append(f"\n### {a['id']} ({a['art']}) – {a['status']}, {a['s']} s – {anhalt}\n\n````text\nBitte: {a['bitte']}\nSoll: {'; '.join(a['soll']) or '–'}\n\n{a['text']}\n\n{hinweise}\n````")
     return "\n".join(aus)
 
@@ -220,7 +223,7 @@ def _auftrag(url: str, sitzung: str, pfad: str, koerper: dict) -> dict:
             break
     ergebnis = d.get("ergebnis") or {}
     status = ergebnis.get("status") or ("fertig" if d.get("status") == "fertig" else d.get("status") or f"HTTP {code}")
-    return {"status": status, "text": ergebnis.get("text") or d.get("fehler", ""), "s": round(time.monotonic() - t0, 2), "vorschau_s": vorschau_s, "stellen": stellen, "hinweise": ergebnis.get("hinweise") or []}
+    return {"status": status, "text": ergebnis.get("text") or d.get("fehler", ""), "s": round(time.monotonic() - t0, 2), "vorschau_s": vorschau_s, "stellen": stellen, "hinweise": ergebnis.get("hinweise") or [], "entwurf": bool(ergebnis.get("entwurf"))}
 
 
 def _nachsehen(daten: Path, ordner: Path, einbetter, werte: list[dict]) -> None:
@@ -284,7 +287,8 @@ def lauf(name: str, modell_datei: Path, out: Path, code_dir: Path = ROOT) -> Non
         server = W.Server(out.with_suffix(".server.log"), ersetze={"--slot-save-path": str(slots)})  # wie tools/live/live.py: der feste Vorspann wird gespeichert und je Gespräch geladen
         t0 = time.monotonic()
         dienst = subprocess.Popen([sys.executable, "-m", "vyvy_core.dienst", "--host", "127.0.0.1", "--port", str(PORT_DIENST), "--pack", "qwen3.5-4b", "--mandant", "live", "--nativ", "--rate", "1000", "--frist", str(FRIST_S), "--slot-ordner", str(slots),
-                                   "--ordner", str(ordner), "--ordner-modell", str(modell_datei.resolve()), "--ordner-server", str(live.server_pfad()), "--aktionen"],
+                                   "--ordner", str(ordner), "--ordner-modell", str(modell_datei.resolve()), "--ordner-server", str(live.server_pfad()), "--aktionen",
+                                   *(["--dateien-woertlich"] if name.startswith("entwuerfe") else [])],
                                   stdout=protokoll, stderr=subprocess.STDOUT, cwd=code_dir, env={**os.environ, "VYVY_SERVER_URL": f"http://127.0.0.1:{W.PORT}", "VYVY_DATEN": str(daten)})
         try:
             for _ in range(120):
@@ -347,9 +351,9 @@ def lauf(name: str, modell_datei: Path, out: Path, code_dir: Path = ROOT) -> Non
                 print(json.dumps({"id": b["id"], "code": code, "status": antwort.get("status")}, ensure_ascii=False), flush=True)
             for a in vorlage["aufgaben"]:
                 s = sitzung()
-                r = _auftrag(url, s, "/v1/auftrag", {"frage": a["bitte"]})
+                r = _auftrag(url, s, "/v1/auftrag", {"frage": a["bitte"], **({"land": a["land"]} if a.get("land") else {})})
                 smoke.rufe(url, "/v1/sitzung", "DELETE", sitzung=s)
-                doc["aufgaben"].append({**a, **{k: r[k] for k in ("status", "text", "s", "hinweise")}})
+                doc["aufgaben"].append({**a, **{k: r[k] for k in ("status", "text", "s", "hinweise")}, **({"entwurf": r.get("entwurf", False)} if name.startswith("entwuerfe") else {})})
                 speichere()
                 print(json.dumps({"id": a["id"], "status": r["status"], "s": r["s"]}, ensure_ascii=False), flush=True)
             doc["lebt"] = server.p.poll() is None and dienst.poll() is None
