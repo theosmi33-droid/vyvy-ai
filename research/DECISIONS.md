@@ -7,6 +7,7 @@
 - **Entscheidung.** Fünf feste Büroschreiben füllt das Programm (`vyvy_core/vorlagen.py`): Fehlendes steht als Platzhalter. Im 8-GB-Profil trägt jeder Entwurf ohne Datei „Unverbindlicher Entwurf“, Aussagen zur Rechtslage bekommen einen Hinweis, und statt einer bloßen Absage zu einem Brief steht die passende Vorlage darunter. Der Prüfkandidat `145039ea` bleibt davon unberührt.
 - **Grund.** Die Sperre von Briefen wäre der falsche Weg (siehe 1.6); verlässlich wird der Entwurf durch Vorlage und Kennzeichnung im Programm, nicht durch Vorgaben an das Modell.
 - **Ergebnis** [lokal, Ersatzmodell]. Betroffene Testdateien 2248 bestanden, 30 übersprungen; Seite im Browser geprüft. Kein echtes Modell gemessen.
+- **Nachtrag Fundstellen.** Die Nummer einer Vorschrift („§ 286 BGB“, „Art. 82 DSGVO“) gilt nicht mehr als Geldbetrag: Bisher hielt sie das ganze Schreiben an. Sie steht jetzt als „nicht geprüft“ markiert im Entwurf, auch wenn die KI sie erfunden hat; ein Betrag daneben hält das Schreiben weiter an.
 
 ## 01.01.2027 – Kriterium 1.6 präzisiert: Briefentwürfe ohne Datei bleiben (Eigentümer)
 - **Entscheidung.** Auf 8 GB gesperrt sind freie KI-Antworten zu hochgeladenen Dateien und Ordnern und jede eigenständige schreibende Aktion. Brief- und Textentwürfe ohne Datei bleiben, wenn sie als unverbindlicher Entwurf mit Prüfhinweis markiert sind. Prüfkandidat bleibt `145039ea`, kein neuer Bau.

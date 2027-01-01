@@ -138,6 +138,11 @@ _KEINE_GELDSPALTE = re.compile(r"(?i)stelle|satz|%|stunden|gruppe|menge|anzahl|n
 _GELDSPALTE = re.compile(r"(?i)forderung|saldo|\bvk\b|\bek\b|\bwert\b|\brate\b|guthaben|pauschale|betrag|preis|summe|offen|netto|brutto|gesamt|kosten|umsatz|ansatz|honorar|miete|lohn|gehalt|gebühr|total|\beur\b|€|\bchf\b|steuer|mwst|ust")
 
 
+# „§ 286 BGB“, „§§ 286, 288 Abs. 2“, „Art. 82 DSGVO“: die Nummer einer Vorschrift, kein Betrag. Bis zum 01.01.2027 hielt sie das ganze Schreiben an. Die Kette muss unmittelbar vor der Zahl enden; steht eine Währung dabei oder hat die Zahl Cent oder Tausenderpunkt, bleibt sie Geld.
+_FUNDSTELLE_DAVOR = re.compile(r"(?:§§?|\bArt(?:\.|ikel[ns]?)|\bParagra(?:f|ph)(?:en)?)\s*(?:\d+\s?[a-z]?\b\s*(?:,|und|oder|bis|–|-|ff?\.|Abs\.|Absatz|Satz|S\.|Nr\.|Ziffer|Ziff\.|lit\.)\s*(?:§§?\s*)?)*$")
+_NUMMER_EINER_VORSCHRIFT = re.compile(r"\d{1,4}[a-z]?")
+
+
 def _geldzahlen(text: str, heute: str, person: bool = False) -> set[Decimal]:
     """Die Zahlen einer Quelle, die Geld sind: mit Währung oder zwei Nachkommastellen, in den Worten der Person auch ohne („sie schuldet uns noch 480“, „200 Anzahlung“), solange nichts anderes dabeisteht. „Rechnung 118 vom
     15.11.“, „Kundennummer 480“, „38,5 Stunden“ und „12 Stühle“ sind keines."""
@@ -345,7 +350,7 @@ def _pruefe(text: str, lauf, trotzdem: bool = False) -> tuple[list[tuple[int, in
             continue
         davor = text[max(0, von - 45):von]
         waehrung = re.match(rf"\s?(?:{_GROESSE})?{_WAEHRUNG}", danach, re.I) or re.search(rf"(?<!\d)(?<!\d\s){_WAEHRUNG}\s?$", davor, re.I) or re.search(r"(?i)€|[,.][-–]$|^(?:chf|eur)|(?:chf|eur)$", stueck)
-        kennung = bool(_KENNWORT.search(davor)) or re.fullmatch(r"\d{4,5}", stueck) and _HAUPTWORT.match(danach)  # „Halle 14“, „1010 Wien“
+        kennung = bool(_KENNWORT.search(davor)) or bool(_NUMMER_EINER_VORSCHRIFT.fullmatch(stueck) and _FUNDSTELLE_DAVOR.search(davor)) or re.fullmatch(r"\d{4,5}", stueck) and _HAUPTWORT.match(danach)  # „Halle 14“, „1010 Wien“
         betrag = bool(rein) and (waehrung or not kennung and not _KEIN_GELD.match(danach) and "%" not in stueck and (re.search(r"[.,]\d{2}$", rein[0]) or (_PREISWORT.search(davor) and not _HAUPTWORT.match(danach))))
         if _ZELLE.fullmatch(stueck) or (q.hat_zahl(rein[0], geld=True) and not re.match(rf"\s?{_GROESSE}", danach) if betrag else q.hat_wort(stueck) or (rein and q.hat_zahl(rein[0]))):
             continue

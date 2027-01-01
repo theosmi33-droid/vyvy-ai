@@ -443,3 +443,21 @@ def test_eine_erfundene_frist_in_worten_wird_markiert(frage, text, markiert):
 def test_uebliche_kurzformen_der_frage_sind_eine_quelle(frage, text, offen):
     assert [text[a:b] for a, b, _ in entwurf._pruefe(text, K.Lauf(frage, "2026-12-26"))[0]] == offen
 
+
+
+BRIEF = "Sehr geehrte Frau Lohr,\n\n{}\n\nMit freundlichen Grüßen\n[Name]"
+
+
+@pytest.mark.parametrize("satz", ["Sie befinden sich nach § 286 BGB in Verzug.", "nach §§ 286, 288 Abs. 2 BGB befinden Sie sich in Verzug.", "nach Art. 82 DSGVO und § 286a BGB melden wir uns."])
+def test_eine_fundstelle_ist_kein_geldbetrag(satz):
+    """„286 BGB“ hielt bis zum 01.01.2027 das ganze Schreiben an, als stünde dort ein erfundener Betrag. Gezeigt wird es jetzt, die Nummer bleibt als ungeprüft markiert."""
+    frage, _ = _gespraech(BRIEF.format(satz))
+    a = frage("Schreib Frau Lohr eine Zahlungserinnerung.")
+    assert a.trace["entwurf"] == "gezeigt" and entwurf.ANGEHALTEN not in a.text and "[nicht geprüft:" in a.text, a.text
+
+
+@pytest.mark.parametrize("satz", ["nach § 286 BGB schulden Sie uns 1.384,20 Euro.", "nach § 286 BGB zahlen Sie 450 sofort.", "nach § 286 BGB sind 500 € fällig.", "gemäß § 286, 1.250,00 sind offen."])
+def test_neben_einer_fundstelle_haelt_ein_erfundener_betrag_das_schreiben_weiter_an(satz):
+    frage, _ = _gespraech(BRIEF.format(satz))
+    a = frage("Schreib Frau Lohr eine Zahlungserinnerung.")
+    assert a.trace["entwurf"] == "angehalten" and a.text.startswith(entwurf.ANGEHALTEN), a.text
