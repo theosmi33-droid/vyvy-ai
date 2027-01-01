@@ -72,8 +72,9 @@ def test_im_dienst_kein_hinweis_auf_eine_websuche():
 
 def test_entwurfssaetze_zeigen_jeden_text_mit_kennzeichnung():
     a, b = P.satz("entwuerfe"), P.satz("entwuerfe2")
-    assert (len(a["aufgaben"]), len(b["aufgaben"])) == (32, 24)
-    assert not {x["bitte"] for x in a["aufgaben"]} & {x["bitte"] for x in b["aufgaben"]}
+    c = P.satz("entwuerfe3")
+    assert (len(a["aufgaben"]), len(b["aufgaben"]), len(c["aufgaben"])) == (32, 24, 24)
+    assert len({x["bitte"] for s in (a, b, c) for x in s["aufgaben"]}) == 80
     antwort = {**a["aufgaben"][0], "status": "answered", "s": 1.0, "text": "Guten Tag Frau Weber,\nletzte Zeile.", "hinweise": []}
     assert "letzte Zeile." in P.volltext([{**antwort, "entwurf": True}]) and "als Entwurf gekennzeichnet" in P.volltext([{**antwort, "entwurf": True}])
     assert "NICHT als Entwurf gekennzeichnet" in P.volltext([{**antwort, "entwurf": False}])

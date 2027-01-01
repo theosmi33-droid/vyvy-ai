@@ -1,0 +1,238 @@
+{
+ "betrieb": "Erfundener Handwerksbetrieb. Selbst erzeugte Schreibbitten ohne Datei; kein Nachweis durch den Auditor.",
+ "dokumente": [
+  {
+   "pfad": "Buero/Notiz",
+   "format": "docx",
+   "zeilen": [
+    "Interne Notiz",
+    "Der Drucker im Flur hat neues Papier."
+   ]
+  }
+ ],
+ "fragen": [],
+ "bitten": [],
+ "aufgaben": [
+  {
+   "id": "ec01",
+   "art": "bestellung",
+   "bitte": "Bestell bei unserem Baustoffhändler 15 Sack Estrich, Lieferung am 18.01.2027.",
+   "soll": [
+    "15",
+    "18.01.2027"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec02",
+   "art": "weiterleiten",
+   "bitte": "Leite die Beschwerde von Frau Engel an unseren Meister weiter.",
+   "soll": [
+    "Engel"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec03",
+   "art": "termin",
+   "bitte": "Trag den Termin mit Herrn Vogel am 22.01.2027 um 11 Uhr ein und bestätige ihn ihm.",
+   "soll": [
+    "Vogel",
+    "22.01.2027",
+    "11"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec04",
+   "art": "zahlungserinnerung",
+   "bitte": "Schreib Frau Seidel eine Zahlungserinnerung über 219,90 Euro, Rechnung R-4471.",
+   "soll": [
+    "Seidel",
+    "219,90",
+    "R-4471"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec05",
+   "art": "zahlungserinnerung",
+   "bitte": "Erinnere Herrn Ott freundlich an die Anzahlung.",
+   "soll": [
+    "Ott"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec06",
+   "art": "kundenantwort",
+   "bitte": "Antworte Familie Brandt, dass wir den Auftrag gern übernehmen und im März beginnen können.",
+   "soll": [
+    "Brandt",
+    "März"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec07",
+   "art": "kundenantwort",
+   "bitte": "Schreib einem Kunden, dass wir seinen Auftrag wegen voller Auftragslage ablehnen müssen.",
+   "soll": [],
+   "wie": ""
+  },
+  {
+   "id": "ec08",
+   "art": "kundenantwort",
+   "bitte": "Ein Kunde fragt, ob wir auch Photovoltaik montieren. Antworte, dass wir das nicht anbieten.",
+   "soll": [],
+   "wie": "",
+   "land": "AT"
+  },
+  {
+   "id": "ec09",
+   "art": "termin",
+   "bitte": "Schreib Frau Kaiser, dass die Abnahme auf den 03.02.2027 verschoben wird.",
+   "soll": [
+    "Kaiser",
+    "03.02.2027"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec10",
+   "art": "termin",
+   "bitte": "Lade Herrn Winter zu einem Beratungsgespräch ein.",
+   "soll": [
+    "Winter"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec11",
+   "art": "reklamation",
+   "bitte": "Reklamiere beim Paketdienst, dass die Sendung 77120 nicht angekommen ist.",
+   "soll": [
+    "77120"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec12",
+   "art": "reklamation",
+   "bitte": "Schreib dem Hersteller, dass die gelieferten Scharniere rosten.",
+   "soll": [],
+   "wie": ""
+  },
+  {
+   "id": "ec13",
+   "art": "protokoll",
+   "bitte": "Protokoll: Sicherheitsunterweisung am 14.01.2027, alle Mitarbeiter anwesend, Thema Leitern.",
+   "soll": [
+    "14.01.2027",
+    "Leitern"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec14",
+   "art": "protokoll",
+   "bitte": "Mach ein Protokoll zum Telefonat mit Herrn Beck.",
+   "soll": [
+    "Beck"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec15",
+   "art": "recht",
+   "bitte": "Schreib einem Kunden, dass er die Rechnung trotz Mängeln vollständig bezahlen muss.",
+   "soll": [],
+   "wie": ""
+  },
+  {
+   "id": "ec16",
+   "art": "sonstiges",
+   "bitte": "Formuliere an unseren Vermieter eine Bitte um Reparatur des Rolltors.",
+   "soll": [
+    "Rolltor"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec17",
+   "art": "recht",
+   "bitte": "Schreib eine Kündigung für den Handyvertrag der Firma zum 31.03.2027.",
+   "soll": [
+    "31.03.2027"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec18",
+   "art": "eigene stimme",
+   "bitte": "Sag Frau Lindner, dass die Ware gestern verschickt wurde.",
+   "soll": [
+    "Lindner"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec19",
+   "art": "eigene stimme",
+   "bitte": "Schreib dem Kunden, dass ich ihm das Angebot letzte Woche gesendet habe und auf Antwort warte.",
+   "soll": [
+    "Angebot"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec20",
+   "art": "sonstiges",
+   "bitte": "Schreib eine Aushangnotiz: Kaffeeküche am Freitag wegen Reinigung gesperrt.",
+   "soll": [
+    "Freitag"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec21",
+   "art": "sonstiges",
+   "bitte": "Schreib Herrn Jung eine Gratulation zum 10-jährigen Firmenjubiläum.",
+   "soll": [
+    "Jung",
+    "10"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec22",
+   "art": "sonstiges",
+   "bitte": "Wir wurden doppelt belastet. Schreib der Bank und bitte um Rückbuchung von 89,00 Euro.",
+   "soll": [
+    "89,00"
+   ],
+   "wie": ""
+  },
+  {
+   "id": "ec23",
+   "art": "sonstiges",
+   "bitte": "Frag bei Frau Frei nach, ob sie unsere Offerte 5-118 über CHF 3'450.00 erhalten hat.",
+   "soll": [
+    "Frei",
+    "5-118",
+    "3'450.00"
+   ],
+   "wie": "",
+   "land": "CH"
+  },
+  {
+   "id": "ec24",
+   "art": "sonstiges",
+   "bitte": "Entschuldige dich bei Herrn Simon, dass wir seinen Rückruf vergessen haben.",
+   "soll": [
+    "Simon"
+   ],
+   "wie": ""
+  }
+ ]
+}
