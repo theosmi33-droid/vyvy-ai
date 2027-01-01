@@ -338,3 +338,60 @@ def test_das_original_der_ordnersuche_ist_festgelegt():
     k = PS.einbetter_angaben()
     assert k["original"]["datei"] == "model.safetensors" and len(k["original"]["sha256"]) == 64 and k["original"]["bytes"] > k["bytes"]
     assert "rezept" not in (ROOT / "core" / "ordner_einbetter.json").read_text(encoding="utf-8") and not PS.rezeptdatei().exists()  # es entsteht beim Paketbau
+
+
+# ---------------------------------------------------------------- Messung mit Ordnersuche
+def test_im_ordner_ist_jede_frage_nur_auf_eine_unterlage_gemeint(tmp_path):
+    from vyvy_core import mikro_lesen as ML
+    from vyvy_core import paketmessung as PM
+
+    faelle = PM.unterlagen(tmp_path, eindeutig=True)
+    assert len({f["frage"] for f in faelle}) == 40 == len(faelle) and all(f["frage"].endswith("?") for f in faelle)
+    assert [f["soll"] for f in faelle] == [f["soll"] for f in PM.unterlagen(tmp_path, eindeutig=False)]
+    assert len({f["frage"] for f in PM.unterlagen(tmp_path)}) < 40  # einzeln je Datei braucht es den Bezug nicht
+    for f in PM.unterlagen(tmp_path, eindeutig=True):
+        if f["art"] == "docx" and f["soll"]:
+            text = "\n".join(z["text"] for z in ML.lies([f["datei"]], freigegeben=True).zeilen)
+            assert f["soll"] in text and ("Standort" in f["frage"]) == ("Standort " in text)
+
+
+def test_die_ordnerphase_wartet_auf_das_einlesen_zaehlt_die_grenze_nicht_mit_und_steht_im_bericht(tmp_path, monkeypatch):
+    import io
+    import urllib.error
+
+    from vyvy_core import paketmessung as PM
+
+    staende = [{"liest_ein": False, "fehler": "", "stand": "Nicht durchsucht: 1 von 1 Dateien. Davon wird noch eingelesen: 1."},
+               {"liest_ein": False, "fehler": "", "stand": "Die eine Datei der freigegebenen Ordner wurde durchsucht."}]
+    wege, grenze = [], [True]
+
+    def rufe(url, pfad, doc, kopf=None, sekunden=0):
+        wege.append((pfad, doc))
+        if pfad == "/v1/sitzung":
+            return {"sitzung": "s"}
+        if doc is None:
+            return staende.pop(0)
+        if pfad == "/v1/ordner/freigabe":
+            return {}
+        if grenze:
+            grenze.pop()
+            raise urllib.error.HTTPError(url, 429, "zu viele", None, io.BytesIO(b'{"wiederholen_in_s": 0}'))
+        if doc["frage"] == "Abbruch?":
+            raise ConnectionError("weg")
+        return {"status": "ok", "text": "Gefundene Textstellen\n  Gesamtbetrag 12,00 EUR"} if doc["frage"] == "Betrag?" else {"status": "keine", "text": "nichts"}
+
+    def drei(ordner, eindeutig):
+        assert eindeutig
+        return [{"datei": ordner / "a.docx", "art": "docx", "frage": f, "soll": s} for f, s in (("Betrag?", "12,00 EUR"), ("Skonto?", None), ("Abbruch?", None))]
+
+    monkeypatch.setattr(PS, "rufe", rufe)
+    monkeypatch.setattr(PS.time, "sleep", lambda s: None)
+    anfrage = {"nr": 1, "art": "docx", "status": "ok", "sekunden": 1.0, "abbruch": False, "enthalten": True, "treffer": True}
+    doc = {"datum": "d", "paket": "p", "rechner": {"prozessor": "x", "kerne": 1, "speicher_mib": 1, "windows": "w"}, "anfragen": [anfrage], "werte": PM.werte([anfrage], 1, 0, 0, 0)}
+    assert "Stufe 2" in PM.bericht(doc) and "nicht gemessen" in PM.bericht(doc)
+    PM.messe_ordner(doc, "u", tmp_path, tmp_path, os.getpid(), sage=lambda _: None, faelle_aus=drei)
+    w = doc["ordner"]["werte"]
+    assert (w["anfragen"], w["ohne_abbruch"], w["gezeigt"], w["nichts_gezeigt"]) == (3, 2, 1, 1) and "kriterium_1_9" not in w and not staende
+    assert [d["frage"] for p, d in wege if p == "/v1/ordner" and d] == ["Betrag?", "Betrag?", "Skonto?", "Abbruch?"]
+    text = (tmp_path / "messung_d.txt").read_text(encoding="utf-8-sig")
+    assert "Anfragen ohne Abbruch: 2 von 3" in text and "ConnectionError" in text and str(tmp_path) not in text

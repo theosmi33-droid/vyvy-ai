@@ -165,11 +165,13 @@ def einbetter_bereitstellen(ordner: Path, ja: bool = False, lies=input, sage=pri
             sage("Ohne Ordnersuche: Die geladene Datei hat nicht die festgelegte Prüfsumme und wurde gelöscht.")
             return None
         os.replace(teil, quelle)
+    t0 = time.monotonic()
     try:
         baue(rezeptdatei(), quelle, ziel, k["sha256"], sage)
     except einbetter_bau.BauFehler as e:
         sage(f"Ohne Ordnersuche: {e}")
         return None
+    sage(f"  zusammengesetzt und geprüft in {time.monotonic() - t0:.0f} s")
     for rest in (quelle, quelle.with_name(quelle.name + ".geprueft")):
         rest.unlink(missing_ok=True)
     quelle.parent.rmdir()
@@ -244,15 +246,24 @@ def selbsttest(url: str, sage=print) -> None:
 PROBE_SATZ = "Die Kündigungsfrist für die Lagerhalle beträgt sieben Monate zum Quartalsende."
 
 
+def warte_eingelesen(url: str, kopf: dict, frist_s: float) -> dict:
+    """Bis alles Freigegebene eingelesen ist oder als unlesbar feststeht; liefert den Stand des Ordners."""
+    ende = time.monotonic() + frist_s
+    while True:
+        stand = rufe(url, "/v1/ordner", None, kopf)
+        if not stand["liest_ein"] and "Datei" in stand["stand"] and "noch eingelesen" not in stand["stand"]:
+            return stand
+        if stand["fehler"] or time.monotonic() > ende:
+            raise Abbruch(f"Der Ordner wurde nicht eingelesen. {stand['fehler'] or stand['stand']}")
+        time.sleep(1)
+
+
 def selbsttest_ordner(url: str, sage=print, frist_s: float = 300.0) -> None:
     """Die Ordnersuche durch das laufende Paket, nur an dem eigenen Probeordner: freigeben, einlesen lassen, fragen."""
     kopf = {"X-Vyvy-Sitzung": rufe(url, "/v1/sitzung", {})["sitzung"]}
     t0 = time.monotonic()
     rufe(url, "/v1/ordner/freigabe", {"ordner": ".", "bestaetigt": True}, kopf)
-    while (stand := rufe(url, "/v1/ordner", None, kopf)) and (stand["liest_ein"] or "durchsucht." not in stand["stand"]):
-        if stand["fehler"] or time.monotonic() - t0 > frist_s:
-            raise Abbruch(f"Selbsttest nicht bestanden: Der Probeordner wurde nicht eingelesen. {stand['fehler'] or stand['stand']}")
-        time.sleep(1)
+    warte_eingelesen(url, kopf, frist_s)
     a = rufe(url, "/v1/ordner", {"frage": "Welche Kündigungsfrist gilt für die Lagerhalle?"}, kopf)
     sage(f"Selbsttest Ordnersuche ({time.monotonic() - t0:.1f} s): {a.get('status')}: {a.get('text', '')[:200]}")
     if "sieben Monate" not in a.get("text", ""):
@@ -277,6 +288,10 @@ def starte(a: argparse.Namespace, sage=print) -> int:
         daten.mkdir(parents=True, exist_ok=True)
         ordner.mkdir(parents=True, exist_ok=True)
         _docx(ordner / "mietvertrag.docx", ["Mietvertrag Lagerhalle", PROBE_SATZ])
+    elif a.messen and rezeptdatei().is_file():  # ebenfalls eigener Ordner und eigene Daten
+        daten, ordner = basis / "messung-daten", basis / "messung-ordner"
+        daten.mkdir(parents=True, exist_ok=True)
+        ordner.mkdir(parents=True, exist_ok=True)
     elif not a.messen:
         ordner = suchordner(basis, a.ordner, a.ja, sage=sage)
     if ordner:
@@ -307,7 +322,8 @@ def starte(a: argparse.Namespace, sage=print) -> int:
                 selbsttest_ordner(url, sage)
             return 0
         if a.messen:  # eigener Prozess mit der Umgebung des Dienstes (Texterkennung im Suchpfad); sein Speicher zählt mit
-            return subprocess.run([sys.executable, "-m", "vyvy_core.paketmessung", "--server", url_modell, "--aus", str(basis / "messung"), "--wurzel", str(os.getpid())], env=u, cwd=ANWENDUNG).returncode
+            mit_ordner = ["--dienst", url, "--ordner", str(ordner)] if ordner else []
+            return subprocess.run([sys.executable, "-m", "vyvy_core.paketmessung", "--server", url_modell, "--aus", str(basis / "messung"), "--wurzel", str(os.getpid()), *mit_ordner], env=u, cwd=ANWENDUNG).returncode
         if not a.ohne_browser:
             webbrowser.open(url)
         while all(p.poll() is None for p in kinder):

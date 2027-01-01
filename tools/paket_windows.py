@@ -161,7 +161,7 @@ LIESMICH = """Vyvy – Testpaket für Windows (64 Bit, ab Windows 10 Version 190
 Außer dem Abruf des Sprachmodells geht nichts ins Netz. Modell, Sitzungen und Protokolle liegen unter %LOCALAPPDATA%\\Vyvy.
 
 Messen (nur zum Testen): Vyvy schließen, Browser und Virenschutz laufen lassen, „Vyvy messen.cmd“ doppelt anklicken. 40 Fragen an erfundene Unterlagen,
-Bericht unter %LOCALAPPDATA%\\Vyvy\\messung. Eigene Dateien werden nicht gelesen.
+dann dieselben Unterlagen über die Ordnersuche (ihr Modell wird nach Rückfrage geladen). Bericht unter %LOCALAPPDATA%\\Vyvy\\messung. Eigene Dateien werden nicht gelesen.
 
 Ordnersuche (freiwillig): Beim ersten Start fragt Vyvy nach einem Ordner. Gelesen wird darin nur, was Sie auf der Seite freigeben. Dafür wird einmal IBMs Modell geladen
 (rund 195 MB, mit Prüfsumme) und auf diesem Rechner zusammengesetzt. Anderer Ordner: %LOCALAPPDATA%\\Vyvy\\ordner.txt löschen und neu starten.
