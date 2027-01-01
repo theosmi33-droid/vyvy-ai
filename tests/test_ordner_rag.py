@@ -108,17 +108,16 @@ def test_ein_treffer_nennt_datei_und_zeile_und_kein_embedder_bleibt_stehen(umgeb
     assert rag.stand(WER).satz() == "Alle 2 Dateien der freigegebenen Ordner wurden durchsucht."
 
 
-def test_im_freigegebenen_ordner_werden_tabellen_gelesen_und_personalvorgaenge_nicht(umgebung):
+def test_im_freigegebenen_ordner_wird_alles_gelesen_auch_tabellen_und_angaben_zu_personen(umgebung):
     rag, ordner, _, _ = umgebung
     (ordner / "rechnung_7.xlsx").write_bytes(G.tabellenfall("excel", 7, True)["inhalt"])
     word(ordner / "angebot.docx", "Angebot Nr. 14", "Sehr geehrter Herr Wimmer,", "Die Arbeitszeit für die Montage beträgt 6 Stunden zu 72,00 EUR.", "Der Pauschalpreis beträgt 900,00 EUR zzgl. 20 % MwSt.")
     word(ordner / "abrechnung.docx", "Lohnabrechnung Oktober", "Anna Weber", "Auszahlungsbetrag Kennzahl Quarzfink001Zobel")
     lies_ein(rag, ordner)
     roh = rag.db.read_bytes()
-    assert b"Quarzfink001Zobel" not in roh and "6 Stunden zu 72,00 EUR".encode() in roh
+    assert b"Quarzfink001Zobel" in roh and "6 Stunden zu 72,00 EUR".encode() in roh
     s = rag.stand(WER)
-    assert s.dateien == 3 and any(n == "abrechnung.docx" and "Personalvorgang" in grund for n, grund in s.nicht), (s.nicht, s.teilweise)
-    assert "rechnung_7.xlsx" not in {n for n, _ in s.nicht}
+    assert s.dateien == 3 and s.nicht == [], (s.nicht, s.teilweise)
 
 
 def test_ein_strengerer_leser_verwirft_den_alten_index(umgebung, monkeypatch):
@@ -136,8 +135,9 @@ def test_ein_verraeterischer_dateiname_geht_nicht_an_das_modell(umgebung):
     word(ordner / "Kuendigung_Anna_Weber.docx", "Ablage", "Die Übergabe der Schlüssel ist am Montag.")
     word(ordner / "plan.docx", "Ablage", "Der Ansprechcode lautet Bernsteinluchs002Falter.")
     lies_ein(rag, ordner)
-    assert not [p for p in rag.search(WER, "Übergabe Schlüssel Ansprechcode", k=5) if "Montag" in p.text]  # der Vorgang im Namen: die Datei wird gar nicht gelesen
-    for p in rag.search(WER, "Übergabe Schlüssel Ansprechcode", k=5):
+    treffer = rag.search(WER, "Übergabe Schlüssel Ansprechcode", k=5)
+    assert any("Montag" in p.text for p in treffer)  # der Inhalt wird gelesen, nur der Name geht nicht an das Modell
+    for p in treffer:
         assert "Weber" not in p.doc_id + p.source_ref + " ".join(z["datei"] for z in p.meta["zeilen"])
 
 

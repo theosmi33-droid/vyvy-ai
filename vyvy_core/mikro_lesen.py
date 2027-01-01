@@ -1,8 +1,8 @@
 """Der Leseweg des 8-GB-Fundstellen-Pfads: jede Datei vollständig oder mit Hinweis. Kein Modellaufruf.
 
 Zwei Arten zu lesen. Ohne Angabe (`lies(pfade)`) ist streng gelesen: Tabellen nie außer Positionen und Summen eines Belegs (vyvy_core/tabellensperre.py), Angaben zu einzelnen Personen zeilenweise gesperrt.
-Freigegeben (`lies(pfade, freigegeben=True)`) sind nur Dateien, die die Person ausdrücklich freigegeben hat (Arbeitsordner, hochgeladene Datei): Alle sichtbaren Zeilen werden gelesen, auch Tabellen; nur eine
-ganze Datei, deren Kopf, Betreff oder Dateiname einen Personalvorgang verrät, bleibt weg (vyvy_core/personensperre.vorgang). Verborgenes und Sätze an ein KI-Programm kommen in beiden Arten nicht weiter.
+Freigegeben (`lies(pfade, freigegeben=True)`) sind nur Dateien, die die Person ausdrücklich freigegeben hat (Arbeitsordner, hochgeladene Datei): Alle sichtbaren Zeilen werden gelesen, auch Tabellen und Angaben
+zu Personen. Es gibt dafür keine Sperre nach Inhalt oder Dateiname; Grenze ist allein die Freigabe. Verborgenes und Sätze an ein KI-Programm kommen in beiden Arten nicht weiter.
 
 Nichts wird still gekürzt: Was nicht gelesen oder nicht gezeigt wird, steht als Satz in `hinweise`. Eine Datei, die sich nicht lesen lässt, kostet nur diese Datei.
 Nicht in die Hülle eingebaut (research/DECISIONS.md)."""
@@ -445,12 +445,7 @@ def lies(pfade: list[Path], freigegeben: bool = False) -> Unterlagen:
             del u.zeilen[vorher[0]:]
             u.hinweise.append(f"{name}: Die Datei ist beschädigt oder geschützt und lässt sich nicht lesen.")
         neu = u.zeilen[vorher[0]:]
-        if u.frei:
-            if neu and PS.vorgang(u.roh, pfad.name):
-                u.gesperrt += len(neu)
-                del u.zeilen[vorher[0]:]
-                u.hinweise.append(f"{name}: Nach Kopf, Betreff oder Dateiname ein Personalvorgang. Die Datei wird nicht gelesen.")
-        elif fort := PS.akte(u.roh, [z["text"] for z in neu], pfad.name):  # was erst im Zusammenhang der ganzen Datei zu einer Person gehört
+        if not u.frei and (fort := PS.akte(u.roh, [z["text"] for z in neu], pfad.name)):  # was erst im Zusammenhang der ganzen Datei zu einer Person gehört
             u.zeilen[vorher[0]:] = [z for i, z in enumerate(neu) if i not in fort]
             _persoenlich(u, name, "", len(fort))
         u.roh = []

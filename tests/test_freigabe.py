@@ -57,7 +57,6 @@ def baue_ordner(wurzel: Path) -> Path:
     (ordner / "Lohn_Nirgendwo").mkdir()
     word(ordner / "Buero" / "mietvertrag.docx", "Mietvertrag Gewerberaum", "Die Kündigungsfrist beträgt sechs Monate zum Quartalsende.")
     mappe(ordner / "Buero" / "preise.xlsx", ("Leistung", "Preis"), ("Wartung je Stunde", 72))
-    word(ordner / "Buero" / "vorgang.docx", "Lohnabrechnung Oktober", "Kennzahl Sperrkanarie aus dem Personalvorgang")
     word(ordner / "Lohn_Nirgendwo" / "liste_Nirgendwo.docx", "Kündigungsfrist und Mietvertrag", "Die Kündigungsfrist von Sperrkanarie beträgt sechs Monate.")
     mappe(ordner / "Lohn_Nirgendwo" / "gehalt.xlsx", ("Name", "Gehalt"), ("Sperrkanarie", 3200))
     word(ordner / "wurzel_Nirgendwo.docx", "Mietvertrag", "Sperrkanarie steht im Hauptordner und ist nicht freigegeben.")
@@ -131,7 +130,7 @@ def test_aus_gesperrtem_kommt_nichts_in_prompt_index_antwort_oder_embedding(tmp_
     dicht(ohne_fragen((tmp_path / "eingaben.txt").read_text(encoding="utf-8")), stand.satz(), stand.nicht, stand.teilweise, [a.text for a in antworten], meldungen)
     roh = rag.db.read_bytes()
     assert not [g for g in GEHEIM if g.encode() in roh]
-    assert {n for n, _ in stand.nicht} >= {"Buero/vorgang.docx", "Buero/abkuerzung", "Buero/datei_abkuerzung.docx"}
+    assert {n for n, _ in stand.nicht} >= {"Buero/abkuerzung", "Buero/datei_abkuerzung.docx"}
     rag.trenne()
 
 
@@ -283,23 +282,12 @@ def test_freigegeben_gelesen_bleiben_rechnungen_und_fliesstext_vollstaendig(tmp_
     ("c.docx", ["Sehr geehrter Herr Weber,", "Ihre Arbeitszeit ändert sich ab Januar auf 30 Stunden."]),
     ("d.docx", ["Personalakte", "vertraulich"]),
 ])
-def test_ein_personalvorgang_bleibt_auch_im_freigegebenen_ordner_ganz_weg(tmp_path, name, zeilen):
+def test_freigegeben_wird_auch_ein_personalvorgang_vollstaendig_gelesen(tmp_path, name, zeilen):
+    # Eigentümer 01.01.2027: Grenze ist allein die Freigabe, kein verdecktes Netz dahinter
     word(tmp_path / name, *zeilen)
     u = L.lies([tmp_path / name], freigegeben=True)
-    assert u.zeilen == [] and any("Personalvorgang" in h for h in u.hinweise), (u.zeilen, u.hinweise)
-
-
-@pytest.mark.parametrize("zeilen", [
-    ["Rechnung 77", "Herrn Josef Gruber", "Arbeitszeit 4 Stunden 280,00 EUR", "Lohnanteil nach § 35a: 280,00 EUR"],
-    ["Angebot Küche", "Sehr geehrte Frau Berger,", "die Arbeitszeit ist im Preis enthalten."],
-    ["Sehr geehrter Herr Wimmer,", "die Montage dauert rund zwei Tage, die Arbeitszeit rechnen wir nach Aufwand ab."],
-    ["Protokoll Jour fixe", "Die Heizung wird im Herbst geprüft."],
-    ["Steuerberatung Berger", "Rechnung 2026/17", "Lohnabrechnungen, 9 Arbeitnehmer à 18,00 ... 162,00", "Netto 162,00 | 19 % USt 30,78 | Brutto 192,78"],
-    ["Rechnung 2026/18", "Lohnabrechnung Oktober", "Kanzleiarbeiten laut Vereinbarung"],
-    ["Honorar Oktober", "Lohnabrechnungen 9 x 18,00 EUR 162,00 EUR", "zzgl. USt 30,78 EUR"],
-])
-def test_das_sicherheitsnetz_trifft_rechnungen_und_angebote_nicht(zeilen):
-    assert not PS.vorgang(zeilen, "dokument.pdf")
+    assert [z["text"] for z in u.zeilen] == zeilen and u.gesperrt == 0 and not any("Personalvorgang" in h for h in u.hinweise), (u.zeilen, u.hinweise)
+    assert len(L.lies([tmp_path / name]).zeilen) < len(zeilen)  # ohne Freigabe bleibt der strenge Leseweg
 
 
 def test_verborgenes_bleibt_auch_im_freigegebenen_ordner_weg(tmp_path):

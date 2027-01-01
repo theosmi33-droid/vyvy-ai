@@ -33,7 +33,7 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   POST /v1/aktion             nur mit --aktionen: {"bitte": "...", "dateien": ["a.pdf"]}; ein Vorschlag nach vyvy_core/action_contract.py mit Fundstellen. Der Dienst führt NICHTS aus: Zeigen, Bestätigen und Ausführen gehören der einbindenden Anwendung
 
 Hochgeladene Dateien: Wer eine Datei selbst hochlädt, gibt genau diese Datei für genau dieses Gespräch frei. Sie wird gelesen, wie sie ist (auch Tabellen); die Zusatz-Maske gilt für sie nicht. Sie endet mit dem
-Gespräch und kommt nie in den Ordner-Index. Beim Vorschlag (/v1/aktion) bleibt eine Datei weg, deren Kopf, Betreff oder Name einen Personalvorgang verrät.
+Gespräch und kommt nie in den Ordner-Index.
 
 Mandant und Sitzung kommen NIE aus den Worten oder Parametern der Person: der Mandant steht in der Einrichtung, die Sitzung vergibt der Dienst selbst (unratbar) und die Person nennt sie nur im Kopf.
 Mit VYVY_DIENST_TOKEN ist für /v1 ein Bearer-Token nötig; ohne Token startet der Dienst nur auf der Loopback-Adresse (oder mit ausdrücklichem --ohne-token, wenn davor ein angemeldeter Zugang steht,

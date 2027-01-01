@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 01.01.2027 – Testbau für den 8-GB-PC freigegeben, verdecktes Netz für Personalvorgänge entfernt (Eigentümer)
+- **Entscheidung.** Die Ausnahme für die Microsoft-Laufzeit gilt für das ganze Windows-Paket (unverändert, mit Lizenzhinweis, nie im Repository). Nach grünen Läufen darf das Paket ohne Modell einmal als Artefakt `test-build-nicht-freigegeben` höchstens 3 Tage bereitliegen und wird auf Meldung sofort gelöscht. In freigegebenen Ordnern und hochgeladenen Dateien fällt die Ausnahme für ganze Personalvorgänge weg.
+- **Grund.** Grenze ist die Freigabe; ein Netz dahinter verwischte die Regel und war kein verlässlicher Schutz. Beim Freigeben steht der Hinweis, keine Personal-, Lohn- oder Gesundheitsordner zu wählen; Maske A bleibt eine Zusatzmaske ohne Schutzgarantie.
+- **Geändert.** Neuer Befehl „Vyvy messen“ im Paket: 40 Fragen an erfundene Unterlagen über den Fundstellen-Weg, Zeit und Speicher nach Kriterium 1.9. Er misst nicht die Oberfläche: Fragen zu hochgeladenen Dateien laufen dort heute über den freien Antworttext, die Stufe-1-Oberfläche (1.6, 1.10) fehlt.
+
 ## 31.12.2026 – Startbares Windows-Testpaket (Eigentümer)
 - **Entscheidung.** Das Paket bringt Python, `llama-server`, Texterkennung und Anwendung mit; das Sprachmodell lädt „Vyvy starten.cmd“ beim ersten Start nach Rückfrage an der festgelegten Stelle und prüft Größe und SHA-256. Keine Gewichte in Git, Artefakt oder Release.
 - **Umsetzung.** Python 3.14.11 (einbettbare Fassung; die neueste 3.13 mit Sicherheitskorrekturen hat keine Windows-Dateien), `llama-server` aus dem festgelegten Stand mit Fassungen je Prozessor, neue Sperrliste, Windows-Tests zusätzlich unter 3.14. Die Ordnersuche fehlt: ihr Modell wird selbst umgewandelt.

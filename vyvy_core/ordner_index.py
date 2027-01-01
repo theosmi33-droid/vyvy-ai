@@ -3,7 +3,7 @@
     python -m vyvy_core.ordner_index      Auftrag als JSON auf der Standardeingabe; endet mit 0 (fertig), 3 (angehalten), 4 (Modell steht nicht bereit) oder 5 (Zusatz-Maske lässt sich nicht starten)
 
 Gesperrt ist alles, was nicht ausdrücklich freigegeben wurde: Gesehen und gelesen werden nur die freigegebenen Unterordner (`frei`, Pfade im verknüpften Ordner, „.“ für den ganzen Ordner); ohne Angabe nichts.
-Gelesen wird nur über vyvy_core/mikro_lesen.py, freigegeben (alle sichtbaren Zeilen; ganze Personalvorgänge bleiben weg). Ist die Zusatz-Maske an (vyvy_core/maske.py), läuft jede Zeile vor dem Index durch sie,
+Gelesen wird nur über vyvy_core/mikro_lesen.py, freigegeben (alle sichtbaren Zeilen, auch Angaben zu Personen). Ist die Zusatz-Maske an (vyvy_core/maske.py), läuft jede Zeile vor dem Index durch sie,
 und eine Datei, an der sie scheitert, wird nicht eingelesen. Das Einlesen läuft in einem eigenen Prozess, damit sein Speicher samt Texterkennung und
 Embedding-Modell vollständig frei wird, sobald er endet. Gelöschtes wird in der Datei überschrieben, nicht nur freigegeben."""
 

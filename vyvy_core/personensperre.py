@@ -445,36 +445,6 @@ def _ganze_datei(rein: list[str], person: bool, koepfe: list[str], personalbrief
     return bool(ganz or any(_ANREDEZEILE.match(r) for r in rein) and any(personalbrief.search(r) for r in rein))
 
 
-# ---------------------------------------------------------------- Sicherheitsnetz in freigegebenen Ordnern
-# In einem freigegebenen Ordner gilt keine zeilenweise Sperre; nur eine ganze Datei, deren Kopf, Betreff oder Dateiname einen Personalvorgang verrät, wird nicht gelesen. Rechnungen und Angebote trifft das nicht.
-_VORGANG_ALLEIN_WEITERE = re.compile(r"(?i)^(?:\S*(?:vertraulich|persönlich)\S*\s+)?(?:gehaltszettel|verdienstabrechnung|verdienstbescheinigung|gehaltsnachweis|lohnkonto|lohnliste|gehaltsliste)")
-_BELEGNUMMER = re.compile(r"(?i)^(?:rechnungs|angebots|auftrags|lieferschein|bestell)-?\s?(?:nummer|nr\.?)")
-# wie _PERSONALBRIEF, aber „Arbeitszeit“ nur als eigene Arbeitszeit: auf Rechnungen und Angeboten steht das Wort für die Leistung
-_PERSONALBRIEF_FREI = re.compile(r"(?i)bruttogehalt|monatsgehalt|ihr(?:\s+neues)? gehalt|arbeitsverhältnis|ihre[rn]?\s+(?:\w+\s+)?arbeitszeit|wochenarbeitszeit|probezeit|unentschuldigt|teilzeit(?:stelle|beschäftigung|arbeit)|in teilzeit")
-
-
-def _kaufmaennisch(rein: list[str], name: str) -> bool:
-    """Weist sich die Datei als Rechnung, Angebot oder anderer Beleg aus: im Dateinamen, in einer Überschrift oder durch Umsatzsteuer oder Rechnungsbetrag?"""
-    if tabellensperre._BELEG.search(name):
-        return True
-    if any(_titel(t) and (tabellensperre._BELEG.match(t) or _BELEGNUMMER.match(t)) for t in rein[:15]):
-        return True
-    return any(tabellensperre._SUMMENWORT.search(t) and tabellensperre._BETRAEGE.search(t) for t in rein)
-
-
-def vorgang(roh: list[str], dateiname: str = "") -> bool:
-    """Für freigegebene Ordner: Wird die ganze Datei wegen Kopf, Betreff oder Dateiname (oder als Schreiben über eine Anstellung) nicht gelesen? Eine Erkennung, kein Beweis."""
-    rein, name, _, person, koepfe = _datei(roh, dateiname)
-    # Unter einer Beleg-Überschrift ist „Lohnabrechnungen, 9 Arbeitnehmer …“ eine Position (Rechnung der Steuerberatung), keine Dokumentart; eine Zeile mit Betrag ist nie eine.
-    beleg = next((i for i, t in enumerate(rein[:15]) if _titel(t) and (tabellensperre._BELEG.match(t) or _BELEGNUMMER.match(t))), len(rein))
-    positionen = set(rein[beleg + 1:])
-    if any((_VORGANG_ALLEIN.match(k) or _VORGANG_ALLEIN_WEITERE.match(k)) and k not in positionen and not tabellensperre._BETRAEGE.search(k) for k in koepfe):
-        return True
-    if _kaufmaennisch(rein, name):
-        return False
-    return _ganze_datei(rein, person, koepfe, _PERSONALBRIEF_FREI)
-
-
 def akte(roh: list[str], sichtbar: list[str], dateiname: str = "") -> set[int]:
     """Nummern der sonst sichtbaren Zeilen einer Datei, die wegen dessen nicht gezeigt werden, was anderswo in ihr steht. `roh`: alle gelesenen Zeilen, auch die gesperrten."""
     rein, _, namen, person, koepfe = _datei(roh, dateiname)
