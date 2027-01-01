@@ -179,7 +179,7 @@
   "bestandteile": ["curl", "giflib", "leptonica", "libarchive", "libjpeg-turbo", "libpng", "libspng", "libwebp", "openjpeg", "tesseract", "tiff", "zlib"],
   "hinweise": {"libjpeg-turbo": "core/lizenzhinweise/ijg.txt"},
   "microsoft_laufzeit": "core/lizenzhinweise/microsoft-laufzeit.txt",
-  "ausnahme": {"bestandteile": ["leptonica", "libpng", "tiff", "libjpeg-turbo", "Microsoft Visual C++ Runtime"], "begruendung": "Vom Eigentümer am 31.12.2026 ausschließlich für den Windows-Paketbau der Texterkennung freigegeben: vollständige Lizenzhinweise im Paket; die Microsoft-Laufzeit nur unverändert beim Paketbau, nie im Repository. Für neue Kern-Abhängigkeiten bleibt es bei Apache-2.0, MIT und BSD."}
+  "ausnahme": {"bestandteile": ["leptonica", "libpng", "tiff", "libjpeg-turbo", "Microsoft Visual C++ Runtime"], "begruendung": "Vom Eigentümer am 31.12.2026 für den Windows-Paketbau der Texterkennung freigegeben, am 01.01.2027 für die Microsoft-Laufzeit auf das ganze Windows-Paket erweitert (Texterkennung, Python, llama-server): vollständige Lizenzhinweise im Paket; die Microsoft-Laufzeit nur unverändert beim Paketbau, nie im Repository. Für neue Kern-Abhängigkeiten bleibt es bei Apache-2.0, MIT und BSD."}
  },
  "mitgebrachte_teile": [
   {

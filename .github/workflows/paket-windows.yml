@@ -5,7 +5,7 @@ name: Windows-Paket
 on:
   push:
     branches: [lokal/auslieferung-eu]
-    paths: [".github/workflows/paket-windows.yml", ".github/actions/texterkennung/**", "tools/paket_windows.py", "tools/lizenztexte.py", "tools/texterkennung_bau.py", "tools/lxml_eigenbau.py", "vyvy_core/paketstart.py", "core/paket_windows.lock", "core/lieferumfang.json", "core/lizenzhinweise/**", "requirements.txt"]
+    paths: [".github/workflows/paket-windows.yml", ".github/actions/texterkennung/**", "tools/paket_windows.py", "tools/lizenztexte.py", "tools/texterkennung_bau.py", "tools/lxml_eigenbau.py", "vyvy_core/paketstart.py", "vyvy_core/paketmessung.py", "core/paket_windows.lock", "core/lieferumfang.json", "core/lizenzhinweise/**", "requirements.txt"]
   workflow_dispatch:
     inputs:
       paket_hochladen:
@@ -76,6 +76,16 @@ jobs:
           if ($rc) { Get-Content "$env:RUNNER_TEMP\vyvy-daten\protokolle\*.log" -Tail 80 }
           exit $rc
 
+      # Dieselbe Messung, die der Eigentümer auf dem 8-GB-PC anstößt; hier zeigt sie nur, dass sie unter Windows durchläuft (andere Hardware)
+      - name: Messung im Paket (40 Anfragen)
+        if: matrix.lauf == 'a'
+        shell: pwsh
+        run: |
+          .\paket\python\python.exe -B -X utf8 -m vyvy_core.paketstart --ja --messen --daten "$env:RUNNER_TEMP\vyvy-daten" 2>&1 | Tee-Object messung.txt
+          $rc = $LASTEXITCODE
+          if ($rc) { Get-Content "$env:RUNNER_TEMP\vyvy-daten\protokolle\*.log" -Tail 80 }
+          exit $rc
+
       - name: Ergebnis
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -88,6 +98,7 @@ jobs:
             core/paket_windows.lock
             rauchtest.txt
             selbsttest.txt
+            messung.txt
           if-no-files-found: ignore
           retention-days: 30
 
@@ -95,12 +106,12 @@ jobs:
         if: matrix.lauf == 'a' && inputs.paket_hochladen
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: vyvy-testpaket-windows
+          name: test-build-nicht-freigegeben
           path: |
             paket/
             !paket/**/__pycache__/**
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 3
 
   vergleich:
     needs: bauen

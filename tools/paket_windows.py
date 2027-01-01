@@ -146,6 +146,11 @@ chcp 65001 >nul
 "%~dp0python\\python.exe" -X utf8 -m vyvy_core.paketstart %*
 if errorlevel 1 pause
 """
+MESSEN = """@echo off
+chcp 65001 >nul
+"%~dp0python\\python.exe" -X utf8 -m vyvy_core.paketstart --messen %*
+pause
+"""
 LIESMICH = """Vyvy – Testpaket für Windows (64 Bit, ab Windows 10 Version 1903, 8 GB Arbeitsspeicher)
 
 1. Den ganzen Ordner auf die Festplatte entpacken.
@@ -155,6 +160,9 @@ LIESMICH = """Vyvy – Testpaket für Windows (64 Bit, ab Windows 10 Version 190
 
 Außer dem Abruf des Sprachmodells geht nichts ins Netz. Modell, Sitzungen und Protokolle liegen unter %LOCALAPPDATA%\\Vyvy.
 
+Messen (nur zum Testen): Vyvy schließen, Browser und Virenschutz laufen lassen, „Vyvy messen.cmd“ doppelt anklicken. 40 Fragen an erfundene Unterlagen,
+Bericht unter %LOCALAPPDATA%\\Vyvy\\messung. Eigene Dateien werden nicht gelesen.
+
 Noch nicht enthalten: die Ordnersuche und ein Installationsprogramm.
 Dies ist eine Testfassung, keine Freigabe. Die Lizenztexte stehen im Ordner „lizenzen“.
 """
@@ -162,6 +170,7 @@ Dies ist eine Testfassung, keine Freigabe. Die Lizenztexte stehen im Ordner „l
 
 def startdateien(aus: Path) -> None:
     (aus / "Vyvy starten.cmd").write_bytes(STARTEN.replace("\n", "\r\n").encode("ascii"))
+    (aus / "Vyvy messen.cmd").write_bytes(MESSEN.replace("\n", "\r\n").encode("ascii"))
     (aus / "LIESMICH.txt").write_bytes(b"\xef\xbb\xbf" + LIESMICH.replace("\n", "\r\n").encode("utf-8"))
 
 
@@ -250,7 +259,7 @@ def rauch(paket: Path) -> None:
 
     import pytesseract
     from vyvy_core import buerodatei
-    from vyvy_core import dienst, paketstart  # noqa: F401 - Dienst und Start müssen sich laden lassen
+    from vyvy_core import dienst, paketmessung, paketstart  # noqa: F401 - Dienst, Start und Messung müssen sich laden lassen
 
     for datei in (Path(etree.__file__), Path(dienst.__file__)):
         if paket not in datei.resolve().parents:

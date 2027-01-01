@@ -5826,7 +5826,7 @@
    "artifacts": {
     "produced": [
      "paket-windows-${{ matrix.lauf }}",
-     "vyvy-testpaket-windows"
+     "test-build-nicht-freigegeben"
     ],
     "consumed": [
      "paket-windows-*"

@@ -1,6 +1,6 @@
 """Startet das ausgelieferte Windows-Paket: Modell beziehen (einmal, mit Prüfsumme), Modellserver und Dienst starten, die Seite im Browser öffnen.
 
-    python -m vyvy_core.paketstart [--daten ORDNER] [--ordner ORDNER] [--ja] [--ohne-browser] [--selbsttest]
+    python -m vyvy_core.paketstart [--daten ORDNER] [--ordner ORDNER] [--ja] [--ohne-browser] [--selbsttest | --messen]
 
 Das Paket bringt Python, den Modellserver, die Texterkennung und die Anwendung mit, aber keine Gewichte. Das Sprachmodell lädt dieses Programm beim ersten Start nach Rückfrage von der festgelegten Stelle
 (core/lieferumfang.json: Repository, Revision, Größe, SHA-256). Weicht die Datei ab, startet nichts. Dieser Abruf ist die einzige Verbindung nach außen (über den Proxy des Rechners, falls einer eingestellt ist); er sendet keine Inhalte. Modellserver und Dienst hören nur auf diesem Rechner.
@@ -213,6 +213,8 @@ def starte(a: argparse.Namespace, sage=print) -> int:
         if a.selbsttest:
             selbsttest(url, sage)
             return 0
+        if a.messen:  # eigener Prozess mit der Umgebung des Dienstes (Texterkennung im Suchpfad); sein Speicher zählt mit
+            return subprocess.run([sys.executable, "-m", "vyvy_core.paketmessung", "--server", url_modell, "--aus", str(basis / "messung"), "--wurzel", str(os.getpid())], env=u, cwd=ANWENDUNG).returncode
         if not a.ohne_browser:
             webbrowser.open(url)
         while all(p.poll() is None for p in kinder):
@@ -241,6 +243,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ja", action="store_true", help="den Abruf des Sprachmodells ohne Rückfrage erlauben")
     ap.add_argument("--ohne-browser", action="store_true")
     ap.add_argument("--selbsttest", action="store_true", help="zwei Fragen stellen und beenden")
+    ap.add_argument("--messen", action="store_true", help="40 Fragen an erfundene Unterlagen stellen, Zeit und Speicher messen und beenden")
     a = ap.parse_args(argv)
     for strom in (sys.stdout, sys.stderr):
         if hasattr(strom, "reconfigure"):

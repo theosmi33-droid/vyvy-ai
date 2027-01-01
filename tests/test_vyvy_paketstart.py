@@ -2,6 +2,7 @@
 import hashlib
 import io
 import json
+import os
 import sys
 import zipfile
 from pathlib import Path
@@ -169,3 +170,65 @@ def test_die_hinweise_von_libxml2_und_libxslt_werden_gesammelt(tmp_path):
     assert LT.eigenbau(s, tmp_path / "q", quellen) == ["libxml2: kein Copyright-Hinweis in list.c gefunden"]
     assert [k["komponente"] for k in s.komponenten] == ["libxml2", "libxslt"]
     assert any("Daniel Veillard" in s.text(t) and "int x" not in s.text(t) for t in s.komponenten[0]["texte"])
+
+
+# ---------------------------------------------------------------- Messung auf dem 8-GB-PC
+def test_die_messung_stellt_vierzig_fragen_und_jede_erwartete_angabe_steht_in_den_unterlagen(tmp_path):
+    from vyvy_core import mikro_fundstelle as MF
+    from vyvy_core import mikro_lesen as ML
+    from vyvy_core import paketmessung as PM
+
+    faelle = PM.unterlagen(tmp_path)
+    assert len(faelle) == 40 and {f["art"] for f in faelle} == {"docx", "pdf", "scan"} and any(f["soll"] is None for f in faelle)
+    gelesen = {}
+    for f in faelle:
+        if f["art"] == "scan":
+            continue
+        u = gelesen.setdefault(f["datei"], ML.lies([f["datei"]], freigegeben=True))
+        assert sum(len(m["content"]) for m in MF.nachrichten(u.zeilen, f["frage"], [], "2027-01-01")) <= MF.MAX_ZEICHEN, f["datei"].name  # sonst misst man nur die Absage „zu lang“
+        assert f["soll"] is None or any(f["soll"] in z["text"] for z in u.zeilen), (f["datei"].name, f["frage"], f["soll"])
+
+
+def test_die_messung_zaehlt_zeiten_treffer_und_abbrueche_und_schreibt_den_bericht(tmp_path):
+    from vyvy_core import paketmessung as PM
+    from vyvy_core.llm import Scripted
+
+    def drei(ordner):
+        PM._docx(ordner / "a.docx", ["Rechnung 7", "Gesamtbetrag 12,00 EUR"])
+        return [{"datei": ordner / "a.docx", "art": "docx", "frage": f, "soll": s} for f, s in (("Betrag?", "12,00 EUR"), ("Skonto?", None), ("Abbruch?", None))]
+
+    def modell(nachrichten, schema):
+        frage = nachrichten[-1]["content"]
+        if "Abbruch?" in frage:
+            raise ConnectionError("Server weg")
+        return '{"enthalten": true, "zeilen": [2]}' if "Betrag?" in frage else '{"enthalten": false, "zeilen": "keine"}'
+
+    doc = PM.messe(Scripted(modell), tmp_path / "aus", os.getpid(), sage=lambda _: None, faelle_aus=drei)
+    w = doc["werte"]
+    assert (w["anfragen"], w["ohne_abbruch"], w["gezeigt"], w["enthalten"], w["nichts_gezeigt"], w["nicht_enthalten"]) == (3, 2, 1, 1, 1, 2), w
+    assert w["kriterium_1_9"]["40 ohne Abbruch"] is False
+    text = next((tmp_path / "aus").glob("messung_*.txt")).read_text(encoding="utf-8-sig")
+    assert "Anfragen ohne Abbruch: 2 von 3" in text and "NICHT erfüllt" in text and str(tmp_path) not in text
+    if sys.platform in ("linux", "win32"):
+        assert w["arbeitssatz_mib"] > 0 and doc["rechner"]["speicher_mib"] > 0
+
+
+def test_die_speicherabfrage_sieht_die_kinder():
+    import subprocess
+
+    from vyvy_core import paketmessung as PM
+
+    if sys.platform not in ("linux", "win32"):
+        pytest.skip("gemessen wird auf Windows; die Abfrage gibt es sonst nur unter Linux")
+    kind = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
+    try:
+        assert kind.pid in PM.baum(os.getpid()) and PM.speicher(kind.pid)[0] > 0
+    finally:
+        kind.kill()
+        kind.wait()
+
+
+def test_die_startdateien_bringen_die_messung_mit(tmp_path):
+    PW.startdateien(tmp_path)
+    cmd = (tmp_path / "Vyvy messen.cmd").read_bytes()
+    assert b"-m vyvy_core.paketstart --messen" in cmd and cmd.count(b"\r\n") == cmd.count(b"\n")
