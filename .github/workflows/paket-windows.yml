@@ -5,7 +5,7 @@ name: Windows-Paket
 on:
   push:
     branches: [lokal/auslieferung-eu]
-    paths: [".github/workflows/paket-windows.yml", ".github/actions/texterkennung/**", "tools/paket_windows.py", "tools/lizenztexte.py", "tools/texterkennung_bau.py", "tools/netznachweis_windows.py", "tools/lxml_eigenbau.py", "vyvy_core/paketstart.py", "vyvy_core/paketmessung.py", "vyvy_core/einbetter_bau.py", "core/ordner_einbetter.json", "tools/live/ordner_einbetter.py", "core/paket_windows.lock", "core/lieferumfang.json", "core/lizenzhinweise/**", "requirements.txt"]
+    paths: [".github/workflows/paket-windows.yml", ".github/actions/texterkennung/**", "tools/paket_windows.py", "tools/lizenztexte.py", "tools/texterkennung_bau.py", "tools/netznachweis_windows.py", "tools/ordnerdialog_probe.py", "vyvy_core/ordnerwahl.py", "tools/lxml_eigenbau.py", "vyvy_core/paketstart.py", "vyvy_core/paketmessung.py", "vyvy_core/einbetter_bau.py", "core/ordner_einbetter.json", "tools/live/ordner_einbetter.py", "core/paket_windows.lock", "core/lieferumfang.json", "core/lizenzhinweise/**", "requirements.txt"]
   workflow_dispatch:
     inputs:
       paket_hochladen:
@@ -95,6 +95,14 @@ jobs:
         run: |
           set -o pipefail
           python tools/paket_windows.py pruefen --paket paket 2>&1 | tee rauchtest.txt
+
+      - name: Ordnerdialog (öffnen, abbrechen, Ordner übernehmen)
+        if: matrix.lauf == 'b'
+        shell: pwsh
+        timeout-minutes: 8
+        run: |
+          .\paket\python\python.exe -B -X utf8 tools\ordnerdialog_probe.py
+          exit $LASTEXITCODE
 
       # Lädt das Sprachmodell an der festgelegten Stelle (Größe und SHA-256 geprüft) in den Ordner des Läufers; es wird nie ein Artefakt
       - name: Paket mit dem Sprachmodell starten (Selbsttest)

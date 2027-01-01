@@ -343,3 +343,17 @@ def test_ein_abgebrochener_vorschlag_haelt_den_modellserver_wirklich_an(modell, 
         assert time.monotonic() - t0 < 10  # der Platz war sofort wieder frei
         assert rufe(url, "/v1/aktion/auftrag", "POST", {"bitte": ""}, kopf)[0] == 400
         assert rufe(url, "/v1/aktion/auftrag", "POST", {"bitte": "Öffne", "dateien": ["fehlt.pdf"]}, kopf)[0] == 404
+
+
+def test_ein_gesperrtes_dialogskript_ist_ein_fehler_und_kein_abbruch(modell, tmp_path, monkeypatch):
+    from vyvy_core import ordnerwahl
+
+    assert ordnerwahl._SKRIPT.strip().startswith("$ErrorActionPreference = 'Stop'")
+    rag = verknuepft(tmp_path)
+    with laeuft(modell, tmp_path, ordner=rag) as (_, url, kopf):
+        monkeypatch.setattr(ordnerwahl, "befehl", lambda *a: [sys.executable, "-c", "raise SystemExit(1)"])
+        code, a, _ = rufe(url, "/v1/ordner/waehlen", "POST", {}, kopf)
+        assert code == 503 and "Pfad eintragen" in a["fehler"], a
+        monkeypatch.setattr(ordnerwahl, "befehl", lambda *a: [sys.executable, "-c", "import os; print(os.environ['VYVY_DIALOG_ORDNER'], end='')"])
+        monkeypatch.setenv("PYTHONIOENCODING", "utf-8")
+        assert rufe(url, "/v1/ordner/waehlen", "POST", {}, kopf)[1] == {"pfad": str(rag.ordner)}  # der verknüpfte Ordner ist vorgewählt

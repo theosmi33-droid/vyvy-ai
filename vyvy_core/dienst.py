@@ -59,6 +59,7 @@ import secrets
 import signal
 import socketserver
 import sqlite3
+import subprocess
 import sys
 import threading
 import time
@@ -1243,7 +1244,7 @@ class Dienst:
         if not self._dialog.acquire(blocking=False):
             return 409, {"fehler": "Der Ordnerdialog ist schon offen. Er kann hinter dem Browserfenster liegen."}
         try:
-            return 200, {"pfad": ordnerwahl.waehle(aufruf)}
+            return 200, {"pfad": ordnerwahl.waehle(aufruf, vorwahl=str(self.ordner.ordner or ""))}
         except (OSError, subprocess.SubprocessError):
             return 503, {"fehler": "Der Ordnerdialog ließ sich nicht öffnen. Bitte den Pfad eintragen."}
         finally:
