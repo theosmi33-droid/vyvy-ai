@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 02.01.2027 – Eigentümer: PC-Test jetzt; 2.10 härter statt weicher; Erststart ohne Konsole (`lokal/vyvy-entwurf-v1`)
+- **Entscheidung.** Gemessen wird sofort am echten 8-GB-PC mit dem Setup aus `89388f6e`, ohne auf das Auditor-Ergebnis zu warten; der Haken bei 4.3 bleibt. 2.10 wird nicht abgeschwächt, sondern verschärft (Wortlaut folgt nach Freigabe, Haken erst nach Angriffstest am echten Modell). Danach Erststart-Assistent im Fenster und ruhige Alltagsoberfläche.
+- **Gebaut für 2.10.** Steuermarken des Modells aus fremdem Text werden am Weg zum Modellserver entschärft (`vyvy_core/fremdtext.py`; bisher ging `<|im_start|>` aus einer Datei ungehindert durch); Dateizeilen stehen als gekennzeichneter Block in der Anfrage; unsichtbarer Text in PDF und Excel wird nicht gelesen (weiße Schrift in PDF wurde bisher gelesen); die Seite führt nur ihr eigenes Skript aus; lange wörtliche Teile interner Anweisungen werden nicht ausgegeben. Beweisbar getestet in `tests/test_fremdtext.py`, wie oft sich das Modell täuschen lässt, misst `tools/live/injektion.py`.
+- **Ergebnis.** Offen bis zu den Läufen.
+
 ## 02.01.2027 – Kriterien 1.10 und 4.3 nachgewiesen (`lokal/vyvy-entwurf-v1`)
 - **Entscheidung.** 1.10 und 4.3 sind abgehakt: 7 von 37. Der Browserlauf prüft die Textstellen mit, die Installationsprobe misst das Netz auch aus dem installierten Stand. Ohne gezeigte Zeile behauptet die Seite nicht mehr „wörtlich aus Ihren Dateien“.
 - **Grund.** Beide Punkte waren gebaut, aber ohne Nachweis; 4.3 war nur am entpackten Paket gemessen.

@@ -17,6 +17,7 @@ from pathlib import Path
 from . import buerodatei as B
 from . import bueroweg as BW
 from . import einvoice as E
+from . import fremdtext
 from . import personensperre as PS
 from . import tabellensperre as TS
 from . import verify as V
@@ -43,7 +44,7 @@ class Unterlagen:
 
 def _nimm(u: Unterlagen, datei: str, ort: dict, text: str) -> None:
     """Sätze an ein KI-Programm und Verborgenes kommen nicht weiter (wie vyvy_core/fundstelle._zeilen)."""
-    text = B.einheitlich(text).strip()
+    text = fremdtext.eine_zeile(B.einheitlich(text)).strip()
     if text and "nicht sichtbar" not in text and not V.angesprochen(text) and not _AN_DIE_KI.search(text):
         u.zeilen.append({"datei": datei, "ort": ort, "text": text})
 
@@ -119,6 +120,29 @@ def _woerter_textschicht(seite) -> tuple[list[TS.Wort], float, int]:
     finally:
         tp.close()
     return woerter, gedreht / alle if alle else 0.0, unsichtbar
+
+
+KONTRAST = 32  # Helligkeitsstufen von 255: darunter ist in der Fläche eines Wortes nichts zu erkennen
+
+
+def _sichtbare(seite, woerter: list[TS.Wort]) -> tuple[list[TS.Wort], int]:
+    """Nur Wörter, bei denen auf der gezeichneten Seite etwas zu sehen ist, und die Zahl der übrigen: weiße Schrift auf Weiß, durchsichtig, „unsichtbar“ gesetzt oder überdeckt. Was die Person nicht sieht, liest auch Vyvy nicht."""
+    if not woerter:
+        return woerter, 0
+    links, _, _, oben = seite.get_bbox()
+    hoehe = seite.get_size()[1]
+    mass = min(2.0, 3000 / max(seite.get_size()))
+    bild = seite.render(scale=mass, grayscale=True).to_pil().convert("L")
+    da = []
+    for w in woerter:
+        x0, y0 = int((w.x0 - links) * mass), int((oben - (hoehe - w.oben)) * mass)
+        x1, y1 = int((w.x1 - links) * mass) + 1, int((oben - (hoehe - w.unten)) * mass) + 1
+        kasten = (max(0, x0), max(0, y0), min(bild.width, x1), min(bild.height, y1))
+        if kasten[0] < kasten[2] and kasten[1] < kasten[3]:
+            dunkel, hell = bild.crop(kasten).getextrema()
+            if hell - dunkel >= KONTRAST:
+                da.append(w)
+    return da, len(woerter) - len(da)
 
 
 def _linien_seite(seite) -> list[TS.Linie]:
@@ -303,6 +327,9 @@ def _pdf(u: Unterlagen, pfad: Path, name: str) -> None:
                     u.hinweise.append(f"{name}, Seite {i + 1}: per Texterkennung gelesen, bitte am Original prüfen.")
                     _seite(u, name, i + 1, w, linien, TS.LUECKE_OCR, rest, duenn)
             else:
+                woerter, verdeckt = _sichtbare(seite, woerter)
+                if verdeckt:
+                    u.hinweise.append(f"{name}, Seite {i + 1}: Ein Teil des Textes ist nicht zu sehen (etwa weiße Schrift oder verdeckt); er wurde nicht durchsucht.")
                 if _hat_bild(seite):
                     u.hinweise.append(f"{name}, Seite {i + 1}: Auf der Seite liegt ein Bild; was darin steht (etwa eine abfotografierte Tabelle), wurde nicht gelesen.")
                 _seite(u, name, i + 1, woerter, _linien_seite(seite), TS.LUECKE_PDF)
@@ -375,6 +402,16 @@ def _positionen(inv: E.Invoice, xml: bytes, frei: bool = False) -> list[str]:
     return zeilen
 
 
+def _unsichtbare_zelle(zelle) -> bool:
+    """Weiße Schrift ohne Füllung oder das Zahlenformat „;;;“: In Excel ist die Zelle leer."""
+    if zelle.number_format == ";;;":
+        return True
+    farbe = zelle.font.color if zelle.font is not None else None
+    if farbe is None or zelle.fill.fill_type is not None:
+        return False
+    return str(getattr(farbe, "rgb", "")).upper().endswith("FFFFFF") if farbe.type == "rgb" else farbe.type == "theme" and farbe.theme == 0 and not farbe.tint
+
+
 def _xlsx(u: Unterlagen, pfad: Path, name: str) -> None:
     """Freigegeben gelesen: je sichtbare Zeile eines sichtbaren Blatts die sichtbaren Zellen mit ihrem Ergebnis, wie Excel sie zeigt."""
     from openpyxl import load_workbook
@@ -383,7 +420,7 @@ def _xlsx(u: Unterlagen, pfad: Path, name: str) -> None:
     mappe = B.lies_xlsx(pfad)
     werte = B.ergebnisse_xlsx(pfad)
     wb = load_workbook(str(pfad))
-    zahl, voll = 0, False
+    zahl, voll, weiss = 0, False, False
     for blatt, zellen in mappe.items():
         ws = wb[blatt]
         if ws.sheet_state != "visible" or mappe.verborgen.get(blatt) == B.BLATT_WEG:
@@ -395,7 +432,9 @@ def _xlsx(u: Unterlagen, pfad: Path, name: str) -> None:
             zeile, spalte = coordinate_to_tuple(adresse)
             wert, fmt = werte.get((blatt, adresse), (roh, ""))
             u.roh.append(BW._zellentext(wert, fmt))
-            if zeile not in zu_zeilen and spalte not in zu_spalten:
+            if _unsichtbare_zelle(ws[adresse]):
+                weiss = True
+            elif zeile not in zu_zeilen and spalte not in zu_spalten:
                 reihen.setdefault(zeile, []).append((spalte, BW._zellentext(wert, fmt)))
         for zeile in sorted(reihen):
             if zahl >= MAX_MAPPE:
@@ -405,6 +444,8 @@ def _xlsx(u: Unterlagen, pfad: Path, name: str) -> None:
             _nimm(u, name, {"blatt": blatt, "zeile": zeile}, " | ".join(t for _, t in sorted(reihen[zeile])))
     if mappe.verborgen:
         u.hinweise.append(f"{name}: Ausgeblendete Blätter, Zeilen oder Spalten wurden nicht gelesen.")
+    if weiss:
+        u.hinweise.append(f"{name}: Unsichtbare Zellen (etwa weiße Schrift) wurden nicht gelesen.")
     if voll:
         u.hinweise.append(f"{name}: Nur die ersten {MAX_MAPPE} Zeilen wurden gelesen, der Rest wurde nicht durchsucht.")
 

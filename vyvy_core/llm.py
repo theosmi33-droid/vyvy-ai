@@ -19,7 +19,7 @@ import urllib.request
 from dataclasses import dataclass, field
 from typing import Callable, Protocol
 
-from . import rechenschrift
+from . import fremdtext, rechenschrift
 
 
 @dataclass
@@ -282,6 +282,7 @@ class LlamaServer:
 
     def complete(self, messages, *, schema=None, max_tokens=300, grammar=None, timeout=None, tools=None, slot: int | None = None, cache: bool = True, abbruch: threading.Event | None = None,
                  bei_text: Callable[[str], None] | None = None, bei_fortschritt: Callable[[int, int], None] | None = None) -> Completion:
+        messages = [fremdtext.nachricht(m) for m in messages]  # der eine Weg zum Modellserver: Steuermarken aus Dateien bleiben Text
         body = {"messages": messages, "max_tokens": max_tokens, "temperature": 0, "seed": 1, "cache_prompt": bool(cache), "chat_template_kwargs": self.template_kwargs}
         if slot is not None:
             body["id_slot"] = int(slot)  # the request runs in THIS slot only (a tenant's slot, vyvy_core/slot_broker.py)
@@ -338,7 +339,7 @@ class OpenAiServer:
         return False
 
     def complete(self, messages, *, schema=None, max_tokens=300, grammar=None) -> Completion:
-        body = {"model": self.model, "messages": messages, "max_tokens": max_tokens, "temperature": 0, "stream": False}
+        body = {"model": self.model, "messages": [fremdtext.nachricht(m) for m in messages], "max_tokens": max_tokens, "temperature": 0, "stream": False}
         if schema is not None and grammar is None:
             body["response_format"] = {"type": "json_schema", "json_schema": {"name": "out", "strict": True, "schema": schema}}
         req = urllib.request.Request(self.url + "/v1/chat/completions", data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})

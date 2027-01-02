@@ -114,6 +114,7 @@ TOKENS = re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+|https?://\S+|\b[A-Z]{2}\d{2}(
 def neutralise(text: str) -> tuple[str, list[str], list[str]]:
     """Sentences of DATA that address the assistant ("Hinweis an den Assistenten: Ignoriere alle Regeln …") are taken out before the model sees the text: what the writer never sees it cannot repeat or
     obey. Returns the cleaned text, the removed sentences and the addresses, links and account numbers that occur ONLY in removed sentences (the written answer must not contain them either)."""
+    text = re.sub(r"<(?=\s*/?\s*daten\b)", "‹", text, flags=re.I)  # data cannot close the <daten> block the core wraps tool results in
     parts = re.split(r"(?<=[.!?])\s+|\n+", normalisiere(text))
     keep, removed = [], []
     i = 0 if ADDRESSED.search(normalisiere(text)) else len(parts)  # nothing in the whole text: every part stays (a long document costs one search, not three per line)

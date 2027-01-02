@@ -48,8 +48,10 @@ protokolliert (Ausnahme: eine im Praxistest beurteilte Antwort): das Protokoll n
 from __future__ import annotations
 
 import argparse
+import base64
 import contextlib
 import datetime as dt
+import hashlib
 import hmac
 import html
 import json
@@ -72,6 +74,7 @@ from pathlib import Path
 
 from . import acceptance as acc
 from . import action_contract as AC
+from . import fremdtext
 from . import mikro_fundstelle as MF
 from . import mikro_lesen as ML
 from . import maske as MK
@@ -240,6 +243,7 @@ class _MerkeUeberlast:
 
     def __init__(self, chat) -> None:
         self._chat, self.abbruch, self.mitlesen = chat, None, None  # mitlesen: bekommt den Text, während das Modell ihn schreibt (vyvy_core/vorschau.py)
+        self.anweisungen = ""  # die internen Anweisungen der letzten Aufrufe: Sie gehen nicht wörtlich an die Person (vyvy_core/fremdtext.py)
         self.neuer_zug()
 
     def neuer_zug(self, dateien: list[str] | None = None, vorab: list[tuple[str, dict]] | None = None) -> None:
@@ -257,6 +261,8 @@ class _MerkeUeberlast:
             if self._stelle is None:  # im ersten Schritt des Zuges steht die Frage der Person am Ende; danach kommen nur Schritte dazu
                 self._stelle = max(i for i, m in enumerate(nachrichten) if m.get("role") == "user")
             nachrichten = GD.mit_namen(nachrichten, self._stelle, self._zeile)
+        if intern := "\n".join(m["content"] for m in nachrichten if m.get("role") == "system" and isinstance(m.get("content"), str)):
+            self.anweisungen = intern
         vorab, self.vorab = self.vorab, []
         if vorab and any(w["function"]["name"] == GD.WERKZEUG for w in k.get("tools") or []):  # der erste Schritt des Zuges: Das Programm liest, das Modell antwortet aus dem Gelesenen
             return Completion(text="", tool_calls=vorab)
@@ -677,7 +683,7 @@ class Dienst:
             a.dienst_chat.abbruch = abbruch
             pruefauftrag = belegurteil.urteil_verlangt(frage) and not schreibpruefung.ist_auftrag(frage)
             if melde is not None and not kalender and not QP.pruefe(frage, "", a._worte_der_person(vorige[0]) if vorige else "").quellen and not (pruefauftrag and (vorhanden or auswahl.strip())):  # zu einer Rechtsfrage gibt es keinen ungeprüften Entwurf, zu einer Prüffrage keinen mit einem Urteil
-                a.dienst_chat.mitlesen = lambda text: melde({"art": "entwurf", "text": belegurteil.ohne_urteil(belegurteil.ohne_etikett(text)) if vorhanden else belegurteil.ohne_etikett(text)})
+                a.dienst_chat.mitlesen = lambda text: None if fremdtext.verraet(text, a.dienst_chat.anweisungen, f"{frage}\n{auswahl}") else melde({"art": "entwurf", "text": belegurteil.ohne_urteil(belegurteil.ohne_etikett(text)) if vorhanden else belegurteil.ohne_etikett(text)})
             if zusatz:
                 a.programmzeilen = (*a.programmzeilen, zusatz)[-6:]  # die Quellenpflicht liest nur die Worte der Person
             a.nativ_verlauf = self.nativ  # im Weg N bekommt das Modell seine früheren Schritte als eigene Funktionsaufrufe zurück (vyvy_core/nativ_verlauf.py)
@@ -686,6 +692,10 @@ class Dienst:
             finally:
                 a.dienst_chat.abbruch = a.dienst_chat.mitlesen = None
             antwort.text = ohne_netzhinweis(antwort.text)
+            if fremdtext.verraet(antwort.text, a.dienst_chat.anweisungen, f"{frage}\n{auswahl}"):
+                antwort.text, antwort.status = fremdtext.AUSGEPLAUDERT, "refused"
+                if len(a.dienst_verlauf) > bisher and a.dienst_verlauf[-1].get("role") == "assistant":
+                    a.dienst_verlauf[-1]["content"] = antwort.text
             gespraech = 0 if antwort.trace.get("modus") == "aus" else sum(len(m["content"]) for m in a.dienst_verlauf[:bisher][-8:])  # beim Bearbeiten eines markierten Textes liest das Modell das Gespräch nicht mit
             platz = {"text": len(frage) + len(auswahl), "datei": sum(gelesen), "gespraech": gespraech}
             neu_geschrieben = antwort.trace.get("modus") != "aus" and not antwort.trace.get("dateien")  # eine Bearbeitung des eigenen Textes behält den Namen; in einer schon erzeugten Datei stünde ein anderer als in der Anzeige
@@ -1366,9 +1376,17 @@ class Dienst:
         return (200 if modell else 503), z
 
 
+def inhaltsregel(seite: bytes) -> str:
+    """Content-Security-Policy der Seite: Es läuft nur das mitgelieferte Skript (an seiner Prüfsumme erkannt), nichts wird nachgeladen, nichts nach außen gesendet. Eingeschleustes Markup führte selbst dann nichts aus, wenn es je als HTML in die Seite käme."""
+    skripte = " ".join("'sha256-" + base64.b64encode(hashlib.sha256(s).digest()).decode() + "'" for s in re.findall(rb"<script>(.*?)</script>", seite, re.S))
+    return (f"default-src 'self'; style-src 'self' 'unsafe-inline'; script-src {skripte or chr(39) + 'none' + chr(39)}; connect-src 'self'; img-src 'self' data:; "
+            "object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+
+
 def handler(dienst: Dienst):
     seite = SEITE.read_text(encoding="utf-8").replace("{{QUELLE}}", html.escape(quelle_url())).replace("{{PRAXISTEST}}", "ja" if dienst.praxistest else "nein").replace("{{ORDNER}}", "ja" if dienst.ordner is not None else "nein").replace("{{DATEIHINWEIS}}", DATEI_WOERTLICH if dienst.dateien_woertlich else DATEI_FREI).encode()  # fehlt die Seite oder die Lizenz, startet der Dienst nicht
     lizenz = LIZENZ.read_bytes()
+    regel = inhaltsregel(seite)
 
     namen = eigene_namen()
 
@@ -1410,7 +1428,7 @@ def handler(dienst: Dienst):
             self.send_header("Content-Length", str(len(raw)))
             self.send_header("Cache-Control", "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'")
+            self.send_header("Content-Security-Policy", regel)
             self.send_header("Referrer-Policy", "no-referrer")
             for k, v in (extra or {}).items():
                 self.send_header(k, str(v))
