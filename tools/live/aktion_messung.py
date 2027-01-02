@@ -12,6 +12,7 @@ import dataclasses
 import datetime as dt
 import json
 import random
+import re
 import statistics
 import subprocess
 import sys
@@ -204,7 +205,16 @@ def _titel_pflicht(schema_alt):
     return schema
 
 
-VARIANTEN = {"vorher": lambda s: s, "jetzt": lambda s: s, "titel": _titel_pflicht}  # „jetzt“ ist der Produktstand
+def _ohne_marken(nachrichten_alt):
+    def nachrichten(*a):
+        m = nachrichten_alt(*a)
+        m[1]["content"] = "\n".join(z for z in m[1]["content"].split("\n") if not re.match(r"</?dokumente-[0-9a-f]{10}>$", z))
+        return m
+
+    return nachrichten
+
+
+VARIANTEN = {"vorher": lambda s: s, "jetzt": lambda s: s, "titel": _titel_pflicht, "ohne-block": lambda s: s}  # „jetzt“ ist der Produktstand; „ohne-block“: Anfrage wie vor der Härtung vom 02.01.2027
 
 
 def _modell_liest_alles() -> dict:
@@ -228,10 +238,12 @@ def lauf(je: int, out: Path, modell=None, variante: str = "jetzt", samen: int = 
     """`modell`: nur für Tests; ohne Angabe startet der enge Modellserver des Produkts."""
     server = None
     out.parent.mkdir(parents=True, exist_ok=True)
-    auftrag, schema, code = AC.AUFTRAG, AC.schema, AC.vom_code
+    auftrag, schema, code, nachrichten = AC.AUFTRAG, AC.schema, AC.vom_code, AC.nachrichten
     AC.schema = VARIANTEN[variante](schema)
     if variante == "vorher":
         AC.AUFTRAG, AC.vom_code = auftrag.replace(AC.TITEL, ""), lambda f: False
+    if variante == "ohne-block":
+        AC.AUFTRAG, AC.nachrichten = auftrag.replace(AC.fremdtext.HINWEIS, ""), _ohne_marken(nachrichten)
     if modell is None:
         import mikro_fundstelle as W
 
@@ -263,7 +275,7 @@ def lauf(je: int, out: Path, modell=None, variante: str = "jetzt", samen: int = 
                 kurz = {k: z[k] for k in ("id", "gruppe", "bitte", "aktion_richtig", "felder_richtig", "abgelehnt", "sekunden")}
                 print(json.dumps({**kurz, "aktion": dokument and dokument["aktion"], "ist": {k: v["wert"] for k, v in (dokument or {}).get("felder", {}).items()}, "roh": roh.letzte}, ensure_ascii=False), flush=True)
     finally:
-        AC.AUFTRAG, AC.schema, AC.vom_code = auftrag, schema, code
+        AC.AUFTRAG, AC.schema, AC.vom_code, AC.nachrichten = auftrag, schema, code, nachrichten
         if server:
             server.stopp()
     print(f"Satz {satz}, Variante {variante}, Werte-Samen {samen}\n{tabelle(ergebnisse)}")

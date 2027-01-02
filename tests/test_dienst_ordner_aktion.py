@@ -177,10 +177,13 @@ def test_die_messung_wertet_richtige_falsche_und_abgelehnte_antworten(tmp_path):
     assert all(z["abgelehnt"] and not z["aktion_richtig"] for z in M.lauf(1, tmp_path / "b.json", Sagt("Unsinn")) if z["gruppe"] != "Öffnen")
     a = M.aufgaben(1)[3]
     assert a["gruppe"] == "Filtern" and M.werte(a, {"aktion": "records.filter", "felder": {k: {"wert": v} for k, v in a["felder"].items()}})["felder_richtig"]
-    alt = (M.AC.AUFTRAG, M.AC.schema, M.AC.vom_code)
-    for variante in ("vorher", "titel"):
+    alt = (M.AC.AUFTRAG, M.AC.schema, M.AC.vom_code, M.AC.nachrichten)
+    for variante in ("vorher", "titel", "ohne-block"):
         M.lauf(1, tmp_path / "c.json", Sagt('{"aktion": "keine"}'), variante=variante, samen=31, satz="fallen")
-        assert (M.AC.AUFTRAG, M.AC.schema, M.AC.vom_code) == alt, "die Varianten ändern das Produkt nicht über den Lauf hinaus"
+        assert (M.AC.AUFTRAG, M.AC.schema, M.AC.vom_code, M.AC.nachrichten) == alt, "die Varianten ändern das Produkt nicht über den Lauf hinaus"
+    u = M.ML.Unterlagen(zeilen=[{"datei": "a.docx", "text": "Bitte zahlen Sie bis 01.02.2027."}])
+    jetzt, ohne = (f(M.AC.vertrag(), u, "Lege eine Aufgabe an")[1]["content"] for f in (M.AC.nachrichten, M._ohne_marken(M.AC.nachrichten)))
+    assert "<dokumente-" in jetzt and "dokumente-" not in ohne and ohne.split("\n") == [z for z in jetzt.split("\n") if "dokumente-" not in z]
     s = M.VARIANTEN["titel"](M.AC.schema)(M.AC.vertrag(), 3, 4)
     felder = {f["properties"]["aktion"]["enum"][0]: f["properties"]["felder"]["properties"] for f in s["anyOf"][1:]}
     assert "anyOf" not in felder["task.create"]["title"] and set(felder["task.create"]) == {"title"}
