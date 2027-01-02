@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 02.01.2027 – Kriterien 1.10 und 4.3 nachgewiesen (`lokal/vyvy-entwurf-v1`)
+- **Entscheidung.** 1.10 und 4.3 sind abgehakt: 7 von 37. Der Browserlauf prüft die Textstellen mit, die Installationsprobe misst das Netz auch aus dem installierten Stand. Ohne gezeigte Zeile behauptet die Seite nicht mehr „wörtlich aus Ihren Dateien“.
+- **Grund.** Beide Punkte waren gebaut, aber ohne Nachweis; 4.3 war nur am entpackten Paket gemessen.
+- **Ergebnis** [Cloud]. Läufe 53215377951 (`11d5af5e`) und 53215636368 (`86a4411b`). Grenzen stehen beim Kriterium: Modell-Download beim ersten Start nicht mitgemessen, kein Büro-PC.
+
 ## 01.01.2027 – Entwürfe am echten Modell: nicht verlässlich; Programm hält das Eindeutige zurück (`lokal/vyvy-entwurf-v1`)
 - **Entscheidung.** Ohne Datei werden nie gezeigt: gemeldete Ausführungen („erfolgreich eingereicht“), Berufung auf nicht vorhandene Unterlagen, Rede über das Programm im Brief. Sätze mit nicht vorgegebenen Paragrafen oder Zinsregeln entfallen, eine Frist in der Vergangenheit geht nicht ins Schreiben, jeder Text ohne Datei, der keine Frage beantwortet, ist als Entwurf gekennzeichnet (`vyvy_core/entwurfsform.py`).
 - **Grund.** 32 Schreibbitten (Lauf 53188307137) und danach 24 vorher nicht gelesene (Lauf 53191906716), Qwen3.5-4B, GitHub-Läufer mit 3.800 MiB Grenze: erfundene Paragrafen, erfundene Begründungen und Vorgänge, zweimal eine behauptete Ausführung.
