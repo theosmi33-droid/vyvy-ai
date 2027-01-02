@@ -126,7 +126,10 @@ def test_die_seite_ist_deutsch_ohne_fremde_adressen_und_ohne_pillenknoepfe(diens
     code, html, kopf = rufe(url, "/")
     text = html.decode()
     assert code == 200 and 'lang="de"' in text and re.findall(r"https?://[^\s\"<]+", text) == [D.QUELLE], "die einzige fremde Adresse ist der Quellcode-Link, geladen wird nichts von außen"
-    assert not re.search(r"<(?:script|link|img|iframe)[^>]+(?:src|href)=(?!.data:,.>)", text) and "999px" not in text and "rounded-full" not in text and "linear-gradient" not in text
+    assert not re.search(r"<(?:script|link|img|iframe)[^>]+(?:src|href)=(?!.data:,.>)", text) and "rounded-full" not in text and "linear-gradient" not in text
+    # Pillenform nur für die reine Statusanzeige (Vorgabe des Eigentümers, 02.01.2027), nie für Knöpfe oder Felder
+    assert text.count("999px") == 1 and "--r-status: 999px;" in text
+    assert [w.strip() for w in re.findall(r"([^{}\n]+)\{[^{}]*var\(--r-status\)", text)] == [".pille"] and not re.search(r"<(?:button|input|select|textarea)[^>]*\bpille\b", text)
     assert "default-src 'self'" in kopf["Content-Security-Policy"] and kopf["Cache-Control"] == "no-store"
 
 
@@ -139,6 +142,8 @@ def test_der_fussbereich_verlinkt_lizenz_und_quellcode_dauerhaft_und_ohne_anmeld
         text = fuss.search(seite.decode()).group(0)
         assert code == 200 and f'href="{D.QUELLE}"' in text and ">Quellcode</a>" in text and 'href="/lizenz"' in text and "hidden" not in text and "{{" not in seite.decode()
         assert seite.decode().index("<footer>") > seite.decode().index("</main>"), "außerhalb des Gesprächs: „Neues Gespräch“ entfernt ihn nicht"
+        knopf = re.search(r'<button[^>]*id="einstellungen-oeffnen"[^>]*>', seite.decode()).group(0)
+        assert "hidden" not in knopf.replace("aria-haspopup", "") and "Einstellungen &amp; Rechtliches" in seite.decode(), "der Weg zu Lizenz und Quellcode steht immer in der Seitenleiste"
         code, lizenz, kopf = rufe(url, "/lizenz")
         assert code == 200 and lizenz == D.LIZENZ.read_bytes() and b"GNU AFFERO GENERAL PUBLIC LICENSE" in lizenz and kopf["Content-Type"].startswith("text/plain")
     finally:

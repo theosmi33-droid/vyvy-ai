@@ -6,343 +6,495 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vyvy – Büroassistent</title>
 <style>
-  :root { --text: #1d2430; --leise: #5b6572; --linie: #c9d0d8; --flaeche: #ffffff; --grund: #f3f5f7; --marke: #0b5c6b; --marke-dunkel: #08434e; --fehler: #9b1c1c; }
+  :root {
+    --grund: #f6f7f9; --flaeche: #ffffff; --seite: #f3f4f6; --linie: #e5e7eb; --linie-stark: #cbd0d8; --text: #111827; --leise: #525866;
+    --marke: #0f4c5c; --marke-dunkel: #0b3b47; --marke-grund: #eef4f5; --gut: #15803d; --gut-grund: #f0fdf4; --fehler: #9b1c1c; --fehler-grund: #fdf2f2;
+    --r-karte: 12px; --r-knopf: 8px; --tempo: 150ms ease;
+    --r-status: 999px; /* Ausnahme von „keine Pillen“: nur für reine Statusanzeigen, nie für Knöpfe oder Felder (Vorgabe des Eigentümers, 02.01.2027) */
+    --schatten: 0 1px 2px rgba(17, 24, 39, .05), 0 4px 16px rgba(17, 24, 39, .06);
+  }
   * { box-sizing: border-box; }
-  body { margin: 0; font: 16px/1.5 system-ui, "Segoe UI", sans-serif; color: var(--text); background: var(--grund); }
-  main { max-width: 52rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-  h1 { font-size: 1.4rem; margin: 0 0 .25rem; }
-  p.hinweis { margin: 0 0 1rem; color: var(--leise); }
-  #verlauf { list-style: none; margin: 0 0 1rem; padding: 0; display: flex; flex-direction: column; gap: .75rem; }
-  #verlauf li { padding: .75rem 1rem; border: 1px solid var(--linie); border-radius: 6px; background: var(--flaeche); white-space: pre-wrap; overflow-wrap: anywhere; }
-  #verlauf li.frage { background: #e8eef1; border-color: #b9c6cd; }
-  #verlauf li.fehler { border-color: var(--fehler); color: var(--fehler); }
-  #verlauf li.hinweis { border-color: var(--marke); color: var(--text); background: #eef5f6; }
+  [hidden] { display: none !important; }
+  fieldset[hidden] { display: none; }
+  html, body { height: 100%; }
+  body { margin: 0; font: 15px/1.5 "Segoe UI Variable", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif; color: var(--text); background: var(--grund); }
+  h1 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+  h2 { font-size: 13px; font-weight: 600; margin: 0 0 8px; color: var(--leise); }
+  h3 { font-size: 15px; font-weight: 600; margin: 0 0 8px; }
+  p { margin: 8px 0 0; }
+  svg.i { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  svg.klein { width: 16px; height: 16px; }
+  .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .nur-vorlesen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* Bedienelemente */
+  button, .knopf { font: inherit; font-weight: 500; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 36px; padding: 6px 16px; border: 1px solid var(--marke); border-radius: var(--r-knopf); background: var(--marke); color: #fff; cursor: pointer; transition: background-color var(--tempo), border-color var(--tempo), color var(--tempo), box-shadow var(--tempo), transform var(--tempo); }
+  button:hover:not(:disabled) { background: var(--marke-dunkel); border-color: var(--marke-dunkel); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.zweit { background: var(--flaeche); color: var(--text); border-color: var(--linie-stark); }
+  button.zweit:hover:not(:disabled) { background: var(--marke-grund); color: var(--marke-dunkel); border-color: var(--marke); }
+  button.text, button.symbol, .knopf.symbol { background: transparent; color: var(--leise); border-color: transparent; }
+  button.text:hover:not(:disabled), button.symbol:hover:not(:disabled), .knopf.symbol:hover { background: rgba(15, 76, 92, .08); color: var(--marke-dunkel); border-color: transparent; }
+  .symbol { width: 36px; padding: 0; }
+  button.klein { min-height: 28px; padding: 2px 10px; font-size: 13px; }
+  :focus-visible { outline: 2px solid var(--marke); outline-offset: 2px; }
+  input, textarea, select { font: inherit; color: var(--text); background: var(--flaeche); border: 1px solid var(--linie-stark); border-radius: var(--r-knopf); padding: 6px 12px; max-width: 100%; transition: border-color var(--tempo), box-shadow var(--tempo); }
+  textarea { width: 100%; resize: vertical; }
+  input[type=checkbox], input[type=radio] { padding: 0; accent-color: var(--marke); }
+  input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--marke); outline-offset: 1px; border-color: var(--marke); }
+  progress { width: 100%; height: 6px; accent-color: var(--marke); }
+  label { display: block; font-weight: 500; margin: 0 0 4px; }
+  label.haken { display: flex; gap: 8px; align-items: start; font-weight: 400; font-size: 13px; margin-top: 12px; }
+  label.haken input { flex: none; width: 16px; height: 16px; margin: 2px 0 0; }
+  details > summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 8px; border-radius: var(--r-knopf); }
+  details > summary::-webkit-details-marker { display: none; }
+  details > summary::before { content: ""; flex: none; width: 6px; height: 6px; margin: 0 2px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform var(--tempo); }
+  details[open] > summary::before { transform: rotate(45deg); }
+  .zeile { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+  .hinweis { color: var(--leise); font-size: 13px; }
+  .pille { display: inline-flex; align-items: center; gap: 8px; margin: 0; padding: 2px 10px; border-radius: var(--r-status); background: var(--gut-grund); color: var(--gut); font-size: 12px; font-weight: 600; }
+  .pille::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+  /* Gerüst: Seitenleiste und Hauptbereich */
+  .app { display: flex; height: 100vh; height: 100dvh; overflow: hidden; }
+  #leiste { width: 260px; flex: none; display: flex; flex-direction: column; gap: 16px; padding: 16px; background: var(--seite); border-right: 1px solid var(--linie); overflow-y: auto; }
+  .kopf-leiste { display: flex; align-items: center; gap: 8px; }
+  .zeichen { width: 28px; height: 28px; flex: none; border-radius: var(--r-knopf); background: var(--marke); color: #fff; display: grid; place-items: center; }
+  .kopf-leiste strong { font-size: 16px; font-weight: 600; margin-right: auto; }
+  #leiste > .pille { align-self: flex-start; }
+  #neu { width: 100%; justify-content: flex-start; background: var(--flaeche); color: var(--text); border-color: var(--linie-stark); }
+  #neu:hover:not(:disabled) { border-color: var(--marke); background: var(--marke-grund); color: var(--marke-dunkel); }
+  #freigabe h2 { margin-top: 8px; }
+  .ordnername { display: flex; gap: 8px; align-items: center; margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+  #ordnerstand, #freigabe .hinweis { font-size: 12px; color: var(--leise); margin-top: 4px; overflow-wrap: anywhere; }
+  #freigabeliste { list-style: none; margin: 8px 0 0; padding: 0; }
+  #freigabeliste li { display: flex; gap: 8px; align-items: center; justify-content: space-between; font-size: 13px; overflow-wrap: anywhere; }
+  #nichtliste { font-size: 12px; color: var(--leise); margin-top: 8px; }
+  #nichtliste ul { margin: 4px 0 0; padding-left: 16px; overflow-wrap: anywhere; }
+  .unten { margin-top: auto; border-top: 1px solid var(--linie); padding-top: 8px; }
+  .unten button { width: 100%; justify-content: flex-start; font-size: 14px; font-weight: 400; padding-left: 8px; padding-right: 8px; white-space: nowrap; }
+  #leiste-auf { position: fixed; top: 12px; left: 12px; z-index: 3; background: var(--flaeche); border-color: var(--linie); }
+  main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--flaeche); position: relative; }
+  .rollbereich { flex: 1; overflow-y: auto; }
+  .strom { max-width: 780px; margin: 0 auto; padding: 32px 24px 16px; }
+  .unterbau { padding: 0 24px 12px; }
+  .unterbau > * { max-width: 732px; margin-left: auto; margin-right: auto; }
+  main.zieht::after { content: "Dateien hier ablegen"; position: absolute; inset: 12px; display: grid; place-items: center; border: 2px dashed var(--marke); border-radius: var(--r-karte); background: rgba(238, 244, 245, .94); color: var(--marke-dunkel); font-weight: 600; z-index: 2; pointer-events: none; }
+
+  /* Einstieg */
+  .begruessung { margin: 24px 0 24px; }
+  .begruessung p { color: var(--leise); margin-top: 4px; }
+  #einstieg { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; margin: 0 0 16px; }
+  #einstieg button { display: grid; grid-template-columns: auto 1fr; gap: 4px 8px; align-content: start; justify-items: start; text-align: left; padding: 16px; background: var(--flaeche); color: var(--text); border-color: var(--linie); border-radius: var(--r-karte); }
+  #einstieg button svg { color: var(--marke); grid-row: 1; }
+  #einstieg button strong { font-weight: 600; font-size: 14px; line-height: 1.4; }
+  #einstieg button span { grid-column: 1 / -1; font-size: 13px; color: var(--leise); font-weight: 400; }
+  #einstieg button:hover:not(:disabled) { background: var(--flaeche); color: var(--text); border-color: var(--linie-stark); box-shadow: var(--schatten); transform: translateY(-1px); }
+  #einstieg button[aria-pressed=true] { background: var(--marke-grund); border-color: var(--marke); }
+  .strom:has(#verlauf > li) .begruessung { display: none; }
+  .strom:has(#verlauf > li) #einstieg button { padding: 8px 12px; align-items: center; }
+  .strom:has(#verlauf > li) #einstieg button span { display: none; }
+
+  body[data-modus="nachschlagen"] :is(#mitschicken, #schnell), body[data-modus="pruefen"] #mitschicken, body[data-modus="entwerfen"] #abgleich,
+  body:not([data-modus="pruefen"]) #abgleich:not([open]) { display: none; }
+
+  /* Eingabe */
+  #formular { border: 1px solid var(--linie-stark); border-radius: 16px; background: var(--flaeche); box-shadow: var(--schatten); padding: 8px; transition: border-color var(--tempo), box-shadow var(--tempo); }
+  #formular:focus-within { border-color: var(--marke); box-shadow: 0 0 0 1px var(--marke), var(--schatten); }
+  #frage { display: block; border: 0; padding: 8px 8px 4px; min-height: 52px; max-height: 40vh; resize: none; field-sizing: content; }
+  #frage:focus-visible { outline: 0; }
+  #ziele { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 4px; }
+  #ziele label { margin: 0; font-size: 13px; font-weight: 500; color: var(--leise); padding: 2px 10px; border: 1px solid transparent; border-radius: var(--r-knopf); cursor: pointer; transition: background-color var(--tempo), color var(--tempo); }
+  #ziele label:hover { background: var(--grund); color: var(--text); }
+  #ziele label:has(input:checked) { background: var(--marke-grund); color: var(--marke-dunkel); border-color: var(--linie); }
+  #ziele input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  #ziele label:has(input:focus-visible) { outline: 2px solid var(--marke); outline-offset: 1px; }
+  #dateiliste { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; }
+  #dateiliste:not(:empty) { padding: 4px 4px 8px; }
+  #dateiliste li { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 4px 4px 8px; border: 1px solid var(--linie); border-radius: var(--r-knopf); background: var(--grund); font-size: 13px; }
+  #dateiliste li label { display: flex; align-items: center; gap: 8px; margin: 0; font-weight: 400; }
+  #dateiliste input { width: 14px; height: 14px; margin: 0; }
+  #dateiliste .art { font-size: 11px; font-weight: 600; color: var(--marke); }
+  #dateiliste a { color: var(--text); text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+  #dateiliste a:hover { text-decoration: underline; }
+  #dateiliste button { width: 24px; min-height: 24px; }
+  body:not([data-ziel="dateien"]):not([data-ziel="vorschlag"]) #dateiliste input { display: none; }
+  #dateinotiz { font-size: 12px; color: var(--leise); margin: 0 8px 4px; }
+  .eingabeleiste { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .eingabeleiste #status { color: var(--leise); font-size: 13px; margin-left: auto; }
+  #dauer { color: var(--leise); font-size: 13px; }
+  #abgleichchip { font-size: 13px; min-height: 32px; }
+  input.versteckt { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .knopf.symbol { margin: 0; cursor: pointer; }
+  #datei:focus-visible + .knopf { outline: 2px solid var(--marke); outline-offset: 2px; }
+  #mitschicken { font-size: 13px; color: var(--leise); margin: 0 8px; }
+  #mitschicken[open] { padding-bottom: 8px; }
+  #mitschicken textarea { min-height: 80px; font-size: 14px; color: var(--text); }
+  .fuss { text-align: center; font-size: 12px; color: var(--leise); }
+  p.zulang { margin: 4px 0 0; border-left: 3px solid var(--fehler); padding-left: 12px; color: var(--fehler); }
+
+  /* Werkzeuge ohne KI */
+  #schnell, #abgleich { margin-top: 16px; border: 1px solid var(--linie); border-radius: var(--r-karte); background: var(--flaeche); }
+  #schnell > summary, #abgleich > summary { padding: 12px 16px; font-weight: 500; font-size: 14px; }
+  #schnellformular, #abgleichformular { padding: 0 16px 16px; }
+  fieldset { border: 0; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: end; min-width: 0; }
+  fieldset label { font-weight: 400; font-size: 13px; color: var(--leise); }
+  fieldset label input, fieldset label select, fieldset label textarea { font-size: 14px; color: var(--text); }
+  fieldset label.breit, fieldset p.breit { flex: 1 1 100%; }
+  fieldset p.breit { margin: 0; }
+  fieldset textarea { min-height: 96px; }
+  legend { padding: 0; font-size: 13px; color: var(--leise); }
+  .wahl { color: var(--leise); }
+  #abgleichdateien { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+  #abgleichdateien label { display: flex; gap: 8px; align-items: center; margin: 0; overflow-wrap: anywhere; color: var(--text); }
+  #abgleichdateien input { flex: none; width: 16px; height: 16px; margin: 0; }
+  #abgleich p.hinweis { margin-top: 12px; }
+  #abgleichstatus, .kopierzeile span { color: var(--leise); font-size: 13px; }
+
+  /* Gespräch, Ergebnis- und Fundstellenkarten */
+  #verlauf { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  #verlauf li { padding: 16px; border: 1px solid var(--linie); border-radius: var(--r-karte); background: var(--flaeche); white-space: pre-wrap; overflow-wrap: anywhere; }
+  #verlauf li.frage { align-self: flex-end; max-width: 85%; padding: 8px 16px; background: var(--marke-grund); border-color: transparent; }
+  #verlauf li.fehler { border-color: var(--fehler); background: var(--fehler-grund); color: var(--fehler); }
+  #verlauf li.hinweis { background: var(--grund); color: var(--text); font-size: 14px; }
   #verlauf li.entwurf { border-style: dashed; color: var(--leise); user-select: none; }
-  #verlauf li.entwurf strong { display: block; margin-bottom: .5rem; font-size: .85rem; }
+  #verlauf li.entwurf strong { display: block; margin-bottom: 8px; font-size: 13px; }
   .verdeckt { display: inline-block; width: 3.5em; height: .8em; border-radius: 2px; background: var(--linie); vertical-align: baseline; }
-  #verlauf .meta { display: block; margin-top: .5rem; font-size: .85rem; color: var(--leise); }
-  label { display: block; font-weight: 600; margin: 0 0 .25rem; }
-  textarea, input[type=password] { width: 100%; font: inherit; padding: .5rem .75rem; border: 1px solid var(--linie); border-radius: 4px; background: var(--flaeche); color: var(--text); }
-  textarea { min-height: 6rem; resize: vertical; }
-  button { font: inherit; padding: .5rem 1rem; border: 1px solid var(--marke); border-radius: 4px; background: var(--marke); color: #fff; cursor: pointer; }
-  button.zweit { background: var(--flaeche); color: var(--marke); }
-  button:disabled { opacity: .55; cursor: default; }
-  button:hover:not(:disabled) { background: var(--marke-dunkel); color: #fff; }
-  :focus-visible { outline: 3px solid var(--marke); outline-offset: 2px; }
-  .zeile { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: .5rem; align-items: center; }
-  details { margin-top: 1rem; }
-  #praxistest { border-left: 4px solid var(--marke); padding-left: .75rem; color: var(--text); }
-  #praxistest[hidden] { display: none; }
-  .urteil-zeile input { flex: 1 1 14rem; font: inherit; padding: .4rem .6rem; border: 1px solid var(--linie); border-radius: 4px; }
-  .urteil-zeile button { padding: .25rem .75rem; font-size: .9rem; }
-  .urteil-zeile span { color: var(--leise); font-size: .9rem; }
-  p.zulang { margin: .25rem 0 0; border-left: 4px solid var(--fehler); padding-left: .75rem; }
-  #ordnerformular input { flex: 1 1 16rem; font: inherit; padding: .5rem .75rem; border: 1px solid var(--linie); border-radius: 4px; background: var(--flaeche); color: var(--text); }
-  #ordnerformular { margin-top: 1.5rem; }
-  #ordnerformular[hidden] { display: none; }
-  #freigabe { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--linie); }
-  #freigabe[hidden] { display: none; }
-  #freigabe h2 { font-size: 1.1rem; margin: 0 0 .25rem; }
-  #freigabe p { margin: .25rem 0; }
-  #freigabeliste { list-style: none; margin: .5rem 0; padding: 0; }
-  #freigabeliste li { display: flex; gap: .75rem; align-items: center; justify-content: space-between; flex-wrap: wrap; padding: .25rem 0; border-bottom: 1px solid var(--linie); overflow-wrap: anywhere; }
-  #freigabeliste button { padding: .25rem .75rem; font-size: .9rem; }
-  #freigabeformular select { font: inherit; padding: .4rem .6rem; border: 1px solid var(--linie); border-radius: 4px; background: var(--flaeche); color: var(--text); flex: 1 1 14rem; max-width: 100%; }
-  label.haken { display: flex; gap: .5rem; align-items: start; font-weight: 400; margin-top: .5rem; }
-  label.haken input { flex: none; width: 1.15rem; height: 1.15rem; margin: .15rem 0 0; accent-color: var(--marke); }
-  #maskenbereich { margin-top: 1rem; }
-  #maskenbereich[hidden] { display: none; }
-  #verlauf li.suche { border-style: dashed; white-space: normal; }
-  #verlauf li.suche progress { display: block; width: 100%; margin: .5rem 0; accent-color: var(--marke); }
-  #verlauf li.suche ul { list-style: none; margin: .25rem 0 0; padding: 0; color: var(--leise); }
-  #verlauf li.suche ul li { border: 0; border-left: 4px solid var(--linie); border-radius: 0; background: none; padding: 0 0 0 .75rem; margin-top: .5rem; white-space: pre-wrap; }
-  #verlauf li.suche li strong { display: block; font-size: .85rem; }
-  #verlauf li.geprueft { animation: einrasten .9s ease-out; }
-  @keyframes einrasten { from { outline: 4px solid var(--marke); outline-offset: 4px; } to { outline: 4px solid transparent; outline-offset: 0; } }
-  @media (prefers-reduced-motion: reduce) { #verlauf li.geprueft { animation: none; } }
-  #status { color: var(--leise); font-size: .9rem; margin-left: auto; }
-  #dauer { color: var(--leise); font-size: .9rem; min-width: 3.5rem; text-align: right; }
+  #verlauf .meta { display: block; margin-top: 12px; font-size: 12px; color: var(--leise); }
+  #verlauf p { margin: 8px 0 0; }
+  #verlauf p.neben { font-size: 13px; color: var(--leise); }
+  #verlauf mark { background: var(--fehler-grund); color: var(--fehler); font-weight: 600; }
+  #verlauf p.beachten { border-left: 3px solid var(--fehler); padding-left: 12px; }
+  #verlauf p.entwurfsbanner { display: flex; flex-wrap: wrap; gap: 0 6px; margin: 0 0 12px; padding: 8px 12px; border: 1px solid var(--marke); background: var(--marke-grund); border-radius: var(--r-knopf); font-size: 13px; white-space: normal; }
   a.datei { color: var(--marke); }
-  input[type=file] { display: block; margin: .25rem 0 .5rem; font: inherit; }
-  #dateiliste { margin: .25rem 0; padding-left: 1.25rem; }
-  dl.karte { display: grid; grid-template-columns: max-content 1fr; gap: .15rem 1rem; margin: .5rem 0; }
+  dl.karte { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 8px 0; }
   dl.karte dt { color: var(--leise); }
   dl.karte dd { margin: 0; }
-  ul.pruefung { list-style: none; margin: .5rem 0 0; padding: 0; }
+  ul.pruefung { list-style: none; margin: 8px 0 0; padding: 0; }
   #verlauf ul.pruefung li { border: 0; background: none; padding: 0; }
   #verlauf ul.pruefung li.offen { color: var(--fehler); }
-  fieldset { border: 0; margin: .75rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .75rem; align-items: end; }
-  fieldset[hidden] { display: none; }
-  fieldset label { font-weight: 400; }
-  fieldset label.breit { flex: 1 1 100%; }
-  fieldset p.breit { flex: 1 1 100%; margin: 0; }
-  fieldset textarea { min-height: 10rem; }
-  .wahl { color: var(--leise); }
-  fieldset input, fieldset select, #aktion { font: inherit; padding: .4rem .6rem; border: 1px solid var(--linie); border-radius: 4px; background: var(--flaeche); color: var(--text); max-width: 100%; }
-  legend { padding: 0; }
-  #abgleichdateien { display: flex; flex-direction: column; gap: .5rem; width: 100%; }
-  #abgleichdateien label { display: flex; gap: .5rem; align-items: center; margin: 0; overflow-wrap: anywhere; }
-  #abgleichdateien input { flex: none; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: var(--marke); }
-  #abgleich p.hinweis { margin: .75rem 0 0; }
-  #abgleichstatus, .kopierzeile span { color: var(--leise); font-size: .9rem; }
-  #verlauf p { margin: .5rem 0 0; }
-  #verlauf p.neben { font-size: .85rem; color: var(--leise); }
-  #verlauf mark { background: #fbe9e7; color: var(--fehler); font-weight: 600; }
-  #verlauf p.beachten { border-left: 4px solid var(--fehler); padding-left: .75rem; }
-  #verlauf p.entwurfsbanner { margin: 0 0 .75rem; padding: .5rem .75rem; border: 1px solid var(--marke); border-radius: 4px; font-size: .9rem; white-space: normal; }
-  .rahmen { overflow-x: auto; margin: .75rem 0 0; }
-  table.abgleich { border-collapse: collapse; width: 100%; white-space: normal; overflow-wrap: break-word; }
-  table.abgleich th, table.abgleich td { padding: .4rem .75rem .4rem .5rem; border-bottom: 1px solid var(--linie); text-align: left; vertical-align: top; font-weight: 400; min-width: 6.5rem; }
-  table.abgleich thead th { color: var(--leise); border-bottom-color: var(--leise); }
-  table.abgleich tbody th { border-left: 4px solid transparent; }
+  #verlauf li.suche { border-style: dashed; white-space: normal; }
+  #verlauf li.suche progress { display: block; margin: 8px 0; }
+  #verlauf li.suche ul { list-style: none; margin: 4px 0 0; padding: 0; color: var(--leise); }
+  #verlauf li.suche ul li { border: 0; border-left: 3px solid var(--linie); border-radius: 0; background: none; padding: 0 0 0 12px; margin-top: 8px; }
+  #verlauf li.suche li strong { display: block; font-size: 13px; }
+  #verlauf li.geprueft { animation: einrasten .9s ease-out; }
+  @keyframes einrasten { from { outline: 3px solid var(--marke); outline-offset: 3px; } to { outline: 3px solid transparent; outline-offset: 0; } }
+  #verlauf li.fundstellen, #verlauf li.vorschlag { white-space: normal; }
+  #verlauf li.fundstellen .stelle { margin: 12px 0 0; }
+  .stelle .woher { display: inline-block; font-size: 12px; font-weight: 600; color: var(--marke-dunkel); background: var(--marke-grund); border-radius: 6px; padding: 2px 8px; }
+  .stelle blockquote { margin: 8px 0 0; padding: 8px 12px; border-left: 3px solid var(--marke); background: var(--grund); white-space: pre-wrap; }
+  #verlauf li.fundstellen ul.beachten, #verlauf li.vorschlag ul.beachten { margin: 12px 0 0; padding-left: 20px; color: var(--leise); font-size: 13px; }
+  #verlauf li.fundstellen ul.beachten li, #verlauf li.vorschlag ul.beachten li { border: 0; border-radius: 0; background: none; padding: 0; white-space: pre-wrap; }
+  .vorschlag label { margin-top: 12px; }
+  .vorschlag input { width: 100%; margin-top: 4px; font-weight: 400; }
+  .vorschlag .zitat { display: block; font-size: 12px; font-weight: 400; color: var(--leise); margin-top: 4px; }
+  #praxistest { border-left: 3px solid var(--marke); padding-left: 12px; color: var(--text); }
+  .urteil-zeile input { flex: 1 1 14rem; }
+  .urteil-zeile button, .kopierzeile button { min-height: 28px; padding: 2px 12px; font-size: 13px; }
+  .urteil-zeile span { color: var(--leise); font-size: 13px; }
+  .kopierzeile + textarea { margin-top: 8px; min-height: 96px; }
+  .kopierfeld { position: fixed; top: 0; left: 0; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; }
+
+  /* Abgleichtabelle */
+  .rahmen { overflow-x: auto; margin: 12px 0 0; }
+  table.abgleich { border-collapse: collapse; width: 100%; white-space: normal; overflow-wrap: break-word; font-size: 14px; }
+  table.abgleich th, table.abgleich td { padding: 6px 12px 6px 8px; border-bottom: 1px solid var(--linie); text-align: left; vertical-align: top; font-weight: 400; min-width: 6.5rem; }
+  table.abgleich thead th { color: var(--leise); border-bottom-color: var(--linie-stark); }
+  table.abgleich tbody th { border-left: 3px solid transparent; }
   table.abgleich tr.abweichend th, table.abgleich tr.abweichend td { font-weight: 600; }
   table.abgleich tr.abweichend th { border-left-color: var(--fehler); }
   table.abgleich tr.abweichend .urteil { color: var(--fehler); }
-  table.abgleich .grund { display: block; font-size: .85rem; font-weight: 400; color: var(--leise); }
-  table.abgleich tr > :last-child { position: sticky; right: 0; min-width: 11rem; background: var(--flaeche); box-shadow: inset 1px 0 var(--linie); padding-left: .75rem; }  /* bei fünf Dateien bleibt das Ergebnis beim Blättern stehen */
+  table.abgleich .grund { display: block; font-size: 12px; font-weight: 400; color: var(--leise); }
+  table.abgleich tr > :last-child { position: sticky; right: 0; min-width: 11rem; background: var(--flaeche); box-shadow: inset 1px 0 var(--linie); padding-left: 12px; }  /* bei fünf Dateien bleibt das Ergebnis beim Blättern stehen */
   table.abgleich .leer { font-weight: 400; color: var(--leise); }
-  .kopierzeile button { padding: .25rem .75rem; font-size: .9rem; }
-  .kopierzeile + textarea { margin-top: .5rem; }
-  .kopierfeld { position: fixed; top: 0; left: 0; width: 1px; height: 1px; min-height: 0; padding: 0; opacity: 0; }
+
+  /* Fenster */
+  dialog { width: min(520px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 24px; border: 1px solid var(--linie); border-radius: 16px; color: var(--text); box-shadow: 0 16px 48px rgba(17, 24, 39, .18); }
+  dialog::backdrop { background: rgba(17, 24, 39, .35); }
+  .dialogkopf { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 8px; }
+  .dialogkopf h2 { font-size: 18px; color: var(--text); margin: 0; }
+  dialog section { border-top: 1px solid var(--linie); margin-top: 16px; padding-top: 16px; }
+  dialog section:first-of-type { border-top: 0; padding-top: 0; }
+  dialog input[type=text], dialog input[type=password], dialog select { flex: 1 1 12rem; }
+  .beispiel { display: flex; gap: 8px; margin: 4px 0 0; font-size: 13px; }
+  .beispiel::before { content: ""; flex: none; width: 3px; border-radius: 2px; background: var(--gut); }
+  .beispiel.nein::before { background: var(--fehler); }
+  dl.technik { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; font-size: 13px; }
+  dl.technik dt { color: var(--leise); }
+  dl.technik dd { margin: 0; }
+  footer { border-top: 1px solid var(--linie); margin-top: 16px; padding-top: 12px; color: var(--leise); font-size: 12px; }
+  footer a { color: var(--marke); }
+  .ende { max-width: 480px; margin: 96px auto; padding: 0 16px; text-align: center; }
+
+  @media (max-width: 800px) {
+    #leiste { position: fixed; inset: 0 auto 0 0; z-index: 4; box-shadow: var(--schatten); }
+    body:not(.leiste-offen) #leiste { display: none; }
+    .strom { padding: 56px 16px 16px; }
+    .unterbau { padding: 0 8px 8px; }
+  }
+  @media (min-width: 801px) { body.leiste-zu #leiste { display: none; } }
   @media (max-width: 40rem) {  /* je Angabe ein Block, der Dateiname steht vor seinem Wert */
     table.abgleich, table.abgleich tbody, table.abgleich tr, table.abgleich tbody th { display: block; }
     table.abgleich thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-    table.abgleich tr { padding: .5rem 0; border-bottom: 1px solid var(--linie); }
-    table.abgleich tbody th, table.abgleich td { border-bottom: 0; padding: .1rem 0 .1rem .5rem; }
-    table.abgleich td, table.abgleich tr > :last-child { position: static; box-shadow: none; padding-left: calc(.5rem + 4px); }
+    table.abgleich tr { padding: 8px 0; border-bottom: 1px solid var(--linie); }
+    table.abgleich tbody th, table.abgleich td { border-bottom: 0; padding: 2px 0 2px 8px; }
+    table.abgleich td, table.abgleich tr > :last-child { position: static; box-shadow: none; padding-left: calc(8px + 3px); }
     table.abgleich tbody th { font-weight: 600; }
-    table.abgleich td { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: .75rem; }
+    table.abgleich td { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; }
     table.abgleich td::before { content: attr(data-spalte); color: var(--leise); font-weight: 400; overflow-wrap: anywhere; }
   }
-  #verlauf li.fundstellen { white-space: normal; }
-  #verlauf li.fundstellen h3, #verlauf li.vorschlag h3 { font-size: 1rem; margin: 0 0 .5rem; }
-  #verlauf li.fundstellen .stelle { margin: .75rem 0 0; border-left: 4px solid var(--marke); padding-left: .75rem; }
-  #verlauf li.fundstellen ul.beachten li, #verlauf li.vorschlag ul.beachten li { border: 0; border-radius: 0; background: none; padding: 0; white-space: pre-wrap; }
-  .stelle .woher { display: block; font-size: .85rem; color: var(--leise); }
-  .stelle blockquote { margin: 0; white-space: pre-wrap; }
-  #verlauf li.fundstellen ul.beachten, #verlauf li.vorschlag ul.beachten { margin: .75rem 0 0; padding-left: 1.25rem; color: var(--leise); font-size: .9rem; }
-  #verlauf li.vorschlag { white-space: normal; }
-  .vorschlag label { font-weight: 600; margin-top: .75rem; }
-  .vorschlag input { width: 100%; font: inherit; padding: .4rem .6rem; border: 1px solid var(--linie); border-radius: 4px; background: var(--flaeche); color: var(--text); }
-  .vorschlag .zitat { display: block; font-size: .85rem; color: var(--leise); }
-  #dateisuche, #vorschlagform { margin-top: 1rem; }
-  #ordnerwechsel { margin: .5rem 0 1rem; }
-  #dateisuche[hidden], #vorschlagform[hidden], #nichtliste[hidden], #ordnerteil[hidden] { display: none; }
-  #dateiwahl { display: flex; flex-direction: column; gap: .25rem; margin-bottom: .5rem; }
-  #dateisuche input[type=text], #vorschlagform input[type=text], #ordnerwahlform input[type=text] { flex: 1 1 16rem; font: inherit; padding: .5rem .75rem; border: 1px solid var(--linie); border-radius: 4px; background: var(--flaeche); color: var(--text); }
-  #nichtliste ul { margin: .25rem 0; padding-left: 1.25rem; overflow-wrap: anywhere; }
-  footer { max-width: 52rem; margin: 0 auto; padding: 1rem; border-top: 1px solid var(--linie); color: var(--leise); font-size: .85rem; }
-  footer a { color: var(--marke); }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } #verlauf li.geprueft { animation: none; } }
 </style>
 </head>
-<body data-praxistest="{{PRAXISTEST}}" data-ordner="{{ORDNER}}">
-<main>
-  <h1>Büroassistent</h1>
-  <p class="hinweis"><strong>Vyvy AI – lokaler KI-Assistent.</strong> Entwicklungsstand zum Ausprobieren: Bitte jede Antwort prüfen. <span id="datenlage">Es sind keine Ihrer Daten verbunden; Rechnen, Fristen, Texte und Dateien funktionieren ohne Anbindung.</span></p>
-  <p class="hinweis" id="praxistest" hidden><strong>Praxistest:</strong> Bitte nur erfundene Unterlagen verwenden, keine echten Namen, Adressen oder Beträge von Kunden. Vyvy hält Dauer und Abbrüche fest. Wenn Sie eine Antwort beurteilen, werden auch Aufgabe und Antwort auf diesem Rechner gespeichert.</p>
-  <ol id="verlauf" aria-live="polite"></ol>
-  <form id="formular">
-    <label for="frage">Ihre Frage oder Aufgabe</label>
-    <textarea id="frage" name="frage" required maxlength="4000"></textarea>
-    <details>
-      <summary>Markierten Text mitschicken (zum Umformulieren oder Kürzen)</summary>
-      <label for="auswahl">Text</label>
-      <textarea id="auswahl" name="auswahl" aria-describedby="zulang"></textarea>
-      <p id="zulang" class="zulang" role="alert" hidden></p>
-    </details>
-    <details id="dateien">
-      <summary>Dateien zum Bearbeiten (Word, Excel, PDF, E-Rechnung)</summary>
-      <label for="datei">Datei auswählen</label>
-      <input type="file" id="datei" accept=".docx,.xlsx,.pdf,.xml" multiple>
-      <ul id="dateiliste"></ul>
-      <p class="hinweis">Eine hochgeladene Datei geben Sie für dieses Gespräch frei: Sie wird vollständig gelesen, auch Angaben zu Personen.</p>
-      <p class="hinweis">{{DATEIHINWEIS}} Ab zwei Dateien gibt es darunter „Belege abgleichen“.</p>
-    </details>
-    <div class="zeile">
-      <button type="submit" id="senden">Senden</button>
-      <button type="button" class="zweit" id="abbrechen" hidden>Abbrechen</button>
-      <button type="button" class="zweit" id="neu">Neues Gespräch</button>
-      <span id="status" role="status"></span><span id="dauer"></span>
+<body data-praxistest="{{PRAXISTEST}}" data-ordner="{{ORDNER}}" data-paket="{{PAKET}}" data-modus="" data-ziel="fragen">
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-ordner" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-beleg" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="2"/><path d="M8 3v4M16 3v4M4 11h16M9 16l2 2 4-4"/></symbol>
+  <symbol id="i-stift" viewBox="0 0 24 24"><path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16zM14 6l4 4"/></symbol>
+  <symbol id="i-klammer" viewBox="0 0 24 24"><path d="M20 11l-8.5 8.5a5 5 0 0 1-7-7L13 4a3.3 3.3 0 0 1 4.7 4.7l-8.4 8.4a1.7 1.7 0 0 1-2.4-2.4L14.5 7"/></symbol>
+  <symbol id="i-zu" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+  <symbol id="i-regler" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+  <symbol id="i-leiste" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+</svg>
+<template id="symbol-ordner"><svg class="i klein" aria-hidden="true" focusable="false"><use href="#i-ordner"/></svg></template>
+<template id="symbol-zu"><svg class="i klein" aria-hidden="true" focusable="false"><use href="#i-zu"/></svg></template>
+<div class="app">
+  <aside id="leiste" aria-label="Seitenleiste">
+    <div class="kopf-leiste">
+      <span class="zeichen" aria-hidden="true">V</span><strong>Vyvy</strong>
+      <button type="button" class="symbol" id="leiste-zu" aria-label="Seitenleiste ausblenden"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-leiste"/></svg></button>
     </div>
-  </form>
-  <form id="dateisuche" hidden aria-labelledby="dateisuchetitel">
-    <label for="dateifrage" id="dateisuchetitel">Textstellen in hochgeladenen Dateien finden</label>
-    <div id="dateiwahl" role="group" aria-label="Dateien für die Suche, höchstens fünf"></div>
-    <div class="zeile"><input type="text" id="dateifrage" required maxlength="4000" autocomplete="off"><button type="submit" id="dateisuchen">Stellen finden</button></div>
-    <p class="hinweis">Gezeigt werden Zeilen im Wortlaut der Datei, keine Antwort der KI.</p>
-  </form>
-  <form id="vorschlagform" hidden aria-labelledby="vorschlagtitel">
-    <label for="bitte" id="vorschlagtitel">Aufgabe oder Termin vorschlagen lassen</label>
-    <div class="zeile"><input type="text" id="bitte" required maxlength="4000" autocomplete="off" placeholder="Zum Beispiel: Erinnere mich an die Zahlungsfrist"><button type="submit" class="zweit" id="vorschlagen">Vorschlagen</button></div>
-    <p class="hinweis">Vyvy führt nichts aus. Erst wenn Sie den Vorschlag übernehmen, entsteht eine Kalenderdatei auf diesem Rechner.</p>
-  </form>
-  <section id="freigabe" hidden aria-labelledby="freigabetitel">
-    <h2 id="freigabetitel">Arbeitsordner</h2>
-    <p id="verknuepft"></p>
-    <details id="ordnerwechsel" open>
-    <summary>Ordner verknüpfen</summary>
+    <p class="pille" id="lokal" hidden title="100 % lokal · Keine Internetverbindung: Vyvy sendet nichts nach außen.">100 % lokal · Offline</p>
+    <button type="button" id="neu"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-plus"/></svg>Neues Gespräch</button>
+    <section id="freigabe" hidden aria-labelledby="freigabetitel">
+      <h2 id="freigabetitel">Arbeitsordner</h2>
+      <p class="ordnername" id="verknuepft"></p>
+      <progress id="einlesebalken" hidden aria-label="Der Ordner wird eingelesen"></progress>
+      <p id="ordnerstand" role="status"></p>
+      <ul id="freigabeliste" aria-label="Freigegebene Ordner"></ul>
+      <details id="nichtliste" hidden><summary></summary><ul></ul></details>
+      <div class="zeile"><button type="button" class="zweit klein" id="ordnerwaehlen">Ordner wählen</button><button type="button" class="text klein" id="ordnertrennen" hidden>Trennen</button></div>
+    </section>
+    <div class="unten"><button type="button" class="text" id="einstellungen-oeffnen" aria-haspopup="dialog"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-regler"/></svg>Einstellungen &amp; Rechtliches</button></div>
+  </aside>
+  <main>
+    <button type="button" class="symbol" id="leiste-auf" hidden aria-label="Seitenleiste einblenden"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-leiste"/></svg></button>
+    <div class="rollbereich">
+      <div class="strom">
+        <header class="begruessung"><h1>Womit kann ich helfen?</h1><p>Vyvy AI – lokaler KI-Assistent.</p></header>
+        <p class="hinweis" id="praxistest" hidden><strong>Praxistest:</strong> Bitte nur erfundene Unterlagen verwenden, keine echten Namen, Adressen oder Beträge von Kunden. Vyvy hält Dauer und Abbrüche fest. Wenn Sie eine Antwort beurteilen, werden auch Aufgabe und Antwort auf diesem Rechner gespeichert.</p>
+        <nav id="einstieg" aria-label="Womit möchten Sie beginnen?">
+          <button type="button" data-ziel="nachschlagen" aria-pressed="false"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-ordner"/></svg><strong>Nachschlagen</strong><span>Stellen in Ordnern und Dateien im Wortlaut finden, mit Fundort.</span></button>
+          <button type="button" data-ziel="pruefen" aria-pressed="false"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-beleg"/></svg><strong>Fristen und Belege</strong><span>Fristen rechnen, Rechnungen vergleichen, Termine vorschlagen.</span></button>
+          <button type="button" data-ziel="entwerfen" aria-pressed="false"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-stift"/></svg><strong>Brief oder E-Mail</strong><span>Vorlage ausfüllen oder formulieren lassen.</span></button>
+        </nav>
+        <ol id="verlauf" aria-live="polite"></ol>
+        <details id="abgleich" hidden>
+          <summary>Belege abgleichen (ohne KI)</summary>
+          <form id="abgleichformular">
+            <fieldset>
+              <legend>Zwei bis fünf Dateien ankreuzen, zum Beispiel Angebot und Rechnung</legend>
+              <div id="abgleichdateien"></div>
+            </fieldset>
+            <div class="zeile"><button type="submit" class="zweit">Abgleichen</button><span id="abgleichstatus" role="status"></span></div>
+            <p class="hinweis">Verglichen werden Beträge, Steuersätze, Nummern, Daten, IBAN und USt-IdNr. Was sich nicht eindeutig lesen lässt, bleibt offen.</p>
+          </form>
+        </details>
+        <details id="schnell">
+          <summary>Schnell rechnen, prüfen und schreiben (ohne KI, sofort)</summary>
+      <form id="schnellformular" autocomplete="off">
+        <label for="aktion">Aufgabe</label>
+        <select id="aktion">
+          <optgroup label="Rechnen und prüfen">
+            <option value="steuer">Netto und Brutto</option>
+            <option value="prozent">Prozent, Aufschlag, Abzug</option>
+            <option value="skonto">Skonto mit Fristen</option>
+            <option value="frist">Frist berechnen</option>
+            <option value="abstand">Tage zwischen zwei Daten</option>
+            <option value="kennung">IBAN oder USt-IdNr. prüfen</option>
+          </optgroup>
+          <optgroup label="Schreiben">
+            <option value="zahlungserinnerung">Zahlungserinnerung</option>
+            <option value="rueckfrage">Rückfrage zu einer Rechnung</option>
+            <option value="kundenantwort">Antwort an Kunden</option>
+            <option value="termin">Termin abstimmen</option>
+            <option value="reklamation">Reklamation</option>
+            <option value="protokoll">Kurzprotokoll</option>
+          </optgroup>
+        </select>
+        <fieldset data-aktion="steuer">
+          <label>Betrag<br><input name="betrag" inputmode="decimal" size="12" required></label>
+          <label>Der Betrag ist<br><select name="richtung"><option value="netto">netto</option><option value="brutto">brutto</option></select></label>
+          <label>Steuersatz in %<br><input name="satz" inputmode="decimal" size="5" list="saetze" required></label>
+          <label>Währung<br><select name="waehrung"><option>EUR</option><option>CHF</option></select></label>
+        </fieldset>
+        <fieldset data-aktion="prozent" hidden disabled>
+          <label>Prozent<br><input name="satz" inputmode="decimal" size="6" required></label>
+          <label>von<br><input name="grundwert" inputmode="decimal" size="12" required></label>
+          <label>Rechnung<br><select name="art"><option value="anteil">nur der Anteil</option><option value="aufschlag">Aufschlag</option><option value="abzug">Abzug (Rabatt, Skonto)</option></select></label>
+        </fieldset>
+        <fieldset data-aktion="skonto" hidden disabled>
+          <label>Rechnungsbetrag<br><input name="betrag" inputmode="decimal" size="12" required></label>
+          <label>Währung<br><select name="waehrung" required><option value="EUR">EUR</option><option value="CHF">CHF</option></select></label>
+          <label>Skonto in %<br><input name="satz" inputmode="decimal" size="6" required></label>
+          <label>Rechnungsdatum<br><input name="datum" type="date" required></label>
+          <label>Skontofrist in Tagen<br><input name="tage" type="number" min="1" max="365" required></label>
+          <label>Zahlungsziel in Tagen <span class="wahl">(optional)</span><br><input name="zieltage" type="number" min="1" max="365"></label>
+        </fieldset>
+        <fieldset data-aktion="zahlungserinnerung" hidden disabled>
+          <label>Rechnungsnummer<br><input name="nummer" size="20" maxlength="40" required></label>
+          <label>Rechnungsdatum<br><input name="datum" type="date" required></label>
+          <label>Rechnungsbetrag<br><input name="betrag" inputmode="decimal" size="12" required></label>
+          <label>Währung<br><select name="waehrung" required><option value="">bitte wählen</option><option value="EUR" selected>EUR</option><option value="CHF">CHF</option></select></label>
+          <label>Fällig am <span class="wahl">(optional)</span><br><input name="faellig" type="date"></label>
+          <label>Neue Frist bis<br><input name="frist" type="date" required></label>
+        </fieldset>
+        <fieldset data-aktion="rueckfrage" hidden disabled>
+          <label>Rechnungsnummer<br><input name="nummer" size="20" maxlength="40" required></label>
+          <label>Rechnungsdatum <span class="wahl">(optional)</span><br><input name="datum" type="date"></label>
+          <label>Land<br><select name="land" required><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
+          <label class="breit">Was ist aufgefallen? Ein Punkt je Zeile, höchstens zehn<br><textarea name="punkte" maxlength="3200" required></textarea></label>
+        </fieldset>
+        <fieldset data-aktion="kundenantwort" hidden disabled>
+          <p class="hinweis breit">Alle Felder sind freiwillig. Was leer bleibt, steht als Platzhalter im Text.</p>
+          <label>Empfänger<br><input name="name" maxlength="600" placeholder="Frau Weber"></label>
+          <label>Worum ging es?<br><input name="anliegen" maxlength="600"></label>
+          <label>Nachricht vom<br><input name="datum" type="date"></label>
+          <label>Land<br><select name="land"><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
+          <label class="breit">Ihre Antwort<br><textarea name="antwort" maxlength="600"></textarea></label>
+        </fieldset>
+        <fieldset data-aktion="termin" hidden disabled>
+          <p class="hinweis breit">Alle Felder sind freiwillig. Was leer bleibt, steht als Platzhalter im Text.</p>
+          <label>Empfänger<br><input name="name" maxlength="600"></label>
+          <label>Anlass<br><input name="anliegen" maxlength="600"></label>
+          <label>Tag<br><input name="datum" type="date"></label>
+          <label>Uhrzeit<br><input name="uhrzeit" type="time"></label>
+          <label>Ort<br><input name="ort" maxlength="600"></label>
+          <label>Rückmeldung bis<br><input name="bis" type="date"></label>
+          <label>Land<br><select name="land"><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
+        </fieldset>
+        <fieldset data-aktion="reklamation" hidden disabled>
+          <p class="hinweis breit">Alle Felder sind freiwillig. Was leer bleibt, steht als Platzhalter im Text.</p>
+          <label>Empfänger<br><input name="name" maxlength="600"></label>
+          <label>Bestellung oder Rechnung<br><input name="nummer" maxlength="600"></label>
+          <label>vom<br><input name="datum" type="date"></label>
+          <label>Frist bis<br><input name="bis" type="date"></label>
+          <label>Land<br><select name="land"><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
+          <label class="breit">Was ist nicht in Ordnung?<br><textarea name="anliegen" maxlength="600"></textarea></label>
+          <label class="breit">Was soll geschehen?<br><textarea name="antwort" maxlength="600"></textarea></label>
+        </fieldset>
+        <fieldset data-aktion="protokoll" hidden disabled>
+          <p class="hinweis breit">Alle Felder sind freiwillig. Was leer bleibt, steht als Platzhalter im Text.</p>
+          <label>Anlass<br><input name="anliegen" maxlength="600"></label>
+          <label>Datum<br><input name="datum" type="date"></label>
+          <label>Teilnehmer<br><input name="name" maxlength="600"></label>
+          <label class="breit">Besprochen, ein Punkt je Zeile<br><textarea name="punkte" maxlength="600"></textarea></label>
+          <label class="breit">Beschlossen<br><textarea name="beschluss" maxlength="600"></textarea></label>
+          <label class="breit">Offen: wer macht was bis wann?<br><textarea name="aufgabe" maxlength="600"></textarea></label>
+        </fieldset>
+        <fieldset data-aktion="frist" hidden disabled>
+          <label>Anzahl<br><input name="anzahl" type="number" min="1" max="3660" required></label>
+          <label>Einheit<br><select name="einheit"><option value="tage">Tage</option><option value="wochen">Wochen</option><option value="monate">Monate</option><option value="jahre">Jahre</option></select></label>
+          <label>Richtung<br><select name="richtung"><option value="nach">nach dem</option><option value="vor">vor dem</option></select></label>
+          <label>Datum<br><input name="datum" type="date" required></label>
+          <label>Feiertage<br><select name="land"><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
+        </fieldset>
+        <fieldset data-aktion="abstand" hidden disabled>
+          <label>Von<br><input name="von" type="date" required></label>
+          <label>Bis<br><input name="bis" type="date" required></label>
+        </fieldset>
+        <fieldset data-aktion="kennung" hidden disabled>
+          <label>Nummer<br><input name="nummer" size="34" maxlength="44" autocomplete="off" required></label>
+        </fieldset>
+        <datalist id="saetze"><option value="19">Deutschland</option><option value="7">Deutschland, ermäßigt</option><option value="20">Österreich</option><option value="13">Österreich, ermäßigt</option><option value="10">Österreich, ermäßigt</option><option value="8,1">Schweiz</option><option value="2,6">Schweiz, ermäßigt</option><option value="3,8">Schweiz, Beherbergung</option></datalist>
+        <div class="zeile"><button type="submit" class="zweit" id="schnellknopf">Berechnen</button></div>
+      </form>
+        </details>
+        <details id="anmeldung" hidden>
+          <summary>Zugangsschlüssel</summary>
+          <label for="token">Schlüssel dieses Dienstes</label>
+          <input type="password" id="token" autocomplete="off">
+        </details>
+      </div>
+    </div>
+    <div class="unterbau">
+      <form id="formular">
+        <ul id="dateiliste" aria-label="Angehängte Dateien"></ul>
+        <p id="dateinotiz" hidden title="{{DATEIHINWEIS}}">Angehängte Dateien werden vollständig gelesen, auch Angaben zu Personen.</p>
+        <div id="ziele" role="radiogroup" aria-label="Was soll Vyvy tun?" hidden>
+          <label><input type="radio" name="ziel" value="fragen" checked>Fragen</label>
+          <label><input type="radio" name="ziel" value="dateien">In Dateien finden</label>
+          <label><input type="radio" name="ziel" value="ordner">Im Ordner suchen</label>
+          <label><input type="radio" name="ziel" value="vorschlag">Termin vorschlagen</label>
+        </div>
+        <label for="frage" class="nur-vorlesen">Ihre Frage oder Aufgabe</label>
+        <textarea id="frage" name="frage" required maxlength="4000" rows="1"></textarea>
+        <details id="mitschicken">
+          <summary>Text mitschicken (zum Umformulieren oder Kürzen)</summary>
+          <label for="auswahl" class="nur-vorlesen">Text</label>
+          <textarea id="auswahl" name="auswahl" aria-describedby="zulang"></textarea>
+          <p id="zulang" class="zulang" role="alert" hidden></p>
+        </details>
+        <div class="eingabeleiste">
+          <input type="file" id="datei" class="versteckt" accept=".docx,.xlsx,.pdf,.xml" multiple aria-label="Datei anhängen (Word, Excel, PDF, E-Rechnung)">
+          <label for="datei" class="knopf symbol" title="Datei anhängen (Word, Excel, PDF, E-Rechnung), auch durch Hineinziehen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-klammer"/></svg></label>
+          <button type="button" class="zweit" id="abgleichchip" hidden>Belege abgleichen</button>
+          <span id="status" role="status"></span><span id="dauer"></span>
+          <button type="button" class="zweit" id="abbrechen" hidden>Abbrechen</button>
+          <button type="submit" id="senden">Senden</button>
+        </div>
+      </form>
+      <p class="fuss">Lokal · Nur freigegebene Dateien werden gelesen · Antworten bitte prüfen</p>
+    </div>
+  </main>
+</div>
+<dialog id="ordnerfenster" aria-labelledby="ordnerfenstertitel">
+  <div class="dialogkopf"><h2 id="ordnerfenstertitel">Arbeitsordner wählen</h2><button type="button" class="symbol" data-schliessen aria-label="Schließen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-zu"/></svg></button></div>
+  <p class="hinweis" id="freigabehinweis">Vyvy liest nur, was Sie freigeben, das dann vollständig.</p>
+  <p class="beispiel">Gut geeignet: Verträge, Angebote, Projekte.</p>
+  <p class="beispiel nein">Nicht freigeben: Personal, Lohn, Krankmeldungen.</p>
+  <p class="hinweis" id="ordnermeldung" role="alert" hidden></p>
+  <section>
     <form id="ordnerwahlform">
-      <label for="ordnerpfad">Pfad des Ordners</label>
-      <div class="zeile"><input type="text" id="ordnerpfad" required maxlength="1000" autocomplete="off" aria-describedby="pfadhinweis"><button type="button" class="zweit" id="ordnerdialog" hidden>Ordner auswählen …</button></div>
-      <p class="hinweis" id="pfadhinweis">Vollständiger Pfad, zum Beispiel aus der Adresszeile des Explorers. Verknüpfen liest noch nichts.</p>
-      <label class="haken"><input type="checkbox" id="pfadbestaetigt" required> Der Ordner enthält keine Personal-, Lohn- oder Gesundheitsunterlagen, und ich darf diese Daten verarbeiten.</label>
+      <label for="ordnerpfad">Ordner auf diesem Rechner</label>
+      <div class="zeile"><input type="text" id="ordnerpfad" required maxlength="1000" autocomplete="off" aria-describedby="pfadhinweis" placeholder="C:\Büro\Angebote"><button type="button" class="zweit" id="ordnerdialog" hidden>Durchsuchen …</button></div>
+      <p class="hinweis" id="pfadhinweis">Vollständiger Pfad. Verknüpfen liest noch nichts.</p>
+      <label class="haken"><input type="checkbox" id="pfadbestaetigt" required aria-describedby="freigabehinweis"> Der Ordner enthält keine Personal-, Lohn- oder Gesundheitsunterlagen, und ich darf diese Daten verarbeiten.</label>
       <div class="zeile"><button type="submit" class="zweit">Verknüpfen</button></div>
     </form>
-    </details>
-    <div id="ordnerteil">
-    <p id="freigabehinweis">Vyvy liest nur, was Sie freigeben – das aber vollständig, auch Namen, Löhne und Gesundheitsangaben. Geben Sie keine Personal-, Lohn- oder Gesundheitsordner frei.</p>
-    <ul id="freigabeliste" aria-label="Freigegebene Ordner"></ul>
-    <form id="freigabeformular">
-      <label for="freigabeordner">Ordner freigeben</label>
-      <div class="zeile"><select id="freigabeordner" required></select><button type="submit" class="zweit">Freigeben</button></div>
-      <label class="haken"><input type="checkbox" id="freigabebestaetigt" required aria-describedby="freigabehinweis"> Dort liegen keine Personal-, Lohn- oder Gesundheitsunterlagen.</label>
-    </form>
-    <div id="maskenbereich" hidden>
-      <label class="haken"><input type="checkbox" id="maske" aria-describedby="maskenhinweis"> Zusatz-Maske für feste Muster: IBAN, Anschrift, Telefon, Geburtsdatum, Kennnummern</label>
-      <p class="hinweis" id="maskenhinweis">Keine automatische Sperre für Lohn- oder Gesundheitsangaben. Gilt nicht für hochgeladene Dateien.</p>
-    </div>
-    <p class="hinweis" id="ordnerstand" role="status"></p>
-    <details id="nichtliste" hidden><summary></summary><ul></ul></details>
-    </div>
   </section>
-  <form id="ordnerformular" hidden>
-    <label for="ordnerfrage">In freigegebenen Ordnern suchen</label>
-    <div class="zeile">
-      <input type="text" id="ordnerfrage" required maxlength="4000" autocomplete="off">
-      <button type="submit" id="ordnersuchen">Suchen</button>
-    </div>
-  </form>
-  <details id="abgleich" hidden>
-    <summary>Belege abgleichen (ohne KI)</summary>
-    <form id="abgleichformular">
-      <fieldset>
-        <legend>Zwei bis fünf Dateien ankreuzen, zum Beispiel Angebot und Rechnung</legend>
-        <div id="abgleichdateien"></div>
-      </fieldset>
-      <div class="zeile"><button type="submit" class="zweit">Abgleichen</button><span id="abgleichstatus" role="status"></span></div>
-      <p class="hinweis">Verglichen werden Beträge, Steuersätze, Nummern, Daten, IBAN und USt-IdNr. Was sich nicht eindeutig lesen lässt, bleibt offen.</p>
+  <section id="ordnerteil" hidden>
+    <form id="freigabeformular">
+      <label for="freigabeordner">Zum Lesen freigeben</label>
+      <div class="zeile"><select id="freigabeordner" required></select><button type="submit">Freigeben</button></div>
+      <label class="haken"><input type="checkbox" id="freigabebestaetigt" required> Dort liegen keine Personal-, Lohn- oder Gesundheitsunterlagen.</label>
     </form>
-  </details>
-  <details id="schnell">
-    <summary>Schnell rechnen, prüfen und schreiben (ohne KI, sofort)</summary>
-    <form id="schnellformular" autocomplete="off">
-      <label for="aktion">Aufgabe</label>
-      <select id="aktion">
-        <optgroup label="Rechnen und prüfen">
-          <option value="steuer">Netto und Brutto</option>
-          <option value="prozent">Prozent, Aufschlag, Abzug</option>
-          <option value="skonto">Skonto mit Fristen</option>
-          <option value="frist">Frist berechnen</option>
-          <option value="abstand">Tage zwischen zwei Daten</option>
-          <option value="kennung">IBAN oder USt-IdNr. prüfen</option>
-        </optgroup>
-        <optgroup label="Schreiben">
-          <option value="zahlungserinnerung">Zahlungserinnerung</option>
-          <option value="rueckfrage">Rückfrage zu einer Rechnung</option>
-          <option value="kundenantwort">Antwort an Kunden</option>
-          <option value="termin">Termin abstimmen</option>
-          <option value="reklamation">Reklamation</option>
-          <option value="protokoll">Kurzprotokoll</option>
-        </optgroup>
-      </select>
-      <fieldset data-aktion="steuer">
-        <label>Betrag<br><input name="betrag" inputmode="decimal" size="12" required></label>
-        <label>Der Betrag ist<br><select name="richtung"><option value="netto">netto</option><option value="brutto">brutto</option></select></label>
-        <label>Steuersatz in %<br><input name="satz" inputmode="decimal" size="5" list="saetze" required></label>
-        <label>Währung<br><select name="waehrung"><option>EUR</option><option>CHF</option></select></label>
-      </fieldset>
-      <fieldset data-aktion="prozent" hidden disabled>
-        <label>Prozent<br><input name="satz" inputmode="decimal" size="6" required></label>
-        <label>von<br><input name="grundwert" inputmode="decimal" size="12" required></label>
-        <label>Rechnung<br><select name="art"><option value="anteil">nur der Anteil</option><option value="aufschlag">Aufschlag</option><option value="abzug">Abzug (Rabatt, Skonto)</option></select></label>
-      </fieldset>
-      <fieldset data-aktion="skonto" hidden disabled>
-        <label>Rechnungsbetrag<br><input name="betrag" inputmode="decimal" size="12" required></label>
-        <label>Währung<br><select name="waehrung" required><option value="EUR">EUR</option><option value="CHF">CHF</option></select></label>
-        <label>Skonto in %<br><input name="satz" inputmode="decimal" size="6" required></label>
-        <label>Rechnungsdatum<br><input name="datum" type="date" required></label>
-        <label>Skontofrist in Tagen<br><input name="tage" type="number" min="1" max="365" required></label>
-        <label>Zahlungsziel in Tagen <span class="wahl">(optional)</span><br><input name="zieltage" type="number" min="1" max="365"></label>
-      </fieldset>
-      <fieldset data-aktion="zahlungserinnerung" hidden disabled>
-        <label>Rechnungsnummer<br><input name="nummer" size="20" maxlength="40" required></label>
-        <label>Rechnungsdatum<br><input name="datum" type="date" required></label>
-        <label>Rechnungsbetrag<br><input name="betrag" inputmode="decimal" size="12" required></label>
-        <label>Währung<br><select name="waehrung" required><option value="">bitte wählen</option><option value="EUR" selected>EUR</option><option value="CHF">CHF</option></select></label>
-        <label>Fällig am <span class="wahl">(optional)</span><br><input name="faellig" type="date"></label>
-        <label>Neue Frist bis<br><input name="frist" type="date" required></label>
-      </fieldset>
-      <fieldset data-aktion="rueckfrage" hidden disabled>
-        <label>Rechnungsnummer<br><input name="nummer" size="20" maxlength="40" required></label>
-        <label>Rechnungsdatum <span class="wahl">(optional)</span><br><input name="datum" type="date"></label>
-        <label>Land<br><select name="land" required><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
-        <label class="breit">Was ist aufgefallen? Ein Punkt je Zeile, höchstens zehn<br><textarea name="punkte" maxlength="3200" required></textarea></label>
-      </fieldset>
-      <fieldset data-aktion="kundenantwort" hidden disabled>
-        <p class="hinweis breit">Alle Felder sind freiwillig. Was leer bleibt, steht als Platzhalter im Text.</p>
-        <label>Empfänger<br><input name="name" maxlength="600" placeholder="Frau Weber"></label>
-        <label>Worum ging es?<br><input name="anliegen" maxlength="600"></label>
-        <label>Nachricht vom<br><input name="datum" type="date"></label>
-        <label>Land<br><select name="land"><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
-        <label class="breit">Ihre Antwort<br><textarea name="antwort" maxlength="600"></textarea></label>
-      </fieldset>
-      <fieldset data-aktion="termin" hidden disabled>
-        <p class="hinweis breit">Alle Felder sind freiwillig. Was leer bleibt, steht als Platzhalter im Text.</p>
-        <label>Empfänger<br><input name="name" maxlength="600"></label>
-        <label>Anlass<br><input name="anliegen" maxlength="600"></label>
-        <label>Tag<br><input name="datum" type="date"></label>
-        <label>Uhrzeit<br><input name="uhrzeit" type="time"></label>
-        <label>Ort<br><input name="ort" maxlength="600"></label>
-        <label>Rückmeldung bis<br><input name="bis" type="date"></label>
-        <label>Land<br><select name="land"><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
-      </fieldset>
-      <fieldset data-aktion="reklamation" hidden disabled>
-        <p class="hinweis breit">Alle Felder sind freiwillig. Was leer bleibt, steht als Platzhalter im Text.</p>
-        <label>Empfänger<br><input name="name" maxlength="600"></label>
-        <label>Bestellung oder Rechnung<br><input name="nummer" maxlength="600"></label>
-        <label>vom<br><input name="datum" type="date"></label>
-        <label>Frist bis<br><input name="bis" type="date"></label>
-        <label>Land<br><select name="land"><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
-        <label class="breit">Was ist nicht in Ordnung?<br><textarea name="anliegen" maxlength="600"></textarea></label>
-        <label class="breit">Was soll geschehen?<br><textarea name="antwort" maxlength="600"></textarea></label>
-      </fieldset>
-      <fieldset data-aktion="protokoll" hidden disabled>
-        <p class="hinweis breit">Alle Felder sind freiwillig. Was leer bleibt, steht als Platzhalter im Text.</p>
-        <label>Anlass<br><input name="anliegen" maxlength="600"></label>
-        <label>Datum<br><input name="datum" type="date"></label>
-        <label>Teilnehmer<br><input name="name" maxlength="600"></label>
-        <label class="breit">Besprochen, ein Punkt je Zeile<br><textarea name="punkte" maxlength="600"></textarea></label>
-        <label class="breit">Beschlossen<br><textarea name="beschluss" maxlength="600"></textarea></label>
-        <label class="breit">Offen: wer macht was bis wann?<br><textarea name="aufgabe" maxlength="600"></textarea></label>
-      </fieldset>
-      <fieldset data-aktion="frist" hidden disabled>
-        <label>Anzahl<br><input name="anzahl" type="number" min="1" max="3660" required></label>
-        <label>Einheit<br><select name="einheit"><option value="tage">Tage</option><option value="wochen">Wochen</option><option value="monate">Monate</option><option value="jahre">Jahre</option></select></label>
-        <label>Richtung<br><select name="richtung"><option value="nach">nach dem</option><option value="vor">vor dem</option></select></label>
-        <label>Datum<br><input name="datum" type="date" required></label>
-        <label>Feiertage<br><select name="land"><option value="DE">Deutschland</option><option value="AT">Österreich</option><option value="CH">Schweiz</option></select></label>
-      </fieldset>
-      <fieldset data-aktion="abstand" hidden disabled>
-        <label>Von<br><input name="von" type="date" required></label>
-        <label>Bis<br><input name="bis" type="date" required></label>
-      </fieldset>
-      <fieldset data-aktion="kennung" hidden disabled>
-        <label>Nummer<br><input name="nummer" size="34" maxlength="44" autocomplete="off" required></label>
-      </fieldset>
-      <datalist id="saetze"><option value="19">Deutschland</option><option value="7">Deutschland, ermäßigt</option><option value="20">Österreich</option><option value="13">Österreich, ermäßigt</option><option value="10">Österreich, ermäßigt</option><option value="8,1">Schweiz</option><option value="2,6">Schweiz, ermäßigt</option><option value="3,8">Schweiz, Beherbergung</option></datalist>
-      <div class="zeile"><button type="submit" class="zweit" id="schnellknopf">Berechnen</button></div>
-    </form>
-  </details>
-  <details id="anmeldung" hidden>
-    <summary>Zugangsschlüssel</summary>
-    <label for="token">Schlüssel dieses Dienstes</label>
-    <input type="password" id="token" autocomplete="off">
-  </details>
-</main>
-<footer>
-  Vyvy AI, © 2026 Vyvy AI. Freie Software unter der GNU Affero General Public License, Version 3, ohne jede Gewährleistung.
-  <a href="/lizenz" target="_blank" rel="noopener">Lizenz</a> · <a href="{{QUELLE}}" target="_blank" rel="noopener noreferrer">Quellcode</a>
-</footer>
+  </section>
+</dialog>
+<dialog id="einstellungen" aria-labelledby="einstellungentitel">
+  <div class="dialogkopf"><h2 id="einstellungentitel">Einstellungen &amp; Rechtliches</h2><button type="button" class="symbol" data-schliessen aria-label="Schließen"><svg class="i" aria-hidden="true" focusable="false"><use href="#i-zu"/></svg></button></div>
+  <section id="maskenbereich" hidden>
+    <h2>Ordnersuche</h2>
+    <label class="haken"><input type="checkbox" id="maske" aria-describedby="maskenhinweis"> Zusatz-Maske für feste Muster: IBAN, Anschrift, Telefon, Geburtsdatum, Kennnummern</label>
+    <p class="hinweis" id="maskenhinweis">Keine automatische Sperre für Lohn- oder Gesundheitsangaben. Gilt nicht für angehängte Dateien.</p>
+  </section>
+  <section id="paketteil" hidden>
+    <h2>Dieser Rechner</h2>
+    <p id="speicher" role="status"></p>
+    <div class="zeile"><button type="button" class="zweit" id="berichtspeichern">Bericht speichern</button><button type="button" class="zweit" id="beenden">Vyvy beenden</button></div>
+    <p class="hinweis">Der Bericht enthält Angaben zum Rechner und die letzte Messung, keine Fragen, Dateinamen oder Ordner. „Vyvy beenden“ gibt den Arbeitsspeicher frei; angehängte Dateien dieses Gesprächs werden dabei gelöscht.</p>
+    <details>
+      <summary>Technische Details</summary>
+      <dl class="technik"><dt>Sprachmodell</dt><dd>Qwen3.5-4B, läuft auf diesem Rechner</dd><dt>Adresse der Seite</dt><dd id="adresse"></dd></dl>
+    </details>
+  </section>
+  <footer>
+    Vyvy AI, © 2026 Vyvy AI. Freie Software unter der GNU Affero General Public License, Version 3, ohne jede Gewährleistung.
+    <a href="/lizenz" target="_blank" rel="noopener">Lizenz</a> · <a href="{{QUELLE}}" target="_blank" rel="noopener noreferrer">Quellcode</a>
+  </footer>
+</dialog>
 <script>
 "use strict";
 const verlauf = document.getElementById("verlauf"), status = document.getElementById("status"), senden = document.getElementById("senden");
@@ -478,34 +630,43 @@ async function dateiliste() {
   if (!sitzung) return;
   const r = await fetch("/v1/dateien", { headers: kopf() });
   if (!r.ok) return;
-  const ul = document.getElementById("dateiliste"), dateien = (await r.json()).dateien;
-  ul.replaceChildren();
-  abgleichliste(dateien.map((f) => f.name));
-  suchliste(dateien.map((f) => f.name));
-  for (const f of dateien) {
-    const li = document.createElement("li"), a = document.createElement("a");
-    a.className = "datei"; a.href = "#"; a.textContent = f.name; datei(f.name, a);
-    li.appendChild(a); ul.appendChild(li);
-  }
+  zeigeDateien((await r.json()).dateien.map((f) => f.name));
 }
-function gewaehlteDateien() { return Array.from(document.querySelectorAll("#dateiwahl input:checked"), (x) => x.value); }
-function suchliste(namen) {  // die zuletzt hochgeladenen fünf sind angekreuzt
-  const ziel = document.getElementById("dateiwahl"), vorher = new Map(Array.from(ziel.querySelectorAll("input"), (x) => [x.value, x.checked]));
-  const moeglich = namen.filter((n) => /\.(pdf|xml|docx|xlsx)$/i.test(n));
-  document.getElementById("dateisuche").hidden = !moeglich.length;
-  document.getElementById("vorschlagform").hidden = !moeglich.length;
-  ziel.replaceChildren(...moeglich.map((n, i) => {
-    const label = element("label", "haken"), wahl = document.createElement("input");
-    wahl.type = "checkbox"; wahl.value = n; wahl.checked = vorher.has(n) ? vorher.get(n) : i >= moeglich.length - 5;
-    label.append(wahl, element("span", "", n));
-    return label;
+const LESBAR = /\.(pdf|xml|docx|xlsx)$/i;
+const symbol = (name) => document.getElementById("symbol-" + name).content.cloneNode(true);
+function zeigeDateien(namen) {  // je Datei ein Chip; angekreuzt sind die zuletzt angehängten fünf
+  const ul = document.getElementById("dateiliste"), vorher = new Map(Array.from(ul.querySelectorAll("input"), (x) => [x.value, x.checked]));
+  const moeglich = namen.filter((n) => LESBAR.test(n));
+  ul.replaceChildren(...namen.map((n) => {
+    const li = element("li"), label = element("label"), wahl = document.createElement("input"), a = element("a", "datei", n), weg = element("button", "symbol");
+    wahl.type = "checkbox"; wahl.value = n; wahl.checked = vorher.has(n) ? vorher.get(n) : moeglich.indexOf(n) >= moeglich.length - 5;
+    wahl.setAttribute("aria-label", "Für die Suche verwenden: " + n);
+    label.append(wahl, element("span", "art", n.split(".").pop().toUpperCase()));
+    a.href = "#"; a.title = n + " (zum Speichern anklicken)"; datei(n, a);
+    weg.type = "button"; weg.setAttribute("aria-label", "Aus dem Gespräch entfernen: " + n); weg.title = "Aus dem Gespräch entfernen. Bereits Beantwortetes bleibt im Verlauf.";
+    weg.appendChild(symbol("zu"));
+    weg.addEventListener("click", () => entferneDatei(n));
+    li.append(label, a, weg);
+    return li;
   }));
+  document.getElementById("dateinotiz").hidden = !namen.length;
+  abgleichliste(namen);
+  zieleZeigen();
 }
+async function entferneDatei(name) {
+  const r = await fetch("/v1/datei/" + encodeURIComponent(name), { method: "DELETE", headers: kopf() }).catch(() => null);
+  const d = r ? await r.json().catch(() => ({})) : {};
+  if (!r || !r.ok) { status.textContent = d.fehler || "Die Datei ließ sich nicht entfernen."; await dateiliste().catch(() => {}); return; }
+  zeigeDateien(d.dateien.map((f) => f.name));
+  status.textContent = "Aus dem Gespräch entfernt.";
+}
+function gewaehlteDateien() { return Array.from(document.querySelectorAll("#dateiliste input:checked"), (x) => x.value).filter((n) => LESBAR.test(n)); }
 const ZEICHEN = { "gleich": "=", "abweichend": "≠", "nur in einer Datei gefunden": "–", "nicht eindeutig": "?" };
 function abgleichliste(namen) {
   const ziel = document.getElementById("abgleichdateien"), vorher = new Set(Array.from(ziel.querySelectorAll("input:checked"), (x) => x.value));
-  const moeglich = namen.filter((n) => /\.(pdf|xml|docx|xlsx)$/i.test(n));
-  document.getElementById("abgleich").hidden = moeglich.length < 2;
+  const moeglich = namen.filter((n) => LESBAR.test(n));
+  document.getElementById("abgleich").hidden = document.getElementById("abgleichchip").hidden = moeglich.length < 2;
+  if (moeglich.length < 2) document.getElementById("abgleich").open = false;
   ziel.replaceChildren(...moeglich.map((n) => {
     const label = document.createElement("label"), wahl = document.createElement("input"), text = document.createElement("span");
     wahl.type = "checkbox"; wahl.value = n; wahl.checked = vorher.has(n) || moeglich.length === 2; text.textContent = n;
@@ -574,11 +735,11 @@ document.getElementById("abgleichformular").addEventListener("submit", async (ev
   }
 });
 let rechnet = false, laedt = 0;
-function sperre() { senden.disabled = rechnet || laedt > 0; for (const id of ["ordnersuchen", "dateisuchen", "vorschlagen"]) document.getElementById(id).disabled = rechnet || laedt > 0; }
+function sperre() { senden.disabled = rechnet || laedt > 0; }
 function abgelaufen() {  // nach 30 Minuten ohne Eingabe endet das Gespräch auf dem Dienst; nichts davon geht still in ein neues über
   sitzung = ""; sessionStorage.removeItem("vyvy_sitzung");
   const liste = document.getElementById("dateiliste"), hatte = liste.children.length > 0;
-  liste.replaceChildren(); abgleichliste([]); suchliste([]);
+  zeigeDateien([]);
   return hatte;
 }
 const ABGELAUFEN = "Das Gespräch war lange unbenutzt und ist beendet, ";
@@ -616,7 +777,7 @@ document.getElementById("datei").addEventListener("change", async (ev) => {
 const abbrechen = document.getElementById("abbrechen"), dauer = document.getElementById("dauer");
 let gesendet = {};  // was in den Feldern stand, als die laufende Frage abging
 let epoche = 0;  // „Neues Gespräch“ beendet jede noch wartende Schleife dieser Seite
-function laeuft(an) { rechnet = an; sperre(); abbrechen.hidden = !an; abbrechen.disabled = false; if (!an) { dauer.textContent = ""; } }
+function laeuft(an) { rechnet = an; sperre(); senden.hidden = an; abbrechen.hidden = !an; abbrechen.disabled = false; if (!an) { dauer.textContent = ""; } }
 async function auftragStarten(frage, auswahl) {
   const los = () => fetch("/v1/auftrag", { method: "POST", headers: kopf(), body: JSON.stringify({ frage, auswahl }) });
   let r = await los();
@@ -766,8 +927,32 @@ function pruefeLaenge() {  // nie still abschneiden: am Ende eines Textes steht 
   return !zuviel;
 }
 document.getElementById("auswahl").addEventListener("input", pruefeLaenge);
+const eingabe = document.getElementById("frage");
+const PLATZHALTER = { fragen: "Ihre Frage oder Aufgabe", dateien: "Wonach soll Vyvy in den Dateien suchen?", ordner: "Wonach soll Vyvy im Ordner suchen?", vorschlag: "Zum Beispiel: Erinnere mich an die Zahlungsfrist" };
+let freigegeben = 0, zielGewaehlt = "";  // Zahl der freigegebenen Ordner; was die Person selbst angeklickt hat
+function zieleZeigen() {  // nur anbieten, was gerade geht; die Vorgabe richtet sich nach dem Einstieg
+  const modusJetzt = document.body.dataset.modus, lesbar = Array.from(document.querySelectorAll("#dateiliste input")).some((x) => LESBAR.test(x.value));
+  const moeglich = { fragen: true, dateien: lesbar, ordner: freigegeben > 0, vorschlag: lesbar };
+  const vorgabe = modusJetzt !== "nachschlagen" ? "fragen" : moeglich.dateien ? "dateien" : moeglich.ordner ? "ordner" : "fragen";
+  const wahl = moeglich[zielGewaehlt] ? zielGewaehlt : vorgabe;
+  for (const r of document.querySelectorAll("#ziele input")) { r.checked = r.value === wahl; r.parentElement.hidden = !moeglich[r.value]; }
+  document.getElementById("ziele").hidden = !(moeglich.dateien || moeglich.ordner);
+  document.body.dataset.ziel = wahl;
+  eingabe.placeholder = wahl !== "fragen" ? PLATZHALTER[wahl]
+    : modusJetzt === "entwerfen" ? "Zum Beispiel: Schreibe Frau Weber, dass der Termin am Dienstag passt."
+    : modusJetzt === "nachschlagen" ? "Hängen Sie eine Datei an oder wählen Sie links einen Ordner." : PLATZHALTER.fragen;
+}
+for (const r of document.querySelectorAll("#ziele input")) r.addEventListener("change", () => { zielGewaehlt = r.value; zieleZeigen(); });
+eingabe.addEventListener("keydown", (ev) => {  // Strg + Eingabetaste (Mac: Befehl) sendet
+  if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) { ev.preventDefault(); document.getElementById("formular").requestSubmit(); }
+});
 async function frageSenden(ev) {
   ev.preventDefault();
+  if (rechnet || laedt > 0) return;
+  const wohin = document.body.dataset.ziel;
+  if (wohin === "ordner") return imOrdnerSuchen();
+  if (wohin === "dateien") return inDateienSuchen();
+  if (wohin === "vorschlag") return vorschlagErbitten();
   if (!pruefeLaenge()) { const feld = document.getElementById("auswahl"); feld.closest("details").open = true; feld.focus(); return; }
   const frage = document.getElementById("frage").value.trim();
   if (!frage) return;
@@ -782,17 +967,17 @@ async function frageSenden(ev) {
 }
 document.getElementById("formular").addEventListener("submit", frageSenden);
 const ORDNER = document.body.dataset.ordner === "ja";
-document.getElementById("ordnerformular").hidden = true;
-if (ORDNER) document.getElementById("datenlage").textContent = "Aus einem Ordner wird nur gelesen, was Sie unten freigeben; alles bleibt auf diesem Rechner.";
 const freigabe = document.getElementById("freigabe"), ordnerwahl = document.getElementById("freigabeordner"), maske = document.getElementById("maske"), ordnerstand = document.getElementById("ordnerstand");
 freigabe.hidden = !ORDNER;
 const ordnername = (rel) => rel === "." ? "Ganzer Ordner" : rel;
 let ordnerUhr = 0, verknuepftZuletzt = null;
 function zeigeFreigaben(d) {
+  document.getElementById("einlesebalken").hidden = !d.liest_ein;
+  freigegeben = d.freigaben.length;
   const liste = document.getElementById("freigabeliste");
   liste.replaceChildren(...d.freigaben.map((rel) => {
-    const li = element("li"), knopf = element("button", "zweit", "Freigabe beenden");
-    knopf.type = "button"; knopf.setAttribute("aria-label", "Freigabe beenden: " + ordnername(rel));
+    const li = element("li"), knopf = element("button", "symbol");
+    knopf.type = "button"; knopf.title = "Freigabe beenden"; knopf.setAttribute("aria-label", "Freigabe beenden: " + ordnername(rel)); knopf.appendChild(symbol("zu"));
     knopf.addEventListener("click", () => ordnerSenden("widerruf", { ordner: rel }));
     li.append(element("span", "", ordnername(rel)), knopf);
     return li;
@@ -803,11 +988,12 @@ function zeigeFreigaben(d) {
   if (d.ordner.includes(gewaehlt) && !frei.has(gewaehlt)) ordnerwahl.value = gewaehlt;
   document.getElementById("maskenbereich").hidden = !d.maske.verfuegbar && !d.maske.an;
   maske.checked = d.maske.an;
-  ordnerstand.textContent = [d.fehler, d.stand, d.liest_ein ? "Wird eingelesen …" : ""].filter(Boolean).join(" ");
-  document.getElementById("verknuepft").textContent = d.verknuepft ? "Verknüpft: " + d.verknuepft : "Noch ist kein Ordner verknüpft.";
-  document.getElementById("ordnerteil").hidden = !d.verknuepft;
-  if (d.verknuepft !== verknuepftZuletzt) { verknuepftZuletzt = d.verknuepft; document.getElementById("ordnerwechsel").open = !d.verknuepft; }  // verknüpft steht das Formular eingeklappt
-  document.getElementById("ordnerformular").hidden = !d.verknuepft;
+  ordnerstand.textContent = [d.fehler, d.verknuepft ? d.stand : "", d.liest_ein ? "Wird eingelesen …" : ""].filter(Boolean).join(" ");
+  const ort = document.getElementById("verknuepft"), kurz = d.verknuepft.split(/[\\/]/).filter(Boolean).pop() || d.verknuepft;  // der volle Pfad steht nur beim Darüberfahren da
+  ort.textContent = d.verknuepft ? kurz : "Noch kein Ordner gewählt.";
+  ort.title = d.verknuepft;
+  if (d.verknuepft) ort.prepend(symbol("ordner"));
+  document.getElementById("ordnerteil").hidden = document.getElementById("ordnertrennen").hidden = !d.verknuepft;
   document.getElementById("ordnerdialog").hidden = !d.dialog;
   const ohneName = (x) => x.grund.startsWith(x.datei.split("/").pop() + ": ") ? x.grund.slice(x.datei.split("/").pop().length + 2) : x.grund;  // der Name steht schon davor
   const nicht = document.getElementById("nichtliste"), zeilen = [...d.nicht.map((x) => x.datei + " – " + ohneName(x)), ...d.teilweise.map((x) => x.datei + " – nur teilweise: " + ohneName(x))];
@@ -817,6 +1003,7 @@ function zeigeFreigaben(d) {
   nicht.querySelector("ul").replaceChildren(...zeilen.map((z) => element("li", "", z)), ...(rest > 0 ? [element("li", "", "und " + rest + " weitere")] : []));
   clearTimeout(ordnerUhr);
   if (d.liest_ein) ordnerUhr = setTimeout(ordnerLaden, 3000);
+  zieleZeigen();
 }
 async function ordnerAnfrage(weg, doc) {
   if (!sitzung) await neueSitzung();
@@ -831,14 +1018,19 @@ async function ordnerAnfrage(weg, doc) {
 async function ordnerLaden() {
   try { zeigeFreigaben(await ordnerAnfrage("")); } catch (e) { ordnerstand.textContent = (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden."; }
 }
+function meldeOrdner(text) {  // im offenen Fenster, sonst in der Seitenleiste; ein leerer Text lässt den Stand des Ordners stehen
+  const im = document.getElementById("ordnermeldung"), offen = document.getElementById("ordnerfenster").open;
+  im.textContent = offen ? text : ""; im.hidden = !(offen && text);
+  if (text && !offen) ordnerstand.textContent = text;
+}
 async function ordnerSenden(weg, doc) {
-  try { zeigeFreigaben(await ordnerAnfrage("/" + weg, doc)); return true; }
-  catch (e) { await ordnerLaden(); ordnerstand.textContent = (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden."; return false; }
+  try { const d = await ordnerAnfrage("/" + weg, doc); meldeOrdner(""); zeigeFreigaben(d); return true; }
+  catch (e) { await ordnerLaden(); meldeOrdner((e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden."); return false; }
 }
 document.getElementById("freigabeformular").addEventListener("submit", async (ev) => {
   ev.preventDefault();
   const haken = document.getElementById("freigabebestaetigt");
-  if (await ordnerSenden("freigabe", { ordner: ordnerwahl.value, bestaetigt: haken.checked })) haken.checked = false;  // jede Freigabe wird einzeln bestätigt
+  if (await ordnerSenden("freigabe", { ordner: ordnerwahl.value, bestaetigt: haken.checked })) { haken.checked = false; document.getElementById("ordnerfenster").close(); }  // jede Freigabe wird einzeln bestätigt
 });
 document.getElementById("ordnerwahlform").addEventListener("submit", async (ev) => {
   ev.preventDefault();
@@ -847,23 +1039,22 @@ document.getElementById("ordnerwahlform").addEventListener("submit", async (ev) 
 });
 document.getElementById("ordnerdialog").addEventListener("click", async (ev) => {
   const knopf = ev.currentTarget;
-  knopf.disabled = true; ordnerstand.textContent = "Der Ordnerdialog ist offen. Er kann hinter dem Browserfenster liegen.";
+  knopf.disabled = true; meldeOrdner("Der Ordnerdialog ist offen. Er kann hinter dem Browserfenster liegen.");
   try {
     const d = await ordnerAnfrage("/waehlen", {});
     if (d.pfad) document.getElementById("ordnerpfad").value = d.pfad;
-    ordnerstand.textContent = "";
-  } catch (e) { ordnerstand.textContent = (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden."; }
+    meldeOrdner("");
+  } catch (e) { meldeOrdner((e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden."); }
   finally { knopf.disabled = false; }
 });
 maske.addEventListener("change", () => ordnerSenden("maske", { an: maske.checked }));
 document.getElementById("token").addEventListener("change", () => { if (ORDNER) ordnerLaden(); });
 if (ORDNER) ordnerLaden();
-document.getElementById("ordnerformular").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
-  const feld = document.getElementById("ordnerfrage"), frage = feld.value.trim();
-  if (!frage || rechnet) return;
+async function imOrdnerSuchen() {
+  const frage = eingabe.value.trim();
+  if (!frage) return;
   laeuft(true); status.textContent = "Ich suche im Ordner";
-  gesendet = { ordnerfrage: feld.value };
+  gesendet = { frage: eingabe.value };
   eintrag("frage", "Im Ordner: " + frage);
   const los = () => fetch("/v1/ordner/auftrag", { method: "POST", headers: kopf(), body: JSON.stringify({ frage }) });
   try {
@@ -874,14 +1065,13 @@ document.getElementById("ordnerformular").addEventListener("submit", async (ev) 
     if (d === null || !r.ok) throw satz((d && d.fehler) || "Der Dienst hat nicht geantwortet.");
     await verarbeiten(d.auftrag, "ordner");
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); status.textContent = ""; laeuft(false); }
-});
-document.getElementById("dateisuche").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
-  const feld = document.getElementById("dateifrage"), frage = feld.value.trim(), dateien = gewaehlteDateien();
-  if (!frage || rechnet) return;
+}
+async function inDateienSuchen() {
+  const frage = eingabe.value.trim(), dateien = gewaehlteDateien();
+  if (!frage) return;
   if (!dateien.length || dateien.length > 5) { status.textContent = "Bitte eine bis fünf Dateien ankreuzen."; return; }
   laeuft(true); status.textContent = "Ich suche in den Dateien";
-  gesendet = { dateifrage: feld.value };
+  gesendet = { frage: eingabe.value };
   eintrag("frage", "In " + dateien.join(", ") + ": " + frage);
   const los = () => fetch("/v1/fundstellen/auftrag", { method: "POST", headers: kopf(), body: JSON.stringify({ frage, dateien }) });
   try {
@@ -891,7 +1081,7 @@ document.getElementById("dateisuche").addEventListener("submit", async (ev) => {
     if (d === null || !r.ok) throw satz((d && d.fehler) || "Der Dienst hat nicht geantwortet.");
     await verarbeiten(d.auftrag, "dateien");
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal senden."); status.textContent = ""; laeuft(false); }
-});
+}
 const FELDNAMEN = { title: "Titel", due: "Fällig am", date: "Datum", start: "Beginn", end: "Ende", person: "Zuständig", project: "Projekt", room: "Raum", attendees: "Teilnehmende", document: "Datei", query: "Suchbegriff", field: "Feld", op: "Vergleich", value: "Wert" };
 const PFLICHT = { "task.create": ["title"], "appointment.create": ["title", "date", "start"] };
 const TERMINARTEN = { title: "text", due: "date", date: "date", start: "time", end: "time" };
@@ -940,15 +1130,15 @@ function vorschlagZeigen(d) {
   else if (art === "document.open") { const name = d.namen[felder.document.wert] || felder.document.wert, a = element("a", "datei", "Datei öffnen: " + name); a.href = "#"; datei(name, a); zeile.append(a); }
   else zeile.append(element("span", "", "Dafür ist in dieser Fassung keine Anwendung angebunden. Es wurde nichts ausgeführt."));
   form.appendChild(zeile); li.appendChild(form);
+  if (kalender) li.appendChild(element("span", "meta", "Vyvy führt nichts aus. Erst wenn Sie den Vorschlag übernehmen, entsteht eine Kalenderdatei auf diesem Rechner."));
   li.scrollIntoView({ block: "nearest" });
 }
-document.getElementById("vorschlagform").addEventListener("submit", async (ev) => {
-  ev.preventDefault();
-  const feld = document.getElementById("bitte"), bitte = feld.value.trim(), dateien = gewaehlteDateien();
-  if (!bitte || rechnet) return;
+async function vorschlagErbitten() {
+  const bitte = eingabe.value.trim(), dateien = gewaehlteDateien();
+  if (!bitte) return;
   if (dateien.length > 5) { status.textContent = "Bitte höchstens fünf Dateien ankreuzen."; return; }
   laeuft(true); status.textContent = "Ich bereite einen Vorschlag vor …";
-  gesendet = { bitte: feld.value };
+  gesendet = { frage: eingabe.value };
   eintrag("frage", "Vorschlag: " + bitte);
   try {
     const r = await fetch("/v1/aktion/auftrag", { method: "POST", headers: kopf(), body: JSON.stringify({ bitte, dateien }) });
@@ -957,7 +1147,7 @@ document.getElementById("vorschlagform").addEventListener("submit", async (ev) =
     if (d === null || !r.ok) throw satz((d && d.fehler) || "Der Dienst hat nicht geantwortet.");
     await verarbeiten(d.auftrag, "vorschlag");
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal versuchen."); status.textContent = ""; laeuft(false); }
-});
+}
 const aktion = document.getElementById("aktion"), felder = Array.from(document.querySelectorAll("#schnellformular fieldset")), SCHREIBEN = ["zahlungserinnerung", "rueckfrage", "kundenantwort", "termin", "reklamation", "protokoll"];
 aktion.addEventListener("change", () => {
   for (const f of felder) f.hidden = f.disabled = f.dataset.aktion !== aktion.value;
@@ -985,11 +1175,97 @@ document.getElementById("schnellformular").addEventListener("submit", async (ev)
   } catch (e) { eintrag("fehler", (e && e.satz) || "Keine Verbindung zum Dienst. Bitte die Seite neu laden und noch einmal versuchen."); }
 });
 document.getElementById("neu").addEventListener("click", async () => {
-  epoche += 1; laeuft(false); raeumeVorab(); sessionStorage.removeItem("vyvy_auftrag"); sessionStorage.removeItem("vyvy_auftrag_suche"); document.getElementById("ordnerformular").reset(); zulang.hidden = true;
+  epoche += 1; laeuft(false); raeumeVorab(); sessionStorage.removeItem("vyvy_auftrag"); sessionStorage.removeItem("vyvy_auftrag_suche"); zielGewaehlt = ""; zulang.hidden = true;
   if (sitzung) { await fetch("/v1/sitzung", { method: "DELETE", headers: kopf() }).catch(() => {}); }
-  sitzung = ""; sessionStorage.removeItem("vyvy_sitzung"); verlauf.replaceChildren(); document.getElementById("dateiliste").replaceChildren(); abgleichliste([]); suchliste([]); document.getElementById("dateisuche").reset(); document.getElementById("vorschlagform").reset(); document.getElementById("ordnerwahlform").reset(); document.getElementById("formular").reset(); document.getElementById("schnellformular").reset(); aktion.dispatchEvent(new Event("change")); status.textContent = "Neues Gespräch.";
+  sitzung = ""; sessionStorage.removeItem("vyvy_sitzung"); verlauf.replaceChildren(); zeigeDateien([]); document.getElementById("ordnerwahlform").reset(); document.getElementById("formular").reset(); document.getElementById("schnellformular").reset(); aktion.dispatchEvent(new Event("change")); status.textContent = "Neues Gespräch.";
   document.getElementById("freigabeformular").reset(); if (ORDNER) ordnerLaden();
 });
+const PAKET = document.body.dataset.paket === "ja";
+function modus(name) {  // die drei Einstiege: Vorgaben und passende Werkzeuge, das Eingabefeld bleibt immer da
+  document.body.dataset.modus = name;
+  sessionStorage.setItem("vyvy_modus", name);
+  for (const b of document.querySelectorAll("#einstieg button")) b.setAttribute("aria-pressed", String(b.dataset.ziel === name));
+  zielGewaehlt = "";
+  if (name === "pruefen") document.getElementById("abgleich").open = document.getElementById("schnell").open = true;
+  if (name === "entwerfen") { document.getElementById("schnell").open = true; aktion.value = "kundenantwort"; aktion.dispatchEvent(new Event("change")); }
+  zieleZeigen();
+}
+for (const b of document.querySelectorAll("#einstieg button")) b.addEventListener("click", () => modus(document.body.dataset.modus === b.dataset.ziel ? "" : b.dataset.ziel));
+document.getElementById("abgleichchip").addEventListener("click", () => {  // bei zwei Dateien sofort, sonst erst auswählen
+  const feld = document.getElementById("abgleich"), wahl = feld.querySelectorAll("#abgleichdateien input");
+  feld.open = true;
+  if (wahl.length === 2) document.getElementById("abgleichformular").requestSubmit();
+  else { feld.scrollIntoView({ block: "nearest" }); wahl[0].focus({ preventScroll: true }); }
+});
+
+const schmal = window.matchMedia("(max-width: 800px)"), leisteAuf = document.getElementById("leiste-auf");
+function leiste(offen) {  // breit: standardmäßig da; schmal: eingeklappt und bei Bedarf darüber
+  document.body.classList.toggle("leiste-offen", offen && schmal.matches);
+  document.body.classList.toggle("leiste-zu", !offen && !schmal.matches);
+  leisteAuf.hidden = offen;
+}
+leisteAuf.addEventListener("click", () => leiste(true));
+document.getElementById("leiste-zu").addEventListener("click", () => leiste(false));
+schmal.addEventListener("change", () => leiste(!schmal.matches));
+leiste(!schmal.matches);
+
+const haupt = document.querySelector("main"), mitDateien = (e) => Boolean(e.dataTransfer) && Array.from(e.dataTransfer.types).includes("Files");
+for (const art of ["dragover", "drop"]) document.addEventListener(art, (e) => { if (mitDateien(e)) e.preventDefault(); });  // sonst öffnet der Browser die Datei und das Gespräch ist weg
+haupt.addEventListener("dragenter", (e) => { if (mitDateien(e)) haupt.classList.add("zieht"); });
+haupt.addEventListener("dragleave", (e) => { if (!haupt.contains(e.relatedTarget)) haupt.classList.remove("zieht"); });
+haupt.addEventListener("drop", (e) => {
+  haupt.classList.remove("zieht");
+  if (!mitDateien(e) || !e.dataTransfer.files.length) return;
+  const feld = document.getElementById("datei");
+  feld.files = e.dataTransfer.files; feld.dispatchEvent(new Event("change"));  // derselbe Weg wie über die Büroklammer
+});
+
+const ordnerfenster = document.getElementById("ordnerfenster"), einstellungen = document.getElementById("einstellungen");
+for (const b of document.querySelectorAll("[data-schliessen]")) b.addEventListener("click", () => b.closest("dialog").close());
+document.getElementById("ordnerwaehlen").addEventListener("click", () => { meldeOrdner(""); ordnerfenster.showModal(); });
+const trennen = document.getElementById("ordnertrennen");
+let trennenUhr = 0;
+trennen.addEventListener("click", async () => {  // erst der zweite Klick trennt
+  clearTimeout(trennenUhr);
+  if (trennen.textContent === "Trennen") { trennen.textContent = "Wirklich trennen?"; trennenUhr = setTimeout(() => { trennen.textContent = "Trennen"; }, 5000); return; }
+  trennen.textContent = "Trennen";
+  await ordnerSenden("trennen", {});
+});
+
+const mitSitzung = async (weg, wahl) => {  // eine abgelaufene Sitzung wird einmal erneuert
+  if (!sitzung) await neueSitzung();
+  let r = await fetch(weg, Object.assign({ headers: kopf() }, wahl));
+  if (r.status === 404) { await neueSitzung(); r = await fetch(weg, Object.assign({ headers: kopf() }, wahl)); }
+  if (!r.ok) throw satz("Das ging gerade nicht. Bitte noch einmal versuchen.");
+  return r;
+};
+const speicher = document.getElementById("speicher");
+document.getElementById("einstellungen-oeffnen").addEventListener("click", async () => {
+  einstellungen.showModal();
+  if (!PAKET) return;
+  try {
+    const d = await (await mitSitzung("/v1/lage")).json();
+    const gb = (mib) => (mib / 1024).toFixed(1).replace(".", ",") + " GB";
+    speicher.textContent = d.rechner_mib ? "Vyvy belegt gerade " + gb(d.vyvy_mib) + " von " + gb(d.rechner_mib) + " Arbeitsspeicher." : "Der Speicherverbrauch lässt sich auf diesem Rechner nicht ablesen.";
+  } catch (e) { speicher.textContent = (e && e.satz) || "Keine Verbindung zum Dienst."; }
+});
+if (PAKET) {
+  for (const id of ["lokal", "paketteil"]) document.getElementById(id).hidden = false;
+  document.getElementById("adresse").textContent = location.host;
+  document.getElementById("berichtspeichern").addEventListener("click", async () => {
+    try { speichere("vyvy-bericht.txt", await (await mitSitzung("/v1/bericht")).blob(), "text/plain"); }
+    catch (e) { speicher.textContent = (e && e.satz) || "Keine Verbindung zum Dienst."; }
+  });
+  document.getElementById("beenden").addEventListener("click", async () => {
+    try {
+      await mitSitzung("/v1/beenden", { method: "POST", body: "{}" });
+      sessionStorage.clear();
+      const ende = document.createElement("p"); ende.className = "ende"; ende.textContent = "Vyvy ist beendet. Sie können dieses Fenster schließen. Neu starten: im Startmenü „Vyvy“.";
+      document.body.replaceChildren(ende);
+    } catch (e) { speicher.textContent = (e && e.satz) || "Keine Verbindung zum Dienst."; }
+  });
+}
+modus(sessionStorage.getItem("vyvy_modus") || "");
 dateiliste().catch(() => {});  // nach dem Neuladen sind die Dateien des Gesprächs noch da
 if (sitzung && sessionStorage.getItem("vyvy_auftrag")) { verarbeiten(sessionStorage.getItem("vyvy_auftrag")); }  // die Seite wurde neu geladen, während ein Auftrag lief
 </script>

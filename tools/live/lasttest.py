@@ -331,8 +331,10 @@ def browser(url: str, bilder: Path, innen: Innen) -> int:
         def bild(name: str) -> None:
             seite.screenshot(path=str(bilder / f"{name}.png"), full_page=True)
 
+        def wege(name: str) -> None:  # was das Eingabefeld tun soll: „Fragen“, „In Dateien finden“ …
+            seite.locator("#ziele label", has_text=name).click()
+
         # Hochladen: der Scan wird gelesen und trägt den Hinweis der Texterkennung
-        oeffne("#dateien")
         t = time.monotonic()
         seite.set_input_files("#datei", str(dateien[b["name"]]))
         karte = verlauf.filter(has_text=b["brutto"]).first
@@ -354,18 +356,19 @@ def browser(url: str, bilder: Path, innen: Innen) -> int:
         r["dateien_im_gespraech"] = seite.locator("#dateiliste li").count()
         del fehler[fehler_vorher:]  # die beiden abgelehnten Aufrufe (HTTP 422) meldet Chrome in der Konsole, das ist hier gewollt
         # Textstellen im Scan (Freigabekriterium 1.10): Auszug mit Wortlaut, Ort und Lesehinweis, nie als Antwort
-        fremde_wahl = seite.locator("#dateiwahl input:checked")
+        wege("In Dateien finden")
+        fremde_wahl = seite.locator("#dateiliste input:checked")
         while fremde_wahl.count():
             fremde_wahl.first.uncheck()
-        seite.locator("#dateiwahl label", has_text=b["name"]).locator("input").check()
-        seite.fill("#dateifrage", "Wie hoch ist der Gesamtbetrag?")
-        seite.click("#dateisuchen")
+        seite.locator("#dateiliste li", has_text=b["name"]).locator("input").check()
+        seite.fill("#frage", "Wie hoch ist der Gesamtbetrag?")
+        seite.click("#senden")
         auszug = seite.locator("#verlauf > li.fundstellen")
         expect(auszug).to_have_count(1, timeout=900_000)
         r["textstellen"] = textstellen_urteil(auszug.locator("h3").all_inner_texts(), auszug.locator("blockquote").all_inner_texts(), auszug.locator("ul.beachten").all_inner_texts(), auszug.locator("span.meta").inner_text(), b["brutto"])
         bild("2-textstellen")
         # Abgleich: Angebot gegen E-Rechnung
-        oeffne("#abgleich")
+        seite.click("#abgleichchip")
         for name in ("angebot-12.pdf", "erechnung-7.xml"):
             seite.locator("#abgleichdateien label", has_text=name).locator("input").check()
         n, t = antworten.count(), time.monotonic()
@@ -389,6 +392,7 @@ def browser(url: str, bilder: Path, innen: Innen) -> int:
             r["schnell_s"] = max(r.get("schnell_s", 0), round(time.monotonic() - t, 2))
             r["schnell"][aktion] = "richtig" if soll in antworten.last.inner_text() else antworten.last.inner_text()[:200]
         # die Frage zum Scan, danach ein Abbruch und Neues Gespräch
+        wege("Fragen")
         seite.fill("#frage", FRAGE.format(name=b["name"]))
         n, t = antworten.count(), time.monotonic()
         seite.click("#senden")

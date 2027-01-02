@@ -5,10 +5,12 @@ Verweigerung bei laufendem Programm, deinstallieren mit und ohne Daten; mit --ne
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import subprocess
 import sys
 import time
+import urllib.request
 from pathlib import Path
 
 SCHLUESSEL = r"Software\Microsoft\Windows\CurrentVersion\Uninstall\Vyvy"
@@ -43,6 +45,44 @@ def lauf(befehl, sekunden: float = 600) -> int:
     return code
 
 
+def fensterstart(app: Path, daten: Path) -> None:
+    """Der Weg der Verknüpfung „Vyvy“: ohne Konsole starten, auf der Einrichtungsseite einmal klicken (die Modelle sind schon da), Vyvy läuft, auf der Seite beenden."""
+    direkt = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+    def ruf(url: str, doc=None, kopf=None) -> bytes:
+        anfrage = urllib.request.Request(url, data=None if doc is None else json.dumps(doc).encode(), headers={"Content-Type": "application/json", **(kopf or {})})
+        with direkt.open(anfrage, timeout=30) as r:
+            return r.read()
+
+    def adresse(bedingung, sekunden: float) -> str:
+        ende = time.monotonic() + sekunden
+        while time.monotonic() < ende and p.poll() is None:
+            try:
+                url = str(json.loads((daten / "laeuft.json").read_text(encoding="utf-8"))["url"])
+                if bedingung(url):
+                    return url
+            except (OSError, ValueError, KeyError):
+                pass
+            time.sleep(1)
+        protokoll = daten / "protokolle" / "start.log"
+        raise SystemExit("FEHLT Start im Fenster" + (f"\n{protokoll.read_text(encoding='utf-8', errors='replace')[-2000:]}" if protokoll.is_file() else ""))
+
+    p = subprocess.Popen([str(app / "python" / "pythonw.exe"), "-X", "utf8", "-m", "vyvy_core.paketstart", "--fenster", "--ohne-browser", "--daten", str(daten)])
+    try:
+        url = adresse(lambda u: u.startswith("http://127.0.0.1:"), 90)
+        if "?s=" in url:
+            basis, kennwort = url.split("/?s=")
+            ruf(basis + "/laden", {"suche": True}, {"X-Vyvy-Einrichtung": kennwort})
+        url = adresse(lambda u: u.startswith("http://127.0.0.1:") and "?s=" not in u, 600)
+        pruefe(b'data-paket="ja"' in ruf(url + "/"), "Start ohne Konsole: Vyvy läuft und die Seite kennt das Windows-Paket")
+        sitzung = json.loads(ruf(url + "/v1/sitzung", {}))["sitzung"]
+        ruf(url + "/v1/beenden", {}, {"X-Vyvy-Sitzung": sitzung})
+        pruefe(p.wait(120) == 0 and not (daten / "laeuft.json").exists(), "„Vyvy beenden“ auf der Seite beendet alle Teile")
+    finally:
+        if p.poll() is None:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--setup", type=Path, required=True)
@@ -61,6 +101,7 @@ def main(argv: list[str] | None = None) -> int:
     pruefe(e and e["DisplayName"] == "Vyvy" and e["InstallLocation"] == str(o["app"]) and e["EstimatedSize"] > 1000, "Eintrag unter „Installierte Apps“")
 
     pruefe(lauf([str(python), "-B", "-X", "utf8", "-m", "vyvy_core.paketstart", "--ja", "--selbsttest", "--daten", str(a.daten)], 900) == 0, "Selbsttest aus dem Installationsordner")
+    fensterstart(o["app"], a.daten)
     if a.netznachweis:
         nachweis = str(Path(__file__).with_name("netznachweis_windows.py"))
         pruefe(lauf([str(python), "-B", "-X", "utf8", nachweis, "--paket", str(o["app"]), "--modelle", str(a.daten / "modell"), "--aus", str(a.netznachweis)], 900) == 0, "aus dem installierten Stand keine Verbindung nach außen")

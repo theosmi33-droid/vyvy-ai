@@ -1,6 +1,8 @@
 """Startet das ausgelieferte Windows-Paket: Modell beziehen (einmal, mit Prüfsumme), Modellserver und Dienst starten, die Seite im Browser öffnen.
 
-    python -m vyvy_core.paketstart [--daten ORDNER] [--ordner ORDNER] [--ja] [--ohne-browser] [--selbsttest | --messen]
+    python -m vyvy_core.paketstart [--daten ORDNER] [--ordner ORDNER] [--ja] [--ohne-browser] [--fenster | --selbsttest | --messen]
+
+Mit --fenster (so startet die Verknüpfung im Startmenü, über pythonw.exe) gibt es kein schwarzes Fenster: Fehlt etwas, fragt eine Seite im Browser (vyvy_core/einrichtung.py); beendet wird Vyvy auf der Seite. Ohne --fenster bleibt der Start in der Konsole wie bisher.
 
 Das Paket bringt Python, den Modellserver, die Texterkennung und die Anwendung mit, aber keine Gewichte. Das Sprachmodell lädt dieses Programm beim ersten Start nach Rückfrage von der festgelegten Stelle
 (core/lieferumfang.json: Repository, Revision, Größe, SHA-256). Weicht die Datei ab, startet nichts. Diese Abrufe sind die einzige Verbindung nach außen (über den Proxy des Rechners, falls einer eingestellt ist); sie senden keine Inhalte. Modellserver und Dienst hören nur auf diesem Rechner.
@@ -28,6 +30,7 @@ FRIST_S = 600  # wie gemessen (core/live_start.json)
 KONTEXT = 4096
 BLOCK = 1 << 20
 ENDUNG = ".exe" if os.name == "nt" else ""
+OHNE_FENSTER = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW: Modellserver und Dienst bekommen kein eigenes Fenster
 _DIREKT = urllib.request.build_opener(urllib.request.ProxyHandler({}))  # zu Modellserver und Dienst nie über einen Proxy: Fragen und Texte bleiben auf diesem Rechner
 
 
@@ -80,7 +83,7 @@ def stimmt(datei: Path, m: dict) -> bool:
     return True
 
 
-def laden(url: str, ziel: Path, groesse: int, sage=print, oeffne=urllib.request.urlopen) -> None:
+def laden(url: str, ziel: Path, groesse: int, sage=print, oeffne=urllib.request.urlopen, je_block=None) -> None:
     """Nach `ziel` laden, ein angefangener Abruf wird fortgesetzt. Nie mehr Bytes als festgelegt."""
     da = ziel.stat().st_size if ziel.is_file() else 0
     if da >= groesse:
@@ -97,6 +100,8 @@ def laden(url: str, ziel: Path, groesse: int, sage=print, oeffne=urllib.request.
                 if da > groesse:
                     raise Abbruch("Die Gegenstelle schickt mehr, als die Datei groß sein darf. Abgebrochen.")
                 f.write(block)
+                if je_block is not None:  # die Seite zeigt den Stand und kann anhalten
+                    je_block(da)
                 if (prozent := da * 100 // groesse) // 5 != gemeldet // 5:
                     sage(f"  {prozent} % von {groesse / 1e9:.1f} GB")
                     gemeldet = prozent
@@ -189,8 +194,14 @@ def server_befehl(server: Path, modell: Path, port: int, slots: Path, faeden: in
             "--host", "127.0.0.1", "--port", str(port), "--cache-ram", "0", "--no-repack", "--slot-save-path", str(slots)]
 
 
-def dienst_befehl(port: int, daten: Path, slots: Path, ordner: Path | None = None, einbetter: Path | None = None, server: Path | None = None, merken: Path | None = None) -> list[str]:
-    befehl = [sys.executable, "-m", "vyvy_core.dienst", "--host", "127.0.0.1", "--port", str(port), "--pack", "qwen3.5-4b", "--mandant", "live", "--nativ",
+def konsolenpython() -> str:
+    """Für die Kindprozesse: unter Windows das python.exe neben pythonw.exe, damit ihre Ausgaben im Protokoll landen."""
+    p = Path(sys.executable)
+    return str(p.with_name("python.exe")) if p.name.lower() == "pythonw.exe" else sys.executable
+
+
+def dienst_befehl(port: int, daten: Path, slots: Path, ordner: Path | None = None, einbetter: Path | None = None, server: Path | None = None, merken: Path | None = None, oberflaeche: bool = False) -> list[str]:
+    befehl = [konsolenpython(), "-m", "vyvy_core.dienst", "--host", "127.0.0.1", "--port", str(port), "--pack", "qwen3.5-4b", "--mandant", "live", "--nativ",
               "--frist", str(FRIST_S), "--daten", str(daten), "--slot-ordner", str(slots), "--aktionen", "--dateien-woertlich"]
     if einbetter:
         befehl += ["--ordner-modell", str(einbetter), "--ordner-server", str(server)]
@@ -198,6 +209,8 @@ def dienst_befehl(port: int, daten: Path, slots: Path, ordner: Path | None = Non
             befehl += ["--ordner", str(ordner)]
         if merken:
             befehl += ["--ordner-merken", str(merken)]
+    if oberflaeche:
+        befehl += ["--paket-oberflaeche"]
     return befehl
 
 
@@ -279,14 +292,16 @@ def selbsttest_ordner(url: str, sage=print, frist_s: float = 300.0) -> None:
         raise Abbruch("Selbsttest nicht bestanden: Die Zeile aus dem Probeordner fehlt in der Antwort.")
 
 
-def starte(a: argparse.Namespace, sage=print) -> int:
+def starte(a: argparse.Namespace, sage=print, seite=None) -> int:
+    """`seite`: die Einrichtungsseite beim Start im Fenster; ihre Zustimmung ist dann schon erfolgt, gefragt wird hier nichts mehr."""
     server = PAKET / "llama" / f"llama-server{ENDUNG}"
     if not server.is_file():
         raise Abbruch(f"Der Modellserver fehlt: {server}. Dieses Programm läuft nur aus dem vollständigen Paket.")
     basis = (a.daten or datenordner()).resolve()
     if not a.daten and basis.name == "Daten":
         umziehen(basis.parent, basis, sage=sage)
-    modell = modell_bereitstellen(basis / "modell", modellangaben(), ja=a.ja, sage=sage)
+    nein = {"lies": lambda _: "n"} if seite is not None else {}  # ohne Konsole kann niemand antworten: Was die Seite nicht geholt hat, wird nicht geladen
+    modell = modell_bereitstellen(basis / "modell", modellangaben(), ja=a.ja, sage=sage, **nein)
     daten, slots, protokolle = basis / "sitzungen", basis / "slots", basis / "protokolle"  # nicht „daten“: Windows hielte es für denselben Namen wie den Ordner darüber
     for o in (daten, slots, protokolle):
         o.mkdir(parents=True, exist_ok=True)
@@ -307,7 +322,7 @@ def starte(a: argparse.Namespace, sage=print) -> int:
         ordner = suchordner(basis, a.ordner, sage=sage)
     merken = None if a.messen or a.selbsttest else basis / "ordner.txt"
     if ordner or (merken and rezeptdatei().is_file()):
-        einbetter = einbetter_bereitstellen(basis / "modell", a.ja, sage=sage)
+        einbetter = einbetter_bereitstellen(basis / "modell", a.ja if seite is None else seite.suche is not False, sage=sage, **nein)
         if einbetter is None and probe:
             raise Abbruch("Selbsttest nicht bestanden: Die Ordnersuche lässt sich nicht einrichten.")
         ordner = ordner if einbetter else None
@@ -318,11 +333,11 @@ def starte(a: argparse.Namespace, sage=print) -> int:
     bindungen = []  # Windows: Die Job-Objekte beenden die Kinder mit, auch wenn das Fenster geschlossen wird
     try:
         for befehl, name, adresse_ in ((server_befehl(server, modell, port_modell, slots, os.cpu_count() or 2), "Der Modellserver", url_modell),
-                                       (dienst_befehl(port_dienst, daten, slots, ordner, einbetter, server, merken), "Der Dienst", url)):
+                                       (dienst_befehl(port_dienst, daten, slots, ordner, einbetter, server, merken, oberflaeche=seite is not None), "Der Dienst", url)):
             protokoll = protokolle / ("modellserver.log" if adresse_ == url_modell else "dienst.log")
             sage(f"{name} startet …")
             with protokoll.open("wb") as f:
-                p = subprocess.Popen(befehl, stdout=f, stderr=subprocess.STDOUT, env=u, cwd=ANWENDUNG)
+                p = subprocess.Popen(befehl, stdout=f, stderr=subprocess.STDOUT, env=u, cwd=ANWENDUNG, creationflags=OHNE_FENSTER if seite is not None else 0)
             kinder.append(p)
             if win_job.available():
                 bindungen.append(win_job.confine(p.pid, 0, ohne_grenze=True)["job"])
@@ -336,10 +351,16 @@ def starte(a: argparse.Namespace, sage=print) -> int:
         if a.messen:  # eigener Prozess mit der Umgebung des Dienstes (Texterkennung im Suchpfad); sein Speicher zählt mit
             mit_ordner = ["--dienst", url, "--ordner", str(ordner)] if ordner else []
             return subprocess.run([sys.executable, "-m", "vyvy_core.paketmessung", "--server", url_modell, "--aus", str(basis / "messung"), "--wurzel", str(os.getpid()), *mit_ordner], env=u, cwd=ANWENDUNG).returncode
-        if not a.ohne_browser:
+        if seite is not None:  # die offene Einrichtungsseite leitet selbst weiter
+            merke_laufend(basis, url)
+            seite.url, seite.phase = url, "bereit"
+        elif not a.ohne_browser:
             webbrowser.open(url)
-        while all(p.poll() is None for p in kinder):
-            time.sleep(2)
+        while all(p.poll() is None for p in kinder) and not (seite is not None and seite.ende.is_set()):
+            time.sleep(1)
+        if seite is not None and (seite.ende.is_set() or kinder[-1].poll() == 0):  # „Vyvy beenden“ auf der Seite: der Dienst geht ordentlich
+            sage("Beendet.")
+            return 0
         raise Abbruch(f"Ein Teil von Vyvy hat sich beendet. Protokolle: {protokolle}")
     except KeyboardInterrupt:
         sage("Beendet.")
@@ -357,15 +378,74 @@ def starte(a: argparse.Namespace, sage=print) -> int:
                 b.close()
 
 
+def merke_laufend(basis: Path, url: str) -> None:
+    (basis / "laeuft.json").write_text(json.dumps({"url": url}), encoding="utf-8")
+
+
+def laeuft_schon(basis: Path) -> str:
+    """Die Adresse eines schon laufenden Vyvy, sonst leer: Ein zweiter Klick im Startmenü öffnet nur die Seite."""
+    try:
+        url = str(json.loads((basis / "laeuft.json").read_text(encoding="utf-8"))["url"])
+        if not url.startswith("http://127.0.0.1:"):
+            return ""
+        with _DIREKT.open(url, timeout=3) as r:
+            return url if b"Vyvy" in r.read(4096) else ""
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""
+
+
+def starte_im_fenster(a: argparse.Namespace) -> int:
+    """Start ohne Konsole. Alles, was sonst im Fenster stünde, geht ins Protokoll; was die Person wissen muss, steht auf der Seite."""
+    from . import einrichtung
+
+    basis = (a.daten or datenordner()).resolve()
+    if not a.daten and basis.name == "Daten":
+        umziehen(basis.parent, basis, sage=lambda _: None)
+    (basis / "protokolle").mkdir(parents=True, exist_ok=True)
+    if sys.stdout is None or sys.stderr is None:  # pythonw.exe
+        sys.stdout = sys.stderr = (basis / "protokolle" / "start.log").open("w", encoding="utf-8", errors="replace", buffering=1)
+    if url := laeuft_schon(basis):
+        if not a.ohne_browser:
+            webbrowser.open(url)
+        return 0
+    e = einrichtung.Einrichtung(basis)
+    httpd, adresse_ = einrichtung.oeffne(e)
+    try:
+        merke_laufend(basis, adresse_)
+        if not a.ohne_browser:
+            webbrowser.open(adresse_)
+        if not e.etwas_fehlt():
+            e.phase = "starten"
+            e.bereit.set()
+        if not einrichtung.warte(e):
+            return 0
+        try:
+            return starte(a, seite=e)
+        except (Abbruch, OSError) as fehler:
+            print(f"Abgebrochen: {fehler}", file=sys.stderr)
+            e.phase, e.meldung = "fehler", "Vyvy konnte nicht starten. " + str(fehler).split("\n")[0]
+            e.gesehen = time.monotonic()
+            while not e.ende.wait(1) and time.monotonic() - e.gesehen < einrichtung.LEERLAUF_S:  # die Meldung bleibt lesbar, solange die Seite offen ist
+                pass
+            return 1
+    finally:
+        (basis / "laeuft.json").unlink(missing_ok=True)
+        httpd.shutdown()
+        httpd.server_close()
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Vyvy starten")
     ap.add_argument("--daten", type=Path, help="Ordner für Modell, Sitzungen und Protokolle")
     ap.add_argument("--ordner", type=Path, help="Ordner, in dem Arbeitsordner freigegeben werden können")
     ap.add_argument("--ja", action="store_true", help="den Abruf des Sprachmodells ohne Rückfrage erlauben")
     ap.add_argument("--ohne-browser", action="store_true")
+    ap.add_argument("--fenster", action="store_true", help="ohne Konsole: Einrichtung und Beenden auf der Seite im Browser")
     ap.add_argument("--selbsttest", action="store_true", help="zwei Fragen stellen und beenden")
     ap.add_argument("--messen", action="store_true", help="40 Fragen an erfundene Unterlagen stellen, Zeit und Speicher messen und beenden")
     a = ap.parse_args(argv)
+    if a.fenster and not (a.selbsttest or a.messen):
+        return starte_im_fenster(a)
     for strom in (sys.stdout, sys.stderr):
         if hasattr(strom, "reconfigure"):
             strom.reconfigure(errors="replace")

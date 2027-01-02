@@ -69,6 +69,8 @@
   "test_vyvy_live_start.py": "platform",
   "test_vyvy_paketstart.py": "platform",
   "test_vyvy_vorspann.py": "environment",
+  "test_fremdtext.py": "environment",
+  "test_vyvy_einrichtung.py": "environment",
   "test_lasttest.py": "environment"
  }
 }

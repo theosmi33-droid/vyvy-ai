@@ -131,7 +131,7 @@ def _werkzeug(name: str, **args) -> dict:
 
 
 def _stand(wurzel: Path) -> dict:
-    return {str(p.relative_to(wurzel)): p.stat().st_size for p in wurzel.rglob("*") if p.is_file()}
+    return {p.relative_to(wurzel).as_posix(): p.stat().st_size for p in wurzel.rglob("*") if p.is_file()}
 
 
 def _warte(url, kopf, auftrag):

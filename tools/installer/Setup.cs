@@ -29,6 +29,7 @@ namespace Vyvy
     {
         private const string Schluessel = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Vyvy";
         private const string Merkmal = "vyvy-installation.txt";
+        private const string Start = "-X utf8 -m vyvy_core.paketstart --fenster";  // ohne schwarzes Fenster: Einrichtung und Beenden auf der Seite
         private static readonly string Wurzel = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Vyvy");
         private static readonly string App = Path.Combine(Wurzel, "App");
         private static readonly string Daten = Path.Combine(Wurzel, "Daten");
@@ -98,22 +99,42 @@ namespace Vyvy
             Entferne(alt);
             Verknuepfe();
             Trage_ein();
-            if (!still && MessageBox.Show("Vyvy ist installiert und steht im Startmenü.\n\nJetzt starten?", "Vyvy installieren", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
-                Process.Start(new ProcessStartInfo(Path.Combine(App, "Vyvy starten.cmd")) { WorkingDirectory = App, UseShellExecute = true });
+            if (!still && Fertig())
+                Process.Start(new ProcessStartInfo(Path.Combine(App, "python", "pythonw.exe"), Start) { WorkingDirectory = App, UseShellExecute = false });
             return 0;
+        }
+
+        /// „Jetzt starten“ oder später: zwei klar beschriftete Knöpfe.
+        private static bool Fertig()
+        {
+            using (var f = new Form { Text = "Vyvy", FormBorderStyle = FormBorderStyle.FixedDialog, MaximizeBox = false, MinimizeBox = false, StartPosition = FormStartPosition.CenterScreen, ClientSize = new System.Drawing.Size(420, 120), AutoScaleMode = AutoScaleMode.Font })
+            {
+                var jetzt = new Button { Text = "Jetzt starten", DialogResult = DialogResult.Yes, Left = 176, Top = 74, Width = 120, Height = 30 };
+                var spaeter = new Button { Text = "Später", DialogResult = DialogResult.No, Left = 304, Top = 74, Width = 100, Height = 30 };
+                f.Controls.Add(new Label { Text = "Vyvy ist installiert und steht im Startmenü.", Left = 16, Top = 24, Width = 388, Height = 40 });
+                f.Controls.Add(jetzt);
+                f.Controls.Add(spaeter);
+                f.AcceptButton = jetzt;
+                f.CancelButton = spaeter;
+                return f.ShowDialog() == DialogResult.Yes;
+            }
         }
 
         private static void Verknuepfe()
         {
             Directory.CreateDirectory(Startmenue);
-            string[] ziele = { "Vyvy starten.cmd", "Vyvy messen.cmd", "Deinstallieren.exe" };
+            string[] ziele = { Path.Combine("python", "pythonw.exe"), "Vyvy messen.cmd", "Deinstallieren.exe" };
+            string[] zusatz = { Start, "", "" };
+            string symbol = Path.Combine(App, "vyvy.ico");
             Type art = Type.GetTypeFromProgID("WScript.Shell");
             object shell = Activator.CreateInstance(art);
             for (int i = 0; i < ziele.Length; i++)
             {
                 object lnk = art.InvokeMember("CreateShortcut", BindingFlags.InvokeMethod, null, shell, new object[] { Path.Combine(Startmenue, Verknuepfungen[i]) });
                 lnk.GetType().InvokeMember("TargetPath", BindingFlags.SetProperty, null, lnk, new object[] { Path.Combine(App, ziele[i]) });
+                lnk.GetType().InvokeMember("Arguments", BindingFlags.SetProperty, null, lnk, new object[] { zusatz[i] });
                 lnk.GetType().InvokeMember("WorkingDirectory", BindingFlags.SetProperty, null, lnk, new object[] { App });
+                if (i == 0 && File.Exists(symbol)) lnk.GetType().InvokeMember("IconLocation", BindingFlags.SetProperty, null, lnk, new object[] { symbol });
                 lnk.GetType().InvokeMember("Save", BindingFlags.InvokeMethod, null, lnk, null);
             }
         }
@@ -185,7 +206,7 @@ namespace Vyvy
         private static int NochOffen()
         {
             Protokoll("Vyvy läuft noch.");
-            Melde("Vyvy läuft noch. Bitte zuerst das Vyvy-Fenster schließen und dann noch einmal beginnen.", MessageBoxIcon.Warning);
+            Melde("Vyvy läuft noch. Bitte zuerst Vyvy beenden (auf der Seite unten unter „Einstellungen“) und dann noch einmal beginnen.", MessageBoxIcon.Warning);
             return 2;
         }
 

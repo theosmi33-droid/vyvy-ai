@@ -15,7 +15,7 @@ Die aktuelle Linie: modellunabhängiger Kern, eingefrorene Modellbasis bis zum i
 
 | Pfad | Zustand | Inhalt |
 |---|---|---|
-| `vyvy_core/` | aktuell | Engine: Router, Werkzeuge, Prüfschicht, Berechtigung, Wächter (`supervisor`, `os_guard`, `runtime_launcher`), Betriebsprofile |
+| `vyvy_core/` | aktuell | Engine: Router, Werkzeuge, Prüfschicht, Berechtigung, Wächter (`supervisor`, `os_guard`, `runtime_launcher`), Betriebsprofile; Oberfläche `web/`, Start im Windows-Paket `paketstart.py` mit Erststart-Fenster `einrichtung.py` und Speicher/Bericht `paketlage.py` |
 | `core/` | aktuell | Daten statt Code: Registry, Betriebsprofile, Hardwareklassen, Messwerte, Reife- und Compliance-Register; `candidate_config.json` ist Altbestand (eingefrorene Konfiguration RC2 der Qwen-Phase, `tools/freeze.py verify` meldet seit den Änderungen der Engine Abweichungen; für den Release Candidate wird sie neu gebaut) |
 | `tools/` | aktuell, gemischt | Qualifikation, Quantisierung, Echtläufe, Prüfer, Stückliste; `tools/service/` Abbild des Dienstes (Dockerfile, Einstieg, Netzprüfhaken), geprüft von `service-check.yml`, das geprüfte Abbild sichert `abbild_archiv.py` für die Abnahme; `testteile.py` teilt die öffentlichen Tests auf; Werkzeuge der Adapterlinie stehen darin weiter (siehe Arbeitsabläufe) |
 | `tests/` | aktuell | Tests der Engine, der Werkzeuge und der Register; die breite Menge läuft nur auf GitHub |

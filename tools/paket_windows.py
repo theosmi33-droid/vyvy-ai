@@ -153,10 +153,9 @@ pause
 """
 LIESMICH = """Vyvy – Testpaket für Windows (64 Bit, ab Windows 10 Version 1903, 8 GB Arbeitsspeicher)
 
-1. Installiert: „Vyvy“ im Startmenü öffnen. Als ZIP erhalten: den ganzen Ordner auf die Festplatte entpacken.
-2. Beim ZIP: „Vyvy starten.cmd“ doppelt anklicken.
-3. Beim ersten Start fragt Vyvy, ob das Sprachmodell geladen werden darf (rund 2,7 GB). Die Datei wird mit einer Prüfsumme kontrolliert.
-4. Die Seite öffnet sich im Browser. Das schwarze Fenster offen lassen; schließen beendet Vyvy.
+1. Installiert: „Vyvy“ im Startmenü öffnen. Beim ersten Mal führt eine Seite im Browser durch die Einrichtung: Sprachmodell (rund 2,7 GB) und Ordnersuche (rund 195 MB) herunterladen oder von einem USB-Stick einlesen.
+   Jede Datei wird mit einer Prüfsumme kontrolliert. Beendet wird Vyvy auf der Seite unten unter „Einstellungen“.
+2. Als ZIP erhalten: den ganzen Ordner auf die Festplatte entpacken und „Vyvy starten.cmd“ doppelt anklicken. Dieser Weg fragt im Fenster; das Fenster offen lassen, schließen beendet Vyvy.
 
 Außer dem Abruf der Modelle, dem Sie vorher zustimmen, geht nichts ins Netz. Modell, Sitzungen und Protokolle liegen unter %LOCALAPPDATA%\\Vyvy\\Daten, getrennt vom Programm.
 
@@ -168,6 +167,17 @@ Den Ordner verknüpfen Sie danach auf der Seite unter „Arbeitsordner“, dort 
 
 Dies ist eine Testfassung, keine Freigabe. Die Lizenztexte stehen im Ordner „lizenzen“.
 """
+
+
+def symbol(ziel: Path) -> None:
+    """Das Zeichen im Startmenü: ein weißes V auf der Markenfarbe, hier gezeichnet (keine fremde Vorlage)."""
+    from PIL import Image, ImageDraw
+
+    bild = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
+    z = ImageDraw.Draw(bild)
+    z.rounded_rectangle((8, 8, 248, 248), radius=32, fill=(11, 92, 107, 255))
+    z.polygon([(58, 64), (100, 64), (128, 156), (156, 64), (198, 64), (148, 196), (108, 196)], fill=(255, 255, 255, 255))
+    bild.save(ziel, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (256, 256)])
 
 
 def startdateien(aus: Path) -> None:
@@ -227,6 +237,9 @@ def bauen(aus: Path, tesseract: Path, lxml: Path, llama: Path, llama_bau: Path, 
                            (aus / "python", [p for o in (aus / "python", pakete) for p in o.rglob("*") if p.suffix.lower() in (".exe", ".dll", ".pyd")])):
         print(f"Microsoft-Laufzeit ergänzt in {ziel.name}:", ", ".join(laufzeit_ergaenzen(dateien_, ziel, ordner, abhaengig)) or "nichts", flush=True)
     startdateien(aus)
+    if not (aus / "python" / "pythonw.exe").is_file():
+        raise SystemExit("Im Python des Pakets fehlt pythonw.exe: Ohne sie öffnet der Start ein schwarzes Fenster.")
+    symbol(aus / "vyvy.ico")
     umgebung = {**os.environ, "PYTHONPATH": str(pakete), "PYTHONUTF8": "1", "PYTHONDONTWRITEBYTECODE": "1"}
     befehl = [sys.executable, "-S", str(ROOT / "tools" / "lizenztexte.py"), "--ziel", str(aus / "lizenzen"), "--rust", "--vcpkg", str(tesseract / "installed"), "--paket", str(aus),
               "--llama-quelle", str(llama), "--python", str(aus / "python"), "--eigenbau", str(lxml)]

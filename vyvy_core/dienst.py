@@ -23,6 +23,7 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   POST /v1/schnell            eine Schnellaktion nach vyvy_core/schnellweg.py (Umsatzsteuer, Prozent, Frist, Abstand, Prüfziffer): benannte Felder, ohne Modell, sofort; Antwort wie /v1/antwort
   POST /v1/abgleich           {"dateien": ["a.pdf", "b.xml"]}: zwei bis fünf Dateien der Sitzung Angabe für Angabe nebeneinander (vyvy_core/belegabgleich.py), ohne Modell; Antwort {"dateien", "zeilen", "zusammenfassung", "hinweise", "kurztext"}
   POST /v1/urteil             nur im Praxistest (--praxistest): {"auftrag", "urteil": verschickt|geaendert|nicht, "frage", "auswahl", "antwort", "grund"} wird auf diesem Rechner festgehalten (vyvy_core/praxistest.py)
+  DELETE /v1/datei/<name>     nimmt eine Datei aus dem Gespräch (die Kopie des Dienstes, nie das Original); 409, solange ein Auftrag läuft
   DELETE /v1/sitzung          beendet die Sitzung und löscht ihren Slot
   POST /v1/fundstellen/auftrag {"frage": "...", "dateien": ["a.pdf"]}: wörtliche Stellen aus Dateien des Gesprächs, als Auftrag wie /v1/ordner/auftrag; Ergebnis {"art": "fundstellen", "status", "titel", "stellen", "hinweise", "text", "sekunden"}
   POST /v1/ordner             nur mit --ordner: {"frage": "..."}; Fundstellen aus dem verknüpften Ordner (vyvy_core/ordner_rag.py), wörtliche Zeilen, nie Modelltext; Antwort {"status", "text", "sekunden"}
@@ -32,6 +33,7 @@ eigener Assistant), `dialog.antworte` (der eine Weg von Produkt, Labor und Tests
   POST /v1/ordner/waehlen     öffnet unter Windows den Ordnerdialog dieses Rechners und nennt nur den Pfad {"pfad"}; nie bei einem Dienst mit Zugangsschlüssel
   POST /v1/ordner/freigabe    nur mit --ordner: {"ordner": "Rechnungen", "bestaetigt": true}; gibt einen Unterordner („.“: alles) zum Lesen frei. Ohne Freigabe wird NICHTS gelesen
   POST /v1/ordner/widerruf    nur mit --ordner: {"ordner": "Rechnungen"} oder {} (alle); nimmt die Freigabe zurück und das Gelesene aus dem Index, eine laufende Ordnerfrage wird verworfen
+  POST /v1/ordner/trennen     Verknüpfung, Freigaben und Index enden; die Dateien im Ordner bleiben unberührt
   POST /v1/ordner/maske       nur mit --ordner: {"an": bool}; die Zusatz-Maske für feste Muster (vyvy_core/maske.py, --maske-modell). Keine Sperre für Lohn- oder Gesundheitsangaben
   POST /v1/aktion             nur mit --aktionen: {"bitte": "...", "dateien": ["a.pdf"]}; ein Vorschlag nach vyvy_core/action_contract.py mit Fundstellen. Der Dienst führt NICHTS aus: Zeigen, Bestätigen und Ausführen gehören der einbindenden Anwendung
   POST /v1/aktion/auftrag     nur mit --aktionen: derselbe Vorschlag als Auftrag (abfragen und abbrechen wie /v1/auftrag); Abbrechen schließt die Verbindung zum Modellserver
@@ -80,6 +82,7 @@ from . import mikro_lesen as ML
 from . import maske as MK
 from . import ordner_index as OI
 from . import ordner_rag as OR
+from . import paketlage
 from . import ordnerwahl
 from . import bueroweg as BW
 from . import quellenpflicht as QP
@@ -347,7 +350,8 @@ def _status_aus(m: dict) -> tuple[str, str] | None:
 class Dienst:
     def __init__(self, server: LlamaServer, daten: Path, *, mandant: str = "live", max_sitzungen: int = 50, warten_s: float = 8.0, frist_s: float = 120.0, rate_je_minute: float = 20.0,
                  stoss: int = 5, token: str = "", slots: list[int] | None = None, uhr=time.monotonic, speicher_max: int = SPEICHER_MAX, nativ: bool = False, verwaist_s: float = 45.0,
-                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0, dateihilfe: str = "lesen", praxistest: Path | None = None, erster_entwurf: bool = False, ordner: OR.OrdnerRag | None = None, aktionen: bool = False, ordner_merken: Path | None = None, dateien_woertlich: bool = False) -> None:
+                 slot_ordner: Path | None = None, vorrechnen: bool = True, vorspann_ordner: Path | None = None, vorspann_stand: dict | None = None, warten_auftrag_s: float = 900.0, dateihilfe: str = "lesen", praxistest: Path | None = None, erster_entwurf: bool = False, ordner: OR.OrdnerRag | None = None, aktionen: bool = False, ordner_merken: Path | None = None, dateien_woertlich: bool = False, paket: bool = False) -> None:
+        self.paket = paket  # aus dem Windows-Paket ohne Konsole gestartet: Die Seite zeigt Einstiege, Status, Einstellungen und „Vyvy beenden“
         if dateihilfe not in GD.STUFEN:
             raise ValueError(f"Dateihilfe: {', '.join(GD.STUFEN)}")
         self.dateihilfe = dateihilfe
@@ -1012,6 +1016,28 @@ class Dienst:
         return p if p.is_file() else None
 
     # ---- Bürodateien ----
+    def entferne_datei(self, sitzung: str, name: str) -> tuple[int, dict]:
+        """Nimmt eine Datei aus dem Gespräch: gelöscht wird die Kopie des Dienstes, nie das Original. Faktenkarte, gemerkter Text und Belegprüfung gehen mit."""
+        p = self.datei(sitzung, name)
+        if p is None:
+            return 404, {"fehler": "Die Datei ist nicht mehr da."}
+        with self._lock_a:
+            a = self._auftraege.get(sitzung)
+            if a is not None and a.status in AKTIV:
+                return 409, {"fehler": "Vyvy arbeitet gerade mit den Dateien. Bitte warten oder abbrechen."}
+        p.unlink(missing_ok=True)
+        buerodatei.vergiss_ordner(p.parent)
+        buerodatei.merke_ordner(p.parent)
+        with self._lock_k:
+            self._karten.pop((sitzung, name), None)
+            self._eigene.get(sitzung, set()).discard(name)
+            self._beweise.pop(sitzung, None)
+            rest = [n for n in self._beweis_offen.pop(sitzung, []) if n != name]
+            if rest:
+                self._beweis_offen[sitzung] = rest
+            self._vor_abbruch.set()  # eine laufende Prüfung mit der entfernten Datei hört auf
+        return 200, {"dateien": self.dateien_der_sitzung(sitzung)}
+
     def dateien_der_sitzung(self, sitzung: str) -> list[dict]:
         ordner = self.daten / "dateien" / sitzung
         return [{"name": n, "groesse": (ordner / n).stat().st_size} for n in BW.liste(ordner)]
@@ -1305,6 +1331,14 @@ class Dienst:
         self._verwirf_ordner_auftraege()
         return 200, self.ordner_stand()
 
+    def ordner_trennen(self, sitzung: str, doc: dict) -> tuple[int, dict]:
+        """Verknüpfung, Freigaben und Index enden; die Dateien im Ordner bleiben unberührt."""
+        if (nein := self._ordner_einstellung(sitzung)) is not None:
+            return nein
+        self.ordner.trenne()
+        self._verwirf_ordner_auftraege()
+        return 200, self.ordner_stand()
+
     def ordner_maske(self, sitzung: str, doc: dict) -> tuple[int, dict]:
         if (nein := self._ordner_einstellung(sitzung)) is not None:
             return nein
@@ -1384,7 +1418,7 @@ def inhaltsregel(seite: bytes) -> str:
 
 
 def handler(dienst: Dienst):
-    seite = SEITE.read_text(encoding="utf-8").replace("{{QUELLE}}", html.escape(quelle_url())).replace("{{PRAXISTEST}}", "ja" if dienst.praxistest else "nein").replace("{{ORDNER}}", "ja" if dienst.ordner is not None else "nein").replace("{{DATEIHINWEIS}}", DATEI_WOERTLICH if dienst.dateien_woertlich else DATEI_FREI).encode()  # fehlt die Seite oder die Lizenz, startet der Dienst nicht
+    seite = SEITE.read_text(encoding="utf-8").replace("{{QUELLE}}", html.escape(quelle_url())).replace("{{PRAXISTEST}}", "ja" if dienst.praxistest else "nein").replace("{{ORDNER}}", "ja" if dienst.ordner is not None else "nein").replace("{{DATEIHINWEIS}}", DATEI_WOERTLICH if dienst.dateien_woertlich else DATEI_FREI).replace("{{PAKET}}", "ja" if dienst.paket else "nein").encode()  # fehlt die Seite oder die Lizenz, startet der Dienst nicht
     lizenz = LIZENZ.read_bytes()
     regel = inhaltsregel(seite)
 
@@ -1465,6 +1499,13 @@ def handler(dienst: Dienst):
             if pfad == "/health":
                 code, z = dienst.gesundheit()
                 return self._senden(code, z, t0)
+            if dienst.paket and pfad in ("/v1/lage", "/v1/bericht"):  # nur im Windows-Paket: Start, Modellserver und Dienst sind ein Prozessbaum unter dem Startprogramm
+                if not self._erlaubt() or not dienst.kenne(self.headers.get(SITZUNG_KOPF, "")):
+                    return self._senden(404, {"fehler": "Sitzung unbekannt"}, t0)
+                if pfad == "/v1/lage":
+                    return self._senden(200, paketlage.lage(os.getppid()), t0)
+                name = f"vyvy-bericht-{heute():%Y-%m-%d}.txt"
+                return self._senden(200, ("\ufeff" + paketlage.bericht(dienst.daten.parent, os.getppid())).encode(), t0, "text/plain", {"Content-Disposition": f'attachment; filename="{name}"'})
             if pfad == "/v1/ordner" and dienst.ordner is not None:
                 if not self._erlaubt():
                     return self._senden(401, {"fehler": "Anmeldung nötig"}, t0, extra={"WWW-Authenticate": "Bearer"})
@@ -1530,7 +1571,7 @@ def handler(dienst: Dienst):
             if pfad == "/v1/fundstellen/auftrag":
                 code, antwort = dienst.fundstellen_auftrag(self.headers.get(SITZUNG_KOPF, ""), doc)
                 return self._senden(code, antwort, t0, extra={"Retry-After": antwort["wiederholen_in_s"]} if "wiederholen_in_s" in antwort else None)
-            ordnerwege = {"/v1/ordner": dienst.ordner_frage, "/v1/ordner/auftrag": dienst.ordner_auftrag, "/v1/ordner/freigabe": dienst.ordner_freigabe, "/v1/ordner/widerruf": dienst.ordner_widerruf, "/v1/ordner/verknuepfen": dienst.ordner_verknuepfen, "/v1/ordner/waehlen": dienst.ordner_waehlen, "/v1/ordner/maske": dienst.ordner_maske}
+            ordnerwege = {"/v1/ordner": dienst.ordner_frage, "/v1/ordner/auftrag": dienst.ordner_auftrag, "/v1/ordner/freigabe": dienst.ordner_freigabe, "/v1/ordner/widerruf": dienst.ordner_widerruf, "/v1/ordner/verknuepfen": dienst.ordner_verknuepfen, "/v1/ordner/waehlen": dienst.ordner_waehlen, "/v1/ordner/maske": dienst.ordner_maske, "/v1/ordner/trennen": dienst.ordner_trennen}
             eigene = {**(ordnerwege if dienst.ordner is not None else {}), **({"/v1/aktion": dienst.aktion, "/v1/aktion/auftrag": dienst.aktion_auftrag} if dienst.aktionen else {})}
             if pfad in eigene:
                 code, antwort = eigene[pfad](self.headers.get(SITZUNG_KOPF, ""), doc)
@@ -1538,6 +1579,11 @@ def handler(dienst: Dienst):
             if pfad == "/v1/urteil" and dienst.praxistest is not None:
                 code, antwort = dienst.praxistest.urteil(doc)
                 return self._senden(code, antwort, t0)
+            if pfad == "/v1/beenden" and dienst.paket:
+                if not dienst.kenne(self.headers.get(SITZUNG_KOPF, "")):
+                    return self._senden(404, {"fehler": "Sitzung unbekannt"}, t0)
+                self._senden(200, {"beendet": True}, t0)
+                return threading.Thread(target=self.server.shutdown, daemon=True).start()
             if pfad == "/v1/sitzung":
                 return self._senden(200, {"sitzung": dienst.neue_sitzung()}, t0)
             if pfad in ("/v1/antwort", "/v1/auftrag"):
@@ -1559,6 +1605,11 @@ def handler(dienst: Dienst):
                 if not self._erlaubt():
                     return self._senden(401, {"fehler": "Anmeldung nötig"}, t0, extra={"WWW-Authenticate": "Bearer"})
                 code, antwort = dienst.auftrag_abbrechen(self.headers.get(SITZUNG_KOPF, ""), pfad[len("/v1/auftrag/"):])
+                return self._senden(code, antwort, t0)
+            if pfad.startswith("/v1/datei/"):
+                if not self._erlaubt():
+                    return self._senden(401, {"fehler": "Anmeldung nötig"}, t0, extra={"WWW-Authenticate": "Bearer"})
+                code, antwort = dienst.entferne_datei(self.headers.get(SITZUNG_KOPF, ""), urllib.parse.unquote(pfad[len("/v1/datei/"):]))
                 return self._senden(code, antwort, t0)
             if pfad != "/v1/sitzung":
                 return self._senden(404, {"fehler": "Nicht gefunden"}, t0)
@@ -1611,6 +1662,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--aktionen", action="store_true", default=os.environ.get("VYVY_AKTIONEN") == "1", help="POST /v1/aktion einschalten: Vorschläge mit Fundstelle, ohne Ausführung")
     ap.add_argument("--ordner", type=Path, default=os.environ.get("VYVY_ORDNER") or None, help="ein Ordner, in dem die Person Arbeitsordner freigeben und dann Fragen stellen kann (POST /v1/ordner); gelesen wird nur Freigegebenes. Braucht --ordner-modell und --ordner-server")
     ap.add_argument("--dateien-woertlich", action="store_true", default=os.environ.get("VYVY_DATEIEN_WOERTLICH") == "1", help="zu selbst hochgeladenen Dateien nie freien Text der KI zeigen, nur wörtliche Stellen (für kleine Modelle auf 8 GB)")
+    ap.add_argument("--paket-oberflaeche", action="store_true", help="die Seite des Windows-Pakets: Einstiege, Einstellungen, Bericht und „Vyvy beenden“ (POST /v1/beenden)")
     ap.add_argument("--ordner-merken", type=Path, default=None, help="Datei, in der ein auf der Seite verknüpfter Ordner für den nächsten Start steht")
     ap.add_argument("--ordner-modell", type=Path, default=os.environ.get("VYVY_ORDNER_MODELL") or None, help="die GGUF-Datei des Embedding-Modells (Prüfsumme in core/ordner_einbetter.json)")
     ap.add_argument("--ordner-server", type=Path, default=os.environ.get("VYVY_ORDNER_SERVER") or None, help="das Programm llama-server für das Embedding-Modell")
@@ -1644,7 +1696,7 @@ def main(argv: list[str] | None = None) -> int:
             print(str(e), file=sys.stderr)
             return 2
     dienst = Dienst(server, a.daten, ordner=ordner, aktionen=a.aktionen, mandant=a.mandant, max_sitzungen=a.max_sitzungen, warten_s=a.warten, frist_s=a.frist, rate_je_minute=a.rate, token=token, nativ=a.nativ, verwaist_s=a.verwaist, slot_ordner=a.slot_ordner, ordner_merken=a.ordner_merken, dateien_woertlich=a.dateien_woertlich,
-                    vorspann_ordner=a.vorspann_ordner, vorspann_stand=a.vorspann_stand, warten_auftrag_s=a.warten_auftrag, dateihilfe=a.dateihilfe, praxistest=a.praxistest)
+                    vorspann_ordner=a.vorspann_ordner, vorspann_stand=a.vorspann_stand, warten_auftrag_s=a.warten_auftrag, dateihilfe=a.dateihilfe, praxistest=a.praxistest, paket=a.paket_oberflaeche)
     httpd = baue(dienst, a.host, a.port)
 
     def ende(*_):
