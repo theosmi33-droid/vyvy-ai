@@ -3,6 +3,11 @@
 Ältere Einträge (06.12. bis 09.12.2026, Qwen-Phase, Freeze-Beschluss und Modellsuche) stehen unverändert in `research/archive/DECISIONS_2026-12-06_bis_2026-12-09.md`; sie werden nicht beim Start gelesen, sondern bei Bedarf nach Datum oder Stichwort durchsucht. Dieses Buch ist historisch: aktuelle Zustände stehen in `core/model_registry.json`, `core/operating_profiles.json` und `core/release_readiness.json`.
 
 
+## 02.01.2027 – Eigentümer: neuer Wortlaut für Kriterium 2.10 (`lokal/vyvy-entwurf-v1`)
+- **Entscheidung.** Der verschärfte Wortlaut mit vier Garantien (Trennung, Code-Grenze, Anzeige, Angriffsnachweis) gilt; er steht im Kriterien-Dokument. Abhaken erst nach Angriffssatz am echten Modell und unabhängiger Prüfung.
+- **Grund.** „Erreichen das Modell nicht“ ist mit einem Sprachmodell, das die Datei lesen muss, nicht erfüllbar; die neue Fassung verlangt stattdessen prüfbare Grenzen.
+- **Ergebnis.** Offen: eingefügter Text als eigener Block, Angriffslauf, Auditor. Das Windows-Paket brach auf `1ae3db82` beim Bau ab (Symbol brauchte Pillow); es wird jetzt nur mit der Standardbibliothek gezeichnet.
+
 ## 02.01.2027 – Eigentümer: Oberfläche wie Büro-Software; Erststart als Karte im Fenster (`lokal/vyvy-entwurf-v1`)
 - **Entscheidung.** Seitenleiste und Arbeitsbereich statt einer langen Seite, Eingabefeld immer erreichbar, Einstellungen und Rechtliches in einem Fenster, Erststart als Karte mit Fortschritt, ohne Konsole und ohne neue Abhängigkeiten oder fremde Adressen. Abweichend von „keine Pillen“ tragen reine Statusanzeigen eine runde Form (`--r-status`, nur `.pille`); Knöpfe und Felder bleiben bei 8 px. AGPL-Hinweis und Quellcode-Link liegen jetzt einen Klick entfernt unter „Einstellungen & Rechtliches“.
 - **Grund.** Die Seite wirkte wie ein Rohbau; der Erststart lief in einem schwarzen Fenster mit `j/n`.

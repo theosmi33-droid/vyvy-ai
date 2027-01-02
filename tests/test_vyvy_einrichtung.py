@@ -1,6 +1,8 @@
 """Erststart im Fenster (vyvy_core/einrichtung.py), Einstellungen des Windows-Pakets und die Wege der neuen Oberfläche: ohne Netz und ohne Modell."""
 import hashlib
 import json
+import struct
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -228,3 +230,18 @@ def _zu(url) -> bool:
         return False
     except OSError:
         return True
+
+
+def test_das_programmsymbol_entsteht_ohne_bildbibliothek(tmp_path, monkeypatch):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+    import paket_windows as P
+
+    monkeypatch.setitem(sys.modules, "PIL", None)
+    P.symbol(tmp_path / "vyvy.ico")
+    daten = (tmp_path / "vyvy.ico").read_bytes()
+    assert struct.unpack("<HHH", daten[:6]) == (0, 1, 6)
+    eintraege = [struct.unpack("<BBBBHHII", daten[6 + 16 * i:22 + 16 * i]) for i in range(6)]
+    assert [e[0] for e in eintraege] == [16, 24, 32, 48, 64, 0]
+    assert eintraege[0][-1] == 6 + 16 * 6 and all(a[-1] + a[-2] == b[-1] for a, b in zip(eintraege, eintraege[1:])) and eintraege[-1][-1] + eintraege[-1][-2] == len(daten)
+    assert daten[eintraege[-1][-1]:eintraege[-1][-1] + 8] == b"\x89PNG\r\n\x1a\n"
+    assert P._im_zeichen(0, 0)[3] == 0 and P._im_zeichen(128, 40) == (15, 76, 92, 255) and P._im_zeichen(70, 70) == (255, 255, 255, 255)

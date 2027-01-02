@@ -17,11 +17,13 @@ import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
 import urllib.request
 import zipfile
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -169,15 +171,54 @@ Dies ist eine Testfassung, keine Freigabe. Die Lizenztexte stehen im Ordner „l
 """
 
 
-def symbol(ziel: Path) -> None:
-    """Das Zeichen im Startmenü: ein weißes V auf der Markenfarbe, hier gezeichnet (keine fremde Vorlage)."""
-    from PIL import Image, ImageDraw
+def _im_zeichen(x: float, y: float) -> tuple[int, int, int, int]:
+    """Farbe an einem Punkt des Zeichens (Raster 256 × 256): weißes V auf der Markenfarbe, Ecken rund."""
+    dx, dy = max(40 - x, 0, x - 216), max(40 - y, 0, y - 216)
+    if not (8 <= x <= 248 and 8 <= y <= 248) or dx * dx + dy * dy > 32 * 32:
+        return (0, 0, 0, 0)
+    v, innen = ((58, 64), (100, 64), (128, 156), (156, 64), (198, 64), (148, 196), (108, 196)), False
+    for (x1, y1), (x2, y2) in zip(v, v[1:] + v[:1]):
+        if (y1 > y) != (y2 > y) and x < x1 + (y - y1) * (x2 - x1) / (y2 - y1):
+            innen = not innen
+    return (255, 255, 255, 255) if innen else (15, 76, 92, 255)
 
-    bild = Image.new("RGBA", (256, 256), (0, 0, 0, 0))
-    z = ImageDraw.Draw(bild)
-    z.rounded_rectangle((8, 8, 248, 248), radius=32, fill=(11, 92, 107, 255))
-    z.polygon([(58, 64), (100, 64), (128, 156), (156, 64), (198, 64), (148, 196), (108, 196)], fill=(255, 255, 255, 255))
-    bild.save(ziel, sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (256, 256)])
+
+def _bildpunkte(n: int) -> list[list[tuple[int, int, int, int]]]:
+    """n × n Punkte in RGBA, je Punkt aus 4 × 4 Proben gemittelt."""
+    zeilen = []
+    for j in range(n):
+        zeile = []
+        for i in range(n):
+            proben = [_im_zeichen((i + (a + 0.5) / 4) * 256 / n, (j + (b + 0.5) / 4) * 256 / n) for a in range(4) for b in range(4)]
+            deckung = sum(p[3] for p in proben)
+            zeile.append((*(round(sum(p[k] * p[3] for p in proben) / deckung) if deckung else 0 for k in range(3)), round(deckung / 16)))
+        zeilen.append(zeile)
+    return zeilen
+
+
+def _png(punkte) -> bytes:
+    def teil(art: bytes, daten: bytes) -> bytes:
+        return struct.pack(">I", len(daten)) + art + daten + struct.pack(">I", zlib.crc32(art + daten))
+
+    n = len(punkte)
+    roh = b"".join(b"\x00" + bytes(w for p in z for w in p) for z in punkte)
+    return b"\x89PNG\r\n\x1a\n" + teil(b"IHDR", struct.pack(">IIBBBBB", n, n, 8, 6, 0, 0, 0)) + teil(b"IDAT", zlib.compress(roh, 9)) + teil(b"IEND", b"")
+
+
+def _dib(punkte) -> bytes:
+    n = len(punkte)
+    farben = b"".join(bytes((p[2], p[1], p[0], p[3])) for z in reversed(punkte) for p in z)
+    return struct.pack("<IiiHHIIiiII", 40, n, 2 * n, 1, 32, 0, len(farben), 0, 0, 0, 0) + farben + bytes((n + 31) // 32 * 4 * n)
+
+
+def symbol(ziel: Path) -> None:
+    """Das Zeichen im Startmenü, hier gezeichnet (keine fremde Vorlage, keine Bibliothek: Der Bau-Rechner hat keine Bildbibliothek)."""
+    bilder = [(n, (_png if n == 256 else _dib)(_bildpunkte(n))) for n in (16, 24, 32, 48, 64, 256)]
+    ort, verzeichnis = 6 + 16 * len(bilder), b""
+    for n, daten in bilder:
+        verzeichnis += struct.pack("<BBBBHHII", n % 256, n % 256, 0, 0, 1, 32, len(daten), ort)
+        ort += len(daten)
+    ziel.write_bytes(struct.pack("<HHH", 0, 1, len(bilder)) + verzeichnis + b"".join(d for _, d in bilder))
 
 
 def startdateien(aus: Path) -> None:
