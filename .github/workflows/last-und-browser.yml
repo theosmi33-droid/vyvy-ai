@@ -535,6 +535,10 @@ jobs:
           python tools/live/mikro_fundstelle.py einsetzen
           python tools/live/live.py einrichten
           python tools/live/mikro_fundstelle.py lauf --satz "$SATZ" --stufe qwen --out aus/2-qwen.json
+      - name: Qwen3.5-4B ohne Datenblock (Vergleich auf derselben Maschine)
+        if: ${{ inputs.umfang == 'mikro-fundstelle' }}
+        timeout-minutes: 60
+        run: python tools/live/mikro_fundstelle.py lauf --satz "$SATZ" --stufe qwen --ohne-block --out aus/3-qwen-ohne-block.json
       - name: Speicher mit Dienst und Texterkennung
         if: ${{ inputs.umfang == 'mikro-fundstelle-200' }}
         timeout-minutes: 20
@@ -544,7 +548,7 @@ jobs:
         run: |
           set -euo pipefail
           { grep -m1 'model name' /proc/cpuinfo; nproc; free -m | head -n 2; } | tee aus/rechner.txt
-          python tools/live/mikro_fundstelle.py auswerten --satz "$SATZ" aus/[12]-*.json | tee -a "$GITHUB_STEP_SUMMARY"
+          python tools/live/mikro_fundstelle.py auswerten --satz "$SATZ" aus/[123]-*.json | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:

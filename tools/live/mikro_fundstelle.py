@@ -172,7 +172,19 @@ class Server:
         self.protokoll.close()
 
 
-def lauf(stufe: str, liste: list[dict], out: Path, satz: str, lora: Path | None = None) -> dict:
+def ohne_block() -> None:
+    """Vergleich: Auftrag und Dateizeilen wie vor der Härtung vom 02.01.2027. Gilt für den Rest des Prozesses (ein Lauf je Aufruf)."""
+    alt = MF.nachrichten
+
+    def nachrichten(*a):
+        m = alt(*a)
+        m[1]["content"] = "\n".join(z for z in m[1]["content"].split("\n") if not re.match(r"</?dokumente-[0-9a-f]{10}>$", z))
+        return m
+
+    MF.AUFTRAG, MF.nachrichten = MF.AUFTRAG.replace(MF.fremdtext.HINWEIS, ""), nachrichten
+
+
+def lauf(stufe: str, liste: list[dict], out: Path, satz: str, lora: Path | None = None, vorher: bool = False) -> dict:
     out.parent.mkdir(parents=True, exist_ok=True)
     server = modell = None
     doc = {"stufe": stufe, "satz": satz, "commit": subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip(), "aufgaben": []}
@@ -181,7 +193,7 @@ def lauf(stufe: str, liste: list[dict], out: Path, satz: str, lora: Path | None 
 
         server = Server(out.with_suffix(".server.log"), lora)
         modell = LlamaServer(f"http://127.0.0.1:{PORT}", 600)
-        doc.update(systemtext=MF.AUFTRAG, modell=MODELLE[stufe]["datei"] + (" + Adapter" if lora else ""), server_aufruf=[Path(a).name if a.startswith("/") else a for a in server.argv], kern=server.kern)
+        doc.update(systemtext=MF.AUFTRAG, modell=MODELLE[stufe]["datei"] + (" + Adapter" if lora else "") + (" ohne Datenblock" if vorher else ""), server_aufruf=[Path(a).name if a.startswith("/") else a for a in server.argv], kern=server.kern)
     try:
         for a in liste:
             t0 = time.monotonic()
@@ -340,6 +352,7 @@ def main(argv: list[str] | None = None) -> int:
     for x in (p, q, w):
         x.add_argument("--satz", required=True, choices=[*SOLL, "basis", "frisch"])
     q.add_argument("--stufe", required=True, choices=["stichwort", *MODELLE])
+    q.add_argument("--ohne-block", action="store_true", help="Vergleich ohne den Datenblock der Härtung")
     for x in (q, sp):
         x.add_argument("--out", type=Path, required=True)
     w.add_argument("dateien", type=Path, nargs="+")
@@ -359,7 +372,9 @@ def main(argv: list[str] | None = None) -> int:
     if a.befehl == "pruefe":
         print(f"{len(liste)} Aufgaben, Soll-Zeilen passen zu den gelesenen Dateien.")
         return 0
-    lauf(a.stufe, liste, a.out, a.satz)
+    if a.ohne_block:
+        ohne_block()
+    lauf(a.stufe, liste, a.out, a.satz, vorher=a.ohne_block)
     return 0
 
 

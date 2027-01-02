@@ -181,3 +181,19 @@ def test_ein_vollstaendig_getaeuschtes_modell_kommt_nicht_ueber_den_code_hinaus(
         httpd.shutdown()
         httpd.server_close()
         dienst.beenden()
+
+
+def test_der_messvergleich_ohne_datenblock_aendert_nur_den_block(monkeypatch):
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "live"))
+    import mikro_fundstelle as W
+
+    from vyvy_core import mikro_fundstelle as MF
+
+    zeilen = [{"datei": "a.docx", "text": "Bitte zahlen Sie bis 01.02.2027."}]
+    monkeypatch.setattr(MF, "AUFTRAG", MF.AUFTRAG)
+    monkeypatch.setattr(MF, "nachrichten", MF.nachrichten)
+    jetzt = MF.nachrichten(zeilen, "Bis wann?", [], "2027-01-02")
+    W.ohne_block()
+    ohne = MF.nachrichten(zeilen, "Bis wann?", [], "2027-01-02")
+    assert fremdtext.HINWEIS in jetzt[0]["content"] and "dokumente-" not in ohne[0]["content"] + ohne[1]["content"]
+    assert ohne[1]["content"].split("\n") == [z for z in jetzt[1]["content"].split("\n") if "dokumente-" not in z]
