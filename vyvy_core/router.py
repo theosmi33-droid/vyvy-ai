@@ -26,6 +26,7 @@ from .auth import ConfirmationSeal, Identity, Ledger, Policy, canonical
 from .data import PartnerData
 from .guard import ForeignDataBlocked, GuardedData, check_answer, identity_key
 from . import dateien as dateien_mod
+from . import fremdtext
 from . import mailtrim
 from . import nativ_verlauf
 from . import path_choice
@@ -414,6 +415,7 @@ class Assistant:
         used, last = 0, {"ok": False}
         shown, removed, forbidden = V.neutralise(r.allowed_text)  # an instruction inside the data never reaches the writer
         shown_model, trim_report = (mailtrim.trim(shown) if self.mailtrim else (shown, None))
+        shown_model = fremdtext.ohne_blockende(shown_model)
         for attempt in range(2):
             strict = "" if attempt == 0 else " Beim ersten Versuch standen Angaben im Text, die nicht in der Quelle vorkommen. Schreibe jetzt nur Angaben, die wörtlich in der Quelle stehen."
             body = f"<daten>\n{shown_model}\n</daten>\n{task}\nAnfrage der Person: {utterance}" if self.datafirst else f"{task}\nAnfrage der Person: {utterance}\n<daten>\n{shown_model}\n</daten>"
@@ -990,7 +992,7 @@ class Assistant:
         used, last, verworfen = 0, {"ok": False}, []  # `verworfen`: what the checks turned down, for the measurement (why the original text was shown)
         for attempt in range(2):
             strict = "" if attempt == 0 else (" Beim ersten Versuch kamen Angaben hinzu, die nicht im Text stehen." if auswaehlen else " Beim ersten Versuch fehlten Angaben oder es kamen neue hinzu. Behalte jede Zahl, jedes Datum, jeden Betrag und jeden Namen genau bei.") + _fehlendes_nennen(last)
-            body = f"<daten>\n{shown}\n</daten>\n{task}\nAuftrag der Person: {req['instruction']}\nGib nur den bearbeiteten Text aus."
+            body = f"<daten>\n{fremdtext.ohne_blockende(shown)}\n</daten>\n{task}\nAuftrag der Person: {req['instruction']}\nGib nur den bearbeiteten Text aus."
             out = self._complete([{"role": "system", "content": WRITE_PROMPT + strict}, {"role": "user", "content": body}], max_tokens=max(120, min(700, 2 * len(shown.split()) + 80)))
             used += out.completion_tokens or 0
             if getattr(out, "finish_reason", "stop") == "length" or not out.text.strip():

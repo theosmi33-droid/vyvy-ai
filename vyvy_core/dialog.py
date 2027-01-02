@@ -28,7 +28,7 @@ from typing import Callable
 
 from . import gedaechtnis as G
 from . import angaben as A
-from . import antwortpruefung, bedeutung, dateien, entwurf, nachrechnung, startkontext, verify
+from . import antwortpruefung, bedeutung, dateien, entwurf, fremdtext, nachrechnung, startkontext, verify
 from . import tools as T
 from .router import Answer, Assistant
 
@@ -268,12 +268,14 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     verlauf = verlauf if verlauf is not None else []
     nachrechnung.merke([], [])  # was im letzten Zug nachgerechnet wurde, gilt für diesen nicht
     utterance = verify.ohne_ungeprueftes(utterance)  # eine zurückkopierte Klammer ist keine Bestätigung: Wer den Wert bestätigt, schreibt ihn ohne sie
+    eingefuegt = ""
     if (auswahl := verify.ohne_ungeprueftes(auswahl or "").strip()):  # the text the person marked in the application: the object of the task, handed over as such (never as a file of the person's documents; contract 1b)
         kombi = re.sub(r"[:\n]+", " ", utterance).strip() + "\n" + auswahl
         if T.text_edit_request(kombi) is not None:  # an editing instruction (reword, shorten, translate, tone, address, summarise): the established path with a data block, kept facts and the original shown on failure
             utterance, modus = kombi, "aus"
         else:
             rolle, frage = antwortpruefung.rollenzeile(utterance, auswahl), utterance
+            eingefuegt = auswahl
             utterance = f"{utterance}\n\n{rolle}\n\n„{auswahl}“" if rolle else f"{utterance}\n\n„{auswahl}“"  # als Teil der Frage bleibt die Zeile im Gespräch, auch für „halt, doch nicht absagen“
             befunde = nachrechnung.pruefe("mitgeschickter Text", auswahl)
             nachrechnung.merke(befunde, [auswahl])
@@ -282,6 +284,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
             utterance += "".join(f"\n({z})" for z in bedeutung.zeugniszeilen(auswahl, frage))
     elif rolle := antwortpruefung.rolle_gilt_weiter(utterance, verlauf):  # „halt, doch nicht absagen“: Wer an wen schreibt, steht wieder direkt an der Frage
         utterance = f"{utterance}\n\n{rolle}"
+    fremdtext.EINGEFUEGT.set(tuple(dict.fromkeys(t for t in (*(m.get("eingefuegt") for m in verlauf), eingefuegt) if t)))  # erreicht das Modell als Block, nicht als Zitat
     if not assistant.user_turns and (frueher := [str(m["content"]) for m in verlauf if m.get("role") == "user"]):  # the purpose check reads the person's earlier words ("Wer von ihnen ist am geeignetsten?" after
         assistant.user_turns = frueher[-6:]  # three applicants): a new assistant per call (product) knows them only from the conversation (18.12.2026: refused by the router path, answered by the core)
     vorher = list(assistant.user_turns)
@@ -321,7 +324,7 @@ def antworte(assistant: Assistant, who, utterance: str, catalog: dict, *, modus:
     rechenlog = (a.trace.get("kern") or {}).get("rechenlog") if a.trace.get("tool") == "kern" else None  # the calculations of this answer: a correction of one figure repeats them (kern.rechenkorrektur)
     rein = _reine_korrektur(utterance, verlauf) and bool(_korrektur(utterance, verlauf)[0].rechenlog)  # das Programm hat die frühere Rechnung mit der neuen Zahl wiederholt
     rechenlog = _betraege_nach_dem_zug(utterance, verlauf, rechenlog, rein)
-    verlauf.extend([{"role": "user", "content": utterance}, {"role": "assistant", "content": a.text, **({"unbelegt": u} if (u := a.trace.pop("unbelegt", None)) else {}), **({"rechenlog": rechenlog} if rechenlog else {})}])  # the whole answer: "Mach daraus eine Word-Datei" writes it; the solver itself gives the model only the first 800 characters
+    verlauf.extend([{"role": "user", "content": utterance, **({"eingefuegt": eingefuegt} if eingefuegt else {})}, {"role": "assistant", "content": a.text, **({"unbelegt": u} if (u := a.trace.pop("unbelegt", None)) else {}), **({"rechenlog": rechenlog} if rechenlog else {})}])  # the whole answer: "Mach daraus eine Word-Datei" writes it; the solver itself gives the model only the first 800 characters
     a.trace["kern_versucht"] = versucht
     a.trace["modus"] = modus
     a.trace["weg_regel"] = regel
